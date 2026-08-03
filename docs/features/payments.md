@@ -25,6 +25,13 @@ Przy kazdym zakupie uzytkownik:
 Ponowne klikniecie "zaplac" nie tworzy drugiej platnosci - liczy sie jedna
 proba zakupu.
 
+Gdy platnosciami zajmuje sie prawdziwy operator (Przelewy24), "przechodzi do
+platnosci" znaczy: uzytkownik trafia na strone operatora i tam wybiera BLIK,
+przelew albo karte. Powrot z bramki **niczego nie potwierdza** - strona statusu
+pokazuje "oczekuje" tak dlugo, az operator zglosi platnosc, a Drively te
+zgloszenie potwierdzi u niego zapytaniem zwrotnym. Uzytkownik, ktory wrocil
+szybciej niz zgloszenie, zobaczy status oczekujacy i odswiezy sie sam.
+
 Przy zapisie na kurs w jednym kroku uzytkownik wybiera tez instruktora, wariant
 kursu, sposob realizacji teorii (online, stacjonarnie albo bez teorii) oraz
 dodatki. Darmowe dodatki sa domyslnie zaznaczone, ale mozna je odznaczyc. Na

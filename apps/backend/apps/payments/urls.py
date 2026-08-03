@@ -46,6 +46,7 @@ from .views import (
     PaymentPromotionRedemptionListView,
     PaymentSubscriptionCancelView,
     PaymentSubscriptionListView,
+    Przelewy24NotificationView,
 )
 
 webhook_urlpatterns = [
@@ -53,6 +54,11 @@ webhook_urlpatterns = [
         "provider-events/demo/",
         PaymentDemoWebhookView.as_view(),
         name="payment-demo-webhook",
+    ),
+    path(
+        "provider-events/przelewy24/",
+        Przelewy24NotificationView.as_view(),
+        name="payment-przelewy24-notification",
     ),
 ]
 

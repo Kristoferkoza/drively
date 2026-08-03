@@ -4,9 +4,15 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from ..checkout_lifecycle import process_przelewy24_notification
 from ..choices import PaymentProvider
+from ..exceptions import PaymentCheckoutError
 from ..providers import get_provider_adapter
-from ..serializers import PaymentDemoWebhookSerializer, PaymentProviderEventSerializer
+from ..serializers import (
+    PaymentDemoWebhookSerializer,
+    PaymentProviderEventSerializer,
+    Przelewy24NotificationSerializer,
+)
 
 
 @extend_schema(
@@ -39,3 +45,45 @@ class PaymentDemoWebhookView(APIView):
         event = serializer.save()
         response_serializer = PaymentProviderEventSerializer(event)
         return Response(response_serializer.data)
+
+
+@extend_schema(
+    request=Przelewy24NotificationSerializer,
+    responses={204: None},
+)
+class Przelewy24NotificationView(APIView):
+    """The address Przelewy24 is given as `urlStatus`.
+
+    It answers `204` on success, because the operator reads the status code and
+    nothing else, and it answers the same way for a forged signature as for one
+    signed with a rotated key: which check refused is exactly what someone
+    probing the endpoint wants told.
+    """
+
+    permission_classes = (AllowAny,)
+
+    def post(self, request):
+        # Read before `request.data`: a signature over a re-serialised payload
+        # signs our own formatting, and Django refuses the body once parsed.
+        body = request.body
+        provider = get_provider_adapter(PaymentProvider.PRZELEWY24)
+        if not provider.verify_webhook_signature(header="", body=body):
+            return Response(
+                {"detail": "Nieprawidłowy podpis zdarzenia operatora."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        # Shape is checked only after attribution: a message we cannot attribute
+        # is not worth telling anybody why it was malformed.
+        serializer = Przelewy24NotificationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            process_przelewy24_notification(serializer.validated_data)
+        except PaymentCheckoutError as error:
+            # The operator retries on a non-2xx, and every one of these is a
+            # message we will never be able to process, so retrying it forever
+            # helps nobody.
+            return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+
+        return Response(status=status.HTTP_204_NO_CONTENT)

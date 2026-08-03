@@ -1,5 +1,6 @@
 from datetime import timedelta
 from decimal import Decimal
+from uuid import uuid4
 
 from django.db import transaction
 from django.utils import timezone
@@ -35,7 +36,11 @@ from ..promotions import (
 )
 from ..providers import CheckoutIntent, get_active_provider_adapter
 from ..statuses import is_terminal_checkout_status
-from .references import build_provider_reference
+from .references import (
+    build_checkout_return_url,
+    build_checkout_status_url,
+    build_provider_reference,
+)
 from .types import CheckoutResult
 from .validation import (
     ensure_idempotent_checkout_matches_request,
@@ -211,9 +216,11 @@ def create_checkout_session(
         source_type=source_type,
         source_id=source_id,
     )
-    # The reference is ours and is minted before the operator is asked, because a
-    # real one has to be told what to call this payment when it reports back.
-    provider_reference = build_provider_reference()
+    # Both identifiers are ours and are minted before the operator is asked: a
+    # real one has to be told what to call this payment when it reports back, and
+    # where to send the payer once it is done.
+    provider_reference = build_provider_reference(provider.code)
+    session_uuid = uuid4()
     provider_status = provider.register_checkout(
         CheckoutIntent(
             provider_reference=provider_reference,
@@ -223,15 +230,20 @@ def create_checkout_session(
             source_id=source_id,
             source_label=source_label,
             scenario=scenario,
+            payer_email=getattr(user, "email", "") or "",
+            return_url=build_checkout_return_url(session_uuid),
+            status_url=build_checkout_status_url(provider.code),
         )
     )
 
     session = PaymentCheckoutSession.objects.create(
+        uuid=session_uuid,
         user=user,
         product=product,
         price=price,
         provider=provider.code,
         provider_reference=provider_reference,
+        provider_checkout_url=provider_status.get("checkout_url", ""),
         idempotency_key=idempotency_key,
         scenario=scenario,
         status=provider_status["checkout_status"],

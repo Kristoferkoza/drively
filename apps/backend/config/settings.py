@@ -29,6 +29,13 @@ env = environ.Env(
     EMAIL_TIMEOUT=(int, 10),
     PAYMENTS_PROVIDER=(str, "DEMO"),
     PAYMENTS_DEMO_WEBHOOK_SECRET=(str, ""),
+    PAYMENTS_PUBLIC_BASE_URL=(str, ""),
+    PRZELEWY24_MERCHANT_ID=(int, 0),
+    PRZELEWY24_POS_ID=(int, 0),
+    PRZELEWY24_API_KEY=(str, ""),
+    PRZELEWY24_CRC=(str, ""),
+    PRZELEWY24_SANDBOX=(bool, True),
+    PRZELEWY24_HTTP_TIMEOUT_SECONDS=(int, 10),
     OAUTH_HTTP_TIMEOUT_SECONDS=(int, 8),
     OAUTH_STATE_MAX_AGE_SECONDS=(int, 300),
     SOCIAL_AUTH_TOKEN_LIFETIME_MINUTES=(int, 10),
@@ -328,6 +335,24 @@ if EMAIL_DEBUG_LINKS and not DEBUG:
 # demo-charges real orders looks healthy and collects nothing.
 PAYMENTS_PROVIDER = env("PAYMENTS_PROVIDER")
 PAYMENTS_DEMO_WEBHOOK_SECRET = env("PAYMENTS_DEMO_WEBHOOK_SECRET")
+# The address an operator can actually reach us at. Empty locally on purpose:
+# an operator told to call `localhost` retries into nothing, and a blank value
+# fails at registration where somebody is watching.
+PAYMENTS_PUBLIC_BASE_URL = env("PAYMENTS_PUBLIC_BASE_URL")
+
+PRZELEWY24_MERCHANT_ID = env("PRZELEWY24_MERCHANT_ID")
+PRZELEWY24_POS_ID = env("PRZELEWY24_POS_ID")
+PRZELEWY24_API_KEY = env("PRZELEWY24_API_KEY")
+PRZELEWY24_CRC = env("PRZELEWY24_CRC")
+PRZELEWY24_SANDBOX = env("PRZELEWY24_SANDBOX")
+PRZELEWY24_HTTP_TIMEOUT_SECONDS = env("PRZELEWY24_HTTP_TIMEOUT_SECONDS")
+
+if PAYMENTS_PROVIDER.strip().upper() == "PRZELEWY24" and PRZELEWY24_SANDBOX and not DEBUG:
+    raise ImproperlyConfigured(
+        "PAYMENTS_PROVIDER=PRZELEWY24 with PRZELEWY24_SANDBOX enabled outside DEBUG — "
+        "the sandbox takes no real money, so a production stack configured this way "
+        "would report paid orders nobody paid for."
+    )
 
 OAUTH_HTTP_TIMEOUT_SECONDS = env("OAUTH_HTTP_TIMEOUT_SECONDS")
 OAUTH_STATE_COOKIE_NAME = "drively_oauth_state"

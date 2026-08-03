@@ -62,6 +62,20 @@ DEFAULT_COMMISSION_POLICIES = [
 
 DEFAULT_PROVIDER_FEE_POLICIES = [
     {
+        "code": "przelewy24-provider-fee-default",
+        "name": "Domyślna opłata operatora Przelewy24",
+        "provider": "PRZELEWY24",
+        "rate": PROVIDER_FEE_RATE,
+        "priority": 100,
+        "metadata": {
+            "description": (
+                "Techniczny snapshot opłaty operatora. Stawka jest tu równa demo, "
+                "bo prawdziwa wynika z umowy i wchodzi razem z poświadczeniami. "
+                "Bez tego wpisu checkout Przelewy24 liczyłby opłatę operatora zero."
+            ),
+        },
+    },
+    {
         "code": "demo-provider-fee-default",
         "name": "Domyślna opłata operatora demo",
         "provider": "DEMO",

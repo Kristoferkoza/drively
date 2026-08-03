@@ -13,7 +13,7 @@ code as an argument.
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Protocol, TypedDict
+from typing import NotRequired, Protocol, TypedDict
 
 
 class CheckoutRegistration(TypedDict):
@@ -30,6 +30,9 @@ class CheckoutRegistration(TypedDict):
     failure_reason: str
     completed_at: datetime | None
     processed_at: datetime | None
+    # Where the operator wants the payer sent, when it hosts the payment page.
+    # Blank means "we host it", which is the demo and every manual entry.
+    checkout_url: NotRequired[str]
 
 
 @dataclass(frozen=True)
@@ -50,6 +53,11 @@ class CheckoutIntent:
     source_id: str
     source_label: str
     scenario: str
+    # Addresses are ours, not the operator's, so the caller passes them in: it
+    # owns the routing and the adapter only repeats it.
+    payer_email: str = ""
+    return_url: str = ""
+    status_url: str = ""
 
 
 class PaymentProviderAdapter(Protocol):

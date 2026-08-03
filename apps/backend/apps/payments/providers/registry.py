@@ -15,6 +15,7 @@ from django.core.exceptions import ImproperlyConfigured
 from ..choices import PaymentProvider
 from .base import PaymentProviderAdapter
 from .demo import DemoProviderAdapter
+from .przelewy24 import Przelewy24Adapter
 
 
 class UnknownPaymentProvider(LookupError):
@@ -57,3 +58,4 @@ def get_active_provider_adapter() -> PaymentProviderAdapter:
 
 
 register_provider_adapter(DemoProviderAdapter())
+register_provider_adapter(Przelewy24Adapter())

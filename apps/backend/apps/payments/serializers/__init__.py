@@ -46,6 +46,7 @@ from .promotions import (
 from .provider_events import (
     PaymentDemoWebhookSerializer,
     PaymentProviderEventSerializer,
+    Przelewy24NotificationSerializer,
 )
 from .subscriptions import (
     PaymentSubscriptionCancelSerializer,
@@ -69,6 +70,7 @@ __all__ = [
     "PaymentComplaintSerializer",
     "PaymentComplaintStatusUpdateSerializer",
     "PaymentDemoWebhookSerializer",
+    "Przelewy24NotificationSerializer",
     "PaymentEntitlementSerializer",
     "PaymentOperationsSectionSerializer",
     "PaymentOperationsSummarySerializer",

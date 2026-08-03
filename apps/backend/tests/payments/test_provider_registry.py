@@ -92,7 +92,7 @@ def test_an_empty_setting_still_means_the_demo():
     assert get_active_provider_adapter().code == PaymentProvider.DEMO
 
 
-@override_settings(PAYMENTS_PROVIDER="PRZELEWY24")
+@override_settings(PAYMENTS_PROVIDER="STRIPE")
 def test_a_configured_operator_with_no_adapter_refuses_loudly():
     """The failure mode worth a test: a stack that looks healthy and charges nobody.
 
@@ -102,7 +102,7 @@ def test_a_configured_operator_with_no_adapter_refuses_loudly():
     with pytest.raises(ImproperlyConfigured) as error:
         get_active_provider_adapter()
 
-    assert "PRZELEWY24" in str(error.value)
+    assert "STRIPE" in str(error.value)
 
 
 def test_the_checkout_asks_the_configured_operator_and_records_it(user, fake_provider):

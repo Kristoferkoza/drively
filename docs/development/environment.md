@@ -88,12 +88,37 @@ registry for the configured one.
 
 | Variable | Default in settings | Purpose |
 | --- | --- | --- |
-| `PAYMENTS_PROVIDER` | `DEMO` | Code of the operator that opens checkouts. `DEMO` decides the outcome locally from the requested scenario and is the only value a development stack should use. |
+| `PAYMENTS_PROVIDER` | `DEMO` | Code of the operator that opens checkouts, `DEMO` or `PRZELEWY24`. `DEMO` decides the outcome locally from the requested scenario and is the only value a development stack should use. |
 | `PAYMENTS_DEMO_WEBHOOK_SECRET` | empty | Shared secret the demo operator signs its webhooks with. Empty means the demo webhook endpoint verifies nothing and refuses everything, which is the safe default. |
+| `PAYMENTS_PUBLIC_BASE_URL` | empty | Public base URL an operator can reach this backend at, used to build the notification address. Empty locally on purpose: an operator told to call `localhost` retries into nothing. |
 
 A code with no registered adapter raises `ImproperlyConfigured` at checkout
 instead of falling back to `DEMO`. The fallback is the expensive bug: a stack
 misconfigured that way looks healthy, marks orders paid and moves no money.
+
+### Przelewy24
+
+| Variable | Default in settings | Purpose |
+| --- | --- | --- |
+| `PRZELEWY24_MERCHANT_ID` | `0` | Merchant identifier from the operator's panel. |
+| `PRZELEWY24_POS_ID` | `0` | POS identifier, also the HTTP Basic username. Falls back to the merchant id when left at `0`, which is the usual single-POS setup. |
+| `PRZELEWY24_API_KEY` | empty | HTTP Basic password for the REST API. |
+| `PRZELEWY24_CRC` | empty | Shared key every signature is built from. It never leaves the environment file and never appears in a request body. |
+| `PRZELEWY24_SANDBOX` | `True` | Which host answers, `sandbox.przelewy24.pl` or `secure.przelewy24.pl`. Refused outside `DEBUG`: the sandbox moves no money, so a production stack pointed at it would report paid orders nobody paid for. |
+| `PRZELEWY24_HTTP_TIMEOUT_SECONDS` | `10` | Timeout for the register and verify calls. |
+
+Two things about this integration are worth knowing before configuring it.
+
+**A notification is not a receipt.** Przelewy24 posts to `urlStatus` to say a
+payment happened, and the signature on that post proves who sent it, not that it
+is true. The backend confirms every notification with `PUT /transaction/verify`
+before any money is treated as received, and it verifies the amount held in our
+own database rather than the one in the message.
+
+**The notification address needs `PAYMENTS_PUBLIC_BASE_URL`.** Without it the
+registration is sent with an empty `urlStatus` and the operator has nowhere to
+report to, which is why the value is required in any environment that takes real
+payments.
 
 ## User and school media
 

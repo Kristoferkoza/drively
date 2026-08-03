@@ -72,3 +72,28 @@ class PaymentDemoWebhookSerializer(serializers.Serializer):
             )
         except PaymentCheckoutError as exc:
             raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
+
+
+class Przelewy24NotificationSerializer(serializers.Serializer):
+    """The shape Przelewy24 posts to `urlStatus`.
+
+    Declared so the published schema describes this operation, and used to
+    validate after the signature has been checked. The signature covers the raw
+    bytes, so it is verified before anything here parses them; this serializer
+    only answers whether an attributed message is also well formed.
+
+    Field names are the operator's, not ours, which is why they are camelCase in
+    a place where a request body normally would not be: renaming them would mean
+    describing a payload nobody sends.
+    """
+
+    merchantId = serializers.IntegerField()
+    posId = serializers.IntegerField()
+    sessionId = serializers.CharField(max_length=120)
+    amount = serializers.IntegerField(min_value=0)
+    originAmount = serializers.IntegerField(min_value=0)
+    currency = serializers.CharField(max_length=3)
+    orderId = serializers.IntegerField()
+    methodId = serializers.IntegerField()
+    statement = serializers.CharField(max_length=255, allow_blank=True)
+    sign = serializers.CharField(max_length=200)

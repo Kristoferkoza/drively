@@ -26,7 +26,7 @@ from .promotions import (
     PaymentPromotionRedemptionListView,
 )
 from .subscriptions import PaymentSubscriptionCancelView, PaymentSubscriptionListView
-from .webhooks import PaymentDemoWebhookView
+from .webhooks import PaymentDemoWebhookView, Przelewy24NotificationView
 
 __all__ = [
     "PaymentAccessSummaryView",
@@ -47,6 +47,7 @@ __all__ = [
     "PaymentComplaintCancelView",
     "PaymentComplaintListCreateView",
     "PaymentDemoWebhookView",
+    "Przelewy24NotificationView",
     "PaymentEntitlementListView",
     "PaymentOperationsSummaryView",
     "PaymentProductListView",

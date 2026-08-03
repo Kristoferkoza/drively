@@ -32,6 +32,7 @@ class PaymentCheckoutConsentType(models.TextChoices):
 
 class PaymentProvider(models.TextChoices):
     DEMO = "DEMO", "Demo"
+    PRZELEWY24 = "PRZELEWY24", "Przelewy24"
     MANUAL = "MANUAL", "Ręczna"
     EXTERNAL = "EXTERNAL", "Zewnętrzna"
 
