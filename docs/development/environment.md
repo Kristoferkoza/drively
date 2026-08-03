@@ -356,18 +356,22 @@ rebuild, not a restart.
 
 ```bash
 podman compose -f compose.prod.yml exec backend python manage.py migrate
+podman compose -f compose.prod.yml exec backend python manage.py import_theory_questions <katalog>.xlsx
 podman compose -f compose.prod.yml exec backend python manage.py seed_demo_data
 ```
 
-`migrate` completes on an empty database. **`seed_demo_data` does not**, unless
-the official theory question catalog has been imported first
-(`docs/development/theory-question-import.md`). It aborts with
-`Not enough basic questions worth 3 points` and does so before creating any
-user, so the database is left with schools and offers but nothing to log in as.
-The XLSX is not in the repository and cannot be: it is official content.
+The import is a step, not a footnote. `seed_demo_data` builds demo exam attempts
+from real questions, so without the official catalog it has nothing to build
+them from and **refuses to start** (`L26-RUN-06`), naming the file and the
+command that produces it. It used to write schools and offers first and fail
+afterwards, which left a database that looked seeded and had no account to log
+in as.
 
-`L26-RUN-06` tracks the decision about whether the demo should be able to come
-up without theory at all.
+The XLSX is not in the repository and cannot be: it is official content, and the
+licensing decision for text and media is still open (`L26-THEORY-L01`). See
+[`theory-question-import.md`](theory-question-import.md) for where it comes from,
+how question media is synced, and why the WMV videos have to be converted before
+a browser can play them.
 
 ### Two things this file deliberately does not solve
 

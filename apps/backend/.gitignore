@@ -14,3 +14,8 @@ media/
 .vscode/
 .DS_Store
 .claude/settings.local.json
+
+# Local staging for the official theory catalog. The XLSX is official content
+# and a licensing decision (L26-THEORY-L01) is still open, so it never enters
+# the repository - it is copied here only so the backend container can read it.
+.local-import/

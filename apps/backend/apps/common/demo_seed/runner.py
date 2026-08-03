@@ -6,6 +6,7 @@ from django.utils import timezone
 from apps.common.db_scope import global_scope
 from apps.payments.catalog_sync import sync_payment_catalog
 from apps.theory.constants import TOTAL_QUESTIONS
+from apps.theory.models import Question
 
 from .driver_zone import create_demo_driver_zone_posts
 from .driver_zone_career_goals import create_demo_driver_zone_career_goals
@@ -26,6 +27,40 @@ from .theory import create_demo_theory_progress, pick_demo_questions
 from .users import create_demo_admin_user, create_demo_users, reset_demo_users
 
 
+CATALOG_MISSING_MESSAGE = (
+    "The official theory question catalog is not imported, so demo exam attempts "
+    "cannot be built and this seed would leave a database with schools and no "
+    "accounts to log in as.\n"
+    "Import it first:\n"
+    "    python manage.py import_theory_questions <katalog>.xlsx\n"
+    "The XLSX is official content and deliberately not part of this repository. "
+    "See docs/development/theory-question-import.md for where it comes from and "
+    "how media is handled."
+)
+
+
+def assert_demo_questions_available():
+    """Read-only precondition: can this seed build its exam attempts at all.
+
+    Returns the questions so the caller does not pick them twice. Raises before
+    anything has been written, which is the whole point: an aborted seed must
+    leave a database that is recognisably untouched rather than half-built.
+    """
+
+    if not Question.objects.filter(is_active=True).exists():
+        raise CommandError(CATALOG_MISSING_MESSAGE)
+
+    questions = pick_demo_questions()
+    if len(questions) != TOTAL_QUESTIONS:
+        raise CommandError(
+            f"Expected {TOTAL_QUESTIONS} demo questions, got {len(questions)}. "
+            "The theory catalog is imported but does not satisfy the exam "
+            "blueprint. Reimport the full official catalog rather than a single "
+            "license category."
+        )
+    return questions
+
+
 # The seed builds several schools in one transaction, which is exactly the shape
 # a tenant scope forbids — so it says so (SEC-07).
 @transaction.atomic
@@ -38,16 +73,14 @@ def seed_demo_data(
     with_synthetic_reviews: bool = False,
     demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG,
 ):
+    # Checked before the first write, not after it. Picking the questions only
+    # reads, and putting it second meant a database without the catalog got
+    # twenty-seven schools and seventy-eight offers and then an error, leaving a
+    # state that looks seeded and has nobody to log in as (L26-RUN-06).
+    questions = assert_demo_questions_available()
+
     if not skip_offers:
         call_command("seed_school_course_offers", reset=True)
-
-    questions = pick_demo_questions()
-    if len(questions) != TOTAL_QUESTIONS:
-        raise CommandError(
-            f"Expected {TOTAL_QUESTIONS} demo questions, got {len(questions)}. "
-            "Import the official theory question catalog before running "
-            "seed_demo_data and make sure the exam blueprint can be satisfied."
-        )
 
     reset_demo_users()
     sync_payment_catalog()
