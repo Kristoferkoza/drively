@@ -6,8 +6,12 @@ refuses to trust the content anyway: the operator is asked, over its own API,
 whether the money is really there. A notification is a nudge, not a receipt.
 """
 
+import logging
+
 from django.db import transaction
 from django.utils import timezone
+
+from apps.common.observability import log_event
 
 from ..choices import (
     CheckoutSessionStatus,
@@ -24,6 +28,8 @@ from ..orders import ensure_order_for_session
 from ..providers.przelewy24 import Przelewy24Adapter
 from ..statuses import is_terminal_checkout_status
 from .finalization import apply_terminal_checkout_effects
+
+logger = logging.getLogger("drively.events")
 
 CONFIRMED_STATUS = {
     "checkout_status": CheckoutSessionStatus.SUCCEEDED,
@@ -83,6 +89,16 @@ def process_przelewy24_notification(payload: dict) -> PaymentProviderEvent:
         order_id=order_id,
         amount=session.amount,
         currency=session.currency,
+    )
+    # The counter that matters most on this path: how often the operator
+    # disagreed with a notification that carried a valid signature.
+    log_event(
+        logger,
+        "provider_event.verified" if confirmed else "provider_event.unconfirmed",
+        provider=PaymentProvider.PRZELEWY24,
+        provider_reference=session_id,
+        order_id=order_id,
+        amount=session.amount,
     )
     provider_status = dict(CONFIRMED_STATUS if confirmed else REJECTED_STATUS)
     now = timezone.now()

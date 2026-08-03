@@ -1,5 +1,9 @@
+import logging
+
 from django.db import transaction
 from django.utils import timezone
+
+from apps.common.observability import log_event
 
 from ..choices import (
     PaymentProvider,
@@ -15,6 +19,8 @@ from ..notifications import notify_checkout_terminal_status
 from ..orders import ensure_order_for_session
 from ..statuses import is_terminal_checkout_status
 from .finalization import apply_terminal_checkout_effects
+
+logger = logging.getLogger("drively.events")
 
 
 @transaction.atomic
@@ -109,6 +115,15 @@ def process_demo_checkout_webhook_event(
         cancellation_reason=session.failure_reason or session.status,
     )
     notify_checkout_terminal_status(session)
+
+    log_event(
+        logger,
+        "provider_event.processed",
+        provider=PaymentProvider.DEMO,
+        event_type=event_type,
+        checkout_status=session.status,
+        provider_reference=normalized_provider_reference,
+    )
 
     event.transaction = payment_transaction
     event.status = PaymentProviderEventStatus.PROCESSED

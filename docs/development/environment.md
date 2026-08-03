@@ -436,6 +436,35 @@ green, loop stopped - which otherwise shows up first as a checkout that never
 expires. Measured on the running stack: an aged mark flips the container in
 **93 seconds**.
 
+### Logs and the correlation id
+
+Every log record carries `correlation_id` (`L26-OBS-01`). It comes from the
+caller's `X-Request-Id` when there is one and is generated when there is not,
+and it goes back on the response, so a user reporting a failure can quote a
+name that appears in the log.
+
+```text
+2026-08-04 01:43:51,536 WARNING drively.events correlation_id=dowod-obs-01 provider_event.signature_rejected provider=DEMO
+```
+
+The web forwards the same id on its server-side calls, so a click and the
+backend work behind it share one name.
+
+**Domain events are log lines, not a metrics client.** `drively.events` carries
+countable names — `checkout.created`, `provider_event.processed`,
+`provider_event.verified`, `provider_event.unconfirmed`,
+`provider_event.signature_rejected` — because choosing a metrics backend is part
+of the hosting decision that is still open (C3), and a stable event name is
+countable by every pipeline that exists, including `grep`.
+
+**No personal data, enforced rather than requested.** `log_event` refuses a
+field named after a person (`email`, `phone`, `name`, `address`, `message`,
+`token`…) and refuses any value that is not an identifier, a count, a status or
+a flag. A dict is where PII hides, so a dict is not a value a log line may carry.
+
+Alert routing on a real environment is slice 2/2 of that row and waits for the
+hosting decision.
+
 ## Kiedy lokalne środowisko przestaje odpowiadać po merge'u
 
 Backend deweloperski serwuje kod z katalogu roboczego przez wolumen, więc

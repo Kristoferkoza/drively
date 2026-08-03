@@ -1,9 +1,12 @@
+import logging
 from datetime import timedelta
 from decimal import Decimal
 from uuid import uuid4
 
 from django.db import transaction
 from django.utils import timezone
+
+from apps.common.observability import log_event
 
 from ..billing_documents import issue_demo_billing_document_for_session
 from ..catalog_sync import get_price_or_raise, get_product_or_raise
@@ -47,6 +50,8 @@ from .validation import (
     normalize_idempotency_key,
     normalize_payment_scenario,
 )
+
+logger = logging.getLogger("drively.events")
 
 
 def create_checkout_session_for_price(
@@ -298,6 +303,16 @@ def create_checkout_session(
             "promotionCode": session.promotion_code.code if session.promotion_code_id else "",
             "promotionDiscountAmount": session.promotion_discount_amount,
         },
+    )
+    log_event(
+        logger,
+        "checkout.created",
+        provider=session.provider,
+        status=session.status,
+        amount=session.amount,
+        currency=session.currency,
+        source_type=session.source_type,
+        provider_reference=session.provider_reference,
     )
     record_checkout_consents(
         session=session,

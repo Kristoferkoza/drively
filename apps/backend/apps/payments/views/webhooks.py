@@ -1,8 +1,12 @@
+import logging
+
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from apps.common.observability import log_event
 
 from ..checkout_lifecycle import process_przelewy24_notification
 from ..choices import PaymentProvider
@@ -13,6 +17,8 @@ from ..serializers import (
     PaymentProviderEventSerializer,
     Przelewy24NotificationSerializer,
 )
+
+logger = logging.getLogger("drively.events")
 
 
 @extend_schema(
@@ -35,6 +41,12 @@ class PaymentDemoWebhookView(APIView):
         # One answer for a bad digest, a stale timestamp and a replay: which
         # check refused is exactly what someone probing the endpoint wants told.
         if not provider.verify_webhook_signature(header=signature, body=body):
+            log_event(
+                logger,
+                "provider_event.signature_rejected",
+                level=logging.WARNING,
+                provider=PaymentProvider.DEMO,
+            )
             return Response(
                 {"detail": "Nieprawidłowy podpis zdarzenia operatora."},
                 status=status.HTTP_403_FORBIDDEN,
@@ -68,6 +80,12 @@ class Przelewy24NotificationView(APIView):
         body = request.body
         provider = get_provider_adapter(PaymentProvider.PRZELEWY24)
         if not provider.verify_webhook_signature(header="", body=body):
+            log_event(
+                logger,
+                "provider_event.signature_rejected",
+                level=logging.WARNING,
+                provider=PaymentProvider.PRZELEWY24,
+            )
             return Response(
                 {"detail": "Nieprawidłowy podpis zdarzenia operatora."},
                 status=status.HTTP_403_FORBIDDEN,

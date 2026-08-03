@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { refreshAuthTokens } from './auth/client';
+import { REQUEST_ID_HEADER, getCorrelationId } from './correlation';
 import { getInternalApiUrl } from './env';
 import { createRequestHeaders, getRequestHeaders } from './headers';
 import { buildBackendUrl, type QueryParams } from './url';
@@ -27,10 +28,14 @@ const fetchApi = async (
     const headers = await getRequestHeaders({ json });
     if (!headers) return new Response('Unauthorized', { status: 401 });
 
+    // The same id on the browser request, this call and the backend log line.
+    const correlationId = await getCorrelationId();
+    const correlated = { ...headers, [REQUEST_ID_HEADER]: correlationId };
+
     const url = buildBackendUrl(API_URL, path, params);
     const request: RequestInit & { next?: NextFetchRequestConfig } = {
         method,
-        headers,
+        headers: correlated,
         body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
         next,
     };
@@ -47,7 +52,10 @@ const fetchApi = async (
 
     return fetch(url, {
         ...request,
-        headers: createRequestHeaders(refreshedAccess, { json }),
+        headers: {
+            ...createRequestHeaders(refreshedAccess, { json }),
+            [REQUEST_ID_HEADER]: correlationId,
+        },
     });
 };
 

@@ -28,6 +28,7 @@ env = environ.Env(
     EMAIL_USE_SSL=(bool, False),
     EMAIL_TIMEOUT=(int, 10),
     DRIVELY_BUILD_ID=(str, ""),
+    DJANGO_LOG_LEVEL=(str, "INFO"),
     SCHEDULER_HEARTBEAT_PATH=(str, ""),
     PAYMENTS_PROVIDER=(str, "DEMO"),
     PAYMENTS_DEMO_WEBHOOK_SECRET=(str, ""),
@@ -121,6 +122,8 @@ if THEORY_MEDIA_STORAGE_BACKEND == "s3":
     INSTALLED_APPS.append("storages")
 
 MIDDLEWARE = [
+    # First, so every later line of logging carries the id (L26-OBS-01).
+    "apps.common.observability.CorrelationIdMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -375,6 +378,60 @@ FACEBOOK_OAUTH_CLIENT_ID = env("FACEBOOK_OAUTH_CLIENT_ID")
 FACEBOOK_OAUTH_CLIENT_SECRET = env("FACEBOOK_OAUTH_CLIENT_SECRET")
 FACEBOOK_OAUTH_REDIRECT_URI = env("FACEBOOK_OAUTH_REDIRECT_URI")
 FACEBOOK_GRAPH_API_VERSION = env("FACEBOOK_GRAPH_API_VERSION").strip().lstrip("v")
+
+# L26-OBS-01: there was no LOGGING block at all, so Django's default wrote
+# unformatted lines nobody could group. Every record now carries the correlation
+# id of the request that produced it, which is what makes a log searchable by
+# "what happened to this one user's click" rather than by timestamp.
+#
+# Plain text to stdout, because a container's log is stdout and the collector in
+# front of it is a hosting decision that has not been made (C3). The format is
+# stable and machine-splittable, so a collector that arrives later can parse it
+# without this file changing.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "correlation_id": {
+            "()": "apps.common.observability.CorrelationIdFilter",
+        },
+    },
+    "formatters": {
+        "drively": {
+            "format": (
+                "%(asctime)s %(levelname)s %(name)s "
+                "correlation_id=%(correlation_id)s %(message)s"
+            ),
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "filters": ["correlation_id"],
+            "formatter": "drively",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": env("DJANGO_LOG_LEVEL"),
+    },
+    "loggers": {
+        # Django's request logger already reports 4xx and 5xx; it only needed a
+        # format and an id. Left at WARNING so a 404 does not drown the events
+        # that matter.
+        "django.request": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        # The domain events this row is about: checkout and provider webhooks.
+        "drively.events": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "users.User"

@@ -1,0 +1,113 @@
+"""L26-OBS-01 slice 1/2: the id follows the request, and the log keeps no people.
+
+Two properties are worth a test each and both are easy to lose silently. An id
+that is generated but never handed back is an id nobody can quote in a bug
+report. And a structured-event helper that merely *asks* callers not to log
+personal data is a rule that lasts until the first hurried afternoon.
+"""
+
+import logging
+
+import pytest
+from django.test import Client
+
+from apps.common.observability import (
+    MAX_REQUEST_ID_LENGTH,
+    REQUEST_ID_HEADER,
+    CorrelationIdFilter,
+    ForbiddenLogField,
+    get_correlation_id,
+    log_event,
+    normalize_correlation_id,
+)
+
+pytestmark = pytest.mark.django_db
+
+URL = "/healthz"
+
+
+def test_a_request_without_an_id_is_given_one_and_told_which():
+    response = Client().get(URL)
+
+    assigned = response.headers[REQUEST_ID_HEADER]
+    assert assigned
+    assert len(assigned) <= MAX_REQUEST_ID_LENGTH
+
+
+def test_a_caller_supplied_id_is_kept_so_both_sides_use_one_name():
+    response = Client().get(URL, headers={"x-request-id": "web-abc123"})
+
+    assert response.headers[REQUEST_ID_HEADER] == "web-abc123"
+
+
+def test_a_hostile_id_is_stripped_rather_than_echoed():
+    """The id lands in every log line and in a response header.
+
+    Left alone it would be a way to write arbitrary text into both, so the
+    alphabet is closed and the length is capped.
+    """
+
+    response = Client().get(URL, headers={"x-request-id": "a b\nc\r<script>" + "x" * 200})
+
+    echoed = response.headers[REQUEST_ID_HEADER]
+    assert len(echoed) <= MAX_REQUEST_ID_LENGTH
+    assert all(char.isalnum() or char in "-_" for char in echoed)
+
+
+def test_an_empty_id_is_replaced_rather_than_passed_through():
+    assert normalize_correlation_id("") != ""
+    assert normalize_correlation_id(None) != ""
+    assert normalize_correlation_id("   ") != ""
+
+
+def test_the_id_does_not_leak_into_the_next_request():
+    """Workers are reused; an id left behind would mislabel somebody else's work."""
+    Client().get(URL, headers={"x-request-id": "first"})
+
+    assert get_correlation_id() == ""
+
+
+def test_every_record_carries_the_id_without_the_call_site_saying_so(caplog):
+    record = logging.LogRecord("t", logging.INFO, __file__, 1, "msg", None, None)
+
+    assert CorrelationIdFilter().filter(record) is True
+    assert record.correlation_id == "-"
+
+
+def test_a_structured_event_writes_a_countable_line(caplog):
+    logger = logging.getLogger("drively.test.observability")
+
+    with caplog.at_level(logging.INFO, logger="drively.test.observability"):
+        log_event(logger, "checkout.created", provider="DEMO", amount=4900)
+
+    assert "checkout.created" in caplog.text
+    assert "provider=DEMO" in caplog.text
+    assert "amount=4900" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["email", "phone", "full_name", "address", "message", "password", "token"],
+)
+def test_a_field_that_can_name_a_person_is_refused(field):
+    logger = logging.getLogger("drively.test.observability")
+
+    with pytest.raises(ForbiddenLogField):
+        log_event(logger, "checkout.created", **{field: "anything"})
+
+
+def test_a_value_that_is_not_an_identifier_or_a_number_is_refused():
+    """A dict or a model instance is a payload, and a payload is where PII hides."""
+    logger = logging.getLogger("drively.test.observability")
+
+    with pytest.raises(ForbiddenLogField):
+        log_event(logger, "checkout.created", detail={"email": "a@b.pl"})
+
+
+def test_an_event_with_no_fields_still_writes_its_name(caplog):
+    logger = logging.getLogger("drively.test.observability")
+
+    with caplog.at_level(logging.INFO, logger="drively.test.observability"):
+        log_event(logger, "provider_event.signature_rejected")
+
+    assert "provider_event.signature_rejected" in caplog.text
