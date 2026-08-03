@@ -27,6 +27,8 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from apps.common.scheduler_heartbeat import write_heartbeat
+
 DEFAULT_INTERVAL_SECONDS = 300
 
 
@@ -100,6 +102,10 @@ class Command(BaseCommand):
 
         while True:
             self._tick(last_run, stopping)
+            # After the pass, never before it: a mark written on entry stays
+            # fresh through a tick that hangs, which is the case this exists to
+            # catch (L26-RUN-02).
+            write_heartbeat()
             if options["once"] or stopping["now"]:
                 return
             time.sleep(interval)

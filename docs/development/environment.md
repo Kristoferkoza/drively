@@ -409,12 +409,32 @@ reachable backend (`INTERNAL_API_URL` is a build argument for exactly that,
 see above), shorten `revalidate` on that page, or add a route that calls
 `revalidatePath` after a deploy.
 
-### Startup order
+### Health checks and startup order
 
-The backend carries a liveness healthcheck (`nc -z localhost 8000`) and the web
-service waits for it. It checks that gunicorn is listening, not that a route
-answers: the backend has no health endpoint, and adding one is an API change
-rather than a Compose file's business.
+`GET /healthz` (`L26-RUN-02`) answers `200` with the build identifier and the
+result of `SELECT 1`, or `503` when the database cannot be reached. It takes no
+authentication, carries no personal data, and lives outside `/api/` on purpose:
+`RowLevelSecurityMiddleware` enters the restricted tenant role only for that
+prefix, and a health check must not.
+
+```json
+{ "status": "ok", "build": "2026-08-04-abc1234", "database": "ok" }
+```
+
+`build` is `DRIVELY_BUILD_ID`, baked in as a **build** argument rather than a
+runtime one: the answer has to describe the image, and an image that can be told
+a different version at start is an image that can lie about itself. Empty means
+nobody baked one in, and the endpoint reports it as empty rather than inventing
+a value.
+
+The backend healthcheck calls that endpoint, so the web service waits for a
+backend that can actually answer rather than one that has merely opened a
+socket. The scheduler has its own: the ticker marks a file after each completed
+pass, and two intervals of silence (600 s at the default 300 s tick) turn the
+container unhealthy. That guards the quiet failure - process alive, container
+green, loop stopped - which otherwise shows up first as a checkout that never
+expires. Measured on the running stack: an aged mark flips the container in
+**93 seconds**.
 
 ## Kiedy lokalne środowisko przestaje odpowiadać po merge'u
 

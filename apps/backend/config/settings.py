@@ -27,6 +27,8 @@ env = environ.Env(
     EMAIL_USE_TLS=(bool, True),
     EMAIL_USE_SSL=(bool, False),
     EMAIL_TIMEOUT=(int, 10),
+    DRIVELY_BUILD_ID=(str, ""),
+    SCHEDULER_HEARTBEAT_PATH=(str, ""),
     PAYMENTS_PROVIDER=(str, "DEMO"),
     PAYMENTS_DEMO_WEBHOOK_SECRET=(str, ""),
     PAYMENTS_PUBLIC_BASE_URL=(str, ""),
@@ -333,6 +335,14 @@ if EMAIL_DEBUG_LINKS and not DEBUG:
 # Which operator takes the money. An unregistered code is refused at checkout
 # rather than silently falling back to the demo, because a stack that quietly
 # demo-charges real orders looks healthy and collects nothing.
+# Baked into the image at build time so /healthz can tell two deployments
+# apart. Empty means nobody baked one in, and the endpoint says so rather than
+# inventing a value (L26-RUN-02).
+DRIVELY_BUILD_ID = env("DRIVELY_BUILD_ID")
+# Where the ticker leaves proof that it completed a pass. Empty falls back to
+# the module default, which is what every environment except a test uses.
+SCHEDULER_HEARTBEAT_PATH = env("SCHEDULER_HEARTBEAT_PATH")
+
 PAYMENTS_PROVIDER = env("PAYMENTS_PROVIDER")
 PAYMENTS_DEMO_WEBHOOK_SECRET = env("PAYMENTS_DEMO_WEBHOOK_SECRET")
 # The address an operator can actually reach us at. Empty locally on purpose:

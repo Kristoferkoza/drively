@@ -46,6 +46,14 @@ COPY . .
 # identical either way.
 RUN DJANGO_DEBUG=true python manage.py collectstatic --noinput
 
+# Which build this is, surfaced by /healthz (L26-RUN-02). A build argument
+# rather than a runtime one: the answer has to describe the image, and an image
+# that can be told a different version at start is an image that can lie about
+# itself. Empty by default, and the endpoint reports it as empty rather than
+# inventing a value.
+ARG DRIVELY_BUILD_ID=""
+ENV DRIVELY_BUILD_ID=$DRIVELY_BUILD_ID
+
 EXPOSE 8000
 
 # Tuning stays outside the image: gunicorn reads GUNICORN_CMD_ARGS from the

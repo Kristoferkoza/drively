@@ -21,6 +21,8 @@ services:
     backend:
         build:
             context: ./apps/backend
+            args:
+                DRIVELY_BUILD_ID: ${DRIVELY_BUILD_ID:-}
         # No command: the image already defaults to gunicorn.
         environment:
             # Marked required rather than defaulted. A stack that boots with a
@@ -50,21 +52,29 @@ services:
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a database password}
             POSTGRES_HOST: db
             POSTGRES_PORT: "5432"
+            # Baked by the build, surfaced by /healthz so two deployments can be
+            # told apart without guessing from behaviour.
+            DRIVELY_BUILD_ID: ${DRIVELY_BUILD_ID:-}
         ports:
             - "${BACKEND_PUBLISH_PORT:-8000}:8000"
         depends_on:
             db:
                 condition: service_healthy
-        # Liveness only: is gunicorn listening. Deliberately not a request
-        # against a route, because the backend has no health endpoint and
-        # inventing one is an API change, not a Compose file's business. netcat
-        # is already in the image for exactly this kind of wait.
+        # Readiness, not liveness: `/healthz` answers 200 only when this process
+        # can also reach its database (L26-RUN-02). It used to be `nc -z`, which
+        # says gunicorn accepted a socket and nothing about whether a request
+        # would get an answer. No curl in the image and no reason to add one -
+        # Python is already the thing being health-checked.
         healthcheck:
-            test: ["CMD-SHELL", "nc -z localhost 8000"]
-            interval: 5s
-            timeout: 3s
+            test:
+                [
+                    "CMD-SHELL",
+                    "python -c \"import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/healthz', timeout=4).status == 200 else 1)\"",
+                ]
+            interval: 10s
+            timeout: 6s
             retries: 12
-            start_period: 10s
+            start_period: 15s
         restart: unless-stopped
 
     # The clock behind expiry and retention (RT-01). Same image, different
@@ -72,6 +82,8 @@ services:
     scheduler:
         build:
             context: ./apps/backend
+            args:
+                DRIVELY_BUILD_ID: ${DRIVELY_BUILD_ID:-}
         command: python manage.py run_scheduled_tasks
         environment:
             DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set a signing key before starting the stack}
@@ -87,9 +99,29 @@ services:
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a database password}
             POSTGRES_HOST: db
             POSTGRES_PORT: "5432"
+            SCHEDULER_HEARTBEAT_PATH: ${SCHEDULER_HEARTBEAT_PATH:-/tmp/drively-scheduler-heartbeat}
         depends_on:
             db:
                 condition: service_healthy
+        # A scheduler that dies takes its container with it and `restart` deals
+        # with that. This guards the quieter failure: the process is alive, the
+        # container looks fine, and the loop has stopped going round - which
+        # shows up first as a checkout that never expires.
+        #
+        # The ticker marks a file after every completed pass. Two intervals of
+        # silence (600s at the default 300s tick) is the threshold, and with a
+        # 60s check and two retries the container turns unhealthy inside twelve
+        # minutes, which is the deadline the row asks for.
+        healthcheck:
+            test:
+                [
+                    "CMD-SHELL",
+                    "python -c \"import os,sys,time; p=os.environ.get('SCHEDULER_HEARTBEAT_PATH','/tmp/drively-scheduler-heartbeat'); sys.exit(0 if os.path.exists(p) and time.time() - os.stat(p).st_mtime <= 600 else 1)\"",
+                ]
+            interval: 60s
+            timeout: 5s
+            retries: 2
+            start_period: 60s
         restart: unless-stopped
 
     web:

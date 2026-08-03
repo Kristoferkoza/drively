@@ -26,7 +26,6 @@ from .synthetic_reviews import create_demo_synthetic_reviews
 from .theory import create_demo_theory_progress, pick_demo_questions
 from .users import create_demo_admin_user, create_demo_users, reset_demo_users
 
-
 CATALOG_MISSING_MESSAGE = (
     "The official theory question catalog is not imported, so demo exam attempts "
     "cannot be built and this seed would leave a database with schools and no "

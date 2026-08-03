@@ -37,9 +37,9 @@ def test_an_empty_catalog_stops_the_seed_before_a_single_school_is_written():
     with pytest.raises(CommandError):
         _seed()
 
-    assert DrivingSchool.objects.count() == 0, (
-        "the seed wrote schools before checking whether it could finish"
-    )
+    assert (
+        DrivingSchool.objects.count() == 0
+    ), "the seed wrote schools before checking whether it could finish"
 
 
 def test_the_message_names_the_file_and_the_command_that_imports_it():
