@@ -83,16 +83,24 @@ tylko raportuje blokadę.
 
 Kolejność jest wiążąca (`docs/qa/README.md` §1):
 
+0. **Weź niedokończone.** Wiersze `⬜` i `🔎` dla tego obszaru z
+   `docs/qa/rejestr-narracji.md` idą pierwsze: koszt ich wymyślenia jest już
+   zapłacony. Dopiero gdy się skończą, generujesz własne.
 1. **Wygeneruj 25 do 30 narracji** dla obszaru z pięciu źródeł, zanim przeczytasz
    kod albo dokumentację tego obszaru. Każda przechodzi filtr trzech zdań.
-   Zapisz je do dziennika od razu.
+   **Dopisz je do `docs/qa/rejestr-narracji.md` przed pierwszym testem**, ze
+   statusem `⬜`.
 2. **Testuj po jednej.** Stan buduj najtańszym poziomem drabiny, który wystarcza.
    Każdy zapis z poziomu 3 idzie najpierw do `.claude/runtime/qa/<sesja>/db-writes.log`,
-   potem do bazy, a stan potwierdzasz przez produkt (reguła R3).
-3. **Kandydat na znalezisko** dostaje tag prawa z O1 do O10 i przechodzi sześć
-   bramek falsyfikacji. Falsyfikację zlecasz subagentowi, dając mu **wyłącznie
-   kartę: przepis, obserwację i oczekiwanie**. Narracja i hipoteza zostają u
-   Ciebie, inaczej próba obalenia jest skażona.
+   potem do bazy, a stan potwierdzasz przez produkt (reguła R3). Po teście
+   zmieniasz w rejestrze **sam status**, nigdy treść narracji.
+3. **Kandydat na znalezisko** dostaje tag prawa z O1 do O10, przechodzi kontrolę
+   duplikatu w `znaleziska.md` (szukaj po objawie, nie po swoim sformułowaniu) i
+   sześć bramek falsyfikacji. **F1 i F5 robisz sam**: F1 resetuje szkołę demo, na
+   której stoją pozostałe narracje sesji, a F5 potrzebuje tokenu i powłoki. F2,
+   F3, F4 i F6 zlecasz subagentowi, dając mu **wyłącznie kartę: przepis,
+   obserwację i oczekiwanie**. Narracja i hipoteza zostają u Ciebie, inaczej
+   próba obalenia jest skażona.
 4. **Zapisuj natychmiast** po falsyfikacji, w trybie dopisywania. Utrata kontekstu
    nie może kosztować znaleziska.
 
@@ -104,9 +112,11 @@ partiami po najwyżej osiem tras (ma limit tur). Zrzuty ekranu zostają w
 
 ## 5. Zapis
 
-Trzy pliki, każdy o innej roli, nic w dwóch miejscach:
+Cztery pliki, każdy o innej roli, nic w dwóch miejscach:
 
 - `docs/qa/znaleziska.md`: pełne karty, dopisywane na końcu, numeracja ciągła;
+- `docs/qa/rejestr-narracji.md`: treść narracji i jej status. Realna miara
+  pokrycia i jedyne, co ratuje następną sesję przed powtórzeniem tej;
 - `docs/qa/pokrycie.md`: sam status obszaru, głębokość wg kryteriów z §8 metody,
   oraz nagłówek z licznikiem i następnym obszarem;
 - `docs/qa/sesje/<data>-<obszar>.md`: cienki raport, czyli co objęte, jakim
