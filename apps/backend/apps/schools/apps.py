@@ -6,4 +6,7 @@ class SchoolsConfig(AppConfig):
     name = "apps.schools"
 
     def ready(self):
-        from . import signals  # noqa: F401  (registers m2m_changed receivers)
+        from . import (
+            analytics_cache_signals,  # noqa: F401  (retires the analytics cache)
+            signals,  # noqa: F401  (registers m2m_changed receivers)
+        )

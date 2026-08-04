@@ -31,6 +31,7 @@ from ..models import (
     DrivingLesson,
     DrivingLessonStatus,
 )
+from .analytics_cache import get_cached_analytics, set_cached_analytics
 
 MONTHS_BACK = 12
 # Progress bands. Four buckets, because "just started", "halfway", "nearly done"
@@ -71,8 +72,31 @@ def _monthly_series(queryset, field):
 
 
 def build_school_analytics(membership) -> dict:
+    """The panel payload, served from cache when one is warm (L26-AN-09).
+
+    The capability is resolved *before* the cache is consulted, because it is
+    part of the key: a payload built for a finance reader must never be handed
+    to somebody without `finances:view`.
+    """
+
     school = membership.school
     today = timezone.localdate()
+    show_money = has_capability(membership, "finances:view")
+
+    cache_key, cached = get_cached_analytics(
+        school_id=school.id,
+        show_money=show_money,
+        day=today,
+    )
+    if cached is not None:
+        return cached
+
+    payload = _compute_school_analytics(school=school, today=today, show_money=show_money)
+    set_cached_analytics(cache_key, payload)
+    return payload
+
+
+def _compute_school_analytics(*, school, today, show_money: bool) -> dict:
     start = _window_start(today)
 
     enrollments = CourseEnrollment.objects.filter(school=school, started_at__gte=start)
@@ -103,7 +127,6 @@ def build_school_analytics(membership) -> dict:
                 break
     bands = [{"label": label, "count": counts[label]} for label, _, _ in PROGRESS_BANDS]
 
-    show_money = has_capability(membership, "finances:view")
     money = None
     if show_money:
         installments = CourseInstallment.objects.filter(enrollment__school=school)
