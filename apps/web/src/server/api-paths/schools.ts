@@ -210,6 +210,9 @@ export const schoolsApiPaths = {
     membershipStudentPipeline: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/student-pipeline/',
     ),
+    membershipServiceSla: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/analytics/service-sla/',
+    ),
     membershipOfficeTasks: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/office-tasks/',
     ),

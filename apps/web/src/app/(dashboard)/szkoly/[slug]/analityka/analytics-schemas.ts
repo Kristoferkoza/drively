@@ -100,3 +100,33 @@ const studentPipelineSchema = z.object({
 export const rawStudentPipelineSchema = createRawSchema(studentPipelineSchema);
 
 export type StudentPipeline = z.infer<typeof studentPipelineSchema>;
+
+// L26-AN-10 slice 2/8: how long the school makes people wait. `isMeasurable`
+// is false for the one wait AN-006 names that the product does not record;
+// the metric is still sent so the panel can say so instead of quietly omitting
+// the question. `openCount` exists because a median over finished cases only
+// is the most flattering number an SLA report can produce.
+const schoolSlaSchema = z.object({
+    windowDays: z.number(),
+    metrics: z.array(
+        z.object({
+            metric: z.string(),
+            label: z.string(),
+            startLabel: z.string(),
+            endLabel: z.string(),
+            isMeasurable: z.boolean(),
+            targetHours: z.number().nullable(),
+            closedCount: z.number(),
+            medianHours: z.number().nullable(),
+            p90Hours: z.number().nullable(),
+            overTargetCount: z.number(),
+            openCount: z.number(),
+            openOverdueCount: z.number(),
+        }),
+    ),
+    isMeasured: z.boolean(),
+});
+
+export const rawSchoolSlaSchema = createRawSchema(schoolSlaSchema);
+
+export type SchoolSla = z.infer<typeof schoolSlaSchema>;

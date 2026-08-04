@@ -5,6 +5,10 @@ from rest_framework.views import APIView
 
 from ..selectors.analytics import build_school_analytics
 from ..selectors.funnel_report import build_school_funnel, resolve_window_days
+from ..selectors.service_sla import (
+    build_school_sla,
+    resolve_window_days as resolve_sla_window_days,
+)
 from ..selectors.student_pipeline import build_student_pipeline
 from ..selectors.training_funnel import (
     build_training_funnel,
@@ -12,6 +16,7 @@ from ..selectors.training_funnel import (
 )
 from ..serializers.analytics import SchoolAnalyticsSerializer
 from ..serializers.funnel_report import SchoolFunnelSerializer
+from ..serializers.service_sla import SchoolSlaSerializer
 from ..serializers.student_pipeline import StudentPipelineSerializer
 from ..serializers.training_funnel import TrainingFunnelSerializer
 from .memberships import get_school_student_membership
@@ -86,3 +91,22 @@ class SchoolStudentPipelineView(APIView):
         membership = get_school_student_membership(request.user, school_uuid)
         payload = build_student_pipeline(membership.school)
         return Response(StudentPipelineSerializer(payload).data)
+
+
+@extend_schema(responses=SchoolSlaSerializer)
+class SchoolServiceSlaView(APIView):
+    """How long the school makes people wait, and how often it is too long.
+
+    L26-AN-10 slice 2/8. Six of the seven waits AN-006 names are measurable from
+    timestamps the product already writes; the seventh is reported as
+    unmeasurable with its reason rather than dropped. Same school-scoped gate as
+    the rest of the analytics module.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        window_days = resolve_sla_window_days(request.query_params.get("dni"))
+        payload = build_school_sla(membership.school, window_days=window_days)
+        return Response(SchoolSlaSerializer(payload).data)

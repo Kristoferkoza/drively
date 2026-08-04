@@ -11,11 +11,13 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { SchoolAnalyticsCharts } from './SchoolAnalyticsCharts';
 import { SchoolFunnelSection } from './SchoolFunnelSection';
+import { ServiceSlaSection } from './ServiceSlaSection';
 import { StudentPipelineSection } from './StudentPipelineSection';
 import { TrainingFunnelSection } from './TrainingFunnelSection';
 import {
     rawSchoolAnalyticsSchema,
     rawSchoolFunnelSchema,
+    rawSchoolSlaSchema,
     rawStudentPipelineSchema,
     rawTrainingFunnelSchema,
 } from './analytics-schemas';
@@ -79,6 +81,13 @@ const SchoolAnalyticsPage = async ({
         { nullableStatuses: [401, 404] },
     );
 
+    // L26-AN-10 slice 2/8: how long the school makes people wait.
+    const sla = await queryOrForbidden(
+        schoolsApiPaths.membershipServiceSla.format({ schoolSlug: slug }),
+        rawSchoolSlaSchema,
+        { nullableStatuses: [401, 404] },
+    );
+
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -109,6 +118,9 @@ const SchoolAnalyticsPage = async ({
                             pipeline={pipeline}
                             schoolSlug={slug}
                         />
+                    )}
+                    {sla && !isForbidden(sla) && (
+                        <ServiceSlaSection sla={sla} />
                     )}
                     <SchoolAnalyticsCharts analytics={analytics} />
                 </>

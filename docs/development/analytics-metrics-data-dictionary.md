@@ -263,3 +263,42 @@ enrolled inside a window, this counts everyone whose course is open today.
 - **Drill-down:** `GET .../students/?stage=<CODE>` filters the student list with **the same annotation**, via `apply_pipeline_stage_filter`. This is a correctness requirement, not a convenience: a stage reading 7 that opens a list of 5 is worse than no link, and `test_the_drill_down_returns_exactly_what_the_stage_counted` asserts the two agree stage by stage. The web panel reaches it as `/szkoly/<slug>/kursanci?etap=<CODE>`.
 - **Not reported:** AN-005's "przejscie do nastepnego etapu". A snapshot cannot state a transition rate without stage-event history, which this module deliberately does not keep (the same ruling as `L26-AN-07`), and the cohort conversion that *can* be stated is already delivered by the training funnel. Two numbers with one name is worse than one number.
 - **Reference test:** `apps/backend/tests/schools/test_student_pipeline.py` (29 tests; the partition and the drill-down agreement are asserted directly)
+
+
+## Czas obslugi i SLA (service waiting times)
+
+**Question:** How long does the school make people wait at each point where
+somebody is waiting on it, and how often is that too long?
+
+This is AN-006 (`L26-AN-10` slice 2/8). The spec names seven waits. **Six are
+measurable from timestamps the product already writes; the seventh is reported
+with `isMeasurable: false` and a reason** rather than omitted, because a report
+that quietly drops the question it could not answer teaches the reader that
+everything asked was answered.
+
+- **Source:** `apps/schools/selectors/service_sla.py:build_school_sla`
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/service-sla/?dni=<N>`, served by `SchoolServiceSlaView` (`apps/schools/api/analytics.py`)
+- **Window:** `dni` days back from now, default 90, clamped to 1..365. An SLA answers "how are we doing lately"; a lifetime average hides a school that got worse last month. The window filters on the **start** of each interval.
+
+| Metric | Clock starts | Clock stops | Target |
+|---|---|---|---|
+| `OFFICE_FIRST_RESPONSE` | `CourseEnrollment.created_at` | earlier of `assigned_instructor_at` and the first non-student `CourseChatMessage` | 48 h |
+| `INSTRUCTOR_ASSIGNMENT` | `CourseEnrollment.created_at` | `assigned_instructor_at` | 72 h |
+| `FIRST_LESSON_AFTER_ASSIGNMENT` | `assigned_instructor_at` | first `COMPLETED` `DrivingLesson.starts_at` | 336 h (14 d) |
+| `DOCUMENT_DECISION` | first `CourseDocumentAttachment.created_at` | `CourseDocument.verified_at` | 72 h |
+| `CHAT_REPLY` | student message opening an unanswered run | next non-student message | 24 h |
+| `LESSON_DOCUMENTATION` | `LessonOfficialEntry.ended_at` | `locked_at` | 24 h |
+| `NEGATIVE_REVIEW_RESPONSE` | not recorded | not recorded | none |
+
+- **Open intervals are counted, never skipped.** `medianHours` and `p90Hours` cover intervals that **ended**; `openCount` and `openOverdueCount` cover those that started in the window and have not. Reporting only the closed ones is the most flattering number an SLA report can produce, because the slowest case is the one still running. `openOverdueCount` is the number somebody acts on today.
+- **`p90Hours` is nearest-rank**, not interpolated, computed in Python (the fast test lane is SQLite, which has no `PERCENTILE_CONT`). Nearest-rank always returns an observed value, so p90 is a wait somebody actually had, and it is defined for a single observation, which matters because a small school can have one document decision in a quarter.
+- **`DOCUMENT_DECISION` starts at the first attachment, not at `CourseDocument.created_at`.** The checklist row appears when the course starts and nobody has uploaded anything; measuring from there would report the student's own delay as the school's response time. A checklist row with no attachment is not a wait at all and is excluded from both counts.
+- **`CHAT_REPLY` treats a run of student messages as one question.** Three messages in a row are one question asked three times, and the clock starts at the first of them: the wait began when the question did. A run nobody answered becomes an open interval. "School side" means "sender is not the enrollment's student", which stays correct when the office and the instructor both write, and needs no role lookup because the thread has exactly two sides.
+- **`OFFICE_FIRST_RESPONSE` takes the earlier of two sources.** Assigning an instructor and writing in the thread are both the office reacting, and a metric that knew only one of them would report a school that assigns quickly but never writes as unresponsive.
+- **`NEGATIVE_REVIEW_RESPONSE` is not measurable and says so.** `SchoolReview` records no internal reaction of any kind, and its only time field is a `DateField`, so even the start of the interval is known to the day rather than to the hour. Measuring it needs a recorded reaction first, which is a product change and not an analytics one.
+- **Targets are product constants with written reasons**, which AN-006 allows explicitly until schools have history enough to set their own. The reasons live next to the numbers in `METRICS`.
+- **Filters:** none besides the window.
+- **Timezone:** all intervals are differences between aware datetimes, so they are timezone-independent. The window is `now - N days`, not a calendar boundary.
+- **School scoping:** every queryset is filtered through the school (`enrollment__school` where the model has no direct FK); the endpoint resolves the caller through `get_school_student_membership`, the same gate as the rest of the analytics module. Note that `CourseChatMessage`, `CourseDocument` and `CourseDocumentAttachment` use `TenantScopedManager`, so this selector cannot be called outside a request without `global_scope()`.
+- **Zero vs no data:** all seven metrics are always present. `medianHours` and `p90Hours` are `null` rather than `0` when nothing closed in the window. `isMeasured` is false when no interval of any kind started.
+- **Reference test:** `apps/backend/tests/schools/test_service_sla.py` (23 tests; most of them are about open intervals and the chat pairing)
