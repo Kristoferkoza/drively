@@ -23,6 +23,7 @@ from ..serializers.student_wait_estimates import (
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset
 from .object_scope import visible_to
+from .student_pipeline import apply_pipeline_stage_filter, resolve_stage_code
 
 
 def get_user_course_enrollments(user):
@@ -283,6 +284,14 @@ def apply_school_student_filters(queryset, request):
         queryset = queryset.filter(practice_done__gte=F("practice_required"))
     elif progress == "practice_pending":
         queryset = queryset.filter(practice_done__lt=F("practice_required"))
+
+    # The analytics pipeline's drill-down (L26-AN-10). Deliberately the same
+    # expression the report counted with rather than a second set of conditions
+    # meaning roughly the same thing: a stage reading 7 that opens a list of 5 is
+    # worse than not linking the two at all.
+    stage = resolve_stage_code(request.query_params.get("stage"))
+    if stage:
+        queryset = apply_pipeline_stage_filter(queryset, stage)
 
     return queryset
 

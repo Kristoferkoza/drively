@@ -220,3 +220,46 @@ that and fine enough to keep a genuine second visit.
 
 The endpoint answers `201` for a newly recorded step and `200` for one already
 counted, so the deduplication is observable rather than silent.
+
+
+## Etap kursu (course pipeline stage)
+
+**Question:** Of the courses this school has open right now, where is each one
+standing, how long has it stood there, and how many have stood there too long?
+
+This is the AN-005 pipeline (`L26-AN-10`). It is a **snapshot**, and it is not
+the same thing as the AN-007 training funnel, which follows a **cohort** forward
+through time. Both answer "how far did people get" and they will not agree,
+because they are not asking about the same people: the funnel counts everyone who
+enrolled inside a window, this counts everyone whose course is open today.
+
+- **Source:** `apps/schools/selectors/student_pipeline.py:build_student_pipeline`
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/student-pipeline/`, served by `SchoolStudentPipelineView` (`apps/schools/api/analytics.py`)
+- **Data source:** `CourseEnrollment.objects.filter(school=school)`, narrowed by `pipeline_scope` to `closed_at IS NULL OR closed_at >= <first day of the month 11 months back>`
+- **Formula:** the ordered `STAGES` tuple is compiled into one SQL `CASE`, annotated as `pipeline_stage`. First match wins, so every course lands in exactly one stage. The conditions, in evaluation order:
+
+| Stage | Condition | Clock starts at |
+|---|---|---|
+| `SUSPENDED_OR_CANCELLED` | `status=SUSPENDED` or `closure_reason=INTERRUPTED` | `closed_at` |
+| `FINISHED` | `status=INACTIVE` or `closure_reason=COMPLETED` | `closed_at` |
+| `AFTER_FAILED_EXAM` | a `STATE` exam with `FAILED` and none with `PASSED` | that exam's `scheduled_at` |
+| `NEW` | no `CoursePayment` row at all | `created_at` |
+| `PAYMENT` | `payment.paid_at IS NULL` | `created_at` |
+| `FORMALITIES` | no `CourseRequirementStatus`, or `pkk_completed=False`, or `medical_certificate_completed=False` | `payment.paid_at` |
+| `AWAITING_INSTRUCTOR` | `assigned_instructor IS NULL` and `instructor_name=""` | `payment.paid_at` |
+| `AWAITING_FIRST_LESSON` | `practice_done <= 0` | `assigned_instructor_at` |
+| `EXAM_READY` | `practice_done >= practice_required` | `last_lesson_at` |
+| `ACTIVE_PRACTICE` | everything else | first `COMPLETED` lesson's `starts_at` |
+
+- **Order matters twice.** `AFTER_FAILED_EXAM` sits above the practice stages on purpose: a failed state exam sends a student back behind the wheel, and without that placement the one group the office has to call would hide among ordinary practice. `STAGE_DISPLAY_ORDER` is a separate tuple, because the order a person reads the journey in is not the order the conditions have to be evaluated in.
+- **`medianDaysInStage`:** the median of `now - <clock>` in whole days, computed in Python (`statistics.median`) rather than `PERCENTILE_CONT`, because the fast test lane is SQLite. It is **time since entering the stage**, never time since enrolment.
+- **`measuredCount`:** how many courses in the stage carry that clock. A suspension that never closed the course has no `closed_at`, so it counts toward `count` and not toward the median. The web panel states the gap when `measuredCount < count` rather than presenting a partial median as a full one.
+- **`overdueDays`:** a **product constant per stage**, not a school setting. AN-006 allows this explicitly until schools have enough history to set their own: 3 days for `NEW` (a sign-up nobody called goes and enrols elsewhere), 7 for `PAYMENT` and `AWAITING_INSTRUCTOR`, 14 for `FORMALITIES` and `AWAITING_FIRST_LESSON`, 30 for `EXAM_READY` and `AFTER_FAILED_EXAM`, 120 for `ACTIVE_PRACTICE`. The two terminal stages have `null`: nothing about a closed course is late. `overdueCount` counts only courses that have a clock, so it never exceeds `measuredCount`.
+- **Filters:** none. The report always covers the whole school.
+- **Exclusions:** courses closed more than about a year ago. Live courses are **never** excluded by age: a course nobody has touched in fourteen months is exactly the row this report exists to surface, and a window would hide it.
+- **Timezone:** the window boundary uses `timezone.localtime(now).date()`, Warsaw local like every other metric here. The day counts are computed from aware datetimes and are timezone-independent.
+- **School scoping:** the queryset is filtered by `school`; the endpoint resolves the caller through `get_school_student_membership`, the same gate as the rest of the analytics module.
+- **Zero vs no data:** all ten stages are always present, in `STAGE_DISPLAY_ORDER`, with `count: 0` where empty. `medianDaysInStage` is `null` rather than `0` when nothing in the stage carries a clock, because "we do not know" and "they all arrived today" are different answers. `unclassifiedCount` is structurally zero while the last stage matches everything, and is sent anyway so a course silently falling out of the pipeline would be visible instead of reading as a smaller school.
+- **Drill-down:** `GET .../students/?stage=<CODE>` filters the student list with **the same annotation**, via `apply_pipeline_stage_filter`. This is a correctness requirement, not a convenience: a stage reading 7 that opens a list of 5 is worse than no link, and `test_the_drill_down_returns_exactly_what_the_stage_counted` asserts the two agree stage by stage. The web panel reaches it as `/szkoly/<slug>/kursanci?etap=<CODE>`.
+- **Not reported:** AN-005's "przejscie do nastepnego etapu". A snapshot cannot state a transition rate without stage-event history, which this module deliberately does not keep (the same ruling as `L26-AN-07`), and the cohort conversion that *can* be stated is already delivered by the training funnel. Two numbers with one name is worse than one number.
+- **Reference test:** `apps/backend/tests/schools/test_student_pipeline.py` (29 tests; the partition and the drill-down agreement are asserted directly)

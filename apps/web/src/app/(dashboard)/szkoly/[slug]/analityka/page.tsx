@@ -11,10 +11,12 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { SchoolAnalyticsCharts } from './SchoolAnalyticsCharts';
 import { SchoolFunnelSection } from './SchoolFunnelSection';
+import { StudentPipelineSection } from './StudentPipelineSection';
 import { TrainingFunnelSection } from './TrainingFunnelSection';
 import {
     rawSchoolAnalyticsSchema,
     rawSchoolFunnelSchema,
+    rawStudentPipelineSchema,
     rawTrainingFunnelSchema,
 } from './analytics-schemas';
 
@@ -70,6 +72,13 @@ const SchoolAnalyticsPage = async ({
         { nullableStatuses: [401, 404] },
     );
 
+    // L26-AN-10: the snapshot next to the cohort — where the open courses stand.
+    const pipeline = await queryOrForbidden(
+        schoolsApiPaths.membershipStudentPipeline.format({ schoolSlug: slug }),
+        rawStudentPipelineSchema,
+        { nullableStatuses: [401, 404] },
+    );
+
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -94,6 +103,12 @@ const SchoolAnalyticsPage = async ({
                     )}
                     {training && !isForbidden(training) && (
                         <TrainingFunnelSection funnel={training} />
+                    )}
+                    {pipeline && !isForbidden(pipeline) && (
+                        <StudentPipelineSection
+                            pipeline={pipeline}
+                            schoolSlug={slug}
+                        />
                     )}
                     <SchoolAnalyticsCharts analytics={analytics} />
                 </>

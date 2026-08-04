@@ -74,3 +74,29 @@ const trainingFunnelSchema = z.object({
 export const rawTrainingFunnelSchema = createRawSchema(trainingFunnelSchema);
 
 export type TrainingFunnel = z.infer<typeof trainingFunnelSchema>;
+
+// L26-AN-10: a snapshot of where the open courses are standing. `overdueDays`
+// is the threshold the backend judged the stage against, sent so the panel can
+// name it instead of hard-coding the same number a second time, and
+// `measuredCount` says how much of the stage the median actually covers.
+const studentPipelineSchema = z.object({
+    windowFrom: dateSchema,
+    windowTo: dateSchema,
+    stages: z.array(
+        z.object({
+            stage: z.string(),
+            label: z.string(),
+            count: z.number(),
+            medianDaysInStage: z.number().nullable(),
+            overdueDays: z.number().nullable(),
+            overdueCount: z.number(),
+            measuredCount: z.number(),
+        }),
+    ),
+    totalCount: z.number(),
+    unclassifiedCount: z.number(),
+});
+
+export const rawStudentPipelineSchema = createRawSchema(studentPipelineSchema);
+
+export type StudentPipeline = z.infer<typeof studentPipelineSchema>;

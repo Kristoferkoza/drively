@@ -21,6 +21,7 @@ import {
     studentPaymentOptions,
     studentProgressOptions,
     studentSortOptions,
+    studentStageOptions,
     studentStatusOptions,
 } from '../lib/constants';
 
@@ -36,7 +37,16 @@ export const StudentListFilters = ({
     const categoryOptions = getLicenseCategoryShortOptions(categories);
 
     const [
-        { szukaj, kategoria, sortowanie, status, instruktor, platnosc, postep },
+        {
+            szukaj,
+            kategoria,
+            sortowanie,
+            status,
+            instruktor,
+            platnosc,
+            postep,
+            etap,
+        },
         setFilters,
     ] = useQueryStates(
         {
@@ -47,6 +57,7 @@ export const StudentListFilters = ({
             instruktor: parseAsString.withDefault(''),
             platnosc: parseAsString.withDefault(''),
             postep: parseAsString.withDefault(''),
+            etap: parseAsString.withDefault(''),
             strona: parseAsIndex.withDefault(0),
         },
         { shallow: false, startTransition, limitUrlUpdates: debounce(200) },
@@ -61,16 +72,22 @@ export const StudentListFilters = ({
     const setInstructor = createFilterValueSetter(setFilters, 'instruktor');
     const setPayment = createFilterValueSetter(setFilters, 'platnosc');
     const setProgress = createFilterValueSetter(setFilters, 'postep');
+    const setStage = createFilterValueSetter(setFilters, 'etap');
 
-    const activeFiltersCount = [status, instruktor, platnosc, postep].filter(
-        Boolean,
-    ).length;
+    const activeFiltersCount = [
+        status,
+        instruktor,
+        platnosc,
+        postep,
+        etap,
+    ].filter(Boolean).length;
 
     const clearSheetFilters = createClearFiltersHandler(setFilters, {
         status: '',
         instruktor: '',
         platnosc: '',
         postep: '',
+        etap: '',
     });
 
     return (
@@ -117,6 +134,14 @@ export const StudentListFilters = ({
                         options={studentProgressOptions}
                         value={postep}
                         onValueChange={setProgress}
+                        containerClassName="w-full"
+                    />
+                    <SingleSelect
+                        label="Etap kursu"
+                        placeholder="Wybierz etap"
+                        options={studentStageOptions}
+                        value={etap}
+                        onValueChange={setStage}
                         containerClassName="w-full"
                     />
                 </>

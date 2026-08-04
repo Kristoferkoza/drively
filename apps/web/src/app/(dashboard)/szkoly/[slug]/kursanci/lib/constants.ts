@@ -38,6 +38,23 @@ export const studentProgressOptions = [
     { value: 'practice_pending', label: 'Praktyka w toku' },
 ] satisfies SelectOption[];
 
+// L26-AN-10: the analytics pipeline's stages, in the order the journey reads.
+// Kept in step with `STAGE_DISPLAY_ORDER` in
+// `apps/backend/apps/schools/selectors/student_pipeline.py` — the backend owns
+// which stage a course is in, this list only names them.
+export const studentStageOptions = [
+    { value: 'NEW', label: 'Nowy zapis' },
+    { value: 'PAYMENT', label: 'Płatność' },
+    { value: 'FORMALITIES', label: 'Formalności' },
+    { value: 'AWAITING_INSTRUCTOR', label: 'Oczekiwanie na instruktora' },
+    { value: 'AWAITING_FIRST_LESSON', label: 'Oczekiwanie na pierwszą jazdę' },
+    { value: 'ACTIVE_PRACTICE', label: 'Aktywna praktyka' },
+    { value: 'EXAM_READY', label: 'Gotowy do egzaminu' },
+    { value: 'AFTER_FAILED_EXAM', label: 'Po niezdanym egzaminie' },
+    { value: 'FINISHED', label: 'Zakończony' },
+    { value: 'SUSPENDED_OR_CANCELLED', label: 'Zawieszony lub anulowany' },
+] satisfies SelectOption[];
+
 export const studentSortOptions = [
     { value: 'name-asc', label: 'Nazwisko A-Z' },
     { value: 'name-desc', label: 'Nazwisko Z-A' },

@@ -1,0 +1,477 @@
+"""Where every course is standing, and whether the drill-down agrees (L26-AN-10).
+
+Two failures are worth more attention than the rest and get most of the tests.
+
+**A course falling out of every stage.** The progress-band chart in
+`selectors/analytics.py` already shipped that bug once: a student above 100%
+matched no band and the panel quietly reported fewer people than the school had.
+So the partition is asserted directly - every course lands in exactly one stage
+and the counts sum to the total.
+
+**The report and the list disagreeing.** Clicking a stage that reads 7 and
+landing on a list of 5 is worse than no link at all, so every stage is checked
+count-against-list rather than trusting that one expression is used by both.
+"""
+
+from datetime import date, timedelta
+from decimal import Decimal
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseClosureReason,
+    CourseEnrollment,
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
+    CourseExamType,
+    CoursePayment,
+    CoursePaymentStatus,
+    CourseRequirementStatus,
+    SchoolStaffMembership,
+)
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
+from apps.schools.selectors.student_pipeline import (
+    STAGE_DISPLAY_ORDER,
+    STAGES,
+    annotate_pipeline_stage,
+    apply_pipeline_stage_filter,
+    build_student_pipeline,
+    pipeline_scope,
+    resolve_stage_code,
+)
+from tests.helpers.schools import create_school, create_user
+
+pytestmark = pytest.mark.django_db
+
+_counter = {"n": 0}
+
+
+def _enroll(school, **overrides):
+    """A course that has cleared every gate, unless an override says otherwise."""
+
+    _counter["n"] += 1
+    index = _counter["n"]
+    paid = overrides.pop("paid", True)
+    requirements_done = overrides.pop("requirements_done", True)
+    instructor = overrides.pop("instructor", None)
+
+    fields = {
+        "category": "B",
+        "course_label": "Standardowy",
+        "status": "ACTIVE",
+        "started_at": date(2026, 1, 10),
+        "practice_done": Decimal("10.00"),
+        "practice_required": Decimal("30.00"),
+        "instructor_name": "Jan Instruktor",
+        "last_lesson_at": timezone.now() - timedelta(days=2),
+    }
+    fields.update(overrides)
+
+    enrollment = CourseEnrollment.objects.create(
+        user=create_user(f"pipeline-{index}@example.com"),
+        school=school,
+        **fields,
+    )
+    if instructor is not None:
+        enrollment.assigned_instructor = instructor
+        enrollment.assigned_instructor_at = timezone.now() - timedelta(days=5)
+        enrollment.save(update_fields=["assigned_instructor", "assigned_instructor_at"])
+    if paid:
+        CoursePayment.objects.create(
+            user=enrollment.user,
+            enrollment=enrollment,
+            amount=300000,
+            status=CoursePaymentStatus.SUCCEEDED,
+            provider_reference=f"pipeline-{index}",
+            paid_at=timezone.now() - timedelta(days=20),
+        )
+    if requirements_done:
+        CourseRequirementStatus.objects.create(
+            enrollment=enrollment,
+            pkk_completed=True,
+            medical_certificate_completed=True,
+        )
+    return enrollment
+
+
+@pytest.fixture()
+def school():
+    return create_school("OSK Pipeline")
+
+
+def _stage_of(enrollment):
+    return (
+        annotate_pipeline_stage(CourseEnrollment.objects.filter(pk=enrollment.pk))
+        .values_list("pipeline_stage", flat=True)
+        .first()
+    )
+
+
+def _counts(school):
+    payload = build_student_pipeline(school)
+    return {stage["stage"]: stage["count"] for stage in payload["stages"]}
+
+
+def test_a_signup_that_never_paid_is_a_new_signup(school):
+    enrollment = _enroll(school, paid=False, requirements_done=False)
+
+    assert _stage_of(enrollment) == "NEW"
+
+
+def test_a_started_but_unpaid_payment_is_the_payment_stage(school):
+    enrollment = _enroll(school, paid=False, requirements_done=False)
+    CoursePayment.objects.create(
+        user=enrollment.user,
+        enrollment=enrollment,
+        amount=300000,
+        status=CoursePaymentStatus.FAILED,
+        provider_reference="pipeline-unpaid",
+    )
+
+    assert _stage_of(enrollment) == "PAYMENT"
+
+
+def test_a_missing_medical_certificate_holds_the_course_in_formalities(school):
+    enrollment = _enroll(school, requirements_done=False)
+    CourseRequirementStatus.objects.create(
+        enrollment=enrollment,
+        pkk_completed=True,
+        medical_certificate_completed=False,
+    )
+
+    assert _stage_of(enrollment) == "FORMALITIES"
+
+
+def test_a_course_with_no_requirement_row_is_also_in_formalities(school):
+    """The row is created on demand, so its absence means nothing was ticked."""
+    enrollment = _enroll(school, requirements_done=False)
+
+    assert _stage_of(enrollment) == "FORMALITIES"
+
+
+def test_a_paid_course_with_nobody_assigned_waits_for_an_instructor(school):
+    enrollment = _enroll(school, instructor_name="")
+
+    assert _stage_of(enrollment) == "AWAITING_INSTRUCTOR"
+
+
+def test_an_assigned_course_with_no_hours_waits_for_the_first_lesson(school):
+    enrollment = _enroll(school, practice_done=Decimal("0.00"))
+
+    assert _stage_of(enrollment) == "AWAITING_FIRST_LESSON"
+
+
+def test_a_course_part_way_through_the_hours_is_active_practice(school):
+    enrollment = _enroll(school, practice_done=Decimal("12.00"))
+
+    assert _stage_of(enrollment) == "ACTIVE_PRACTICE"
+
+
+def test_a_course_with_the_hours_done_is_ready_for_the_exam(school):
+    enrollment = _enroll(school, practice_done=Decimal("30.00"))
+
+    assert _stage_of(enrollment) == "EXAM_READY"
+
+
+def test_a_failed_state_exam_moves_the_course_out_of_practice(school):
+    """The one group the office has to call, so it must not hide among the rest."""
+    enrollment = _enroll(school, practice_done=Decimal("30.00"))
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.FAILED,
+        scheduled_at=timezone.now() - timedelta(days=9),
+    )
+
+    assert _stage_of(enrollment) == "AFTER_FAILED_EXAM"
+
+
+def test_passing_later_takes_the_course_back_out_of_that_stage(school):
+    enrollment = _enroll(school, practice_done=Decimal("30.00"))
+    for status in (CourseExamStatus.FAILED, CourseExamStatus.PASSED):
+        CourseExam.objects.create(
+            enrollment=enrollment,
+            school=school,
+            kind=CourseExamKind.STATE,
+            type=CourseExamType.PRACTICAL,
+            status=status,
+            scheduled_at=timezone.now() - timedelta(days=9),
+        )
+
+    assert _stage_of(enrollment) == "EXAM_READY"
+
+
+def test_an_internal_exam_failure_is_not_a_state_exam_failure(school):
+    """A school's own exam can be retaken next week; it is not this stage."""
+    enrollment = _enroll(school, practice_done=Decimal("30.00"))
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.FAILED,
+        scheduled_at=timezone.now() - timedelta(days=3),
+    )
+
+    assert _stage_of(enrollment) == "EXAM_READY"
+
+
+def test_a_completed_course_is_finished(school):
+    enrollment = _enroll(
+        school,
+        status="INACTIVE",
+        closed_at=timezone.now() - timedelta(days=4),
+        closure_reason=CourseClosureReason.COMPLETED,
+    )
+
+    assert _stage_of(enrollment) == "FINISHED"
+
+
+def test_an_interrupted_course_is_not_reported_as_finished(school):
+    """Both close the record book; only one of them is a school that delivered."""
+    enrollment = _enroll(
+        school,
+        status="INACTIVE",
+        closed_at=timezone.now() - timedelta(days=4),
+        closure_reason=CourseClosureReason.INTERRUPTED,
+    )
+
+    assert _stage_of(enrollment) == "SUSPENDED_OR_CANCELLED"
+
+
+def test_a_suspended_course_leaves_the_live_stages(school):
+    enrollment = _enroll(school, status="SUSPENDED")
+
+    assert _stage_of(enrollment) == "SUSPENDED_OR_CANCELLED"
+
+
+def test_every_course_lands_in_exactly_one_stage(school):
+    """The partition, asserted rather than assumed.
+
+    The progress-band chart in the same module shipped the opposite of this
+    once: a row matching no bucket disappeared from the count.
+    """
+
+    _enroll(school, paid=False, requirements_done=False)
+    _enroll(school, requirements_done=False)
+    _enroll(school, instructor_name="")
+    _enroll(school, practice_done=Decimal("0.00"))
+    _enroll(school, practice_done=Decimal("12.00"))
+    _enroll(school, practice_done=Decimal("30.00"))
+    _enroll(school, status="SUSPENDED")
+
+    payload = build_student_pipeline(school)
+
+    assert payload["unclassifiedCount"] == 0
+    assert sum(stage["count"] for stage in payload["stages"]) == payload["totalCount"]
+    assert payload["totalCount"] == CourseEnrollment.objects.filter(school=school).count()
+
+
+def test_the_drill_down_returns_exactly_what_the_stage_counted(school):
+    """Clicking a stage that reads 7 must not open a list of 5."""
+    _enroll(school, paid=False, requirements_done=False)
+    _enroll(school, requirements_done=False)
+    _enroll(school, instructor_name="")
+    _enroll(school, practice_done=Decimal("0.00"))
+    _enroll(school, practice_done=Decimal("12.00"))
+    _enroll(school, practice_done=Decimal("30.00"))
+    _enroll(school, status="SUSPENDED")
+
+    counts = _counts(school)
+    base = CourseEnrollment.objects.filter(school=school)
+
+    for code in STAGE_DISPLAY_ORDER:
+        listed = apply_pipeline_stage_filter(base, code).count()
+        assert listed == counts[code], f"stage {code} counted {counts[code]}, listed {listed}"
+
+
+def test_an_unknown_stage_parameter_is_ignored_rather_than_guessed(school):
+    assert resolve_stage_code("ACTIVE_PRACTICE") == "ACTIVE_PRACTICE"
+    assert resolve_stage_code("active_practice") == "ACTIVE_PRACTICE"
+    assert resolve_stage_code("NIE_MA_TAKIEGO") is None
+    assert resolve_stage_code("") is None
+    assert resolve_stage_code(None) is None
+
+
+def test_one_school_does_not_appear_in_another_pipeline(school):
+    _enroll(school, practice_done=Decimal("12.00"))
+    other = create_school("OSK Obok")
+    _enroll(other, practice_done=Decimal("12.00"))
+
+    assert _counts(school)["ACTIVE_PRACTICE"] == 1
+    assert _counts(other)["ACTIVE_PRACTICE"] == 1
+
+
+def test_a_long_closed_course_leaves_the_window_but_a_live_one_never_does(school):
+    """A course nobody touched in two years is the row this panel exists for."""
+    _enroll(
+        school,
+        status="INACTIVE",
+        closed_at=timezone.now() - timedelta(days=800),
+        closure_reason=CourseClosureReason.COMPLETED,
+    )
+    _enroll(
+        school,
+        practice_done=Decimal("12.00"),
+        started_at=date(2024, 1, 5),
+    )
+
+    counts = _counts(school)
+
+    assert counts["FINISHED"] == 0
+    assert counts["ACTIVE_PRACTICE"] == 1
+
+
+def test_the_median_measures_time_since_entering_the_stage(school):
+    """Three courses waiting 2, 6 and 10 days for a first lesson: the median is 6."""
+    for days in (2, 6, 10):
+        enrollment = _enroll(school, practice_done=Decimal("0.00"))
+        CourseEnrollment.objects.filter(pk=enrollment.pk).update(
+            assigned_instructor_at=timezone.now() - timedelta(days=days)
+        )
+
+    stage = next(
+        item
+        for item in build_student_pipeline(school)["stages"]
+        if item["stage"] == "AWAITING_FIRST_LESSON"
+    )
+
+    assert stage["count"] == 3
+    assert stage["measuredCount"] == 3
+    assert stage["medianDaysInStage"] == 6
+
+
+def test_a_stage_with_no_start_date_reports_no_median_rather_than_zero(school):
+    enrollment = _enroll(school, practice_done=Decimal("0.00"))
+    CourseEnrollment.objects.filter(pk=enrollment.pk).update(assigned_instructor_at=None)
+
+    stage = next(
+        item
+        for item in build_student_pipeline(school)["stages"]
+        if item["stage"] == "AWAITING_FIRST_LESSON"
+    )
+
+    assert stage["count"] == 1
+    assert stage["measuredCount"] == 0
+    assert stage["medianDaysInStage"] is None
+
+
+def test_only_courses_past_the_stage_threshold_are_counted_as_overdue(school):
+    """The threshold for a first lesson is 14 days, so 13 is not late and 20 is."""
+    for days in (13, 20, 40):
+        enrollment = _enroll(school, practice_done=Decimal("0.00"))
+        CourseEnrollment.objects.filter(pk=enrollment.pk).update(
+            assigned_instructor_at=timezone.now() - timedelta(days=days)
+        )
+
+    stage = next(
+        item
+        for item in build_student_pipeline(school)["stages"]
+        if item["stage"] == "AWAITING_FIRST_LESSON"
+    )
+
+    assert stage["overdueDays"] == 14
+    assert stage["overdueCount"] == 2
+
+
+def test_nothing_about_a_closed_course_is_ever_late(school):
+    _enroll(
+        school,
+        status="INACTIVE",
+        closed_at=timezone.now() - timedelta(days=200),
+        closure_reason=CourseClosureReason.COMPLETED,
+    )
+
+    stage = next(
+        item for item in build_student_pipeline(school)["stages"] if item["stage"] == "FINISHED"
+    )
+
+    assert stage["overdueDays"] is None
+    assert stage["overdueCount"] == 0
+
+
+def test_an_empty_school_reports_every_stage_at_zero(school):
+    """An empty pipeline is still a pipeline: ten rows, all zero, no missing keys."""
+    payload = build_student_pipeline(school)
+
+    assert [stage["stage"] for stage in payload["stages"]] == list(STAGE_DISPLAY_ORDER)
+    assert payload["totalCount"] == 0
+    assert all(stage["count"] == 0 for stage in payload["stages"])
+    assert all(stage["medianDaysInStage"] is None for stage in payload["stages"])
+
+
+def test_the_display_order_covers_every_stage_that_can_be_assigned(school):
+    """A stage missing from the display order would be counted and never shown."""
+    assert set(STAGE_DISPLAY_ORDER) == {stage.code for stage in STAGES}
+    assert len(STAGE_DISPLAY_ORDER) == len(STAGES)
+
+
+def test_the_report_does_not_grow_a_query_per_course(school):
+    """One pass over the rows, whatever the school's size."""
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    for _ in range(3):
+        _enroll(school, practice_done=Decimal("12.00"))
+    with CaptureQueriesContext(connection) as few:
+        build_student_pipeline(school)
+
+    for _ in range(9):
+        _enroll(school, practice_done=Decimal("12.00"))
+    with CaptureQueriesContext(connection) as many:
+        build_student_pipeline(school)
+
+    assert len(few.captured_queries) > 0
+    assert len(many.captured_queries) == len(few.captured_queries)
+
+
+def test_the_endpoint_answers_for_a_member_of_the_school(school):
+    owner = create_user("pipeline-owner@example.com")
+    SchoolStaffMembership.objects.create(
+        user=owner,
+        school=school,
+        position="Właścicielka",
+        permissions=OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    _enroll(school, practice_done=Decimal("12.00"))
+    client = APIClient()
+    client.force_authenticate(user=owner)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/student-pipeline/")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body["stages"]) == len(STAGE_DISPLAY_ORDER)
+    assert body["totalCount"] == 1
+
+
+def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
+    outsider = create_user("pipeline-outsider@example.com")
+    SchoolStaffMembership.objects.create(
+        user=outsider,
+        school=create_school("OSK Cudza"),
+        position="Właścicielka",
+        permissions=OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    client = APIClient()
+    client.force_authenticate(user=outsider)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/student-pipeline/")
+
+    assert response.status_code in (403, 404)
+
+
+def test_the_scope_keeps_live_courses_of_any_age(school):
+    """Guards the window rule itself rather than only its effect on one count."""
+    _enroll(school, practice_done=Decimal("12.00"))
+
+    scoped = pipeline_scope(school, window_start=date(2026, 8, 1))
+
+    assert scoped.count() == 1

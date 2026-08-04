@@ -5,12 +5,14 @@ from rest_framework.views import APIView
 
 from ..selectors.analytics import build_school_analytics
 from ..selectors.funnel_report import build_school_funnel, resolve_window_days
+from ..selectors.student_pipeline import build_student_pipeline
 from ..selectors.training_funnel import (
     build_training_funnel,
     resolve_window_days as resolve_training_window_days,
 )
 from ..serializers.analytics import SchoolAnalyticsSerializer
 from ..serializers.funnel_report import SchoolFunnelSerializer
+from ..serializers.student_pipeline import StudentPipelineSerializer
 from ..serializers.training_funnel import TrainingFunnelSerializer
 from .memberships import get_school_student_membership
 
@@ -66,3 +68,21 @@ class SchoolTrainingFunnelView(APIView):
         window_days = resolve_training_window_days(request.query_params.get("dni"))
         payload = build_training_funnel(membership.school, window_days=window_days)
         return Response(TrainingFunnelSerializer(payload).data)
+
+
+@extend_schema(responses=StudentPipelineSerializer)
+class SchoolStudentPipelineView(APIView):
+    """Where the courses running today are standing, and for how long (L26-AN-10).
+
+    The training funnel above follows a cohort forward. This one is a snapshot:
+    of the courses open right now, how many sit at each stage and how many have
+    sat there longer than they should. Same school-scoped gate as the rest of the
+    analytics module.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        payload = build_student_pipeline(membership.school)
+        return Response(StudentPipelineSerializer(payload).data)
