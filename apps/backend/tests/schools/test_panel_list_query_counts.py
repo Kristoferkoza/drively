@@ -28,6 +28,7 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
+    SchoolCourseOffer,
     SchoolStaffMembership,
     SchoolVehicle,
 )
@@ -225,4 +226,50 @@ def test_finances_overview_does_not_query_per_payment(panel):
         f"/api/v1/schools/memberships/{school.slug}/finances/",
         lambda: _add_checkouts(school, BASE_ROWS, offset=BASE_ROWS),
         "finanse szkoły",
+    )
+
+
+def _add_public_schools(count, offset=0):
+    """Schools a stranger can actually find.
+
+    An offer is not decoration here: the search joins on active course offers,
+    so a school without one never reaches the result set and a guard built from
+    bare schools measures an empty list twice.
+    """
+
+    category = get_category("B")
+    for index in range(offset, offset + count):
+        school = create_school(f"OSK Publiczna {index}")
+        SchoolCourseOffer.objects.create(
+            school=school,
+            category=category,
+            base_price=4000 + index,
+        )
+
+
+def test_public_search_returns_something_to_count():
+    """Guards the guard below: an empty result set proves nothing about N+1."""
+    _add_public_schools(BASE_ROWS)
+
+    response = APIClient().get("/api/v1/schools/search/")
+
+    assert response.status_code == 200
+    assert len(response.json()["items"]) == BASE_ROWS
+
+
+def test_public_search_does_not_query_per_school():
+    """The marketplace's front door (L26-RUN-07).
+
+    Not a panel list, and here on purpose: it is the one route every visitor
+    pays for before seeing anything else, and it was measured at 103 queries for
+    10 results.
+    """
+
+    _add_public_schools(BASE_ROWS)
+
+    _assert_no_growth(
+        APIClient(),
+        "/api/v1/schools/search/",
+        lambda: _add_public_schools(BASE_ROWS, offset=BASE_ROWS),
+        "wyszukiwarka publiczna",
     )

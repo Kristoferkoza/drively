@@ -8,19 +8,18 @@ are the ones with a written budget.
 
 | Path | Budget (p95) | Tolerance | Measured 2026-08-04 |
 | --- | --- | --- | --- |
-| Public school search | 400 ms | 2.5× | p50 460 ms, **p95 776 ms** |
-| School calendar, one month | 600 ms | 2.5× | p50 123 ms, p95 138 ms |
-| Checkout creation | 900 ms | 2.5× | p50 223 ms, p95 269 ms |
+| Public school search | 400 ms | 2.5× | p50 204 ms, p95 268 ms |
+| School calendar, one month | 600 ms | 2.5× | p50 129 ms, p95 188 ms |
+| Checkout creation | 900 ms | 2.5× | p50 237 ms, p95 301 ms |
 
 Measured with 25 samples on Windows 11 with podman (WSL2), the backend in a
 container, against `seed_demo_data --with-synthetic-school-data`. A baseline to
 notice movement against, not a promise about production hardware.
 
-**The public search does not meet its budget and the number stays at 400 ms
-anyway.** Recording 800 ms because that is what it does today would turn a
-defect into a specification. The cause is known and measured: 103 queries for
-10 results, roughly ten per school returned. `L26-RUN-07` tracks the fix, and
-until it lands the script reports that path as `drift`.
+**The public search met its budget only after `L26-RUN-07`.** First measured at
+p95 776 ms and 103 queries for 10 results, it now answers in 268 ms with 15
+queries. The budget stayed at 400 ms through that: recording 800 because that is
+what it did on the day would have turned a defect into a specification.
 
 ## Running the measurement
 

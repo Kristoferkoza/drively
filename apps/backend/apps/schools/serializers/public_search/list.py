@@ -159,12 +159,20 @@ class PublicCourseOfferPreviewSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(PublicCourseVariantPreviewSerializer(many=True))
     def get_variants(self, offer):
-        variants = offer.variants.filter(is_active=True, accepts_enrollments=True)
+        # A filtered manager call ignores a prefetch, which is how this route
+        # ended up asking the database twice per offer (L26-RUN-07). The
+        # selector now hands the filtered rows over on an attribute, and the
+        # query below is the fallback for callers that did not prefetch.
+        variants = getattr(offer, "prefetched_active_variants", None)
+        if variants is None:
+            variants = offer.variants.filter(is_active=True, accepts_enrollments=True)
         return PublicCourseVariantPreviewSerializer(variants, many=True).data
 
     @extend_schema_field(PublicCourseTheoryOptionSerializer(many=True))
     def get_theoryOptions(self, offer):
-        options = offer.theory_options.filter(is_active=True)
+        options = getattr(offer, "prefetched_active_theory_options", None)
+        if options is None:
+            options = offer.theory_options.filter(is_active=True)
         return PublicCourseTheoryOptionSerializer(options, many=True).data
 
 

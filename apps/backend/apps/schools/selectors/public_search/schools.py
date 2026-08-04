@@ -5,7 +5,12 @@ from django.utils import timezone
 
 from apps.licensing.services import build_eligibility
 
-from ...models import DrivingSchool, SchoolService
+from ...models import (
+    DrivingSchool,
+    SchoolCourseTheoryOption,
+    SchoolCourseVariant,
+    SchoolService,
+)
 from ..course_offers import active_course_offers
 from ..pass_rate import (
     annotate_practical_exam_pass_rate,
@@ -163,10 +168,37 @@ def get_public_school_search_page(*, query_params, user, offset, limit):
     if filters.city:
         schools = schools.filter(city__icontains=filters.city)
 
+    # The serializer reads variants and theory options through a *filtered*
+    # manager call, and a filtered call ignores a plain prefetch. Left as it was,
+    # the front door of the marketplace asked the database twice per offer on
+    # every visit (L26-RUN-07).
+    #
+    # They hang off the offers queryset rather than being written as
+    # `course_offers__variants`, because a prefetch cannot traverse a relation
+    # that was itself collected into `to_attr`: the offers the serializer reads
+    # are that list, not the manager Django would follow.
+    offers_with_details = offers_queryset.order_by(
+        "category__display_order", "base_price"
+    ).prefetch_related(
+        Prefetch(
+            "variants",
+            queryset=SchoolCourseVariant.objects.filter(
+                is_active=True,
+                accepts_enrollments=True,
+            ),
+            to_attr="prefetched_active_variants",
+        ),
+        Prefetch(
+            "theory_options",
+            queryset=SchoolCourseTheoryOption.objects.filter(is_active=True),
+            to_attr="prefetched_active_theory_options",
+        ),
+    )
+
     schools = schools.prefetch_related(
         Prefetch(
             "course_offers",
-            queryset=offers_queryset.order_by("category__display_order", "base_price"),
+            queryset=offers_with_details,
             to_attr="prefetched_active_offers",
         )
     ).order_by("name")
