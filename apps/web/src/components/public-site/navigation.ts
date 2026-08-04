@@ -1,5 +1,5 @@
 import { BRAND_EMAIL } from '@/lib/brand';
-import { publicRoutes } from '@/lib/routes';
+import { legalRoutes, publicRoutes } from '@/lib/routes';
 
 export interface PublicSiteNavItem {
     href: string;
@@ -26,7 +26,11 @@ export const footerMainLinks: PublicSiteNavItem[] = [
 ];
 
 export const footerLegalLinks: PublicSiteNavItem[] = [
-    { href: '/polityka-prywatnosci', label: 'Polityka prywatności' },
-    { href: '/regulamin', label: 'Regulamin' },
+    { href: legalRoutes.privacy.format(), label: 'Polityka prywatności' },
+    { href: legalRoutes.terms.format(), label: 'Regulamin' },
+    {
+        href: legalRoutes.courseTerms.format(),
+        label: 'Warunki uczestnictwa w kursie',
+    },
     { href: `mailto:${BRAND_EMAIL}`, label: BRAND_EMAIL },
 ];

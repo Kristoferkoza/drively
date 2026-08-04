@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next';
 import { learnerJourneyStepGuides } from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/stepGuides';
 import { getPublicDriverZonePosts } from '@/app/(public)/strefa-kierowcy/lib/api';
 import { getPublicSitemapData } from '@/app/(public)/szkoly-jazdy/lib/api';
-import { driverZoneRoutes, publicRoutes } from '@/lib/routes';
+import { driverZoneRoutes, legalRoutes, publicRoutes } from '@/lib/routes';
 import { absoluteUrl } from '@/lib/site-origin';
 
 // The backend caps a page at 100, and a sitemap that silently stops at the
@@ -52,11 +52,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: 'weekly' as const,
             priority: 0.7,
         })),
-        { url: absoluteUrl('/regulamin'), changeFrequency: 'monthly' },
-        {
-            url: absoluteUrl('/polityka-prywatnosci'),
-            changeFrequency: 'monthly',
-        },
+        // Every legal document, straight from the registry: a document a buyer
+        // must accept is one a search engine should be able to reach, and
+        // listing them by hand is how one of them stayed unwritten.
+        ...Object.values(legalRoutes).map((route) => ({
+            url: absoluteUrl(route.format()),
+            changeFrequency: 'monthly' as const,
+        })),
     ];
 
     // Every published article, by uuid (L26-DZ-04). These are the pages worth
