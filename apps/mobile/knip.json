@@ -6,5 +6,5 @@
         "src/test/**/*.{ts,tsx}"
     ],
     "project": ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"],
-    "ignoreDependencies": ["expo-font", "expo-updates"]
+    "ignoreDependencies": ["expo-font", "expo-system-ui", "expo-updates"]
 }

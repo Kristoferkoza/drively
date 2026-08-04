@@ -44,6 +44,11 @@ reason recorded here, because JSON cannot hold a comment:
   load-bearing: `@expo-google-fonts/*` re-exports `useFonts`, which imports
   `loadAsync` from `expo-font`, and those packages declare no dependencies at
   all. Removing it breaks font loading at runtime.
+- **`expo-system-ui`** has no import site anywhere and is still load-bearing:
+  Android ignores `userInterfaceStyle: "automatic"` from `app.json` unless the
+  package is installed, so removing it turns dark mode off on every Android
+  device while types, lint and tests all stay green. Verified on a device
+  (L26-HYG-12) and pinned by `src/theme/systemTheme.test.ts`.
 - **`expo-updates`** is assumed by knip's Expo plugin, not by this app. The
   product baseline is the Expo Go workflow, and EAS Update is out of an agent's
   reach by policy.
