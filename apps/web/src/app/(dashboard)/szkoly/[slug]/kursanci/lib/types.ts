@@ -6,6 +6,7 @@ export interface SchoolStudentsParams {
     paymentStatus?: string;
     progress?: string;
     stage?: string;
+    receivables?: string;
     sortBy?: string;
     limit: number;
     offset: number;

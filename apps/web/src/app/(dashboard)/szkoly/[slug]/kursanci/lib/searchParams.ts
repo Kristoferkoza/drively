@@ -10,5 +10,6 @@ export const loadSchoolStudentsSearchParams = createPaginationLoader({
     platnosc: parseAsString.withDefault(''),
     postep: parseAsString.withDefault(''),
     etap: parseAsString.withDefault(''),
+    naleznosci: parseAsString.withDefault(''),
     sortowanie: parseAsString.withDefault('name-asc'),
 });

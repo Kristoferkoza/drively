@@ -5,6 +5,7 @@ from django.urls import path
 from ..api.analytics import (
     SchoolAnalyticsView,
     SchoolFunnelView,
+    SchoolReceivablesAgingView,
     SchoolServiceSlaView,
     SchoolStudentPipelineView,
     SchoolTrainingFunnelView,
@@ -406,6 +407,11 @@ urlpatterns = [
         "/installments/<uuid:installment_uuid>/payment/",
         SchoolStudentInstallmentPaymentView.as_view(),
         name="school-student-installment-payment",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/analytics/receivables-aging/",
+        SchoolReceivablesAgingView.as_view(),
+        name="school-analytics-receivables-aging",
     ),
     path(
         "memberships/<slug:school_uuid>/analytics/service-sla/",

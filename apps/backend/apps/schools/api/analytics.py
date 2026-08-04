@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 
 from ..selectors.analytics import build_school_analytics
 from ..selectors.funnel_report import build_school_funnel, resolve_window_days
+from ..selectors.receivables_aging import build_receivables_aging
 from ..selectors.service_sla import (
     build_school_sla,
     resolve_window_days as resolve_sla_window_days,
@@ -16,10 +17,11 @@ from ..selectors.training_funnel import (
 )
 from ..serializers.analytics import SchoolAnalyticsSerializer
 from ..serializers.funnel_report import SchoolFunnelSerializer
+from ..serializers.receivables_aging import ReceivablesAgingSerializer
 from ..serializers.service_sla import SchoolSlaSerializer
 from ..serializers.student_pipeline import StudentPipelineSerializer
 from ..serializers.training_funnel import TrainingFunnelSerializer
-from .memberships import get_school_student_membership
+from .memberships import get_school_finance_membership, get_school_student_membership
 
 
 @extend_schema(responses=SchoolAnalyticsSerializer)
@@ -110,3 +112,21 @@ class SchoolServiceSlaView(APIView):
         window_days = resolve_sla_window_days(request.query_params.get("dni"))
         payload = build_school_sla(membership.school, window_days=window_days)
         return Response(SchoolSlaSerializer(payload).data)
+
+
+@extend_schema(responses=ReceivablesAgingSerializer)
+class SchoolReceivablesAgingView(APIView):
+    """What the school is owed and for how long (L26-AN-10 slice 3/8).
+
+    Gated on `finances:view`, not on the student gate the rest of this module
+    uses. Every number here is money, and the analytics gate is deliberately
+    wider than the finance one: serving this payload through it would hand
+    outstanding balances to anybody who may read the roster.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_finance_membership(request.user, school_uuid)
+        payload = build_receivables_aging(membership.school)
+        return Response(ReceivablesAgingSerializer(payload).data)

@@ -20,6 +20,7 @@ import {
     studentInstructorOptions,
     studentPaymentOptions,
     studentProgressOptions,
+    studentReceivablesOptions,
     studentSortOptions,
     studentStageOptions,
     studentStatusOptions,
@@ -46,6 +47,7 @@ export const StudentListFilters = ({
             platnosc,
             postep,
             etap,
+            naleznosci,
         },
         setFilters,
     ] = useQueryStates(
@@ -58,6 +60,7 @@ export const StudentListFilters = ({
             platnosc: parseAsString.withDefault(''),
             postep: parseAsString.withDefault(''),
             etap: parseAsString.withDefault(''),
+            naleznosci: parseAsString.withDefault(''),
             strona: parseAsIndex.withDefault(0),
         },
         { shallow: false, startTransition, limitUrlUpdates: debounce(200) },
@@ -73,6 +76,7 @@ export const StudentListFilters = ({
     const setPayment = createFilterValueSetter(setFilters, 'platnosc');
     const setProgress = createFilterValueSetter(setFilters, 'postep');
     const setStage = createFilterValueSetter(setFilters, 'etap');
+    const setReceivables = createFilterValueSetter(setFilters, 'naleznosci');
 
     const activeFiltersCount = [
         status,
@@ -80,6 +84,7 @@ export const StudentListFilters = ({
         platnosc,
         postep,
         etap,
+        naleznosci,
     ].filter(Boolean).length;
 
     const clearSheetFilters = createClearFiltersHandler(setFilters, {
@@ -88,6 +93,7 @@ export const StudentListFilters = ({
         platnosc: '',
         postep: '',
         etap: '',
+        naleznosci: '',
     });
 
     return (
@@ -142,6 +148,14 @@ export const StudentListFilters = ({
                         options={studentStageOptions}
                         value={etap}
                         onValueChange={setStage}
+                        containerClassName="w-full"
+                    />
+                    <SingleSelect
+                        label="Należności"
+                        placeholder="Wybierz wiek zaległości"
+                        options={studentReceivablesOptions}
+                        value={naleznosci}
+                        onValueChange={setReceivables}
                         containerClassName="w-full"
                     />
                 </>

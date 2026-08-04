@@ -130,3 +130,30 @@ const schoolSlaSchema = z.object({
 export const rawSchoolSlaSchema = createRawSchema(schoolSlaSchema);
 
 export type SchoolSla = z.infer<typeof schoolSlaSchema>;
+
+// L26-AN-10 slice 3/8: what the school is owed, by age. Amounts are whole
+// złote like everywhere else in the product. This endpoint is gated on
+// `finances:view` rather than the wider student gate the rest of the module
+// uses, so a reader without it gets a 403 and the section is replaced by a
+// note rather than by an empty box.
+const receivablesAgingSchema = z.object({
+    asOf: dateSchema,
+    buckets: z.array(
+        z.object({
+            bucket: z.string(),
+            label: z.string(),
+            amount: z.number(),
+            studentCount: z.number(),
+            installmentCount: z.number(),
+        }),
+    ),
+    totalAmount: z.number(),
+    overdueAmount: z.number(),
+    overdueStudentCount: z.number(),
+});
+
+export const rawReceivablesAgingSchema = createRawSchema(
+    receivablesAgingSchema,
+);
+
+export type ReceivablesAging = z.infer<typeof receivablesAgingSchema>;

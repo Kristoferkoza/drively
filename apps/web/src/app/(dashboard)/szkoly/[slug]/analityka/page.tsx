@@ -9,12 +9,14 @@ import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
+import { ReceivablesAgingSection } from './ReceivablesAgingSection';
 import { SchoolAnalyticsCharts } from './SchoolAnalyticsCharts';
 import { SchoolFunnelSection } from './SchoolFunnelSection';
 import { ServiceSlaSection } from './ServiceSlaSection';
 import { StudentPipelineSection } from './StudentPipelineSection';
 import { TrainingFunnelSection } from './TrainingFunnelSection';
 import {
+    rawReceivablesAgingSchema,
     rawSchoolAnalyticsSchema,
     rawSchoolFunnelSchema,
     rawSchoolSlaSchema,
@@ -88,6 +90,15 @@ const SchoolAnalyticsPage = async ({
         { nullableStatuses: [401, 404] },
     );
 
+    // L26-AN-10 slice 3/8: what the school is owed. Gated on `finances:view`,
+    // which is narrower than this page, so a 403 here is an ordinary outcome
+    // for a reader who may see the roster but not the money.
+    const aging = await queryOrForbidden(
+        schoolsApiPaths.membershipReceivablesAging.format({ schoolSlug: slug }),
+        rawReceivablesAgingSchema,
+        { nullableStatuses: [401, 404] },
+    );
+
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -122,6 +133,19 @@ const SchoolAnalyticsPage = async ({
                     {sla && !isForbidden(sla) && (
                         <ServiceSlaSection sla={sla} />
                     )}
+                    {aging &&
+                        (isForbidden(aging) ? (
+                            <ForbiddenState
+                                title="Należności są poza Twoim zakresem"
+                                description="Zestawienie zaległości to dane finansowe szkoły. Poproś właściciela o uprawnienie „Finanse: podgląd”, jeśli ich potrzebujesz."
+                                titleAs="h2"
+                            />
+                        ) : (
+                            <ReceivablesAgingSection
+                                aging={aging}
+                                schoolSlug={slug}
+                            />
+                        ))}
                     <SchoolAnalyticsCharts analytics={analytics} />
                 </>
             )}

@@ -23,6 +23,7 @@ from ..serializers.student_wait_estimates import (
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset
 from .object_scope import visible_to
+from .receivables_aging import apply_receivables_bucket_filter, resolve_bucket_code
 from .student_pipeline import apply_pipeline_stage_filter, resolve_stage_code
 
 
@@ -292,6 +293,13 @@ def apply_school_student_filters(queryset, request):
     stage = resolve_stage_code(request.query_params.get("stage"))
     if stage:
         queryset = apply_pipeline_stage_filter(queryset, stage)
+
+    # The receivables aging drill-down (L26-AN-10 slice 3/8), same rule as the
+    # stage filter above: the report and the list share one definition of the
+    # bucket rather than two that mean roughly the same thing.
+    receivables = resolve_bucket_code(request.query_params.get("receivables"))
+    if receivables:
+        queryset = apply_receivables_bucket_filter(queryset, receivables)
 
     return queryset
 

@@ -62,6 +62,7 @@ const SchoolExamsPage = async ({
             paymentStatus: '',
             progress: '',
             stage: '',
+            receivables: '',
             sortBy: 'name-asc',
             limit: 200,
             offset: 0,

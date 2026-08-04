@@ -55,6 +55,18 @@ export const studentStageOptions = [
     { value: 'SUSPENDED_OR_CANCELLED', label: 'Zawieszony lub anulowany' },
 ] satisfies SelectOption[];
 
+// L26-AN-10 slice 3/8: the receivables aging buckets, oldest debt last. Kept
+// in step with `BUCKETS` in
+// `apps/backend/apps/schools/selectors/receivables_aging.py`: the backend owns
+// which bucket an instalment falls into, this list only names them.
+export const studentReceivablesOptions = [
+    { value: 'NOT_DUE', label: 'Niewymagalne' },
+    { value: 'OVERDUE_1_7', label: '1-7 dni po terminie' },
+    { value: 'OVERDUE_8_30', label: '8-30 dni po terminie' },
+    { value: 'OVERDUE_31_60', label: '31-60 dni po terminie' },
+    { value: 'OVERDUE_60_PLUS', label: 'Powyżej 60 dni po terminie' },
+] satisfies SelectOption[];
+
 export const studentSortOptions = [
     { value: 'name-asc', label: 'Nazwisko A-Z' },
     { value: 'name-desc', label: 'Nazwisko Z-A' },

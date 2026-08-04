@@ -302,3 +302,39 @@ everything asked was answered.
 - **School scoping:** every queryset is filtered through the school (`enrollment__school` where the model has no direct FK); the endpoint resolves the caller through `get_school_student_membership`, the same gate as the rest of the analytics module. Note that `CourseChatMessage`, `CourseDocument` and `CourseDocumentAttachment` use `TenantScopedManager`, so this selector cannot be called outside a request without `global_scope()`.
 - **Zero vs no data:** all seven metrics are always present. `medianHours` and `p90Hours` are `null` rather than `0` when nothing closed in the window. `isMeasured` is false when no interval of any kind started.
 - **Reference test:** `apps/backend/tests/schools/test_service_sla.py` (23 tests; most of them are about open intervals and the chat pairing)
+
+
+## Aging naleznosci (receivables by age)
+
+**Question:** What is the school owed, how old is each part of it, and how many
+people does it involve?
+
+This is AN-011 (`L26-AN-10` slice 3/8). AN-011 is marked "wymaga modelu
+naleznosci i rat" in the spec because it was written before one existed;
+`CourseInstallment.due_on` now carries the due date, so this needs no migration
+and no invented deadline.
+
+- **Source:** `apps/schools/selectors/receivables_aging.py:build_receivables_aging`
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/receivables-aging/`, served by `SchoolReceivablesAgingView` (`apps/schools/api/analytics.py`)
+- **Data source:** `CourseInstallment.objects.filter(enrollment__school=school, paid_at__isnull=True)`. One query; the bucketing happens in Python.
+- **Formula:** `days_overdue = (today - due_on).days`, then the first bucket whose bounds contain it.
+
+| Bucket | Days overdue | `due_on` range |
+|---|---|---|
+| `NOT_DUE` | up to 0 | `due_on >= today` |
+| `OVERDUE_1_7` | 1..7 | `today-7 .. today-1` |
+| `OVERDUE_8_30` | 8..30 | `today-30 .. today-8` |
+| `OVERDUE_31_60` | 31..60 | `today-60 .. today-31` |
+| `OVERDUE_60_PLUS` | 61 and up | `due_on <= today-61` |
+
+- **An instalment due today is not overdue.** `NOT_DUE` is closed at 0 days, so the first day of lateness is the day after the due date.
+- **The bounds swap, and the ranges are produced once.** Older debt means an *earlier* due date, so a bucket’s maximum days-overdue produces its earliest date. `bucket_date_range` is the only place that conversion happens, and both the report and the student-list drill-down call it. Getting it backwards is the easiest way to write an aging report that quietly shows empty buckets.
+- **A failed payment is not a debt.** This is the warning AN-011 spends its last sentence on. Every number here comes from the agreed instalment schedule and its `paid_at`; a card declined at the gateway lives in `CoursePayment` and never enters this report, because a declined attempt changes neither what was agreed nor what has been settled.
+- **`studentCount` counts people, `amount` counts money.** Somebody with three overdue instalments in one bucket is one person the office has to call and three amounts to add up. `overdueStudentCount` is distinct across all four overdue buckets, because one person can be late on two instalments of different ages and is still one person.
+- **Drill-down:** `GET .../students/?receivables=<BUCKET>` filters the roster with the same date range, through `apply_receivables_bucket_filter`, and applies `distinct()` because the instalment join is multi-valued. Without it a student with three overdue instalments would be listed three times and the list would disagree with the count. The web panel reaches it as `/szkoly/<slug>/kursanci?naleznosci=<BUCKET>`.
+- **Filters:** none. The report always covers the whole school.
+- **Exclusions:** paid instalments. There is no time window: debt does not stop being owed because it is old, and the oldest bucket is where the worst of it sits.
+- **Timezone:** `due_on` is a `DateField` and `today` is `timezone.localdate()`, i.e. Warsaw local like every other metric here.
+- **School scoping and permission:** the queryset is filtered through `enrollment__school`, and the endpoint resolves the caller with `get_school_finance_membership`, i.e. **`finances:view`** — not the wider student gate the rest of the analytics module uses. Every number in this payload is money, and serving it through the analytics gate would hand every outstanding balance to anybody who may read the roster. The web page renders `ForbiddenState` for a reader without it rather than an empty section.
+- **Zero vs no data:** all five buckets are always present, in order, with `amount: 0` where empty.
+- **Reference test:** `apps/backend/tests/schools/test_receivables_aging.py` (24 tests; every bucket edge is asserted from both sides, and the finance gate has its own)
