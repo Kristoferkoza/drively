@@ -8,6 +8,10 @@ import {
     type InstructorSettlements,
 } from './instructorSettlementSchemas';
 import {
+    rawManagerialFinanceSchema,
+    type ManagerialFinance,
+} from './managerial-schemas';
+import {
     rawFinanceOverviewSchema,
     rawFinanceSettlementDetailSchema,
     type FinanceOverview,
@@ -43,6 +47,14 @@ export const getSchoolFinances = async (
         { params: buildSchoolFinanceParams(params) },
     );
 };
+
+export const getSchoolManagerialFinance = async (
+    schoolSlug: string,
+): Promise<ManagerialFinance> =>
+    queryRequired(
+        schoolsApiPaths.membershipFinancesManagerial.format({ schoolSlug }),
+        rawManagerialFinanceSchema,
+    );
 
 export const getSchoolFinancesCsv = async (
     schoolSlug: string,

@@ -4,7 +4,8 @@ import { toSchoolPolicy } from '@/lib/work-permissions';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { FinanceOverviewPanel } from './components/FinanceOverviewPanel';
 import { FinancesAreaShell } from './components/FinancesAreaShell';
-import { getSchoolFinances } from './lib/api';
+import { ManagerialFinancePanel } from './components/ManagerialFinancePanel';
+import { getSchoolFinances, getSchoolManagerialFinance } from './lib/api';
 
 export const metadata = privatePageMetadata(
     'Finanse szkoły',
@@ -17,11 +18,14 @@ const FinanceOverviewPage = async ({
 }) => {
     const { slug } = await params;
 
-    const [access, finances] = await Promise.all([
+    const [access, finances, managerial] = await Promise.all([
         getSchoolAccessOrNotFound(slug, {
             requireCapabilitiesAny: ['finances:view'],
         }),
         getSchoolFinances(slug),
+        // L26-AN-10 slice 4/8. Same gate as the page, so no separate forbidden
+        // branch: a reader who reaches this route may read these numbers too.
+        getSchoolManagerialFinance(slug),
     ]);
 
     return (
@@ -30,6 +34,7 @@ const FinanceOverviewPage = async ({
             policy={toSchoolPolicy(access.schoolDetails)}
         >
             <FinanceOverviewPanel finances={finances} schoolSlug={slug} />
+            <ManagerialFinancePanel managerial={managerial} />
         </FinancesAreaShell>
     );
 };

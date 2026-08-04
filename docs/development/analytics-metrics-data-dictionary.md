@@ -338,3 +338,66 @@ and no invented deadline.
 - **School scoping and permission:** the queryset is filtered through `enrollment__school`, and the endpoint resolves the caller with `get_school_finance_membership`, i.e. **`finances:view`** — not the wider student gate the rest of the analytics module uses. Every number in this payload is money, and serving it through the analytics gate would hand every outstanding balance to anybody who may read the roster. The web page renders `ForbiddenState` for a reader without it rather than an empty section.
 - **Zero vs no data:** all five buckets are always present, in order, with `amount: 0` where empty.
 - **Reference test:** `apps/backend/tests/schools/test_receivables_aging.py` (24 tests; every bucket edge is asserted from both sides, and the finance gate has its own)
+
+
+## Obraz zarzadczy finansow (managerial finance block)
+
+**Question:** The half of AN-010 the finances page did not already answer:
+what went back out, what people complained about, which offer earns, what a
+course is worth on average, how much of the book runs on instalments, what the
+extra services brought in, and what the operator still owes the school.
+
+AN-010 says "**rozszerzyc** obecne finanse o", and that word decided the shape
+of this entry. Half of its list is already on the page and already documented
+above; delivering those numbers a second time would give a school two places
+that answer the same question and eventually disagree. What is here is only
+what was missing.
+
+| AN-010 item | Where it lives |
+|---|---|
+| przychod brutto i netto, kwota oplacona i nalezna, prowizje Drively | `build_finance_summary` (documented above) |
+| przychod per kategoria | `build_finance_category_totals` (documented above) |
+| wykres przychodu miesiecznego | `build_finance_monthly_revenue` (documented above) |
+| zaleglosci wg wieku | the aging entry above |
+| zwroty i reklamacje, przychod per oferta, srednia wartosc zapisu, udzial rat, jazdy dodatkowe, rozliczenia | here |
+
+- **Source:** `apps/schools/selectors/managerial_finance.py:build_managerial_finance`
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/finances/managerial/`, served by `SchoolManagerialFinanceView` (`apps/schools/api/finances.py`)
+- **Filters:** **none, deliberately.** The finance overview reacts to the page filter bar; this block always describes the whole school. That is why it is a separate endpoint rather than more fields on the overview: mixing filtered and unfiltered figures in one payload is exactly the confusion recorded above between the dashboard revenue widget and the finances one. The panel heading states it in Polish so the reader is not left to infer it.
+
+### zwroty (refunds)
+
+- `CoursePayment.objects.filter(enrollment__school=school, refunded_amount__gt=0)`, summing `refunded_amount` and counting rows. `apps.payments` owns the refund ledger; `CoursePayment` mirrors it (FIN-01), and this reads the mirror because it is the one already scoped to a school.
+
+### reklamacje (complaints)
+
+- `PaymentComplaint` reached through `checkout_session__seller_account`, i.e. the school's `PaymentSellerAccount` (`source_type="school"`, `source_id=<school uuid>`).
+- **Not folded into refunds.** A refund is money that went back; a complaint is somebody saying something is wrong, which may or may not end in one. Adding them would double-count every complaint resolved with a refund and hide every complaint that was **rejected**, which is the half a school most needs to see. `rejected` is therefore its own field.
+- **The seller account is looked up, never created.** `ensure_school_seller_account` would create the row; a report must not write as a side effect of being opened, so a school that never sold anything reports zeros and no row appears.
+
+### przychod per oferta (revenue by offer)
+
+- Paid `CoursePayment` rows grouped by `enrollment.course_offer`, `Sum("amount") - Sum("refunded_amount")`, ordered by that same net figure.
+- **Sorted by what it displays.** Summing gross and subtracting afterwards would order the list by a number the panel does not show, and an offer that sold well and was refunded would sit above one that kept its money.
+- **Enrolments with no offer are excluded**, not grouped under a null key. A course the office created by hand has no offer, and a row labelled "Bez nazwy" holding every such course answers no question.
+- The category breakdown above answers "which licence sells"; this answers "which of my offers sells", which is the question behind changing a price or retiring a variant.
+
+### srednia wartosc zapisu i udzial rat
+
+- `averageEnrollmentValue` = net paid revenue divided by **enrolments that actually paid**, not by every enrolment. A course the office created and nobody paid for is not a cheap course, it is an unpaid one, and putting it in the denominator would report an average below any price the school charges. `enrollmentCount` and `payingEnrollmentCount` are both sent, so the gap stays visible instead of being averaged away.
+- `null` rather than `0` when nobody has paid: "no data" and "worth nothing" are different answers.
+- `installmentShare` = enrolments with at least one `CourseInstallment`, over all enrolments, as a whole percent. Courses, not instalments: a six-instalment plan is one course on a payment plan.
+
+### przychod z jazd dodatkowych (extra lessons)
+
+- `SchoolServiceOrder` with `status=PAID`, split into `service_type=DRIVING_HOURS` and everything else.
+- **Only driving hours count as extra lessons.** The same model covers medical exams, materials and car rental; folding them in would answer a different question than the one AN-010 asks. The rest is reported next to it as `otherServices` rather than hidden.
+
+### rozliczenia (settlements)
+
+- `PaymentPayout` for the school's seller account. `pending` covers `DRAFT` **and** `PENDING`: from the school's side an unsent payout and an unpaid one are the same thing, namely money it does not have yet. `paid` covers `PAID` only, so `CANCELLED` and `FAILED` land in neither.
+- `lastPaidAt` is the most recent `paid_at` among paid payouts, or `null`.
+
+- **School scoping and permission:** every queryset is filtered through the school or its seller account; the endpoint uses `get_school_finance_membership`, i.e. `finances:view`. The web page carries the same gate, so there is no separate forbidden branch: a reader who reaches the finances route may read these numbers too.
+- **Timezone:** no date grouping, so no timezone dependency. `lastPaidAt` is serialised as an aware datetime.
+- **Reference test:** `apps/backend/tests/schools/test_managerial_finance.py` (17 tests)

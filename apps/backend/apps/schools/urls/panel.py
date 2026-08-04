@@ -50,6 +50,7 @@ from ..api.finances import (
     SchoolFinanceExportView,
     SchoolFinanceOverviewView,
     SchoolFinanceSettlementView,
+    SchoolManagerialFinanceView,
 )
 from ..api.installments import (
     SchoolStudentInstallmentPaymentView,
@@ -246,6 +247,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/finances/",
         SchoolFinanceOverviewView.as_view(),
         name="school-finance-overview",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/finances/managerial/",
+        SchoolManagerialFinanceView.as_view(),
+        name="school-finances-managerial",
     ),
     path(
         "memberships/<slug:school_uuid>/finances/export/",
