@@ -10,33 +10,12 @@ import {
     updateNotificationPreferences,
     type NotificationPreferences,
 } from '@/features/account/api';
+import { NOTIFICATION_CHANNELS } from '@/features/account/notificationChannels';
 import { ApiError } from '@/lib/api/client';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 const PREFERENCES_QUERY_KEY = ['notification-preferences'];
-
-const CHANNELS: {
-    key: keyof NotificationPreferences;
-    label: string;
-    description: string;
-}[] = [
-    {
-        key: 'push',
-        label: 'Powiadomienia w telefonie',
-        description: 'Najszybszy kanał — przypomnienia trafiają na ekran.',
-    },
-    {
-        key: 'email',
-        label: 'E-mail',
-        description: 'Podsumowania i potwierdzenia na skrzynkę.',
-    },
-    {
-        key: 'sms',
-        label: 'SMS',
-        description: 'Tylko najważniejsze zmiany terminów.',
-    },
-];
 
 const TOPICS: {
     key: keyof NotificationPreferences;
@@ -147,7 +126,7 @@ export default function PreferencesScreen() {
                         <View className="gap-2">
                             <Text weight="bold">Kanały</Text>
                             <Card className="gap-4">
-                                {CHANNELS.map((item) => (
+                                {NOTIFICATION_CHANNELS.map((item) => (
                                     <ToggleRow
                                         key={item.key}
                                         label={item.label}
