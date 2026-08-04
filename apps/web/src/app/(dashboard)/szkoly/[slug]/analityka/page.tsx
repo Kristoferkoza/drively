@@ -11,6 +11,7 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { CapacityPlanSection } from './CapacityPlanSection';
 import { ReceivablesAgingSection } from './ReceivablesAgingSection';
+import { ReviewQualitySection } from './ReviewQualitySection';
 import { SchoolAnalyticsCharts } from './SchoolAnalyticsCharts';
 import { SchoolFunnelSection } from './SchoolFunnelSection';
 import { ServiceSlaSection } from './ServiceSlaSection';
@@ -19,6 +20,7 @@ import { TrainingFunnelSection } from './TrainingFunnelSection';
 import {
     rawCapacityPlanSchema,
     rawReceivablesAgingSchema,
+    rawReviewQualitySchema,
     rawSchoolAnalyticsSchema,
     rawSchoolFunnelSchema,
     rawSchoolSlaSchema,
@@ -102,6 +104,15 @@ const SchoolAnalyticsPage = async ({
         { nullableStatuses: [401, 404] },
     );
 
+    // L26-AN-10 slice 6/8. Gated on `reviews:view`, which this page does not
+    // require, so a 403 here is an ordinary outcome and the section simply does
+    // not render for a reader who may see students but not reviews.
+    const quality = await queryOrForbidden(
+        schoolsApiPaths.membershipReviewQuality.format({ schoolSlug: slug }),
+        rawReviewQualitySchema,
+        { nullableStatuses: [401, 404] },
+    );
+
     const aging = await queryOrForbidden(
         schoolsApiPaths.membershipReceivablesAging.format({ schoolSlug: slug }),
         rawReceivablesAgingSchema,
@@ -144,6 +155,9 @@ const SchoolAnalyticsPage = async ({
                     )}
                     {capacity && !isForbidden(capacity) && (
                         <CapacityPlanSection plan={capacity} />
+                    )}
+                    {quality && !isForbidden(quality) && (
+                        <ReviewQualitySection quality={quality} />
                     )}
                     {aging &&
                         (isForbidden(aging) ? (

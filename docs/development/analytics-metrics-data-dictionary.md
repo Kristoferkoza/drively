@@ -442,3 +442,57 @@ answer. A forecast nobody can check is a forecast nobody will trust.
 - **Cost:** one `build_instructor_workload_rows` call per week of the horizon, i.e. up to eight, each with its own prefetches. Acceptable at this size and worth knowing before the horizon is widened.
 - **Zero vs no data:** the week list always has `horizonWeeks` entries. `weeksToClearBacklog` and `estimatedDaysToFirstLesson` are `null` rather than `0` when there is nothing to compute them from.
 - **Reference test:** `apps/backend/tests/schools/test_capacity_planning.py` (20 tests, most of them asserting an exact hour figure rather than its sign)
+
+
+## Jakosc i opinie (review quality)
+
+**Question:** How are the school's reviews *moving* - the trend of the public
+average, how many arrive, how many carry a comment, and how the licence
+categories compare.
+
+This is AN-012 (`L26-AN-10` slice 6/8). Half of AN-012 was already delivered by
+`api/reviews.py:build_review_summary`, documented under "Rozklad ocen" above,
+and is deliberately **not** delivered again here: the rating distribution and
+the pending/hidden counts stay on the reviews page. Two places answering one
+question is how a school ends up with two different numbers under one name.
+
+| AN-012 item | Where it lives |
+|---|---|
+| rozklad ocen, opinie oczekujace i ukryte | `build_review_summary` (documented above) |
+| trend sredniej, liczba nowych opinii, udzial z komentarzem, porownanie kategorii | here |
+| czas obslugi negatywnej opinii, kategorie problemow | **not measurable**, reported as such |
+
+- **Source:** `apps/schools/selectors/review_quality.py:build_review_quality`
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/review-quality/`, served by `SchoolReviewQualityView`
+- **Window:** the trend and the new-review counts cover the last **12 months** by calendar month. The lifetime totals (`reviewCount`, `withCommentCount`, `commentShare`, `byCategory`) are **not** windowed: an old review is still a review, and a comment share that changed because a month rolled over would be a bug, not a signal.
+
+### trend sredniej
+
+- Public reviews only (`status=PUBLIC`), grouped by `TruncMonth("date")`, `Avg("rating")` rounded to two places.
+- **The same definition the reviews page uses.** Its `averageRating` is public-only too; a trend over a wider set would drift from a number one click away and nobody could tell which of the two was wrong.
+- **Every point carries `reviewCount`.** An average over two reviews and one over sixty are the same kind of number and deserve very different trust. AN-012 does not ask for a confidence interval and none is invented, but an average with its sample hidden is not shown either.
+
+### liczba nowych opinii
+
+- The same monthly grouping over **every** status, because how many arrived is a different question from how they scored. This is why `newReviews[i].reviewCount` is usually larger than `trend[i].reviewCount`.
+
+### udzial opinii z komentarzem
+
+- `Count(filter=~Q(comment=""))` over all reviews, as a whole percent of `reviewCount`. `null` rather than `0` when the school has no reviews: 0% would read as "nobody writes anything".
+- **Whether a comment exists, never what it says.** AN-012 rules out automatic sentiment analysis until there is real data and consent to process the text, and nothing in this module reads a comment body.
+
+### porownanie kategorii
+
+- Public reviews grouped by licence category, with both `reviewCount` and `averageRating`. The reviews page summary already counts reviews per category; the comparison AN-012 asks for needs the score, which is what this adds.
+
+### Not measurable, and reported as such
+
+- **`NEGATIVE_REVIEW_HANDLING_TIME`** - `SchoolReview` records no internal reaction of any kind, so the interval has no end. Slice 2/8 reports the same gap as `NEGATIVE_REVIEW_RESPONSE` in the SLA report, worded the same way so the two reports agree rather than appearing to disagree.
+- **`PROBLEM_CATEGORIES`** - there is no manually assigned problem tag on a review. The only category a review carries is the **licence** category, and reading one as the other would put "kat. B" at the top of a list of complaints.
+- Both are sent in the payload with their reason rather than omitted, so the panel can state which questions it is not answering.
+
+- **Filters:** none.
+- **Timezone:** `SchoolReview.date` is a `DateField`, so the month grouping needs no timezone conversion. This is the one metric in this document that does not depend on `localtime`.
+- **School scoping and permission:** the queryset is filtered by `school`; the endpoint uses `get_school_review_membership` (`reviews:view`), the gate the reviews module itself carries, rather than the student gate the rest of the analytics module uses. The analytics page therefore renders this section only for a reader who has it.
+- **Zero vs no data:** empty lists for a school with no reviews, and `commentShare: null`.
+- **Reference test:** `apps/backend/tests/schools/test_review_quality.py` (12 tests)

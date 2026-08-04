@@ -7,6 +7,7 @@ from ..api.analytics import (
     SchoolCapacityPlanView,
     SchoolFunnelView,
     SchoolReceivablesAgingView,
+    SchoolReviewQualityView,
     SchoolServiceSlaView,
     SchoolStudentPipelineView,
     SchoolTrainingFunnelView,
@@ -414,6 +415,11 @@ urlpatterns = [
         "/installments/<uuid:installment_uuid>/payment/",
         SchoolStudentInstallmentPaymentView.as_view(),
         name="school-student-installment-payment",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/analytics/review-quality/",
+        SchoolReviewQualityView.as_view(),
+        name="school-analytics-review-quality",
     ),
     path(
         "memberships/<slug:school_uuid>/analytics/capacity-plan/",

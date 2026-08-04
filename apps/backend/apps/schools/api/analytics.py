@@ -10,6 +10,7 @@ from ..selectors.capacity_planning import (
 )
 from ..selectors.funnel_report import build_school_funnel, resolve_window_days
 from ..selectors.receivables_aging import build_receivables_aging
+from ..selectors.review_quality import build_review_quality
 from ..selectors.service_sla import (
     build_school_sla,
     resolve_window_days as resolve_sla_window_days,
@@ -23,10 +24,15 @@ from ..serializers.analytics import SchoolAnalyticsSerializer
 from ..serializers.capacity_planning import CapacityPlanSerializer
 from ..serializers.funnel_report import SchoolFunnelSerializer
 from ..serializers.receivables_aging import ReceivablesAgingSerializer
+from ..serializers.review_quality import ReviewQualitySerializer
 from ..serializers.service_sla import SchoolSlaSerializer
 from ..serializers.student_pipeline import StudentPipelineSerializer
 from ..serializers.training_funnel import TrainingFunnelSerializer
 from .memberships import get_school_finance_membership, get_school_student_membership
+
+# The review gate lives with the reviews module rather than in memberships, and
+# reusing it keeps this report behind the same door as the reviews page.
+from .reviews import get_school_review_membership
 
 
 @extend_schema(responses=SchoolAnalyticsSerializer)
@@ -153,3 +159,24 @@ class SchoolCapacityPlanView(APIView):
         weeks = resolve_horizon_weeks(request.query_params.get("tygodnie"))
         payload = build_capacity_plan(membership, weeks=weeks)
         return Response(CapacityPlanSerializer(payload).data)
+
+
+@extend_schema(responses=ReviewQualitySerializer)
+class SchoolReviewQualityView(APIView):
+    """How the school's reviews are moving, not just how they stand (L26-AN-10).
+
+    Slice 6/8. The rating distribution and the pending/hidden counts stay on
+    the reviews page, where they already are; this adds the trend, the comment
+    share and the per-category comparison, and names the two things AN-012 asks
+    for that the product does not record.
+
+    Gated on `reviews:view` rather than the student gate the rest of this
+    module uses, because that is the gate the reviews module itself carries.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_review_membership(request.user, school_uuid)
+        payload = build_review_quality(membership.school)
+        return Response(ReviewQualitySerializer(payload).data)

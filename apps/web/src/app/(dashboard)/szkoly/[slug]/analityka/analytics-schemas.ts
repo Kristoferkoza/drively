@@ -202,3 +202,45 @@ const capacityPlanSchema = z.object({
 export const rawCapacityPlanSchema = createRawSchema(capacityPlanSchema);
 
 export type CapacityPlan = z.infer<typeof capacityPlanSchema>;
+
+// L26-AN-10 slice 6/8: how the reviews are moving. The rating distribution
+// and the pending/hidden counts stay on the reviews page rather than being
+// delivered a second time here. Every average carries its own sample size,
+// and `unmeasurable` names the two questions AN-012 asked that the product
+// does not record.
+const reviewQualitySchema = z.object({
+    windowFrom: dateSchema,
+    windowTo: dateSchema,
+    trend: z.array(
+        z.object({
+            month: z.string(),
+            reviewCount: z.number(),
+            averageRating: z.number(),
+        }),
+    ),
+    newReviews: z.array(
+        z.object({ month: z.string(), reviewCount: z.number() }),
+    ),
+    reviewCount: z.number(),
+    withCommentCount: z.number(),
+    commentShare: z.number().nullable(),
+    byCategory: z.array(
+        z.object({
+            category: z.string(),
+            categoryName: z.string(),
+            reviewCount: z.number(),
+            averageRating: z.number(),
+        }),
+    ),
+    unmeasurable: z.array(
+        z.object({
+            metric: z.string(),
+            label: z.string(),
+            reason: z.string(),
+        }),
+    ),
+});
+
+export const rawReviewQualitySchema = createRawSchema(reviewQualitySchema);
+
+export type ReviewQuality = z.infer<typeof reviewQualitySchema>;
