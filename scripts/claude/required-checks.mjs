@@ -31,6 +31,8 @@ const GATES = {
     "node scripts/claude/preflight.test.mjs",
     "node scripts/claude/sanitize-secrets.test.mjs",
     "node scripts/claude/lan-proxy.test.mjs",
+    "node scripts/claude/measure-path-budgets.test.mjs",
+    "node scripts/claude/android-drive.test.mjs",
     "node .claude/hooks/checkpoint-work.test.mjs",
     "node scripts/claude/validate-skills.mjs",
     "node scripts/claude/validate-subagents.mjs",

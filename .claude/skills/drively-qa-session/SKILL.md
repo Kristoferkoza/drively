@@ -32,9 +32,22 @@ Sesja nie startuje, dopóki wszystkie nie są spełnione:
 
 ## 2. Wybór obszaru
 
-Bierz **pierwszy wiersz `[ ]`** z `docs/qa/pokrycie.md`, idąc od góry. Kolejność
-w tym pliku jest rozstrzygnięta i nie wybiera się jej samodzielnie. Wiersz `[~]`
+Są dwa rejestry i sesja pracuje na jednym z nich:
+
+- `docs/qa/pokrycie.md` — web, obszary `S1` do `S12`, sterowane Playwrightem;
+- `docs/qa/pokrycie-mobile.md` — aplikacja mobilna, obszary `M1` do `M11`,
+  sterowane `scripts/claude/android-drive.mjs` na emulatorze.
+
+Platformę wskazuje człowiek albo zadanie. Bez wskazania bierz **mobilny**: dwa z
+siedmiu punktów bramki G1 są mobilne i żadnego nie sprawdzono na urządzeniu.
+
+W wybranym rejestrze bierz **pierwszy wiersz `[ ]`**, idąc od góry. Kolejność w
+tych plikach jest rozstrzygnięta i nie wybiera się jej samodzielnie. Wiersz `[~]`
 ma pierwszeństwo przed `[ ]`, jeśli poprzednia sesja skończyła się na budżecie.
+
+Rejestr mobilny dokłada własne kryteria głębokości i własną listę artefaktów
+środowiska. Przeczytaj je: metoda w `docs/qa/README.md` jest webowa w trzech
+punktach (piksele przeglądarki, ścieżka klawiaturą, konsola).
 
 ## 3. Start środowiska
 
@@ -78,6 +91,24 @@ Ten spec przechodzi przez `/logowanie` do `/strona-glowna`, więc jednocześnie
 dowodzi hydratacji, żywego backendu, zaaplikowanych migracji i zaseedowanych
 kont. Czerwony smoke to problem środowiska, nie produktu: sesja się nie zaczyna,
 tylko raportuje blokadę.
+
+### Linia mobilna
+
+Sesja mobilna nie potrzebuje serwera webowego, potrzebuje emulatora i Metro:
+
+```bash
+"$LOCALAPPDATA/Android/Sdk/emulator/emulator.exe" -avd drively -no-snapshot-save -no-boot-anim &
+cd apps/mobile && pnpm exec expo start
+export MSYS_NO_PATHCONV=1
+node scripts/claude/android-drive.mjs open "/"
+node scripts/claude/android-drive.mjs texts        # dowód: ekran logowania
+```
+
+`cd apps/mobile` przed `pnpm exec` jest wiążące. `pnpm --dir apps/mobile exec`
+ustawia rozdzielczość pakietów, ale nie katalog roboczy, więc Metro startuje z
+korzeniem monorepo i odpowiada `UnableToResolveError: ./index` na każde żądanie
+bundla. Pozostałe pułapki środowiska są wypisane w `docs/qa/pokrycie-mobile.md`
+i wchodzą do bramki F3.
 
 ## 4. Praca
 
