@@ -4,6 +4,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..selectors.analytics import build_school_analytics
+from ..selectors.capacity_planning import (
+    build_capacity_plan,
+    resolve_horizon_weeks,
+)
 from ..selectors.funnel_report import build_school_funnel, resolve_window_days
 from ..selectors.receivables_aging import build_receivables_aging
 from ..selectors.service_sla import (
@@ -16,6 +20,7 @@ from ..selectors.training_funnel import (
     resolve_window_days as resolve_training_window_days,
 )
 from ..serializers.analytics import SchoolAnalyticsSerializer
+from ..serializers.capacity_planning import CapacityPlanSerializer
 from ..serializers.funnel_report import SchoolFunnelSerializer
 from ..serializers.receivables_aging import ReceivablesAgingSerializer
 from ..serializers.service_sla import SchoolSlaSerializer
@@ -130,3 +135,21 @@ class SchoolReceivablesAgingView(APIView):
         membership = get_school_finance_membership(request.user, school_uuid)
         payload = build_receivables_aging(membership.school)
         return Response(ReceivablesAgingSerializer(payload).data)
+
+
+@extend_schema(responses=CapacityPlanSerializer)
+class SchoolCapacityPlanView(APIView):
+    """Will the school get through its contracted hours, and when (L26-AN-10).
+
+    Slice 5/8. Deliberately a subtraction and a division rather than a model:
+    the spec asks for a first version somebody can check by hand, so the
+    payload carries the inputs next to the answer.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        weeks = resolve_horizon_weeks(request.query_params.get("tygodnie"))
+        payload = build_capacity_plan(membership, weeks=weeks)
+        return Response(CapacityPlanSerializer(payload).data)

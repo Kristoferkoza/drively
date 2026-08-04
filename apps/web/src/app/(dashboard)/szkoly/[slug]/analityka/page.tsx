@@ -9,6 +9,7 @@ import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
+import { CapacityPlanSection } from './CapacityPlanSection';
 import { ReceivablesAgingSection } from './ReceivablesAgingSection';
 import { SchoolAnalyticsCharts } from './SchoolAnalyticsCharts';
 import { SchoolFunnelSection } from './SchoolFunnelSection';
@@ -16,6 +17,7 @@ import { ServiceSlaSection } from './ServiceSlaSection';
 import { StudentPipelineSection } from './StudentPipelineSection';
 import { TrainingFunnelSection } from './TrainingFunnelSection';
 import {
+    rawCapacityPlanSchema,
     rawReceivablesAgingSchema,
     rawSchoolAnalyticsSchema,
     rawSchoolFunnelSchema,
@@ -93,6 +95,13 @@ const SchoolAnalyticsPage = async ({
     // L26-AN-10 slice 3/8: what the school is owed. Gated on `finances:view`,
     // which is narrower than this page, so a 403 here is an ordinary outcome
     // for a reader who may see the roster but not the money.
+    // L26-AN-10 slice 5/8: will the school get through its contracted hours.
+    const capacity = await queryOrForbidden(
+        schoolsApiPaths.membershipCapacityPlan.format({ schoolSlug: slug }),
+        rawCapacityPlanSchema,
+        { nullableStatuses: [401, 404] },
+    );
+
     const aging = await queryOrForbidden(
         schoolsApiPaths.membershipReceivablesAging.format({ schoolSlug: slug }),
         rawReceivablesAgingSchema,
@@ -132,6 +141,9 @@ const SchoolAnalyticsPage = async ({
                     )}
                     {sla && !isForbidden(sla) && (
                         <ServiceSlaSection sla={sla} />
+                    )}
+                    {capacity && !isForbidden(capacity) && (
+                        <CapacityPlanSection plan={capacity} />
                     )}
                     {aging &&
                         (isForbidden(aging) ? (

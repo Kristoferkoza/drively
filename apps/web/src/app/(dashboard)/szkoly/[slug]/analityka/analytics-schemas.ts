@@ -157,3 +157,48 @@ export const rawReceivablesAgingSchema = createRawSchema(
 );
 
 export type ReceivablesAging = z.infer<typeof receivablesAgingSchema>;
+
+// L26-AN-10 slice 5/8: capacity planning. The payload carries its inputs
+// (free hours, cancellation rate, outstanding hours) next to the answer,
+// because AN-009 asks for a first version somebody can check by hand.
+const capacityPlanSchema = z.object({
+    horizonWeeks: z.number(),
+    windowFrom: dateSchema,
+    windowTo: dateSchema,
+    cancellationRate: z.number(),
+    weeks: z.array(
+        z.object({
+            weekStart: dateSchema,
+            availableHours: z.number(),
+            scheduledHours: z.number(),
+            freeHours: z.number(),
+            effectiveFreeHours: z.number(),
+            instructorCount: z.number(),
+        }),
+    ),
+    outstandingHours: z.number(),
+    effectiveSupplyHours: z.number(),
+    balanceHours: z.number(),
+    weeksToClearBacklog: z.number().nullable(),
+    categoryQueues: z.array(
+        z.object({
+            category: z.string(),
+            studentCount: z.number(),
+            outstandingHours: z.number(),
+        }),
+    ),
+    categoriesWithoutVehicle: z.array(z.string()),
+    instructorsNeedingRelief: z.array(
+        z.object({
+            membershipUuid: z.string(),
+            name: z.string(),
+            queueCount: z.number(),
+            freeHours: z.number(),
+        }),
+    ),
+    estimatedDaysToFirstLesson: z.number().nullable(),
+});
+
+export const rawCapacityPlanSchema = createRawSchema(capacityPlanSchema);
+
+export type CapacityPlan = z.infer<typeof capacityPlanSchema>;

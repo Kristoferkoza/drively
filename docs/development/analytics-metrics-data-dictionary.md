@@ -401,3 +401,44 @@ what was missing.
 - **School scoping and permission:** every queryset is filtered through the school or its seller account; the endpoint uses `get_school_finance_membership`, i.e. `finances:view`. The web page carries the same gate, so there is no separate forbidden branch: a reader who reaches the finances route may read these numbers too.
 - **Timezone:** no date grouping, so no timezone dependency. `lastPaidAt` is serialised as an aware datetime.
 - **Reference test:** `apps/backend/tests/schools/test_managerial_finance.py` (17 tests)
+
+
+## Planowanie pojemnosci (capacity plan)
+
+**Question:** Over the next few weeks, does the school have enough instructor
+hours for the hours it already owes its students, and if not, by how much?
+
+This is AN-009 (`L26-AN-10` slice 5/8). The spec asks in as many words for
+*"prosty, wyjasnialny obliczeniem, nie model ML"*, so every figure below is one
+subtraction or one division and the payload carries its inputs next to the
+answer. A forecast nobody can check is a forecast nobody will trust.
+
+- **Source:** `apps/schools/selectors/capacity_planning.py:build_capacity_plan`
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/capacity-plan/?tygodnie=<N>`, served by `SchoolCapacityPlanView`
+- **Horizon:** `tygodnie` weeks from the current ISO week, default 4, clamped to 2..8 (the range AN-009 names).
+
+### Supply
+
+- **Not re-derived.** `selectors/staff_workload.py:build_instructor_workload_rows` already turns the weekly schedule, the one-off exceptions and the leave entries into `availableHours`, `scheduledHours` and `freeHours`, and it is the definition the staff page shows. This module calls it once per week of the horizon and sums. A second definition would drift, and the two would disagree in front of the same person.
+- **`effectiveFreeHours` = `freeHours` x (1 - cancellation rate).** Of the free hours a school books, a historically stable share evaporates. The discount is applied here rather than reported beside the raw number, because a reader handed a figure and a percentage will mostly not multiply them.
+- **`cancellationRate`** = (`CANCELLED` + `NO_SHOW`) / (`COMPLETED` + `CANCELLED` + `NO_SHOW`) over lessons starting in the last **90 days**. `NO_SHOW` counts with `CANCELLED`: an hour nobody turned up for is as lost as an hour called off. `SCHEDULED` lessons are excluded, being neither yet. A school with no history gets `0.0`, not a guess.
+
+### Demand
+
+- **`outstandingHours`** = sum of `practice_required - practice_done` over enrolments that are `ACTIVE`, not closed, and still short of their required hours. Grouped by `category` for `categoryQueues`, ordered worst first.
+- Finished and closed courses owe nothing and are excluded, which is why the head count in a queue is smaller than the roster.
+
+### Answers
+
+- **`balanceHours` = `effectiveSupplyHours` - `outstandingHours`.** Positive is a surplus, negative a shortfall. Exactly the two fields above it subtracted, so it can be checked by hand.
+- **`weeksToClearBacklog`** = outstanding hours over the weekly effective supply. `null` when there is no supply at all: quoting a number would imply the backlog eventually clears, and with zero capacity it does not.
+- **`estimatedDaysToFirstLesson`** = 7 x the index of the **first week in the horizon with any effective free hour**, so `0` means "this week". Deliberately not the time to clear the backlog: a new student needs one hour to start, not the queue to empty, and the other reading would quote months to somebody who could drive on Thursday. `null` when no week in the horizon has a free hour.
+- **`instructorsNeedingRelief`** = instructors whose assigned-student queue is at least **1.5x the team median**. A ratio rather than a fixed count, because a school of four instructors and a school of forty have different normal queues. An empty list when the team is evenly loaded, and when the median is zero.
+- **`categoriesWithoutVehicle`** = categories with hours owed and no vehicle that is both `is_active` and `status=ACTIVE`. **The fleet is a named ceiling, not a modelled one:** vehicles carry no availability calendar and no instructor link, so there is no honest way to turn them into hours. What is honest is the case where the availability hours are real and the capacity is zero because there is no working car, and no amount of scheduling fixes that.
+
+- **Filters:** none besides the horizon.
+- **Timezone:** the week boundary is ISO Monday in Warsaw local time (`week_start_for`), matching the staff workload view it borrows its supply from.
+- **School scoping:** every queryset is filtered by the school, and the instructor rows go through `apply_staff_scope` with the caller's membership, so a caller who may only see part of the team sees a plan built from that part. The endpoint uses `get_school_student_membership`, the same gate as the rest of the analytics module.
+- **Cost:** one `build_instructor_workload_rows` call per week of the horizon, i.e. up to eight, each with its own prefetches. Acceptable at this size and worth knowing before the horizon is widened.
+- **Zero vs no data:** the week list always has `horizonWeeks` entries. `weeksToClearBacklog` and `estimatedDaysToFirstLesson` are `null` rather than `0` when there is nothing to compute them from.
+- **Reference test:** `apps/backend/tests/schools/test_capacity_planning.py` (20 tests, most of them asserting an exact hour figure rather than its sign)
