@@ -54,6 +54,21 @@ export function warsawParts(instant: Date) {
     };
 }
 
+// The next two are the school-time counterparts of `toISODate` / `toClockTime`
+// below. They exist because a stored instant sometimes has to come back as form
+// fields rather than as display text: an exam slot the learner read off a WORD
+// printout is a Warsaw wall-clock time, and editing it on a phone set to another
+// zone must not move it (L26-HYG-14).
+export function toWarsawISODate(instant: Date): string {
+    const { year, month, day } = warsawParts(instant);
+    return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+export function toWarsawClockTime(instant: Date): string {
+    const { hours, minutes } = warsawParts(instant);
+    return `${pad(hours)}:${pad(minutes)}`;
+}
+
 // Polish date-time formatting, e.g. "14.07.2026, 09:30", in the school's
 // timezone rather than the device's.
 // ponytail: local to mobile; share with web via libs/shared only if it drifts.
