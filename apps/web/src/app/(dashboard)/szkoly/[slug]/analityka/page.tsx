@@ -10,6 +10,7 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { CapacityPlanSection } from './CapacityPlanSection';
+import { DocumentationReportSection } from './DocumentationReportSection';
 import { FleetReportSection } from './FleetReportSection';
 import { ReceivablesAgingSection } from './ReceivablesAgingSection';
 import { ReviewQualitySection } from './ReviewQualitySection';
@@ -20,6 +21,7 @@ import { StudentPipelineSection } from './StudentPipelineSection';
 import { TrainingFunnelSection } from './TrainingFunnelSection';
 import {
     rawCapacityPlanSchema,
+    rawDocumentationReportSchema,
     rawFleetReportSchema,
     rawReceivablesAgingSchema,
     rawReviewQualitySchema,
@@ -111,6 +113,16 @@ const SchoolAnalyticsPage = async ({
     // not render for a reader who may see students but not reviews.
     // L26-AN-10 slice 7/8. Gated on `vehicles:view`, which this page does not
     // require, so a 403 here is an ordinary outcome for a reader without it.
+    // L26-AN-10 slice 8/8. Gated on `documents:view`, which this page does not
+    // require, so a 403 here is an ordinary outcome for a reader without it.
+    const documentation = await queryOrForbidden(
+        schoolsApiPaths.membershipDocumentationReport.format({
+            schoolSlug: slug,
+        }),
+        rawDocumentationReportSchema,
+        { nullableStatuses: [401, 404] },
+    );
+
     const fleet = await queryOrForbidden(
         schoolsApiPaths.membershipFleetReport.format({ schoolSlug: slug }),
         rawFleetReportSchema,
@@ -165,6 +177,11 @@ const SchoolAnalyticsPage = async ({
                     )}
                     {capacity && !isForbidden(capacity) && (
                         <CapacityPlanSection plan={capacity} />
+                    )}
+                    {documentation && !isForbidden(documentation) && (
+                        <DocumentationReportSection
+                            documentation={documentation}
+                        />
                     )}
                     {fleet && !isForbidden(fleet) && (
                         <FleetReportSection fleet={fleet} />

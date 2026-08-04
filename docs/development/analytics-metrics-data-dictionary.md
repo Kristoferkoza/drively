@@ -552,3 +552,50 @@ So `vehicleCount = activeCount + inServiceCount` by construction.
 - **School scoping and permission:** every queryset is filtered by `school`; the endpoint uses `get_school_vehicle_membership` (`vehicles:view`), the gate the fleet module itself carries, rather than the student gate the rest of the analytics module uses.
 - **Zero vs no data:** empty lists and zero counts for a school with no cars; the payload never omits a key.
 - **Reference test:** `apps/backend/tests/schools/test_fleet_report.py` (20 tests, including one that pins the `is_active` trap)
+
+
+## Raport dokumentacji (documentation gaps)
+
+**Question:** Which driven lessons were never written down, which entries are
+unsigned, which courses could be exported today, and where the gaps sit.
+
+This is AN-015 (`L26-AN-10` slice 8/8, the last of the eight report families
+the row named). § 18 of Dz.U. 2018 poz. 1885 makes the lesson card a legal
+record, so this is not a tidiness report: it is the difference between a
+training register that can be filed and one that cannot.
+
+- **Source:** `apps/schools/selectors/documentation_report.py:build_documentation_report`
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/documentation/?dni=<N>`, served by `SchoolDocumentationReportView`
+- **Window:** `dni` days back, default 90, clamped to 1..365. Applies to lessons and amendments; the certificate counts and the export-ready list are lifetime.
+
+### zakonczone jazdy bez wpisu
+
+- `COMPLETED` lessons in the window with `official_entry__isnull=True`.
+- **Found from the lesson side, on purpose.** This is the worst case and the easiest to miss: there is no entry, so nothing exists to appear in a list of entries. Only walking the lessons and looking for the absence finds it.
+- `lessonsWithoutEntryCount` is the whole truth; `lessonsWithoutEntry` is capped at 50 rows so one very bad month cannot turn a report into a data dump.
+
+### wpisy bez podpisow
+
+- Entries in the window missing `instructor_signed_at` **or** `student_signed_at`, split into both counts because chasing an instructor and chasing a student are different jobs. An entry missing both appears in both counts and once in the total.
+- `LEGACY_UNVERIFIED` entries are excluded: those were imported without signatures on purpose, and listing them would bury the entries somebody can still act on.
+
+### kursy gotowe do eksportu
+
+- Closed courses with at least one completed lesson, every completed lesson matched by a `LOCKED` entry, and no `TrainingCompletionCertificate` yet.
+- **`distinct=True` on both counts is load-bearing.** Two counts over two multi-valued relations in one query multiply each other's rows: a course with 30 lessons and 30 entries would report 900 of each. The `locked >= completed` comparison would still pass, for the wrong reason and only by luck, and `lessonCount` would be nonsense. A test pins it.
+
+### poprawki, zaswiadczenia, obciazenie
+
+- `LessonEntryAmendment` in the window, counted by state (pending / approved / rejected).
+- `certificatesIssued` and `certificatesRefused` from `TrainingCompletionCertificate` and `TrainingCompletionCertificateRefusal`.
+- **`instructorGaps` is asked for and forbidden in the same sentence by AN-015**, and that constraint is kept rather than quoted: the list travels only through this school-scoped endpoint, is never published, and counts what is missing rather than scoring anybody. A documentation gap is often the office's backlog rather than the instructor's carelessness. Lessons driven with no instructor recorded group under one row so the per-instructor numbers still add up to the total.
+- A membership is identified by **its user's uuid**, because `SchoolStaffMembership` carries none of its own. This is the same convention `selectors/operations_inbox.py` already uses for `membershipUuid`.
+
+### Delivered elsewhere, and not measurable
+
+- **`sredni czas uzupelnienia dokumentacji`** is not recomputed here. Slice 2/8 already measures `ended_at -> locked_at` as the `LESSON_DOCUMENTATION` SLA metric, with a median, a p90 and the open cases beside it. A second average over the same interval would be a weaker answer to a question already answered better, and the panel points the reader at it.
+- **`REVOKED_EXPORTS`** is not measurable. Issue and refusal are both recorded; a certificate withdrawn after issue is not. Reported in `unmeasurable` with that reason.
+
+- **School scoping and permission:** every queryset is filtered by `school`; the endpoint uses `get_school_document_membership` (`documents:view`), the gate the documents module itself carries.
+- **Timezone:** the window compares `starts_at__date` / `ended_at__date` / `created_at__date` against `localdate()`, Warsaw local like the rest of this document.
+- **Reference test:** `apps/backend/tests/schools/test_documentation_report.py` (18 tests, including one that pins the join fan-out)

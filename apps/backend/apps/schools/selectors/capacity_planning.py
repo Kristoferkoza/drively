@@ -153,7 +153,9 @@ def _instructors_needing_relief(rows: list[dict]) -> list[dict]:
     flagged = [row for row in rows if row["queueCount"] >= middle * RELIEF_RATIO]
     return [
         {
-            "membershipUuid": str(row["membership"].uuid),
+            # The membership itself carries no uuid; the panel identifies one by
+            # its user's, the same way `operations_inbox` does.
+            "membershipUuid": str(row["membership"].user.uuid),
             "name": row["membership"].user.get_full_name() or row["membership"].user.email,
             "queueCount": row["queueCount"],
             "freeHours": row["freeHours"],

@@ -307,3 +307,59 @@ const fleetReportSchema = z.object({
 export const rawFleetReportSchema = createRawSchema(fleetReportSchema);
 
 export type FleetReport = z.infer<typeof fleetReportSchema>;
+
+// L26-AN-10 slice 8/8: what paperwork is missing, and whose. The
+// per-instructor breakdown travels only through the school-scoped panel:
+// AN-015 asks for it and forbids a public ranking in the same sentence.
+const documentationReportSchema = z.object({
+    windowDays: z.number(),
+    windowFrom: dateSchema,
+    windowTo: dateSchema,
+    lessonsWithoutEntryCount: z.number(),
+    lessonsWithoutEntry: z.array(
+        z.object({
+            lessonUuid: z.string(),
+            date: dateSchema,
+            instructor: z.string(),
+        }),
+    ),
+    entriesWithoutSignatureCount: z.number(),
+    entriesWithoutInstructorSignature: z.number(),
+    entriesWithoutStudentSignature: z.number(),
+    coursesReadyForExport: z.array(
+        z.object({
+            enrollmentUuid: z.string(),
+            student: z.string(),
+            lessonCount: z.number(),
+        }),
+    ),
+    amendments: z.object({
+        total: z.number(),
+        pending: z.number(),
+        approved: z.number(),
+        rejected: z.number(),
+    }),
+    certificatesIssued: z.number(),
+    certificatesRefused: z.number(),
+    instructorGaps: z.array(
+        z.object({
+            membershipUuid: z.string(),
+            name: z.string(),
+            lessonsWithoutEntry: z.number(),
+            entriesWithoutSignature: z.number(),
+        }),
+    ),
+    unmeasurable: z.array(
+        z.object({
+            metric: z.string(),
+            label: z.string(),
+            reason: z.string(),
+        }),
+    ),
+});
+
+export const rawDocumentationReportSchema = createRawSchema(
+    documentationReportSchema,
+);
+
+export type DocumentationReport = z.infer<typeof documentationReportSchema>;

@@ -216,6 +216,9 @@ export const schoolsApiPaths = {
     membershipServiceSla: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/service-sla/',
     ),
+    membershipDocumentationReport: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/analytics/documentation/',
+    ),
     membershipFleetReport: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/analytics/fleet/',
     ),

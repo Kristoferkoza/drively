@@ -8,6 +8,10 @@ from ..selectors.capacity_planning import (
     build_capacity_plan,
     resolve_horizon_weeks,
 )
+from ..selectors.documentation_report import (
+    build_documentation_report,
+    resolve_window_days as resolve_documentation_window_days,
+)
 from ..selectors.fleet_report import (
     build_fleet_report,
     resolve_window_days as resolve_fleet_window_days,
@@ -26,6 +30,7 @@ from ..selectors.training_funnel import (
 )
 from ..serializers.analytics import SchoolAnalyticsSerializer
 from ..serializers.capacity_planning import CapacityPlanSerializer
+from ..serializers.documentation_report import DocumentationReportSerializer
 from ..serializers.fleet_report import FleetReportSerializer
 from ..serializers.funnel_report import SchoolFunnelSerializer
 from ..serializers.receivables_aging import ReceivablesAgingSerializer
@@ -34,6 +39,7 @@ from ..serializers.service_sla import SchoolSlaSerializer
 from ..serializers.student_pipeline import StudentPipelineSerializer
 from ..serializers.training_funnel import TrainingFunnelSerializer
 from .memberships import (
+    get_school_document_membership,
     get_school_finance_membership,
     get_school_student_membership,
     get_school_vehicle_membership,
@@ -206,3 +212,25 @@ class SchoolFleetReportView(APIView):
         window_days = resolve_fleet_window_days(request.query_params.get("dni"))
         payload = build_fleet_report(membership.school, window_days=window_days)
         return Response(FleetReportSerializer(payload).data)
+
+
+@extend_schema(responses=DocumentationReportSerializer)
+class SchoolDocumentationReportView(APIView):
+    """What paperwork is missing, and whose (L26-AN-10 slice 8/8).
+
+    Section 18 of Dz.U. 2018 poz. 1885 makes the lesson card a legal record, so
+    a driven lesson nobody wrote down is the difference between a training
+    register that can be filed and one that cannot.
+
+    The per-instructor breakdown AN-015 asks for travels only through this
+    school-scoped endpoint. AN-015 forbids a public ranking in the same
+    sentence that asks for the breakdown, and keeping it here is how that holds.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_document_membership(request.user, school_uuid)
+        window_days = resolve_documentation_window_days(request.query_params.get("dni"))
+        payload = build_documentation_report(membership.school, window_days=window_days)
+        return Response(DocumentationReportSerializer(payload).data)

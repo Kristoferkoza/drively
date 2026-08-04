@@ -1,0 +1,342 @@
+"""What paperwork is missing, and whose (L26-AN-10 slice 8/8, AN-015).
+
+The assertions concentrate on the cases a documentation report gets wrong most
+easily: a driven lesson nobody wrote anything about (there is no row to notice),
+a course counted ready for export when it is not, and the join fan-out that
+would make every count look thirty times larger than it is.
+"""
+
+from datetime import date, datetime, time, timedelta
+from decimal import Decimal
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    LessonEntryAmendment,
+    LessonEntryAmendmentStatus,
+    LessonOfficialEntry,
+    LessonOfficialEntryStatus,
+    SchoolStaffMembership,
+    TrainingCompletionCertificate,
+)
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
+from apps.schools.selectors.documentation_report import (
+    build_documentation_report,
+    resolve_window_days,
+)
+from tests.helpers.schools import create_school, create_user, get_category
+
+pytestmark = pytest.mark.django_db
+
+TODAY = date(2026, 8, 4)
+_counter = {"n": 0}
+
+
+def _instructor(school, *, name="Jan"):
+    _counter["n"] += 1
+    return SchoolStaffMembership.objects.create(
+        user=create_user(f"doc-instr-{_counter['n']}@example.com", first_name=name),
+        school=school,
+        position="Instruktor",
+        permissions={"canViewStudents": True},
+        categories=["B"],
+    )
+
+
+def _enroll(school, *, closed=False):
+    _counter["n"] += 1
+    return CourseEnrollment.objects.create(
+        user=create_user(f"doc-student-{_counter['n']}@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="INACTIVE" if closed else "ACTIVE",
+        started_at=date(2026, 1, 10),
+        closed_at=timezone.now() if closed else None,
+        practice_done=Decimal("10.00"),
+        practice_required=Decimal("30.00"),
+    )
+
+
+def _lesson(school, enrollment, *, instructor=None, days_ago=5):
+    starts = timezone.make_aware(datetime.combine(TODAY - timedelta(days=days_ago), time(9, 0)))
+    return DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        category=get_category("B"),
+        status=DrivingLessonStatus.COMPLETED,
+        starts_at=starts,
+        ends_at=starts + timedelta(hours=2),
+    )
+
+
+def _entry(
+    school,
+    lesson,
+    *,
+    status=LessonOfficialEntryStatus.LOCKED,
+    instructor_signed=True,
+    student_signed=True,
+):
+    now = timezone.now()
+    return LessonOfficialEntry.objects.create(
+        lesson=lesson,
+        school=school,
+        enrollment=lesson.enrollment,
+        category_snapshot="B",
+        lesson_date=timezone.localtime(lesson.starts_at).date(),
+        started_at=lesson.starts_at,
+        ended_at=lesson.ends_at,
+        duration_minutes=120,
+        practice_units=Decimal("2.00"),
+        kilometers=Decimal("30.00"),
+        status=status,
+        instructor_signed_at=now if instructor_signed else None,
+        student_signed_at=now if student_signed else None,
+        locked_at=now if status == LessonOfficialEntryStatus.LOCKED else None,
+    )
+
+
+@pytest.fixture()
+def school():
+    return create_school("OSK Dokumentacja")
+
+
+def test_the_window_is_clamped_rather_than_trusted():
+    assert resolve_window_days("30") == 30
+    assert resolve_window_days(None) == 90
+    assert resolve_window_days("nonsens") == 90
+    assert resolve_window_days("0") == 1
+    assert resolve_window_days("99999") == 365
+
+
+def test_a_driven_lesson_nobody_wrote_about_is_found(school):
+    """No entry exists, so it can only be found from the lesson side."""
+    enrollment = _enroll(school)
+    _lesson(school, enrollment, instructor=_instructor(school))
+
+    report = build_documentation_report(school, today=TODAY)
+
+    assert report["lessonsWithoutEntryCount"] == 1
+    assert len(report["lessonsWithoutEntry"]) == 1
+
+
+def test_a_documented_lesson_is_not_reported_as_missing(school):
+    enrollment = _enroll(school)
+    lesson = _lesson(school, enrollment, instructor=_instructor(school))
+    _entry(school, lesson)
+
+    assert build_documentation_report(school, today=TODAY)["lessonsWithoutEntryCount"] == 0
+
+
+def test_a_lesson_older_than_the_window_is_left_out(school):
+    enrollment = _enroll(school)
+    _lesson(school, enrollment, days_ago=200)
+
+    assert build_documentation_report(school, today=TODAY)["lessonsWithoutEntryCount"] == 0
+    assert (
+        build_documentation_report(school, window_days=365, today=TODAY)["lessonsWithoutEntryCount"]
+        == 1
+    )
+
+
+def test_missing_signatures_are_split_by_whose_they_are(school):
+    """Chasing an instructor and chasing a student are different jobs."""
+    enrollment = _enroll(school)
+    instructor = _instructor(school)
+    first = _lesson(school, enrollment, instructor=instructor, days_ago=5)
+    second = _lesson(school, enrollment, instructor=instructor, days_ago=6)
+    _entry(school, first, instructor_signed=False)
+    _entry(school, second, student_signed=False)
+
+    report = build_documentation_report(school, today=TODAY)
+
+    assert report["entriesWithoutSignatureCount"] == 2
+    assert report["entriesWithoutInstructorSignature"] == 1
+    assert report["entriesWithoutStudentSignature"] == 1
+
+
+def test_a_legacy_entry_is_not_reported_as_unsigned(school):
+    """Historical rows were imported without signatures on purpose."""
+    enrollment = _enroll(school)
+    lesson = _lesson(school, enrollment)
+    _entry(
+        school,
+        lesson,
+        status=LessonOfficialEntryStatus.LEGACY_UNVERIFIED,
+        instructor_signed=False,
+        student_signed=False,
+    )
+
+    assert build_documentation_report(school, today=TODAY)["entriesWithoutSignatureCount"] == 0
+
+
+def test_a_closed_course_with_every_entry_locked_is_ready_for_export(school):
+    enrollment = _enroll(school, closed=True)
+    for days in (5, 6):
+        _entry(school, _lesson(school, enrollment, days_ago=days))
+
+    ready = build_documentation_report(school, today=TODAY)["coursesReadyForExport"]
+
+    assert len(ready) == 1
+    assert ready[0]["lessonCount"] == 2
+
+
+def test_the_counts_are_not_multiplied_by_the_join(school):
+    """Two counts over two multi-valued relations fan out without distinct=True.
+
+    Three lessons and three entries would report nine of each, and the
+    comparison would still pass, for the wrong reason.
+    """
+
+    enrollment = _enroll(school, closed=True)
+    for days in (5, 6, 7):
+        _entry(school, _lesson(school, enrollment, days_ago=days))
+
+    ready = build_documentation_report(school, today=TODAY)["coursesReadyForExport"]
+
+    assert ready[0]["lessonCount"] == 3
+
+
+def test_a_course_with_an_unlocked_entry_is_not_ready(school):
+    enrollment = _enroll(school, closed=True)
+    _entry(school, _lesson(school, enrollment, days_ago=5))
+    _entry(
+        school,
+        _lesson(school, enrollment, days_ago=6),
+        status=LessonOfficialEntryStatus.DRAFT,
+    )
+
+    assert build_documentation_report(school, today=TODAY)["coursesReadyForExport"] == []
+
+
+def test_a_course_still_running_is_not_ready_however_tidy_its_cards(school):
+    enrollment = _enroll(school)
+    _entry(school, _lesson(school, enrollment, days_ago=5))
+
+    assert build_documentation_report(school, today=TODAY)["coursesReadyForExport"] == []
+
+
+def test_a_course_already_certified_is_done_not_ready(school):
+    enrollment = _enroll(school, closed=True)
+    _entry(school, _lesson(school, enrollment, days_ago=5))
+    TrainingCompletionCertificate.objects.create(
+        enrollment=enrollment,
+        school=school,
+        issued_at=timezone.now(),
+    )
+
+    report = build_documentation_report(school, today=TODAY)
+
+    assert report["coursesReadyForExport"] == []
+    assert report["certificatesIssued"] == 1
+
+
+def test_amendments_are_reported_by_state(school):
+    enrollment = _enroll(school)
+    lesson = _lesson(school, enrollment)
+    entry = _entry(school, lesson)
+    for status in (
+        LessonEntryAmendmentStatus.PENDING,
+        LessonEntryAmendmentStatus.APPROVED,
+        LessonEntryAmendmentStatus.APPROVED,
+        LessonEntryAmendmentStatus.REJECTED,
+    ):
+        LessonEntryAmendment.objects.create(
+            official_entry=entry,
+            lesson=lesson,
+            school=school,
+            status=status,
+            reason="Korekta",
+        )
+
+    amendments = build_documentation_report(school, today=TODAY)["amendments"]
+
+    assert amendments == {"total": 4, "pending": 1, "approved": 2, "rejected": 1}
+
+
+def test_the_gap_is_attributed_to_the_instructor_who_drove(school):
+    """AN-015 asks for this and forbids publishing it; it stays in the panel."""
+    enrollment = _enroll(school)
+    busy = _instructor(school, name="Anna")
+    tidy = _instructor(school, name="Piotr")
+    _lesson(school, enrollment, instructor=busy, days_ago=5)
+    _lesson(school, enrollment, instructor=busy, days_ago=6)
+    _entry(school, _lesson(school, enrollment, instructor=tidy, days_ago=7))
+
+    gaps = build_documentation_report(school, today=TODAY)["instructorGaps"]
+
+    assert len(gaps) == 1
+    assert gaps[0]["lessonsWithoutEntry"] == 2
+
+
+def test_a_lesson_with_no_instructor_is_still_counted_somewhere(school):
+    """Otherwise the per-instructor rows would not add up to the total."""
+    enrollment = _enroll(school)
+    _lesson(school, enrollment, instructor=None)
+
+    report = build_documentation_report(school, today=TODAY)
+
+    assert report["lessonsWithoutEntryCount"] == 1
+    assert sum(row["lessonsWithoutEntry"] for row in report["instructorGaps"]) == 1
+
+
+def test_the_export_state_the_product_cannot_record_is_named(school):
+    unmeasurable = build_documentation_report(school, today=TODAY)["unmeasurable"]
+
+    assert [row["metric"] for row in unmeasurable] == ["REVOKED_EXPORTS"]
+    assert all(row["reason"] for row in unmeasurable)
+
+
+def test_one_school_never_sees_another_schools_paperwork(school):
+    other = create_school("OSK Obok")
+    _lesson(other, _enroll(other))
+
+    assert build_documentation_report(school, today=TODAY)["lessonsWithoutEntryCount"] == 0
+    assert build_documentation_report(other, today=TODAY)["lessonsWithoutEntryCount"] == 1
+
+
+def test_the_endpoint_answers_for_a_reader_of_documents(school):
+    owner = create_user("doc-owner@example.com")
+    SchoolStaffMembership.objects.create(
+        user=owner,
+        school=school,
+        position="Właścicielka",
+        permissions=OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    _lesson(school, _enroll(school))
+    client = APIClient()
+    client.force_authenticate(user=owner)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/analytics/documentation/?dni=30"
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["windowDays"] == 30
+    assert body["lessonsWithoutEntryCount"] == 1
+
+
+def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
+    outsider = create_user("doc-outsider@example.com")
+    SchoolStaffMembership.objects.create(
+        user=outsider,
+        school=create_school("OSK Cudza"),
+        position="Właścicielka",
+        permissions=OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    client = APIClient()
+    client.force_authenticate(user=outsider)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/documentation/")
+
+    assert response.status_code in (403, 404)

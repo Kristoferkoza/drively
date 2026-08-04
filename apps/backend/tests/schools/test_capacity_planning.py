@@ -288,6 +288,30 @@ def test_a_category_nobody_is_waiting_for_is_not_flagged(school):
     assert build_capacity_plan(owner, weeks=2, today=TODAY)["categoriesWithoutVehicle"] == []
 
 
+def test_an_overloaded_instructor_is_flagged_for_relief(school):
+    """Slice 8/8 found this branch had never been entered by a test.
+
+    Every relief case here returned an empty list, so the row builder inside it
+    never ran, and it read `membership.uuid` - a field `SchoolStaffMembership`
+    does not have. The panel identifies a membership by its user's uuid, and now
+    a test walks through the code that says so.
+    """
+
+    owner = _owner(school)
+    quiet = _instructor(school, hours_per_week=10)
+    busy = _instructor(school, hours_per_week=10)
+    for membership, students in ((quiet, 2), (busy, 9)):
+        for _ in range(students):
+            enrollment = _enroll(school, done="5.00")
+            CourseEnrollment.objects.filter(pk=enrollment.pk).update(assigned_instructor=membership)
+
+    relief = build_capacity_plan(owner, weeks=2, today=TODAY)["instructorsNeedingRelief"]
+
+    assert [row["queueCount"] for row in relief] == [9]
+    assert relief[0]["membershipUuid"] == str(busy.user.uuid)
+    assert relief[0]["name"]
+
+
 def test_an_evenly_loaded_team_needs_no_relief(school):
     owner = _owner(school)
     for _ in range(3):
