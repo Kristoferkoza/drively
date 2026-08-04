@@ -244,3 +244,66 @@ const reviewQualitySchema = z.object({
 export const rawReviewQualitySchema = createRawSchema(reviewQualitySchema);
 
 export type ReviewQuality = z.infer<typeof reviewQualitySchema>;
+
+// L26-AN-10 slice 7/8: what the cars did. `daysLeft` goes negative for a
+// paper that already lapsed, which is the case the panel has to shout about
+// rather than drop off a forward-looking list. `unmeasurable` names the
+// questions AN-014 asks that the data cannot answer.
+const fleetReportSchema = z.object({
+    windowDays: z.number(),
+    windowFrom: dateSchema,
+    windowTo: dateSchema,
+    vehicleCount: z.number(),
+    activeCount: z.number(),
+    inServiceCount: z.number(),
+    totalHours: z.number(),
+    totalLessonCount: z.number(),
+    vehicles: z.array(
+        z.object({
+            vehicleUuid: z.string(),
+            vehicle: z.string(),
+            registrationNumber: z.string(),
+            status: z.string(),
+            category: z.string(),
+            lessonCount: z.number(),
+            hours: z.number(),
+        }),
+    ),
+    byCategory: z.array(
+        z.object({
+            category: z.string(),
+            lessonCount: z.number(),
+            hours: z.number(),
+        }),
+    ),
+    idleVehicles: z.array(
+        z.object({
+            vehicleUuid: z.string(),
+            vehicle: z.string(),
+            registrationNumber: z.string(),
+            status: z.string(),
+        }),
+    ),
+    expiringDocuments: z.array(
+        z.object({
+            vehicleUuid: z.string(),
+            vehicle: z.string(),
+            registrationNumber: z.string(),
+            document: z.string(),
+            documentLabel: z.string(),
+            validUntil: dateSchema,
+            daysLeft: z.number(),
+        }),
+    ),
+    unmeasurable: z.array(
+        z.object({
+            metric: z.string(),
+            label: z.string(),
+            reason: z.string(),
+        }),
+    ),
+});
+
+export const rawFleetReportSchema = createRawSchema(fleetReportSchema);
+
+export type FleetReport = z.infer<typeof fleetReportSchema>;

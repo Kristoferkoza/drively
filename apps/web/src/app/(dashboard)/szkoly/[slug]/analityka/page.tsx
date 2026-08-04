@@ -10,6 +10,7 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { CapacityPlanSection } from './CapacityPlanSection';
+import { FleetReportSection } from './FleetReportSection';
 import { ReceivablesAgingSection } from './ReceivablesAgingSection';
 import { ReviewQualitySection } from './ReviewQualitySection';
 import { SchoolAnalyticsCharts } from './SchoolAnalyticsCharts';
@@ -19,6 +20,7 @@ import { StudentPipelineSection } from './StudentPipelineSection';
 import { TrainingFunnelSection } from './TrainingFunnelSection';
 import {
     rawCapacityPlanSchema,
+    rawFleetReportSchema,
     rawReceivablesAgingSchema,
     rawReviewQualitySchema,
     rawSchoolAnalyticsSchema,
@@ -107,6 +109,14 @@ const SchoolAnalyticsPage = async ({
     // L26-AN-10 slice 6/8. Gated on `reviews:view`, which this page does not
     // require, so a 403 here is an ordinary outcome and the section simply does
     // not render for a reader who may see students but not reviews.
+    // L26-AN-10 slice 7/8. Gated on `vehicles:view`, which this page does not
+    // require, so a 403 here is an ordinary outcome for a reader without it.
+    const fleet = await queryOrForbidden(
+        schoolsApiPaths.membershipFleetReport.format({ schoolSlug: slug }),
+        rawFleetReportSchema,
+        { nullableStatuses: [401, 404] },
+    );
+
     const quality = await queryOrForbidden(
         schoolsApiPaths.membershipReviewQuality.format({ schoolSlug: slug }),
         rawReviewQualitySchema,
@@ -155,6 +165,9 @@ const SchoolAnalyticsPage = async ({
                     )}
                     {capacity && !isForbidden(capacity) && (
                         <CapacityPlanSection plan={capacity} />
+                    )}
+                    {fleet && !isForbidden(fleet) && (
+                        <FleetReportSection fleet={fleet} />
                     )}
                     {quality && !isForbidden(quality) && (
                         <ReviewQualitySection quality={quality} />

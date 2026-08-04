@@ -496,3 +496,59 @@ question is how a school ends up with two different numbers under one name.
 - **School scoping and permission:** the queryset is filtered by `school`; the endpoint uses `get_school_review_membership` (`reviews:view`), the gate the reviews module itself carries, rather than the student gate the rest of the analytics module uses. The analytics page therefore renders this section only for a reader who has it.
 - **Zero vs no data:** empty lists for a school with no reviews, and `commentShare: null`.
 - **Reference test:** `apps/backend/tests/schools/test_review_quality.py` (12 tests)
+
+
+## Flota (fleet report)
+
+**Question:** What did each car actually do, which cars did nothing, and which
+papers are about to expire?
+
+This is AN-014 (`L26-AN-10` slice 7/8). Four of its eight items are measurable,
+one is half-measurable and three are not - one of those because AN-014 itself
+defers it.
+
+| AN-014 item | Here |
+|---|---|
+| godziny wykorzystania, liczba jazd, wygasajace dokumenty, wykorzystanie wg kategorii | yes |
+| przestoje serwisowe | **half**: how many cars are off the road now, not for how long |
+| odwolania z niedostepnosci pojazdu, koszt serwisu, koszt na godzine | **no**, reported as unmeasurable |
+
+- **Source:** `apps/schools/selectors/fleet_report.py:build_fleet_report`
+- **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/fleet/?dni=<N>`, served by `SchoolFleetReportView`
+- **Window:** `dni` days back, default 90, clamped to 1..365. A fleet question is about the season, not the lifetime of a car the school may have bought used.
+
+### The `is_active` trap
+
+**`SchoolVehicle.is_active` is not an independent flag.** `SchoolVehicle.save()`
+overwrites it with `status == ACTIVE` on every write. Filtering the fleet on it,
+which is the obvious thing to write, makes `inServiceCount` permanently zero and
+hides a car sitting in the garage with a lapsed inspection, which is precisely
+the row this report exists to surface. The selector therefore defines the fleet
+as **everything not `RETIRED`** (`_fleet`), and a test asserts the difference.
+So `vehicleCount = activeCount + inServiceCount` by construction.
+
+### Utilisation
+
+- Hours come from `Sum(ends_at - starts_at)` over **`COMPLETED`** lessons with a vehicle set, grouped per car, ordered busiest first. A scheduled lesson is an intention and a cancelled one is an hour the car did not work, so neither counts.
+- A lesson with no `vehicle` belongs to no car and is excluded rather than grouped under a null key.
+- `byCategory` aggregates the same per-car hours by licence category.
+- `idleVehicles` **names** the cars that drove nothing in the window rather than only counting them: "three cars did nothing" is a question, "these three did" is something somebody can act on.
+
+### Expiring documents
+
+- Three dates per car: `inspection_valid_until`, `insurance_valid_until`, `autocasco_valid_until`. Each is reported as its own row, so one car can appear three times.
+- Horizon **30 days**: long enough to book an inspection, short enough that the list stays worth reading.
+- **Already-expired papers are included, with a negative `daysLeft`, and sort first.** A forward-looking list would drop a lapsed inspection exactly when it starts to matter.
+
+### Not measurable, and reported as such
+
+- **`VEHICLE_CANCELLATIONS`** - `DrivingLesson.cancellation_reason` is free text. Matching words in it would give a number that changes when somebody phrases a note differently, and a fleet report whose worst figure depends on spelling is worse than one that admits the gap. A structured reason code is a product change.
+- **`SERVICE_COST`** - there is no cost data on a vehicle, and AN-014 anticipates this: it asks for the metric *"po wdrozeniu danych kosztowych"*.
+- **`COST_PER_HOUR`** - the cost above divided by the hours below it. The hours are here; the cost is not, so the ratio cannot be.
+- **Service downtime** is deliberately reported as `inServiceCount` and named "how many cars are off the road today" rather than "przestoje". `SchoolVehicleStatus.SERVICE` is a current state with no history behind it: the product knows a car is off the road, never since when or how often.
+
+- **Filters:** none besides the window.
+- **Timezone:** the window compares `starts_at__date` against a `localdate()`, Warsaw local like the rest of this document. The document dates are plain `DateField`s.
+- **School scoping and permission:** every queryset is filtered by `school`; the endpoint uses `get_school_vehicle_membership` (`vehicles:view`), the gate the fleet module itself carries, rather than the student gate the rest of the analytics module uses.
+- **Zero vs no data:** empty lists and zero counts for a school with no cars; the payload never omits a key.
+- **Reference test:** `apps/backend/tests/schools/test_fleet_report.py` (20 tests, including one that pins the `is_active` trap)

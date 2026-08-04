@@ -8,6 +8,10 @@ from ..selectors.capacity_planning import (
     build_capacity_plan,
     resolve_horizon_weeks,
 )
+from ..selectors.fleet_report import (
+    build_fleet_report,
+    resolve_window_days as resolve_fleet_window_days,
+)
 from ..selectors.funnel_report import build_school_funnel, resolve_window_days
 from ..selectors.receivables_aging import build_receivables_aging
 from ..selectors.review_quality import build_review_quality
@@ -22,13 +26,18 @@ from ..selectors.training_funnel import (
 )
 from ..serializers.analytics import SchoolAnalyticsSerializer
 from ..serializers.capacity_planning import CapacityPlanSerializer
+from ..serializers.fleet_report import FleetReportSerializer
 from ..serializers.funnel_report import SchoolFunnelSerializer
 from ..serializers.receivables_aging import ReceivablesAgingSerializer
 from ..serializers.review_quality import ReviewQualitySerializer
 from ..serializers.service_sla import SchoolSlaSerializer
 from ..serializers.student_pipeline import StudentPipelineSerializer
 from ..serializers.training_funnel import TrainingFunnelSerializer
-from .memberships import get_school_finance_membership, get_school_student_membership
+from .memberships import (
+    get_school_finance_membership,
+    get_school_student_membership,
+    get_school_vehicle_membership,
+)
 
 # The review gate lives with the reviews module rather than in memberships, and
 # reusing it keeps this report behind the same door as the reviews page.
@@ -180,3 +189,20 @@ class SchoolReviewQualityView(APIView):
         membership = get_school_review_membership(request.user, school_uuid)
         payload = build_review_quality(membership.school)
         return Response(ReviewQualitySerializer(payload).data)
+
+
+@extend_schema(responses=FleetReportSerializer)
+class SchoolFleetReportView(APIView):
+    """What the cars did, and which papers are about to expire (L26-AN-10).
+
+    Slice 7/8. Gated on `vehicles:view`, the gate the fleet module already
+    carries, rather than the student gate the rest of this module uses.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid):
+        membership = get_school_vehicle_membership(request.user, school_uuid)
+        window_days = resolve_fleet_window_days(request.query_params.get("dni"))
+        payload = build_fleet_report(membership.school, window_days=window_days)
+        return Response(FleetReportSerializer(payload).data)

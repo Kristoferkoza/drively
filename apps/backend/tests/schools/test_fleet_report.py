@@ -1,0 +1,313 @@
+"""What the cars did and which papers expire (L26-AN-10 slice 7/8, AN-014).
+
+The assertions concentrate on three places this could mislead: counting hours a
+car did not actually drive, dropping a lapsed document off the end of a
+forward-looking list, and quietly omitting the questions AN-014 asks that the
+data cannot answer.
+"""
+
+from datetime import date, datetime, time, timedelta
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.schools.models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    SchoolStaffMembership,
+    SchoolVehicle,
+    SchoolVehicleStatus,
+)
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
+from apps.schools.selectors.fleet_report import build_fleet_report, resolve_window_days
+from tests.helpers.schools import create_school, create_user, get_category
+
+pytestmark = pytest.mark.django_db
+
+TODAY = date(2026, 8, 4)
+_counter = {"n": 0}
+
+
+def _car(school, *, category="B", status=SchoolVehicleStatus.ACTIVE, **dates):
+    _counter["n"] += 1
+    return SchoolVehicle.objects.create(
+        school=school,
+        brand="Toyota",
+        model=f"Yaris {_counter['n']}",
+        year=2024,
+        registration_number=f"KR{_counter['n']:05d}",
+        license_category=get_category(category),
+        status=status,
+        **dates,
+    )
+
+
+def _enroll(school):
+    _counter["n"] += 1
+    return CourseEnrollment.objects.create(
+        user=create_user(f"fleet-{_counter['n']}@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+
+def _lesson(school, vehicle, *, days_ago=5, hours=2, status=DrivingLessonStatus.COMPLETED):
+    starts = timezone.make_aware(datetime.combine(TODAY - timedelta(days=days_ago), time(9, 0)))
+    return DrivingLesson.objects.create(
+        enrollment=_enroll(school),
+        school=school,
+        vehicle=vehicle,
+        category=get_category("B"),
+        status=status,
+        starts_at=starts,
+        ends_at=starts + timedelta(hours=hours),
+    )
+
+
+@pytest.fixture()
+def school():
+    return create_school("OSK Flota")
+
+
+def test_the_window_is_clamped_rather_than_trusted():
+    assert resolve_window_days("30") == 30
+    assert resolve_window_days(None) == 90
+    assert resolve_window_days("nonsens") == 90
+    assert resolve_window_days("0") == 1
+    assert resolve_window_days("99999") == 365
+
+
+def test_hours_come_from_the_lesson_length_not_from_a_lesson_count(school):
+    car = _car(school)
+    _lesson(school, car, hours=2)
+    _lesson(school, car, hours=1)
+
+    report = build_fleet_report(school, today=TODAY)
+
+    assert report["vehicles"][0]["hours"] == 3.0
+    assert report["vehicles"][0]["lessonCount"] == 2
+    assert report["totalHours"] == 3.0
+
+
+def test_only_completed_lessons_count_as_use(school):
+    """A scheduled lesson is an intention and a cancelled one is an hour lost."""
+    car = _car(school)
+    _lesson(school, car, hours=2)
+    _lesson(school, car, hours=5, status=DrivingLessonStatus.SCHEDULED)
+    _lesson(school, car, hours=5, status=DrivingLessonStatus.CANCELLED)
+
+    assert build_fleet_report(school, today=TODAY)["totalHours"] == 2.0
+
+
+def test_lessons_older_than_the_window_are_left_out(school):
+    car = _car(school)
+    _lesson(school, car, hours=2, days_ago=200)
+    _lesson(school, car, hours=1, days_ago=10)
+
+    assert build_fleet_report(school, today=TODAY)["totalHours"] == 1.0
+    assert build_fleet_report(school, window_days=365, today=TODAY)["totalHours"] == 3.0
+
+
+def test_a_lesson_with_no_car_recorded_belongs_to_no_car(school):
+    car = _car(school)
+    _lesson(school, car, hours=2)
+    lesson = _lesson(school, car, hours=4)
+    DrivingLesson.objects.filter(pk=lesson.pk).update(vehicle=None)
+
+    report = build_fleet_report(school, today=TODAY)
+
+    assert report["totalHours"] == 2.0
+    assert len(report["vehicles"]) == 1
+
+
+def test_the_busiest_car_comes_first(school):
+    quiet = _car(school)
+    busy = _car(school)
+    _lesson(school, quiet, hours=1)
+    _lesson(school, busy, hours=6)
+
+    vehicles = build_fleet_report(school, today=TODAY)["vehicles"]
+
+    assert vehicles[0]["registrationNumber"] == busy.registration_number
+    assert vehicles[0]["hours"] == 6.0
+
+
+def test_use_is_grouped_by_licence_category(school):
+    b_car = _car(school, category="B")
+    a_car = _car(school, category="A")
+    _lesson(school, b_car, hours=3)
+    _lesson(school, a_car, hours=1)
+
+    by_category = build_fleet_report(school, today=TODAY)["byCategory"]
+
+    assert [row["category"] for row in by_category] == ["B", "A"]
+    assert by_category[0]["hours"] == 3.0
+
+
+def test_a_car_that_drove_nothing_is_named_not_only_counted(school):
+    """Naming the idle cars is something somebody can act on; a count is not."""
+    busy = _car(school)
+    idle = _car(school)
+    _lesson(school, busy, hours=2)
+
+    report = build_fleet_report(school, today=TODAY)
+
+    assert [row["registrationNumber"] for row in report["idleVehicles"]] == [
+        idle.registration_number
+    ]
+
+
+def test_a_retired_car_is_not_reported_as_idle(school):
+    _car(school, status=SchoolVehicleStatus.RETIRED)
+
+    assert build_fleet_report(school, today=TODAY)["idleVehicles"] == []
+
+
+def test_cars_off_the_road_today_are_counted(school):
+    """Guards a real trap: `is_active` is a mirror of `status == ACTIVE`.
+
+    `SchoolVehicle.save()` overwrites `is_active` on every write, so a report
+    filtered on it reports zero cars in service forever.
+    """
+
+    _car(school)
+    _car(school, status=SchoolVehicleStatus.SERVICE)
+    _car(school, status=SchoolVehicleStatus.RETIRED)
+
+    report = build_fleet_report(school, today=TODAY)
+
+    # The fleet is what the school still has: a retired car is not in it.
+    assert report["vehicleCount"] == 2
+    assert report["activeCount"] == 1
+    assert report["inServiceCount"] == 1
+
+
+def test_a_car_in_service_with_a_lapsed_paper_is_still_reported(school):
+    """The row this report exists for, and the one the is_active filter hid."""
+    _car(
+        school,
+        status=SchoolVehicleStatus.SERVICE,
+        inspection_valid_until=TODAY - timedelta(days=2),
+    )
+
+    documents = build_fleet_report(school, today=TODAY)["expiringDocuments"]
+
+    assert len(documents) == 1
+    assert documents[0]["daysLeft"] == -2
+
+
+def test_a_paper_expiring_inside_the_horizon_is_listed(school):
+    _car(school, inspection_valid_until=TODAY + timedelta(days=10))
+
+    documents = build_fleet_report(school, today=TODAY)["expiringDocuments"]
+
+    assert len(documents) == 1
+    assert documents[0]["document"] == "inspection"
+    assert documents[0]["daysLeft"] == 10
+
+
+def test_a_paper_that_already_lapsed_is_listed_first(school):
+    """The forward-looking list must not drop it exactly when it starts to matter."""
+    _car(school, insurance_valid_until=TODAY + timedelta(days=20))
+    _car(school, inspection_valid_until=TODAY - timedelta(days=3))
+
+    documents = build_fleet_report(school, today=TODAY)["expiringDocuments"]
+
+    assert [row["daysLeft"] for row in documents] == [-3, 20]
+
+
+def test_a_paper_valid_well_beyond_the_horizon_is_not_listed(school):
+    _car(school, inspection_valid_until=TODAY + timedelta(days=120))
+
+    assert build_fleet_report(school, today=TODAY)["expiringDocuments"] == []
+
+
+def test_all_three_papers_of_one_car_are_reported_separately(school):
+    _car(
+        school,
+        inspection_valid_until=TODAY + timedelta(days=5),
+        insurance_valid_until=TODAY + timedelta(days=6),
+        autocasco_valid_until=TODAY + timedelta(days=7),
+    )
+
+    documents = build_fleet_report(school, today=TODAY)["expiringDocuments"]
+
+    assert [row["document"] for row in documents] == [
+        "inspection",
+        "insurance",
+        "autocasco",
+    ]
+
+
+def test_the_questions_the_data_cannot_answer_are_named(school):
+    """Omitting them would imply every question AN-014 asked was answered."""
+    unmeasurable = build_fleet_report(school, today=TODAY)["unmeasurable"]
+
+    assert [row["metric"] for row in unmeasurable] == [
+        "VEHICLE_CANCELLATIONS",
+        "SERVICE_COST",
+        "COST_PER_HOUR",
+    ]
+    assert all(row["reason"] for row in unmeasurable)
+
+
+def test_one_school_never_sees_another_schools_cars(school):
+    other = create_school("OSK Obok")
+    _lesson(other, _car(other), hours=8)
+
+    report = build_fleet_report(school, today=TODAY)
+
+    assert report["vehicleCount"] == 0
+    assert report["totalHours"] == 0.0
+
+
+def test_a_school_with_no_cars_reports_zeros_rather_than_failing(school):
+    report = build_fleet_report(school, today=TODAY)
+
+    assert report["vehicles"] == []
+    assert report["byCategory"] == []
+    assert report["expiringDocuments"] == []
+    assert report["totalLessonCount"] == 0
+
+
+def test_the_endpoint_answers_for_a_reader_of_vehicles(school):
+    owner = create_user("fleet-owner@example.com")
+    SchoolStaffMembership.objects.create(
+        user=owner,
+        school=school,
+        position="Właścicielka",
+        permissions=OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    _lesson(school, _car(school), hours=2)
+    client = APIClient()
+    client.force_authenticate(user=owner)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/fleet/?dni=30")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["windowDays"] == 30
+    assert body["totalHours"] == 2.0
+
+
+def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
+    outsider = create_user("fleet-outsider@example.com")
+    SchoolStaffMembership.objects.create(
+        user=outsider,
+        school=create_school("OSK Cudza"),
+        position="Właścicielka",
+        permissions=OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    client = APIClient()
+    client.force_authenticate(user=outsider)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/fleet/")
+
+    assert response.status_code in (403, 404)
