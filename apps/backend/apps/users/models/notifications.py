@@ -47,6 +47,10 @@ class UserNotificationType(models.TextChoices):
         "driver_zone_weekly_digest",
         "Tygodniowy przegląd Strefy kierowcy",
     )
+    SCHOOL_WEEKLY_REPORT = (
+        "school_weekly_report",
+        "Tygodniowy raport szkoły",
+    )
     DOCUMENT_READY = "document_ready", "Dokument gotowy"
     ANNOUNCEMENT = "announcement", "Ogłoszenie"
     SYSTEM = "system", "Systemowe"
