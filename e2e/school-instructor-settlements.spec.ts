@@ -1,17 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-import { demoOwner, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-FIN-03 + L26-FIN-04: hours per instructor on their own tab, so that
 // "rozliczenie" stops meaning three different things at once.
 test("the instructor payouts tab reports hours and amounts", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
 
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(demoOwner.email);
-  await page.locator("input[type=password]").fill(demoOwner.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL("**/strona-glowna");
+  await signInAs(page, "owner");
 
   await page.goto("/szkoly/warszawa-autowera/finanse/instruktorzy");
 

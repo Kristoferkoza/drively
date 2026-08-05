@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { signInAs } from "./auth-state";
 import { trackPageTelemetry } from "./helpers";
 
 // L26-DZ-07: a moderator corrects a draft filed by the source watcher and does
@@ -22,11 +23,7 @@ const TITLES = [
 test("a moderator corrects an automated draft from the queue", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
 
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(moderator.email);
-  await page.locator("input[type=password]").fill(moderator.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL("**/strona-glowna");
+  await signInAs(page, "owner");
 
   await page.goto("/strefa-kierowcy/moderacja/oczekujace");
 

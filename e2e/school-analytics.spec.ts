@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { demoOwner, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-AN-05: the analytics page used to say "reports are coming". It now answers
 // four questions, with the numbers readable as text next to every chart.
@@ -9,11 +10,7 @@ test("the analytics page shows real numbers, not a placeholder", async ({
 }) => {
   const telemetry = trackPageTelemetry(page);
 
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(demoOwner.email);
-  await page.locator("input[type=password]").fill(demoOwner.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL("**/strona-glowna");
+  await signInAs(page, "owner");
 
   await page.goto("/szkoly/warszawa-autowera/analityka");
 

@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { demoStudent } from "./helpers";
+import { signInAs } from "./auth-state";
 
 // Regresja kontrastu WCAG AA (axe color-contrast) po fali audytu 2026-07-15:
 // tekstowe użycia koloru marki dostały dark-aware token --primary-text,
@@ -27,11 +27,7 @@ for (const theme of ["light", "dark"] as const) {
 
 test("dashboard szkoły właściciela bez naruszeń kontrastu w ciemnym motywie", async ({ page }) => {
   test.setTimeout(60000);
-  await page.goto("/logowanie");
-  await page.getByRole("textbox", { name: "Adres e-mail" }).fill("owner@drively.com");
-  await page.getByRole("textbox", { name: "Hasło" }).fill(demoStudent.password);
-  await page.getByRole("button", { name: /zaloguj/i }).click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/logowanie"), { timeout: 20000 });
+  await signInAs(page, "student");
 
   await page.goto("/szkoly");
   const href = await page.locator('a[href^="/szkoly/"]').first().getAttribute("href");

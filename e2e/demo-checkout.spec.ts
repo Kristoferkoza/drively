@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { demoStudent, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-RUN-01 slice 4/4: the third thing the acceptance run has to pass, and the
 // only one nothing covered. Landing and search are in public-smoke, login is in
@@ -12,11 +13,7 @@ import { demoStudent, trackPageTelemetry } from "./helpers";
 test("kursant demo kupuje dostęp do teorii i widzi potwierdzenie", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
 
-  await page.goto("/logowanie");
-  await page.getByRole("textbox", { name: "Adres e-mail" }).fill(demoStudent.email);
-  await page.getByRole("textbox", { name: "Hasło" }).fill(demoStudent.password);
-  await page.getByRole("button", { name: /zaloguj/i }).click();
-  await page.waitForURL(/strona-glowna/, { timeout: 20000 });
+  await signInAs(page, "student");
 
   await page.goto("/platnosci/cennik");
   const buyButton = page.getByRole("button", { name: "Kup dostęp do teorii" });

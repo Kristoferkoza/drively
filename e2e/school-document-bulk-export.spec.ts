@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { demoOwner, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-DOC-09: the count comes first and the documents second, which is the
 // whole point of the preview. This walks that order in a real browser.
@@ -9,11 +10,7 @@ test("the bulk export shows the count first and the documents on request", async
 }) => {
   const telemetry = trackPageTelemetry(page);
 
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(demoOwner.email);
-  await page.locator("input[type=password]").fill(demoOwner.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL("**/strona-glowna");
+  await signInAs(page, "owner");
 
   await page.goto("/szkoly/warszawa-autowera/kursanci/eksport");
 

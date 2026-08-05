@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { demoOwner, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-TEO-01: the office schedules a theory class and marks who attended.
 // Runs against the seeded demo school, so it also proves the tab reaches real
@@ -8,11 +9,7 @@ import { demoOwner, trackPageTelemetry } from "./helpers";
 const SCHOOL_SLUG = "warszawa-autowera";
 
 async function signIn(page: Page) {
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(demoOwner.email);
-  await page.locator("input[type=password]").fill(demoOwner.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL("**/strona-glowna");
+  await signInAs(page, "owner");
 }
 
 test("schedules a theory class and records attendance", async ({ page }) => {

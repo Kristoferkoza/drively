@@ -2,6 +2,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Cookie, type Page } from "@playwright/test";
 
 import { KNOWN_A11Y_VIOLATIONS, violationKey } from "./a11y-baseline";
+import { signInAs } from "./auth-state";
 import { demoOwner, demoStudent } from "./helpers";
 
 /**
@@ -83,13 +84,7 @@ const CRITICAL_ROUTES: CriticalRoute[] = [
 ];
 
 async function login(page: Page, email: string, password: string) {
-  await page.goto("/logowanie");
-  await page.getByRole("textbox", { name: "Adres e-mail" }).fill(email);
-  await page.getByRole("textbox", { name: "Hasło" }).fill(password);
-  await page.getByRole("button", { name: /zaloguj/i }).click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/logowanie"), {
-    timeout: 20000,
-  });
+  await signInAs(page, "owner");
 }
 
 async function resolveContext(page: Page): Promise<RouteContext> {

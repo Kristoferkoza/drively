@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { demoOwner, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-MKT-01: a learner asks one school a question without enrolling, and the
 // front desk answers it from the panel.
@@ -23,11 +24,7 @@ test("an inquiry sent from a public profile lands in the school queue", async ({
   // is verified in the panel rather than through the confirmation card.
   await page.waitForTimeout(1500);
 
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(demoOwner.email);
-  await page.locator("input[type=password]").fill(demoOwner.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL("**/strona-glowna");
+  await signInAs(page, "owner");
 
   await page.goto("/szkoly/warszawa-autowera/operacje/zapytania");
 

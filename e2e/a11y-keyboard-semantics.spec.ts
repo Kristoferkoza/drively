@@ -1,5 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { signInAs } from "./auth-state";
 import { demoStudent } from "./helpers";
 
 // Regresje a11y naprawione w fali audytu 2026-07-15: skip link (WCAG 2.4.1),
@@ -8,13 +9,7 @@ import { demoStudent } from "./helpers";
 // poziomo przewijalnych tabel (scrollable-region-focusable).
 
 async function login(page: Page, email: string, password: string) {
-  await page.goto("/logowanie");
-  await page.getByRole("textbox", { name: "Adres e-mail" }).fill(email);
-  await page.getByRole("textbox", { name: "Hasło" }).fill(password);
-  await page.getByRole("button", { name: /zaloguj/i }).click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/logowanie"), {
-    timeout: 20000,
-  });
+  await signInAs(page, "owner");
 }
 
 test("skip link jest pierwszym fokusowalnym elementem i przenosi fokus do treści", async ({

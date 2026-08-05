@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { demoOwner, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-DOC-08: the training register the school keeps under § 6, completed under
 // § 17 once a course is closed.
@@ -9,11 +10,7 @@ test("the training register lists trainees with the columns the regulation asks 
 }) => {
   const telemetry = trackPageTelemetry(page);
 
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(demoOwner.email);
-  await page.locator("input[type=password]").fill(demoOwner.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL("**/strona-glowna");
+  await signInAs(page, "owner");
 
   await page.goto("/szkoly/warszawa-autowera/operacje/ksiazka-ewidencji");
 

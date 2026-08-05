@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { demoOwner, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-DOC-03 s3: trasa wydruku karty zajęć renderuje dokument z jawną wersją
 // wzoru i działa w medium print. Etykieta „zgodny" celowo nie istnieje —
@@ -8,11 +9,7 @@ import { demoOwner, trackPageTelemetry } from "./helpers";
 test("wydruk karty zajęć niesie dokument i jawną wersję wzoru", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
 
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(demoOwner.email);
-  await page.locator("input[type=password]").fill(demoOwner.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL("**/strona-glowna");
+  await signInAs(page, "owner");
 
   // Do trasy wydruku przez realną nawigację panelu (slug + uuid z danych demo).
   await page.goto("/szkoly");

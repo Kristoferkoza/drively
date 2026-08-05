@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { demoStudent, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-DZ-04 slice 1/3: the driver zone guides are readable without an account.
 // Owner's ruling of 2026-08-01 (decision A3). Every one of these used to sit
@@ -94,11 +95,7 @@ test("the personalised half of the driver zone still asks for a login", async ({
 // The other half of the cut: the plan is public, the position in it is not, and
 // a signed-in reader must not lose it (L26-DZ-04 slice 3/3).
 test("a signed-in reader still sees their own position in the plan", async ({ page }) => {
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(demoStudent.email);
-  await page.locator("input[type=password]").fill(demoStudent.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL("**/strona-glowna");
+  await signInAs(page, "student");
 
   await page.goto("/strefa-kierowcy/droga-do-prawa-jazdy");
 

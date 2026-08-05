@@ -6,6 +6,11 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
   outputDir: ".claude/runtime/playwright/test-results",
+  // Two sign-ins for the whole run rather than one per spec (L26-HYG-19). Login
+  // is throttled at 10/min per address and 5/min per account, so sixty three of
+  // them inside a few minutes made the suite fail on `waitForURL` across dozens
+  // of unrelated screens and read as a mass regression.
+  globalSetup: "./e2e/auth-state.ts",
   fullyParallel: true,
   retries: 0,
   reporter: [

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { demoStudent, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-FUNNEL-02: the first three funnel steps are produced by anonymous
 // traffic, from the public tree, without anybody signing in. Until this row
@@ -63,11 +64,7 @@ test("selecting an offer while signed in names the school", async ({ page }) => 
     if (body) beacons.push(JSON.parse(body));
   });
 
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(demoStudent.email);
-  await page.locator("input[type=password]").fill(demoStudent.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL("**/strona-glowna");
+  await signInAs(page, "student");
 
   await page.goto("/wyszukiwarka/szkoly?kategoria=B");
   await page.getByRole("link", { name: /AUTOWERA/ }).first().click();

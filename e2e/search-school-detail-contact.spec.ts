@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { demoStudent, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-MKT-05: the signed-in half of the funnel loses the school's phone number
 // and e-mail exactly like the public profile does, and gains the inquiry form
@@ -11,11 +12,7 @@ test("the signed-in school profile publishes no direct channel and offers the in
 }) => {
   const telemetry = trackPageTelemetry(page);
 
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(demoStudent.email);
-  await page.locator("input[type=password]").fill(demoStudent.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL("**/strona-glowna");
+  await signInAs(page, "student");
 
   await page.goto("/wyszukiwarka/szkoly?kategoria=B");
   await page.getByRole("link", { name: /AUTOWERA/ }).first().click();

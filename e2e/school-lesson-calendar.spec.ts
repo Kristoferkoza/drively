@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { demoOwner, hasHorizontalOverflow, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { hasHorizontalOverflow, trackPageTelemetry } from "./helpers";
 
 // Browser QA for the lesson calendar reshaped onto the accepted mockup
 // (docs/design/02-kalendarz.html, task L26-AUD-02): legend row above the grid,
@@ -8,11 +9,7 @@ import { demoOwner, hasHorizontalOverflow, trackPageTelemetry } from "./helpers"
 const CALENDAR_PATH = "/szkoly/warszawa-autowera/lekcje/kalendarz";
 
 async function signInAsOwner(page: import("@playwright/test").Page) {
-  await page.goto("/logowanie");
-  await page.getByRole("textbox", { name: "Adres e-mail" }).fill(demoOwner.email);
-  await page.getByRole("textbox", { name: "Hasło" }).fill(demoOwner.password);
-  await page.getByRole("button", { name: /zaloguj/i }).click();
-  await page.waitForURL(/strona-glowna/, { timeout: 30000 });
+  await signInAs(page, "owner");
 }
 
 test.describe("kalendarz jazd", () => {

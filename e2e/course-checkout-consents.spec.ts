@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { demoStudent, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { trackPageTelemetry } from "./helpers";
 
 // L26-OPER-02: the course checkout asked buyers to accept "warunki uczestnictwa
 // w kursie" while the route behind that link returned 404. A mandatory consent
@@ -16,11 +17,7 @@ test("zgody w checkoucie kursu prowadzą do dokumentów, które da się otworzy�
 }) => {
   const telemetry = trackPageTelemetry(page);
 
-  await page.goto("/logowanie");
-  await page.getByRole("textbox", { name: "Adres e-mail" }).fill(demoStudent.email);
-  await page.getByRole("textbox", { name: "Hasło" }).fill(demoStudent.password);
-  await page.getByRole("button", { name: /zaloguj/i }).click();
-  await page.waitForURL(/strona-glowna/, { timeout: 20000 });
+  await signInAs(page, "student");
 
   // The offer uuid is read from the public profile rather than hardcoded: a
   // seed rerun changes the uuid, and a spec pinned to one would fail for a

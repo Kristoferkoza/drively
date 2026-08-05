@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { demoOwner, hasHorizontalOverflow, trackPageTelemetry } from "./helpers";
+import { signInAs } from "./auth-state";
+import { hasHorizontalOverflow, trackPageTelemetry } from "./helpers";
 
 // Browser QA for the branch detail screen (L26-AUD-03): a branch is worth its
 // own page only once it shows what belongs to it, so the check is that the
@@ -9,11 +10,7 @@ import { demoOwner, hasHorizontalOverflow, trackPageTelemetry } from "./helpers"
 const BRANCHES_PATH = "/szkoly/warszawa-autowera/szkola/oddzialy";
 
 async function signInAsOwner(page: import("@playwright/test").Page) {
-  await page.goto("/logowanie");
-  await page.getByRole("textbox", { name: "Adres e-mail" }).fill(demoOwner.email);
-  await page.getByRole("textbox", { name: "Hasło" }).fill(demoOwner.password);
-  await page.getByRole("button", { name: /zaloguj/i }).click();
-  await page.waitForURL(/strona-glowna/, { timeout: 30000 });
+  await signInAs(page, "owner");
 }
 
 test("z listy oddziałów wchodzi się w szczegóły z zespołem, flotą i lekcjami", async ({ page }) => {
