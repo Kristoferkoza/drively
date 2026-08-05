@@ -91,7 +91,7 @@ const ImageCropDialogContent = ({
                             <div
                                 className={cn(
                                     'bg-muted/40 border-border overflow-hidden',
-                                    'rounded-lg border p-2 shadow-inner',
+                                    'rounded-lg border p-2',
                                 )}
                             >
                                 <div

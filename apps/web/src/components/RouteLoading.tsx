@@ -210,7 +210,7 @@ export const RouteLoading = ({
                         <LoadingCar />
                     </div>
 
-                    <div className="relative h-9 w-full overflow-hidden rounded-full bg-gray-800 shadow-inner sm:h-10 lg:h-12 dark:bg-gray-950">
+                    <div className="relative h-9 w-full overflow-hidden rounded-full bg-gray-800 sm:h-10 lg:h-12 dark:bg-gray-950">
                         <div
                             className={`${styles.roadLines} absolute top-1/2 left-0 h-1.5 w-[200%] -translate-y-1/2 lg:h-2`}
                         />

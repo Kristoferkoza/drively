@@ -35,7 +35,10 @@ export const PaymentOrderDetails = ({ session }: PaymentOrderDetailsProps) => {
                             })}
                         </p>
                     </div>
-                    <p className="font-bold sm:text-right">
+                    {/* One line per item, all right-aligned in a column, so the
+                        digits have to line up: this is the same reason the
+                        summary tiles above carry tabular figures. */}
+                    <p className="font-bold tabular-nums sm:text-right">
                         {formatMoney(line.totalAmount, {
                             currency: line.currency,
                         })}

@@ -204,7 +204,13 @@ export const ScheduleCalendarEventCard = <
                           // also carries a red border and an alert icon, so the
                           // clash never rests on the split layout alone.
                           collisionLayout?.isColliding && 'border-red-600 pt-5',
-                          collisionLayout?.isCrowded && 'shadow-lg',
+                          // A crowded slot used to cast a shadow, which is
+                          // elevation used as hierarchy inside the page flow
+                          // (DESIGN.md §5 calls that a defect, not a variant).
+                          // Nothing is lost: crowding already shows the
+                          // collision indicator the padding above makes room
+                          // for, and a real conflict adds a red border and an
+                          // alert icon on top of it.
                       )
                     : 'block min-h-0 w-full',
                 dragEnabled && 'cursor-grab touch-none select-none',

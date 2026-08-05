@@ -173,6 +173,7 @@
        flow casts no shadow: surfaces are separated by an edge. The shadow
        belongs to layers floating above the content (popover, dialog, sheet,
        toast) and is written in OKLCH so the dark theme can deepen it. */
+    --shadow-*: initial;
     --shadow-overlay: 0px 8px 24px 0px oklch(from var(--gray-950) l c h / 0.18);
     --shadow-lg: var(--shadow-overlay);
 
