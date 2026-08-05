@@ -449,21 +449,11 @@
     .leaflet-popup-close-button {
         @apply ring-offset-background focus:ring-ring bg-secondary rounded-md opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:outline-hidden;
     }
-    .leaflet-tooltip,
-    .leaflet-draw-tooltip {
+    /* The `.leaflet-draw-*` rules that used to sit here went with the drawing
+       subsystem (L26-HYG-03): the plugin that emitted those class names is no
+       longer a dependency, so the selectors could never match again. */
+    .leaflet-tooltip {
         @apply bg-foreground! text-background! animate-none! rounded-md! border-none! p-0! px-3! py-1.5! shadow-none!;
-    }
-    .leaflet-draw-tooltip:before {
-        @apply bg-foreground top-1/2! right-0.5! size-2.5 translate-x-1/2 -translate-y-1/2 rotate-45 rounded-md border-none!;
-    }
-    .leaflet-error-draw-tooltip {
-        @apply bg-destructive! text-white!;
-    }
-    .leaflet-error-draw-tooltip:before {
-        @apply bg-destructive;
-    }
-    .leaflet-draw-tooltip-subtext {
-        @apply text-background!;
     }
     .leaflet-popup-tip-container,
     .leaflet-tooltip-top:before,
@@ -474,12 +464,6 @@
     }
     .leaflet-control-attribution {
         @apply bg-muted! rounded-md px-1! py-0.5! text-[10px] leading-none! text-inherit!;
-    }
-    .leaflet-draw-guide-dash {
-        @apply rounded-full;
-    }
-    .leaflet-edit-marker-selected {
-        @apply border-transparent! bg-transparent!;
     }
     .marker-cluster div {
         @apply font-[inherit];
