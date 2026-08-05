@@ -28,7 +28,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
-import { cpSync, existsSync, mkdirSync, openSync } from 'node:fs';
+import { closeSync, cpSync, existsSync, mkdirSync, openSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -176,6 +176,11 @@ export async function serve(
         stdio: ['ignore', out, out],
     });
     server.unref();
+    // The child holds its own duplicate of the descriptor, so this process must
+    // let go of it. Keeping it open leaks a handle for the lifetime of the
+    // caller and, on Windows, locks the log file against any later cleanup of
+    // the directory holding it.
+    closeSync(out);
 
     const state = readState(root);
     writeState(

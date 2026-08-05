@@ -26,6 +26,20 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const QUEUE = path.join(repoRoot, "docs", "backlog", "launch-2026.md");
 const ARCHIVE = path.join(repoRoot, "docs", "backlog", "zrealizowane-2026.md");
 
+const PROOF_HEADING = "**Dowód:**";
+
+// An archive entry restates its acceptance criterion above the evidence, and a
+// criterion may legitimately name a pull request as the wrong answer: L26-STD-06
+// cites `#319` precisely because that number was replaced by `#323`. Read as
+// evidence, such a citation fails the audit for saying what it was written to
+// say. Only the `**Dowód:**` part of an entry is evidence, and every one of the
+// 196 entries carries its numbers there. An entry without the heading is read
+// whole, so a hand-written one still counts.
+function evidenceOf(entry) {
+  const start = entry.indexOf(PROOF_HEADING);
+  return start === -1 ? entry : entry.slice(start);
+}
+
 // The chain is two hops: the queue row points at the archive entry and the entry
 // carries the numbers. Reading only the archive would miss rows that keep their
 // proof inline, and reading only the queue would miss every archived one.
@@ -35,7 +49,7 @@ export function collectEvidence(queueText, archiveText) {
     .filter((row) => row.cells[STATUS_INDEX] === CLOSED)
     .map((row) => {
       const id = row.cells[ID_INDEX];
-      const chain = `${row.cells[PROOF_INDEX] ?? ""}\n${entries.get(id) ?? ""}`;
+      const chain = `${row.cells[PROOF_INDEX] ?? ""}\n${evidenceOf(entries.get(id) ?? "")}`;
       return { id, line: row.line, archived: entries.has(id), refs: references(chain) };
     });
 }

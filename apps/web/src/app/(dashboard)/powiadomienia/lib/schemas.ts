@@ -42,6 +42,7 @@ const notificationTypeSchema = z
         'driver_zone_job_alert',
         'driver_zone_legal_update',
         'driver_zone_weekly_digest',
+        'school_weekly_report',
         'document_ready',
         'announcement',
         'system',

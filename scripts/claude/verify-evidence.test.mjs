@@ -47,6 +47,21 @@ check("a row without an archive entry is still collected", both[1].archived === 
 const open = collectEvidence(queue(row("L26-ONE-01", "🟡", "Slice 1/2 (#10)")), "");
 check("rows that are not closed are out of scope", open.length === 0);
 
+// L26-STD-06 is the row whose subject is pull request numbers, so its criterion
+// has to name the dead one it replaced. A criterion is not evidence: reading it
+// as evidence failed the audit on a number the entry was written to disown.
+const quoting = collectEvidence(
+  queue(row("L26-ONE-01", "✅", "Zrealizowane — [archiwum](zrealizowane-2026.md#l26-one-01)")),
+  ["## L26-ONE-01", "", "**Wynik:** `#12` ustąpiło `#10`", "", "**Dowód:** Slice 1/1 (#10)", ""].join("\n"),
+);
+check("a pull request quoted in the criterion is not read as evidence", quoting[0].refs.join() === "10");
+
+const headless = collectEvidence(
+  queue(row("L26-ONE-01", "✅", "Zrealizowane — [archiwum](zrealizowane-2026.md#l26-one-01)")),
+  ["## L26-ONE-01", "", "Dostarczone w #10.", ""].join("\n"),
+);
+check("an entry without the proof heading is still read whole", headless[0].refs.join() === "10");
+
 const verdict = (proof) => verifyEvidence(collectEvidence(queue(row("L26-ONE-01", "✅", proof)), ""), graph());
 
 check("a closed row with no number is rejected", verdict("Zrealizowane").errors.some((e) => e.includes("cites no pull request")));

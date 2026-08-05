@@ -72,7 +72,17 @@ try {
   check("the detached server outlives the call that started it", response.status === 200);
 } finally {
   if (servedPid) { try { process.kill(servedPid); } catch { /* already gone */ } }
-  rmSync(sandbox, { recursive: true, force: true });
+  // Killing the server is the part that matters: nothing may keep listening on
+  // the port. Removing its directory is not, and cannot be made to hold. The
+  // case under test is a server that outlives the call which started it, so the
+  // process is still being reaped when we get here, and Windows keeps its cwd
+  // and its log file locked until it is. Waiting that out would be a sleep
+  // dressed up as cleanup; the temp directory is the OS's to reclaim.
+  try {
+    rmSync(sandbox, { recursive: true, force: true });
+  } catch (error) {
+    if (error.code !== "EPERM" && error.code !== "EBUSY") throw error;
+  }
 }
 
 // A port nothing listens on must not leave a stale pid in the state file.

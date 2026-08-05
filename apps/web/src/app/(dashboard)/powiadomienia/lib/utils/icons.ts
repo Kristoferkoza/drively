@@ -7,6 +7,7 @@ import {
     CalendarClock,
     CalendarSync,
     CalendarX,
+    ChartColumn,
     CreditCard,
     FileText,
     FileWarning,
@@ -103,6 +104,9 @@ export const getNotificationIcon = (type: NotificationType): LucideIcon => {
 
         case 'driver_zone_weekly_digest':
             return Megaphone;
+
+        case 'school_weekly_report':
+            return ChartColumn;
 
         case 'document_ready':
             return FileText;
