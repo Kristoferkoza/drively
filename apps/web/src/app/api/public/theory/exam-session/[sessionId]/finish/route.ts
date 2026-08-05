@@ -1,5 +1,4 @@
-import { NextResponse } from 'next/server';
-
+import { proxyExamSessionResponse } from '@/app/api/theory/exam-session/lib/django-exam-session';
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import {
@@ -23,9 +22,15 @@ export async function POST(
         },
     );
 
-    const data = await response.json().catch(() => null);
-    return withGuestExamCookie(
+    // This route used to hand Django's payload straight to the browser while its
+    // seven siblings translated theirs, so finishing a free mock exam returned
+    // `startedAt` / `serverNow` / `globalDeadlineAt` as ISO strings where the
+    // client reads `startedAtMs` / `serverNowMs` / `globalDeadlineAtMs` as
+    // numbers. The cast in `examSessionClient` swallowed it whole (L26-HYG-07).
+    const proxiedResponse = await proxyExamSessionResponse(
         response,
-        NextResponse.json(data, { status: response.status }),
+        'Nie udało się zakończyć egzaminu.',
     );
+
+    return withGuestExamCookie(response, proxiedResponse);
 }

@@ -245,6 +245,11 @@ const lessonEntryAmendmentSchema = z.object({
 const lessonEntryAmendmentListResponseSchema = z.object({
     items: z.array(lessonEntryAmendmentSchema),
     totalCount: z.number().int().min(0),
+    // The correctable fields, as {fieldName: label}, and the same map the POST
+    // validates against. The schema used to drop it and the form offered its own
+    // hardcoded copy instead, so the panel could show a field the write would
+    // refuse, or hide one the server had started accepting (L26-HYG-07).
+    fields: z.record(z.string(), z.string()).default({}),
 });
 
 export const rawLessonEntryAmendmentSchema = createRawSchema(

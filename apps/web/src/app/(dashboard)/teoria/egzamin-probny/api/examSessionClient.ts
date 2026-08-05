@@ -1,3 +1,4 @@
+import { examSessionPayloadSchema } from '@/app/(dashboard)/teoria/lib/exam-session.schemas';
 import type {
     ExamAnswerKey,
     ExamSessionPayload,
@@ -30,14 +31,24 @@ export interface ExamSessionApiClient {
 const readExamSessionResponse = async (
     response: Response,
     fallbackErrorMessage: string,
-) => {
+): Promise<ExamSessionPayload> => {
     if (!response.ok) {
         throw new Error(
             await parseApiErrorMessage(response, fallbackErrorMessage),
         );
     }
 
-    return (await response.json()) as ExamSessionPayload;
+    const parsed = examSessionPayloadSchema.safeParse(await response.json());
+    if (!parsed.success) {
+        // A ZodError reaching the screen would put a stack trace where a person
+        // in the middle of an exam needs a sentence, so the reason is logged for
+        // whoever debugs it and the reader gets the same message every other
+        // failure on this path produces.
+        console.error('Nieoczekiwany kształt sesji egzaminu', parsed.error);
+        throw new Error(fallbackErrorMessage);
+    }
+
+    return parsed.data;
 };
 
 const createExamSession = async (licenseCategoryCode: string) => {

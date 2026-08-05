@@ -91,6 +91,7 @@ export const LessonDocumentationAmendmentsPanel = ({
                 {formEnabled ? (
                     <LessonDocumentationAmendmentForm
                         amendmentsCount={amendments?.totalCount ?? null}
+                        fields={amendments?.fields ?? {}}
                         pending={pending}
                         submitting={submitting}
                         onSubmit={onSubmit}

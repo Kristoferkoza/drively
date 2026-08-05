@@ -20,13 +20,12 @@ import {
     type LessonEntryAmendmentFieldName,
 } from '@/lib/lesson/documentation-schemas';
 
-import {
-    amendmentFields,
-    getAmendmentFieldDescription,
-} from './lesson-documentation-amendment-fields';
+import { getAmendmentFieldDescription } from './lesson-documentation-amendment-fields';
 
 interface LessonDocumentationAmendmentFormProps {
     amendmentsCount: number | null;
+    /** Correctable fields as {fieldName: label}, straight from the response. */
+    fields: Record<string, string>;
     pending: boolean;
     submitting: boolean;
     onSubmit: (payload: LessonEntryAmendmentCreatePayload) => void;
@@ -42,12 +41,23 @@ export const LessonDocumentationAmendmentForm = (
 );
 
 const LessonDocumentationAmendmentFormFields = ({
+    fields,
     pending,
     submitting,
     onSubmit,
 }: LessonDocumentationAmendmentFormProps) => {
-    const [fieldName, setFieldName] =
-        useState<LessonEntryAmendmentFieldName>('kilometers');
+    const fieldEntries = Object.entries(fields);
+    const [chosenField, setFieldName] =
+        useState<LessonEntryAmendmentFieldName>('');
+    // Derived rather than synchronised: the list arrives after the first render,
+    // and a stored default would either stay empty or need an effect to catch up.
+    // This also self-heals if the server stops offering the chosen field, which a
+    // name compiled into the client never could - and that hardcoded name is what
+    // this half of the row is about.
+    const fieldName =
+        chosenField && Object.hasOwn(fields, chosenField)
+            ? chosenField
+            : (fieldEntries[0]?.[0] ?? '');
     const [newValue, setNewValue] = useState('');
     const [reason, setReason] = useState('');
     const [formError, setFormError] = useState('');
@@ -79,17 +89,30 @@ const LessonDocumentationAmendmentFormFields = ({
                 <Label id={fieldLabelId} className="text-sm">
                     Pole do korekty
                 </Label>
-                <Select value={fieldName} onValueChange={setFieldName}>
+                <Select
+                    value={fieldName}
+                    onValueChange={setFieldName}
+                    disabled={fieldEntries.length === 0}
+                >
                     <SelectTrigger
                         className="w-full"
                         aria-labelledby={fieldLabelId}
                     >
-                        <SelectValue />
+                        {/* The list arrives with the corrections, so until it
+                            does there is nothing honest to preselect. Saying so
+                            beats an empty dropdown that looks broken. */}
+                        <SelectValue
+                            placeholder={
+                                pending
+                                    ? 'Wczytuję pola do korekty…'
+                                    : 'Brak pól do korekty'
+                            }
+                        />
                     </SelectTrigger>
                     <SelectContent>
-                        {amendmentFields.map((field) => (
-                            <SelectItem key={field.value} value={field.value}>
-                                {field.label}
+                        {fieldEntries.map(([value, label]) => (
+                            <SelectItem key={value} value={value}>
+                                {label}
                             </SelectItem>
                         ))}
                     </SelectContent>
