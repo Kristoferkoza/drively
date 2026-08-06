@@ -184,7 +184,7 @@ async function startWeb(root, log) {
   return waitFor("web", async () => (await checkHttp(WEB_URL)).ok, WEB_READY_TIMEOUT_MS, log);
 }
 
-function stopOwnedWeb(root, log) {
+export function stopOwnedWeb(root, log) {
   const state = readState(root);
   if (!state.ownedWebPid) {
     log("Web: nie uruchamiałem dev servera, niczego nie zatrzymuję.");

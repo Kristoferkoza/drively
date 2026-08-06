@@ -49,6 +49,19 @@ read that as a product bug.
 `next start` is not a third option: it refuses the `output: standalone` bundle
 this project produces, which is exactly why `web-e2e.mjs` exists.
 
+### Windows: a leftover QA server blocks every later build
+
+`--serve-only` detaches its server on purpose, and that server runs from inside
+the build output (`.next/standalone/apps/web`). On Windows it holds a handle on
+the directory `next build` starts by removing, so once one is left behind, every
+`pnpm nx build web` dies with `EBUSY: resource busy or locked, rmdir`. The
+failure looks like a broken build and is a stale process; it cost four PRs in a
+row their browser QA before anyone read the PID.
+
+`web-e2e.mjs` now stops the server it owns before building, so the QA path heals
+itself. A bare `pnpm nx build web` does not — if it reports `EBUSY`, run
+`node scripts/claude/dev-env.mjs stop` and build again.
+
 Known Windows quirk: an exited `drively-backend-backend-1` container can leave a
 stale podman-machine port forward on 8000 (TCP connects, HTTP hangs).
 `dev-env start` reclaims it via `compose up`; a port held by anything outside

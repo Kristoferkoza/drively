@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs, serve } from "./web-e2e.mjs";
-import { readState } from "./dev-env.mjs";
+import { readState, stopOwnedWeb } from "./dev-env.mjs";
 
 let failed = 0;
 function check(name, ok, detail = "") {
@@ -70,6 +70,15 @@ try {
 
   const response = await fetch(`http://127.0.0.1:${port}/`);
   check("the detached server outlives the call that started it", response.status === 200);
+
+  // The server left behind here is exactly what the next `next build` trips
+  // over: on Windows it holds a handle on the directory the build starts by
+  // removing, and every build then dies with `EBUSY: rmdir`. buildWeb() calls
+  // stopOwnedWeb before building, which only works because serve() registered
+  // the pid under the key that function reads.
+  stopOwnedWeb(sandbox, () => {});
+  check("the pid serve registered is the one stopOwnedWeb clears",
+    readState(sandbox).ownedWebPid === null, JSON.stringify(readState(sandbox)));
 } finally {
   if (servedPid) { try { process.kill(servedPid); } catch { /* already gone */ } }
   // Killing the server is the part that matters: nothing may keep listening on

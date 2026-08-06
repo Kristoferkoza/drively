@@ -32,7 +32,13 @@ import { closeSync, cpSync, existsSync, mkdirSync, openSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { RUNTIME_DIR, WEB_PORT, readState, writeState } from './dev-env.mjs';
+import {
+    RUNTIME_DIR,
+    WEB_PORT,
+    readState,
+    stopOwnedWeb,
+    writeState,
+} from './dev-env.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..');
 const webRoot = path.join(repoRoot, 'apps', 'web');
@@ -126,11 +132,15 @@ async function waitForServer(url, timeoutMs = 120_000) {
 }
 
 function buildWeb() {
+    // `--serve-only` leaves a detached server running inside the build output
+    // (`.next/standalone/apps/web`), by design. On Windows that server holds a
+    // handle on the directory `next build` starts by removing, so every later
+    // build dies with `EBUSY: rmdir` until someone runs `dev-env.mjs stop`.
+    // Nobody did, and four PRs in a row shipped with "browser QA not performed"
+    // written into their risks. The PID is already in the state file, so the
+    // build can simply ask.
+    stopOwnedWeb(repoRoot, (message) => console.log(`[web-e2e] ${message}`));
     console.log('[web-e2e] building the production bundle');
-    // next build rewrites the standalone bundle itself; deleting it first is
-    // not possible on Windows while a previous server still holds a handle, and
-    // the build's own output is what we serve, so the freshness guarantee comes
-    // from always rebuilding rather than from wiping the directory.
     run('pnpm', ['build'], { cwd: webRoot, env: serverEnv });
 }
 
