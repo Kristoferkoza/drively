@@ -45,11 +45,7 @@ const PAYMENT_STATUS: Record<PaymentStatus, PaymentPresentation> = {
     },
     FAILED: {
         label: 'Odrzucona',
-        // Feminine on purpose here only because that is what shipped: the
-        // masculine column reads "Odrzucona" next to "Opłacony" and "Zwrócony".
-        // Preserved verbatim rather than corrected, because this change moves
-        // copy between structures and does not decide what the copy says.
-        masculineLabel: 'Odrzucona',
+        masculineLabel: 'Odrzucony',
         pluralLabel: 'Odrzucone',
         variant: 'destructive',
     },

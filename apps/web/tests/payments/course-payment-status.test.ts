@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import { financePaymentSchema } from '@/app/(dashboard)/szkoly/[slug]/finanse/lib/schemas';
 import {
+    getCoursePaymentStatusLabel,
     getPaymentStatusFilterLabel,
     getPaymentStatusLabel,
     getPaymentStatusVariant,
@@ -19,6 +20,25 @@ describe('course payment refund statuses', () => {
         );
         assert.equal(getPaymentStatusVariant('REFUNDED'), 'warning');
         assert.equal(getPaymentStatusVariant('PARTIALLY_REFUNDED'), 'warning');
+    });
+
+    // The masculine set is rendered next to a masculine subject ("kurs"), so
+    // every adjectival status has to agree with it. FAILED shipped reading
+    // "Odrzucona" between "Opłacony" and "Zwrócony"; these two cases pin both
+    // sets so a future edit cannot quietly collapse one into the other.
+    it('the masculine label set agrees with a masculine subject', () => {
+        assert.equal(getCoursePaymentStatusLabel('SUCCEEDED'), 'Opłacony');
+        assert.equal(getCoursePaymentStatusLabel('REFUNDED'), 'Zwrócony');
+        assert.equal(
+            getCoursePaymentStatusLabel('PARTIALLY_REFUNDED'),
+            'Częściowo zwrócony',
+        );
+        assert.equal(getCoursePaymentStatusLabel('FAILED'), 'Odrzucony');
+    });
+
+    it('the feminine set stays feminine and the two remain distinct', () => {
+        assert.equal(getPaymentStatusLabel('SUCCEEDED'), 'Opłacona');
+        assert.equal(getPaymentStatusLabel('FAILED'), 'Odrzucona');
     });
 
     it('the filter value list covers the CoursePayment domain and nothing else', () => {
