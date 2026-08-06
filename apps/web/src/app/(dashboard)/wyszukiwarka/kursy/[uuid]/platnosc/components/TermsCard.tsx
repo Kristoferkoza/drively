@@ -64,7 +64,18 @@ export const TermsCard = ({ control }: TermsCardProps) => (
                 name="acceptedPolicy"
                 contentClassName="space-y-0"
                 labelClassName="text-muted-foreground cursor-pointer text-sm font-normal"
-                label="Potwierdzam zapoznanie się z polityką zwrotów i rezygnacji."
+                label={
+                    <>
+                        Potwierdzam zapoznanie się z{' '}
+                        <Link
+                            href={legalRoutes.refunds.format()}
+                            className={consentLinkClassName}
+                        >
+                            polityką zwrotów i rezygnacji
+                        </Link>
+                        .
+                    </>
+                }
             />
         </CardContent>
     </Card>
