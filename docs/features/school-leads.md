@@ -1,72 +1,72 @@
-# Zgloszenie szkoly jazdy do Drively
+# Zgłoszenie szkoły jazdy do Drively
 
-Strona **„Dla szkol jazdy"** (`/dla-szkol-jazdy`) to publiczna powierzchnia dla
-wlascicieli osrodkow szkolenia kierowcow. Odpowiada na jedno pytanie: czy szkola
-w ogole chce wejsc na platforme. Nie zaklada konta, nie prosi o NIP ani o
-cennik - zbiera tyle, ile potrzeba, zeby oddzwonic.
+Strona **„Dla szkół jazdy"** (`/dla-szkol-jazdy`) to publiczna powierzchnia dla
+właścicieli ośrodków szkolenia kierowców. Odpowiada na jedno pytanie: czy szkoła
+w ogóle chce wejść na platformę. Nie zakłada konta, nie prosi o NIP ani o
+cennik - zbiera tyle, ile potrzeba, żeby oddzwonić.
 
-Nie mylic z leadem **kursanta** do szkoly - to inny kierunek i inna funkcja.
+Nie mylić z leadem **kursanta** do szkoły - to inny kierunek i inna funkcja.
 
-## Co widzi wlasciciel szkoly
+## Co widzi właściciel szkoły
 
-Landing z obietnica dla szkoly (kursanci bez abonamentu, bezplatny system,
-koniec przepisywania danych) i formularz kontaktowy. Po wyslaniu formularz
-znika, a na jego miejscu pojawia sie potwierdzenie z deklaracja kontaktu w
-ciagu jednego dnia roboczego.
+Landing z obietnicą dla szkoły (kursanci bez abonamentu, bezpłatny system,
+koniec przepisywania danych) i formularz kontaktowy. Po wysłaniu formularz
+znika, a na jego miejscu pojawia się potwierdzenie z deklaracją kontaktu w
+ciągu jednego dnia roboczego.
 
-Formularz pyta o: nazwe szkoly, miasto, osobe kontaktowa, telefon, e-mail i
-liczbe instruktorow, opcjonalnie o to, czego szkola szuka. Wymagana jest zgoda
-na kontakt - bez niej nie ma podstawy, zeby zadzwonic.
+Formularz pyta o: nazwę szkoły, miasto, osobę kontaktową, telefon, e-mail i
+liczbę instruktorów, opcjonalnie o to, czego szkoła szuka. Wymagana jest zgoda
+na kontakt - bez niej nie ma podstawy, żeby zadzwonić.
 
-**Miasto spoza Warszawy i Torunia nie jest odrzuceniem.** Szkola wybiera „inne
-miasto" i wpisuje swoje - takie zgloszenia sa sygnalem, gdzie uruchomic
-platforme w nastepnej kolejnosci.
+**Miasto spoza Warszawy i Torunia nie jest odrzuceniem.** Szkoła wybiera „inne
+miasto" i wpisuje swoje - takie zgłoszenia są sygnałem, gdzie uruchomić
+platformę w następnej kolejności.
 
-Strona jest linkowana z nawigacji i stopki czesci publicznej. Puste stany
-wyszukiwarki szkol **nie** prowadza tutaj: brak szkol w miescie zbiera lead
-kursanta, nie szkoly.
+Strona jest linkowana z nawigacji i stopki części publicznej. Puste stany
+wyszukiwarki szkół **nie** prowadzą tutaj: brak szkół w mieście zbiera lead
+kursanta, nie szkoły.
 
-## Skad przyszlo zgloszenie
+## Skąd przyszło zgłoszenie
 
-Link wejsciowy moze niesc parametr `source` (`organic`, `outbound`, `referral`,
-`print`), zeby dalo sie zmierzyc, ktore dzialanie przynosi szkoly. Nieznana
-wartosc zapisuje sie jako organiczna - inaczej dowolny ciag z adresu
-zanieczyszczalby pomiar.
+Link wejściowy może nieść parametr `source` (`organic`, `outbound`, `referral`,
+`print`), żeby dało się zmierzyć, które działanie przynosi szkoły. Nieznana
+wartość zapisuje się jako organiczna - inaczej dowolny ciąg z adresu
+zanieczyszczałby pomiar.
 
-## Co dzieje sie po wyslaniu
+## Co dzieje się po wysłaniu
 
-Zgloszenie trafia do zespolu Drively jako lead ze statusem **Nowe zgloszenie**.
-Zespol prowadzi je przez kolejne etapy: podjeto kontakt, zakwalifikowana,
-zadeklarowala wejscie, konto utworzone. Sa tez dwa wyjscia: odmowa i brak
+Zgłoszenie trafia do zespołu Drively jako lead ze statusem **Nowe zgłoszenie**.
+Zespół prowadzi je przez kolejne etapy: podjęto kontakt, zakwalifikowana,
+zadeklarowała wejście, konto utworzone. Są też dwa wyjścia: odmowa i brak
 odpowiedzi.
 
-**Odmowa wymaga podania powodu** (prowizja / ma juz system / brak czasu / brak
-zaufania / inny). To nie jest biurokracja: odsetek odmow „przez prowizje" jest
-jedynym bezposrednim sprawdzianem przyjetego modelu prowizji na zywym rynku, a
-z wolnego tekstu nie da sie go policzyc. Baza nie przyjmie odmowy bez powodu.
+**Odmowa wymaga podania powodu** (prowizja / ma już system / brak czasu / brak
+zaufania / inny). To nie jest biurokracja: odsetek odmów „przez prowizję" jest
+jedynym bezpośrednim sprawdzianem przyjętego modelu prowizji na żywym rynku, a
+z wolnego tekstu nie da się go policzyć. Baza nie przyjmie odmowy bez powodu.
 
-Kazda zmiana statusu zapisuje date i osobe, ktora ja wykonala - dzieki temu
-czas od zgloszenia do kontaktu jest mierzalny, a nie pamietany.
+Każda zmiana statusu zapisuje datę i osobę, która ją wykonała - dzięki temu
+czas od zgłoszenia do kontaktu jest mierzalny, a nie pamiętany.
 
 ## Kto widzi leady
 
-Wylacznie zespol Drively, w panelu administracyjnym. **Zadna szkola nie widzi
-leadow** - to dane o konkurencji. Publiczny interfejs pozwala wylacznie wyslac
-zgloszenie; nie istnieje zadna droga, zeby je odczytac z powrotem. Odpowiedz po
-wyslaniu nie zawiera nawet identyfikatora zgloszenia.
+Wyłącznie zespół Drively, w panelu administracyjnym. **Żadna szkoła nie widzi
+leadów** - to dane o konkurencji. Publiczny interfejs pozwala wyłącznie wysłać
+zgłoszenie; nie istnieje żadna droga, żeby je odczytać z powrotem. Odpowiedź po
+wysłaniu nie zawiera nawet identyfikatora zgłoszenia.
 
 ## Ochrona przed spamem
 
-Formularz ma ukryte pole-pulapke, ktorego czlowiek nie widzi i nie wypelnia.
-Zgloszenie z wypelnionym polem dostaje **potwierdzenie, ale nie jest
-zapisywane** - bot poinformowany o bledzie po prostu sprobowalby ponownie bez
+Formularz ma ukryte pole-pułapkę, którego człowiek nie widzi i nie wypełnia.
+Zgłoszenie z wypełnionym polem dostaje **potwierdzenie, ale nie jest
+zapisywane** - bot poinformowany o błędzie po prostu spróbowałby ponownie bez
 tego pola.
 
-Dodatkowo obowiazuje limit zgloszen z jednego adresu (10 na godzine). Limit jest
-na tyle luzny, ze szkola poprawiajaca literowke nigdy go nie dotknie.
+Dodatkowo obowiązuje limit zgłoszeń z jednego adresu (10 na godzinę). Limit jest
+na tyle luźny, że szkoła poprawiająca literówkę nigdy go nie dotknie.
 
-## Czego tu swiadomie nie ma
+## Czego tu świadomie nie ma
 
-Nie ma panelu CRM, wysylki e-maili ani automatycznego scalania duplikatow.
-Przy skali testu (dziesiatki zgloszen) lista z filtrami wystarcza, a narzedzia
-buduje sie wtedy, gdy wiadomo, ze jest co obslugiwac.
+Nie ma panelu CRM, wysyłki e-maili ani automatycznego scalania duplikatów.
+Przy skali testu (dziesiątki zgłoszeń) lista z filtrami wystarcza, a narzędzia
+buduje się wtedy, gdy wiadomo, że jest co obsługiwać.

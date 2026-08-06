@@ -1,60 +1,67 @@
 # Kategorie prawa jazdy
 
-Kazdy kurs w aplikacji jest przypisany do kategorii prawa jazdy. Kategoria
-decyduje, jakie szkoly i kursy widzi uzytkownik oraz jakie wymagania (wiek,
-wczesniejsze uprawnienia, dokumenty) trzeba spelnic, zanim zacznie sie szkolenie.
+Każdy kurs w aplikacji jest przypisany do kategorii prawa jazdy. Kategoria
+decyduje, jakie szkoły i kursy widzi użytkownik oraz jakie wymagania (wiek,
+wcześniejsze uprawnienia, dokumenty) trzeba spełnić, zanim zacznie się szkolenie.
 
-## Dostepne kategorie
+## Dostępne kategorie
 
-Uzytkownik wybiera sposrod kategorii uzywanych w Polsce, pogrupowanych wg
+Użytkownik wybiera spośród kategorii używanych w Polsce, pogrupowanych wg
 rodzaju pojazdu:
 
 - **motorowery i motocykle** - AM, A1, A2, A,
 - **samochody osobowe** - B1, B,
-- **pojazdy ciezarowe** - C1, C,
+- **pojazdy ciężarowe** - C1, C,
 - **autobusy** - D1, D,
-- **ciagniki i pojazdy wolnobiezne** - T,
+- **ciągniki i pojazdy wolnobieżne** - T,
 - **tramwaj** - PT (pozwolenie),
-- **zespoly pojazdow z przyczepa** - B+E, C1+E, C+E, D1+E, D+E.
+- **zespoły pojazdów z przyczepą** - B+E, C1+E, C+E, D1+E, D+E.
 
-Kazda kategoria ma krotki opis i ikone rodzaju pojazdu oraz widoczny minimalny
-wiek ("od X lat").
+Każda kategoria ma krótki opis i ikonę rodzaju pojazdu oraz widoczny minimalny
+wiek („od X lat").
 
-## Wybor kategorii
+## Wybór kategorii
 
-Wyszukiwanie szkoly zaczyna sie od strony wyboru kategorii - dopoki uzytkownik
-jej nie wskaze, lista szkol nie pokazuje wynikow. Kazda kategoria to osobna
+Wyszukiwanie szkoły zaczyna się od strony wyboru kategorii - dopóki użytkownik
+jej nie wskaże, lista szkół nie pokazuje wyników. Każda kategoria to osobna
 karta:
 
-- **kategorie dostepne dla uzytkownika** sa klikalne i przenosza do wyszukiwarki szkol dla tej kategorii,
-- **kategorie niedostepne** sa wyszarzone, ale nadal widoczne i mozliwe do zaznaczenia; po najechaniu pokazuja powod, dlaczego nie mozna ich teraz wybrac.
+- **kategorie dostępne dla użytkownika** są klikalne i przenoszą do wyszukiwarki
+  szkół dla tej kategorii,
+- **kategorie niedostępne** są wyszarzone, ale nadal widoczne i możliwe do
+  zaznaczenia; po najechaniu pokazują powód, dlaczego nie można ich teraz wybrać.
 
-Powod niedostepnosci zalezy od sytuacji uzytkownika:
+Powód niedostępności zależy od sytuacji użytkownika:
 
-- brak daty urodzenia w profilu - prosba o jej uzupelnienie,
-- wymagana wczesniejsza kategoria - informacja, jaka kategorie (i od ilu lat) trzeba miec,
-- za wczesnie - data, od ktorej mozna rozpoczac kurs,
-- inne wymagania formalne - ogolny komunikat.
+- brak daty urodzenia w profilu - prośba o jej uzupełnienie,
+- wymagana wcześniejsza kategoria - informacja, jaką kategorię (i od ilu lat)
+  trzeba mieć,
+- za wcześnie - data, od której można rozpocząć kurs,
+- inne wymagania formalne - ogólny komunikat.
 
 ## Wymagania kursu
 
-Na stronie kursu jest karta "Wymagania prawne" z aktualnym statusem, np. "Mozesz
-rozpoczac kurs", "Mozesz zaczac kurs za zgoda opiekuna", "Jeszcze nie mozesz
-rozpoczac kursu" albo "Wymagana wczesniejsza kategoria". Karta pokazuje:
+Na stronie kursu jest karta „Wymagania prawne" z aktualnym statusem, np. „Możesz
+rozpocząć kurs", „Możesz zacząć kurs za zgodą opiekuna", „Jeszcze nie możesz
+rozpocząć kursu" albo „Wymagana wcześniejsza kategoria". Karta pokazuje:
 
 - **minimalny wiek** dla kategorii,
-- **date startu kursu** - kurs mozna rozpoczac najwczesniej 3 miesiace przed osiagnieciem wymaganego wieku,
-- **zgode opiekuna** - wymagana dla osob niepelnoletnich,
-- **wymagana wczesniejsza kategoria** - jesli dana kategoria jej wymaga,
-- **dokumenty i formalnosci** - m.in. wniosek o prawo jazdy, orzeczenie lekarskie, zdjecie, dowod lub paszport i numer PKK; dla kategorii zawodowych dochodzi orzeczenie psychologiczne, a dla kategorii z wymagana wczesniejsza - kopia dotychczasowego prawa jazdy.
+- **datę startu kursu** - kurs można rozpocząć najwcześniej 3 miesiące przed
+  osiągnięciem wymaganego wieku,
+- **zgodę opiekuna** - wymagana dla osób niepełnoletnich,
+- **wymaganą wcześniejszą kategorię** - jeśli dana kategoria jej wymaga,
+- **dokumenty i formalności** - m.in. wniosek o prawo jazdy, orzeczenie
+  lekarskie, zdjęcie, dowód lub paszport i numer PKK; dla kategorii zawodowych
+  dochodzi orzeczenie psychologiczne, a dla kategorii z wymaganą wcześniejszą -
+  kopia dotychczasowego prawa jazdy.
 
-Niektore kategorie maja nizszy prog wieku, jesli uzytkownik ma juz okreslona
-wczesniejsza kategorie (np. A przy posiadanej A2). Przy kategoriach z przyczepa
-(B+E, C+E i podobnych) szkolenie mozna zaczac bez kategorii bazowej, ale jest
-ona wymagana do uzyskania uprawnien.
+Niektóre kategorie mają niższy próg wieku, jeśli użytkownik ma już określoną
+wcześniejszą kategorię (np. A przy posiadanej A2). Przy kategoriach z przyczepą
+(B+E, C+E i podobnych) szkolenie można zacząć bez kategorii bazowej, ale jest
+ona wymagana do uzyskania uprawnień.
 
-## Dostepnosc a zapis
+## Dostępność a zapis
 
-Kategoria i jej wymagania dzialaja spojnie w calej aplikacji: kursy, ktorych
-uzytkownik nie moze jeszcze rozpoczac, pozostaja widoczne, ale wyszarzone, a
-zapisu na niedostepny kurs nie da sie obejsc.
+Kategoria i jej wymagania działają spójnie w całej aplikacji: kursy, których
+użytkownik nie może jeszcze rozpocząć, pozostają widoczne, ale wyszarzone, a
+zapisu na niedostępny kurs nie da się obejść.

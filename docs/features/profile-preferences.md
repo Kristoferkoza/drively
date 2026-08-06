@@ -1,32 +1,33 @@
 # Preferencje profilu
 
-Pozwala uzytkownikowi zdecydowac, jakie powiadomienia chce dostawac i jak
-wyglada jego panel. Strona: **Profil > Preferencje**.
+Pozwala użytkownikowi zdecydować, jakie powiadomienia chce dostawać i jak
+wygląda jego panel. Strona: **Profil > Preferencje**.
 
 ## Powiadomienia
 
-Uzytkownik osobno decyduje, ktora droga chce dostawac powiadomienia i o czym
-ma byc informowany. Kazde ustawienie wlacza sie i wylacza niezaleznie.
+Użytkownik decyduje, o czym ma być informowany. Każde ustawienie włącza się
+i wyłącza niezależnie.
 
-Kanaly - sposob dostarczania:
-
-- **e-mail** - powiadomienia na adres e-mail,
-- **push** - powiadomienia push na urzadzeniu,
-- **SMS** - powiadomienia SMS-em.
+Kanał dostarczania jest jeden: **e-mail**. SMS i powiadomienia push nie są
+oferowane, bo nie mają ścieżki dostarczenia, a przełącznik, który niczego nie
+włącza, jest obietnicą bez pokrycia. Web zdjął te dwa przełączniki
+(`L26-KOM-02`), mobile zrobił to samo (`L26-KOM-04`), a test pilnuje, żeby nie
+wróciły.
 
 Rodzaje - o czym informujemy:
 
-- **przypomnienia o jazdach** - o zblizajacych sie lekcjach praktycznych,
-- **przypomnienia o egzaminach** - o zblizajacych sie egzaminach,
-- **aktualizacje postepow** - o zmianach w postepie kursu,
-- **wiadomosci marketingowe** - zgoda na oferty i nowosci; niezalezna od pozostalych powiadomien.
+- **przypomnienia o jazdach** - o zbliżających się lekcjach praktycznych,
+- **przypomnienia o egzaminach** - o zbliżających się egzaminach,
+- **aktualizacje postępów** - o zmianach w postępie kursu,
+- **wiadomości marketingowe** - zgoda na oferty i nowości; niezależna od
+  pozostałych powiadomień.
 
-## Widocznosc sekcji nauki
+## Widoczność sekcji nauki
 
-Uzytkownik moze ukryc sekcje nauki z nawigacji panelu. Gdy jest wlaczona,
-sekcja widnieje w bocznym menu i w dolnej nawigacji na telefonie; po wylaczeniu
+Użytkownik może ukryć sekcję nauki z nawigacji panelu. Gdy jest włączona,
+sekcja widnieje w bocznym menu i w dolnej nawigacji na telefonie; po wyłączeniu
 znika z obu miejsc.
 
-Zmiana dziala od razu - nawigacja reaguje natychmiast, jeszcze zanim ustawienie
-zostanie zapisane. Jesli zapis sie nie powiedzie, ustawienie wraca do
+Zmiana działa od razu - nawigacja reaguje natychmiast, jeszcze zanim ustawienie
+zostanie zapisane. Jeśli zapis się nie powiedzie, ustawienie wraca do
 poprzedniego stanu.

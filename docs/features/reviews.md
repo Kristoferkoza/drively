@@ -1,75 +1,79 @@
-# Opinie o szkolach
+# Opinie o szkołach
 
-Opinie pozwalaja kursantom podzielic sie doswiadczeniem z kursu i pomagaja innym
-wybrac szkole jazdy. Opinie sa widoczne na profilu szkoly, a kursant wystawia je
+Opinie pozwalają kursantom podzielić się doświadczeniem z kursu i pomagają innym
+wybrać szkołę jazdy. Opinie są widoczne na profilu szkoły, a kursant wystawia je
 z poziomu swojego kursu.
 
 ## Wystawianie opinii
 
-Opinie moze wystawic tylko kursant danej szkoly, ze swojego kursu. Zasady:
+Opinię może wystawić tylko kursant danej szkoły, ze swojego kursu. Zasady:
 
-- opinie wystawia sie do konkretnego kursu - jeden kurs to jedna opinia,
-- formularz staje sie dostepny dopiero, gdy kurs faktycznie ruszyl: po pierwszej odbytej jezdzie praktycznej albo gdy kurs jest juz zakonczony. Wczesniej karta opinii wyjasnia, kiedy bedzie mozna ja wystawic,
-- opinia sklada sie z oceny w gwiazdkach (1-5) i komentarza,
-- po wyslaniu opinia od razu jest publiczna,
-- gdy opinia juz istnieje, formularz znika, a w jego miejscu widac gotowa opinie - ocene, komentarz i status widocznosci. Drugiej opinii do tego samego kursu nie da sie dodac.
+- opinię wystawia się do konkretnego kursu - jeden kurs to jedna opinia,
+- formularz staje się dostępny dopiero, gdy kurs faktycznie ruszył: po pierwszej
+  odbytej jeździe praktycznej albo gdy kurs jest już zakończony. Wcześniej karta
+  opinii wyjaśnia, kiedy będzie można ją wystawić,
+- opinia składa się z oceny w gwiazdkach (1-5) i komentarza,
+- po wysłaniu opinia od razu jest publiczna,
+- gdy opinia już istnieje, formularz znika, a w jego miejscu widać gotową opinię
+  - ocenę, komentarz i status widoczności. Drugiej opinii do tego samego kursu
+  nie da się dodać.
 
-Ocene ustawia sie klikajac jedna z pieciu gwiazdek - wszystkie gwiazdki na lewo
-od kliknietej zapelniaja sie automatycznie.
+Ocenę ustawia się klikając jedną z pięciu gwiazdek - wszystkie gwiazdki na lewo
+od klikniętej zapełniają się automatycznie.
 
-## Przegladanie opinii
+## Przeglądanie opinii
 
-Na profilu szkoly jest krotki podglad opinii, a pelna lista jest pod "Opinie".
-Publicznie widoczne sa tylko opinie opublikowane, a srednia ocena liczona jest
-wylacznie z nich.
+Na profilu szkoły jest krótki podgląd opinii, a pełna lista jest pod „Opinie".
+Publicznie widoczne są tylko opinie opublikowane, a średnia ocena liczona jest
+wyłącznie z nich.
 
-Liste mozna:
+Listę można:
 
-- filtrowac po ocenie (1-5 gwiazdek), kategorii prawa jazdy i frazie,
-- sortowac po dacie i ocenie.
+- filtrować po ocenie (1-5 gwiazdek), kategorii prawa jazdy i frazie,
+- sortować po dacie i ocenie.
 
-Nad lista jest wykres rozkladu ocen (5-1 gwiazdek) - klikniecie slupka filtruje
-liste po wybranej ocenie.
+Nad listą jest wykres rozkładu ocen (5-1 gwiazdek) - kliknięcie słupka filtruje
+listę po wybranej ocenie.
 
-## Panel szkoly - opinie i jakosc
+## Panel szkoły - opinie i jakość
 
-Pracownicy szkoly z odpowiednimi uprawnieniami maja wglad w opinie w sekcji
-"Opinie i jakosc". Widok jest tylko do odczytu - szkola opinie widzi, ale ich nie
+Pracownicy szkoły z odpowiednimi uprawnieniami mają wgląd w opinie w sekcji
+„Opinie i jakość". Widok jest tylko do odczytu - szkoła opinie widzi, ale ich nie
 zmienia. Sekcja zawiera:
 
-- pelna liste opinii z filtrami (fraza, ocena, kategoria, status) i sortowaniem,
-- osobny widok opinii do obslugi (oczekujacych),
-- zdawalnosc - rzeczywisty procent zdanych egzaminow praktycznych WORD wraz z historia podejsc.
+- pełną listę opinii z filtrami (fraza, ocena, kategoria, status) i sortowaniem,
+- osobny widok opinii do obsługi (oczekujących),
+- zdawalność - rzeczywisty procent zdanych egzaminów praktycznych WORD wraz
+  z historią podejść.
 
-W panelu widoczne sa wszystkie opinie - publiczne, oczekujace i ukryte - jako
-zapis do wgladu. Wykres rozkladu ocen obejmuje wszystkie te opinie, ale srednia
+W panelu widoczne są wszystkie opinie - publiczne, oczekujące i ukryte - jako
+zapis do wglądu. Wykres rozkładu ocen obejmuje wszystkie te opinie, ale średnia
 dalej liczona jest tylko z opinii publicznych.
 
-## Moderacja i widocznosc
+## Moderacja i widoczność
 
-Opinia moze miec jeden z trzech statusow:
+Opinia może mieć jeden z trzech statusów:
 
-- publiczna - widoczna na profilu szkoly i wliczana do sredniej,
+- publiczna - widoczna na profilu szkoły i wliczana do średniej,
 - ukryta - niewidoczna publicznie po decyzji moderacji,
-- oczekujaca - zarezerwowana dla przyszlej kolejki moderacji.
+- oczekująca - zarezerwowana dla przyszłej kolejki moderacji.
 
-Kazda opinia kursanta jest publikowana od razu. Szkola nie moze publikowac ani
-ukrywac opinii - inaczej mozna by ukrywac negatywne oceny. Ukrywanie opinii jest
-zarezerwowane dla przyszlej, oddzielnej moderacji administratora (np. gdy opinia
-zostanie zgloszona i potwierdzona jako naruszajaca zasady). Opinie oczekujace i
-ukryte pozostaja w panelu szkoly jako zapis do wgladu, dla przejrzystosci.
+Każda opinia kursanta jest publikowana od razu. Szkoła nie może publikować ani
+ukrywać opinii - inaczej można by ukrywać negatywne oceny. Ukrywanie opinii jest
+zarezerwowane dla przyszłej, oddzielnej moderacji administratora (np. gdy opinia
+zostanie zgłoszona i potwierdzona jako naruszająca zasady). Opinie oczekujące i
+ukryte pozostają w panelu szkoły jako zapis do wglądu, dla przejrzystości.
 
+## Zdawalność według instruktora i kategorii
 
-## Zdawalnosc wedlug instruktora i kategorii
+Pod podsumowaniem zdawalności szkoła widzi dwa podziały tej samej populacji
+egzaminów: **według instruktora** (kursanci przypisani do danej osoby) i
+**według kategorii**. Liczone są wyłącznie państwowe egzaminy praktyczne z
+wynikiem - dokładnie te same, które składają się na liczbę zbiorczą szkoły.
 
-Pod podsumowaniem zdawalnosci szkola widzi dwa podzialy tej samej populacji
-egzaminow: **wedlug instruktora** (kursanci przypisani do danej osoby) i
-**wedlug kategorii**. Liczone sa wylacznie panstwowe egzaminy praktyczne z
-wynikiem - dokladnie te same, ktore skladaja sie na liczbe zbiorcza szkoly.
+Instruktor, którego kursanci nie podchodzili jeszcze do egzaminu, ma wpisane
+„brak podejść", a nie 0%. Zero procent byłoby werdyktem, którego dane nie
+potwierdzają.
 
-Instruktor, ktorego kursanci nie podchodzili jeszcze do egzaminu, ma wpisane
-„brak podejsc", a nie 0%. Zero procent bylby werdyktem, ktorego dane nie
-potwierdzaja.
-
-Podzial pozwala porownac wlasne liczby z analiza zdawalnosci, ktora starosta
-publikuje dla osrodkow i kategorii (art. 43 ust. 1 pkt 6 ustawy).
+Podział pozwala porównać własne liczby z analizą zdawalności, którą starosta
+publikuje dla ośrodków i kategorii (art. 43 ust. 1 pkt 6 ustawy).

@@ -1,77 +1,77 @@
 # Nauka teorii
 
-Nauka teorii pozwala kursantowi przygotowac sie do egzaminu teoretycznego:
-uczyc sie wedlug kategorii, rozwiazywac egzaminy probne na czas, robic szybkie
-powtorki i pracowac nad wlasnymi bledami. Znajdziesz ja w panelu po zalogowaniu,
+Nauka teorii pozwala kursantowi przygotować się do egzaminu teoretycznego:
+uczyć się według kategorii, rozwiązywać egzaminy próbne na czas, robić szybkie
+powtórki i pracować nad własnymi błędami. Znajdziesz ją w panelu po zalogowaniu,
 jako **Teoria**.
 
-Pulpit teorii to punkt startowy - pokazuje Twoj postep, szybkie tryby nauki,
-kategorie i historie egzaminow. Konkretne cwiczenia otwierasz z pulpitu.
+Pulpit teorii to punkt startowy - pokazuje Twój postęp, szybkie tryby nauki,
+kategorie i historię egzaminów. Konkretne ćwiczenia otwierasz z pulpitu.
 
-## Wybor kategorii prawa jazdy
+## Wybór kategorii prawa jazdy
 
-Cala nauka jest przypisana do wybranej kategorii prawa jazdy (domyslnie **B**).
-Kategorie wybierasz na pulpicie teorii - i tam wracasz, zeby ja zmienic, bo
-przelaczanie kategorii w trakcie cwiczenia zmienialoby bank pytan. Kazda
-kategoria ma osobny postep, osobne bledy i osobna historie egzaminow, wiec nauka
-do kilku kategorii sie nie miesza.
+Cała nauka jest przypisana do wybranej kategorii prawa jazdy (domyślnie **B**).
+Kategorię wybierasz na pulpicie teorii - i tam wracasz, żeby ją zmienić, bo
+przełączanie kategorii w trakcie ćwiczenia zmieniałoby bank pytań. Każda
+kategoria ma osobny postęp, osobne błędy i osobną historię egzaminów, więc nauka
+do kilku kategorii się nie miesza.
 
-## Twoj postep
+## Twój postęp
 
-Postep liczy tylko pytania rozwiazane **poprawnie**, a nie samo udzielenie
-odpowiedzi. Jesli ostatnia odpowiedz na dane pytanie byla bledna, pytanie
-przestaje sie liczyc jako opanowane - dlatego warto wracac do bledow. Na pulpicie
-widzisz procent postepu dla wybranej kategorii.
+Postęp liczy tylko pytania rozwiązane **poprawnie**, a nie samo udzielenie
+odpowiedzi. Jeśli ostatnia odpowiedź na dane pytanie była błędna, pytanie
+przestaje się liczyć jako opanowane - dlatego warto wracać do błędów. Na pulpicie
+widzisz procent postępu dla wybranej kategorii.
 
-## Nauka wedlug kategorii
+## Nauka według kategorii
 
-Material teorii jest podzielony na kategorie nauki (np. przepisy ruchu, obsluga
-pojazdu) - bardziej szczegolowe niz jeden wspolny zestaw. Wybierasz kategorie i
-cwiczysz jej pytania po kolei, od razu z informacja zwrotna po kazdej odpowiedzi.
-Kolejka pytan zmienia sie w miare odpowiadania, wiec skupiasz sie na tym, czego
+Materiał teorii jest podzielony na kategorie nauki (np. przepisy ruchu, obsługa
+pojazdu) - bardziej szczegółowe niż jeden wspólny zestaw. Wybierasz kategorię i
+ćwiczysz jej pytania po kolei, od razu z informacją zwrotną po każdej odpowiedzi.
+Kolejka pytań zmienia się w miarę odpowiadania, więc skupiasz się na tym, czego
 jeszcze nie umiesz.
 
-## Egzamin probny
+## Egzamin próbny
 
-Egzamin probny odwzorowuje prawdziwy egzamin teoretyczny i jest **na czas** - z
-odliczaniem dla poszczegolnego pytania oraz dla calego podejscia, podzielonego na
-etapy. Gdy czas na pytanie albo na caly egzamin sie skonczy, odpowiedz zostaje
-zamknieta automatycznie i przechodzisz dalej. Po zakonczeniu widzisz wynik, a
-kazde podejscie trafia do historii egzaminow.
+Egzamin próbny odwzorowuje prawdziwy egzamin teoretyczny i jest **na czas** - z
+odliczaniem dla poszczególnego pytania oraz dla całego podejścia, podzielonego na
+etapy. Gdy czas na pytanie albo na cały egzamin się skończy, odpowiedź zostaje
+zamknięta automatycznie i przechodzisz dalej. Po zakończeniu widzisz wynik, a
+każde podejście trafia do historii egzaminów.
 
-## Szybka powtorka
+## Szybka powtórka
 
-Szybka powtorka to krotki, dopasowany zestaw do przypomnienia materialu. Dziala
-jak maly egzamin bez czasu: odpowiadasz na **5 pytan** po kolei, a wynik i
-przeglad odpowiedzi widzisz dopiero po ostatnim pytaniu.
+Szybka powtórka to krótki, dopasowany zestaw do przypomnienia materiału. Działa
+jak mały egzamin bez czasu: odpowiadasz na **5 pytań** po kolei, a wynik i
+przegląd odpowiedzi widzisz dopiero po ostatnim pytaniu.
 
-## Praca nad bledami
+## Praca nad błędami
 
-W pracy nad bledami cwiczysz pytania, na ktore wczesniej odpowiedziales blednie.
-Przechodzisz je po kolei, z informacja zwrotna, az je poprawisz. Poprawne
-rozwiazanie takiego pytania sprawia, ze znow liczy sie ono do postepu.
+W pracy nad błędami ćwiczysz pytania, na które wcześniej odpowiedziałeś błędnie.
+Przechodzisz je po kolei, z informacją zwrotną, aż je poprawisz. Poprawne
+rozwiązanie takiego pytania sprawia, że znów liczy się ono do postępu.
 
 ## Pytania i informacja zwrotna
 
-Pytania moga zawierac zdjecia lub filmy (pytania sytuacyjne) - ten sam material
+Pytania mogą zawierać zdjęcia lub filmy (pytania sytuacyjne) - ten sam materiał
 widzisz we wszystkich trybach nauki. Po odpowiedzi (w trybach poza egzaminem na
-czas) od razu widzisz, czy byla poprawna, ktora odpowiedz byla wlasciwa oraz -
-jesli jest - krotkie wyjasnienie.
+czas) od razu widzisz, czy była poprawna, która odpowiedź była właściwa oraz -
+jeśli jest - krótkie wyjaśnienie.
 
-## Historia egzaminow
+## Historia egzaminów
 
-Na pulpicie widzisz **3 ostatnie** podejscia do egzaminu probnego. Klikniecie
-karty otwiera pelna historie egzaminow dla wybranej kategorii.
+Na pulpicie widzisz **3 ostatnie** podejścia do egzaminu próbnego. Kliknięcie
+karty otwiera pełną historię egzaminów dla wybranej kategorii.
 
-## Dostep, plany i Premium
+## Dostęp, plany i Premium
 
-Czesc trybow jest darmowa, czesc wymaga aktywnego dostepu:
+Część trybów jest darmowa, część wymaga aktywnego dostępu:
 
-- **za darmo** - jeden egzamin probny dziennie,
-- **z dostepem do teorii lub Premium** - nauka wedlug kategorii, szybka
-  powtorka, praca nad bledami oraz dodatkowe podejscia do egzaminu probnego.
+- **za darmo** - jeden egzamin próbny dziennie,
+- **z dostępem do teorii lub Premium** - nauka według kategorii, szybka
+  powtórka, praca nad błędami oraz dodatkowe podejścia do egzaminu próbnego.
 
-Na pulpicie widzisz swoj aktualny dostep i ile darmowych podejsc zostalo dzis do
-wykorzystania, a przyciski prowadza do cennika. Subskrypcje teorii oraz Drively
-Premium wybierasz i oplacasz w **Cenniku** - nauka teorii nie ma juz wlasnego
+Na pulpicie widzisz swój aktualny dostęp i ile darmowych podejść zostało dziś do
+wykorzystania, a przyciski prowadzą do cennika. Subskrypcję teorii oraz Drively
+Premium wybierasz i opłacasz w **Cenniku** - nauka teorii nie ma już własnego
 checkoutu.

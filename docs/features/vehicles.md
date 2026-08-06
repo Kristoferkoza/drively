@@ -1,62 +1,62 @@
 # Pojazdy
 
-Pozwala szkole prowadzic flote pojazdow uzywanych na jazdach - dodawac auta i
-motocykle, pilnowac ich stanu oraz przegladow i ubezpieczen, i decydowac, ktore
-pojazdy sa dostepne do planowania jazd. Strona: **Szkola > Pojazdy**.
+Pozwala szkole prowadzić flotę pojazdów używanych na jazdach - dodawać auta i
+motocykle, pilnować ich stanu oraz przeglądów i ubezpieczeń, i decydować, które
+pojazdy są dostępne do planowania jazd. Strona: **Szkoła > Pojazdy**.
 
-Podglad floty widza pracownicy z dostepem do pojazdow. Dodawanie, edycja i
-wycofywanie pojazdow sa mozliwe tylko dla osob z uprawnieniem do zarzadzania
-flota.
+Podgląd floty widzą pracownicy z dostępem do pojazdów. Dodawanie, edycja i
+wycofywanie pojazdów są możliwe tylko dla osób z uprawnieniem do zarządzania
+flotą.
 
 ## Dane pojazdu
 
-Dla kazdego pojazdu szkola zapisuje:
+Dla każdego pojazdu szkoła zapisuje:
 
-- marke i model,
+- markę i model,
 - rok produkcji,
 - numer rejestracyjny,
-- kategorie prawa jazdy, dla ktorej pojazd sluzy,
-- rodzaj skrzyni biegow - manualna albo automat,
+- kategorię prawa jazdy, dla której pojazd służy,
+- rodzaj skrzyni biegów - manualna albo automat,
 - status,
-- date waznosci przegladu,
-- date waznosci ubezpieczenia,
+- datę ważności przeglądu,
+- datę ważności ubezpieczenia,
 - notatki serwisowe.
 
 ## Statusy pojazdu
 
-- **aktywny** - pojazd jest dostepny do planowania jazd,
-- **w serwisie** - pojazd jest czasowo niedostepny,
-- **wycofany** - pojazd nie jest juz uzywany.
+- **aktywny** - pojazd jest dostępny do planowania jazd,
+- **w serwisie** - pojazd jest czasowo niedostępny,
+- **wycofany** - pojazd nie jest już używany.
 
-Do planowania nowych jazd mozna wybrac tylko pojazdy aktywne. Pojazdy w serwisie
-i wycofane zostaja w systemie (widac je w filtrach i zestawieniach), ale nie da
-sie ich przypisac do nowej jazdy.
+Do planowania nowych jazd można wybrać tylko pojazdy aktywne. Pojazdy w serwisie
+i wycofane zostają w systemie (widać je w filtrach i zestawieniach), ale nie da
+się ich przypisać do nowej jazdy.
 
 ## Flota
 
-Zakladka **Flota** pokazuje pelna liste pojazdow szkoly: dane pojazdu, kategorie,
-status, daty przegladu i ubezpieczenia oraz liczniki jazd. Stad osoby
-zarzadzajace flota dodaja nowe pojazdy, edytuja ich dane i wycofuja te, ktore nie
-sa juz uzywane.
+Zakładka **Flota** pokazuje pełną listę pojazdów szkoły: dane pojazdu, kategorię,
+status, daty przeglądu i ubezpieczenia oraz liczniki jazd. Stąd osoby
+zarządzające flotą dodają nowe pojazdy, edytują ich dane i wycofują te, które nie
+są już używane.
 
-## Dostepnosc
+## Dostępność
 
-Zakladka **Dostepnosc** grupuje pojazdy na aktywne, w serwisie i wycofane i
-pokazuje ich liczby. Przy pojazdach aktywnych i w serwisie widac liczniki jazd
-zaplanowanych i zakonczonych, dzieki czemu latwo ocenic, jak flota jest
-wykorzystywana. To uproszczony widok - pelny kalendarz rezerwacji pojazdow
-pojawi sie pozniej.
+Zakładka **Dostępność** grupuje pojazdy na aktywne, w serwisie i wycofane i
+pokazuje ich liczby. Przy pojazdach aktywnych i w serwisie widać liczniki jazd
+zaplanowanych i zakończonych, dzięki czemu łatwo ocenić, jak flota jest
+wykorzystywana. To uproszczony widok - pełny kalendarz rezerwacji pojazdów
+pojawi się później.
 
 ## Serwis
 
-Zakladka **Serwis** zbiera daty przegladow i ubezpieczen. Braki, terminy
-przeterminowane i te, ktore wkrotce wygasaja, sa wyroznione oznaczeniami, a
-pojazdy w serwisie trafiaja na gore listy. Notatki serwisowe widac wprost przy
-pojezdzie, wiec od razu wiadomo, co wymaga uwagi.
+Zakładka **Serwis** zbiera daty przeglądów i ubezpieczeń. Braki, terminy
+przeterminowane i te, które wkrótce wygasają, są wyróżnione oznaczeniami, a
+pojazdy w serwisie trafiają na górę listy. Notatki serwisowe widać wprost przy
+pojeździe, więc od razu wiadomo, co wymaga uwagi.
 
 ## Pojazd na jazdach
 
-Przy planowaniu jazdy szkola przypisuje do niej konkretny pojazd - tylko sposrod
-aktywnych i pasujacych do kategorii kursu. Jesli dla danej kategorii nie ma
-zadnego aktywnego pojazdu, jazdy nie mozna zaplanowac. Kursant rezerwujacy wolny
-termin online widzi, jakim autem odbedzie sie jazda.
+Przy planowaniu jazdy szkoła przypisuje do niej konkretny pojazd - tylko spośród
+aktywnych i pasujących do kategorii kursu. Jeśli dla danej kategorii nie ma
+żadnego aktywnego pojazdu, jazdy nie można zaplanować. Kursant rezerwujący wolny
+termin online widzi, jakim autem odbędzie się jazda.
