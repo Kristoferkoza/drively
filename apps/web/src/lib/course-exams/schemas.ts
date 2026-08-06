@@ -114,7 +114,6 @@ export const rawCourseExamSchema = createRawSchema(courseExamSchema);
 export const rawCourseExamListResponseSchema = createRawSchema(
     courseExamListResponseSchema,
 );
-export const rawCourseExamsSchema = createRawSchema(z.array(courseExamSchema));
 
 export type CourseExam = z.output<typeof courseExamSchema>;
 export type CourseExamKind = z.output<typeof courseExamKindSchema>;

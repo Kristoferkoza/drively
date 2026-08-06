@@ -4,7 +4,7 @@ export {
     getRefreshToken,
     setAuthCookies,
 } from './tokens';
-export { readAuthTokens, refreshAuthTokens, requestAuthTokens } from './client';
+export { readAuthTokens, requestAuthTokens } from './client';
 export {
     currentUserSchema,
     getCurrentUser,

@@ -1,4 +1,4 @@
-export { appendQueryString, routePath, RoutePath } from './path';
+export { appendQueryString, routePath } from './path';
 export { calendarRoutes } from './calendar';
 export { driverZoneRoutes } from './driver-zone';
 export { legalRoutes } from './legal';

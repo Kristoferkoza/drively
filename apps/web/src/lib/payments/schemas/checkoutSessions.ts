@@ -106,7 +106,6 @@ export const paymentCheckoutSessionListSchema = z.array(
     paymentCheckoutSessionSchema,
 );
 
-export type PaymentOrderLine = z.infer<typeof paymentOrderLineSchema>;
 export type PaymentCheckoutSession = z.infer<
     typeof paymentCheckoutSessionSchema
 >;

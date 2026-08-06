@@ -76,13 +76,6 @@ export const rawLicenseCategoriesSchema = createRawSchema(
     licenseCategoriesSchema,
 );
 
-export const rawLicenseEligibilitySchema = createRawSchema(
-    licenseEligibilitySchema,
-);
-
 export type LicenseEligibility = z.infer<typeof licenseEligibilitySchema>;
 export type LicenseCategory = z.infer<typeof licenseCategorySchema>;
-export type LicenseCategoryIconKey = z.infer<
-    typeof licenseCategoryIconKeySchema
->;
 export type LicenseCategoryCode = z.infer<typeof licenseCategoryCodeSchema>;

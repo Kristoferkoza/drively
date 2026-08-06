@@ -2,7 +2,6 @@ import { routePath } from '@/lib/routes/path';
 
 export const paymentsApiPaths = {
     products: routePath('/api/v1/payments/products/'),
-    billingDocuments: routePath('/api/v1/payments/billing-documents/'),
     checkoutSessions: routePath('/api/v1/payments/checkout-sessions/'),
     checkoutSession: routePath(
         '/api/v1/payments/checkout-sessions/{sessionUuid}/',

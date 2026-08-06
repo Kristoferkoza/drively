@@ -25,10 +25,3 @@ export const courseExamStatusOptions: Option<CourseExamStatus>[] = [
     { value: 'FAILED', label: 'Niezdany' },
     { value: 'CANCELLED', label: 'Odwołany' },
 ];
-
-export {
-    getCourseExamKindLabel,
-    getCourseExamStatusLabel,
-    getCourseExamStatusVariant,
-    getCourseExamTypeLabel,
-} from '@/lib/status/exams';

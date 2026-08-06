@@ -14,10 +14,6 @@ const drivingLessonSourceTypeSchema = z.enum([
     'driving_hour_balance',
 ]);
 
-export type DrivingLessonSourceType = z.infer<
-    typeof drivingLessonSourceTypeSchema
->;
-
 export const drivingLessonTopicSchema = z.enum([
     'GENERAL',
     'MANEUVERS',
@@ -100,7 +96,6 @@ const drivingLessonListResponseSchema = z.object({
 });
 
 export const rawDrivingLessonSchema = createRawSchema(drivingLessonSchema);
-export const rawDrivingLessonsSchema = createRawSchema(drivingLessonsSchema);
 export const rawDrivingLessonListResponseSchema = createRawSchema(
     drivingLessonListResponseSchema,
 );

@@ -1,17 +1,11 @@
 import { z } from 'zod';
 
-import { WEEKDAYS } from './constants';
 import {
     hasOverlapsInSortedRanges,
     isTimeHHmm,
     normalizeTimeHHmmInput,
     timeToMinutes,
 } from './utils';
-
-/**
- * Days of week (Zod enum).
- */
-export const dayOfWeekSchema = z.enum(WEEKDAYS);
 
 /**
  * Validate "HH:mm" without regex (security-friendly).
@@ -91,9 +85,6 @@ const dayAvailabilitySchema = z
 
 export type DayAvailability = z.infer<typeof dayAvailabilitySchema>;
 
-const hasOwn = (value: Record<string, unknown>, key: string): boolean =>
-    Object.prototype.hasOwnProperty.call(value, key);
-
 const isWeeklyAvailabilityInputKey = (key: string): boolean => {
     switch (key.toUpperCase()) {
         case 'MONDAY':
@@ -121,19 +112,21 @@ const normalizeWeeklyAvailabilityInput = (value: unknown): unknown => {
     }
 
     return {
-        MONDAY: hasOwn(record, 'MONDAY') ? record.MONDAY : record.monday,
-        TUESDAY: hasOwn(record, 'TUESDAY') ? record.TUESDAY : record.tuesday,
-        WEDNESDAY: hasOwn(record, 'WEDNESDAY')
+        MONDAY: Object.hasOwn(record, 'MONDAY') ? record.MONDAY : record.monday,
+        TUESDAY: Object.hasOwn(record, 'TUESDAY')
+            ? record.TUESDAY
+            : record.tuesday,
+        WEDNESDAY: Object.hasOwn(record, 'WEDNESDAY')
             ? record.WEDNESDAY
             : record.wednesday,
-        THURSDAY: hasOwn(record, 'THURSDAY')
+        THURSDAY: Object.hasOwn(record, 'THURSDAY')
             ? record.THURSDAY
             : record.thursday,
-        FRIDAY: hasOwn(record, 'FRIDAY') ? record.FRIDAY : record.friday,
-        SATURDAY: hasOwn(record, 'SATURDAY')
+        FRIDAY: Object.hasOwn(record, 'FRIDAY') ? record.FRIDAY : record.friday,
+        SATURDAY: Object.hasOwn(record, 'SATURDAY')
             ? record.SATURDAY
             : record.saturday,
-        SUNDAY: hasOwn(record, 'SUNDAY') ? record.SUNDAY : record.sunday,
+        SUNDAY: Object.hasOwn(record, 'SUNDAY') ? record.SUNDAY : record.sunday,
     };
 };
 
@@ -162,16 +155,3 @@ export const weeklyAvailabilitySchema = z.preprocess(
 );
 
 export type WeeklyAvailability = z.infer<typeof weeklyAvailabilitySchema>;
-
-/**
- * Default "closed all week" value (useful for initial form state).
- */
-export const closedWeek: WeeklyAvailability = {
-    MONDAY: { enabled: false, ranges: [] },
-    TUESDAY: { enabled: false, ranges: [] },
-    WEDNESDAY: { enabled: false, ranges: [] },
-    THURSDAY: { enabled: false, ranges: [] },
-    FRIDAY: { enabled: false, ranges: [] },
-    SATURDAY: { enabled: false, ranges: [] },
-    SUNDAY: { enabled: false, ranges: [] },
-};

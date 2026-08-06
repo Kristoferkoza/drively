@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 
-import { getApiErrorMessage } from '@/lib/actions';
+import { parseApiErrorMessageFromUnknown } from '@/lib/api-errors';
 import type { SchoolAvailability } from '@/lib/availability';
 import { getIsoDateRange, getIsoWeekday } from '@/lib/lesson/available-slots';
 import {
@@ -443,7 +443,7 @@ export async function getLessonDocumentationExportPayloadAction(
 
         return {
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się przygotować eksportu dokumentacji.',
             ),
@@ -520,7 +520,7 @@ export async function requestLessonDocumentationAmendmentAction(
 
         return {
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się zgłosić korekty dokumentacji.',
             ),
@@ -560,7 +560,7 @@ export async function approveLessonDocumentationAmendmentAction(
 
         return {
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się zatwierdzić korekty dokumentacji.',
             ),
@@ -597,7 +597,7 @@ export async function rejectLessonDocumentationAmendmentAction(
 
         return {
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się odrzucić korekty dokumentacji.',
             ),
@@ -633,7 +633,7 @@ export async function updateLessonDocumentationAction(
 
         return {
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się zapisać dokumentacji lekcji.',
             ),
@@ -672,7 +672,7 @@ export async function signLessonDocumentationAsInstructorAction(
 
         return {
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się podpisać wpisu jako instruktor.',
             ),
@@ -712,7 +712,7 @@ export async function confirmLessonDocumentationStudentSignatureAction(
 
         return {
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się potwierdzić podpisu kursanta.',
             ),
@@ -747,7 +747,7 @@ export async function lockLessonDocumentationAction(
 
         return {
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessageFromUnknown(
                 error,
                 'Nie udało się zablokować wpisu oficjalnego.',
             ),

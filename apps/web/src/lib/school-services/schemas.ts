@@ -38,6 +38,3 @@ export type SchoolServiceType = z.infer<typeof schoolServiceTypeSchema>;
 export type SchoolServiceFulfillmentType = z.infer<
     typeof schoolServiceFulfillmentTypeSchema
 >;
-export type SchoolServiceDiscountRule = z.infer<
-    typeof schoolServiceDiscountRuleSchema
->;

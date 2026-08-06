@@ -11,14 +11,7 @@ import {
     type AuthTokens,
 } from '@/lib/auth/cookies';
 
-export {
-    ACCESS_TOKEN_COOKIE,
-    ACCESS_TOKEN_MAX_AGE_SECONDS,
-    authCookieOptions,
-    REFRESH_TOKEN_COOKIE,
-    REFRESH_TOKEN_MAX_AGE_SECONDS,
-    type AuthTokens,
-} from '@/lib/auth/cookies';
+export { type AuthTokens } from '@/lib/auth/cookies';
 
 export const getAccessToken = async (): Promise<string | null> => {
     const cookieStore = await cookies();

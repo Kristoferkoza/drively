@@ -144,12 +144,6 @@ export type CourseReadinessItemStatus = z.infer<
 >;
 export type CourseReadinessStatus = z.infer<typeof courseReadinessStatusSchema>;
 
-export type CourseDocumentAttachment = z.infer<
-    typeof courseDocumentAttachmentSchema
->;
 export type CourseDocument = z.infer<typeof courseDocumentSchema>;
-export type CourseDocumentUploadInput = z.infer<
-    typeof courseDocumentUploadSchema
->;
 export type CourseDocumentStatus = z.infer<typeof courseDocumentStatusSchema>;
 export type CourseDocumentType = z.infer<typeof courseDocumentTypeSchema>;

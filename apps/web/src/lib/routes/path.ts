@@ -30,7 +30,7 @@ const TOKEN_REGEX = /\{([^}]+)\}/g;
  * UNENROLL.format({ courseUuid: '123' });  // '/api/v1/courses/123/unenroll'
  * ```
  */
-export class RoutePath<
+class RoutePath<
     TPath extends string,
     TParams extends Record<string, string> = RouteParams<TPath>,
 > {

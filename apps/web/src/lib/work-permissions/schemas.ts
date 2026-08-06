@@ -90,5 +90,4 @@ export const capabilitiesSchema = z.object({
     actions: z.record(z.string(), z.boolean()),
 });
 
-export type RoleAttributes = z.infer<typeof roleAttributesSchema>;
 export type Capabilities = z.infer<typeof capabilitiesSchema>;

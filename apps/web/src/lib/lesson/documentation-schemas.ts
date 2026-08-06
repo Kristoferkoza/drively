@@ -466,13 +466,6 @@ export type LessonDocumentationOutstandingListResponse = z.infer<
 export type LessonOfficialEntryStatus = z.infer<
     typeof lessonOfficialEntryStatusSchema
 >;
-export type LessonTeachingNoteVisibility = z.infer<
-    typeof lessonTeachingNoteVisibilitySchema
->;
-export type LessonSignatureMethod = z.infer<typeof lessonSignatureMethodSchema>;
-export type LessonDocumentationLesson = z.infer<
-    typeof lessonDocumentationLessonSchema
->;
 export type LessonOfficialEntry = z.infer<typeof lessonOfficialEntrySchema>;
 export type LessonTeachingNote = z.infer<typeof lessonTeachingNoteSchema>;
 export type LessonDocumentationPermissions = z.infer<
@@ -481,9 +474,6 @@ export type LessonDocumentationPermissions = z.infer<
 export type LessonDocumentation = z.infer<typeof lessonDocumentationSchema>;
 export type LessonDocumentationAuditAction = z.infer<
     typeof lessonDocumentationAuditActionSchema
->;
-export type LessonDocumentationAuditLogItem = z.infer<
-    typeof lessonDocumentationAuditLogItemSchema
 >;
 export type LessonDocumentationAuditLogResponse = z.infer<
     typeof lessonDocumentationAuditLogResponseSchema
@@ -510,29 +500,14 @@ export type LessonEntryAmendment = z.infer<typeof lessonEntryAmendmentSchema>;
 export type LessonEntryAmendmentListResponse = z.infer<
     typeof lessonEntryAmendmentListResponseSchema
 >;
-export type LessonEntryAmendmentResolutionInput = z.input<
-    typeof lessonEntryAmendmentResolutionPayloadSchema
->;
 export type LessonEntryAmendmentResolutionPayload = z.output<
     typeof lessonEntryAmendmentResolutionPayloadSchema
->;
-export type LessonEntryAmendmentCreateInput = z.input<
-    typeof lessonEntryAmendmentCreatePayloadSchema
 >;
 export type LessonEntryAmendmentCreatePayload = z.output<
     typeof lessonEntryAmendmentCreatePayloadSchema
 >;
-export type LessonOfficialEntryUpdatePayload = z.output<
-    typeof lessonOfficialEntryUpdatePayloadSchema
->;
-export type LessonTeachingNoteUpdatePayload = z.output<
-    typeof lessonTeachingNoteUpdatePayloadSchema
->;
 export type LessonDocumentationUpdateInput = z.input<
     typeof lessonDocumentationUpdatePayloadSchema
->;
-export type LessonOfficialEntrySignatureInput = z.input<
-    typeof lessonOfficialEntrySignaturePayloadSchema
 >;
 export type LessonOfficialEntrySignaturePayload = z.output<
     typeof lessonOfficialEntrySignaturePayloadSchema

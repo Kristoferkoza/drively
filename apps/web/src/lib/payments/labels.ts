@@ -23,4 +23,3 @@ export {
 } from './labels/promotionRedemptions';
 export { paymentRefundStatusLabels } from './labels/refunds';
 export { paymentSubscriptionStatusLabels } from './labels/subscriptions';
-export type { PaymentBadgeVariant } from './labels/types';

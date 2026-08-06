@@ -142,19 +142,3 @@ export const formatMonthYear = (
 
     return cap(monthYearFormatter.format(date));
 };
-
-export const daysSince = (value: DateInput): number => {
-    const date = toDate(value);
-    if (!date) return 0;
-
-    const normalizedDate = new Date(date);
-    const today = new Date();
-
-    normalizedDate.setHours(0, 0, 0, 0);
-    today.setHours(0, 0, 0, 0);
-
-    const diffTime = today.getTime() - normalizedDate.getTime();
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
-    return diffDays;
-};

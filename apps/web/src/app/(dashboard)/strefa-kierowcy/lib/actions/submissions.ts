@@ -1,8 +1,5 @@
-import {
-    createMutationAction,
-    getApiErrorMessage,
-    revalidatePaths,
-} from '@/lib/actions';
+import { createMutationAction, revalidatePaths } from '@/lib/actions';
+import { parseApiErrorMessageFromUnknown } from '@/lib/api-errors';
 import { driverZoneRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
@@ -50,7 +47,7 @@ const submitEducationalMaterialMutation = createMutationAction<
     catchError: async ({ error }) => {
         return {
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessageFromUnknown(
                 error,
                 UNEXPECTED_MATERIAL_ERROR_MESSAGE,
             ),
@@ -81,7 +78,7 @@ const submitJobOfferMutation = createMutationAction<
     catchError: async ({ error }) => {
         return {
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessageFromUnknown(
                 error,
                 UNEXPECTED_JOB_OFFER_ERROR_MESSAGE,
             ),

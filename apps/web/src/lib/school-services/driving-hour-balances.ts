@@ -32,7 +32,4 @@ export const rawDrivingHourBalancesSchema = createRawSchema(
     drivingHourBalancesSchema,
 );
 
-export type DrivingHourBalanceStatus = z.infer<
-    typeof drivingHourBalanceStatusSchema
->;
 export type DrivingHourBalance = z.infer<typeof drivingHourBalanceSchema>;

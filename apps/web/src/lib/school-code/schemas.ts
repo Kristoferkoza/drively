@@ -14,5 +14,3 @@ export const schoolCodeSchema = z.object({
             }),
         ),
 });
-
-export type SchoolCode = z.input<typeof schoolCodeSchema>;

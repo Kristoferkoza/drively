@@ -19,10 +19,6 @@ export const paymentBillingDocumentSchema = z.object({
     createdAt: z.string().min(1),
 });
 
-export const paymentBillingDocumentListSchema = z.array(
-    paymentBillingDocumentSchema,
-);
-
 export type PaymentBillingDocument = z.infer<
     typeof paymentBillingDocumentSchema
 >;

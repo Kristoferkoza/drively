@@ -2,7 +2,6 @@ import { safeGet } from '@/utils/safeGet';
 
 import {
     DAY_LABELS_PL,
-    WEEKDAYS,
     type DayLabelVariant,
     type DayOfWeek,
 } from './constants';
@@ -88,21 +87,6 @@ export const getDayLabel = (
     return variant === 'short' ? labels.short : labels.full;
 };
 
-type DayOption = { value: DayOfWeek; label: string };
-
-/**
- * Build options for selects / filters.
- */
-export const getDayOptions = (
-    variant: DayLabelVariant = 'full',
-): DayOption[] => {
-    const result: DayOption[] = [];
-    for (const day of WEEKDAYS) {
-        result.push({ value: day, label: getDayLabel(day, variant) });
-    }
-    return result;
-};
-
 /**
  * Format time ranges for UI, e.g. "09:00-13:00, 15:00-18:00".
  * Avoids array indexing to satisfy strict security scanners.
@@ -132,9 +116,3 @@ export const formatDayAvailability = (
  */
 export const getDayAvailability = (week: WeeklyAvailability, day: DayOfWeek) =>
     safeGet(week, day);
-
-/**
- * Example: iterate days safely (no direct dynamic indexing).
- */
-export const listEnabledDays = (week: WeeklyAvailability) =>
-    WEEKDAYS.filter((day) => getDayAvailability(week, day)?.enabled ?? false);

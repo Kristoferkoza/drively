@@ -1,4 +1,5 @@
-import { getApiErrorMessage, revalidatePaths } from '@/lib/actions';
+import { revalidatePaths } from '@/lib/actions';
+import { parseApiErrorMessageFromUnknown } from '@/lib/api-errors';
 import { getStringArrayValue, getStringValue } from '@/lib/forms/formData';
 import { driverZoneRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
@@ -73,7 +74,7 @@ export const updateDriverZoneUserPreferences = async (
                 'Strefa kierowcy będzie teraz korzystać z odświeżonych preferencji.',
         };
     } catch (error) {
-        const message = await getApiErrorMessage(
+        const message = await parseApiErrorMessageFromUnknown(
             error,
             'Nie udało się zapisać preferencji Strefy kierowcy.',
         );

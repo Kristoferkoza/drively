@@ -16,7 +16,3 @@ export const drivingLessonTopicOptions = [
     { value: 'ADDITIONAL_PRACTICE', label: 'Jazda doszkalająca' },
     { value: 'OTHER', label: 'Inny' },
 ] satisfies LessonTopicOption[];
-
-export const getDrivingLessonTopicLabel = (topic: DrivingLessonTopic): string =>
-    drivingLessonTopicOptions.find((option) => option.value === topic)?.label ??
-    'Praktyka ogólna';

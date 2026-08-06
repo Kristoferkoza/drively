@@ -32,7 +32,7 @@ export const formatPracticeHours = (units: number): string =>
 // threshold the number would describe one learner's exam rather than a school,
 // so the backend sends nothing and every surface says the same thing about it
 // (L26-SEC-12).
-export const EMPTY_PASS_RATE_LABEL = 'za mało wyników';
+const EMPTY_PASS_RATE_LABEL = 'za mało wyników';
 
 export const formatPassRate = (value: number | null): string =>
     value === null ? EMPTY_PASS_RATE_LABEL : formatPercent(value);

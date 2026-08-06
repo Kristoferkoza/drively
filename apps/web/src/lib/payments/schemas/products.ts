@@ -45,7 +45,4 @@ const paymentProductSchema = z.object({
 export const paymentProductListSchema = z.array(paymentProductSchema);
 
 export type PaymentPrice = z.infer<typeof paymentPriceSchema>;
-export type PaymentCheckoutConsent = z.infer<
-    typeof paymentCheckoutConsentSchema
->;
 export type PaymentProduct = z.infer<typeof paymentProductSchema>;

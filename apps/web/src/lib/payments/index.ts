@@ -3,4 +3,3 @@ export {
     getPaymentCheckoutSession,
     getPaymentProducts,
 } from './api';
-export {} from './schemas';

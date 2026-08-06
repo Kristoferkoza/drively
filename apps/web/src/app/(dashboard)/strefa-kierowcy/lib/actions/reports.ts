@@ -1,4 +1,5 @@
-import { getApiErrorMessage, revalidatePaths } from '@/lib/actions';
+import { revalidatePaths } from '@/lib/actions';
+import { parseApiErrorMessageFromUnknown } from '@/lib/api-errors';
 import type { FormState } from '@/types/formState';
 
 import { reportDriverZoneContentService } from '../api';
@@ -46,7 +47,7 @@ export const reportDriverZoneContent = async (
         console.error('[reportDriverZoneContent] API error:', error);
         return {
             success: false,
-            message: await getApiErrorMessage(
+            message: await parseApiErrorMessageFromUnknown(
                 error,
                 UNEXPECTED_CONTENT_REPORT_ERROR_MESSAGE,
             ),
