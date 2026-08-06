@@ -1,6 +1,5 @@
 import * as React from 'react';
 
-import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import {
     CheckCircle2,
@@ -8,6 +7,7 @@ import {
     ClockIcon,
     TriangleAlertIcon,
 } from 'lucide-react';
+import { Slot } from 'radix-ui';
 
 import { cn } from '@/lib/cn';
 
@@ -110,7 +110,7 @@ const Badge = ({
     children,
     ...props
 }: BadgeProps) => {
-    const Comp = asChild ? Slot : 'span';
+    const Comp = asChild ? Slot.Root : 'span';
     const resolvedVariant = variant ?? 'default';
 
     return (

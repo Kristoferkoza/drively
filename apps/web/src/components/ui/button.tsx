@@ -1,8 +1,8 @@
 import * as React from 'react';
 
-import { Slot, Slottable } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
+import { Slot } from 'radix-ui';
 
 import { cn } from '@/lib/cn';
 
@@ -156,7 +156,7 @@ const Button = ({
     children,
     ...props
 }: ButtonProps) => {
-    const Comp = asChild ? Slot : 'button';
+    const Comp = asChild ? Slot.Root : 'button';
     const isBlocked = disabled || loading;
     const glyph =
         loading || icon ? (
@@ -183,7 +183,7 @@ const Button = ({
             {...props}
         >
             {iconPosition === 'start' ? glyph : null}
-            <Slottable>{children}</Slottable>
+            <Slot.Slottable>{children}</Slot.Slottable>
             {iconPosition === 'end' ? glyph : null}
         </Comp>
     );

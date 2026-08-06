@@ -1,9 +1,9 @@
-import type { Root as SelectRoot } from '@radix-ui/react-select';
+import type { Select } from 'radix-ui';
 
 import type { SelectOptionInput } from '../types';
 
 type SelectProps = Omit<
-    React.ComponentProps<typeof SelectRoot>,
+    React.ComponentProps<typeof Select.Root>,
     'value' | 'onValueChange'
 >;
 

@@ -4,8 +4,8 @@ import { useMemo, useTransition, type TransitionStartFunction } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import * as NavigationMenuPrimitive from '@radix-ui/react-navigation-menu';
 import type { LucideIcon } from 'lucide-react';
+import { NavigationMenu as NavigationMenuPrimitive } from 'radix-ui';
 
 import { Badge } from '@/components/ui/badge';
 
