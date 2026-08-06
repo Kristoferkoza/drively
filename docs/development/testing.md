@@ -1,8 +1,9 @@
 # Testing
 
-One testing reference for both sides of the monorepo. The frontend has a
-Node-based unit-test layer for logic that does not need a browser; the backend
-uses pytest. Run the automated checks before opening a PR.
+One testing reference for the three apps. The web frontend has a Node-based
+unit-test layer for logic that does not need a browser, mobile uses Jest with
+`@testing-library/react-native`, and the backend uses pytest. Run the automated
+checks before opening a PR.
 
 ## Frontend
 
@@ -63,6 +64,28 @@ for behaviour that is wrong rather than broken, so it runs against a product
 nobody is changing at the time, and it never edits code.
 
 (This paragraph used to point at `docs/demo-scenarios.md`, which never existed.)
+
+## Mobile
+
+Jest with `@testing-library/react-native`. The same rule as on web applies for
+what is worth testing: pure logic and state transitions rather than rendered
+screens, plus the places where a native runtime differs from a browser.
+
+```bash
+pnpm nx check mobile          # typecheck + prettier, the fast gate
+pnpm nx test mobile           # Jest
+pnpm --dir apps/mobile test   # same runner, with Jest flags
+pnpm nx lint mobile           # not part of check yet, see apps/mobile/CLAUDE.md
+```
+
+Two boundaries worth knowing before writing a test here:
+
+- **Playwright does not test the native UI.** Verification of a mobile screen is
+  Jest plus a real run in Expo, never browser QA. Do not report a browser check
+  as evidence for a native screen.
+- **`testing-library` does not see accessibility-hidden elements.** A decorative
+  tile needs `{ includeHiddenElements: true }` in the query, and that flag is
+  itself an assertion that the element is hidden from a screen reader.
 
 ## Backend
 

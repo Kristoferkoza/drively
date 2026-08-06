@@ -98,6 +98,18 @@ pre-existing baseline error above, reproduced here to confirm it — the
 admin-level `netsh` fix is still a human step, and the 8010 override is the
 sanctioned session workaround used for the measurement.
 
+## Accessibility gate
+
+```bash
+pnpm nx a11y web
+```
+
+The one browser check with its own Nx target. It runs
+`e2e/a11y-critical-routes.spec.ts` through `scripts/claude/web-e2e.mjs`, so it
+builds and serves the production bundle itself rather than expecting a server to
+be up. Use it as the gate; the suites below are what you reach for when
+diagnosing a specific area.
+
 ## Smoke suites
 
 - `pnpm exec playwright test e2e/public-smoke.spec.ts` — landing and school
