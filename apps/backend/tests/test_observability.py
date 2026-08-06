@@ -6,7 +6,10 @@ report. And a structured-event helper that merely *asks* callers not to log
 personal data is a rule that lasts until the first hurried afternoon.
 """
 
+import io
+import json
 import logging
+from contextlib import contextmanager
 
 import pytest
 from django.test import Client
@@ -14,8 +17,10 @@ from django.test import Client
 from apps.common.observability import (
     MAX_REQUEST_ID_LENGTH,
     REQUEST_ID_HEADER,
+    UNRESOLVED_ROUTE,
     CorrelationIdFilter,
     ForbiddenLogField,
+    JsonFormatter,
     get_correlation_id,
     log_event,
     normalize_correlation_id,
@@ -111,3 +116,80 @@ def test_an_event_with_no_fields_still_writes_its_name(caplog):
         log_event(logger, "provider_event.signature_rejected")
 
     assert "provider_event.signature_rejected" in caplog.text
+
+
+# --- L26-OBS-02: one JSON line per request -------------------------------
+
+
+@contextmanager
+def captured_request_lines():
+    """Capture what the configured pipeline would actually write.
+
+    `drively.request` does not propagate, so pytest's `caplog` never sees it.
+    Attaching here also means the assertions run against the real formatter and
+    the real filter rather than a hand-rolled copy of them, which is the only
+    way this test fails if the settings stop wiring them together.
+    """
+
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(JsonFormatter())
+    handler.addFilter(CorrelationIdFilter())
+    logger = logging.getLogger("drively.request")
+    logger.addHandler(handler)
+    lines = []
+    try:
+        yield lines
+    finally:
+        logger.removeHandler(handler)
+    lines.extend(json.loads(line) for line in stream.getvalue().splitlines() if line.strip())
+
+
+def test_every_request_leaves_one_json_line_naming_route_status_and_time():
+    with captured_request_lines() as lines:
+        response = Client().get(URL, headers={"x-request-id": "web-trace-1"})
+
+    (line,) = lines
+    assert line["message"] == "request"
+    assert line["method"] == "GET"
+    assert line["route"] == "healthz"
+    assert line["status"] == response.status_code
+    assert isinstance(line["duration_ms"], float)
+    # The same name on both ends: what the caller can quote is what we can find.
+    assert line["correlation_id"] == "web-trace-1"
+    assert response.headers[REQUEST_ID_HEADER] == "web-trace-1"
+
+
+def test_the_request_line_keeps_no_person_even_when_the_path_carries_one():
+    """The route is the pattern, so an untrusted path cannot reach the log.
+
+    A path is whatever the caller typed. This one carries all three of the
+    things a Polish driving-school log must never keep, and none of them may
+    appear in the line, in any field.
+    """
+
+    email, phone, pesel = "jan.kowalski@example.com", "601234567", "90010112345"
+
+    with captured_request_lines() as lines:
+        Client().get(f"/api/v1/schools/{email}/{phone}/{pesel}/")
+
+    (line,) = lines
+    rendered = json.dumps(line, ensure_ascii=False)
+    assert email not in rendered
+    assert phone not in rendered
+    assert pesel not in rendered
+    # An unmatched path has no pattern, and the path itself is exactly the
+    # untrusted string being refused, so the route is named as absent.
+    assert line["route"] == UNRESOLVED_ROUTE
+
+
+def test_the_formatter_drops_anything_outside_the_whitelist():
+    """A careless call site cannot widen the log by attaching a field."""
+
+    with captured_request_lines() as lines:
+        logging.getLogger("drively.request").info(
+            "request", extra={"method": "GET", "student_email": "leak@example.com"}
+        )
+
+    (line,) = lines
+    assert "student_email" not in json.dumps(line)

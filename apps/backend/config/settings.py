@@ -397,11 +397,10 @@ LOGGING = {
         },
     },
     "formatters": {
+        # One line of JSON per record (L26-OBS-02). A log a machine can read is
+        # the difference between grepping a support report and finding it.
         "drively": {
-            "format": (
-                "%(asctime)s %(levelname)s %(name)s "
-                "correlation_id=%(correlation_id)s %(message)s"
-            ),
+            "()": "apps.common.observability.JsonFormatter",
         },
     },
     "handlers": {
@@ -422,6 +421,14 @@ LOGGING = {
         "django.request": {
             "handlers": ["console"],
             "level": "WARNING",
+            "propagate": False,
+        },
+        # One line per request: method, matched route, status, duration and the
+        # correlation id. The route is the URL pattern, never the path, so the
+        # line cannot carry what the caller typed.
+        "drively.request": {
+            "handlers": ["console"],
+            "level": "INFO",
             "propagate": False,
         },
         # The domain events this row is about: checkout and provider webhooks.

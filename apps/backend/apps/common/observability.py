@@ -22,7 +22,9 @@ message body. A log line is read by more people, and kept longer, than the row i
 describes.
 """
 
+import json
 import logging
+import time
 import uuid
 from contextvars import ContextVar
 
@@ -97,13 +99,61 @@ class CorrelationIdFilter(logging.Filter):
         return True
 
 
-class CorrelationIdMiddleware:
-    """Give every request an id, log under it, and hand it back to the caller.
+# The only per-request fields a log line may carry (L26-OBS-02). A whitelist
+# rather than "whatever was passed": it is what makes the absence of personal
+# data a property of the format instead of a promise each call site keeps.
+REQUEST_LOG_FIELDS = ("method", "route", "status", "duration_ms")
 
-    Placed early in `MIDDLEWARE` so the id exists before anything else can log.
-    The response carries it back because the id is only useful to whoever is
-    reading the other end: a user reporting a failure can quote it, and a
-    frontend can put it in an error report without knowing anything else.
+UNRESOLVED_ROUTE = "<unresolved>"
+
+request_logger = logging.getLogger("drively.request")
+
+
+def request_route(request) -> str:
+    """The matched URL pattern, never the path the caller typed.
+
+    This is the whole reason the request line cannot leak: a path carries
+    whatever the caller put in it, while `/api/v1/schools/<slug:school_uuid>/`
+    is written by us and names no one. A request that matched nothing has no
+    pattern, and its path is exactly the untrusted string we refuse to keep.
+    """
+
+    match = getattr(request, "resolver_match", None)
+    return getattr(match, "route", None) or UNRESOLVED_ROUTE
+
+
+class JsonFormatter(logging.Formatter):
+    """One line of JSON per record, with a fixed set of keys.
+
+    Anything outside the whitelist is dropped rather than serialised, so a call
+    site that attaches something careless to a record cannot widen the log.
+    """
+
+    def format(self, record):
+        payload = {
+            "ts": self.formatTime(record, "%Y-%m-%dT%H:%M:%S%z"),
+            "level": record.levelname,
+            "logger": record.name,
+            "correlation_id": getattr(record, "correlation_id", "-"),
+            "message": record.getMessage(),
+        }
+        for field in REQUEST_LOG_FIELDS:
+            value = getattr(record, field, None)
+            if value is not None:
+                payload[field] = value
+        if record.exc_info:
+            payload["exc_type"] = record.exc_info[0].__name__
+        return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+
+class CorrelationIdMiddleware:
+    """Give every request an id, log one line about it, hand the id back.
+
+    Placed early in `MIDDLEWARE` so the id exists before anything else can log,
+    which also means this wraps the whole request and is the honest place to
+    measure it. The response carries the id back because it is only useful to
+    whoever is reading the other end: a user reporting a failure can quote it,
+    and a frontend can put it in an error report without knowing anything else.
     """
 
     def __init__(self, get_response):
@@ -113,9 +163,25 @@ class CorrelationIdMiddleware:
         correlation_id = normalize_correlation_id(request.META.get(REQUEST_ID_META_KEY))
         set_correlation_id(correlation_id)
         request.correlation_id = correlation_id
+        started = time.perf_counter()
+        response = None
         try:
             response = self.get_response(request)
         finally:
+            # Logged inside the `finally` so a request that raised is still
+            # counted: an endpoint that only fails would otherwise be the one
+            # endpoint missing from the log. A raised request has no response,
+            # and by the time Django turns it into one this middleware has
+            # already returned, so 500 is the honest status to record.
+            request_logger.info(
+                "request",
+                extra={
+                    "method": request.method,
+                    "route": request_route(request),
+                    "status": response.status_code if response is not None else 500,
+                    "duration_ms": round((time.perf_counter() - started) * 1000, 1),
+                },
+            )
             # Cleared on the way out: a worker thread is reused, and an id left
             # behind would label the next request with the previous one's name.
             set_correlation_id("")
