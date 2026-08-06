@@ -7,19 +7,19 @@ export {
     paymentBillingDocumentTypeLabels,
 } from './labels/billingDocuments';
 export {
+    getPaymentCheckoutStatusLabel,
+    getPaymentCheckoutStatusVariant,
     getPaymentOrderStatusLabel,
-    paymentCheckoutStatusLabels,
-    paymentCheckoutStatusVariants,
     paymentTransactionStatusLabels,
 } from './labels/checkoutSessions';
 export {
-    paymentComplaintStatusLabels,
-    paymentComplaintStatusVariants,
+    getPaymentComplaintStatusLabel,
+    getPaymentComplaintStatusVariant,
     paymentComplaintTypeLabels,
 } from './labels/complaints';
 export {
-    paymentPromotionRedemptionStatusLabels,
-    paymentPromotionRedemptionStatusVariants,
+    getPaymentPromotionRedemptionStatusLabel,
+    getPaymentPromotionRedemptionStatusVariant,
 } from './labels/promotionRedemptions';
 export { paymentRefundStatusLabels } from './labels/refunds';
 export { paymentSubscriptionStatusLabels } from './labels/subscriptions';

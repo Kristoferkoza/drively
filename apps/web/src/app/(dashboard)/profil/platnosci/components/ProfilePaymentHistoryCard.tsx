@@ -10,10 +10,10 @@ import {
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import {
+    getPaymentCheckoutStatusLabel,
+    getPaymentCheckoutStatusVariant,
     getPaymentOrderStatusLabel,
     paymentBillingDocumentTypeLabels,
-    paymentCheckoutStatusLabels,
-    paymentCheckoutStatusVariants,
 } from '@/lib/payments/labels';
 import type { PaymentCheckoutSession } from '@/lib/payments/schemas';
 
@@ -50,17 +50,13 @@ export const ProfilePaymentHistoryCard = ({
                                     {session.productName}
                                 </h3>
                                 <Badge
-                                    variant={
-                                        paymentCheckoutStatusVariants[
-                                            session.status
-                                        ]
-                                    }
+                                    variant={getPaymentCheckoutStatusVariant(
+                                        session.status,
+                                    )}
                                 >
-                                    {
-                                        paymentCheckoutStatusLabels[
-                                            session.status
-                                        ]
-                                    }
+                                    {getPaymentCheckoutStatusLabel(
+                                        session.status,
+                                    )}
                                 </Badge>
                             </div>
                             <p className="text-muted-foreground text-sm">

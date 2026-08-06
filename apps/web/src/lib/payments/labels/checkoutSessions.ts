@@ -1,27 +1,35 @@
+import type { BadgeVariant } from '@/components/ui/badge';
+
+import type { StatusPresentation } from '@/lib/status/presentation';
+import { safeGet } from '@/utils/safeGet';
+
 import type { PaymentCheckoutSession } from '../schemas';
-import type { PaymentBadgeVariant } from './types';
 
-export const paymentCheckoutStatusLabels = {
-    PENDING: 'Oczekuje',
-    REQUIRES_ACTION: 'Wymaga działania',
-    SUCCEEDED: 'Opłacona',
-    FAILED: 'Odrzucona',
-    CANCELLED: 'Anulowana',
-    EXPIRED: 'Wygasła',
-} as const satisfies Record<PaymentCheckoutSession['status'], string>;
+type PaymentCheckoutStatus = PaymentCheckoutSession['status'];
 
-export const paymentCheckoutStatusVariants = {
-    PENDING: 'pending',
-    REQUIRES_ACTION: 'pending',
-    SUCCEEDED: 'success',
-    FAILED: 'destructive',
-    CANCELLED: 'destructive',
-    EXPIRED: 'destructive',
-} as const satisfies Record<
-    PaymentCheckoutSession['status'],
-    PaymentBadgeVariant
->;
+const PAYMENT_CHECKOUT_STATUS: Record<
+    PaymentCheckoutStatus,
+    StatusPresentation
+> = {
+    PENDING: { label: 'Oczekuje', variant: 'pending' },
+    REQUIRES_ACTION: { label: 'Wymaga działania', variant: 'pending' },
+    SUCCEEDED: { label: 'Opłacona', variant: 'success' },
+    FAILED: { label: 'Odrzucona', variant: 'destructive' },
+    CANCELLED: { label: 'Anulowana', variant: 'destructive' },
+    EXPIRED: { label: 'Wygasła', variant: 'destructive' },
+};
 
+export const getPaymentCheckoutStatusLabel = (
+    status: PaymentCheckoutStatus,
+): string => safeGet(PAYMENT_CHECKOUT_STATUS, status)?.label ?? status;
+
+export const getPaymentCheckoutStatusVariant = (
+    status: PaymentCheckoutStatus,
+): BadgeVariant =>
+    safeGet(PAYMENT_CHECKOUT_STATUS, status)?.variant ?? 'secondary';
+
+// Order and transaction statuses carry no badge tone of their own: they are
+// read as plain text beside the session status, so they stay label maps.
 const paymentOrderStatusLabels = {
     DRAFT: 'Szkic',
     PENDING_PAYMENT: 'Oczekuje na płatność',
@@ -57,6 +65,5 @@ export const getPaymentOrderStatusLabel = (
     status: PaymentCheckoutSession['orderStatus'],
 ) =>
     status
-        ? // eslint-disable-next-line security/detect-object-injection -- status is the closed order-status union, so the key always exists in the map above.
-          paymentOrderStatusLabels[status]
+        ? (safeGet(paymentOrderStatusLabels, status) ?? status)
         : 'Brak zamówienia';

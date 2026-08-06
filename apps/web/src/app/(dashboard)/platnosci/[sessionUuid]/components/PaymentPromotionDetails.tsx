@@ -3,7 +3,7 @@ import { BadgePercent } from 'lucide-react';
 import { buildPromotionRestrictionLabels } from '@/components/payments/promotion-code-labels';
 
 import { formatMoney } from '@/lib/formatters/money';
-import { paymentPromotionRedemptionStatusLabels } from '@/lib/payments/labels';
+import { getPaymentPromotionRedemptionStatusLabel } from '@/lib/payments/labels';
 import type { PaymentCheckoutSession } from '@/lib/payments/schemas';
 
 import { PaymentResultInfoItem } from './PaymentResultInfoItem';
@@ -85,7 +85,9 @@ export const PaymentPromotionDetails = ({
                     className="text-muted-foreground sm:col-span-3"
                 >
                     Realizacja:{' '}
-                    {paymentPromotionRedemptionStatusLabels[redemption.status]}
+                    {getPaymentPromotionRedemptionStatusLabel(
+                        redemption.status,
+                    )}
                     {redemption.bonusEntitlementUuid
                         ? ' · bonusowy dostęp został nadany'
                         : ''}

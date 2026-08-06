@@ -3,7 +3,7 @@ import { MessageSquare } from 'lucide-react';
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import {
-    paymentComplaintStatusLabels,
+    getPaymentComplaintStatusLabel,
     paymentComplaintTypeLabels,
     paymentRefundStatusLabels,
 } from '@/lib/payments/labels';
@@ -45,11 +45,9 @@ export const PaymentComplaintsDetails = ({
                                         ]
                                     }{' '}
                                     ·{' '}
-                                    {
-                                        paymentComplaintStatusLabels[
-                                            complaint.status
-                                        ]
-                                    }
+                                    {getPaymentComplaintStatusLabel(
+                                        complaint.status,
+                                    )}
                                 </p>
                             </div>
                             <p className="text-muted-foreground shrink-0 text-xs">

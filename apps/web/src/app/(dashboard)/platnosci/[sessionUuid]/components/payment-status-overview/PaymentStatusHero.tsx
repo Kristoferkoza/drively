@@ -3,8 +3,8 @@ import { Badge } from '@/components/ui/badge';
 import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 import {
-    paymentCheckoutStatusLabels,
-    paymentCheckoutStatusVariants,
+    getPaymentCheckoutStatusLabel,
+    getPaymentCheckoutStatusVariant,
 } from '@/lib/payments/labels';
 import type { PaymentCheckoutSession } from '@/lib/payments/schemas';
 
@@ -33,8 +33,10 @@ export const PaymentStatusHero = ({ session }: PaymentStatusHeroProps) => {
                     </CardDescription>
                 </div>
 
-                <Badge variant={paymentCheckoutStatusVariants[session.status]}>
-                    {paymentCheckoutStatusLabels[session.status]}
+                <Badge
+                    variant={getPaymentCheckoutStatusVariant(session.status)}
+                >
+                    {getPaymentCheckoutStatusLabel(session.status)}
                 </Badge>
             </div>
         </CardHeader>

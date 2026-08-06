@@ -10,8 +10,8 @@ import {
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import {
-    paymentPromotionRedemptionStatusLabels,
-    paymentPromotionRedemptionStatusVariants,
+    getPaymentPromotionRedemptionStatusLabel,
+    getPaymentPromotionRedemptionStatusVariant,
 } from '@/lib/payments/labels';
 import type { PaymentPromotionRedemption } from '@/lib/payments/schemas';
 
@@ -49,17 +49,13 @@ export const ProfilePromotionRedemptionsCard = ({
                                     {redemption.promotionCode}
                                 </h3>
                                 <Badge
-                                    variant={
-                                        paymentPromotionRedemptionStatusVariants[
-                                            redemption.status
-                                        ]
-                                    }
+                                    variant={getPaymentPromotionRedemptionStatusVariant(
+                                        redemption.status,
+                                    )}
                                 >
-                                    {
-                                        paymentPromotionRedemptionStatusLabels[
-                                            redemption.status
-                                        ]
-                                    }
+                                    {getPaymentPromotionRedemptionStatusLabel(
+                                        redemption.status,
+                                    )}
                                 </Badge>
                             </div>
                             <p className="text-muted-foreground text-sm">

@@ -9,8 +9,8 @@ import {
 
 import { formatDateTime } from '@/lib/formatters/date';
 import {
-    paymentComplaintStatusLabels,
-    paymentComplaintStatusVariants,
+    getPaymentComplaintStatusLabel,
+    getPaymentComplaintStatusVariant,
     paymentComplaintTypeLabels,
 } from '@/lib/payments/labels';
 import type { PaymentComplaint } from '@/lib/payments/schemas';
@@ -38,9 +38,9 @@ export const PaymentComplaintAdminCard = ({
                     </CardDescription>
                 </div>
                 <Badge
-                    variant={paymentComplaintStatusVariants[complaint.status]}
+                    variant={getPaymentComplaintStatusVariant(complaint.status)}
                 >
-                    {paymentComplaintStatusLabels[complaint.status]}
+                    {getPaymentComplaintStatusLabel(complaint.status)}
                 </Badge>
             </div>
         </CardHeader>
