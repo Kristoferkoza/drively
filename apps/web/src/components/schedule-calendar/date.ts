@@ -58,12 +58,6 @@ export const formatScheduleCalendarWeekdayHeader = (date: Date): string =>
 export const formatScheduleCalendarDayMonthHeader = (date: Date): string =>
     format(date, 'd.MM', { locale: pl });
 
-/** Formats a compact desktop column header in Polish. */
-export const formatScheduleCalendarDayHeader = (date: Date): string =>
-    `${formatScheduleCalendarWeekdayHeader(
-        date,
-    )} ${formatScheduleCalendarDayMonthHeader(date)}`;
-
 /** Formats a week range title for the desktop schedule grid. */
 export const formatScheduleCalendarWeekRange = (
     days: readonly Date[],

@@ -23,7 +23,6 @@ type SwitchFormFieldProps<
 > = SharedFormFieldProps<TFieldValues, TName, TTransformedValues> & {
     disabled?: boolean;
     contentClassName?: string;
-    switchClassName?: string;
 };
 
 export const SwitchFormField = <
@@ -39,7 +38,6 @@ export const SwitchFormField = <
     labelClassName,
     messageClassName,
     contentClassName,
-    switchClassName,
     disabled,
 }: SwitchFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
     <FormField<TFieldValues, TName, TTransformedValues>
@@ -56,7 +54,6 @@ export const SwitchFormField = <
                             onCheckedChange={field.onChange}
                             onBlur={field.onBlur}
                             disabled={disabled}
-                            className={switchClassName}
                         />
                     </FormControl>
                     <div

@@ -27,9 +27,7 @@ type DatePickerFormFieldProps<
     Omit<
         SingleDatePickerProps,
         'defaultValue' | 'mode' | 'name' | 'onBlur' | 'onValueChange' | 'value'
-    > & {
-        datePickerClassName?: string;
-    };
+    >;
 
 export const DatePickerFormField = <
     TFieldValues extends FieldValues,
@@ -44,7 +42,6 @@ export const DatePickerFormField = <
     labelClassName,
     messageClassName,
     showLabel = true,
-    datePickerClassName,
     ...datePickerProps
 }: DatePickerFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
     <FormField<TFieldValues, TName, TTransformedValues>
@@ -67,7 +64,6 @@ export const DatePickerFormField = <
                         }
                         onValueChange={field.onChange}
                         onBlur={field.onBlur}
-                        className={datePickerClassName}
                     />
                 </FormControl>
                 {description && (

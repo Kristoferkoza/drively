@@ -3,7 +3,7 @@
 import * as React from 'react';
 
 import * as RechartsPrimitive from 'recharts';
-import { type LegendPayload, type TooltipPayloadEntry } from 'recharts';
+import { type TooltipPayloadEntry } from 'recharts';
 
 import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safeGet';
@@ -285,70 +285,6 @@ const ChartTooltipContent = ({
     );
 };
 
-const ChartLegend = RechartsPrimitive.Legend;
-
-const ChartLegendContent = ({
-    className,
-    hideIcon = false,
-    payload,
-    verticalAlign = 'bottom',
-    nameKey,
-}: React.ComponentProps<'div'> & {
-    // recharts 3 no longer exposes payload/verticalAlign on LegendProps.
-    payload?: ReadonlyArray<LegendPayload>;
-    verticalAlign?: 'top' | 'bottom' | 'middle';
-    hideIcon?: boolean;
-    nameKey?: string;
-}) => {
-    const { config } = useChart();
-
-    if (!payload?.length) {
-        return null;
-    }
-
-    return (
-        <div
-            className={cn(
-                'flex items-center justify-center gap-4',
-                verticalAlign === 'top' ? 'pb-3' : 'pt-3',
-                className,
-            )}
-        >
-            {payload
-                .filter((item) => item.type !== 'none')
-                .map((item) => {
-                    const key = String(nameKey ?? item.dataKey ?? 'value');
-                    const itemConfig = getPayloadConfigFromPayload(
-                        config,
-                        item,
-                        key,
-                    );
-
-                    return (
-                        <div
-                            key={item.value}
-                            className={cn(
-                                '[&>svg]:text-muted-foreground flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3',
-                            )}
-                        >
-                            {itemConfig?.icon && !hideIcon ? (
-                                <itemConfig.icon />
-                            ) : (
-                                <div
-                                    className="h-2 w-2 shrink-0 rounded-sm"
-                                    style={{
-                                        backgroundColor: item.color,
-                                    }}
-                                />
-                            )}
-                            {itemConfig?.label}
-                        </div>
-                    );
-                })}
-        </div>
-    );
-};
-
 // Helper to extract item config from a payload.
 function getPayloadConfigFromPayload(
     config: ChartConfig,
@@ -395,11 +331,4 @@ function getPayloadConfigFromPayload(
     return null;
 }
 
-export {
-    ChartContainer,
-    ChartTooltip,
-    ChartTooltipContent,
-    ChartLegend,
-    ChartLegendContent,
-    ChartStyle,
-};
+export { ChartContainer, ChartTooltip, ChartTooltipContent, ChartStyle };

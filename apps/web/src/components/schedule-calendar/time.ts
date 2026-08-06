@@ -50,10 +50,6 @@ export const formatScheduleCalendarMinutes = (minutes: number): string => {
     )}`;
 };
 
-/** Formats a full-hour value as the `HH:mm` label used by the time rail. */
-export const formatScheduleCalendarHour = (hour: number): string =>
-    formatScheduleCalendarMinutes(hour * 60);
-
 /** Returns a top offset percentage for a minute value in the visible day. */
 export const getScheduleCalendarMinuteTop = (minutes: number): number => {
     const clampedMinutes = Math.max(
@@ -67,10 +63,6 @@ export const getScheduleCalendarMinuteTop = (minutes: number): number => {
         100
     );
 };
-
-/** Returns a top offset percentage for a full-hour row in the visible day. */
-export const getScheduleCalendarHourTop = (hour: number): number =>
-    getScheduleCalendarMinuteTop(hour * 60);
 
 /** Returns event top offset as a percentage of the visible day. */
 export const getScheduleCalendarEventTop = (

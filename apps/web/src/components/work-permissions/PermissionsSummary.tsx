@@ -17,14 +17,12 @@ interface PermissionsSummaryProps {
     permissions: WorkPermissions;
     visibleCount?: number;
     showLabel?: boolean;
-    visibleClassName?: string;
 }
 
 export const PermissionsSummary = ({
     permissions,
     visibleCount = 1,
     showLabel = false,
-    visibleClassName,
 }: PermissionsSummaryProps) => {
     const enabledPermissions = PERMISSION_KEYS.filter((permission) =>
         hasPermission(permissions, permission),
@@ -52,7 +50,7 @@ export const PermissionsSummary = ({
         return (
             <span>
                 {label}
-                <span className={visibleClassName}>{visible.join(', ')}</span>
+                <span>{visible.join(', ')}</span>
             </span>
         );
     }
@@ -60,7 +58,7 @@ export const PermissionsSummary = ({
     return (
         <span>
             {label}
-            <span className={visibleClassName}>{visible.join(', ')}</span>
+            <span>{visible.join(', ')}</span>
             <span className="whitespace-nowrap">
                 {` i ${hidden.length} więcej `}
 

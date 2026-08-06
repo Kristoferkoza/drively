@@ -147,5 +147,3 @@ export const EmptyState = ({
         {action && <div>{action}</div>}
     </div>
 );
-
-export { emptyStateVariants };

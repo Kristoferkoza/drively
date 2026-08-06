@@ -1,22 +1,6 @@
 'use client';
 
-import type { TransitionStartFunction } from 'react';
-
-import {
-    debounce,
-    parseAsString,
-    useQueryState,
-    type SetValues,
-    type UseQueryStatesKeysMap,
-    type Values,
-} from 'nuqs';
-
-interface UseUrlStringFilterOptions {
-    key: string;
-    defaultValue?: string;
-    startTransition: TransitionStartFunction;
-    debounceMs?: number;
-}
+import { type SetValues, type UseQueryStatesKeysMap, type Values } from 'nuqs';
 
 type PaginatedQueryStates = UseQueryStatesKeysMap & {
     strona: UseQueryStatesKeysMap['strona'];
@@ -33,29 +17,6 @@ interface DateRangeValue {
     from?: string;
     to?: string;
 }
-
-/**
- * Creates a string URL filter that always triggers a server refresh.
- */
-export const useUrlStringFilter = ({
-    key,
-    defaultValue = '',
-    startTransition,
-    debounceMs,
-}: UseUrlStringFilterOptions) => {
-    const parser = parseAsString.withDefault(defaultValue);
-    const options = parser.withOptions({
-        shallow: false,
-        startTransition,
-        ...(debounceMs
-            ? {
-                  limitUrlUpdates: debounce(debounceMs),
-              }
-            : {}),
-    });
-
-    return useQueryState(key, options);
-};
 
 export const setFiltersWithPageReset = <KeyMap extends PaginatedQueryStates>(
     setFilters: SetValues<KeyMap>,

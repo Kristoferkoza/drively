@@ -1,5 +1,4 @@
 export { ScheduleCalendar } from './ScheduleCalendar';
-export { ScheduleCalendarLegend } from './ScheduleCalendarLegend';
 export { ScheduleCalendarEmptySlotTrigger } from './components/ScheduleCalendarEmptySlotLayer';
 export {
     SCHEDULE_CALENDAR_EVENT_TONES,

@@ -20,7 +20,6 @@ type TimeRangeFormFieldsProps<
     fromLabel?: ReactNode;
     toLabel?: ReactNode;
     className?: string;
-    fieldClassName?: string;
     inputClassName?: string;
 };
 
@@ -34,7 +33,6 @@ export const TimeRangeFormFields = <
     fromLabel = 'Od',
     toLabel = 'Do',
     className,
-    fieldClassName,
     inputClassName,
 }: TimeRangeFormFieldsProps<TFieldValues, TTransformedValues>) => (
     <div className={cn('grid gap-3 sm:grid-cols-2', className)}>
@@ -47,7 +45,6 @@ export const TimeRangeFormFields = <
             name={fromName}
             label={fromLabel}
             inputComponent={TimeInput}
-            className={fieldClassName}
             inputClassName={inputClassName}
         />
         <InputFormField<
@@ -59,7 +56,6 @@ export const TimeRangeFormFields = <
             name={toName}
             label={toLabel}
             inputComponent={TimeInput}
-            className={fieldClassName}
             inputClassName={inputClassName}
         />
     </div>

@@ -39,10 +39,6 @@ export interface StaticTableProps<TData> {
     emptyMessage?: React.ReactNode;
     /** Function to generate unique keys for rows */
     getRowKey?: (row: TData) => React.Key;
-    /** Extra classes for a row based on its data */
-    getRowClassName?: (row: TData) => string | undefined;
-    /** Extra attributes for a row based on its data */
-    getRowAttributes?: (row: TData) => Record<string, string | undefined>;
     /** Disables table interactions and applies visual disabled state */
     disabled?: boolean;
     /** Optional className overrides */
@@ -112,8 +108,6 @@ const StaticTableBody = <TData,>({
     columns,
     emptyMessage = EMPTY_MESSAGE,
     getRowKey,
-    getRowClassName,
-    getRowAttributes,
     classNames,
 }: StaticTableProps<TData>) => {
     if (!data.length) {
@@ -131,11 +125,8 @@ const StaticTableBody = <TData,>({
 
     return data.map((row, rowIdx) => {
         const rowKey = getRowKey?.(row) ?? rowIdx;
-        const rowClassName = cn(classNames?.row, getRowClassName?.(row));
-        const rowAttributes = getRowAttributes?.(row);
-
         return (
-            <TableRow key={rowKey} className={rowClassName} {...rowAttributes}>
+            <TableRow key={rowKey} className={classNames?.row}>
                 {columns.map((col, colIdx) => {
                     const cellClassName = cn(
                         classNames?.cell,
@@ -169,8 +160,6 @@ const StaticTableCards = <TData,>({
     columns,
     emptyMessage = EMPTY_MESSAGE,
     getRowKey,
-    getRowClassName,
-    getRowAttributes,
 }: StaticTableProps<TData>) => {
     if (!data.length) {
         return (
@@ -204,9 +193,7 @@ const StaticTableCards = <TData,>({
                         key={rowKey}
                         className={cn(
                             'bg-card border-border flex flex-col gap-3 rounded-lg border p-4',
-                            getRowClassName?.(row),
                         )}
-                        {...getRowAttributes?.(row)}
                     >
                         {(titleColumn || metaColumns.length > 0) && (
                             <div className="flex items-start justify-between gap-3">
@@ -293,8 +280,6 @@ export const StaticTable = <TData,>({
     caption,
     emptyMessage,
     getRowKey,
-    getRowClassName,
-    getRowAttributes,
     disabled,
     classNames,
 }: StaticTableProps<TData>) => (
@@ -338,8 +323,6 @@ export const StaticTable = <TData,>({
                         columns={columns}
                         emptyMessage={emptyMessage}
                         getRowKey={getRowKey}
-                        getRowClassName={getRowClassName}
-                        getRowAttributes={getRowAttributes}
                         classNames={classNames}
                     />
                 </TableBody>
@@ -359,8 +342,6 @@ export const StaticTable = <TData,>({
                 columns={columns}
                 emptyMessage={emptyMessage}
                 getRowKey={getRowKey}
-                getRowClassName={getRowClassName}
-                getRowAttributes={getRowAttributes}
             />
         </div>
     </>

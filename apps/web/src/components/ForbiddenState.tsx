@@ -84,5 +84,3 @@ export const ForbiddenState = ({
         {action && <div>{action}</div>}
     </div>
 );
-
-export { forbiddenStateVariants };
