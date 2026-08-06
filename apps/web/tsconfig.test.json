@@ -56,8 +56,8 @@
         "src/lib/course-exams/constants.ts",
         "src/lib/category/**/*.ts",
         "src/lib/school-services/**/*.ts",
-        "src/app/(dashboard)/szkoly/[uuid]/pracownicy/obciazenie/lib/week.ts",
-        "src/app/(dashboard)/szkoly/[uuid]/kursanci/[courseuuid]/dokumentacja/wydruk/enrollment-documentation-card-helpers.ts"
+        "src/app/(dashboard)/szkoly/[slug]/pracownicy/obciazenie/lib/week.ts",
+        "src/app/(dashboard)/szkoly/[slug]/kursanci/[courseuuid]/dokumentacja/wydruk/enrollment-documentation-card-helpers.ts"
     ],
     "exclude": ["node_modules", ".next", ".tmp"]
 }

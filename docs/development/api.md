@@ -203,9 +203,14 @@ Server-only client at `src/server/api.ts`. It builds headers via
 `getRequestHeaders`, forwards the auth cookie as a bearer token, appends
 query params, and serializes JSON bodies for mutations. On a missing access
 cookie or a `401` it does a one-time refresh with the HTTP-only refresh
-cookie and retries. Read helpers retry with the refreshed token for the
-current request only; they must not persist cookies - cookie writes belong
-in middleware, route handlers and server actions.
+cookie and retries. The retry always asks for the rotated tokens to be
+persisted (`refreshAuthTokens({ persist: true })`): the backend rotates and
+blacklists the previous refresh token (`ROTATE_REFRESH_TOKENS`,
+`BLACKLIST_AFTER_ROTATION`), so a token that is not written back is a token
+that has already been invalidated. Cookies are only settable in server
+actions and route handlers; in a render context the write is a swallowed
+no-op, and the access cookie's shortened TTL (13 minutes against a 15-minute
+JWT) is what keeps requests out of that path.
 
 `api.*` returns the raw `Response` - use it for mutations, downloads and
 multipart. For `FormData` use `api.postForm()` and let the runtime set the
@@ -213,17 +218,17 @@ multipart boundary; never set `Content-Type` manually.
 
 ### Reads and validation
 
-For `GET` reads use `query()` / `queryRequired()` from `src/server/query.ts`
-instead of repeating `api.get()`, status checks and `schema.parse()` in
-route files. Validate every response with a Zod schema defined close to the
+For `GET` reads use `query()` / `queryRequired()` / `queryOrForbidden()` from
+`src/server/query.ts` instead of repeating `api.get()`, status checks and
+`schema.parse()` in route files. Validate every response with a Zod schema defined close to the
 route, so backend contract drift surfaces where it matters.
 
 ```ts
 // page cannot render without this: log + rethrow to the error boundary
-return queryRequired(paths.documents.format({ schoolUuid }), schema, { params });
+return queryRequired(paths.documents.format({ schoolSlug }), schema, { params });
 
 // missing/forbidden is an expected null branch (notFound(), access msg)
-return query(paths.student.format({ schoolUuid, courseUuid }), schema, {
+return query(paths.student.format({ schoolSlug, courseUuid }), schema, {
     nullableStatuses: [401, 403, 404],
 });
 
@@ -232,13 +237,25 @@ return query(paths.memberships.format(), schema, {
     fallback: [],
     fallbackStatuses: [401, 403, 404],
 });
+
+// the screen is offered to the user but this resource may be refused:
+// render a reason, never an empty state that reads as "no data"
+const analytics = await queryOrForbidden(paths.analytics.format({ schoolSlug }), schema, {
+    nullableStatuses: [401, 404],
+});
+// then: {isForbidden(analytics) ? <ForbiddenState /> : ...}
 ```
+
+Pick `queryOrForbidden()` when a `403` is reachable on a screen the product
+already offered the user, because a missing permission is not an empty state
+(`DESIGN.md`). Everywhere else the older `[401, 403, 404]` shape is still the
+default and still dominant.
 
 Do not catch Zod errors locally to return empty data. A validation error
 means the backend contract changed; `query()` logs it with the endpoint
 path and rethrows so the break is visible in dev and monitoring.
 
-### Auth cookies and middleware
+### Auth cookies and the proxy
 
 Tokens live in HTTP-only cookies `drively_access` and `drively_refresh`
 (constants in `src/lib/auth/cookies.ts`, handling in `src/server/auth/`).
@@ -247,21 +264,30 @@ refresh updates the access token; logout clears them. Social OAuth exchanges
 short-lived one-time tokens server-side and sets the same HTTP-only cookies,
 so JWTs never reach browser JS.
 
-`src/middleware.ts` guards dashboard routes: if a request arrives with only
-`drively_refresh`, middleware refreshes the access token before the server
+`src/proxy.ts` guards dashboard routes (Next.js 16 renamed the middleware
+entry point; the exported function is `proxy`). If a request arrives with only
+`drively_refresh`, the proxy refreshes the access token before the server
 component tree reads cookies, writes the new cookies to the response, and
 forwards the refreshed token. This keeps users off `/logowanie` when the
 15-minute access token expires but the 7-day refresh token is still valid.
+The list of guarded routes is the `config.matcher` at the end of that file,
+which also redirects Driver Zone routes hidden behind the `driverZone` flag.
 
 ### Path builders
 
 Backend paths come from the domain builders in `src/server/api-paths/`,
-backed by `src/server/path.ts`, which gives compile-time checks for missing
-UUID/slug params and runtime URL encoding.
+backed by `routePath()` from `src/lib/routes/path.ts`, which gives
+compile-time checks for missing UUID/slug params and runtime URL encoding.
+The builder lives under `src/lib/` rather than `src/server/` because client
+components import it too.
 
 ```ts
-const url = schoolsApiPaths.membershipLessons.format({ schoolUuid });
+const url = schoolsApiPaths.membershipLessons.format({ schoolSlug });
 ```
+
+School panel paths take `{schoolSlug}`. `{schoolUuid}` survives only on the
+public routes under `/api/v1/schools/public/{schoolUuid}/`; nested resource
+identifiers such as `courseUuid` stay UUIDs everywhere.
 
 Add repeated endpoints to the closest domain file; do not hand-compose
 `/api/v1/...` strings in route-level `lib/api.ts` or `lib/actions.ts`. A

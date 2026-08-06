@@ -139,7 +139,7 @@ kiedy jest otwarta i gdzie ma własną stronę. Nie ma w niej numeru telefonu an
 adresu e-mail, i nie ma ich też w odpowiedzi API ani w danych strukturalnych
 dla wyszukiwarek (rozstrzygnięcie właściciela z 01.08.2026).
 
-Powód jest wprost handlowy. Drively bierze prowizję od zaliczki, a numer na
+Powód jest wprost handlowy. Drively bierze prowizję od ceny kursu, a numer na
 publicznym profilu jest zaproszeniem do ominięcia platformy przez obie strony
 naraz. To ta sama konstrukcja, którą KPPJ zapisało w regulaminie współpracy.
 

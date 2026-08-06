@@ -100,7 +100,7 @@ So a Polish query param is translated to its English API name at the
 `server-only` boundary, in the page that issues the call:
 
 ```ts
-// apps/web/src/app/(dashboard)/szkoly/[uuid]/kursanci/page.tsx
+// apps/web/src/app/(dashboard)/szkoly/[slug]/kursanci/page.tsx
 const { szukaj, kategoria, instruktor } = await loadSearchParams(searchParams);
 const students = await getSchoolStudents(uuid, {
     search: szukaj,          // URL is Polish, API is English

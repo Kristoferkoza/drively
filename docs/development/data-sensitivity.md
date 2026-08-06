@@ -52,8 +52,11 @@ identical in every row: a column would store the same constant a million times
 and invite editing it per row, which is precisely how a classification stops
 meaning anything.
 
-Tagged today: `CoursePayment` (`FINANCIAL`), `CourseDocument` and
-`CourseDocumentAttachment` (`PERSONAL`).
+Every model with a uniform sensitivity declares a `data_sensitivity` class
+attribute. The current set is whatever
+`grep -rn "data_sensitivity =" apps/backend/apps` returns, so do not keep a
+copy of it here: the list grew from three models to twelve while this
+paragraph still named three.
 
 **A mixed entity** (a student, say, where progress is operational but a document
 number is personal): a `{field: level}` map and `readable_fields()` in the

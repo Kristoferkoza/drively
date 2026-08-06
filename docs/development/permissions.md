@@ -46,7 +46,10 @@ Important concepts:
 - `WorkPermissions` - the full frontend permission shape.
 - `EMPTY_WORK_PERMISSIONS` - safe default with all permissions disabled.
 - `INSTRUCTOR_WORK_PERMISSIONS` - instructor preset.
-- `MANAGER_WORK_PERMISSIONS` - manager preset.
+- `OFFICE_WORK_PERMISSIONS` - office/secretariat preset.
+- `OWNER_WORK_PERMISSIONS` - owner preset. `MANAGER_WORK_PERMISSIONS` is an
+  alias of it, kept for callers that still use the older name.
+- `WORK_PERMISSION_PRESETS` - the registry the backend resolves a role against.
 - `hasAnyPermission()` and `hasAllPermissions()` - direct checks on single keys.
 - `hasCapability()` / `hasAnyCapability()` - module and action checks against the
   capability set the backend resolved.
@@ -143,7 +146,7 @@ It runs in `preflight.mjs` and in the `automation` gate of
 School panel pages should use:
 
 ```ts
-const access = await getSchoolAccessOrNotFound(uuid, {
+const access = await getSchoolAccessOrNotFound(slug, {
     requireCapabilitiesAny: ['students:view'],
 });
 ```
@@ -175,9 +178,11 @@ Filtering by school in a queryset is opt-in once per query, so one forgotten
 API request runs as `drively_app`, a role the policies bind, and rows outside
 the scope the request already proved simply are not there.
 
-Covered so far: `CourseDocument`, `CourseDocumentAttachment` and
-`CourseChatMessage` — the scans of PKK, medical certificates and guardian
-consents, plus the course thread.
+The covered set is not listed here by hand, because a list maintained by hand
+goes stale silently while the floor keeps growing. `TABLES_WITHOUT_A_TENANT_FLOOR`
+in `apps/backend/tests/schools/test_tenant_floor_coverage.py` names what is
+still outside the floor, and the test fails when a new unscoped table appears.
+Read it for the current answer.
 
 Two session settings carry the scope. Both are written where the request proves
 what it may reach, never from an identifier in the URL:

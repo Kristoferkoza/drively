@@ -29,7 +29,9 @@ const saveEntityMutation = createMutationAction<Input, Result, FormState>({
     mutate: saveEntityService,
     isSuccess: (result) => result.success && Boolean(result.data),
     failure: ({ result }) => ({ success: false, message: result.error?.message }),
-    revalidate: ({ input }) => [`/szkoly/${input.schoolUuid}`],
+    revalidate: ({ input }) => [
+        schoolRoutes.dashboard.format({ schoolSlug: input.schoolSlug }),
+    ],
     success: () => ({ success: true, message: 'ok' }),
     logLabel: 'saveEntity',
 });
@@ -141,8 +143,8 @@ per route.
 - Layout: area roots render an overview (counters/shortcuts), not an instant
   redirect. Keep `DashboardHeader` + route-backed tabs in an area shell
   (`StudentsAreaShell`, ...) using `SchoolAreaTabs`. Area cards, tabs and
-  permission predicates live in `_shared/lib/schoolAreaNavigation*`; add a tab
-  and its permission predicate together.
+  permission predicates live in `szkoly/[slug]/shared/lib/schoolAreaNavigation*`;
+  add a tab and its permission predicate together.
 - Copy: finance/settlement views use business labels (`wyplaty`,
   `konto rozliczeniowe`, `srodki szkoly`), not operator internals; shared
   labels in `finanse/lib/settlement-labels.ts`.

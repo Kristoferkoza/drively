@@ -31,8 +31,9 @@ paths:
   `backend:format:check` = `black --check` w kontenerze). NIE używaj
   `pnpm nx format:check backend` — to wbudowany formatter Nx (prettier z pluginem
   `@ianvs/...`), który na tej maszynie zawsze pada i nie jest bramką backendu.
-- Konfiguracja przez zmienne środowiskowe i root `.env` (django-environ);
-  nigdy nie czytaj realnego `.env`, korzystaj z `apps/backend/.env.example`.
+- Konfiguracja przez zmienne środowiskowe i `apps/backend/.env` (django-environ);
+  w korzeniu repozytorium nie ma pliku `.env` i backend go nie czyta. Nigdy nie
+  czytaj realnego `.env`, korzystaj z `apps/backend/.env.example`.
 - Serwer dev nasłuchuje w kontenerze na 8000, Postgres na 5432. **Kontener dev
   nie łapie zmian kodu auto-reloadem w tym środowisku** — po zmianie backendu, a
   przed QA w przeglądarce, wykonaj `podman compose restart backend` (baza w

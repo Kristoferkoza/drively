@@ -32,10 +32,15 @@ Główna obietnica dla szkoły:
 
 ## 2. Model biznesowy
 
-1. Główny przychód: prowizja 5% pełnej ceny kursu kupionego przez Drively,
-   pobierana w całości z zaliczki rezerwacyjnej opłaconej w checkoucie.
-   „Opłacony kurs" (także w North Star, §10) oznacza kurs z opłaconą zaliczką;
-   pozostałą część ceny kursant płaci szkole w ratach — bez prowizji od rat.
+1. Główny przychód: prowizja 5% pełnej ceny kursu kupionego przez Drively.
+   Baza prowizji to cena oferty i nie zmienia jej żaden sposób zapłaty.
+   **Dziś checkout pobiera całą cenę jednorazowo.** Docelowo kursant wybiera
+   między płatnością całości a harmonogramem rat powiązanym z postępem nauki,
+   z progami konfigurowanymi przez szkołę; prowizja nadal liczy się od pełnej
+   ceny, a nie od pierwszej raty. Zakres i pytania otwarte niesie
+   `L26-PAY-11` (`docs/backlog/finanse/pay-11-raty-i-kamienie-milowe.md`).
+   „Opłacony kurs" (także w North Star, §10) oznacza dziś kurs opłacony
+   w checkoucie.
 2. Przychód uzupełniający: czasowy dostęp do nauki teorii.
 3. Panel szkoły w pierwszym modelu jest bezpłatny.
 4. Drively nie buduje przed premierą drugiego marketplace'u płatnych materiałów,
@@ -106,8 +111,10 @@ danych. Do bramki demo-ready muszą działać:
 - mobilna ścieżka instruktora: szczegół lekcji, status, dokumentacja i podpis;
 - publiczne discovery, profil oferty i pełny checkout w sandboxie;
 - przejście UI/a11y dla kluczowych ścieżek, w tym poprawiony kalendarz;
-- ukrycie niedokończonych powierzchni Strefy Kierowcy i pozostałych modułów
-  niegotowych do prezentacji.
+- Strefa Kierowcy domknięta do stanu prezentowalnego w zakresie przewodników
+  i aktualności (rozstrzygnięcie A2 z 2026-08-01 zastąpiło wcześniejsze
+  „ukryć" przez „domknąć"); pozostałe moduły niegotowe do prezentacji
+  pozostają ukryte.
 
 Spełnienie tej bramki oznacza, że Drively ma co pokazać. Nie oznacza jeszcze
 gotowości do przyjmowania prawdziwych pieniędzy.

@@ -125,6 +125,7 @@ rule cannot be missed by not opening that file.
 | URL segments and query params (the whole visible address) | **Polish** |
 | PR and MR descriptions, review replies | **Polish** |
 | `docs/features/`, `docs/backlog/`, `PRODUCT.md`, `DESIGN.md` | **Polish** |
+| Agent instruction files: `CLAUDE.md`, `.claude/rules/**`, `.claude/skills/**`, `.claude/agents/**` | **English** |
 
 Three traps that have already cost a correction:
 

@@ -12,5 +12,8 @@
   niezapisywane; dozwolone są `.env.example` i dokumentacja.
 - Redirect powrotny z bramki płatności nie potwierdza płatności; wiarygodny jest
   wyłącznie webhook.
-- Instalacja zależności, migracje i seedowanie wymagają jawnej interaktywnej
-  zgody człowieka i są niedostępne w sesjach nocnych.
+- Instalacja zależności wymaga jawnej zgody człowieka, bo uruchamia cudzy kod.
+- Migracje i `seed_demo_data` wolno uruchamiać na lokalnej bazie deweloperskiej
+  bez pytania; przygotowanie danych przed sesją QA to normalna czynność. Zgody
+  wymaga baza produkcyjna albo niezidentyfikowana, a tej najpierw się nie
+  zgaduje, tylko potwierdza.

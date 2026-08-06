@@ -1,6 +1,13 @@
 # ADR: Kierunek wizualny Drively — „Tablica”
 
-Data: 2026-07-22. Status: przyjęte. Backlog: `L26-DS-01`.
+Data: 2026-07-22. Status: przyjęte, **częściowo nadpisane 2026-07-27**.
+Backlog: `L26-DS-01`.
+
+> **Nadpisane w dwóch punktach.** Poświata akcentu została wycofana: marker
+> jaśnieje w motywie ciemnym, ale nie świeci, tokenu `--accent-glow` nie ma
+> w kodzie i pilnuje tego test `identity-signature.test.ts`. Promień
+> powierzchni sekcji to 16 px, nie 4 px (właściciel odrzucił 4 px w audycie
+> Fazy 7, uwaga 2). Obowiązuje `DESIGN.md` §5. Reszta dokumentu stoi.
 
 ## Kontekst
 
@@ -71,9 +78,9 @@ ten znak. To daje cztery cechy, które przekładamy na interfejs:
 
 | Cecha tablicy | Przełożenie na UI |
 |---|---|
-| kwadrat, nie owal | promień maleje w głąb: powierzchnia sekcji 4 px, wewnątrz 0 |
+| kwadrat, nie owal | promień maleje w głąb: powierzchnia sekcji 16 px, wnętrze 8 px, wiersz i komórka bez promienia (skorygowane 2026-07-27) |
 | kontrast biało-niebieski | marker `--primary` na krawędzi, nie wypełnienie tła |
-| **świeci w ciemności** | w motywie ciemnym marker jaśnieje i ma poświatę, nie przygasa |
+| **świeci w ciemności** | w motywie ciemnym marker jaśnieje, nie przygasa (poświata wycofana 2026-07-27) |
 | jest na dachu, widoczna z daleka | znak jest na krawędzi sekcji, w stałym miejscu, a nie rozproszony po ekranie |
 
 Konsekwencje dla warstwy wizualnej:
@@ -81,7 +88,8 @@ Konsekwencje dla warstwy wizualnej:
 1. **Jeden kontener na poziom.** Karta w karcie przestaje być kartą: zostaje
    linia i oddech. Zagnieżdżone pudełko to defekt, nie wariant stylu.
 2. **Marker sekcji.** Pionowy pasek `--primary` na lewej krawędzi karty
-   najwyższego poziomu. W dark: `oklch(0.68 0.145 254.4)` z poświatą.
+   najwyższego poziomu. W dark: `oklch(0.68 0.145 254.4)`, bez poświaty
+   (wycofana 2026-07-27).
 3. **Etykieta pola mówi wersalikami.** Archivo, ~10 px, `letter-spacing: 0.11em`,
    kolor `--muted-foreground`. Nazwa obiektu (imię kursanta, tytuł sekcji)
    **zostaje bohaterem** i wersalików nie dostaje — wersaliki są dla etykiet, nie

@@ -11,7 +11,7 @@ Use this file for security-focused work and reviews. It complements, but does no
 - Never expose access/refresh tokens, reset links, invitation secrets, payment secrets, personal documents, or detailed internal errors in logs or analytics.
 - Validate every external payload: API requests, payment webhooks, file uploads, imported spreadsheets, deep links, and OAuth callbacks.
 - Payment entitlements must be derived from trusted server-side state, not client fields.
-- Seed and demo commands may reset records. They require explicit human approval in an interactive session and must never run unattended.
+- Seed and demo commands reset records and have no dry run. Against the local development database they are allowed without asking; against a production or unidentified database they require explicit human approval. Confirm which one you are pointed at before running either.
 
 ## Review questions
 

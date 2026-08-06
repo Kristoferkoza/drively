@@ -11,7 +11,9 @@ python manage.py import_theory_questions katalog_dla_kandydatów_na_kierowców_2
 Default behavior:
 
 - reads the `katalog` worksheet only,
-- imports Polish question text and Polish answer labels only,
+- imports Polish question text and Polish answer labels, plus the optional
+  `[EN]`, `[D]` and `[UA]` translation columns when the sheet carries them, and
+  reports per-language coverage after every run,
 - ignores PJM sign-language media columns,
 - imports rows for all driving license categories found in the `Kategorie` column,
 - stores driving license categories in `LicenseCategory` and links them to questions through `QuestionLicenseCategory`,
@@ -38,9 +40,9 @@ Use `--license-category` only for local checks or partial development imports. P
 The importer code is split under `apps/theory/importers/` so each step can be tested without running the full management command:
 
 - `spreadsheet.py` reads XLSX XML, maps workbook sheets, validates required headers and yields source rows,
-- `parsing.py` normalizes raw row values, validates driving-license categories, maps answers/options and media metadata,
+- `parsing.py` normalizes raw row values, validates driving-license categories, maps answers/options and media metadata, and builds translation payloads from the language columns,
 - `categorization.py` assigns Drively learning categories with keyword heuristics,
-- `persistence.py` writes questions, options and license-category relations in one transaction,
+- `persistence.py` writes questions, options, translations and license-category relations in one transaction,
 - `dtos.py` defines source rows, parsed question DTOs, parse issues and import result DTOs,
 - `constants.py` keeps spreadsheet headers, sheet names, media extensions and categorization keywords.
 
@@ -59,14 +61,16 @@ The project no longer ships a separate fake theory-question seed. Local demo dat
 | `Pytanie` | `Question.text` |
 | `Zakres struktury` | `Question.scope` (`PODSTAWOWY` -> `basic`, `SPECJALISTYCZNY` -> `specialist`) |
 | `Liczba punktów` | `Question.points` |
-| `Poprawna odp` | `Question.correct_answer` (`T` -> `TAK`, `N` -> `NIE`) |
+| `Poprawna odp` | `Question.correct_answer` (`T` -> `YES`, `N` -> `NO`) |
+| `Pytanie [EN]`, `[D]`, `[UA]` | `QuestionTranslation` rows (`en`, `de`, `uk`) |
+| `Odpowiedź A/B/C [EN]`, `[D]`, `[UA]` | `QuestionOptionTranslation` rows |
 | `Odpowiedź A/B/C` | `QuestionOption` rows for specialist questions |
 | `Media` | media metadata and optional public URL |
 | `Kategorie` | `LicenseCategory` rows and `QuestionLicenseCategory` links |
 
 Basic yes/no questions receive generated `Tak` and `Nie` options because the official spreadsheet leaves answer columns empty for those rows.
 
-The current spreadsheet does not contain the app's learning module categories (`road-rules`, `driving-technique`, `vehicle-maintenance`, `accident-and-first-aid`). The importer assigns them with a keyword-based classifier so the existing category learning UI remains populated. Treat this as a pragmatic baseline; if the official source later exposes a dedicated topic/category column, replace the heuristic with source-driven mapping.
+The current spreadsheet does not contain the app's nine learning module categories (`road-signs-and-signals`, `right-of-way`, `speed-and-distance`, `traffic-manoeuvres`, `driver-obligations`, `road-rules`, `driving-technique`, `vehicle-maintenance`, `accident-and-first-aid`). The importer assigns them with a keyword-based classifier so the existing category learning UI remains populated. Treat this as a pragmatic baseline; if the official source later exposes a dedicated topic/category column, replace the heuristic with source-driven mapping.
 
 ## Data model
 
@@ -75,6 +79,7 @@ Driving license categories are normalized instead of copied into a comma-separat
 - `LicenseCategory` stores stable codes such as `AM`, `A1`, `B`, `C`, `D`, `T`, `PT`.
 - `QuestionLicenseCategory` links one question to every license category from the spreadsheet `Kategorie` column.
 - `ExamSession.license_category` stores the license category used to generate a given exam attempt.
+- `QuestionTranslation` and `QuestionOptionTranslation` store the `[EN]`, `[D]` and `[UA]` variants; `ExamSession.language` selects which one the serializer emits (`localized_question_text`).
 
 This lets the backend filter summary counts, quick review, mistakes, category learning and mock exams by license category without duplicating question rows. The summary endpoint keeps the same response shape as before and uses the requested license category only as an input filter, not as an extra response field.
 
@@ -146,7 +151,7 @@ python manage.py sync_theory_question_media ./theory-question-media --dry-run
 python manage.py sync_theory_question_media ./theory-question-media
 ```
 
-The catalog currently contains JPG/JPEG images and WMV videos. Browsers do not reliably play WMV files, so production video assets should be converted to MP4 or WebM. Once converted filenames differ from the source `Media` value, extend the importer or sync command with a media manifest that maps the original filename to the public web filename before running a production video import.
+The catalog currently contains JPG/JPEG images and WMV videos. Browsers do not reliably play WMV files, so production video assets should be converted to MP4 or WebM. Converted filenames differ from the source `Media` value, and no manifest is needed for that: the conversion planner looks from both sides, so a missing source next to an existing `.mp4` means the work is already done and only the rows need repointing (`media_conversion/files.py`). Reimporting the catalog and rerunning the conversion is therefore a safe cycle.
 
 ## Learning category split
 
@@ -182,7 +187,7 @@ Default behavior:
 - reads videos from `MEDIA_ROOT/THEORY_MEDIA_STORAGE_PREFIX`, for example `media/theory/questions`,
 - converts common non-web video formats such as `.wmv`, `.avi`, `.mpg`, `.mpeg` and `.mov` to `.mp4`,
 - writes MP4 files next to the original files,
-- updates all matching `Question` rows so `media_title`, `media_url` and `media_mime_type` point to the MP4 asset,
+- updates all matching `Question` rows so `media_title`, `media_url`, `media_mime_type` and `media_type` point to the MP4 asset,
 - leaves original source files in place unless `--delete-source` is passed.
 
 Useful options:
@@ -192,6 +197,8 @@ python manage.py convert_theory_question_videos ./media/theory/questions --dry-r
 python manage.py convert_theory_question_videos --force
 python manage.py convert_theory_question_videos --delete-source
 python manage.py convert_theory_question_videos --source-extension .wmv
+python manage.py convert_theory_question_videos --ffmpeg-binary /usr/bin/ffmpeg
+python manage.py convert_theory_question_videos --crf 26 --preset slow
 ```
 
 When `THEORY_MEDIA_BASE_URL` is set, converted videos keep the same URL convention as imported images, for example:

@@ -33,7 +33,9 @@ mailboxes and GDPR residency, is in
 ## SMTP setup (`EMAIL_PROVIDER=smtp`)
 
 Take the host, port and credentials from the provider's SMTP page and put them
-in the root `.env`, never in the repository:
+in `apps/backend/.env`, never in the repository. That is the only env file the
+backend reads: `config/settings.py` loads `BASE_DIR / ".env"` and
+`docker-compose.yml` passes the same file. There is no root `.env`.
 
 ```bash
 EMAIL_PROVIDER=smtp
@@ -64,7 +66,7 @@ that part is the same whichever road the message takes.
 4. **Put the key in the environment**, never in the repository:
 
    ```bash
-   # root .env — this file is git-ignored and must stay that way
+   # apps/backend/.env — this file is git-ignored and must stay that way
    EMAIL_PROVIDER=resend
    RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
    NOTIFICATION_EMAIL_FROM=Drively <powiadomienia@twoja-domena.pl>
@@ -85,11 +87,18 @@ that part is the same whichever road the message takes.
    ```
 
    The output reports how many messages were delivered, skipped and failed.
-7. **Schedule it.** Any scheduler works — cron, a systemd timer, or the host's
-   task scheduler. Every 5 minutes is a reasonable starting point:
+7. **Do not schedule it.** The `scheduler` service already runs this command
+   every five minutes through `run_scheduled_tasks`, so a second timer is not
+   redundancy, it is double delivery: draining does not lock the row
+   (no `select_for_update`, no `skip_locked`) and the status only reaches the
+   database after the provider answers, so two unsynchronised clocks send the
+   same batch twice. Confirm the service is up instead:
 
-   ```cron
-   */5 * * * * cd /srv/drively/apps/backend && python manage.py deliver_notification_emails
+   ```bash
+   # production, from the repository root
+   podman compose -f compose.prod.yml ps scheduler
+   # local development, from apps/backend
+   podman compose ps scheduler
    ```
 
 ## Addresses that are never e-mailed

@@ -24,6 +24,7 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 | Backlogi i dane seed | [`docs/backlog/`](backlog/README.md) |
 | QA eksploracyjne: metoda, pokrycie, znaleziska | [`docs/qa/`](qa/README.md) |
 | Audyty: datowane migawki stanu, ktorych sie nie zmienia | [`docs/audits/`](audits/) |
+| System projektowy: tokeny, plan wdrożenia, makiety | [`docs/design/`](design/) |
 | Przekrojowe plany techniczne | ten katalog (`docs/`) |
 
 ## Funkcje
@@ -60,6 +61,14 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 - [Finanse szkoly](features/finances.md) - podglad przychodow, platnosci kursantow i rozliczen z platforma.
 - [Ustawienia szkoly](features/school-settings.md) - profil szkoly, dane rejestrowe i widocznosc w wyszukiwarce.
 - [Opinie o szkolach](features/reviews.md) - wystawianie i moderowanie opinii oraz statystyka zdawalnosci WORD.
+- [Operacje szkoły](features/school-operations.md) - skrzynka spraw, szybkie akcje i zadania biura.
+- [Teoria w szkole](features/school-theory.md) - zajęcia grupowe, obecności i postęp teoretyczny kursantów.
+- [Zapytania do szkoły](features/school-leads.md) - zgłoszenia od kandydatów, ich statusy i obsługa przez szkołę.
+
+### Pozyskiwanie i mobile
+
+- [Zapytania kursantów](features/student-leads.md) - lejek od zainteresowania do zapisu, źródła i retencja.
+- [Nawigacja mobilna](features/mobile-navigation.md) - układ zakładek aplikacji mobilnej i przypisanie ich do ról.
 
 ## Dla programistow
 
@@ -73,14 +82,22 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 - [Data dictionary metryk analityki](development/analytics-metrics-data-dictionary.md) - formula, zrodla danych, filtry i testy referencyjne dla istniejacych metryk: przychod miesieczny, podzial przychodu po kategoriach, rozklad ocen, zdawalnosc.
 - [Rozbudowa aplikacji mobilnej](development/mobile-buildout.md) - playbook PR-po-PR: design system z weba, wspoldzielenie kodu web<->RN, reguly workflow i roadmapa ekranow.
 - [Konwencja jezyka PL/EN](development/language-convention.md) - co jest zawsze po angielsku (identyfikatory, komentarze, testy, bledy API), co po polsku (UI, dane uzytkownika) i wyjatek dla segmentow tras.
+- [QA w przeglądarce](development/browser-qa.md) - kiedy Playwright Test, kiedy MCP, jak stawiać środowisko pod weryfikację zmiany.
+- [Wrażliwość danych](development/data-sensitivity.md) - klasy wrażliwości modeli i co z nich wynika dla odczytu.
+- [Dostarczanie poczty](development/email-delivery.md) - wybór dostawcy, konfiguracja, statusy dostarczeń i polityka ponowień.
+- [Budżety wydajności](development/performance-budgets.md) - trzy budżety p95, sposób pomiaru i dlaczego to skrypt, a nie test.
+- [Claude Code w tym projekcie](development/claude-code.md) - jak agent jest tu skonfigurowany.
+- [Narzędzia zewnętrzne](development/claude-code-third-party.md) - rejestr przyjętych i odrzuconych integracji z datami decyzji.
 
 ## Decyzje architektoniczne (ADR)
 
-- [Toolchain Playwright](decisions/2026-07-15-playwright-toolchain.md) - wybor
-  narzedzia i granice uzycia MCP vs Playwright Test.
-
-Kolejne zaplanowane ADR-y: `L26-PAY-01` (baza prowizji, sprzedawca, PSP) i
-`L26-DS-01` (kierunek wizualny). Oba maja `N3: nie` - decyduje czlowiek.
+- [Toolchain Playwright](decisions/2026-07-15-playwright-toolchain.md) - wybór
+  narzędzia i granice użycia MCP vs Playwright Test.
+- [Kierunek wizualny](decisions/2026-07-22-kierunek-wizualny.md) - tożsamość
+  „Tablicy". Częściowo nadpisany decyzją z 2026-07-27, obowiązuje `DESIGN.md` §5.
+- [Model prowizji](backlog/finanse/adr-2026-07-21-model-prowizji.md) - baza
+  prowizji, sprzedawca, PSP. Mieszka przy module finansów, bo tam jest
+  czytany przez `scripts/claude/validate-commission-rate.mjs`.
 
 ## Plany
 
@@ -110,6 +127,8 @@ Kolejne zaplanowane ADR-y: `L26-PAY-01` (baza prowizji, sprzedawca, PSP) i
 
 ## Konwencje
 
-- Pliki funkcji: polski, ASCII (bez polskich znakow diakrytycznych), zwykly `-` zamiast dlugich myslnikow (em / en dash). Opisuja dzialanie, nie implementacje.
-- Pliki dla programistow: techniczne, po angielsku, tez ASCII.
-- Dokumenty datowane (plany, audyty) prefiksuj `YYYY-MM-DD-`.
+- Pliki funkcji: polski z pełną diakrytyką. Opisują działanie, nie implementację.
+- Pliki dla programistów: techniczne, po angielsku.
+- Nazwy plików: ASCII, kebab-case. Dokumenty datowane (plany, audyty) prefiksuj
+  `YYYY-MM-DD-`.
+- W treści zwykły `-` zamiast długich myślników (em / en dash).

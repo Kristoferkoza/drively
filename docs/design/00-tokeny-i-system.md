@@ -7,8 +7,14 @@ przeglądarce (działa bez aplikacji i offline; fonty Archivo/Manrope leżą obo
 
 Wejścia: [audyt designu](../audits/2026-07-21-audyt-designu.md),
 [spec tożsamości](../backlog/design/00-spec-tozsamosc-wizualna.md),
-`DESIGN.md` §5. Wartości tokenów są **1:1 z `apps/web/src/app/globals.css`**;
-wszystko nowe jest jawnie oznaczone „NOWE".
+`DESIGN.md` §5.
+
+> **Uwaga (2026-08-06).** Ten dokument jest zapisem propozycji z sesji
+> 2026-07-21 i **nie jest już 1:1 z `apps/web/src/app/globals.css`**. Część
+> propozycji nie została przyjęta w tym kształcie: role `--type-*` nigdy nie
+> powstały (kod ma `--text-*`), `--radius-xl` 24 px został usunięty,
+> `--shadow-card` i `--shadow-sm` wyzerowane, a `--accent-glow` wycofany
+> 2026-07-27. Źródłem prawdy o tokenach jest `globals.css` i `DESIGN.md` §5.
 
 ## 1. Ramy (niepodlegające negocjacji)
 
@@ -42,7 +48,7 @@ dostaje jawne role także w panelu i na stronie publicznej.
 | `--type-metric` | Archivo bold | 32 px / 1.1 + `tabular-nums` | liczby „hero" w kafelkach |
 | `--type-body` | Manrope 400 | 16 px / 1.5 | treść robocza |
 | `--type-support` | Manrope 400 | 14 px / 1.5 | tekst pomocniczy, opisy |
-| `--type-label` | Manrope bold | 12 px / 1.5 | etykiety pól, nagłówki tabel, eyebrow |
+| `--type-label` | Manrope bold | 12 px / 1.5 | etykiety pól, nagłówki tabel, eyebrow — **nieprzyjęte**: kod ma Archivo 10 px / `letter-spacing: 0.11em` / 700 (`--text-label`) |
 
 Zasady:
 

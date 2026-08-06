@@ -1,11 +1,11 @@
 # Environment configuration
 
-Backend configuration is loaded from environment variables. Local development uses a root `.env` file through `docker-compose.yml` and `django-environ`.
+Backend configuration is loaded from environment variables. Local development uses `apps/backend/.env` through `docker-compose.yml` and `django-environ`. That is the only env file the backend reads (`config/settings.py` loads `BASE_DIR / ".env"`); there is no root `.env`.
 
 Start from the committed example file:
 
 ```powershell
-cp .env.example .env
+cp apps/backend/.env.example apps/backend/.env
 ```
 
 The `.env` file is ignored by Git and must contain only local or deployment-specific values. Keep `.env.example` safe to commit: use development defaults and placeholders, never real secrets.

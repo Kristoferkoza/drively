@@ -13,7 +13,7 @@ export const metadata = publicPageMetadata({
 const PROMISES = [
     {
         title: 'Kursanci, nie leady do odkupienia',
-        body: 'Kursant znajduje Waszą szkołę w wyszukiwarce, porównuje ofertę i kupuje kurs. Płacicie prowizję od zaliczki opłaconego kursu — nie za kliknięcia i nie z góry.',
+        body: 'Kursant znajduje Waszą szkołę w wyszukiwarce, porównuje ofertę i kupuje kurs. Płacicie prowizję od ceny opłaconego kursu — nie za kliknięcia i nie z góry.',
     },
     {
         title: 'System szkoły za 0 zł',

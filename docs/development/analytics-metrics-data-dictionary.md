@@ -30,9 +30,9 @@ not as one metric with two call sites.
 - **Source:** `apps/schools/selectors/dashboard/finances.py:get_school_dashboard_finances`
 - **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/dashboard/` (`finances` field), served by `SchoolDashboardView` (`apps/schools/api/dashboard.py`)
 - **Data source:** `CoursePayment` filtered by `Q(enrollment__school=school) | Q(course_offer__school=school)` (a payment can be linked to the school through either the enrollment or the course offer)
-- **Formula:** `status=SUCCEEDED`, `paid_at__year=<current year>`, grouped by `paid_at__month`, `Sum("amount")` per month
+- **Formula:** `status__in=COURSE_PAYMENT_PAID_STATUSES` (`SUCCEEDED`, `PARTIALLY_REFUNDED`, `REFUNDED`), `paid_at__year=<current year>`, grouped by `paid_at__month`, `Sum(F("amount") - F("refunded_amount"))` per month. Revenue is net of refunds: the money arrived once, and a refund subtracts in the month the payment landed
 - **Filters:** none besides current year; not affected by any UI filter
-- **Exclusions:** any payment not in `SUCCEEDED` status; payments from a previous year
+- **Exclusions:** `FAILED` payments; payments from a previous year. A refund is **not** excluded, it is subtracted
 - **School scoping:** the queryset itself is filtered to the school; the view only checks the caller has an active membership in the school (`get_active_staff_memberships`), no specific permission
 - **Zero vs no data:** always returns all 12 months (`Sty`..`Gru`); months without revenue are `0`, not omitted. If the caller's membership lacks any key in `FINANCE_VIEW_PERMISSION_KEYS` (`canViewFinances`, `canManageFinances`), the whole widget returns all-zero months instead of an error or `null` - a `0` here can mean "no revenue" or "no permission to see revenue."
 - **Reference test:** `apps/backend/tests/schools/test_dashboard.py:test_school_dashboard_returns_card_data_for_manager` (asserts `response.data["finances"][<current month index>]["revenue"] == 3200`)
@@ -42,12 +42,12 @@ not as one metric with two call sites.
 - **Source:** `apps/schools/services/payments.py:build_finance_monthly_revenue`
 - **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/finances/` (`monthlyRevenue` field), served by `SchoolFinanceOverviewView` (`apps/schools/api/finances.py`)
 - **Data source:** `CourseEnrollment.objects.filter(school=school)` (`apps/schools/selectors/finances.py:get_school_finance_enrollments`), one row per enrollment with its linked payment, if any
-- **Formula:** rows are pre-filtered by `apply_school_finance_filters` (search, `category`, payment `status`, `dateFrom`/`dateTo`) before this function runs; it then keeps rows with `status == SUCCEEDED` and a non-null `paidAt` in the current year, and sums `amount` per `paid_at` month (converted with `timezone.localtime`)
+- **Formula:** rows are pre-filtered by `apply_school_finance_filters` (search, `category`, payment `status`, `dateFrom`/`dateTo`) before this function runs; it then keeps rows whose `status` is in `COURSE_PAYMENT_PAID_STATUSES` (`SUCCEEDED`, `PARTIALLY_REFUNDED`, `REFUNDED`) with a non-null `paidAt` in the current year, and sums `amount - refundedAmount` per `paid_at` month (converted with `timezone.localtime`)
 - **Filters:** whatever the Finanse page filter bar sends (category, payment status, date range, search) - the chart reacts to the same filters as the payments table below it, unlike the dashboard version
-- **Exclusions:** non-`SUCCEEDED` payments, missing payments, payments outside the current year
+- **Exclusions:** `FAILED` payments, missing payments, payments outside the current year. A refund is subtracted, not excluded
 - **School scoping:** `get_school_finance_enrollments(school)` filters directly by `enrollment.school`; endpoint requires `FINANCE_VIEW_PERMISSION_KEYS` via `get_school_finance_membership` (403 if the caller lacks it, not a zeroed payload)
 - **Zero vs no data:** always returns all 12 months; months without matching revenue are `0`
-- **Reference test:** `apps/backend/tests/schools/test_finances.py:test_school_finances_overview_lists_payments_and_summaries`
+- **Reference test:** `apps/backend/tests/schools/test_course_payment_refunds.py:test_finances_overview_has_no_summary_settlement_contradiction` (asserts the twelve months sum to `2600` after a full refund, so it fails if the formula reverts to gross `amount`). `test_finances.py:test_school_finances_overview_lists_payments_and_summaries` hits the same endpoint but never reads `monthlyRevenue`
 
 ## Podzial przychodu po kategoriach (revenue split by category)
 
@@ -58,9 +58,9 @@ provider fees?
 - **Source:** `apps/schools/services/payments.py:build_finance_category_totals`
 - **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/finances/` (`categoryTotals` field), same `SchoolFinanceOverviewView` request as the monthly revenue chart above, computed from the same pre-filtered `rows`
 - **Data source:** same `CourseEnrollment` rows as the finances page monthly chart (`get_school_finance_enrollments` + `apply_school_finance_filters`)
-- **Formula:** grouped by `enrollment.category` (the license category code). `paymentsCount` and `outstandingAmount` accumulate for every row regardless of status; `revenue`, `platformFeeAmount`, `providerFeeAmount` and `sellerAmount` only accumulate when `status == SUCCEEDED`. Result is sorted by category code.
+- **Formula:** grouped by `enrollment.category` (the license category code). `paymentsCount` and `outstandingAmount` accumulate for every row regardless of status; `revenue`, `platformFeeAmount`, `providerFeeAmount` and `sellerAmount` only accumulate when `status` is in `COURSE_PAYMENT_PAID_STATUSES`, and `revenue` adds `amount - refundedAmount`. Result is sorted by category code.
 - **Filters:** same filter bar as the finances page (category, payment status, date range, search) - selecting one category in the filter reduces the breakdown to that one entry
-- **Exclusions:** fee/seller-amount totals exclude non-`SUCCEEDED` payments; `outstandingAmount` and `paymentsCount` do not
+- **Exclusions:** fee/seller-amount totals exclude `FAILED` payments; `outstandingAmount` and `paymentsCount` do not
 - **Timezone:** not date-grouped, no timezone dependency beyond the `dateFrom`/`dateTo` filter parsing (`apps/schools/selectors/finances.py:parse_finance_date_param`, plain `date`, no time component)
 - **School scoping:** same as the finances page monthly chart above (`FINANCE_VIEW_PERMISSION_KEYS`, 403 if missing)
 - **Zero vs no data:** categories with zero enrollments are absent from the list entirely (unlike the monthly chart, which always emits 12 months). An empty list means no enrollments matched the current filters, which the web `FinanceCategoryTotals` component renders as an explicit "Brak danych finansowych" empty state rather than a `0`

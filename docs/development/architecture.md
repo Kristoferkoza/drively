@@ -134,7 +134,7 @@ authenticated layout checks the session server-side and redirects
 unauthenticated or unverified users. The school work panel lives under:
 
 ```text
-src/app/(dashboard)/szkoly/[uuid]/
+src/app/(dashboard)/szkoly/[slug]/
 ```
 
 ### Module file convention
@@ -160,7 +160,7 @@ Pages resolve access once with the shared helper instead of repeating
 permission logic, then pass `school`, `membership` and `permissions` down:
 
 ```ts
-const access = await getSchoolAccessOrNotFound(uuid, {
+const access = await getSchoolAccessOrNotFound(slug, {
     requireAny: ['canViewStudents', 'canManageStudents'],
 });
 ```
@@ -184,8 +184,11 @@ Typical page flow:
 
 ### School work panel
 
-The panel is the operational area for school staff, scoped by school UUID
-and an active `SchoolStaffMembership` with work permissions. Main sections
+The panel is the operational area for school staff, addressed by the school
+slug (`DrivingSchool.slug`, L26-STD-03) and gated on an active
+`SchoolStaffMembership` with work permissions. The backend kwarg is still
+named `school_uuid`, but its converter is `<slug:...>` and
+`build_school_lookup()` resolves by shape, because mobile still sends a UUID. Main sections
 (each owns its route-local UI and data module): Dashboard, Kursanci
 (students), Pracownicy (staff), Lekcje (lessons), Pojazdy (vehicles),
 Dostepnosc (availability), Finanse, Dokumenty, Egzaminy, Cennik (offers),
@@ -200,7 +203,7 @@ State rules:
 
 Related flows are grouped under top-level tabs rather than nested settings
 tabs or standalone root routes: for example school profile, hours and
-organization all live under `/szkoly/[uuid]/szkola/*`, and student
+organization all live under `/szkoly/[slug]/szkola/*`, and student
 documents and exams are tabs under `/kursanci`.
 
 ### Dashboard navigation
