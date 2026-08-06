@@ -1,41 +1,22 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
+import { safeGet } from '@/utils/safeGet';
+
+import type { StatusPresentation } from './presentation';
+
 export type CourseStatus = 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
 
-/**
- * Returns a user-facing label for a course status.
- */
-export const getCourseStatusLabel = (status: CourseStatus): string => {
-    switch (status) {
-        case 'ACTIVE':
-            return 'Aktywny';
-        case 'SUSPENDED':
-            return 'Zawieszony';
-        case 'INACTIVE':
-            return 'Zakończony';
-        default:
-            return status;
-    }
+const COURSE_STATUS: Record<CourseStatus, StatusPresentation> = {
+    ACTIVE: { label: 'Aktywny', variant: 'success' },
+    SUSPENDED: { label: 'Zawieszony', variant: 'warning' },
+    INACTIVE: { label: 'Zakończony', variant: 'default' },
 };
 
-/**
- * Returns a badge variant for a course status.
- */
-export const getCourseStatusVariant = (status: CourseStatus): BadgeVariant => {
-    switch (status) {
-        case 'ACTIVE':
-            return 'success';
-        case 'SUSPENDED':
-            return 'warning';
-        case 'INACTIVE':
-            return 'default';
-        default:
-            return 'secondary';
-    }
-};
+export const getCourseStatusLabel = (status: CourseStatus): string =>
+    safeGet(COURSE_STATUS, status)?.label ?? status;
 
-/**
- * Returns whether the course status should use the active visual treatment.
- */
+export const getCourseStatusVariant = (status: CourseStatus): BadgeVariant =>
+    safeGet(COURSE_STATUS, status)?.variant ?? 'secondary';
+
 export const isActiveCourseStatus = (status: CourseStatus): boolean =>
     status === 'ACTIVE';

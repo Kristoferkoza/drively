@@ -1,4 +1,4 @@
-import { StatusBadge } from '@/components/entity';
+import { Badge } from '@/components/ui/badge';
 
 import {
     getPaymentStatusLabel,
@@ -12,8 +12,7 @@ interface FinanceStatusBadgeProps {
 }
 
 export const FinanceStatusBadge = ({ status }: FinanceStatusBadgeProps) => (
-    <StatusBadge
-        label={getPaymentStatusLabel(status)}
-        variant={getPaymentStatusVariant(status)}
-    />
+    <Badge variant={getPaymentStatusVariant(status)}>
+        {getPaymentStatusLabel(status)}
+    </Badge>
 );

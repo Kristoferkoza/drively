@@ -1,4 +1,4 @@
-import { StatusBadge } from '@/components/entity';
+import { Badge } from '@/components/ui/badge';
 
 import {
     getVehicleStatusLabel,
@@ -8,8 +8,7 @@ import {
 import type { VehicleStatus } from '../lib/schemas';
 
 export const VehicleStatusBadge = ({ status }: { status: VehicleStatus }) => (
-    <StatusBadge
-        label={getVehicleStatusLabel(status)}
-        variant={getVehicleStatusVariant(status)}
-    />
+    <Badge variant={getVehicleStatusVariant(status)}>
+        {getVehicleStatusLabel(status)}
+    </Badge>
 );

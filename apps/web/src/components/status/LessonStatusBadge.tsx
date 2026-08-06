@@ -1,4 +1,4 @@
-import { StatusBadge } from '@/components/entity';
+import { Badge } from '@/components/ui/badge';
 
 import type { WorkLessonStatus } from '@/lib/lesson/schemas';
 import {
@@ -25,14 +25,10 @@ export const LessonStatusBadge = ({
     }
 
     return (
-        <StatusBadge
-            label={
-                compact
-                    ? getCompactLessonStatusLabel(status)
-                    : getLessonStatusLabel(status)
-            }
-            variant={getLessonStatusVariant(status)}
-            showIcon={showIcon}
-        />
+        <Badge variant={getLessonStatusVariant(status)} showIcon={showIcon}>
+            {compact
+                ? getCompactLessonStatusLabel(status)
+                : getLessonStatusLabel(status)}
+        </Badge>
     );
 };

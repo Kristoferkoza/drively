@@ -1,48 +1,29 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
+import { safeGet } from '@/utils/safeGet';
+
+import type { StatusPresentation } from './presentation';
+
 export type StaffStatus = 'ACTIVE' | 'INACTIVE';
 export type StaffStatusFilter = 'active' | 'inactive';
 
-/**
- * Returns a user-facing label for a school staff member status.
- */
-export const getStaffStatusLabel = (status: StaffStatus): string => {
-    switch (status) {
-        case 'ACTIVE':
-            return 'Aktywny';
-        case 'INACTIVE':
-            return 'Nieaktywny';
-        default:
-            return status;
-    }
+const STAFF_STATUS: Record<StaffStatus, StatusPresentation> = {
+    ACTIVE: { label: 'Aktywny', variant: 'success' },
+    INACTIVE: { label: 'Nieaktywny', variant: 'secondary' },
 };
 
-/**
- * Returns a plural label for staff status filters.
- */
-export const getStaffStatusFilterLabel = (
-    status: StaffStatusFilter,
-): string => {
-    switch (status) {
-        case 'active':
-            return 'Aktywni';
-        case 'inactive':
-            return 'Nieaktywni';
-        default:
-            return status;
-    }
+// The filter chip names a group of people, so it reads in the plural and keys
+// off the query value rather than off the member status.
+const STAFF_STATUS_FILTER_LABEL: Record<StaffStatusFilter, string> = {
+    active: 'Aktywni',
+    inactive: 'Nieaktywni',
 };
 
-/**
- * Returns a badge variant for a school staff member status.
- */
-export const getStaffStatusVariant = (status: StaffStatus): BadgeVariant => {
-    switch (status) {
-        case 'ACTIVE':
-            return 'success';
-        case 'INACTIVE':
-            return 'secondary';
-        default:
-            return 'secondary';
-    }
-};
+export const getStaffStatusLabel = (status: StaffStatus): string =>
+    safeGet(STAFF_STATUS, status)?.label ?? status;
+
+export const getStaffStatusVariant = (status: StaffStatus): BadgeVariant =>
+    safeGet(STAFF_STATUS, status)?.variant ?? 'secondary';
+
+export const getStaffStatusFilterLabel = (status: StaffStatusFilter): string =>
+    safeGet(STAFF_STATUS_FILTER_LABEL, status) ?? status;

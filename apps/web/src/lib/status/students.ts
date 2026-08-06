@@ -1,5 +1,9 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
+import { safeGet } from '@/utils/safeGet';
+
+import type { StatusPresentation } from './presentation';
+
 export type StudentStatus = 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
 
 export const studentStatusValues = [
@@ -8,36 +12,14 @@ export const studentStatusValues = [
     'INACTIVE',
 ] as const satisfies StudentStatus[];
 
-/**
- * Returns a user-facing label for a school student status.
- */
-export const getStudentStatusLabel = (status: StudentStatus): string => {
-    switch (status) {
-        case 'ACTIVE':
-            return 'Aktywny';
-        case 'SUSPENDED':
-            return 'Wstrzymany';
-        case 'INACTIVE':
-            return 'Zakończony';
-        default:
-            return status;
-    }
+const STUDENT_STATUS: Record<StudentStatus, StatusPresentation> = {
+    ACTIVE: { label: 'Aktywny', variant: 'success' },
+    SUSPENDED: { label: 'Wstrzymany', variant: 'warning' },
+    INACTIVE: { label: 'Zakończony', variant: 'default' },
 };
 
-/**
- * Returns a badge variant for a school student status.
- */
-export const getStudentStatusVariant = (
-    status: StudentStatus,
-): BadgeVariant => {
-    switch (status) {
-        case 'ACTIVE':
-            return 'success';
-        case 'SUSPENDED':
-            return 'warning';
-        case 'INACTIVE':
-            return 'default';
-        default:
-            return 'secondary';
-    }
-};
+export const getStudentStatusLabel = (status: StudentStatus): string =>
+    safeGet(STUDENT_STATUS, status)?.label ?? status;
+
+export const getStudentStatusVariant = (status: StudentStatus): BadgeVariant =>
+    safeGet(STUDENT_STATUS, status)?.variant ?? 'secondary';

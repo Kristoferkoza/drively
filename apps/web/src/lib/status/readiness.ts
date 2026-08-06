@@ -4,59 +4,33 @@ import type {
     CourseReadinessItemStatus,
     CourseReadinessStatus,
 } from '@/lib/course-readiness/schemas';
+import { safeGet } from '@/utils/safeGet';
 
-/**
- * Returns a badge variant for the overall course readiness status.
- */
+import type { StatusPresentation } from './presentation';
+
+// The overall readiness status is rendered as a tone next to its own copy, so
+// it needs no label of its own.
+const READINESS_VARIANT: Record<CourseReadinessStatus, BadgeVariant> = {
+    READY_FOR_PRACTICAL_EXAM: 'success',
+    MISSING_DOCUMENTS: 'warning',
+    MISSING_LESSONS: 'pending',
+    IN_PROGRESS: 'primary',
+};
+
+const READINESS_ITEM: Record<CourseReadinessItemStatus, StatusPresentation> = {
+    COMPLETED: { label: 'Spełnione', variant: 'success' },
+    MISSING: { label: 'Brakuje', variant: 'warning' },
+    NOT_REQUIRED: { label: 'Niewymagane', variant: 'secondary' },
+};
+
 export const getReadinessStatusVariant = (
     status: CourseReadinessStatus,
-): BadgeVariant => {
-    switch (status) {
-        case 'READY_FOR_PRACTICAL_EXAM':
-            return 'success';
-        case 'MISSING_DOCUMENTS':
-            return 'warning';
-        case 'MISSING_LESSONS':
-            return 'pending';
-        case 'IN_PROGRESS':
-            return 'primary';
-        default:
-            return 'secondary';
-    }
-};
+): BadgeVariant => safeGet(READINESS_VARIANT, status) ?? 'secondary';
 
-/**
- * Returns a user-facing label for a readiness checklist item status.
- */
 export const getReadinessItemStatusLabel = (
     status: CourseReadinessItemStatus,
-): string => {
-    switch (status) {
-        case 'COMPLETED':
-            return 'Spełnione';
-        case 'MISSING':
-            return 'Brakuje';
-        case 'NOT_REQUIRED':
-            return 'Niewymagane';
-        default:
-            return status;
-    }
-};
+): string => safeGet(READINESS_ITEM, status)?.label ?? status;
 
-/**
- * Returns a badge variant for a readiness checklist item status.
- */
 export const getReadinessItemStatusVariant = (
     status: CourseReadinessItemStatus,
-): BadgeVariant => {
-    switch (status) {
-        case 'COMPLETED':
-            return 'success';
-        case 'MISSING':
-            return 'warning';
-        case 'NOT_REQUIRED':
-            return 'secondary';
-        default:
-            return 'secondary';
-    }
-};
+): BadgeVariant => safeGet(READINESS_ITEM, status)?.variant ?? 'secondary';

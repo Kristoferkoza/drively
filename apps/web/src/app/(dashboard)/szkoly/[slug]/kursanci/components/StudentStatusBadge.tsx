@@ -1,4 +1,4 @@
-import { StatusBadge } from '@/components/entity';
+import { Badge } from '@/components/ui/badge';
 
 import {
     getStudentStatusLabel,
@@ -12,8 +12,7 @@ interface StudentStatusBadgeProps {
 }
 
 export const StudentStatusBadge = ({ status }: StudentStatusBadgeProps) => (
-    <StatusBadge
-        label={getStudentStatusLabel(status)}
-        variant={getStudentStatusVariant(status)}
-    />
+    <Badge variant={getStudentStatusVariant(status)}>
+        {getStudentStatusLabel(status)}
+    </Badge>
 );

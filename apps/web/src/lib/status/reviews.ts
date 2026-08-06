@@ -1,57 +1,51 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
+import { safeGet } from '@/utils/safeGet';
+
+import type { StatusPresentation } from './presentation';
+
 export type ReviewStatus = 'PENDING' | 'PUBLIC' | 'HIDDEN';
 export type ReviewStatusLabelContext = 'school' | 'course';
 
-/**
- * Returns a user-facing label for a review visibility status.
- */
+interface ReviewPresentation extends StatusPresentation {
+    /** Plural form, for a filter chip naming a group of reviews. */
+    pluralLabel: string;
+    /**
+     * Wording for the learner looking at their own review, where "Oczekująca"
+     * would not say who is waiting or for what. Falls back to `label`.
+     */
+    courseLabel?: string;
+}
+
+const REVIEW_STATUS: Record<ReviewStatus, ReviewPresentation> = {
+    PENDING: {
+        label: 'Oczekująca',
+        pluralLabel: 'Oczekujące',
+        courseLabel: 'Oczekuje na moderację',
+        variant: 'pending',
+    },
+    HIDDEN: { label: 'Ukryta', pluralLabel: 'Ukryte', variant: 'warning' },
+    PUBLIC: {
+        label: 'Publiczna',
+        pluralLabel: 'Publiczne',
+        variant: 'success',
+    },
+};
+
 export const getReviewStatusLabel = (
     status: ReviewStatus,
     context: ReviewStatusLabelContext = 'school',
 ): string => {
-    switch (status) {
-        case 'PENDING':
-            return context === 'course'
-                ? 'Oczekuje na moderację'
-                : 'Oczekująca';
-        case 'HIDDEN':
-            return 'Ukryta';
-        case 'PUBLIC':
-            return 'Publiczna';
-        default:
-            return status;
-    }
+    const presentation = safeGet(REVIEW_STATUS, status);
+    if (!presentation) return status;
+
+    return context === 'course'
+        ? (presentation.courseLabel ?? presentation.label)
+        : presentation.label;
 };
 
-/**
- * Returns a plural label for review status filters.
- */
-export const getReviewStatusFilterLabel = (status: ReviewStatus): string => {
-    switch (status) {
-        case 'PENDING':
-            return 'Oczekujące';
-        case 'HIDDEN':
-            return 'Ukryte';
-        case 'PUBLIC':
-            return 'Publiczne';
-        default:
-            return status;
-    }
-};
+export const getReviewStatusFilterLabel = (status: ReviewStatus): string =>
+    safeGet(REVIEW_STATUS, status)?.pluralLabel ?? status;
 
-/**
- * Returns a badge variant for a review visibility status.
- */
-export const getReviewStatusVariant = (status: ReviewStatus): BadgeVariant => {
-    switch (status) {
-        case 'PENDING':
-            return 'pending';
-        case 'HIDDEN':
-            return 'warning';
-        case 'PUBLIC':
-            return 'success';
-        default:
-            return 'secondary';
-    }
-};
+export const getReviewStatusVariant = (status: ReviewStatus): BadgeVariant =>
+    safeGet(REVIEW_STATUS, status)?.variant ?? 'secondary';

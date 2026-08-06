@@ -1,59 +1,41 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
 import type { CourseDocumentStatus } from '@/lib/course-readiness/schemas';
+import { safeGet } from '@/utils/safeGet';
 
-/**
- * Returns a user-facing label for a course document status.
- */
-export const getDocumentStatusLabel = (
-    status: CourseDocumentStatus,
-): string => {
-    switch (status) {
-        case 'MISSING':
-            return 'Brak';
-        case 'RECEIVED':
-            return 'Otrzymany';
-        case 'PENDING':
-            return 'Do weryfikacji';
-        case 'NEEDS_CORRECTION':
-        case 'REJECTED':
-            return 'Do poprawy';
-        case 'ACCEPTED':
-            return 'Zaakceptowany';
-        default:
-            return status;
-    }
+import type { StatusPresentation } from './presentation';
+
+interface DocumentPresentation extends StatusPresentation {
+    /**
+     * Wording used when the status is offered as a choice rather than reported.
+     * A reviewer picks "Odrzucony", but the learner reading their own file is
+     * told what to do about it, which is "Do poprawy".
+     */
+    optionLabel?: string;
+}
+
+const DOCUMENT_STATUS: Record<CourseDocumentStatus, DocumentPresentation> = {
+    MISSING: { label: 'Brak', variant: 'warning' },
+    RECEIVED: { label: 'Otrzymany', variant: 'pending' },
+    PENDING: { label: 'Do weryfikacji', variant: 'pending' },
+    NEEDS_CORRECTION: { label: 'Do poprawy', variant: 'destructive' },
+    REJECTED: {
+        label: 'Do poprawy',
+        variant: 'destructive',
+        optionLabel: 'Odrzucony',
+    },
+    ACCEPTED: { label: 'Zaakceptowany', variant: 'success' },
 };
 
-/**
- * Returns a user-facing label for document status options.
- */
+export const getDocumentStatusLabel = (status: CourseDocumentStatus): string =>
+    safeGet(DOCUMENT_STATUS, status)?.label ?? status;
+
 export const getDocumentStatusOptionLabel = (
     status: CourseDocumentStatus,
-): string => {
-    if (status === 'REJECTED') return 'Odrzucony';
+): string =>
+    safeGet(DOCUMENT_STATUS, status)?.optionLabel ??
+    getDocumentStatusLabel(status);
 
-    return getDocumentStatusLabel(status);
-};
-
-/**
- * Returns a badge variant for a course document status.
- */
 export const getDocumentStatusVariant = (
     status: CourseDocumentStatus,
-): BadgeVariant => {
-    switch (status) {
-        case 'MISSING':
-            return 'warning';
-        case 'RECEIVED':
-        case 'PENDING':
-            return 'pending';
-        case 'NEEDS_CORRECTION':
-        case 'REJECTED':
-            return 'destructive';
-        case 'ACCEPTED':
-            return 'success';
-        default:
-            return 'secondary';
-    }
-};
+): BadgeVariant => safeGet(DOCUMENT_STATUS, status)?.variant ?? 'secondary';

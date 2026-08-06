@@ -1,4 +1,4 @@
-import { StatusBadge } from '@/components/entity';
+import { Badge } from '@/components/ui/badge';
 
 import { getStaffStatusLabel, getStaffStatusVariant } from '@/lib/status/staff';
 
@@ -9,8 +9,7 @@ export const StaffStatusBadge = ({
 }: {
     status: StaffMember['status'];
 }) => (
-    <StatusBadge
-        label={getStaffStatusLabel(status)}
-        variant={getStaffStatusVariant(status)}
-    />
+    <Badge variant={getStaffStatusVariant(status)}>
+        {getStaffStatusLabel(status)}
+    </Badge>
 );
