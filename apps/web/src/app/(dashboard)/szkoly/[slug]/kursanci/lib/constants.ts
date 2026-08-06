@@ -10,7 +10,7 @@ import type { SelectOption } from '@/components/select';
 import type { TabOption } from '@/components/tab-nav';
 
 import {
-    getCoursePaymentStatusLabel,
+    getPaymentStatusFilterLabel,
     paymentStatusValues,
 } from '@/lib/status/payments';
 import {
@@ -30,7 +30,7 @@ export const studentInstructorOptions = [
 
 export const studentPaymentOptions = paymentStatusValues.map((value) => ({
     value,
-    label: getCoursePaymentStatusLabel(value),
+    label: getPaymentStatusFilterLabel(value),
 })) satisfies SelectOption[];
 
 export const studentProgressOptions = [

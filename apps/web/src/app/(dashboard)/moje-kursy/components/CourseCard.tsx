@@ -25,7 +25,7 @@ import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
-import { getCoursePaymentStatusLabel } from '@/lib/status/payments';
+import { getPaymentStatusLabel } from '@/lib/status/payments';
 
 import type { MyCourse } from '../lib/schemas';
 import {
@@ -173,7 +173,7 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                     <CourseInfoStat
                         icon={CreditCard}
                         label="Płatność"
-                        value={getCoursePaymentStatusLabel(paymentStatus)}
+                        value={getPaymentStatusLabel(paymentStatus)}
                     />
                 </div>
 

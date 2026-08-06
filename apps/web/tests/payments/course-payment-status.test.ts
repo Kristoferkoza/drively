@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { financeStatusOptions } from '@/app/(dashboard)/szkoly/[slug]/finanse/lib/constants';
 import { financePaymentSchema } from '@/app/(dashboard)/szkoly/[slug]/finanse/lib/schemas';
+import { studentPaymentOptions } from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/constants';
 import {
     getCoursePaymentStatusLabel,
     getPaymentStatusFilterLabel,
@@ -34,6 +36,17 @@ describe('course payment refund statuses', () => {
             'Częściowo zwrócony',
         );
         assert.equal(getCoursePaymentStatusLabel('FAILED'), 'Odrzucony');
+    });
+
+    // Two selects filter the same payment domain, one on the finance list and
+    // one on the student list. They drifted apart once, with the student list
+    // reaching for the masculine set under a "Płatność" heading, so pinning
+    // them to each other is cheaper than noticing a second time.
+    it('both payment filters word the domain the same way', () => {
+        assert.deepEqual(
+            studentPaymentOptions.map((option) => option.label),
+            financeStatusOptions.map((option) => option.label),
+        );
     });
 
     it('the feminine set stays feminine and the two remain distinct', () => {
