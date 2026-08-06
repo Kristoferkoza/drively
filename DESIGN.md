@@ -285,8 +285,9 @@ Minimum dla każdej zmiany UI:
   kartach i w ciemnym motywie schodził poniżej progu 3:1 (WCAG 1.4.11);
 - tytuł karty jest prawdziwym nagłówkiem (`CardTitle` renderuje `h2`), więc
   konspekt strony nie zmienia się razem z danymi;
-- motyw domyślnie idzie za ustawieniem systemu, a przełącznik pozwala do niego
-  wrócić — nie tylko wybrać jasny albo ciemny;
+- motyw przy pierwszym wejściu idzie za ustawieniem systemu, a przełącznik ma
+  dwa stany, jasny i ciemny (decyzja właściciela z 2026-07-28, uwaga 31 Fazy 7):
+  zgodność z systemem jest wartością domyślną, nie trzecią opcją do wybrania;
 - nazwy dostępności dla ikon i kontrolek bez tekstu;
 - kontrast zgodny co najmniej z WCAG AA;
 - status i błąd odczytywany przez technologie asystujące;

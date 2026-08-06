@@ -35,6 +35,8 @@ const GATES = {
     "node scripts/claude/measure-path-budgets.test.mjs",
     "node scripts/claude/android-drive.test.mjs",
     "node .claude/hooks/checkpoint-work.test.mjs",
+    "node .claude/hooks/language-guard.test.mjs",
+    "node .claude/hooks/pr-policy-guard.test.mjs",
     "node scripts/claude/validate-skills.mjs",
     "node scripts/claude/validate-subagents.mjs",
     "node scripts/claude/validate-backlog.mjs",
