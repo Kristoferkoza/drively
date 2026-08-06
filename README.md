@@ -4,7 +4,7 @@ Nx + pnpm workspace for the Drively driving-school platform.
 
 ## Layout
 
-- `apps/web` — Next.js 16 / React 19 / TypeScript frontend ([README](apps/web/README.md))
+- `apps/web` — Next.js 16 / React 19 / TypeScript frontend ([CLAUDE.md](apps/web/CLAUDE.md))
 - `apps/backend` — Django 5.2 + DRF API, run with Podman Compose ([README](apps/backend/README.md))
 - `apps/mobile` — Expo SDK 54 / React Native client, Expo Router + NativeWind
 

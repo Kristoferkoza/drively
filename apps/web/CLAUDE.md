@@ -37,7 +37,7 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
 
 ## Design and motion routing
 
-- New substantial UI: use `frontend-design`; use Impeccable only when explicitly selected after its pilot.
+- New substantial UI: use `frontend-design`.
 - Existing UI audit/polish: use `drively-web-design-review` and the chosen audit tool.
 - Substantial motion: use the pinned web-only `design-motion-principles` skill. It is the sole motion authority.
 - Palette, font pairing or chart-type lookup: `ui-ux-pro-max`, reference only, never leading a design.

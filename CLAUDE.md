@@ -159,7 +159,6 @@ and test names — that is where this rule gets broken, not in identifiers.
 - Before completion: `drively-test-and-verify`.
 - Closing a single independent slice as one self-merged PR: `drively-ship-slice`.
 - Before publishing a dependent PR stack: `drively-stacked-pr`.
-- High-risk or broad PR: `drively-pr-review`.
 
 ## Git and release safety
 
@@ -212,11 +211,10 @@ any GitHub check state — there is none.
 
 ## Secrets and data
 
-- Never read or write real `.env*`, private keys, credential files, cookies, browser profiles or production data.
-- Read `.env.example`/`.env.template` and documentation instead.
-- Do not place secrets in prompts, logs, PRs, tests, fixtures or generated reports.
-- Dependency installation requires explicit interactive approval; installing a package runs third-party code on the machine.
-- Migrations and `seed_demo_data` may run against the local development database — seeding before a Playwright session is the expected use. Confirm the target first: both reset state, neither has a dry run, and neither may ever touch production or an unidentified database.
+Secrets, credentials, tenant isolation, dependency installation and the seed
+rule live in `.claude/rules/security.md`. That file has no `paths` frontmatter,
+so it is already in context — repeating it here is exactly the duplication this
+document forbids.
 
 ## Agent discipline
 

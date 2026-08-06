@@ -12,8 +12,7 @@ Do not use moving `@latest` references in the final configuration. Before instal
 | Context7 | `upstash/context7` | MIT | plugin/MCP | on demand | pin package/server version; disable when not in use |
 | Playwright MCP | `microsoft/playwright-mcp` | Apache-2.0 | plugin/MCP | on demand | pin version; avoid persistent personal profiles |
 | design-motion-principles | `kylezantos/design-motion-principles` | MIT | pinned simple skill | web only | latest GitHub release observed `v2.1.0`; upstream changelog also documents unreleased/untagged `2.1.1`; audit install files; no direct RN implementation |
-| Impeccable | `pbakaus/impeccable` | Apache-2.0 | plugin/CLI | pilot only | audited release `3.9.1`; install with no hooks/live browser initially |
-| UI UX Pro Max | `nextlevelbuilder/ui-ux-pro-max-skill` | MIT | plugin/skill | disabled initially | audited release `v2.10.2`; optional reference, Python 3 helper |
+| UI UX Pro Max | `nextlevelbuilder/ui-ux-pro-max-skill` | MIT | vendored skill (apps/web) | web-only, reference lookup | local copy, description rewritten and the animation section removed because it prescribed fixed durations that contradict DESIGN.md par. 5 |
 | taste-skill | `Leonxlnx/taste-skill` | MIT | skill | disabled | v2 experimental and GSAP-heavy |
 | claude-mem | `thedotmack/claude-mem` | Apache-2.0 | plugin/service | not installed | Bun worker, hooks, SQLite/Chroma; reassess only from measured need |
 | gstack | `garrytan/gstack` | MIT | toolkit | not installed | no ship/land/deploy/team/auto-update; methods adapted locally |
@@ -30,6 +29,7 @@ nie należą do workspace'u kodu.
 |---|---|---|---|---|
 | RTK (Rust Token Killer) | `rtk-ai/rtk` (stable v0.43.0) | Apache-2.0 | odrzucony na natywnym Windows | auto-rewrite hook `PreToolUse` wymaga powłoki Unix; na natywnym Windows spada do miękkiej iniekcji CLAUDE.md (bez przechwytywania komend, ~70–80%). Do tego binarium niepodpisane (tylko checksumy) i `rtk init -g` łata GLOBALNY `~/.claude`. Zysk tokenowy tu się nie materializuje — ewentualnie tylko w WSL |
 | Ruflo | `ruvnet/ruflo` | MIT | odrzucony | audyt zewn.: ~290/300 narzędzi MCP to stuby, +15–25k tokenów narzutu/sesję |
+| Impeccable | `pbakaus/impeccable` | Apache-2.0 | usunięty 2026-08-06 | zwendorowany 2026-07-12 i ani razu nieużyty; audyt dokumentacji znalazł w nim co najmniej siedem reguł sprzecznych z DESIGN.md par. 5 (hover lift, cień i poświata jako narzędzia domyślne). Opis skilla ładował się do każdej sesji, więc koszt nie był odroczony do pilota |
 | superpowers | `obra/superpowers` | MIT | odrzucony jako paczka | 20+ generycznych skilli = proliferacja; renomowany autor — ewentualnie zapożyczyć pojedynczy wzorzec ręcznie |
 | find-skills | `vercel-labs/skills` | MIT | odrzucony | jego cel to dokładanie kolejnych skilli — przeciw kuratorowanej minimalnej liście |
 | Perplexity MCP | `perplexityai/modelcontextprotocol` | MIT | odrzucony | dubluje darmowy wbudowany WebSearch; płatny klucz API + dodatkowy lokalny proces |

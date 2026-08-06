@@ -111,8 +111,7 @@ Every animation — generated in Create mode or reviewed in Audit mode — must 
 | [Jhey Tompkins](references/jhey-tompkins.md) | Playful experimentation philosophy and frameworks | Either mode, if Jhey is weighted |
 | [Accessibility](references/accessibility.md) | prefers-reduced-motion, vestibular safety | Both modes (mandatory) |
 | [Performance](references/performance.md) | GPU optimization, will-change, layout thrash | Either mode, for complex animations |
-| [Output Format](references/output-format.md) | Audit report template — HTML mode (default) + terminal mode (flag) | Audit mode only |
-| [Demo Shell](references/demo-shell.html) | Visual container template for per-finding demo cards in the HTML report | Audit mode, HTML output |
+| [Output Format](references/output-format.md) | Audit report template, rendered inline in the terminal | Audit mode only |
 
 ## Workflow Index
 
