@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+import { safeGet } from '@/utils/safeGet';
+
+import { WEEKDAYS } from './constants';
 import {
     hasOverlapsInSortedRanges,
     isTimeHHmm,
@@ -7,9 +10,7 @@ import {
     timeToMinutes,
 } from './utils';
 
-/**
- * Validate "HH:mm" without regex (security-friendly).
- */
+/** Accept "HH:mm", tolerating the spacing a user may type around it. */
 export const timeHHmmSchema = z.preprocess(
     (value) =>
         typeof value === 'string' ? normalizeTimeHHmmInput(value) : value,
@@ -85,20 +86,15 @@ const dayAvailabilitySchema = z
 
 export type DayAvailability = z.infer<typeof dayAvailabilitySchema>;
 
-const isWeeklyAvailabilityInputKey = (key: string): boolean => {
-    switch (key.toUpperCase()) {
-        case 'MONDAY':
-        case 'TUESDAY':
-        case 'WEDNESDAY':
-        case 'THURSDAY':
-        case 'FRIDAY':
-        case 'SATURDAY':
-        case 'SUNDAY':
-            return true;
-        default:
-            return false;
-    }
-};
+const isWeeklyAvailabilityInputKey = (key: string): boolean =>
+    (WEEKDAYS as readonly string[]).includes(key.toUpperCase());
+
+// `safeGet` answers null for a key that is not there, while plain property
+// access answers undefined, and Zod tells the two apart: a missing day reads
+// "required", a null one reads "expected object, received null". A partial week
+// is exactly the payload that hits this, so absence has to stay undefined.
+const readDay = (record: Record<string, unknown>, key: string): unknown =>
+    Object.hasOwn(record, key) ? safeGet(record, key) : undefined;
 
 const normalizeWeeklyAvailabilityInput = (value: unknown): unknown => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -107,27 +103,23 @@ const normalizeWeeklyAvailabilityInput = (value: unknown): unknown => {
 
     const record = value as Record<string, unknown>;
 
+    // A key that is not a day means this is not a week. Hand the object back
+    // untouched so `.strict()` rejects it under the name it arrived with,
+    // instead of under one this function invented by upper-casing it.
     if (!Object.keys(record).every(isWeeklyAvailabilityInputKey)) {
         return value;
     }
 
-    return {
-        MONDAY: Object.hasOwn(record, 'MONDAY') ? record.MONDAY : record.monday,
-        TUESDAY: Object.hasOwn(record, 'TUESDAY')
-            ? record.TUESDAY
-            : record.tuesday,
-        WEDNESDAY: Object.hasOwn(record, 'WEDNESDAY')
-            ? record.WEDNESDAY
-            : record.wednesday,
-        THURSDAY: Object.hasOwn(record, 'THURSDAY')
-            ? record.THURSDAY
-            : record.thursday,
-        FRIDAY: Object.hasOwn(record, 'FRIDAY') ? record.FRIDAY : record.friday,
-        SATURDAY: Object.hasOwn(record, 'SATURDAY')
-            ? record.SATURDAY
-            : record.saturday,
-        SUNDAY: Object.hasOwn(record, 'SUNDAY') ? record.SUNDAY : record.sunday,
-    };
+    return Object.fromEntries(
+        WEEKDAYS.map((day) => {
+            // Presence decides, not truthiness: a day that arrived uppercase
+            // wins even when its value is null, because falling through would
+            // let a half-migrated payload quietly serve the other spelling.
+            const key = Object.hasOwn(record, day) ? day : day.toLowerCase();
+
+            return [day, readDay(record, key)];
+        }),
+    );
 };
 
 const weeklyAvailabilityObjectSchema = z

@@ -7,42 +7,16 @@ import {
 } from './constants';
 import type { DayAvailability, TimeRange, WeeklyAvailability } from './schemas';
 
-/**
- * Validate "HH:mm" without regex (security-friendly).
- */
+/** Strip the visual spacing a user may type around "HH:mm". */
 export const normalizeTimeHHmmInput = (value: string) =>
     value.trim().replace(/\s/g, '');
 
-export const isTimeHHmm = (s: string) => {
-    if (s.length !== 5) return false;
+// Anchored, with the hour and minute ranges in the pattern itself, so there is
+// nothing left to check afterwards. `\d` is ASCII-only here (no `u` flag), which
+// is what we want: Arabic-Indic and full-width digits are not clock input.
+const HH_MM_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-    const c0 = s.charCodeAt(0);
-    const c1 = s.charCodeAt(1);
-    const c2 = s.charCodeAt(2);
-    const c3 = s.charCodeAt(3);
-    const c4 = s.charCodeAt(4);
-
-    const isDigit = (c: number) => c >= 48 && c <= 57;
-
-    // "HH:mm" => [0-9][0-9]:[0-9][0-9]
-    if (
-        !isDigit(c0) ||
-        !isDigit(c1) ||
-        c2 !== 58 ||
-        !isDigit(c3) ||
-        !isDigit(c4)
-    ) {
-        return false;
-    }
-
-    const hh = (c0 - 48) * 10 + (c1 - 48);
-    const mm = (c3 - 48) * 10 + (c4 - 48);
-
-    if (hh < 0 || hh > 23) return false;
-    if (mm < 0 || mm > 59) return false;
-
-    return true;
-};
+export const isTimeHHmm = (value: string) => HH_MM_PATTERN.test(value);
 
 /**
  * Convert validated "HH:mm" to minutes since midnight.
@@ -87,17 +61,9 @@ export const getDayLabel = (
     return variant === 'short' ? labels.short : labels.full;
 };
 
-/**
- * Format time ranges for UI, e.g. "09:00-13:00, 15:00-18:00".
- * Avoids array indexing to satisfy strict security scanners.
- */
-const formatTimeRanges = (ranges: readonly TimeRange[]) => {
-    const parts: string[] = [];
-    for (const r of ranges) {
-        parts.push(`${r.from} - ${r.to}`);
-    }
-    return parts.join(', ');
-};
+/** Format time ranges for UI, e.g. "09:00 - 13:00, 15:00 - 18:00". */
+const formatTimeRanges = (ranges: readonly TimeRange[]) =>
+    ranges.map((range) => `${range.from} - ${range.to}`).join(', ');
 
 /**
  * Format a day availability for UI. Returns a closed label if not enabled.
