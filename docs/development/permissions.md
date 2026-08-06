@@ -50,9 +50,9 @@ Important concepts:
 - `OWNER_WORK_PERMISSIONS` - owner preset. `MANAGER_WORK_PERMISSIONS` is an
   alias of it, kept for callers that still use the older name.
 - `WORK_PERMISSION_PRESETS` - the registry the backend resolves a role against.
-- `hasAnyPermission()` and `hasAllPermissions()` - direct checks on single keys.
-- `hasCapability()` / `hasAnyCapability()` - module and action checks against the
-  capability set the backend resolved.
+- `hasPermission()` - a direct check on a single key.
+- `hasCapability()` - module and action checks against the capability set the
+  backend resolved.
 - `SchoolPolicy` / `toSchoolPolicy()` - the `{ permissions, capabilities }` pair
   every gating helper takes.
 

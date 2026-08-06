@@ -1,7 +1,6 @@
 import { safeGet } from '@/utils/safeGet';
 
 import type { Capabilities, SchoolModule, WorkPermissions } from './schemas';
-import { hasPermission, type PermissionKey } from './utils';
 
 // ABAC-04: the backend is the only place that knows WHICH permission keys a
 // module or action requires (apps/backend/apps/schools/capabilities.py). It
@@ -10,11 +9,15 @@ import { hasPermission, type PermissionKey } from './utils';
 // that policy and drifted silently — the names below are shared vocabulary, and
 // the backend↔web↔mobile parity test pins them.
 //
-// Both unions stay exported even though nothing imports them: their only reader
-// is `scripts/claude/validate-policy-parity.mjs`, which parses the source text
-// for `export type` and lives outside the TypeScript project graph, so an
-// unused-export report cannot see it. Un-exporting them turns the parity gate
-// into an error instead of a check.
+/**
+ * Both unions stay exported even though nothing imports them: their only reader
+ * is `scripts/claude/validate-policy-parity.mjs`, which parses the source text
+ * for `export type` and lives outside the TypeScript project graph, so an
+ * unused-export report cannot see it. Un-exporting them turns the parity gate
+ * into an error instead of a check.
+ *
+ * @knipignore
+ */
 export type CapabilityModule =
     | 'lessons'
     | 'students'
@@ -30,6 +33,7 @@ export type CapabilityModule =
     | 'availability'
     | 'chat';
 
+/** @knipignore Read by the parity validator, see `CapabilityModule` above. */
 export type CapabilityAction =
     | 'view_lesson_documentation'
     | 'edit_lesson_documentation'
@@ -91,24 +95,3 @@ export const hasCapability = (
 
     return name === 'manage' ? resolved.manage : resolved.view;
 };
-
-export const hasAnyCapability = (
-    capabilities: Capabilities,
-    names: readonly CapabilityName[],
-): boolean => names.some((name) => hasCapability(capabilities, name));
-
-export const hasAnyPermission = (
-    permissions: WorkPermissions,
-    permissionKeys: readonly PermissionKey[],
-): boolean =>
-    permissionKeys.some((permissionKey) =>
-        hasPermission(permissions, permissionKey),
-    );
-
-export const hasAllPermissions = (
-    permissions: WorkPermissions,
-    permissionKeys: readonly PermissionKey[],
-): boolean =>
-    permissionKeys.every((permissionKey) =>
-        hasPermission(permissions, permissionKey),
-    );

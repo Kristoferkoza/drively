@@ -1,195 +1,66 @@
-import {
-    Banknote,
-    Bell,
-    CalendarCheck,
-    CalendarClock,
-    Car,
-    FileText,
-    GraduationCap,
-    HandCoins,
-    MessageSquareText,
-    Settings2,
-    ShieldCheck,
-    Tags,
-    UserCheck,
-    Users,
-    Wrench,
-    type LucideIcon,
-} from 'lucide-react';
-
 import { safeGet } from '@/utils/safeGet';
 
 import type { WorkPermissions } from './schemas';
 
 export type PermissionKey = keyof WorkPermissions;
 
-interface PermissionMeta {
-    label: string;
-    icon: LucideIcon;
-}
-
 export const PERMISSION_META = {
     // Lessons & instructor workflow
-    canTeachLessons: {
-        label: 'Prowadzenie zajęć',
-        icon: GraduationCap,
-    },
-    canViewLessons: {
-        label: 'Podgląd zajęć',
-        icon: CalendarClock,
-    },
-    canManageLessons: {
-        label: 'Zarządzanie zajęciami',
-        icon: CalendarClock,
-    },
-    canViewLessonDocumentation: {
-        label: 'Podgląd dokumentacji lekcji',
-        icon: FileText,
-    },
-    canEditLessonDocumentation: {
-        label: 'Edycja dokumentacji lekcji',
-        icon: FileText,
-    },
-    canSignLessonDocumentation: {
-        label: 'Podpisywanie dokumentacji lekcji',
-        icon: ShieldCheck,
-    },
-    canViewTeachingNotes: {
-        label: 'Podgląd notatek instruktorskich',
-        icon: FileText,
-    },
-    canEditTeachingNotes: {
-        label: 'Edycja notatek instruktorskich',
-        icon: FileText,
-    },
-    canExportLessonDocumentation: {
-        label: 'Eksport dokumentacji lekcji',
-        icon: FileText,
-    },
-    canViewLessonDocumentationAuditLog: {
-        label: 'Historia zmian dokumentacji lekcji',
-        icon: ShieldCheck,
-    },
-    canCorrectLessonDocumentation: {
-        label: 'Korekty dokumentacji lekcji',
-        icon: FileText,
-    },
-    canManageAvailability: {
-        label: 'Dostępność kadry',
-        icon: CalendarClock,
-    },
+    canTeachLessons: 'Prowadzenie zajęć',
+    canViewLessons: 'Podgląd zajęć',
+    canManageLessons: 'Zarządzanie zajęciami',
+    canViewLessonDocumentation: 'Podgląd dokumentacji lekcji',
+    canEditLessonDocumentation: 'Edycja dokumentacji lekcji',
+    canSignLessonDocumentation: 'Podpisywanie dokumentacji lekcji',
+    canViewTeachingNotes: 'Podgląd notatek instruktorskich',
+    canEditTeachingNotes: 'Edycja notatek instruktorskich',
+    canExportLessonDocumentation: 'Eksport dokumentacji lekcji',
+    canViewLessonDocumentationAuditLog: 'Historia zmian dokumentacji lekcji',
+    canCorrectLessonDocumentation: 'Korekty dokumentacji lekcji',
+    canManageAvailability: 'Dostępność kadry',
 
     // Students
-    canViewStudents: {
-        label: 'Kursanci',
-        icon: Users,
-    },
-    canManageStudents: {
-        label: 'Edycja kursantów',
-        icon: Users,
-    },
-    canViewDocuments: {
-        label: 'Dokumenty kursantów',
-        icon: FileText,
-    },
-    canManageDocuments: {
-        label: 'Edycja dokumentów kursantów',
-        icon: FileText,
-    },
-    canViewExams: {
-        label: 'Egzaminy kursantów',
-        icon: CalendarCheck,
-    },
-    canManageExams: {
-        label: 'Edycja egzaminów kursantów',
-        icon: CalendarCheck,
-    },
+    canViewStudents: 'Kursanci',
+    canManageStudents: 'Edycja kursantów',
+    canViewDocuments: 'Dokumenty kursantów',
+    canManageDocuments: 'Edycja dokumentów kursantów',
+    canViewExams: 'Egzaminy kursantów',
+    canManageExams: 'Edycja egzaminów kursantów',
 
     // Staff
-    canViewStaff: {
-        label: 'Kadra',
-        icon: UserCheck,
-    },
-    canManageStaff: {
-        label: 'Edycja kadry',
-        icon: UserCheck,
-    },
-    canManageStaffPermissions: {
-        label: 'Uprawnienia kadry',
-        icon: ShieldCheck,
-    },
+    canViewStaff: 'Kadra',
+    canManageStaff: 'Edycja kadry',
+    canManageStaffPermissions: 'Uprawnienia kadry',
 
     // Vehicles
-    canViewVehicles: {
-        label: 'Pojazdy',
-        icon: Car,
-    },
-    canManageVehicles: {
-        label: 'Zarządzanie pojazdami',
-        icon: Car,
-    },
+    canViewVehicles: 'Pojazdy',
+    canManageVehicles: 'Zarządzanie pojazdami',
 
     // Announcements & internal communication
-    canManageAnnouncements: {
-        label: 'Zarządzanie ogłoszeniami',
-        icon: Bell,
-    },
+    canManageAnnouncements: 'Zarządzanie ogłoszeniami',
 
     // Pricing & course offer
-    canViewPricing: {
-        label: 'Cennik',
-        icon: Tags,
-    },
-    canManagePricing: {
-        label: 'Edycja cennika',
-        icon: Tags,
-    },
-    canManageCourseCatalog: {
-        label: 'Katalog kursów',
-        icon: GraduationCap,
-    },
+    canViewPricing: 'Cennik',
+    canManagePricing: 'Edycja cennika',
+    canManageCourseCatalog: 'Katalog kursów',
 
     // Reviews & quality metrics
-    canViewReviews: {
-        label: 'Opinie i zdawalność',
-        icon: MessageSquareText,
-    },
-    canManageReviews: {
-        label: 'Zarządzanie opiniami',
-        icon: MessageSquareText,
-    },
+    canViewReviews: 'Opinie i zdawalność',
+    canManageReviews: 'Zarządzanie opiniami',
 
     // Finances
-    canViewFinances: {
-        label: 'Finanse',
-        icon: Banknote,
-    },
-    canManageFinances: {
-        label: 'Zarządzanie finansami',
-        icon: HandCoins,
-    },
+    canViewFinances: 'Finanse',
+    canManageFinances: 'Zarządzanie finansami',
 
     // School configuration
-    canViewSchoolSettings: {
-        label: 'Podgląd ustawień szkoły',
-        icon: Settings2,
-    },
-    canEditSchoolSettings: {
-        label: 'Ustawienia szkoły',
-        icon: Wrench,
-    },
-} satisfies Record<PermissionKey, PermissionMeta>;
+    canViewSchoolSettings: 'Podgląd ustawień szkoły',
+    canEditSchoolSettings: 'Ustawienia szkoły',
+} satisfies Record<PermissionKey, string>;
 
 export const getPermissionLabel = (permission: PermissionKey): string => {
-    const permissionInfo = safeGet(PERMISSION_META, permission);
-    if (!permissionInfo) throw new Error('PERMISSION INFO NOT FOUND'); // should never happen
-    return permissionInfo.label;
-};
-
-export const getPermissionIcon = (permission: PermissionKey): LucideIcon => {
-    const permissionInfo = safeGet(PERMISSION_META, permission);
-    if (!permissionInfo) throw new Error('PERMISSION INFO NOT FOUND'); // should never happen
-    return permissionInfo.icon;
+    const label = safeGet(PERMISSION_META, permission);
+    if (!label) throw new Error('PERMISSION INFO NOT FOUND'); // should never happen
+    return label;
 };
 
 export const hasPermission = (
