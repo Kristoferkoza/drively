@@ -19,20 +19,20 @@ from .constants import (
     BACKGROUND_HEAVY_LOAD_INSTRUCTOR_INDEX,
     BACKGROUND_HEAVY_LOAD_WEEKLY_PATTERN,
     BACKGROUND_INSTRUCTOR_CATEGORIES,
-    BACKGROUND_INSTRUCTOR_COUNT,
     BACKGROUND_INSTRUCTOR_WEEKLY_PATTERNS,
     BACKGROUND_LOW_AVAILABILITY_INSTRUCTOR_INDEX,
     BACKGROUND_LOW_AVAILABILITY_WEEKLY_PATTERN,
-    BACKGROUND_STUDENT_COUNT,
     BACKGROUND_SUSPENDED_STUDENT_INDICES,
     BACKGROUND_TOTAL_WEEKS,
     BACKGROUND_UNASSIGNED_INSTRUCTOR_STUDENT_INDICES,
     DEMO_BACKGROUND_RNG_SEED,
     background_birth_date,
+    background_instructor_count,
     background_instructor_email,
     background_person_name,
     background_phone,
     background_progress,
+    background_student_count,
     background_student_email,
 )
 from .scheduler_core import StudentWeekPlan, build_student_week_plans
@@ -153,10 +153,12 @@ def create_background_people(
     *, school, offer, now, scenario_key: str = ""
 ) -> list[BackgroundInstructor]:
     rng = random.Random(DEMO_BACKGROUND_RNG_SEED)
-    week_plans = build_student_week_plans(rng, BACKGROUND_STUDENT_COUNT, BACKGROUND_TOTAL_WEEKS)
+    student_count = background_student_count()
+    instructor_count = background_instructor_count()
+    week_plans = build_student_week_plans(rng, student_count, BACKGROUND_TOTAL_WEEKS)
 
     instructors: list[BackgroundInstructor] = []
-    for instr_index in range(BACKGROUND_INSTRUCTOR_COUNT):
+    for instr_index in range(instructor_count):
         user = _create_background_user(
             email=background_instructor_email(instr_index),
             index=instr_index,
@@ -177,12 +179,12 @@ def create_background_people(
             )
         )
 
-    for student_index in range(BACKGROUND_STUDENT_COUNT):
-        instr_index = student_index % BACKGROUND_INSTRUCTOR_COUNT
+    for student_index in range(student_count):
+        instr_index = student_index % instructor_count
         instructor = instructors[instr_index]
         # Student user emails/names use an offset so they never collide with the
         # 8 instructor indices in the shared name pools.
-        person_index = BACKGROUND_INSTRUCTOR_COUNT + student_index
+        person_index = instructor_count + student_index
         user = _create_background_user(
             email=background_student_email(student_index),
             index=person_index,

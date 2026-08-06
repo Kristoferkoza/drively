@@ -1,5 +1,11 @@
+import os
+
 from django.core.management.base import BaseCommand
 
+from apps.common.demo_seed.background.constants import (
+    BACKGROUND_INSTRUCTOR_COUNT_ENV,
+    BACKGROUND_STUDENT_COUNT_ENV,
+)
 from apps.common.demo_seed.reset import reset_demo_school_data, write_demo_school_reset_summary
 from apps.common.demo_seed.runner import print_demo_seed_summary, seed_demo_data
 from apps.common.demo_seed.schools import DEMO_MANAGED_SCHOOL_SLUG
@@ -63,6 +69,27 @@ class Command(BaseCommand):
             ),
         )
         parser.add_argument(
+            "--students",
+            type=int,
+            default=None,
+            help=(
+                "Size of the background student roster for the demo school. "
+                "Defaults to the seeded 90. Raise it to see what a list, a counter "
+                "and a paginated panel do at volume; the floor is 32, because the "
+                "seed pins demo personas to fixed roster indices."
+            ),
+        )
+        parser.add_argument(
+            "--instructors",
+            type=int,
+            default=None,
+            help=(
+                "Size of the background instructor roster. Defaults to 12, floor 6. "
+                "Students are assigned round-robin, so this also sets how long each "
+                "instructor roster gets."
+            ),
+        )
+        parser.add_argument(
             "--reset-demo-school-data",
             action="store_true",
             help=(
@@ -75,6 +102,17 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        # L26-DATA-10. Set before any seeding call so the background layer, four
+        # frames down, reads the same profile. Exported rather than passed
+        # because every layer in between would gain a parameter it has no
+        # opinion about.
+        for option, variable in (
+            ("students", BACKGROUND_STUDENT_COUNT_ENV),
+            ("instructors", BACKGROUND_INSTRUCTOR_COUNT_ENV),
+        ):
+            if options[option] is not None:
+                os.environ[variable] = str(options[option])
+
         if options["reset_demo_school_data"]:
             deleted_count = reset_demo_school_data(demo_school_slug=options["demo_school"])
             write_demo_school_reset_summary(

@@ -1,3 +1,4 @@
+import os
 from datetime import date
 
 from apps.schools.models import VehicleTransmission
@@ -13,6 +14,57 @@ DEMO_BACKGROUND_LESSON_SEED = 20260703
 # have to match the list sizes.
 BACKGROUND_INSTRUCTOR_COUNT = 12
 BACKGROUND_STUDENT_COUNT = 90
+
+# L26-DATA-10: the roster size is a seeding profile, not a product constant.
+# A demo school of 90 students never shows what a list, a counter or a paginated
+# panel does at ten times that, and "works with the seed" was the only volume
+# anyone had ever seen. `seed_demo_data --students N` raises it.
+#
+# Read from the environment rather than threaded through four call layers,
+# because every one of those layers would gain a parameter it has no opinion
+# about. The default is the constant above, so a test importing
+# `BACKGROUND_STUDENT_COUNT` keeps asserting the exact number it always did.
+BACKGROUND_STUDENT_COUNT_ENV = "DEMO_BACKGROUND_STUDENTS"
+BACKGROUND_INSTRUCTOR_COUNT_ENV = "DEMO_BACKGROUND_INSTRUCTORS"
+
+# Personas are pinned to fixed roster indices below (unassigned, suspended, low
+# availability, on leave). A roster smaller than the largest of them would drop
+# the persona silently and leave a panel filter empty for a reason nobody could
+# see, so the floor is the largest index plus one rather than 1.
+MIN_BACKGROUND_STUDENTS = 32
+MIN_BACKGROUND_INSTRUCTORS = 6
+
+
+def _resolved_count(variable: str, default: int, minimum: int) -> int:
+    raw = os.environ.get(variable, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError as error:
+        raise ValueError(f"{variable} must be an integer, got {raw!r}") from error
+    if value < minimum:
+        raise ValueError(
+            f"{variable}={value} is below {minimum}: the seed pins demo personas to "
+            "fixed roster indices, and a smaller roster would drop them without "
+            "saying so."
+        )
+    return value
+
+
+def background_student_count() -> int:
+    return _resolved_count(
+        BACKGROUND_STUDENT_COUNT_ENV, BACKGROUND_STUDENT_COUNT, MIN_BACKGROUND_STUDENTS
+    )
+
+
+def background_instructor_count() -> int:
+    return _resolved_count(
+        BACKGROUND_INSTRUCTOR_COUNT_ENV,
+        BACKGROUND_INSTRUCTOR_COUNT,
+        MIN_BACKGROUND_INSTRUCTORS,
+    )
+
 
 # Rolling window: 12 weeks back and 12 weeks forward around "now".
 BACKGROUND_WINDOW_WEEKS = 12
