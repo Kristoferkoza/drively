@@ -210,10 +210,16 @@ LESSON_DOCUMENTATION_CORRECTION_PERMISSION_KEYS = (
 STUDENT_VIEW_PERMISSION_KEYS = ("canViewStudents", "canManageStudents")
 STUDENT_MANAGE_PERMISSION_KEYS = ("canManageStudents",)
 CHAT_PERMISSION_KEYS = ("canManageStudents", "canTeachLessons")
+# L26-ABAC-07: reading a student's documents needs a document permission.
+# `canViewStudents` is a read-only list permission and used to sit here, so a
+# hand-composed role meant to see who the students are — a receptionist, say —
+# silently also opened their PKK scans, medical certificates and guardian
+# consents. `canManageStudents` stays: editing a student's record without their
+# formalities is not a role anyone composes, and the three built-in presets all
+# carry `canViewDocuments` anyway, so they are unaffected either way.
 DOCUMENT_VIEW_PERMISSION_KEYS = (
     "canViewDocuments",
     "canManageDocuments",
-    "canViewStudents",
     "canManageStudents",
 )
 DOCUMENT_MANAGE_PERMISSION_KEYS = ("canManageDocuments", "canManageStudents")

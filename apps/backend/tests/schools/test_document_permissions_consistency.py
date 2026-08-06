@@ -72,3 +72,22 @@ def test_a_member_without_document_permissions_is_refused():
     response = client.get(DOCUMENTS_URL.format(uuid=school.uuid))
 
     assert response.status_code == 403
+
+
+def test_seeing_the_student_list_does_not_open_their_documents():
+    """L26-ABAC-07 — `canViewStudents` is not a document permission.
+
+    A receptionist role composed by hand to see who the students are used to
+    reach their PKK scans, medical certificates and guardian consents, because
+    `canViewStudents` sat in the view group. The three built-in presets all
+    carry `canViewDocuments`, so this only ever bit hand-composed roles — which
+    is exactly the case the rule was written for.
+    """
+    assert "canViewStudents" not in DOCUMENT_VIEW_PERMISSION_KEYS
+
+    school = create_school("OSK Recepcja Bez Dokumentow")
+    client = _member(school, "reception", {"canViewStudents": True})
+
+    response = client.get(DOCUMENTS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 403
