@@ -1,11 +1,12 @@
 import { createDateColumn, createDetailsColumn } from '@/components/columns';
 import { createColumn } from '@/components/static-table';
+import { Badge } from '@/components/ui/badge';
 import { PermissionsSummary } from '@/components/work-permissions/PermissionsSummary';
 
 import { schoolRoutes } from '@/lib/routes';
+import { getStaffStatusLabel, getStaffStatusVariant } from '@/lib/status/staff';
 
 import type { StaffMember } from '../lib/schemas';
-import { StaffStatusBadge } from './StaffStatusBadge';
 
 // The detail link takes the school slug from the list's own route rather than
 // from each row, so the row schema does not have to carry it (L26-STD-03).
@@ -20,7 +21,11 @@ export const buildStaffColumns = (schoolSlug: string) => [
     }),
     createColumn<StaffMember>({
         header: 'Status',
-        cell: (row) => <StaffStatusBadge status={row.status} />,
+        cell: (row) => (
+            <Badge variant={getStaffStatusVariant(row.status)}>
+                {getStaffStatusLabel(row.status)}
+            </Badge>
+        ),
     }),
     createColumn<StaffMember>({
         header: 'Uprawnienia',

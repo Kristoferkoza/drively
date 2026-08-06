@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { parseApiErrorMessage } from '@/lib/api-errors';
-import { paymentComplaintResponseSchema } from '@/lib/payments/schemas';
+import { paymentComplaintSchema } from '@/lib/payments/schemas';
 import { api } from '@/server';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
 
@@ -64,5 +64,5 @@ export async function POST(
     }
 
     const data = await response.json();
-    return NextResponse.json(paymentComplaintResponseSchema.parse(data));
+    return NextResponse.json(paymentComplaintSchema.parse(data));
 }

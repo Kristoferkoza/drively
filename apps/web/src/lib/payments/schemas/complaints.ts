@@ -30,7 +30,6 @@ export const paymentComplaintSchema = z.object({
     updatedAt: z.string().min(1),
 });
 
-export const paymentComplaintResponseSchema = paymentComplaintSchema;
 export const paymentComplaintAdminListSchema = z.array(paymentComplaintSchema);
 
 export type PaymentComplaint = z.infer<typeof paymentComplaintSchema>;

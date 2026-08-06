@@ -3,9 +3,12 @@ import { Badge } from '@/components/ui/badge';
 
 import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
+import {
+    getPaymentStatusLabel,
+    getPaymentStatusVariant,
+} from '@/lib/status/payments';
 
 import type { FinancePayment } from '../lib/schemas';
-import { FinanceStatusBadge } from './FinanceStatusBadge';
 
 export const financePaymentColumns = [
     createColumn<FinancePayment>({
@@ -30,7 +33,11 @@ export const financePaymentColumns = [
     }),
     createColumn<FinancePayment>({
         header: 'Status',
-        cell: (payment) => <FinanceStatusBadge status={payment.status} />,
+        cell: (payment) => (
+            <Badge variant={getPaymentStatusVariant(payment.status)}>
+                {getPaymentStatusLabel(payment.status)}
+            </Badge>
+        ),
     }),
     createColumn<FinancePayment, number>({
         accessorKey: 'amount',

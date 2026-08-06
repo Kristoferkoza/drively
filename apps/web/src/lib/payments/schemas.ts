@@ -20,7 +20,6 @@ export {
 } from './schemas/checkoutSessions';
 export {
     paymentComplaintAdminListSchema,
-    paymentComplaintResponseSchema,
     paymentComplaintSchema,
     type PaymentComplaint,
 } from './schemas/complaints';
@@ -44,7 +43,6 @@ export {
     paymentPromotionCodePreviewResponseSchema,
     paymentPromotionCodeSnapshotSchema,
     paymentPromotionRedemptionListSchema,
-    paymentPromotionRedemptionResponseSchema,
     paymentPromotionRedemptionSchema,
     type PaymentPromotionCodePreview,
     type PaymentPromotionRedemption,

@@ -143,7 +143,6 @@ export const rawFinanceSettlementDetailSchema = createRawSchema(
 
 export type FinanceOverview = z.infer<typeof financeOverviewSchema>;
 export type FinancePayment = z.infer<typeof financePaymentSchema>;
-export type FinancePaymentStatus = z.infer<typeof financePaymentStatusSchema>;
 export type FinanceCategoryTotal = z.infer<typeof financeCategoryTotalSchema>;
 export type FinanceSettlement = z.infer<typeof financeSettlementSchema>;
 export type FinancePayout = z.infer<typeof financePayoutSchema>;

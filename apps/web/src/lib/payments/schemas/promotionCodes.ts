@@ -105,8 +105,6 @@ const paymentPromotionCodePreviewSchema = z.object({
 export const paymentPromotionRedemptionListSchema = z.array(
     paymentPromotionRedemptionSchema,
 );
-export const paymentPromotionRedemptionResponseSchema =
-    paymentPromotionRedemptionSchema;
 export const paymentPromotionCodePreviewResponseSchema =
     paymentPromotionCodePreviewSchema;
 
