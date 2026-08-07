@@ -133,8 +133,8 @@ export const CategoryQuizClient = ({
             }
             description={
                 <>
-                    Wybierz odpowiedź i sprawdź wynik. Backend zapisze Twoją
-                    odpowiedź jako postęp nauki.
+                    Wybierz odpowiedź i sprawdź wynik. Twój postęp zapisuje się
+                    automatycznie.
                 </>
             }
             selectedAnswer={quiz.selectedAnswer}

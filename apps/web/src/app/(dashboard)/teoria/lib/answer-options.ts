@@ -21,6 +21,25 @@ export const getReadableAnswer = (answer: string | null): string => {
 };
 
 /**
+ * How an answer reads back to the learner in a feedback panel.
+ *
+ * A yes/no question used to come back as "YES - Tak", which says the same thing
+ * twice and says half of it in the wrong language. For A/B/C the letter earns
+ * its place: it is what the option button shows, so it is the fastest way back
+ * to the row that was picked.
+ */
+export const describeAnswer = (
+    label: string | null,
+    answerKey?: string,
+): string | null => {
+    if (!label) return null;
+
+    return answerKey && !isBinaryAnswer(answerKey)
+        ? `${answerKey} - ${label}`
+        : label;
+};
+
+/**
  * Returns the short title used in review lists for answer variants.
  */
 export const getAnswerTitle = (answer: string): string => {

@@ -149,7 +149,7 @@ export const OfficialEntryActions = ({
                         {canSignInstructor ? (
                             <ActionConfirmButton
                                 title="Podpisać wpis jako instruktor?"
-                                description="Potwierdzasz, że dane we wpisie oficjalnym są kompletne i zgodne z przeprowadzoną lekcją. Po podpisie edycja wpisu oficjalnego zostanie ograniczona przez backend."
+                                description="Potwierdzasz, że dane we wpisie oficjalnym są kompletne i zgodne z przeprowadzoną lekcją. Po podpisie wpis jest zamknięty i każda zmiana wymaga zgłoszenia korekty."
                                 confirmLabel="Podpisz jako instruktor"
                                 icon={CheckCircle2}
                                 disabled={pending}

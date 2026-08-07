@@ -4,6 +4,8 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 
+import { describeAnswer } from '../lib/answer-options';
+
 interface TheoryFeedbackPanelProps {
     isCorrect: boolean;
     correctTitle: string;
@@ -13,7 +15,6 @@ interface TheoryFeedbackPanelProps {
     selectedAnswerKey?: string;
     correctAnswerKey?: string;
     explanation?: string;
-    compactAnswers?: boolean;
 }
 
 export const TheoryFeedbackPanel = ({
@@ -25,7 +26,6 @@ export const TheoryFeedbackPanel = ({
     selectedAnswerKey,
     correctAnswerKey,
     explanation,
-    compactAnswers = false,
 }: TheoryFeedbackPanelProps) => (
     <div
         className={cn(
@@ -46,33 +46,24 @@ export const TheoryFeedbackPanel = ({
                     <p className="font-bold">
                         {isCorrect ? correctTitle : wrongTitle}
                     </p>
-                    {compactAnswers ? (
-                        <>
-                            <p>
-                                Twoja odpowiedź: <b>{selectedAnswerLabel}</b>
-                            </p>
-                            <p>
-                                Poprawna odpowiedź: <b>{correctAnswerLabel}</b>
-                            </p>
-                        </>
-                    ) : (
-                        <>
-                            <p>
-                                Twoja odpowiedź:{' '}
-                                {selectedAnswerKey
-                                    ? `${selectedAnswerKey} - `
-                                    : ''}
-                                {selectedAnswerLabel}
-                            </p>
-                            <p>
-                                Poprawna odpowiedź:{' '}
-                                {correctAnswerKey
-                                    ? `${correctAnswerKey} - `
-                                    : ''}
-                                {correctAnswerLabel}
-                            </p>
-                        </>
-                    )}
+                    <p>
+                        Twoja odpowiedź:{' '}
+                        <b>
+                            {describeAnswer(
+                                selectedAnswerLabel,
+                                selectedAnswerKey,
+                            )}
+                        </b>
+                    </p>
+                    <p>
+                        Poprawna odpowiedź:{' '}
+                        <b>
+                            {describeAnswer(
+                                correctAnswerLabel,
+                                correctAnswerKey,
+                            )}
+                        </b>
+                    </p>
                 </div>
 
                 {explanation && (

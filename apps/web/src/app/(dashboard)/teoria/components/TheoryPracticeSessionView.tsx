@@ -44,7 +44,6 @@ interface TheoryPracticeSessionViewProps<
     isPending: boolean;
     correctFeedbackTitle: string;
     wrongFeedbackTitle: string;
-    compactFeedbackAnswers?: boolean;
     submitButtonLabel?: string;
     pendingSubmitButtonLabel?: string;
     nextButtonLabel?: ReactNode | ((result: TResult) => ReactNode);
@@ -89,7 +88,6 @@ export const TheoryPracticeSessionView = <
     isPending,
     correctFeedbackTitle,
     wrongFeedbackTitle,
-    compactFeedbackAnswers = false,
     submitButtonLabel = 'Sprawdź odpowiedź',
     pendingSubmitButtonLabel = 'Sprawdzanie...',
     nextButtonLabel,
@@ -131,20 +129,11 @@ export const TheoryPracticeSessionView = <
                     isCorrect={result.isCorrect}
                     correctTitle={correctFeedbackTitle}
                     wrongTitle={wrongFeedbackTitle}
-                    selectedAnswerKey={
-                        compactFeedbackAnswers
-                            ? undefined
-                            : result.selectedAnswer
-                    }
+                    selectedAnswerKey={result.selectedAnswer}
                     selectedAnswerLabel={selectedLabel}
-                    correctAnswerKey={
-                        compactFeedbackAnswers
-                            ? undefined
-                            : result.correctAnswer
-                    }
+                    correctAnswerKey={result.correctAnswer}
                     correctAnswerLabel={correctLabel}
                     explanation={explanation}
-                    compactAnswers={compactFeedbackAnswers}
                 />
             )}
 

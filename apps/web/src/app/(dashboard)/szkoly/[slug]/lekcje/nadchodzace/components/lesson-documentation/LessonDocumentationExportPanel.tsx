@@ -22,8 +22,8 @@ import {
 
 const EMPTY_VALUE = '-';
 const EXPORT_PANEL_DESCRIPTION =
-    'Przygotuj bezpieczny payload oficjalnej dokumentacji lekcji ' +
-    'pod wydruk albo przyszły PDF.';
+    'Zestawienie oficjalnej dokumentacji lekcji, gotowe do wydruku ' +
+    'lub zapisania jako PDF.';
 
 const formatNullablePracticeUnits = (value: number | null): string =>
     value == null ? EMPTY_VALUE : formatPracticeUnits(value);

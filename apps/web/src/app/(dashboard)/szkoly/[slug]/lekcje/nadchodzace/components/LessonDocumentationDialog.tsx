@@ -157,7 +157,7 @@ export const LessonDocumentationDialog = ({
 
             if (result.success) {
                 setExportPayload(result.data);
-                setSuccessMessage('Payload eksportu został przygotowany.');
+                setSuccessMessage('Zestawienie do wydruku jest gotowe.');
                 await loadAuditLog();
                 return;
             }

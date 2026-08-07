@@ -131,7 +131,7 @@ export const getBookableSlotAvailabilityStatus = ({
             kind: 'warning',
             title: 'Brak dostępności w tym dniu',
             description:
-                'Nie znaleziono dostępności instruktora dla tego dnia. Backend może odrzucić taki slot.',
+                'Nie znaleziono dostępności instruktora dla tego dnia. Taki termin może zostać odrzucony przy zapisie.',
         };
     }
 
