@@ -5,7 +5,7 @@ import { apiFetch, fetchValidated } from '@/lib/api/client';
 // Subset of GET /api/v1/auth/me/ (backend UserSerializer) the account screens
 // show. Zod ignores unknown keys, so the many other fields pass through
 // harmlessly.
-export const userSchema = z.object({
+const userSchema = z.object({
     uuid: z.string(),
     email: z.string(),
     firstName: z.string().nullish(),
@@ -47,7 +47,7 @@ export async function updateMe(input: UpdateMeInput): Promise<User> {
 }
 
 // GET/PATCH /api/v1/auth/preferences/ (NotificationPreferencesSerializer).
-export const notificationPreferencesSchema = z.object({
+const notificationPreferencesSchema = z.object({
     email: z.boolean(),
     push: z.boolean(),
     sms: z.boolean(),

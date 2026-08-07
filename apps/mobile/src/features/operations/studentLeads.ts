@@ -9,7 +9,7 @@ import { apiFetch, fetchValidated } from '@/lib/api/client';
  * complaint: somebody asked a question, and until the school answers it they
  * are asking three other schools the same thing.
  */
-export const studentLeadStatusSchema = z.enum(['NEW', 'CONTACTED', 'CLOSED']);
+const studentLeadStatusSchema = z.enum(['NEW', 'CONTACTED', 'CLOSED']);
 
 export type StudentLeadStatus = z.infer<typeof studentLeadStatusSchema>;
 

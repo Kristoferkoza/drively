@@ -4,7 +4,7 @@ import { ApiError, apiFetch, fetchValidated } from '@/lib/api/client';
 
 import { type StateExamPayload } from './stateExamDraft';
 
-export const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
+const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 export type CourseStatus = z.infer<typeof courseStatusSchema>;
 
 // The next lesson, as the enrollment payload already carries it. Widened for
@@ -131,12 +131,7 @@ export function fetchMyCourse(uuid: string): Promise<MyCourseDetail> {
     );
 }
 
-export const examStatusSchema = z.enum([
-    'SCHEDULED',
-    'PASSED',
-    'FAILED',
-    'CANCELLED',
-]);
+const examStatusSchema = z.enum(['SCHEDULED', 'PASSED', 'FAILED', 'CANCELLED']);
 export type CourseExamStatus = z.infer<typeof examStatusSchema>;
 
 // Subset of GET /api/v1/schools/my-courses/{uuid}/exams/, which answers with a
@@ -195,7 +190,7 @@ export function updateStateExam(
 
 // The backend already picks a semantic tone per calendar event, so we validate
 // the allowed set and render it (no re-deriving colors on the client).
-export const lessonToneSchema = z.enum([
+const lessonToneSchema = z.enum([
     'primary',
     'secondary',
     'success',

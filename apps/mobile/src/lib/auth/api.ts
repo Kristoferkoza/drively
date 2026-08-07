@@ -11,8 +11,6 @@ import type { RegisterValues } from './schemas';
  * the client uses.
  */
 
-export type RegisterPayload = Omit<RegisterValues, 'confirmPassword'>;
-
 export async function register(values: RegisterValues): Promise<void> {
     const { confirmPassword: _confirmPassword, ...payload } = values;
 

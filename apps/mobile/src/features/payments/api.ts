@@ -46,8 +46,6 @@ const paymentSchema = z.object({
 const paymentListSchema = z.array(paymentSchema);
 
 export type Payment = z.infer<typeof paymentSchema>;
-export type PaymentBillingDocument = z.infer<typeof billingDocumentSchema>;
-export type PaymentComplaint = z.infer<typeof complaintSchema>;
 
 export function fetchPayments(): Promise<Payment[]> {
     return fetchValidated(

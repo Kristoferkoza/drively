@@ -7,7 +7,7 @@ import { fetchValidated } from '@/lib/api/client';
 // school employee ticks — which the learner screen has no business showing:
 // what matters to the learner is what is still on them, not which checkbox the
 // office used.
-export const documentStatusSchema = z.enum([
+const documentStatusSchema = z.enum([
     'MISSING',
     'RECEIVED',
     'PENDING',

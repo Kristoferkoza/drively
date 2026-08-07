@@ -15,7 +15,7 @@ import { plural } from '@/lib/plural';
  */
 export type FeedTaskTone = 'primary' | 'warning' | 'info' | 'success';
 
-export interface FeedTaskAction {
+interface FeedTaskAction {
     label: string;
     href: string;
 }

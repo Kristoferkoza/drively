@@ -46,7 +46,7 @@ const settingsSchema = z.object({
 });
 
 export type SchoolSettings = z.infer<typeof settingsSchema>;
-export type SchoolSettingsData = z.infer<typeof dataSchema>;
+type SchoolSettingsData = z.infer<typeof dataSchema>;
 
 const url = (schoolUuid: string) =>
     `/api/v1/schools/memberships/${schoolUuid}/settings/`;

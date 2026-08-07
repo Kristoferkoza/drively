@@ -42,7 +42,7 @@ const nearestAvailabilitySchema = z.object({
     scheduleUpdatedAt: z.string().nullable(),
 });
 
-export const searchResultSchema = z.object({
+const searchResultSchema = z.object({
     uuid: z.string(),
     name: z.string(),
     slug: z.string().optional().default(''),
@@ -121,22 +121,6 @@ export function fetchSchoolSearch(
     );
 }
 
-// Verified against the live endpoint: the field is `city`, not `name`.
-const citySchema = z.object({
-    city: z.string(),
-    citySlug: z.string(),
-    schoolCount: z.coerce.number().int().optional().default(0),
-});
-
-export type PublicCity = z.infer<typeof citySchema>;
-
-export function fetchCities(): Promise<PublicCity[]> {
-    return fetchValidated(
-        z.array(citySchema),
-        '/api/v1/schools/public/cities/',
-    );
-}
-
 // Public school profile. Verified against the live endpoint; the fields the
 // phone screen does not draw are omitted rather than validated for show.
 const detailReviewSchema = z.object({
@@ -147,7 +131,7 @@ const detailReviewSchema = z.object({
     createdAt: z.string().nullable().default(null),
 });
 
-export const schoolDetailSchema = z.object({
+const schoolDetailSchema = z.object({
     uuid: z.string(),
     name: z.string(),
     city: z.string(),

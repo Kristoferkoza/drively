@@ -17,7 +17,7 @@ export type LicenseCategory = z.infer<typeof licenseCategorySchema>;
 
 // GET /api/v1/theory/summary/ (backend TheorySummarySerializer). Mirrors the web
 // theorySummarySchema; the backend renders camelCase JSON (see account userSchema).
-export const theorySummarySchema = z.object({
+const theorySummarySchema = z.object({
     licenseCategory: z.string().min(1).optional(),
     totalQuestions: z.number().int().nonnegative(),
     answeredQuestions: z.number().int().nonnegative(),
@@ -32,7 +32,7 @@ export type TheorySummary = z.infer<typeof theorySummarySchema>;
 
 // A user with no theory activity yet: mirrors the web fallback so a missing
 // summary reads as zeros, not an error.
-export const EMPTY_THEORY_SUMMARY: TheorySummary = {
+const EMPTY_THEORY_SUMMARY: TheorySummary = {
     totalQuestions: 0,
     answeredQuestions: 0,
     accuracy: 0,
@@ -84,7 +84,7 @@ export async function fetchTheorySummary(
 
 // GET /api/v1/payments/access/ -> the single field the client reads to decide
 // whether to show the theory paywall. Body is { theory: {...} }.
-export const theoryAccessSchema = z.object({
+const theoryAccessSchema = z.object({
     hasTheoryAccess: z.boolean(),
     hasPremiumAccess: z.boolean(),
     freeExamAttemptsPerDay: z.number().int().nonnegative(),
@@ -96,7 +96,7 @@ export type TheoryAccess = z.infer<typeof theoryAccessSchema>;
 
 // Fully-locked fallback (same as the web): on an unreachable access endpoint we
 // show the paywall rather than risk unlocking paid features by accident.
-export const LOCKED_THEORY_ACCESS: TheoryAccess = {
+const LOCKED_THEORY_ACCESS: TheoryAccess = {
     hasTheoryAccess: false,
     hasPremiumAccess: false,
     freeExamAttemptsPerDay: 1,
@@ -117,7 +117,7 @@ export async function fetchTheoryAccess(): Promise<TheoryAccess> {
 }
 
 // GET /api/v1/theory/exam-attempts/ (exam history, newest first).
-export const examAttemptSchema = z.object({
+const examAttemptSchema = z.object({
     sessionId: z.string(),
     licenseCategory: z.string().min(1).optional(),
     status: z.enum(['finished', 'expired']),
@@ -168,7 +168,7 @@ function isGateStatus(error: unknown): boolean {
 // `hasTheoryAccess` before fetching rather than swallowing the error here.
 
 // Answer options are keyed by the WORD answer enum.
-export const answerKeySchema = z.enum(['YES', 'NO', 'A', 'B', 'C']);
+const answerKeySchema = z.enum(['YES', 'NO', 'A', 'B', 'C']);
 export type AnswerKey = z.infer<typeof answerKeySchema>;
 
 // Question media (road-sign image / clip). Backend sends `url`; we render images
@@ -183,7 +183,7 @@ export type PracticeMedia = z.infer<typeof practiceMediaSchema>;
 
 // Shared question shape across the practice modes. `topic` is absent on the
 // mistakes feed, hence optional.
-export const practiceQuestionSchema = z.object({
+const practiceQuestionSchema = z.object({
     sourceQuestionId: z.string(),
     scope: z.enum(['basic', 'specialist']),
     points: z.number(),
@@ -195,7 +195,7 @@ export const practiceQuestionSchema = z.object({
 export type PracticeQuestion = z.infer<typeof practiceQuestionSchema>;
 
 // Result of submitting one practice answer (shared by all practice modes).
-export const practiceAnswerResultSchema = z.object({
+const practiceAnswerResultSchema = z.object({
     sourceQuestionId: z.string(),
     selectedAnswer: z.string(),
     isCorrect: z.boolean(),
@@ -262,7 +262,7 @@ export function submitMistakeAnswer(
 // --- Categories (topic grid + per-category quiz) ---------------------------
 // Also subscription-gated. The `id` is one of the 9 fixed topic slugs and is
 // used verbatim as the {categoryId} path segment.
-export const theoryCategorySchema = z.object({
+const theoryCategorySchema = z.object({
     id: z.string(),
     name: z.string(),
     description: z.string(),
@@ -331,7 +331,6 @@ const examQuestionSchema = z.object({
     answerSeconds: z.number(),
     deadlineAt: z.string(),
 });
-export type ExamQuestion = z.infer<typeof examQuestionSchema>;
 
 const examAnswerRecordSchema = z.object({
     questionId: z.string(),
@@ -351,9 +350,7 @@ const examReviewQuestionSchema = z.object({
     correctAnswer: z.string(),
     explanation: z.string().nullish(),
 });
-export type ExamReviewQuestion = z.infer<typeof examReviewQuestionSchema>;
-
-export const examResultSchema = z.object({
+const examResultSchema = z.object({
     score: z.number(),
     maxScore: z.number(),
     passScore: z.number(),
@@ -361,9 +358,8 @@ export const examResultSchema = z.object({
     correctAnswers: z.number(),
     totalAnswers: z.number(),
 });
-export type ExamResult = z.infer<typeof examResultSchema>;
 
-export const examSessionSchema = z.object({
+const examSessionSchema = z.object({
     sessionId: z.string(),
     licenseCategory: z.string().nullish(),
     status: z.enum(['in-progress', 'finished', 'expired']),

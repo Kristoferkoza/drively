@@ -1,6 +1,6 @@
 import { type Payment } from './api';
 
-export type CheckoutStage =
+type CheckoutStage =
     'pending' | 'action-required' | 'success' | 'cancelled' | 'failed';
 
 export type CheckoutView = {

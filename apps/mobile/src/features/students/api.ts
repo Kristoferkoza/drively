@@ -198,7 +198,6 @@ const studentDetailSchema = z.object({
         .nullish(),
 });
 
-export type StudentRisk = z.infer<typeof studentRiskSchema>;
 export type StudentDetail = z.infer<typeof studentDetailSchema>;
 
 export function fetchSchoolStudent(

@@ -35,7 +35,6 @@ const previewSchema = z.object({
     days: z.array(daySchema),
 });
 
-export type ProposedSlot = z.infer<typeof proposedSlotSchema>;
 export type ProposedDay = z.infer<typeof daySchema>;
 export type SlotPreview = z.infer<typeof previewSchema>;
 

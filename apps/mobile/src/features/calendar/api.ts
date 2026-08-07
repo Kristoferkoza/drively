@@ -10,7 +10,7 @@ import { fetchValidated } from '@/lib/api/client';
  * because only it knows every membership; the phone would otherwise ask each
  * school separately and still not know when to stop.
  */
-export const calendarEventSchema = z.object({
+const calendarEventSchema = z.object({
     type: z.string(),
     uuid: z.string().default(''),
     date: z.string(),
@@ -31,7 +31,7 @@ export const calendarEventSchema = z.object({
 
 export type CalendarEvent = z.infer<typeof calendarEventSchema>;
 
-export const calendarLegendItemSchema = z.object({
+const calendarLegendItemSchema = z.object({
     type: z.string(),
     label: z.string(),
     defaultHidden: z.boolean(),

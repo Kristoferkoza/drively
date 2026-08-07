@@ -9,7 +9,7 @@ import { fetchValidated } from '@/lib/api/client';
 //
 // Scoping is the backend's: a member who only teaches reads their own lessons
 // and gets 404 for a colleague's, because this payload carries student PII.
-export const schoolLessonSchema = z.object({
+const schoolLessonSchema = z.object({
     uuid: z.string(),
     status: z.string(),
     date: z.string(), // 'YYYY-MM-DD'

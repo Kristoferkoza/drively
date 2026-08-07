@@ -5,7 +5,7 @@ import { fetchValidated } from '@/lib/api/client';
 // Mirror of the backend UserNotificationSerializer / web notificationSchema.
 // Unknown/new backend types degrade to 'system' instead of failing the whole
 // list (the backend adds notification types over time).
-export const notificationTypeSchema = z
+const notificationTypeSchema = z
     .enum([
         'lesson_reminder',
         'lesson_proposed',
@@ -40,7 +40,7 @@ export const notificationTypeSchema = z
     ])
     .catch('system');
 
-export const notificationStatusSchema = z.enum([
+const notificationStatusSchema = z.enum([
     'success',
     'warning',
     'error',

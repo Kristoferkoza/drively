@@ -7,17 +7,13 @@ import { type InboxItem } from './api';
  * a "later" one are not two entries in one list, they are two different amounts
  * of trouble, and sorting by date would bury the first under the second.
  */
-export const BUCKETS: { key: string; label: string }[] = [
+const BUCKETS: { key: string; label: string }[] = [
     { key: 'OVERDUE', label: 'Przeterminowane' },
     { key: 'URGENT', label: 'Pilne' },
     { key: 'TODAY', label: 'Dziś' },
     { key: 'THIS_WEEK', label: 'W tym tygodniu' },
     { key: 'LATER', label: 'Później' },
 ];
-
-export function getBucketLabel(bucket: string): string {
-    return BUCKETS.find((entry) => entry.key === bucket)?.label ?? bucket;
-}
 
 export type BucketGroup = { key: string; label: string; items: InboxItem[] };
 

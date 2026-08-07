@@ -6,7 +6,6 @@ import {
     roleAttributesSchema,
     schoolModulesSchema,
     workPermissionsSchema,
-    type WorkPermissions,
 } from '@/lib/permissions/workPermissions';
 
 // One school the current user works at, as staff. Mirrors the web
@@ -33,10 +32,6 @@ export const schoolMembershipSchema = z.object({
 export const schoolMembershipsSchema = z.array(schoolMembershipSchema);
 
 export type SchoolMembership = z.infer<typeof schoolMembershipSchema>;
-
-// Re-exported so consumers importing the membership feature get the permission
-// shape without reaching into lib/permissions.
-export type { WorkPermissions };
 
 export function fetchMyMemberships(): Promise<SchoolMembership[]> {
     return fetchValidated(

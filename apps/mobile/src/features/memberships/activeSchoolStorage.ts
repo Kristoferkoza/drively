@@ -12,7 +12,3 @@ export async function getActiveSchoolUuid(): Promise<string | null> {
 export async function setActiveSchoolUuid(uuid: string): Promise<void> {
     await SecureStore.setItemAsync(ACTIVE_SCHOOL_KEY, uuid);
 }
-
-export async function clearActiveSchoolUuid(): Promise<void> {
-    await SecureStore.deleteItemAsync(ACTIVE_SCHOOL_KEY);
-}

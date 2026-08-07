@@ -4,7 +4,7 @@ import { toISODate } from '@/lib/date';
 
 import { type BookableSlots } from './api';
 
-export const WINDOW_DAYS = 30;
+const WINDOW_DAYS = 30;
 
 /**
  * A thirty-day window, counted from today and shifted a whole window at a time.

@@ -7,7 +7,7 @@ import { z } from 'zod';
 // The number is the one the backend enforces (`MinimumLengthValidator`,
 // `min_length: 10`) and the one the web form uses. A lower client-side floor
 // would send a password the server is bound to reject.
-export const MIN_PASSWORD_LENGTH = 10;
+const MIN_PASSWORD_LENGTH = 10;
 
 export const changePasswordSchema = z
     .object({
