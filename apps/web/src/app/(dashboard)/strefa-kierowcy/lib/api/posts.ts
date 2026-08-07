@@ -5,12 +5,9 @@ import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
     driverZoneCareerGoalsResponseSchema,
-    driverZoneExamMistakesResponseSchema,
-    driverZoneGlossaryTermsResponseSchema,
     driverZoneJobAlertsResponseSchema,
     driverZoneLegalUpdateSubscriptionsResponseSchema,
     driverZonePostFilterOptionsSchema,
-    driverZonePostKindsResponseSchema,
     driverZonePostSchema,
     driverZonePostsResponseSchema,
     driverZoneRecommendationsResponseSchema,
@@ -18,14 +15,11 @@ import {
     driverZoneSubmissionLimitsResponseSchema,
     driverZoneUserPreferencesSchema,
     type DriverZoneCareerGoal,
-    type DriverZoneExamMistake,
-    type DriverZoneGlossaryTerm,
     type DriverZoneJobAlert,
     type DriverZoneLegalUpdateSubscription,
     type DriverZonePost,
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
-    type DriverZonePostKindOption,
     type DriverZonePostsResponse,
     type DriverZoneRecommendationsResponse,
     type DriverZoneReminder,
@@ -99,26 +93,6 @@ export const getDriverZoneCareerGoals = async (): Promise<
     );
 };
 
-export const getDriverZoneExamMistakes = async (): Promise<
-    DriverZoneExamMistake[]
-> => {
-    return queryRequired(
-        driverZoneApiPaths.examMistakes.format(),
-        driverZoneExamMistakesResponseSchema,
-        { select: (response) => response.items },
-    );
-};
-
-export const getDriverZoneGlossaryTerms = async (): Promise<
-    DriverZoneGlossaryTerm[]
-> => {
-    return queryRequired(
-        driverZoneApiPaths.glossary.format(),
-        driverZoneGlossaryTermsResponseSchema,
-        { select: (response) => response.items },
-    );
-};
-
 export const getDriverZoneLegalUpdateSubscriptions = async (): Promise<
     DriverZoneLegalUpdateSubscription[]
 > => {
@@ -164,16 +138,6 @@ export const getDriverZoneUserPreferences =
             driverZoneUserPreferencesSchema,
         );
     };
-
-export const getDriverZonePostKinds = async (): Promise<
-    DriverZonePostKindOption[]
-> => {
-    return queryRequired(
-        driverZoneApiPaths.postKinds.format(),
-        driverZonePostKindsResponseSchema,
-        { select: (response) => response.items },
-    );
-};
 
 export const getDriverZonePostFilterOptions = async (
     kind: DriverZonePostKind,

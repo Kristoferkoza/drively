@@ -92,28 +92,11 @@ export type NotificationDeliveryChannel = z.infer<
     typeof notificationDeliveryChannelSchema
 >;
 
-const notificationSectionIdSchema = z.enum([
-    'today',
-    'yesterday',
-    'last_7_days',
-    'last_30_days',
-    'older',
-]);
-
-const notificationSectionSchema = z.object({
-    id: notificationSectionIdSchema,
-    items: z.array(notificationSchema),
-});
-
 export const notificationsResponseSchema = z.object({
     items: z.array(notificationSchema),
     totalCount: z.number().int().min(0),
     unreadCount: z.number().int().min(0),
     channels: z.array(notificationDeliveryChannelSchema),
-});
-
-export const myNotificationsSchema = notificationsResponseSchema.extend({
-    sections: z.array(notificationSectionSchema),
 });
 
 export const markNotificationReadResponseSchema = z.object({
@@ -127,9 +110,14 @@ export const markAllNotificationsReadResponseSchema = z.object({
 });
 
 export type NotificationsResponse = z.infer<typeof notificationsResponseSchema>;
-export type MyNotifications = z.infer<typeof myNotificationsSchema>;
-export type NotificationSection = z.infer<typeof notificationSectionSchema>;
-export type NotificationSectionId = z.infer<typeof notificationSectionIdSchema>;
+// Sections are assembled on the client by groupNotificationsByDate; the
+// backend never sends them, so this shape is ours to name rather than parse.
+export interface NotificationSection {
+    id: NotificationSectionId;
+    items: Notification[];
+}
+export type NotificationSectionId =
+    'today' | 'yesterday' | 'last_7_days' | 'last_30_days' | 'older';
 export type MarkNotificationReadResponse = z.infer<
     typeof markNotificationReadResponseSchema
 >;

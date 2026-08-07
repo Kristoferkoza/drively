@@ -16,10 +16,6 @@ export interface QuickModeCardProps {
     badgeCount?: number;
 }
 
-export type QuickModeCardConfig = {
-    key: string;
-} & QuickModeCardProps;
-
 export const QuickModeCard = ({
     title,
     description,

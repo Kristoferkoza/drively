@@ -52,4 +52,3 @@ export const schoolDetails = z.object({
 });
 
 export type SchoolDetails = z.infer<typeof schoolDetails>;
-export type SchoolLocation = z.infer<typeof schoolLocationSchema>;

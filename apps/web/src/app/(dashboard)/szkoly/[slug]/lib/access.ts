@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 
 import {
     hasCapability,
@@ -26,10 +26,6 @@ type SchoolAccessRequirement = keyof SchoolAccessFlags;
 interface SchoolAccessOptions {
     requireAny?: readonly SchoolAccessRequirement[];
     requireCapabilitiesAny?: readonly CapabilityName[];
-}
-
-interface SchoolAccessRedirectOptions extends SchoolAccessOptions {
-    redirectTo: string;
 }
 
 // The resolved view of one membership. Every non-primitive answer comes from the
@@ -147,17 +143,4 @@ export const getSchoolAccessOrNotFound = async (
     if (!schoolDetails) notFound();
 
     return requireSchoolPermission(buildSchoolAccess(schoolDetails), options);
-};
-
-export const getSchoolAccessOrRedirect = async (
-    uuid: string,
-    options: SchoolAccessRedirectOptions,
-): Promise<SchoolAccess> => {
-    const schoolDetails = await getWorkSchoolDetails(uuid);
-    if (!schoolDetails) redirect(options.redirectTo);
-
-    const access = buildSchoolAccess(schoolDetails);
-    if (!canAccessSchool(access, options)) redirect(options.redirectTo);
-
-    return access;
 };

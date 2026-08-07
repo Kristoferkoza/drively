@@ -49,9 +49,7 @@ import {
 } from './schemas';
 import type { MyServiceOrderParams } from './service-order-params';
 import {
-    rawMyServiceOrderSchema,
     rawMyServiceOrdersResponseSchema,
-    type MyServiceOrder,
     type MyServiceOrdersResponse,
 } from './service-orders';
 
@@ -84,16 +82,6 @@ export const getMyServiceOrders = async (
             fallback: { orders: [], ordersTotalCount: 0 },
             fallbackStatuses: [401, 403, 404],
         },
-    );
-};
-
-export const getMyServiceOrder = async (
-    orderUuid: string,
-): Promise<MyServiceOrder | null> => {
-    return query(
-        myCoursesApiPaths.serviceOrder.format({ orderUuid }),
-        rawMyServiceOrderSchema,
-        { nullableStatuses: [401, 403, 404] },
     );
 };
 

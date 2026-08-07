@@ -2,9 +2,11 @@ import { SectionHeader } from '@/components/SectionHeader';
 
 import { cn } from '@/lib/cn';
 import { formatDate, formatDay } from '@/lib/formatters/date';
-import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+import type {
+    DrivingLesson as Lesson,
+    LessonSchedulingOptions,
+} from '@/lib/lesson/schemas';
 
-import type { Lesson } from '../lib/schemas';
 import { UpcomingLessonItem } from './UpcomingLessonItem';
 
 interface UpcomingLessonsDaySectionProps {

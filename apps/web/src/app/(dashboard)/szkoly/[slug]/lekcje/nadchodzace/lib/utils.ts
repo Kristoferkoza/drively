@@ -1,6 +1,5 @@
 import { formatIsoDate } from '@/lib/formatters/date';
-
-import type { Lesson } from './schemas';
+import type { DrivingLesson as Lesson } from '@/lib/lesson/schemas';
 
 export interface LessonDayGroup {
     key: string;
@@ -43,16 +42,6 @@ const createDayGroups = (lessons: Lesson[]): LessonDayGroup[] => {
     }
 
     return Array.from(groups.values());
-};
-
-export const groupLessonsByDay = (lessons: Lesson[]): LessonDayGroup[] => {
-    const sortedLessons = [...lessons].sort(
-        (a, b) =>
-            getLessonStartDateTime(a).getTime() -
-            getLessonStartDateTime(b).getTime(),
-    );
-
-    return createDayGroups(sortedLessons);
 };
 
 /**

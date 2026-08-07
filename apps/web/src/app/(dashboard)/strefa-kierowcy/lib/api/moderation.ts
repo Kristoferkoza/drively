@@ -29,14 +29,6 @@ import {
     type DriverZonePaginationParams,
 } from './params';
 
-export const getDriverZoneModerationStats =
-    async (): Promise<DriverZoneModerationStats> => {
-        return queryRequired(
-            driverZoneApiPaths.moderationStats.format(),
-            driverZoneModerationStatsSchema,
-        );
-    };
-
 // Permission gate (defense-in-depth): the backend returns 401/403 for users
 // without moderation permissions. Instead of an ugly error (queryRequired throws),
 // moderation pages show a clean notFound(), mirroring getSchoolAccessOrNotFound.

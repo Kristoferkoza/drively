@@ -112,6 +112,5 @@ export const rawSchoolsSchema = createRawSchema(schoolsSchema);
 
 export type CourseVariant = z.infer<typeof courseVariantSchema>;
 export type Course = z.infer<typeof courseSchema>;
-export type SchoolLocation = z.infer<typeof schoolLocationSchema>;
 export type DrivingSchool = z.infer<typeof schoolSchema>;
 export type DrivingSchools = z.infer<typeof schoolsSchema>;

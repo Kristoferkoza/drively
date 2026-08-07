@@ -5,8 +5,6 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     rawSchoolServiceOrdersResponseSchema,
-    schoolServiceOrderSchema,
-    type SchoolServiceOrder,
     type SchoolServiceOrderFulfillmentFormData,
     type SchoolServiceOrdersResponse,
 } from './schemas';
@@ -41,19 +39,6 @@ export const getSchoolServiceOrders = async (
         schoolsApiPaths.membershipServiceOrders.format({ schoolSlug }),
         rawSchoolServiceOrdersResponseSchema,
         { params: buildSchoolServiceOrderParams(params) },
-    );
-};
-
-export const getSchoolServiceOrder = async (
-    schoolSlug: string,
-    orderUuid: string,
-): Promise<SchoolServiceOrder> => {
-    return queryRequired(
-        schoolsApiPaths.membershipServiceOrder.format({
-            schoolSlug,
-            orderUuid,
-        }),
-        schoolServiceOrderSchema,
     );
 };
 

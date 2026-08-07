@@ -7,20 +7,6 @@ import type { BgIconColor } from '@/components/BgIcon';
 export type AccentVariants =
     'primary' | 'secondary' | 'destructive' | 'success';
 
-interface QuickModeCardProps {
-    title: string;
-    description: string;
-    icon: LucideIcon;
-    accent: AccentVariants;
-    onClick: () => void;
-    disabled?: boolean;
-    badgeCount?: number;
-}
-
-export interface QuickModeCardConfig extends QuickModeCardProps {
-    key: string;
-}
-
 // THEORY MODULES
 
 export type TheoryModuleId =

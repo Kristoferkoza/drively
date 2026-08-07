@@ -123,22 +123,6 @@ export const getWorkingDatesInRange = (
         return getDayAvailability(weeklyAvailability, day)?.enabled ?? false;
     });
 
-export const getWeeklyRangesForDate = (
-    weeklyAvailability: WeeklyAvailability,
-    date: string,
-): TimeRange[] => {
-    const day = getDayOfWeekFromIsoDate(date);
-    if (!day) return [];
-
-    const availability = getDayAvailability(weeklyAvailability, day);
-    if (!availability?.enabled) return [];
-
-    return [...availability.ranges].sort(
-        (first, second) =>
-            timeToMinutes(first.from) - timeToMinutes(second.from),
-    );
-};
-
 export const normalizeEditableDateExceptions = (
     exceptions: AvailabilityDateException[],
 ): EditableAvailabilityDateException[] =>

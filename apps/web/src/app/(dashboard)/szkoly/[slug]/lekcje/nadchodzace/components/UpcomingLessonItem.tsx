@@ -17,10 +17,12 @@ import {
     PopoverTrigger,
 } from '@/components/ui/popover';
 
-import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+import type {
+    DrivingLesson as Lesson,
+    LessonSchedulingOptions,
+} from '@/lib/lesson/schemas';
 
 import { LessonStatusBadge } from '../../../(upcoming-lessons)/components/LessonStatusBadge';
-import type { Lesson } from '../lib/schemas';
 import { CancelLessonDialog } from './CancelLessonDialog';
 import { CompleteLessonButton } from './CompleteLessonButton';
 import { LessonDocumentationDialog } from './LessonDocumentationDialog';
