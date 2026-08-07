@@ -76,7 +76,6 @@ export {
 } from './schemas/moderation';
 export {
     driverZonePostFilterOptionsSchema,
-    driverZonePostKindsResponseSchema,
     driverZonePostSchema,
     driverZonePostsResponseSchema,
     driverZoneSubmissionLimitsResponseSchema,

@@ -114,15 +114,6 @@ export const driverZonePostsResponseSchema = z.object({
     totalCount: z.number().int().min(0),
 });
 
-const driverZonePostKindOptionSchema = z.object({
-    value: driverZonePostKindSchema,
-    label: z.string(),
-});
-
-export const driverZonePostKindsResponseSchema = z.object({
-    items: z.array(driverZonePostKindOptionSchema),
-});
-
 export const driverZonePostFilterOptionsSchema = z.object({
     licenseCategories: z.array(driverZoneFilterOptionSchema),
     cities: z.array(driverZoneFilterOptionSchema),

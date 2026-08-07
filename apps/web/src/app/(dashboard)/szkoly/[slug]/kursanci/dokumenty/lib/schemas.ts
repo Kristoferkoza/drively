@@ -4,7 +4,6 @@ import { licenseCategoryCodeSchema } from '@/lib/category';
 import {
     courseDocumentSchema,
     courseDocumentStatusSchema,
-    courseDocumentTypeSchema,
 } from '@/lib/course-readiness/schemas';
 import { createRawSchema, schoolSlugSchema } from '@/lib/schemas/transforms';
 
@@ -38,8 +37,6 @@ export const rawSchoolCourseDocumentListResponseSchema = createRawSchema(
 export const rawSchoolCourseDocumentSchema = createRawSchema(
     schoolCourseDocumentSchema,
 );
-
-export { courseDocumentStatusSchema, courseDocumentTypeSchema };
 
 export type SchoolCourseDocument = z.infer<typeof schoolCourseDocumentSchema>;
 export type SchoolCourseDocumentListResponse = z.infer<

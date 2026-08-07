@@ -17,7 +17,7 @@ const courseReadinessStatusSchema = z.enum([
     'IN_PROGRESS',
 ]);
 
-export const courseDocumentTypeSchema = z.enum([
+const courseDocumentTypeSchema = z.enum([
     'PKK',
     'MEDICAL_CERTIFICATE',
     'GUARDIAN_CONSENT',

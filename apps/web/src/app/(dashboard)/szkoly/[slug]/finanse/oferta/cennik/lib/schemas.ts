@@ -33,7 +33,7 @@ export const COURSE_OFFER_SCOPE_ITEMS = [
     'CAR_PICKUP',
 ] as const;
 
-export const COURSE_OFFER_PRICE_SOURCES = [
+const COURSE_OFFER_PRICE_SOURCES = [
     'SCHOOL_PANEL',
     'PRICE_LIST',
     'PHONE_CONFIRMED',

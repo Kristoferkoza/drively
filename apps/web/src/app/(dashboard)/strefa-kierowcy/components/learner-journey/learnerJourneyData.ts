@@ -9,7 +9,6 @@ export type {
 } from './learnerJourneyTypes';
 export {
     learnerJourneyMetrics,
-    learnerJourneyNextStepCards,
     learnerJourneyPlannerIcon,
     learnerJourneyPrimaryActions,
     learnerJourneySteps,

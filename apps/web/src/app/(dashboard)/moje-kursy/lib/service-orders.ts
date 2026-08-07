@@ -52,8 +52,6 @@ const myServiceOrdersResponseSchema = z.object({
 export const rawMyServiceOrdersResponseSchema = createRawSchema(
     myServiceOrdersResponseSchema,
 );
-export const rawMyServiceOrderSchema = createRawSchema(myServiceOrderSchema);
-
 export const myServiceOrderStatusOptions: SelectOption[] = [
     { value: 'PAID', label: 'Opłacone' },
     { value: 'CANCELLED', label: 'Anulowane' },

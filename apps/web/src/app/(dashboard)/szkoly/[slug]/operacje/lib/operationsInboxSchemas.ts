@@ -48,9 +48,6 @@ const operationsInboxResponseSchema = z.object({
     totalCount: z.number(),
 });
 
-export const rawOperationsInboxItemSchema = createRawSchema(
-    operationsInboxItemSchema,
-);
 export const rawOperationsInboxResponseSchema = createRawSchema(
     operationsInboxResponseSchema,
 );

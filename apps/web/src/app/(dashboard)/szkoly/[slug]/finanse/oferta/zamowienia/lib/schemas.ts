@@ -23,7 +23,7 @@ const schoolServiceOrderFulfillmentStatusSchema = z.enum([
     'CANCELLED',
 ]);
 
-export const schoolServiceOrderSchema = z.object({
+const schoolServiceOrderSchema = z.object({
     uuid: z.uuid(),
     userUuid: z.uuid(),
     customerName: z.string(),

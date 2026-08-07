@@ -5,7 +5,6 @@
 
 export {
     BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION,
-    generatedBookableSlotDurationSchema,
     isGeneratedBookableSlotDuration,
     rawBookableSlotGenerationPreviewSchema,
     rawGeneratedBookableSlotCommitResponseSchema,

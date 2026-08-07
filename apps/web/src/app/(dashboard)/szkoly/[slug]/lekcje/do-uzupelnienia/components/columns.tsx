@@ -19,8 +19,6 @@ import { schoolRoutes } from '@/lib/routes';
 import { LessonDocumentationDialog } from '../../nadchodzace/components/LessonDocumentationDialog';
 import { dueLevelLabel } from '../lib/dueLevelLabel';
 
-export { dueLevelLabel };
-
 const DueLevelBadge = ({ level }: { level: LessonDocumentationDueLevel }) => {
     if (level === 'manager_escalation') {
         return <Badge variant="destructive">{dueLevelLabel(level)}</Badge>;

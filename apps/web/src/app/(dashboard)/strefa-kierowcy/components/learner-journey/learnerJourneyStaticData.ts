@@ -211,9 +211,6 @@ export const learnerJourneyPrimaryActions: LearnerJourneyAction[] = [
     },
 ];
 
-export const learnerJourneyNextStepCards: LearnerJourneyStep[] =
-    learnerJourneySteps.slice(0, 3);
-
 export const learnerJourneySummaryIcon = GraduationCap;
 
 export const learnerJourneyPlannerIcon = CalendarCheck;

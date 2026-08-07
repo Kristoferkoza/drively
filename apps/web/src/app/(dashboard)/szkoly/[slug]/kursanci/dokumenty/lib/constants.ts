@@ -30,8 +30,3 @@ export const documentStatusOptions = documentStatusValues.map((value) => ({
     value,
     label: getDocumentStatusOptionLabel(value),
 })) satisfies SelectOption[];
-
-export {
-    getDocumentStatusLabel,
-    getDocumentStatusVariant,
-} from '@/lib/status/documents';
