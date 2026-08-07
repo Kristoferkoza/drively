@@ -7,7 +7,7 @@ import { Card, CardHeader } from '@/components/ui/card';
 
 import type { DriverZoneExamMistake } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
 
-import { createExamMaterialHref } from './examGuideData';
+import { createGuideMaterialHref } from '../../components/guideSections';
 
 interface ExamMistakeCardProps {
     mistake: DriverZoneExamMistake;
@@ -25,10 +25,10 @@ const severityLabels: Record<DriverZoneExamMistake['severity'], string> = {
 
 const getMistakeHref = (mistake: DriverZoneExamMistake) => {
     if (!mistake.materialSearchTag) {
-        return createExamMaterialHref({ tag: 'bledy-egzaminacyjne' });
+        return createGuideMaterialHref({ tag: 'bledy-egzaminacyjne' });
     }
 
-    return createExamMaterialHref({ tag: mistake.materialSearchTag });
+    return createGuideMaterialHref({ tag: mistake.materialSearchTag });
 };
 
 const ExamMistakeCard = ({ mistake }: ExamMistakeCardProps) => (

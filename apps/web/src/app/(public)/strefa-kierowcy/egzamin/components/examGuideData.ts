@@ -3,45 +3,28 @@ import {
     CheckCircle2,
     ClipboardCheck,
     ListChecks,
-    type LucideIcon,
 } from 'lucide-react';
 
-import type { BgIconColor } from '@/components/BgIcon';
+import {
+    createGuideLegalHref,
+    createGuideMaterialHref,
+    type GuideShortcut,
+} from '../../components/guideSections';
 
-import { appendQueryString, driverZoneRoutes } from '@/lib/routes';
+export const examLegalUpdatesHref = createGuideLegalHref({
+    poziomWplywu: 'IMPORTANT_FOR_LEARNERS',
+});
 
-export interface ExamShortcut {
-    title: string;
-    description: string;
-    href: string;
-    icon: LucideIcon;
-    color: BgIconColor;
-    badge: string;
-}
-
-export const createExamMaterialHref = (params: Record<string, string>) =>
-    appendQueryString(
-        driverZoneRoutes.educationalMaterials.format(),
-        new URLSearchParams(params),
-    );
-
-export const examLegalUpdatesHref = appendQueryString(
-    driverZoneRoutes.legalUpdates.format(),
-    new URLSearchParams({
-        poziomWplywu: 'IMPORTANT_FOR_LEARNERS',
-    }),
-);
-
-export const lastWeekPreparationHref = createExamMaterialHref({
+export const lastWeekPreparationHref = createGuideMaterialHref({
     tag: 'plan-nauki',
 });
 
-export const examShortcuts: ExamShortcut[] = [
+export const examShortcuts: GuideShortcut[] = [
     {
         title: 'Egzamin teoretyczny',
         description:
             'Struktura egzaminu, dokumenty, powtórka zasad i materiały do ostatniego sprawdzenia wiedzy.',
-        href: createExamMaterialHref({
+        href: createGuideMaterialHref({
             tematNauki: 'THEORY_EXAM',
             etapKursu: 'BEFORE_STATE_EXAM',
         }),
@@ -53,7 +36,7 @@ export const examShortcuts: ExamShortcut[] = [
         title: 'Egzamin praktyczny',
         description:
             'Manewry, trasy, obserwacja, rondo, parkowanie i lista rzeczy do sprawdzenia przed wyjazdem do WORD.',
-        href: createExamMaterialHref({
+        href: createGuideMaterialHref({
             tematNauki: 'PRACTICAL_EXAM',
             etapKursu: 'BEFORE_STATE_EXAM',
         }),
@@ -65,7 +48,7 @@ export const examShortcuts: ExamShortcut[] = [
         title: 'Checklisty przed egzaminem',
         description:
             'Krótkie listy kontrolne dla teorii, praktyki i ostatniego tygodnia przed terminem.',
-        href: createExamMaterialHref({
+        href: createGuideMaterialHref({
             typMaterialu: 'CHECKLIST',
             etapKursu: 'BEFORE_STATE_EXAM',
         }),
@@ -77,7 +60,7 @@ export const examShortcuts: ExamShortcut[] = [
         title: 'Po wyniku egzaminu',
         description:
             'Materiały na spokojną analizę po niezdanym egzaminie oraz pierwsze kroki po zdanym egzaminie.',
-        href: createExamMaterialHref({
+        href: createGuideMaterialHref({
             tag: 'po-egzaminie',
         }),
         icon: CheckCircle2,

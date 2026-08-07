@@ -1,6 +1,9 @@
 import { CarFront, ShieldCheck, Wrench, type LucideIcon } from 'lucide-react';
 
-import { appendQueryString, driverZoneRoutes } from '@/lib/routes';
+import {
+    createGuideLegalHref,
+    createGuideMaterialHref,
+} from '../../components/guideSections';
 
 export interface AfterPassingMaterialFilter {
     title: string;
@@ -17,23 +20,11 @@ export interface FreshDriverTerm {
 const AFTER_PASSING_COURSE_STAGE = 'AFTER_PASSED_EXAM';
 const AFTER_PASSING_TAG = 'po-zdaniu';
 
-const createMaterialHref = (params: Record<string, string>) =>
-    appendQueryString(
-        driverZoneRoutes.educationalMaterials.format(),
-        new URLSearchParams(params),
-    );
-
-const createLegalHref = (params: Record<string, string>) =>
-    appendQueryString(
-        driverZoneRoutes.legalUpdates.format(),
-        new URLSearchParams(params),
-    );
-
-export const postExamLegalUpdatesHref = createLegalHref({
+export const postExamLegalUpdatesHref = createGuideLegalHref({
     tag: 'po-egzaminie',
 });
 
-export const afterPassingMaterialsHref = createMaterialHref({
+export const afterPassingMaterialsHref = createGuideMaterialHref({
     tag: AFTER_PASSING_TAG,
     etapKursu: AFTER_PASSING_COURSE_STAGE,
     sortowanie: 'FEATURED',
@@ -43,7 +34,7 @@ export const afterPassingMaterialFilters: AfterPassingMaterialFilter[] = [
     {
         title: 'Pierwszy samochód',
         description: 'Zakup auta, OC, historia pojazdu i koszty utrzymania.',
-        href: createMaterialHref({
+        href: createGuideMaterialHref({
             tag: AFTER_PASSING_TAG,
             etapKursu: AFTER_PASSING_COURSE_STAGE,
             szukaj: 'pierwszy samochód',
@@ -54,7 +45,7 @@ export const afterPassingMaterialFilters: AfterPassingMaterialFilter[] = [
     {
         title: 'Eksploatacja auta',
         description: 'Płyny, opony, światła, kontrolki i podstawowe kontrole.',
-        href: createMaterialHref({
+        href: createGuideMaterialHref({
             tag: AFTER_PASSING_TAG,
             etapKursu: AFTER_PASSING_COURSE_STAGE,
             szukaj: 'eksploatacja auta',
@@ -65,7 +56,7 @@ export const afterPassingMaterialFilters: AfterPassingMaterialFilter[] = [
     {
         title: 'Bezpieczna jazda po kursie',
         description: 'Pierwsze trasy, trudniejsze warunki i dobre nawyki.',
-        href: createMaterialHref({
+        href: createGuideMaterialHref({
             tag: AFTER_PASSING_TAG,
             etapKursu: AFTER_PASSING_COURSE_STAGE,
             szukaj: 'bezpieczna jazda po kursie',

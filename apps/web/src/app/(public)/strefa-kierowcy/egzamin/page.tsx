@@ -7,14 +7,16 @@ import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { PublicGuideHeader } from '../components/PublicGuideHeader';
 import {
+    GuideLegalUpdatesSection,
+    GuideShortcutsSection,
+    GuideUsageNotice,
+} from '../components/guideSections';
+import {
     getPublicDriverZoneExamMistakes,
     getPublicDriverZonePosts,
 } from '../lib/api';
-import { ExamLegalUpdatesSection } from './components/ExamLegalUpdatesSection';
 import { ExamMaterialsSections } from './components/ExamMaterialsSections';
 import { ExamMistakesSection } from './components/ExamMistakesSection';
-import { ExamPreparationNotice } from './components/ExamPreparationNotice';
-import { ExamShortcutsSection } from './components/ExamShortcutsSection';
 import { ExamSummarySection } from './components/ExamSummarySection';
 import {
     examLegalUpdatesHref,
@@ -109,7 +111,11 @@ const DriverZoneExamPage = async () => {
                 lastWeekPreparationHref={lastWeekPreparationHref}
             />
 
-            <ExamShortcutsSection shortcuts={examShortcuts} />
+            <GuideShortcutsSection
+                title="Wybierz obszar"
+                description="Przejdź od razu do materiałów związanych z teorią, praktyką, checklistami albo kolejnymi krokami po ogłoszeniu wyniku."
+                shortcuts={examShortcuts}
+            />
 
             <ExamMistakesSection mistakes={examMistakes} />
 
@@ -121,13 +127,18 @@ const DriverZoneExamPage = async () => {
                 practicalMaterials={practicalMaterialsDeduped}
             />
 
-            <ExamLegalUpdatesSection
+            <GuideLegalUpdatesSection
+                title="Aktualności ważne przed egzaminem"
+                description="Komunikaty prawne i organizacyjne oznaczone jako ważne dla kursantów."
                 showPersonalActions={false}
                 legalUpdates={latestLegalUpdates.items}
                 legalUpdatesHref={examLegalUpdatesHref}
             />
 
-            <ExamPreparationNotice />
+            <GuideUsageNotice
+                title="Jak korzystać z tej strony?"
+                description="Zacznij od checklisty, a później wybierz materiały do teorii lub praktyki według tego, co sprawia Ci najwięcej trudności. Po egzaminie wróć do sekcji z analizą wyniku i kolejnymi krokami."
+            />
         </div>
     );
 };

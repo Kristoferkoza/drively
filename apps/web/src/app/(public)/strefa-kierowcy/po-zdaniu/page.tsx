@@ -10,8 +10,8 @@ import { driverZoneRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { PublicGuideHeader } from '../components/PublicGuideHeader';
+import { GuideLegalUpdatesSection } from '../components/guideSections';
 import { getPublicDriverZonePosts } from '../lib/api';
-import { AfterPassingLegalUpdatesSection } from './components/AfterPassingLegalUpdatesSection';
 import { AfterPassingMaterialsSections } from './components/AfterPassingMaterialsSections';
 import { FreshDriverGlossarySection } from './components/FreshDriverGlossarySection';
 import {
@@ -48,7 +48,9 @@ const DriverZoneAfterPassingPage = async () => {
                 }}
             />
 
-            <AfterPassingLegalUpdatesSection
+            <GuideLegalUpdatesSection
+                title="Formalności po egzaminie"
+                description="Wpisy redakcyjne pomagające przejść od wyniku egzaminu do odbioru dokumentu i pierwszej jazdy."
                 showPersonalActions={false}
                 legalUpdates={legalUpdates.items}
                 legalUpdatesHref={postExamLegalUpdatesHref}

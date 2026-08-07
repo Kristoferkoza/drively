@@ -6,14 +6,16 @@ import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { PublicGuideHeader } from '../components/PublicGuideHeader';
 import {
+    GuideShortcutsSection,
+    GuideUsageNotice,
+} from '../components/guideSections';
+import {
     getPublicDriverZoneGlossaryTerms,
     getPublicDriverZonePosts,
 } from '../lib/api';
 import { FormalityContentSections } from './components/FormalityContentSections';
 import { FormalityGlossarySection } from './components/FormalityGlossarySection';
-import { FormalityShortcutsSection } from './components/FormalityShortcutsSection';
 import { FormalitySummarySection } from './components/FormalitySummarySection';
-import { FormalityUsageNotice } from './components/FormalityUsageNotice';
 import { formalityShortcuts } from './components/formalityGuideData';
 
 export const revalidate = 3600;
@@ -84,7 +86,11 @@ const DriverZoneFormalitiesPage = async () => {
                 glossaryCount={glossaryItems.length}
             />
 
-            <FormalityShortcutsSection shortcuts={formalityShortcuts} />
+            <GuideShortcutsSection
+                title="Kroki formalne"
+                description="Każda karta prowadzi do list Strefy kierowcy z gotowym filtrem, więc możesz od razu przejść do szczegółowych wpisów."
+                shortcuts={formalityShortcuts}
+            />
 
             <FormalityContentSections
                 showPersonalActions={false}
@@ -97,7 +103,10 @@ const DriverZoneFormalitiesPage = async () => {
 
             <FormalityGlossarySection items={glossaryItems} />
 
-            <FormalityUsageNotice />
+            <GuideUsageNotice
+                title="Jak korzystać z formalności?"
+                description="Zacznij od PKK i dokumentów startowych, a później przejdź do checklist przed egzaminem. Po ogłoszeniu wyniku wróć do sekcji z kolejnymi krokami, żeby uporządkować termin, opłaty i odbiór dokumentu."
+            />
         </div>
     );
 };
