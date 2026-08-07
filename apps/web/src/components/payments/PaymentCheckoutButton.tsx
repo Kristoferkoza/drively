@@ -32,7 +32,6 @@ interface PaymentCheckoutButtonProps {
     size?: 'default' | 'sm' | 'xs';
     variant?: 'default' | 'outline' | 'secondary';
     disabled?: boolean;
-    requiresConsents?: boolean;
     errorMessage?: string;
 }
 
@@ -47,7 +46,6 @@ export const PaymentCheckoutButton = ({
     size = 'default',
     variant = 'default',
     disabled = false,
-    requiresConsents = true,
     errorMessage = 'Nie udało się utworzyć płatności.',
 }: PaymentCheckoutButtonProps) => {
     const consentId = useId();
@@ -89,16 +87,14 @@ export const PaymentCheckoutButton = ({
         setErrorState({ key: checkoutContextKey, message });
     };
     const isCheckoutDisabled =
-        disabled ||
-        isCheckoutPending ||
-        (requiresConsents && !hasAcceptedConsents);
+        disabled || isCheckoutPending || !hasAcceptedConsents;
     const isPromotionPreviewDisabled =
         disabled || isPreviewPending || !promotionCode.trim();
     const consentDescription = getConsentDescription(sourceType);
     const promotionInputId = `${consentId}-promotion`;
 
     const startCheckout = () => {
-        if (requiresConsents && !hasAcceptedConsents) {
+        if (!hasAcceptedConsents) {
             setError(
                 'Zaakceptuj wymagane zgody przed przejściem do płatności.',
             );
@@ -132,9 +128,7 @@ export const PaymentCheckoutButton = ({
                     ...checkoutPayload,
                     idempotencyKey,
                     promotionCode: promotionCode.trim() || undefined,
-                    acceptedConsents: requiresConsents
-                        ? getCheckoutConsents(sourceType)
-                        : undefined,
+                    acceptedConsents: getCheckoutConsents(sourceType),
                 }),
             });
 
@@ -193,17 +187,15 @@ export const PaymentCheckoutButton = ({
 
     return (
         <div className="space-y-2">
-            {requiresConsents && (
-                <PaymentCheckoutConsent
-                    id={consentId}
-                    checked={hasAcceptedConsents}
-                    description={consentDescription}
-                    onCheckedChange={(checked) => {
-                        setHasAcceptedConsents(checked);
-                        setError('');
-                    }}
-                />
-            )}
+            <PaymentCheckoutConsent
+                id={consentId}
+                checked={hasAcceptedConsents}
+                description={consentDescription}
+                onCheckedChange={(checked) => {
+                    setHasAcceptedConsents(checked);
+                    setError('');
+                }}
+            />
             <PaymentPromotionCodeField
                 inputId={promotionInputId}
                 value={promotionCode}
