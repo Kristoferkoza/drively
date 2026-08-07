@@ -52,7 +52,6 @@ interface ScheduleCalendarProps<
     emptyTitle?: string;
     emptyDescription?: string;
     dateParamName?: string;
-    navigationStepDays?: number;
     defaultHiddenTypes?: readonly string[];
 }
 
@@ -85,7 +84,6 @@ export const ScheduleCalendar = <
     emptyTitle,
     emptyDescription,
     dateParamName,
-    navigationStepDays,
     defaultHiddenTypes,
     renderEventActions,
     renderEmptySlotAction,
@@ -229,7 +227,6 @@ export const ScheduleCalendar = <
                 selectedDayLabel={formatScheduleCalendarDayLabel(selectedDay)}
                 weekRangeLabel={weekRangeLabel}
                 dateParamName={dateParamName}
-                desktopStepDays={navigationStepDays}
                 view={view}
                 onSelectView={(nextView) => void setView(nextView)}
             />

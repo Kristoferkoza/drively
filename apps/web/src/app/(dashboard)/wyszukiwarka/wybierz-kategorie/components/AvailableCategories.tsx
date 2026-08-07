@@ -42,7 +42,6 @@ export const AvailableCategories = ({
                     <SelectCard
                         key={category.uuid}
                         selected={selectedCategory === category.code}
-                        accent="blue"
                         title={category.name}
                         description={category.description}
                         icon={icon}
@@ -63,7 +62,6 @@ export const AvailableCategories = ({
                     <TooltipTrigger asChild>
                         <SelectCard
                             selected={selectedCategory === category.code}
-                            accent="blue"
                             title={category.name}
                             description={category.description}
                             icon={icon}

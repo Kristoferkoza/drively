@@ -16,7 +16,6 @@ interface PublicSiteNavbarProps {
     variant?: PublicSiteNavbarVariant;
     navLabel?: string;
     showThemeToggle?: boolean;
-    authActionSize?: 'xs' | 'sm' | 'default';
     showAuthActions?: boolean;
     showHomeAction?: boolean;
 }
@@ -99,9 +98,6 @@ export const PublicSiteNavbar = ({
     variant = 'public',
     navLabel = 'Nawigacja publiczna',
     showThemeToggle = variant === 'public',
-    authActionSize = variant === 'landing' || variant === 'public'
-        ? 'sm'
-        : 'default',
     showAuthActions = true,
     showHomeAction = false,
 }: PublicSiteNavbarProps) => (
@@ -152,7 +148,14 @@ export const PublicSiteNavbar = ({
                 ) : null}
 
                 {showAuthActions ? (
-                    <AuthActions size={authActionSize} variant={variant} />
+                    <AuthActions
+                        size={
+                            variant === 'landing' || variant === 'public'
+                                ? 'sm'
+                                : 'default'
+                        }
+                        variant={variant}
+                    />
                 ) : null}
             </div>
         </div>

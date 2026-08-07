@@ -11,21 +11,21 @@ import {
     type WorkPermissions,
 } from '@/lib/work-permissions';
 
+const MAX_VISIBLE_AREAS = 3;
+
 export const SchoolMembershipAccess = ({
     roleLabel,
     permissions,
     className,
-    maxVisibleAreas = 3,
 }: {
     roleLabel: string;
     permissions: WorkPermissions;
     className?: string;
-    maxVisibleAreas?: number;
 }) => {
     const areas = getEnabledPermissionAreas(permissions);
 
-    const visibleAreas = areas.slice(0, maxVisibleAreas);
-    const hiddenAreas = areas.slice(maxVisibleAreas);
+    const visibleAreas = areas.slice(0, MAX_VISIBLE_AREAS);
+    const hiddenAreas = areas.slice(MAX_VISIBLE_AREAS);
 
     return (
         <div className={cn('flex flex-wrap items-center gap-2', className)}>

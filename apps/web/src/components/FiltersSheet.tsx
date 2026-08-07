@@ -17,7 +17,6 @@ interface FiltersSheetProps {
     title?: string;
     activeFiltersCount: number;
     onClear: () => void;
-    clearText?: string;
     children: React.ReactNode;
 }
 
@@ -27,7 +26,6 @@ export const FiltersSheet = ({
     title = 'Filtry',
     activeFiltersCount,
     onClear,
-    clearText = 'Wyczyść dodatkowe filtry',
     children,
 }: FiltersSheetProps) => (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -63,7 +61,7 @@ export const FiltersSheet = ({
                     onClick={onClear}
                     disabled={activeFiltersCount === 0}
                 >
-                    {clearText}
+                    Wyczyść dodatkowe filtry
                 </Button>
             </div>
         </SheetContent>

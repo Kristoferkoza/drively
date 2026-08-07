@@ -32,8 +32,6 @@ interface ScheduleCalendarNavigationProps {
     selectedDayLabel: string;
     weekRangeLabel: string;
     dateParamName?: string;
-    desktopStepDays?: number;
-    mobileStepDays?: number;
     view: ScheduleCalendarViewParam;
     onSelectView: (view: ScheduleCalendarViewParam) => void;
 }
@@ -50,13 +48,15 @@ const getNavigationUnitLabel = (stepDays: number) =>
  * rendered between icon-only chevrons so users can immediately understand what
  * the previous and next actions affect without extra helper copy.
  */
+// One day at a time on a single-day view, a whole week on the grid.
+const MOBILE_STEP_DAYS = 1;
+const DESKTOP_STEP_DAYS = 7;
+
 export const ScheduleCalendarNavigation = ({
     selectedDate,
     selectedDayLabel,
     weekRangeLabel,
     dateParamName = 'dzien',
-    desktopStepDays = 7,
-    mobileStepDays = 1,
     view,
     onSelectView,
 }: ScheduleCalendarNavigationProps) => {
@@ -70,7 +70,7 @@ export const ScheduleCalendarNavigation = ({
     // screen either because the viewport is narrow or because the user asked
     // for it, and in both cases jumping a whole week skips six unread days.
     const showsSingleDay = view === 'dzien' || isMobileTimeline;
-    const stepDays = showsSingleDay ? mobileStepDays : desktopStepDays;
+    const stepDays = showsSingleDay ? MOBILE_STEP_DAYS : DESKTOP_STEP_DAYS;
     const navigationUnitLabel = getNavigationUnitLabel(stepDays);
 
     useEffect(() => {

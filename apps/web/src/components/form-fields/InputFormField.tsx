@@ -35,7 +35,6 @@ type InputFormFieldProps<
     > & {
         inputComponent?: ComponentType<ComponentProps<'input'>>;
         inputClassName?: string;
-        formatValue?: (value: string) => string;
     };
 
 export const InputFormField = <
@@ -53,7 +52,6 @@ export const InputFormField = <
     showLabel = true,
     inputComponent: InputComponent = Input,
     inputClassName,
-    formatValue,
     ...inputProps
 }: InputFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
     <FormField<TFieldValues, TName, TTransformedValues>
@@ -72,14 +70,6 @@ export const InputFormField = <
                         {...field}
                         value={field.value ?? ''}
                         className={inputClassName}
-                        onChange={(event) => {
-                            if (!formatValue) {
-                                field.onChange(event);
-                                return;
-                            }
-
-                            field.onChange(formatValue(event.target.value));
-                        }}
                     />
                 </FormControl>
                 {description && (

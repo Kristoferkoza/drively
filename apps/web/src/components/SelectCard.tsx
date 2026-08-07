@@ -6,16 +6,13 @@ import {
 
 import type { LucideIcon } from 'lucide-react';
 
-import type { BgIconColor } from '@/components/BgIcon';
 import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
-import { safeGet } from '@/utils/safeGet';
 
 interface SelectCardOwnProps {
     selected: boolean;
-    accent: BgIconColor;
     title: string;
     description: string;
     icon: LucideIcon;
@@ -41,64 +38,17 @@ type SelectCardProps = SelectCardOwnProps &
         | 'type'
     >;
 
-const accentStyles: Record<
-    BgIconColor,
-    {
-        ring: string;
-        hover: string;
-        iconDefault: string;
-        iconSelected: string;
-    }
-> = {
-    white: {
-        ring: 'border-white ring-white/20',
-        hover: 'hover:border-white/50',
-        iconDefault: 'bg-white/10 text-white',
-        iconSelected: 'bg-white text-black',
-    },
-    gray: {
-        ring: 'border-gray-900 ring-gray-900/20',
-        hover: 'hover:border-gray-900/30',
-        iconDefault: 'bg-muted text-muted-foreground',
-        iconSelected: 'bg-gray-900 text-white',
-    },
-    blue: {
-        ring: 'border-blue-600 ring-blue-600/20',
-        hover: 'hover:border-blue-600/50',
-        iconDefault: 'bg-blue-600/10 text-info-text',
-        iconSelected: 'bg-blue-600 text-white',
-    },
-    navy: {
-        ring: 'border-navy-700 ring-navy-700/20',
-        hover: 'hover:border-navy-700/50',
-        iconDefault: 'bg-navy-700/10 text-navy-700',
-        iconSelected: 'bg-navy-700 text-white',
-    },
-    green: {
-        ring: 'border-green-600 ring-green-600/20',
-        hover: 'hover:border-green-600/50',
-        iconDefault: 'bg-green-600/10 text-success-text',
-        iconSelected: 'bg-green-600 text-white',
-    },
-    yellow: {
-        ring: 'border-yellow-500 ring-yellow-500/20',
-        hover: 'hover:border-yellow-500/50',
-        iconDefault: 'bg-yellow-500/10 text-warning-text',
-        iconSelected: 'bg-yellow-500 text-gray-950',
-    },
-    red: {
-        ring: 'border-red-600 ring-red-600/20',
-        hover: 'hover:border-red-600/50',
-        iconDefault: 'bg-red-600/10 text-danger-text',
-        iconSelected: 'bg-red-600 text-white',
-    },
+const ACCENT = {
+    ring: 'border-blue-600 ring-blue-600/20',
+    hover: 'hover:border-blue-600/50',
+    iconDefault: 'bg-blue-600/10 text-info-text',
+    iconSelected: 'bg-blue-600 text-white',
 };
 
 export const SelectCard = forwardRef<HTMLButtonElement, SelectCardProps>(
     (
         {
             selected,
-            accent,
             title,
             description,
             icon,
@@ -112,16 +62,13 @@ export const SelectCard = forwardRef<HTMLButtonElement, SelectCardProps>(
         },
         ref,
     ) => {
-        const styles = safeGet(accentStyles, accent);
-        if (!styles) return null;
-
         const isUnavailable = disabled || focusableDisabled;
 
         const iconClassName = isUnavailable
             ? 'bg-muted text-muted-foreground'
             : selected
-              ? styles.iconSelected
-              : styles.iconDefault;
+              ? ACCENT.iconSelected
+              : ACCENT.iconDefault;
 
         return (
             <button
@@ -145,8 +92,8 @@ export const SelectCard = forwardRef<HTMLButtonElement, SelectCardProps>(
                         isUnavailable
                             ? 'opacity-60'
                             : selected
-                              ? `${styles.ring} ring-2`
-                              : `${styles.hover} `,
+                              ? `${ACCENT.ring} ring-2`
+                              : `${ACCENT.hover} `,
                     )}
                 >
                     <CardContent className="pt-6">

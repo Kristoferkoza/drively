@@ -43,7 +43,6 @@ interface WeeklyAvailabilityHoursProps {
      *
      * @default true
      */
-    highlightToday?: boolean;
 }
 
 /**
@@ -71,17 +70,13 @@ export const WeeklyAvailabilityHours = ({
     showClosedDays = true,
     closedLabel = 'Zamknięte',
     className,
-    highlightToday = true,
 }: WeeklyAvailabilityHoursProps) => {
     const days = WEEKDAYS as readonly DayOfWeek[];
 
     /**
      * The current day in `DayOfWeek` format, used to highlight the matching row.
-     * When `highlightToday` is disabled, this is set to `null`.
      */
-    const today = highlightToday
-        ? JS_DAY_TO_DAY_OF_WEEK[new Date().getDay()]
-        : null;
+    const today = JS_DAY_TO_DAY_OF_WEEK[new Date().getDay()];
 
     return (
         <div className={cn('space-y-1 sm:space-y-2', className)}>

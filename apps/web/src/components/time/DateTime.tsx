@@ -29,7 +29,6 @@ const labelFormatters = {
 interface DateTimeProps extends React.TimeHTMLAttributes<HTMLTimeElement> {
     date: Date;
     format?: DateTimeFormat;
-    alignChildren?: 'start' | 'end';
     children?: React.ReactNode;
 }
 
@@ -38,7 +37,6 @@ interface DateTimeProps extends React.TimeHTMLAttributes<HTMLTimeElement> {
  *
  * @param date - Date object
  * @param format - Output format: `'date'` (default), `'time'`, `'datetime'` or `'custom'`
- * @param alignChildren - Position of `children` relative to formatted date: `'end'` (default) or `'start'`
  * @param children - Additional content, or custom content when `format="custom"`
  *
  * @example
@@ -54,7 +52,6 @@ interface DateTimeProps extends React.TimeHTMLAttributes<HTMLTimeElement> {
 export const DateTime = ({
     date,
     format = 'date',
-    alignChildren = 'end',
     children,
     ...props
 }: DateTimeProps) => {
@@ -68,9 +65,8 @@ export const DateTime = ({
 
         return (
             <span className="flex items-center gap-2">
-                {alignChildren === 'start' && children}
                 {formattedDate}
-                {alignChildren === 'end' && children}
+                {children}
             </span>
         );
     };

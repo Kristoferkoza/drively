@@ -29,7 +29,6 @@ interface PlanCheckoutSelectorProps {
     prices: PaymentPrice[];
     buttonLabel: string;
     emptyMessage: string;
-    defaultPriceCode?: string;
 }
 
 const preferredPriceCodes = [
@@ -40,17 +39,7 @@ const preferredPriceCodes = [
     'theory-yearly',
 ];
 
-const getDefaultPriceCode = (
-    prices: PaymentPrice[],
-    defaultPriceCode?: string,
-) => {
-    if (
-        defaultPriceCode &&
-        prices.some((price) => price.code === defaultPriceCode)
-    ) {
-        return defaultPriceCode;
-    }
-
+const getDefaultPriceCode = (prices: PaymentPrice[]) => {
     const preferredPrice = preferredPriceCodes
         .map((code) => prices.find((price) => price.code === code))
         .find(Boolean);
@@ -117,11 +106,10 @@ export const PlanCheckoutSelector = ({
     prices,
     buttonLabel,
     emptyMessage,
-    defaultPriceCode,
 }: PlanCheckoutSelectorProps) => {
     const consentId = useId();
     const [selectedPriceCode, setSelectedPriceCode] = useState(() =>
-        getDefaultPriceCode(prices, defaultPriceCode),
+        getDefaultPriceCode(prices),
     );
     const [hasAcceptedConsents, setHasAcceptedConsents] = useState(false);
     const [promotionCode, setPromotionCode] = useState('');
