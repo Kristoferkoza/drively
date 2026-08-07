@@ -14,6 +14,7 @@ import {
     Badge,
     Button,
     Card,
+    Chip,
     EmptyState,
     Heading,
     NavRow,
@@ -132,31 +133,12 @@ export default function SchoolInboxScreen() {
                     contentContainerClassName="gap-2 pb-4 pr-6"
                 >
                     {QUEUES.map((option) => (
-                        <Pressable
+                        <Chip
                             key={option.key}
-                            accessibilityRole="button"
-                            accessibilityState={{
-                                selected: option.key === queue,
-                            }}
-                            accessibilityLabel={option.label}
+                            label={option.label}
+                            selected={option.key === queue}
                             onPress={() => setQueue(option.key)}
-                            className={
-                                option.key === queue
-                                    ? 'min-h-[40px] justify-center rounded-full border border-primary bg-primary px-4'
-                                    : 'min-h-[40px] justify-center rounded-full border border-border bg-surface px-4 active:bg-muted'
-                            }
-                        >
-                            <Text
-                                weight="bold"
-                                className={
-                                    option.key === queue
-                                        ? 'text-sm text-primary-foreground'
-                                        : 'text-sm text-foreground'
-                                }
-                            >
-                                {option.label}
-                            </Text>
-                        </Pressable>
+                        />
                     ))}
                 </ScrollView>
 

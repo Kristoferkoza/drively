@@ -1,8 +1,8 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Search } from 'lucide-react-native';
 
-import { Input, Text } from '@/components/ui';
+import { Chip, Input } from '@/components/ui';
 
 import type { StudentListFilters as Filters } from './api';
 
@@ -57,34 +57,14 @@ export function StudentListFilters({
                 showsHorizontalScrollIndicator={false}
                 contentContainerClassName="gap-2"
             >
-                {STATUS_OPTIONS.map((option) => {
-                    const selected = option.value === status;
-                    return (
-                        <Pressable
-                            key={option.label}
-                            onPress={() => onStatusChange(option.value)}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected }}
-                            accessibilityLabel={option.label}
-                            className={
-                                selected
-                                    ? 'min-h-11 justify-center rounded-full border border-primary bg-primary px-4'
-                                    : 'min-h-11 justify-center rounded-full border border-border px-4'
-                            }
-                        >
-                            <Text
-                                className={
-                                    selected
-                                        ? 'text-sm text-primary-foreground'
-                                        : 'text-sm'
-                                }
-                                weight={selected ? 'bold' : 'regular'}
-                            >
-                                {option.label}
-                            </Text>
-                        </Pressable>
-                    );
-                })}
+                {STATUS_OPTIONS.map((option) => (
+                    <Chip
+                        key={option.label}
+                        label={option.label}
+                        selected={option.value === status}
+                        onPress={() => onStatusChange(option.value)}
+                    />
+                ))}
             </ScrollView>
         </View>
     );

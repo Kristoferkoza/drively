@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, SectionList, View } from 'react-native';
+import { SectionList, View } from 'react-native';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell } from 'lucide-react-native';
@@ -7,6 +7,7 @@ import { Bell } from 'lucide-react-native';
 import {
     Badge,
     Button,
+    Chip,
     EmptyState,
     Heading,
     QueryState,
@@ -21,7 +22,6 @@ import {
     type NotificationStatusFilter,
 } from '@/features/notifications/api';
 import { groupNotificationsByDate } from '@/features/notifications/grouping';
-import { cn } from '@/lib/cn';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const FILTERS: {
@@ -86,34 +86,14 @@ export default function NotificationsScreen() {
             </View>
 
             <View className="flex-row gap-2">
-                {FILTERS.map((filter) => {
-                    const active = filter.key === status;
-                    return (
-                        <Pressable
-                            key={filter.key}
-                            onPress={() => setStatus(filter.key)}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected: active }}
-                            className={cn(
-                                'min-h-[40px] justify-center rounded-full border px-4 py-2',
-                                active
-                                    ? 'border-primary bg-primary'
-                                    : 'border-border bg-surface',
-                            )}
-                        >
-                            <Text
-                                className={cn(
-                                    'text-sm',
-                                    active
-                                        ? 'text-primary-foreground'
-                                        : 'text-muted-foreground',
-                                )}
-                            >
-                                {filter.label}
-                            </Text>
-                        </Pressable>
-                    );
-                })}
+                {FILTERS.map((filter) => (
+                    <Chip
+                        key={filter.key}
+                        label={filter.label}
+                        selected={filter.key === status}
+                        onPress={() => setStatus(filter.key)}
+                    />
+                ))}
             </View>
 
             {unreadCount > 0 ? (

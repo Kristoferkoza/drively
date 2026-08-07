@@ -1,14 +1,21 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { Button, Card, Field, Input, Screen, Text } from '@/components/ui';
+import {
+    Button,
+    Card,
+    Chip,
+    Field,
+    Input,
+    Screen,
+    Text,
+} from '@/components/ui';
 import { createComplaint, type ComplaintType } from '@/features/payments/api';
 import { ApiError } from '@/lib/api/client';
 import { firstApiMessage } from '@/lib/api/errorMessage';
-import { cn } from '@/lib/cn';
 
 // The backend's own four kinds (PaymentComplaintType). Naming them here rather
 // than typing a free-form category keeps the school's queue sortable, and keeps
@@ -74,35 +81,14 @@ export default function PaymentComplaintScreen() {
                 <Card className="gap-3">
                     <Text weight="bold">Czego dotyczy zgłoszenie?</Text>
                     <View className="flex-row flex-wrap gap-2">
-                        {TYPES.map((option) => {
-                            const selected = option.value === type;
-                            return (
-                                <Pressable
-                                    key={option.value}
-                                    accessibilityRole="button"
-                                    accessibilityState={{ selected }}
-                                    onPress={() => setType(option.value)}
-                                    className={cn(
-                                        'min-h-[40px] justify-center rounded-full border px-4',
-                                        selected
-                                            ? 'border-primary bg-primary'
-                                            : 'border-border bg-surface active:bg-muted',
-                                    )}
-                                >
-                                    <Text
-                                        weight="bold"
-                                        className={cn(
-                                            'text-sm',
-                                            selected
-                                                ? 'text-primary-foreground'
-                                                : 'text-foreground',
-                                        )}
-                                    >
-                                        {option.label}
-                                    </Text>
-                                </Pressable>
-                            );
-                        })}
+                        {TYPES.map((option) => (
+                            <Chip
+                                key={option.value}
+                                label={option.label}
+                                selected={option.value === type}
+                                onPress={() => setType(option.value)}
+                            />
+                        ))}
                     </View>
                 </Card>
 

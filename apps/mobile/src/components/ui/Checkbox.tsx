@@ -29,7 +29,7 @@ export function Checkbox({
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked }}
                 accessibilityLabel={label}
-                className="min-h-11 flex-row items-center gap-3 py-1"
+                className="min-h-[44px] flex-row items-center gap-3 py-1"
             >
                 <View
                     className={

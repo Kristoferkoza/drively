@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, Linking, Pressable, View } from 'react-native';
+import { FlatList, Linking, View } from 'react-native';
 import { Stack } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -9,6 +9,7 @@ import {
     Badge,
     Button,
     Card,
+    Chip,
     EmptyState,
     QueryState,
     Screen,
@@ -82,28 +83,12 @@ export default function SchoolStudentLeadsScreen() {
                         }`}
                     </Text>
 
-                    <Pressable
-                        onPress={() => setIncludeClosed((value) => !value)}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: includeClosed }}
+                    <Chip
+                        label="Zamknięte"
                         accessibilityLabel="Pokaż zamknięte"
-                        className={
-                            includeClosed
-                                ? 'min-h-11 justify-center rounded-full border border-primary bg-primary px-4'
-                                : 'min-h-11 justify-center rounded-full border border-border px-4'
-                        }
-                    >
-                        <Text
-                            className={
-                                includeClosed
-                                    ? 'text-sm text-primary-foreground'
-                                    : 'text-sm'
-                            }
-                            weight={includeClosed ? 'bold' : 'regular'}
-                        >
-                            Zamknięte
-                        </Text>
-                    </Pressable>
+                        selected={includeClosed}
+                        onPress={() => setIncludeClosed((value) => !value)}
+                    />
                 </View>
 
                 {error ? (

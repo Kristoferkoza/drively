@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import { FlatList, Pressable, ScrollView, View } from 'react-native';
+import { FlatList, ScrollView, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 import { FileCheck2 } from 'lucide-react-native';
 
 import {
+    Chip,
     EmptyState,
     ListTruncationNotice,
     QueryState,
     Screen,
-    Text,
 } from '@/components/ui';
 import { OutstandingDocumentationRow } from '@/features/documentation/OutstandingDocumentationRow';
 import {
@@ -67,34 +67,14 @@ export default function OutstandingDocumentationScreen() {
                     showsHorizontalScrollIndicator={false}
                     contentContainerClassName="gap-2"
                 >
-                    {FILTERS.map((filter) => {
-                        const selected = filter.value === dueLevel;
-                        return (
-                            <Pressable
-                                key={filter.label}
-                                onPress={() => setDueLevel(filter.value)}
-                                accessibilityRole="button"
-                                accessibilityState={{ selected }}
-                                accessibilityLabel={filter.label}
-                                className={
-                                    selected
-                                        ? 'min-h-11 justify-center rounded-full border border-primary bg-primary px-4'
-                                        : 'min-h-11 justify-center rounded-full border border-border px-4'
-                                }
-                            >
-                                <Text
-                                    className={
-                                        selected
-                                            ? 'text-sm text-primary-foreground'
-                                            : 'text-sm'
-                                    }
-                                    weight={selected ? 'bold' : 'regular'}
-                                >
-                                    {filter.label}
-                                </Text>
-                            </Pressable>
-                        );
-                    })}
+                    {FILTERS.map((filter) => (
+                        <Chip
+                            key={filter.label}
+                            label={filter.label}
+                            selected={filter.value === dueLevel}
+                            onPress={() => setDueLevel(filter.value)}
+                        />
+                    ))}
                 </ScrollView>
 
                 <QueryState

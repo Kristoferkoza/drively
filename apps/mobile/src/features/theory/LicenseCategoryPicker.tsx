@@ -1,6 +1,6 @@
-import { Pressable, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { Chip } from '@/components/ui';
 
 import { type LicenseCategory } from './api';
 
@@ -23,34 +23,15 @@ export function LicenseCategoryPicker({
             showsHorizontalScrollIndicator={false}
             contentContainerClassName="gap-2 pr-6"
         >
-            {categories.map((category) => {
-                const isActive = category.code === value;
-                return (
-                    <Pressable
-                        key={category.code}
-                        onPress={() => onChange(category.code)}
-                        accessibilityRole="button"
-                        accessibilityLabel={category.name}
-                        accessibilityState={{ selected: isActive }}
-                        className={`rounded-full border px-4 py-2 ${
-                            isActive
-                                ? 'border-primary bg-primary'
-                                : 'border-border bg-muted'
-                        }`}
-                    >
-                        <Text
-                            weight="bold"
-                            className={`text-sm ${
-                                isActive
-                                    ? 'text-primary-foreground'
-                                    : 'text-foreground'
-                            }`}
-                        >
-                            {category.code}
-                        </Text>
-                    </Pressable>
-                );
-            })}
+            {categories.map((category) => (
+                <Chip
+                    key={category.code}
+                    label={category.code}
+                    accessibilityLabel={category.name}
+                    selected={category.code === value}
+                    onPress={() => onChange(category.code)}
+                />
+            ))}
         </ScrollView>
     );
 }

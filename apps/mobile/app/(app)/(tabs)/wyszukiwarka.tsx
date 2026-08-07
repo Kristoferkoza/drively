@@ -7,6 +7,7 @@ import { ChevronRight, MapPin, SearchX, Star } from 'lucide-react-native';
 
 import {
     Card,
+    Chip,
     EmptyState,
     Heading,
     Input,
@@ -76,10 +77,11 @@ export default function SearchScreen() {
 
             <View className="flex-row flex-wrap gap-2">
                 {SEARCH_CATEGORIES.map((code) => (
-                    <CategoryChip
+                    <Chip
                         key={code}
-                        code={code}
-                        isActive={code === category}
+                        label={code}
+                        accessibilityLabel={`Kategoria ${code}`}
+                        selected={code === category}
                         onPress={() => setCategory(code)}
                     />
                 ))}
@@ -128,38 +130,6 @@ export default function SearchScreen() {
                 )}
             </QueryState>
         </Screen>
-    );
-}
-
-function CategoryChip({
-    code,
-    isActive,
-    onPress,
-}: {
-    code: SearchCategory;
-    isActive: boolean;
-    onPress: () => void;
-}) {
-    return (
-        <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: isActive }}
-            accessibilityLabel={`Kategoria ${code}`}
-            onPress={onPress}
-            className={`min-h-[44px] justify-center rounded-full border px-4 ${
-                isActive
-                    ? 'border-primary bg-primary'
-                    : 'border-border bg-muted'
-            }`}
-        >
-            <Text
-                className={`text-sm ${
-                    isActive ? 'text-primary-foreground' : 'text-foreground'
-                }`}
-            >
-                {code}
-            </Text>
-        </Pressable>
     );
 }
 

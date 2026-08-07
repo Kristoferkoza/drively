@@ -8,6 +8,7 @@ import { CalendarDays, ChevronRight } from 'lucide-react-native';
 import {
     Badge,
     Card,
+    Chip,
     EmptyState,
     QueryState,
     Screen,
@@ -97,30 +98,16 @@ export default function LearnerCalendarScreen() {
                     showsHorizontalScrollIndicator={false}
                     contentContainerClassName="gap-2"
                 >
-                    <Pressable
-                        onPress={() => setShowAll((value) => !value)}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: showAll }}
-                        accessibilityLabel={`Pokaż wszystko, ukrytych pozycji: ${hiddenCount}`}
-                        className={
+                    <Chip
+                        label={
                             showAll
-                                ? 'min-h-11 justify-center rounded-full border border-primary bg-primary px-4'
-                                : 'min-h-11 justify-center rounded-full border border-border px-4'
-                        }
-                    >
-                        <Text
-                            className={
-                                showAll
-                                    ? 'text-sm text-primary-foreground'
-                                    : 'text-sm'
-                            }
-                            weight={showAll ? 'bold' : 'regular'}
-                        >
-                            {showAll
                                 ? 'Tylko moje jazdy'
-                                : `Pokaż wszystko (${hiddenCount})`}
-                        </Text>
-                    </Pressable>
+                                : `Pokaż wszystko (${hiddenCount})`
+                        }
+                        accessibilityLabel={`Pokaż wszystko, ukrytych pozycji: ${hiddenCount}`}
+                        selected={showAll}
+                        onPress={() => setShowAll((value) => !value)}
+                    />
                 </ScrollView>
             ) : null}
 

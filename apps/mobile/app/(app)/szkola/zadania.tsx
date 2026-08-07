@@ -8,6 +8,7 @@ import { Check, ClipboardList } from 'lucide-react-native';
 import {
     Badge,
     Card,
+    Chip,
     EmptyState,
     QueryState,
     Screen,
@@ -79,28 +80,12 @@ export default function SchoolOfficeTasksScreen() {
                         }`}
                     </Text>
 
-                    <Pressable
-                        onPress={() => setIncludeDone((value) => !value)}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: includeDone }}
+                    <Chip
+                        label="Zrobione"
                         accessibilityLabel="Pokaż zrobione"
-                        className={
-                            includeDone
-                                ? 'min-h-11 justify-center rounded-full border border-primary bg-primary px-4'
-                                : 'min-h-11 justify-center rounded-full border border-border px-4'
-                        }
-                    >
-                        <Text
-                            className={
-                                includeDone
-                                    ? 'text-sm text-primary-foreground'
-                                    : 'text-sm'
-                            }
-                            weight={includeDone ? 'bold' : 'regular'}
-                        >
-                            Zrobione
-                        </Text>
-                    </Pressable>
+                        selected={includeDone}
+                        onPress={() => setIncludeDone((value) => !value)}
+                    />
                 </View>
 
                 {error ? (
@@ -179,7 +164,7 @@ function OfficeTaskRow({
                         ? `Otwórz ponownie: ${task.title}`
                         : `Zrobione: ${task.title}`
                 }
-                className="min-h-11 min-w-11 items-center justify-center"
+                className="min-h-[44px] min-w-[44px] items-center justify-center"
             >
                 <View
                     className={

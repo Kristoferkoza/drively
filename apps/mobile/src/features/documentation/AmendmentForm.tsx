@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { Button, Card, Field, Input, Text } from '@/components/ui';
+import { Button, Card, Chip, Field, Input, Text } from '@/components/ui';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
-import { cn } from '@/lib/cn';
 
 import { canRequestFor, validateAmendment } from './amendmentState';
 import { requestAmendment, type LessonAmendment } from './api';
@@ -88,46 +87,20 @@ export function AmendmentForm({
                 showsHorizontalScrollIndicator={false}
                 contentContainerClassName="gap-2 pr-4"
             >
-                {entries.map(([fieldName, label]) => {
-                    const selected = draft.fieldName === fieldName;
-                    const available = canRequestFor(fieldName, amendments);
-                    return (
-                        <Pressable
-                            key={fieldName}
-                            accessibilityRole="button"
-                            accessibilityState={{
-                                selected,
-                                disabled: !available,
-                            }}
-                            disabled={!available || submit.isPending}
-                            onPress={() =>
-                                setDraft((current) => ({
-                                    ...current,
-                                    fieldName,
-                                }))
-                            }
-                            className={cn(
-                                'min-h-[40px] justify-center rounded-full border px-4',
-                                selected
-                                    ? 'border-primary bg-primary'
-                                    : 'border-border bg-surface active:bg-muted',
-                                !available && 'opacity-40',
-                            )}
-                        >
-                            <Text
-                                weight="bold"
-                                className={cn(
-                                    'text-sm',
-                                    selected
-                                        ? 'text-primary-foreground'
-                                        : 'text-foreground',
-                                )}
-                            >
-                                {label}
-                            </Text>
-                        </Pressable>
-                    );
-                })}
+                {entries.map(([fieldName, label]) => (
+                    <Chip
+                        key={fieldName}
+                        label={label}
+                        selected={draft.fieldName === fieldName}
+                        disabled={
+                            !canRequestFor(fieldName, amendments) ||
+                            submit.isPending
+                        }
+                        onPress={() =>
+                            setDraft((current) => ({ ...current, fieldName }))
+                        }
+                    />
+                ))}
             </ScrollView>
 
             <Field label="Nowa wartość">

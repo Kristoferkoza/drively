@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -8,6 +8,7 @@ import { CalendarX } from 'lucide-react-native';
 import {
     Button,
     Card,
+    Chip,
     DateTimeField,
     EmptyState,
     Field,
@@ -32,7 +33,6 @@ import {
 } from '@/features/availability/exceptionForm';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
-import { cn } from '@/lib/cn';
 import { toISODate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
@@ -142,7 +142,8 @@ export default function MyAvailabilityScreen() {
                             <Heading className="text-lg">Dodaj wpis</Heading>
 
                             <View className="flex-row gap-2">
-                                <Choice
+                                <Chip
+                                    className="flex-1"
                                     label="Niedostępny"
                                     selected={!draft.isAvailable}
                                     onPress={() =>
@@ -152,7 +153,8 @@ export default function MyAvailabilityScreen() {
                                         }))
                                     }
                                 />
-                                <Choice
+                                <Chip
+                                    className="flex-1"
                                     label="Dodatkowo dostępny"
                                     selected={draft.isAvailable}
                                     onPress={() =>
@@ -316,39 +318,5 @@ function Section({
                 ))
             )}
         </View>
-    );
-}
-
-function Choice({
-    label,
-    selected,
-    onPress,
-}: {
-    label: string;
-    selected: boolean;
-    onPress: () => void;
-}) {
-    return (
-        <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            onPress={onPress}
-            className={cn(
-                'min-h-[40px] flex-1 justify-center rounded-full border px-4',
-                selected
-                    ? 'border-primary bg-primary'
-                    : 'border-border bg-surface active:bg-muted',
-            )}
-        >
-            <Text
-                weight="bold"
-                className={cn(
-                    'text-center text-sm',
-                    selected ? 'text-primary-foreground' : 'text-foreground',
-                )}
-            >
-                {label}
-            </Text>
-        </Pressable>
     );
 }
