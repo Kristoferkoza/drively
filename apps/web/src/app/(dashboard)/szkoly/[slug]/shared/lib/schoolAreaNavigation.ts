@@ -17,71 +17,21 @@ import {
 import type {
     SchoolAreaDefinition,
     SchoolAreaKey,
-    SchoolFinanceTabKey,
     SchoolLessonTabKey,
     SchoolOperationTabKey,
     SchoolQualityTabKey,
-    SchoolStaffTabKey,
-    SchoolStudentTabKey,
     SchoolTabDefinition,
     SchoolVehicleTabKey,
 } from './schoolAreaNavigationTypes';
 
 export {
-    canAccessFinanceArea,
-    canAccessFinanceOffer,
     canAccessFirstLessonPlanning,
-    canAccessLessonArea,
     canAccessLessonSettlements,
-    canAccessMyAvailability,
-    canAccessOutstandingDocs,
-    canAccessPendingStaffRequests,
-    canAccessQualityArea,
-    canAccessSchoolCalendar,
     canAccessOperationsHub,
-    canAccessSchoolProfileArea,
-    canAccessSchoolSettings,
-    canAccessSchoolWorkingHours,
-    canAccessStaffArea,
-    canAccessStudentDocuments,
-    canAccessStudentExams,
-    canAccessStudentList,
     canAccessStudentOperations,
-    canAccessVehicleArea,
-    canAccessWaitingInstructorQueue,
     getDefaultSchoolProfileAreaHref,
 } from './schoolAreaNavigationAccess';
-export {
-    schoolAreaPresentation,
-    schoolFinanceTabDefinitions,
-    schoolLessonTabDefinitions,
-    schoolOperationTabDefinitions,
-    schoolProfileTabDefinitions,
-    schoolQualityTabDefinitions,
-    schoolStaffTabDefinitions,
-    schoolStudentTabDefinitions,
-    schoolVehicleTabDefinitions,
-} from './schoolAreaNavigationDefinitions';
-export {
-    type SchoolAreaDefinition,
-    type SchoolAreaKey,
-    type SchoolFinanceTabDefinition,
-    type SchoolFinanceTabKey,
-    type SchoolLessonTabDefinition,
-    type SchoolLessonTabKey,
-    type SchoolOperationTabDefinition,
-    type SchoolOperationTabKey,
-    type SchoolProfileTabDefinition,
-    type SchoolQualityTabDefinition,
-    type SchoolQualityTabKey,
-    type SchoolStaffTabDefinition,
-    type SchoolStaffTabKey,
-    type SchoolStudentTabDefinition,
-    type SchoolStudentTabKey,
-    type SchoolTabDefinition,
-    type SchoolVehicleTabDefinition,
-    type SchoolVehicleTabKey,
-} from './schoolAreaNavigationTypes';
+export { type SchoolAreaDefinition } from './schoolAreaNavigationTypes';
 
 const toTabOption = <TKey extends string>(
     schoolSlug: string,
@@ -197,25 +147,10 @@ export const canAccessLessonTab = (
     tab: SchoolLessonTabKey,
 ): boolean => canAccessTab(policy, schoolLessonTabDefinitions, tab);
 
-export const canAccessStudentTab = (
-    policy: SchoolPolicy,
-    tab: SchoolStudentTabKey,
-): boolean => canAccessTab(policy, schoolStudentTabDefinitions, tab);
-
-export const canAccessStaffTab = (
-    policy: SchoolPolicy,
-    tab: SchoolStaffTabKey,
-): boolean => canAccessTab(policy, schoolStaffTabDefinitions, tab);
-
 export const canAccessVehicleTab = (
     policy: SchoolPolicy,
     tab: SchoolVehicleTabKey,
 ): boolean => canAccessTab(policy, schoolVehicleTabDefinitions, tab);
-
-export const canAccessFinanceTab = (
-    policy: SchoolPolicy,
-    tab: SchoolFinanceTabKey,
-): boolean => canAccessTab(policy, schoolFinanceTabDefinitions, tab);
 
 export const canAccessQualityTab = (
     policy: SchoolPolicy,
