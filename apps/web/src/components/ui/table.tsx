@@ -81,22 +81,6 @@ const TableBody = ({ className, ...props }: React.ComponentProps<'tbody'>) => {
     );
 };
 
-const TableFooter = ({
-    className,
-    ...props
-}: React.ComponentProps<'tfoot'>) => {
-    return (
-        <tfoot
-            data-slot="table-footer"
-            className={cn(
-                'bg-muted/60 border-border border-t font-bold [&>tr]:last:border-b-0',
-                className,
-            )}
-            {...props}
-        />
-    );
-};
-
 const TableRow = ({ className, ...props }: React.ComponentProps<'tr'>) => {
     return (
         <tr
@@ -137,26 +121,4 @@ const TableCell = ({ className, ...props }: React.ComponentProps<'td'>) => {
     );
 };
 
-const TableCaption = ({
-    className,
-    ...props
-}: React.ComponentProps<'caption'>) => {
-    return (
-        <caption
-            data-slot="table-caption"
-            className={cn('text-muted-foreground mt-4 text-sm', className)}
-            {...props}
-        />
-    );
-};
-
-export {
-    Table,
-    TableHeader,
-    TableBody,
-    TableFooter,
-    TableHead,
-    TableRow,
-    TableCell,
-    TableCaption,
-};
+export { Table, TableHeader, TableBody, TableHead, TableRow, TableCell };

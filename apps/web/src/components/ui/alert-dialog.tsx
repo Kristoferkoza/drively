@@ -97,7 +97,7 @@ const AlertDialogHeader = ({
         <div
             data-slot="alert-dialog-header"
             className={cn(
-                'grid grid-rows-[auto_1fr] place-items-center gap-2 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-6 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]',
+                'grid grid-rows-[auto_1fr] place-items-center gap-2 text-center sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left',
                 className,
             )}
             {...props}
@@ -132,7 +132,7 @@ const AlertDialogTitle = ({
             data-slot="alert-dialog-title"
             data-variant={variant}
             className={cn(
-                'font-heading flex items-center gap-2 text-xl font-bold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
+                'font-heading flex items-center gap-2 text-xl font-bold',
                 variant === 'destructive' && 'text-danger-text',
                 variant === 'default' && 'text-foreground',
                 className,
@@ -150,28 +150,6 @@ const AlertDialogDescription = ({
         <AlertDialogPrimitive.Description
             data-slot="alert-dialog-description"
             className={className}
-            {...props}
-        />
-    );
-};
-
-const AlertDialogMedia = ({
-    className,
-    ...props
-}: React.ComponentProps<'div'>) => {
-    const variant = useAlertDialogVariant();
-
-    return (
-        <div
-            data-slot="alert-dialog-media"
-            data-variant={variant}
-            className={cn(
-                "mb-2 inline-flex size-16 items-center justify-center rounded-md sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-8",
-                variant === 'default' && 'bg-muted text-muted-foreground',
-                variant === 'destructive' &&
-                    'bg-destructive/10 text-danger-text',
-                className,
-            )}
             {...props}
         />
     );
@@ -227,9 +205,6 @@ export {
     AlertDialogDescription,
     AlertDialogFooter,
     AlertDialogHeader,
-    AlertDialogMedia,
-    AlertDialogOverlay,
-    AlertDialogPortal,
     AlertDialogTitle,
     AlertDialogTrigger,
 };

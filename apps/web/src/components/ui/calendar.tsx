@@ -244,4 +244,4 @@ const CalendarDayButton = ({
     );
 };
 
-export { Calendar, CalendarDayButton };
+export { Calendar };

@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 
-import { Check, Circle } from 'lucide-react';
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
 import { cn } from '@/lib/cn';
@@ -71,32 +70,6 @@ const DropdownMenuItem = ({
     );
 };
 
-const DropdownMenuCheckboxItem = ({
-    className,
-    children,
-    checked,
-    ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) => {
-    return (
-        <DropdownMenuPrimitive.CheckboxItem
-            data-slot="dropdown-menu-checkbox-item"
-            checked={checked}
-            className={cn(
-                "focus:bg-accent focus:text-accent-foreground focus:ring-ring relative flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pr-2 pl-8 text-sm outline-hidden select-none focus:ring-2 focus:ring-inset [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-                className,
-            )}
-            {...props}
-        >
-            <span className="absolute left-2 flex h-full items-center justify-center">
-                <DropdownMenuPrimitive.ItemIndicator>
-                    <Check className="size-4" />
-                </DropdownMenuPrimitive.ItemIndicator>
-            </span>
-            {children}
-        </DropdownMenuPrimitive.CheckboxItem>
-    );
-};
-
 const DropdownMenuLabel = ({
     className,
     ...props
@@ -123,49 +96,11 @@ const DropdownMenuSeparator = ({
     );
 };
 
-const DropdownMenuRadioGroup = ({
-    ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) => {
-    return (
-        <DropdownMenuPrimitive.RadioGroup
-            data-slot="dropdown-menu-radio-group"
-            {...props}
-        />
-    );
-};
-
-const DropdownMenuRadioItem = ({
-    className,
-    children,
-    ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) => {
-    return (
-        <DropdownMenuPrimitive.RadioItem
-            data-slot="dropdown-menu-radio-item"
-            className={cn(
-                "focus:bg-accent focus:text-accent-foreground focus:ring-ring relative flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pr-2 pl-8 text-sm outline-hidden select-none focus:ring-2 focus:ring-inset [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-                className,
-            )}
-            {...props}
-        >
-            <span className="absolute left-2 flex h-full items-center justify-center">
-                <DropdownMenuPrimitive.ItemIndicator>
-                    <Circle className="size-2 fill-current" />
-                </DropdownMenuPrimitive.ItemIndicator>
-            </span>
-            {children}
-        </DropdownMenuPrimitive.RadioItem>
-    );
-};
-
 export {
     DropdownMenu,
-    DropdownMenuCheckboxItem,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuLabel,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 };

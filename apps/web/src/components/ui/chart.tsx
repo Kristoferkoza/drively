@@ -331,4 +331,4 @@ function getPayloadConfigFromPayload(
     return null;
 }
 
-export { ChartContainer, ChartTooltip, ChartTooltipContent, ChartStyle };
+export { ChartContainer, ChartTooltip, ChartTooltipContent };

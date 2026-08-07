@@ -1784,9 +1784,5 @@ export {
     Cropper,
     CropperArea,
     CropperImage,
-    type CropperProps,
-    type ObjectFit as CropperObjectFit,
     type Point as CropperPoint,
-    type Shape as CropperShape,
-    type Size as CropperSize,
 };
