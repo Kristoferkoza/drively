@@ -33,7 +33,8 @@
                     "photosPermission": "Drively prosi o dostęp do zdjęć, żebyś mógł wysłać skan dokumentu kursu.",
                     "cameraPermission": "Drively prosi o dostęp do aparatu, żebyś mógł sfotografować dokument kursu."
                 }
-            ]
+            ],
+            "expo-video"
         ]
     }
 }

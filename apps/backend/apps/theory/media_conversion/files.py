@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import quote
 
 from django.conf import settings
 
@@ -44,16 +43,6 @@ def normalize_extensions(extensions: tuple[str, ...] | list[str]) -> tuple[str, 
 
 def build_target_title(source_title: str, target_extension: str) -> str:
     return f"{Path(source_title).stem}{target_extension}"
-
-
-def build_media_url(filename: str) -> str:
-    media_base_url = getattr(settings, "THEORY_MEDIA_BASE_URL", "")
-    if media_base_url:
-        return f"{media_base_url.rstrip('/')}/{quote(filename, safe='')}"
-
-    prefix = getattr(settings, "THEORY_MEDIA_STORAGE_PREFIX", "theory/questions").strip("/")
-    media_url = settings.MEDIA_URL.rstrip("/")
-    return f"/{media_url}/{prefix}/{quote(filename, safe='')}"
 
 
 def build_video_conversion(

@@ -2,7 +2,11 @@ from rest_framework import serializers
 
 from .constants import DEFAULT_LICENSE_CATEGORY_CODE, LICENSE_CATEGORY_CODES
 from .models import AnswerKey, Question
-from .services.question_selection import localized_option_label, localized_question_text
+from .services.question_selection import (
+    build_media_snapshot,
+    localized_option_label,
+    localized_question_text,
+)
 
 
 class QuestionListSerializer(serializers.ModelSerializer):
@@ -40,16 +44,10 @@ class QuestionListSerializer(serializers.ModelSerializer):
         ]
 
     def get_media(self, obj):
-        if not obj.media_url:
-            return None
-
-        return {
-            "type": obj.media_type,
-            "url": obj.media_url,
-            "mimeType": obj.media_mime_type,
-            "title": obj.media_title,
-            "alt": obj.media_alt,
-        }
+        # The exam session builds the same payload from the same fields. One
+        # copy, so a fix to the media contract cannot land in only one of the
+        # two places a question is served from.
+        return build_media_snapshot(obj)
 
 
 class SubmitAnswerSerializer(serializers.Serializer):

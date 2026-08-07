@@ -9,9 +9,9 @@ from apps.theory.media_conversion.ffmpeg import convert_video
 from apps.theory.media_conversion.files import (
     MP4_MIME_TYPE,
     VideoConversion,
-    build_media_url,
     build_video_conversion,
 )
+from apps.theory.media_urls import build_question_media_url
 from apps.theory.models import MediaType, Question
 
 
@@ -136,7 +136,7 @@ def convert_theory_question_videos(
 
 
 def update_questions(conversion: VideoConversion) -> int:
-    media_url = build_media_url(conversion.target_title)
+    media_url = build_question_media_url(conversion.target_title)
 
     with transaction.atomic():
         return Question.objects.filter(id__in=conversion.question_ids).update(

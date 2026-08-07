@@ -3,7 +3,6 @@ from __future__ import annotations
 import unicodedata
 from collections.abc import Iterable
 from pathlib import Path
-from urllib.parse import quote
 
 from apps.theory.importers.constants import (
     ANSWER_A_HEADER,
@@ -32,6 +31,7 @@ from apps.theory.importers.dtos import (
     SpreadsheetQuestionRow,
     TranslatedContent,
 )
+from apps.theory.media_urls import build_question_media_url
 from apps.theory.models import AnswerKey, MediaType, QuestionScope
 
 
@@ -88,9 +88,10 @@ def get_media_mime_type(media_name: str) -> str:
 
 
 def build_media_url(media_name: str, media_base_url: str) -> str:
-    if not media_name or not media_base_url:
-        return ""
-    return f"{media_base_url.rstrip('/')}/{quote(media_name, safe='')}"
+    # An empty base is not a reason to drop the file. It used to be, and that is
+    # how 1711 imported questions ended up declaring an image they had no
+    # address for: media_type and media_title were written, media_url was not.
+    return build_question_media_url(media_name, media_base_url)
 
 
 def build_media_alt(media_name: str, external_id: str) -> str:

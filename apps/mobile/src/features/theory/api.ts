@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { ApiError, apiFetch } from '@/lib/api/client';
+import { API_URL } from '@/lib/env';
 
 // Default license category (B = car) when the user hasn't picked one.
 export const DEFAULT_LICENSE_CATEGORY = 'B';
@@ -171,11 +172,27 @@ function isGateStatus(error: unknown): boolean {
 const answerKeySchema = z.enum(['YES', 'NO', 'A', 'B', 'C']);
 export type AnswerKey = z.infer<typeof answerKeySchema>;
 
+/**
+ * Turn the backend's root-relative media path into something a device can load.
+ *
+ * The backend answers `/media/theory/questions/<file>` because the web app
+ * proxies that exact path to it, which keeps the file same-origin there. A
+ * React Native `Image` has no origin to resolve against, so the same string is
+ * simply not a location and the question renders without its picture. Joining
+ * it to the API host happens here, at the boundary, so every practice mode gets
+ * it from one place. An absolute URL (a CDN base is configurable on the
+ * backend) is passed through untouched.
+ */
+const toAbsoluteMediaUrl = (url: string | null | undefined): string | null => {
+    if (!url) return null;
+    return url.startsWith('/') ? `${API_URL}${url}` : url;
+};
+
 // Question media (road-sign image / clip). Backend sends `url`; we render images
 // and note video as web-only for now (see QuestionMedia).
-const practiceMediaSchema = z.object({
+export const practiceMediaSchema = z.object({
     type: z.enum(['image', 'video']),
-    url: z.string().nullish(),
+    url: z.string().nullish().transform(toAbsoluteMediaUrl),
     title: z.string().nullish(),
     alt: z.string().nullish(),
 });
