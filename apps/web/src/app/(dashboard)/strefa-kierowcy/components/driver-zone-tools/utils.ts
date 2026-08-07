@@ -1,11 +1,5 @@
 import { theoryTopics, type TheoryTopic } from './data';
 
-const currencyFormatter = new Intl.NumberFormat('pl-PL', {
-    style: 'currency',
-    currency: 'PLN',
-    maximumFractionDigits: 0,
-});
-
 interface TheoryStudyPlanStep {
     id: string;
     title: string;
@@ -26,8 +20,6 @@ const parseAmount = (value: string) => {
 
     return Math.round(parsed);
 };
-
-const formatCurrency = (value: number) => currencyFormatter.format(value);
 
 const getReadinessSummary = (score: number) => {
     if (score >= 80) {
@@ -116,7 +108,6 @@ const buildTheoryStudyPlan = ({
 
 export {
     buildTheoryStudyPlan,
-    formatCurrency,
     getReadinessSummary,
     parseAmount,
     type TheoryStudyPlanStep,

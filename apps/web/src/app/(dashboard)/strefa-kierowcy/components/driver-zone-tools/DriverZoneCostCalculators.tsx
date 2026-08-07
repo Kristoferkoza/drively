@@ -3,9 +3,10 @@ import { Calculator } from 'lucide-react';
 import { BgIcon } from '@/components/BgIcon';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
+import { formatMoney } from '@/lib/formatters/money';
+
 import { DriverZoneAmountInput } from './DriverZoneAmountInput';
 import type { CostInput } from './data';
-import { formatCurrency } from './utils';
 
 interface DriverZoneCostCalculatorsProps {
     courseCosts: CostInput[];
@@ -54,7 +55,7 @@ const DriverZoneCostCalculators = ({
                         Szacowany koszt startowy
                     </p>
                     <p className="text-3xl font-bold">
-                        {formatCurrency(courseCostTotal)}
+                        {formatMoney(courseCostTotal)}
                     </p>
                 </div>
             </CardContent>
@@ -89,7 +90,7 @@ const DriverZoneCostCalculators = ({
                         Szacowany koszt kolejnego podejścia
                     </p>
                     <p className="text-3xl font-bold">
-                        {formatCurrency(retakeCostTotal)}
+                        {formatMoney(retakeCostTotal)}
                     </p>
                 </div>
             </CardContent>

@@ -1,3 +1,5 @@
+import { formatMoney } from '@/lib/formatters/money';
+
 import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
 import type { SchoolAreaMetric } from '../components/SchoolAreaCard';
 import type { SchoolAreaDefinition } from './schoolAreaNavigation';
@@ -5,13 +7,6 @@ import type { SchoolAreaDefinition } from './schoolAreaNavigation';
 // `import type` is erased at compile time, so pulling the metric type from a
 // component file does not import React runtime — this module stays testable
 // under node:test.
-
-export const formatMoney = (amount: number) =>
-    new Intl.NumberFormat('pl-PL', {
-        style: 'currency',
-        currency: 'PLN',
-        maximumFractionDigits: 0,
-    }).format(amount);
 
 // The dashboard finances array is the current year in month order (Jan..Dec),
 // built server-side. "Wpływy" wants the current month, not finances[0]

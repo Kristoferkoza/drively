@@ -6,9 +6,9 @@ import { type BadgeVariant } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+import { formatMoney } from '@/lib/formatters/money';
 
 import type { SchoolAreaHighlight } from '../lib/schoolAreaHighlights';
-import { formatMoney } from '../lib/schoolAreaMetrics';
 
 export interface SchoolAreaMetric {
     label: string;
