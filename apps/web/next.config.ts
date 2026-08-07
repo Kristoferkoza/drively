@@ -1,3 +1,4 @@
+import { networkInterfaces } from 'node:os';
 import path from 'node:path';
 import type { NextConfig } from 'next';
 
@@ -59,7 +60,28 @@ const getMediaRewrites = async () => {
     return [{ source: '/media/:path*', destination: `${target}/media/:path*` }];
 };
 
+/**
+ * The addresses this machine answers on, so a phone can open the dev server.
+ *
+ * Next refuses cross-origin requests to `/_next/*` in development, and a device
+ * on the same Wi-Fi reaches the app by LAN address, which is not `localhost`.
+ * The refusal is a 403 on every dev asset, so the HTML arrives and the client
+ * bundle does not: the page renders perfectly and then does nothing. A login
+ * button submits nothing, a theme toggle toggles nothing, and there is no error
+ * on screen to explain it, because the code that would report one never loaded.
+ *
+ * Derived rather than written down: the address comes from DHCP and changes
+ * with the network. Nothing here widens production, where the option has no
+ * effect, and it allows only the interfaces this machine already listens on.
+ */
+const getLocalNetworkOrigins = (): string[] =>
+    Object.values(networkInterfaces())
+        .flat()
+        .filter((details) => details?.family === 'IPv4' && !details.internal)
+        .map((details) => details!.address);
+
 const nextConfig: NextConfig = {
+    allowedDevOrigins: getLocalNetworkOrigins(),
     output: 'standalone',
     // The workspace root, not this directory (L26-RUN-01). In a pnpm monorepo
     // Next guesses the tracing root from the nearest lockfile and warns when it
