@@ -16,11 +16,8 @@ import { getTheoryPracticeSummary } from './practice-result-summary/summaryHelpe
 import type {
     TheoryPracticeResult,
     TheoryPracticeResultQuestion,
-    TheoryPracticeResultSummaryItem,
     TheoryPracticeResultSummaryProps,
 } from './practice-result-summary/types';
-
-export type { TheoryPracticeResultSummaryItem };
 
 export const TheoryPracticeResultSummary = <
     TQuestion extends TheoryPracticeResultQuestion<TAnswer>,

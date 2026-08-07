@@ -29,6 +29,3 @@ export type DriverZoneCareerGoalCostLevel = z.infer<
     typeof driverZoneCareerGoalCostLevelSchema
 >;
 export type DriverZoneCareerGoal = z.infer<typeof driverZoneCareerGoalSchema>;
-export type DriverZoneCareerGoalsResponse = z.infer<
-    typeof driverZoneCareerGoalsResponseSchema
->;

@@ -41,5 +41,3 @@ export const studentInquirySchema = z
         path: ['category'],
         message: 'Wybierz kategorię.',
     });
-
-export type StudentInquiryFormValues = z.infer<typeof studentInquirySchema>;

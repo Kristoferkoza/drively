@@ -134,7 +134,3 @@ export const schoolSettingsPreferencesUpdateSchema = z.object({
             error: 'Maksymalne wyprzedzenie to 168 h (7 dni).',
         }),
 });
-
-export type SchoolSettingsPreferencesUpdateInput = z.output<
-    typeof schoolSettingsPreferencesUpdateSchema
->;

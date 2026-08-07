@@ -21,10 +21,4 @@ export const driverZoneExamMistakesResponseSchema = z.object({
     items: z.array(driverZoneExamMistakeSchema),
 });
 
-export type DriverZoneExamMistakeSeverity = z.infer<
-    typeof driverZoneExamMistakeSeveritySchema
->;
 export type DriverZoneExamMistake = z.infer<typeof driverZoneExamMistakeSchema>;
-export type DriverZoneExamMistakesResponse = z.infer<
-    typeof driverZoneExamMistakesResponseSchema
->;

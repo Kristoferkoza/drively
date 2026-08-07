@@ -172,7 +172,6 @@ export const rawDrivingSchoolDetailsSchema = createRawSchema(
 );
 
 export type DrivingSchoolDetails = z.infer<typeof drivingSchoolDetailsSchema>;
-export type CourseVariant = z.infer<typeof courseVariantSchema>;
 export type Course = z.infer<typeof courseSchema>;
 export type PublicSchoolService = z.infer<typeof publicSchoolServiceSchema>;
 export type Vehicle = z.infer<typeof vehicleSchema>;

@@ -73,9 +73,6 @@ export { rawSchoolCourseSchema };
 export type { SchoolCourse } from '@/app/(dashboard)/wyszukiwarka/kursy/[uuid]/lib/schemas';
 
 export type PublicCity = z.infer<typeof publicCitySchema>;
-export type PublicCityFeaturedSchool = z.infer<
-    typeof publicCityFeaturedSchoolSchema
->;
 export type PublicSchoolListItem = z.infer<typeof publicSchoolListItemSchema>;
 export type PublicSchoolDetails = z.infer<typeof publicSchoolDetailsSchema>;
 export type PublicSitemapData = z.infer<typeof publicSitemapSchema>;

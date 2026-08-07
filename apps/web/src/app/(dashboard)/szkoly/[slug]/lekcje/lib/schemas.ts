@@ -138,7 +138,5 @@ export const lessonScheduleSchema = z
     });
 
 export type CancelLessonInput = z.output<typeof cancelLessonSchema>;
-export type CompleteLessonInput = z.output<typeof completeLessonSchema>;
-export type NoShowLessonInput = z.output<typeof noShowLessonSchema>;
 export type LessonScheduleFormInput = z.input<typeof lessonScheduleSchema>;
 export type LessonScheduleFormData = z.output<typeof lessonScheduleSchema>;

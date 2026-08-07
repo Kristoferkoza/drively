@@ -145,9 +145,6 @@ export const courseOfferFormSchema = z
         });
     });
 
-export type CourseOfferScope = z.infer<typeof courseOfferScopeSchema>;
-export type CourseOfferScopeItem = (typeof COURSE_OFFER_SCOPE_ITEMS)[number];
-export type CourseOfferVariant = z.infer<typeof courseOfferVariantSchema>;
 export type CourseOffer = z.infer<typeof courseOfferSchema>;
 export type CourseOfferFormVariant = z.output<
     typeof courseOfferFormVariantSchema

@@ -290,11 +290,6 @@ export type MyCourseLessonProposalResponse = z.output<
     typeof myCourseLessonProposalResponseSchema
 >;
 export type CourseStatus = z.output<typeof courseStatusSchema>;
-export type CoursePaymentStatus = z.output<typeof coursePaymentStatusSchema>;
-export type CourseReviewStatus = z.output<typeof courseReviewStatusSchema>;
-export type InstructorAssignmentProposalStatus = z.output<
-    typeof instructorAssignmentProposalStatusSchema
->;
 export type InstructorAssignmentProposal = z.output<
     typeof instructorAssignmentProposalSchema
 >;
@@ -305,9 +300,6 @@ export type CourseReview = z.output<typeof courseReviewSchema>;
 export type MyCourse = z.output<typeof myCourseSchema>;
 export type ProgressPart = z.output<typeof progressPartSchema>;
 export type PracticeProgress = z.output<typeof practiceProgressSchema>;
-export type MyCourseChatSenderRole = z.output<
-    typeof myCourseChatSenderRoleSchema
->;
 export type MyCourseChatMessage = z.output<typeof myCourseChatMessageSchema>;
 export type MyCourseChatPayload = z.output<typeof myCourseChatPayloadSchema>;
 export type SendMyCourseChatMessage = z.output<

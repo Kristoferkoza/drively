@@ -9,7 +9,3 @@ export const driverZonePreferenceTopicSchema = z.enum([
     'AFTER_PASSING',
     'DRIVER_CAREER',
 ]);
-
-export type DriverZonePreferenceTopic = z.infer<
-    typeof driverZonePreferenceTopicSchema
->;

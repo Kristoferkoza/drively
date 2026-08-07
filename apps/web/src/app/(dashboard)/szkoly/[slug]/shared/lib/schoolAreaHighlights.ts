@@ -2,13 +2,13 @@ import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
 import { getOperationCount } from './schoolAreaMetrics';
 import type { SchoolAreaDefinition } from './schoolAreaNavigation';
 
-export interface SchoolAreaTask {
+interface SchoolAreaTask {
     id: string;
     title: string;
     detail: string;
 }
 
-export interface SchoolAreaTrendPoint {
+interface SchoolAreaTrendPoint {
     label: string;
     fullLabel: string;
     value: number;

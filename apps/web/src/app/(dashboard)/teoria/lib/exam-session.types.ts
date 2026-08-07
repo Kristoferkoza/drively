@@ -1,10 +1,9 @@
-import type { TheoryQuestionMedia, TheoryQuestionMediaType } from './media';
+import type { TheoryQuestionMedia } from './media';
 
 export type ExamScope = 'basic' | 'specialist';
 type ExamSessionStatus = 'in-progress' | 'finished' | 'expired';
 export type ExamQuestionPhase = 'read' | 'answer' | 'expired';
 export type ExamAnswerKey = 'YES' | 'NO' | 'A' | 'B' | 'C';
-export type ExamMediaType = TheoryQuestionMediaType;
 
 export interface ExamQuestionOption {
     key: ExamAnswerKey;

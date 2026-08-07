@@ -82,7 +82,6 @@ export {
     driverZoneSubmissionLimitsResponseSchema,
     type DriverZonePost,
     type DriverZonePostFilterOptions,
-    type DriverZonePostKindOption,
     type DriverZonePostsResponse,
     type DriverZoneSubmissionLimitStatus,
 } from './schemas/posts';

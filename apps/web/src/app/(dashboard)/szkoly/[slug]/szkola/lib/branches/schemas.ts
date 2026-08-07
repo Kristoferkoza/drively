@@ -28,5 +28,3 @@ export const schoolBranchCreateSchema = z.object({
     postalCode: z.string().trim().max(16),
     city: z.string().trim().max(120),
 });
-
-export type SchoolBranchCreateInput = z.output<typeof schoolBranchCreateSchema>;

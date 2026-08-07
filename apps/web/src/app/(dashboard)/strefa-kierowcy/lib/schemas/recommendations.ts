@@ -36,9 +36,6 @@ export const driverZoneRecommendationsResponseSchema = z.object({
     sections: z.array(driverZoneRecommendationSectionSchema),
 });
 
-export type DriverZoneRecommendationPreferenceSummary = z.infer<
-    typeof driverZoneRecommendationPreferenceSummarySchema
->;
 export type DriverZoneRecommendationSection = z.infer<
     typeof driverZoneRecommendationSectionSchema
 >;

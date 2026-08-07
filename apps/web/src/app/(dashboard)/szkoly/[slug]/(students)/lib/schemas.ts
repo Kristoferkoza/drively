@@ -8,8 +8,6 @@ export const studentsCardStatsSchema = z.object({
     unassignedActiveStudents: z.int(),
 });
 
-export type StudentsCardStats = z.infer<typeof studentsCardStatsSchema>;
-
 export const instructorDashboardStudentSchema = z.object({
     uuid: z.uuid(),
     studentUuid: z.uuid(),
@@ -28,10 +26,6 @@ export const instructorDashboardStudentSchema = z.object({
         required: z.coerce.number().positive(),
     }),
 });
-
-export type InstructorDashboardStudent = z.infer<
-    typeof instructorDashboardStudentSchema
->;
 
 export const firstLessonPlanningStudentSchema = z.object({
     uuid: z.uuid(),

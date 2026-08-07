@@ -6,7 +6,6 @@ export { theoryTopics } from './data/theoryTopics';
 export type {
     ChecklistItem,
     CostInput,
-    PracticeTopic,
     ReadinessInput,
     TheoryTopic,
 } from './data/types';

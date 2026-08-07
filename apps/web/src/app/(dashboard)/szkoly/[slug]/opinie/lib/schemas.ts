@@ -44,7 +44,6 @@ export const schoolReviewsResponseSchema = z.object({
     summary: schoolReviewsSummarySchema,
 });
 
-export type SchoolReviewStatus = z.infer<typeof schoolReviewStatusSchema>;
 export type SchoolReview = z.infer<typeof schoolReviewSchema>;
 export type SchoolReviewsSummary = z.infer<typeof schoolReviewsSummarySchema>;
 export type SchoolReviewsResponse = z.infer<typeof schoolReviewsResponseSchema>;

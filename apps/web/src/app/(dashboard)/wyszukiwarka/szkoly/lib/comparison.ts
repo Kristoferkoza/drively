@@ -19,7 +19,7 @@ type CellBody =
     | { kind: 'missing'; text: string };
 
 /** A cell knows which school it belongs to, so rendering never indexes by position. */
-export type ComparisonCell = CellBody & { schoolUuid: string };
+type ComparisonCell = CellBody & { schoolUuid: string };
 
 export type ComparisonRow = {
     key: string;

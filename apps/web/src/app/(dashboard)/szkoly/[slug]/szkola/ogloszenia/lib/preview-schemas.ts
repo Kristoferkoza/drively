@@ -8,10 +8,6 @@ const announcementPreviewItemSchema = z.object({
     preview: z.string(),
 });
 
-export type AnnouncementPreviewItem = z.infer<
-    typeof announcementPreviewItemSchema
->;
-
 export const announcementsPreviewSchema = z
     .object({
         items: z.array(announcementPreviewItemSchema),
@@ -21,5 +17,3 @@ export const announcementsPreviewSchema = z
         totalCount: items.length,
         pinnedCount: items.filter((item) => item.pinned).length,
     }));
-
-export type AnnouncementsPreview = z.infer<typeof announcementsPreviewSchema>;

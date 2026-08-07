@@ -38,9 +38,6 @@ export type DriverZoneSubmissionModerationAction = z.infer<
 export type DriverZoneSubmissionRejectionReason = z.infer<
     typeof driverZoneSubmissionRejectionReasonSchema
 >;
-export type DriverZoneContentReportStatus = z.infer<
-    typeof driverZoneContentReportStatusSchema
->;
 export type DriverZoneContentReportReason = z.infer<
     typeof driverZoneContentReportReasonSchema
 >;

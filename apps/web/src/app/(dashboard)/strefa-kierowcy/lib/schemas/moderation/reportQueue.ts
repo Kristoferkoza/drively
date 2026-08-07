@@ -53,9 +53,6 @@ export const driverZoneModerationResolveResponseSchema = z.object({
     resolvedCount: z.number().int().min(0),
 });
 
-export type DriverZoneModerationReport = z.infer<
-    typeof driverZoneModerationReportSchema
->;
 export type DriverZoneModerationPost = z.infer<
     typeof driverZoneModerationPostSchema
 >;

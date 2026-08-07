@@ -6,5 +6,3 @@ export const staffStatsSchema = z.object({
     absentCount: z.int(),
     pendingCount: z.int(),
 });
-
-export type StaffStats = z.infer<typeof staffStatsSchema>;

@@ -33,4 +33,3 @@ export const createEnrollmentInputSchema = courseCheckoutSchema.extend({
 });
 
 export type CourseCheckoutInput = z.input<typeof courseCheckoutSchema>;
-export type CreateEnrollmentInput = z.input<typeof createEnrollmentInputSchema>;

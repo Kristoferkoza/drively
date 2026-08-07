@@ -64,10 +64,6 @@ export const sendSchoolChatMessageSchema = z.object({
 });
 
 export type SchoolChatThread = z.output<typeof schoolChatThreadSchema>;
-export type SchoolChatThreadsResponse = z.output<
-    typeof schoolChatThreadsResponseSchema
->;
-export type SchoolChatSenderRole = z.output<typeof schoolChatSenderRoleSchema>;
 export type SchoolChatMessage = z.output<typeof schoolChatMessageSchema>;
 export type SchoolStudentChatPayload = z.output<
     typeof schoolStudentChatPayloadSchema

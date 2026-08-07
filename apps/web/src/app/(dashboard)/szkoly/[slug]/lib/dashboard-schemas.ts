@@ -59,6 +59,4 @@ const schoolDashboardSchema = z.object({
 
 export const rawSchoolDashboardSchema = createRawSchema(schoolDashboardSchema);
 
-export type ReviewsStats = z.infer<typeof reviewsStatsSchema>;
-export type PricingStats = z.infer<typeof pricingStatsSchema>;
 export type SchoolDashboardData = z.infer<typeof schoolDashboardSchema>;

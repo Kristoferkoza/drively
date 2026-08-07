@@ -1,5 +1,3 @@
-export type TheoryAnswerKey = 'YES' | 'NO' | 'A' | 'B' | 'C';
-
 /**
  * Returns true for binary theory answers that should be displayed as icons
  * instead of plain text letters.

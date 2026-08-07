@@ -171,15 +171,9 @@ export type DriverZonePost = z.infer<typeof driverZonePostSchema>;
 export type DriverZonePostsResponse = z.infer<
     typeof driverZonePostsResponseSchema
 >;
-export type DriverZonePostKindOption = z.infer<
-    typeof driverZonePostKindOptionSchema
->;
 export type DriverZonePostFilterOptions = z.infer<
     typeof driverZonePostFilterOptionsSchema
 >;
 export type DriverZoneSubmissionLimitStatus = z.infer<
     typeof driverZoneSubmissionLimitStatusSchema
->;
-export type DriverZoneSubmissionLimitsResponse = z.infer<
-    typeof driverZoneSubmissionLimitsResponseSchema
 >;

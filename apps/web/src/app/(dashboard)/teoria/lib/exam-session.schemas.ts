@@ -80,7 +80,3 @@ export const examSessionPayloadSchema = z.object({
     reviewQuestions: z.array(examQuestionSchema).nullish(),
     result: examResultSchema.nullable(),
 });
-
-export type ExamSessionPayloadFromApi = z.infer<
-    typeof examSessionPayloadSchema
->;

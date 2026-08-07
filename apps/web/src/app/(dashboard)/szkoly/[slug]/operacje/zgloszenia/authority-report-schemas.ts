@@ -107,10 +107,3 @@ export const rawAuthorityInternalExamReportSchema = createRawSchema(
 export const rawAuthorityCompletedParticipantsReportSchema = createRawSchema(
     authorityCompletedParticipantsReportSchema,
 );
-
-export type AuthorityParticipantsReport = z.infer<
-    typeof authorityParticipantsReportSchema
->;
-export type AuthorityInternalExamReport = z.infer<
-    typeof authorityInternalExamReportSchema
->;

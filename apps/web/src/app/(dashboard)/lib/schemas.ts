@@ -8,8 +8,6 @@ const dashboardNavSchoolSchema = z.object({
     name: z.string(),
 });
 
-export type DashboardNavSchool = z.infer<typeof dashboardNavSchoolSchema>;
-
 /**
  * Minimal state for rendering sidebar + bottom nav.
  * Flat fields are preferred for easy consumption in UI.

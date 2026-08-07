@@ -21,6 +21,3 @@ export const driverZoneGlossaryTermsResponseSchema = z.object({
 export type DriverZoneGlossaryTerm = z.infer<
     typeof driverZoneGlossaryTermSchema
 >;
-export type DriverZoneGlossaryTermsResponse = z.infer<
-    typeof driverZoneGlossaryTermsResponseSchema
->;

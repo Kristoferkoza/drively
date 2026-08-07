@@ -73,9 +73,6 @@ export const legalUpdateSubscriptionFormSchema = z
 export type DriverZoneLegalUpdateSubscription = z.infer<
     typeof driverZoneLegalUpdateSubscriptionSchema
 >;
-export type DriverZoneLegalUpdateSubscriptionsResponse = z.infer<
-    typeof driverZoneLegalUpdateSubscriptionsResponseSchema
->;
 export type LegalUpdateSubscriptionFormData = z.infer<
     typeof legalUpdateSubscriptionFormSchema
 >;

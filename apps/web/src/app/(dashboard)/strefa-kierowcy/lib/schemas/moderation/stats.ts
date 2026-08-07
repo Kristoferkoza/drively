@@ -34,12 +34,6 @@ export const driverZoneModerationStatsSchema = z.object({
     rejectionReasons: z.array(driverZoneModerationStatsBreakdownItemSchema),
 });
 
-export type DriverZoneModerationStatsBreakdownItem = z.infer<
-    typeof driverZoneModerationStatsBreakdownItemSchema
->;
-export type DriverZoneModerationStatsMostReportedPost = z.infer<
-    typeof driverZoneModerationStatsMostReportedPostSchema
->;
 export type DriverZoneModerationStats = z.infer<
     typeof driverZoneModerationStatsSchema
 >;

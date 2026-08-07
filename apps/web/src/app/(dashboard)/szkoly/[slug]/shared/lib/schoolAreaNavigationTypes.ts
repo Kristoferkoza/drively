@@ -45,7 +45,7 @@ export type SchoolLessonTabKey =
     | 'history'
     | 'outstandingDocs';
 
-export type SchoolStudentTabKey =
+type SchoolStudentTabKey =
     | 'active'
     | 'waitingInstructor'
     | 'theory'
@@ -53,7 +53,7 @@ export type SchoolStudentTabKey =
     | 'exams'
     | 'export';
 
-export type SchoolStaffTabKey = 'team' | 'requests' | 'workload';
+type SchoolStaffTabKey = 'team' | 'requests' | 'workload';
 export type SchoolVehicleTabKey = 'fleet' | 'availability' | 'service';
 export type SchoolFinanceTabKey =
     'overview' | 'payments' | 'settlements' | 'instructorPayouts' | 'offer';

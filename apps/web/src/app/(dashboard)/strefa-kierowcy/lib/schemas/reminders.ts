@@ -60,9 +60,6 @@ export const reminderFormSchema = z.object({
 });
 
 export type DriverZoneReminder = z.infer<typeof driverZoneReminderSchema>;
-export type DriverZoneRemindersResponse = z.infer<
-    typeof driverZoneRemindersResponseSchema
->;
 export type ReminderFormData = z.infer<typeof reminderFormSchema>;
 export type ReminderFormField = keyof ReminderFormData;
 

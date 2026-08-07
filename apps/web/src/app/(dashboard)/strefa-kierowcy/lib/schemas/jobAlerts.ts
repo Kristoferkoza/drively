@@ -79,9 +79,6 @@ export const jobAlertFormSchema = z
     );
 
 export type DriverZoneJobAlert = z.infer<typeof driverZoneJobAlertSchema>;
-export type DriverZoneJobAlertsResponse = z.infer<
-    typeof driverZoneJobAlertsResponseSchema
->;
 export type JobAlertFormData = z.infer<typeof jobAlertFormSchema>;
 export type JobAlertFormField = keyof JobAlertFormData;
 

@@ -86,9 +86,6 @@ export const rawGeneratedBookableSlotCommitResponseSchema = z.object({
 export type GeneratedBookableSlotDuration = z.infer<
     typeof generatedBookableSlotDurationSchema
 >;
-export type GeneratedBookableSlot = z.infer<
-    typeof rawGeneratedBookableSlotSchema
->;
 export type BookableSlotGenerationRange = z.infer<
     typeof rawBookableSlotGenerationRangeSchema
 >;
@@ -111,9 +108,6 @@ export interface BookableSlotGenerationBlockedRangeGroup {
     sourceLabel: string;
     ranges: BookableSlotGenerationBlockedRange[];
 }
-export type BookableSlotGenerationDiagnostics = z.infer<
-    typeof rawBookableSlotGenerationDiagnosticsSchema
->;
 export type GeneratedBookableSlotDay = z.infer<
     typeof rawGeneratedBookableSlotDaySchema
 >;

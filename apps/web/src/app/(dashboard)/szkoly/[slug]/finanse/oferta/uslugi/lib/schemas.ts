@@ -137,4 +137,3 @@ export const schoolServiceFormSchema = z
 export type SchoolService = z.infer<typeof schoolServiceSchema>;
 export type SchoolServiceFormInput = z.input<typeof schoolServiceFormSchema>;
 export type SchoolServiceFormData = z.output<typeof schoolServiceFormSchema>;
-export type SchoolServiceFormDiscountRule = DiscountRuleFormData;

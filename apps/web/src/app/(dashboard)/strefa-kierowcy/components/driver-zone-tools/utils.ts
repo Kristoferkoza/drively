@@ -106,9 +106,4 @@ const buildTheoryStudyPlan = ({
     ];
 };
 
-export {
-    buildTheoryStudyPlan,
-    getReadinessSummary,
-    parseAmount,
-    type TheoryStudyPlanStep,
-};
+export { buildTheoryStudyPlan, getReadinessSummary, parseAmount };
