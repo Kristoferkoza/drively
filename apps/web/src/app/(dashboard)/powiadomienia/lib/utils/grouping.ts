@@ -7,59 +7,27 @@ import type {
 const WARSAW_TIME_ZONE = 'Europe/Warsaw';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const warsawPartsFormatter = new Intl.DateTimeFormat('en-US', {
+const warsawDayFormatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: WARSAW_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
 });
 
 /**
- * Europe/Warsaw time zone offset (in minutes) for a given instant, taking
- * daylight saving time (DST) into account: +60 in winter, +120 in summer. This
- * keeps the "today/yesterday" grouping correct all year round, not only in
- * winter (the offset used to be hard-coded to 60).
+ * Which Warsaw calendar day an instant falls on, counted in days.
+ *
+ * The sections ask a question about calendar days, not about elapsed time, and
+ * that distinction is the whole reason this helper exists. Deriving yesterday
+ * by subtracting 24 hours from today's midnight lands an hour off on the two
+ * days a year the clock moves, so the equality test for "yesterday" stopped
+ * matching and a whole day of notifications fell through to the seven-day
+ * section. Asking the formatter which day it is cannot drift.
  */
-export const getWarsawOffsetMinutes = (date: Date): number => {
-    const parts = warsawPartsFormatter.formatToParts(date);
-    const value = (type: Intl.DateTimeFormatPartTypes) =>
-        Number(parts.find((part) => part.type === type)?.value);
-
-    // 'hour' is sometimes reported as 24 at midnight in some environments.
-    const hour = value('hour') % 24;
-    const wallClockAsUtc = Date.UTC(
-        value('year'),
-        value('month') - 1,
-        value('day'),
-        hour,
-        value('minute'),
-        value('second'),
+const warsawDayNumber = (date: Date): number =>
+    Math.round(
+        Date.parse(`${warsawDayFormatter.format(date)}T00:00:00Z`) / DAY_MS,
     );
-
-    return Math.round((wallClockAsUtc - date.getTime()) / 60_000);
-};
-
-/**
- * Start of day (midnight) in the Warsaw time zone for a given instant,
- * expressed as a UTC instant. Independent of the runtime time zone.
- */
-const startOfDayWithOffset = (date: Date, offsetMinutes: number) => {
-    const offsetMs = offsetMinutes * 60_000;
-    const shifted = new Date(date.getTime() + offsetMs);
-
-    const year = shifted.getUTCFullYear();
-    const month = shifted.getUTCMonth();
-    const day = shifted.getUTCDate();
-
-    return new Date(Date.UTC(year, month, day) - offsetMs);
-};
-
-const addDays = (date: Date, days: number) =>
-    new Date(date.getTime() + days * DAY_MS);
 
 const emptyNotificationSections = (): Record<
     NotificationSectionId,
@@ -75,50 +43,34 @@ const emptyNotificationSections = (): Record<
 export const groupNotificationsByDate = (
     notifications: Notification[],
     now = new Date(),
-    resolveOffsetMinutes: (date: Date) => number = getWarsawOffsetMinutes,
 ): NotificationSection[] => {
     const sorted = [...notifications].sort(
         (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
     );
 
-    const todayStart = startOfDayWithOffset(now, resolveOffsetMinutes(now));
-    const yesterdayStart = addDays(todayStart, -1);
-    const last7Start = addDays(todayStart, -7);
-    const last30Start = addDays(todayStart, -30);
+    const todayNumber = warsawDayNumber(now);
     const sections = emptyNotificationSections();
 
     for (const notification of sorted) {
-        const createdAt = notification.createdAt;
-        const dayStart = startOfDayWithOffset(
-            createdAt,
-            resolveOffsetMinutes(createdAt),
-        );
+        const { createdAt } = notification;
 
         if (createdAt.getTime() > now.getTime()) {
             continue;
         }
 
-        if (dayStart.getTime() === todayStart.getTime()) {
+        const daysAgo = todayNumber - warsawDayNumber(createdAt);
+
+        if (daysAgo === 0) {
             sections.today.items.push(notification);
-            continue;
-        }
-
-        if (dayStart.getTime() === yesterdayStart.getTime()) {
+        } else if (daysAgo === 1) {
             sections.yesterday.items.push(notification);
-            continue;
-        }
-
-        if (createdAt.getTime() >= last7Start.getTime()) {
+        } else if (daysAgo <= 7) {
             sections.last_7_days.items.push(notification);
-            continue;
-        }
-
-        if (createdAt.getTime() >= last30Start.getTime()) {
+        } else if (daysAgo <= 30) {
             sections.last_30_days.items.push(notification);
-            continue;
+        } else {
+            sections.older.items.push(notification);
         }
-
-        sections.older.items.push(notification);
     }
 
     return [

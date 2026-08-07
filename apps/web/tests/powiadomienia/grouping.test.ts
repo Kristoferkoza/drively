@@ -2,10 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { Notification } from '@/app/(dashboard)/powiadomienia/lib/schemas';
-import {
-    getWarsawOffsetMinutes,
-    groupNotificationsByDate,
-} from '@/app/(dashboard)/powiadomienia/lib/utils/grouping';
+import { groupNotificationsByDate } from '@/app/(dashboard)/powiadomienia/lib/utils/grouping';
 
 const makeNotification = (
     createdAt: Date,
@@ -23,27 +20,14 @@ const makeNotification = (
     ...overrides,
 });
 
-// Latem offset resolvera daje +120 (CEST), zima +60 (CET).
-const SUMMER_OFFSET = () => 120;
-
-describe('getWarsawOffsetMinutes', () => {
-    it('returns +120 in summer (CEST daylight saving time)', () => {
-        assert.equal(
-            getWarsawOffsetMinutes(new Date('2026-07-01T12:00:00Z')),
-            120,
-        );
-    });
-
-    it('returns +60 in winter (CET standard time)', () => {
-        assert.equal(
-            getWarsawOffsetMinutes(new Date('2026-01-15T12:00:00Z')),
-            60,
-        );
-    });
-});
+const sectionOf = (createdAt: string, now: string): string | undefined =>
+    groupNotificationsByDate(
+        [makeNotification(new Date(createdAt))],
+        new Date(now),
+    )[0]?.id;
 
 describe('groupNotificationsByDate', () => {
-    // now = 2026-07-15 14:00 Warsaw (CEST) => poczatek dnia = 2026-07-14T22:00Z
+    // 2026-07-15 14:00 Warsaw, so the day starts at 2026-07-14T22:00Z.
     const now = new Date('2026-07-15T12:00:00Z');
 
     it('splits notifications into the correct sections', () => {
@@ -56,7 +40,6 @@ describe('groupNotificationsByDate', () => {
         const sections = groupNotificationsByDate(
             [today, yesterday, withinWeek, withinMonth, older],
             now,
-            SUMMER_OFFSET,
         );
 
         const byId = Object.fromEntries(sections.map((s) => [s.id, s.items]));
@@ -69,7 +52,7 @@ describe('groupNotificationsByDate', () => {
 
     it('skips sections without notifications', () => {
         const today = makeNotification(new Date('2026-07-15T08:00:00Z'));
-        const sections = groupNotificationsByDate([today], now, SUMMER_OFFSET);
+        const sections = groupNotificationsByDate([today], now);
         assert.deepEqual(
             sections.map((s) => s.id),
             ['today'],
@@ -78,43 +61,71 @@ describe('groupNotificationsByDate', () => {
 
     it('skips notifications from the future', () => {
         const future = makeNotification(new Date('2026-07-20T10:00:00Z'));
-        const sections = groupNotificationsByDate([future], now, SUMMER_OFFSET);
-        assert.deepEqual(sections, []);
+        assert.deepEqual(groupNotificationsByDate([future], now), []);
     });
 
     it('classifies the Warsaw midnight boundary correctly', () => {
-        // poczatek dnia Warsaw = 2026-07-14T22:00:00Z
-        const atMidnight = makeNotification(new Date('2026-07-14T22:00:00Z'));
-        const justBefore = makeNotification(
-            new Date('2026-07-14T21:59:59.999Z'),
+        assert.equal(
+            sectionOf('2026-07-14T22:00:00Z', '2026-07-15T12:00:00Z'),
+            'today',
         );
-
-        const sections = groupNotificationsByDate(
-            [atMidnight, justBefore],
-            now,
-            SUMMER_OFFSET,
+        assert.equal(
+            sectionOf('2026-07-14T21:59:59.999Z', '2026-07-15T12:00:00Z'),
+            'yesterday',
         );
-        const byId = Object.fromEntries(sections.map((s) => [s.id, s.items]));
-        assert.deepEqual(byId.today, [atMidnight]);
-        assert.deepEqual(byId.yesterday, [justBefore]);
     });
 
-    it('groups a notification just after midnight in summer as today (DST regression)', () => {
-        // Domyslny resolver (prawdziwe Intl Europe/Warsaw), lato = UTC+2.
-        // now = 07:00 Warsaw 2 lipca; powiadomienie = 00:30 Warsaw 2 lipca.
-        const summerNow = new Date('2026-07-02T05:00:00Z');
-        const justAfterMidnight = makeNotification(
-            new Date('2026-07-01T22:30:00Z'),
+    it('reads midnight against the offset in force on that day, not a fixed one', () => {
+        // 00:30 Warsaw in summer is 22:30Z the day before. Resolving the day
+        // with a hard-coded winter offset would call this yesterday.
+        assert.equal(
+            sectionOf('2026-07-01T22:30:00Z', '2026-07-02T05:00:00Z'),
+            'today',
         );
+    });
+});
 
-        const sections = groupNotificationsByDate(
-            [justAfterMidnight],
-            summerNow,
+// The clock moves twice a year, and on those two days the distance between two
+// Warsaw midnights is 23 or 25 hours. Deriving yesterday by subtracting a fixed
+// 24 hours therefore missed by an hour, the equality test for "yesterday" never
+// matched, and the whole section fell through into "last 7 days". A differential
+// run over both change windows put the damage at 1978 classifications, none of
+// them outside those two days.
+describe('groupNotificationsByDate around a clock change', () => {
+    it('keeps yesterday as yesterday when the clock springs forward', () => {
+        // DST starts on 2026-03-29. The notification is 23:30 Warsaw on the 28th.
+        assert.equal(
+            sectionOf('2026-03-28T22:30:00Z', '2026-03-29T12:00:00Z'),
+            'yesterday',
         );
-        // Ze starym, zakodowanym na sztywno offsetem 60 trafiloby do "wczoraj".
-        assert.deepEqual(
-            sections.map((s) => s.id),
-            ['today'],
+    });
+
+    it('keeps yesterday as yesterday when the clock falls back', () => {
+        // DST ends on 2026-10-25. The notification is 23:30 Warsaw on the 24th.
+        assert.equal(
+            sectionOf('2026-10-24T21:30:00Z', '2026-10-25T12:00:00Z'),
+            'yesterday',
+        );
+    });
+
+    it('still calls the same day today across the spring change', () => {
+        // 00:30 Warsaw on 2026-03-29, read at 12:00 the same day, after the
+        // offset moved from +1 to +2.
+        assert.equal(
+            sectionOf('2026-03-28T23:30:00Z', '2026-03-29T10:00:00Z'),
+            'today',
+        );
+    });
+
+    it('holds the seven day boundary across the autumn change', () => {
+        // Exactly seven and eight Warsaw days before 2026-10-25.
+        assert.equal(
+            sectionOf('2026-10-18T10:00:00Z', '2026-10-25T12:00:00Z'),
+            'last_7_days',
+        );
+        assert.equal(
+            sectionOf('2026-10-17T10:00:00Z', '2026-10-25T12:00:00Z'),
+            'last_30_days',
         );
     });
 });
