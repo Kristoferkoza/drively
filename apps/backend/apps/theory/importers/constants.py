@@ -4,7 +4,6 @@ from apps.theory.constants import LICENSE_CATEGORY_CONFIG
 from apps.theory.models import AnswerKey
 
 SPREADSHEET_NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
-RELATIONSHIP_NS = {"r": "http://schemas.openxmlformats.org/package/2006/relationships"}
 OFFICE_REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 DEFAULT_SHEET_NAME = "katalog"

@@ -47,16 +47,6 @@ def build_credentials(user):
     )
 
 
-def build_email_verification_url(user):
-    uid, token = build_credentials(user)
-    return f"{settings.FRONTEND_APP_URL}/potwierdz-email/{uid}/{token}"
-
-
-def build_password_reset_url(user):
-    uid, token = build_credentials(user)
-    return f"{settings.FRONTEND_APP_URL}/reset-hasla/{uid}/{token}"
-
-
 def build_mobile_app_url(path: str) -> str:
     """The same destination reached without a browser (L26-MOB-A01).
 

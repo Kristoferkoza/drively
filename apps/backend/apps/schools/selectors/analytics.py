@@ -44,10 +44,6 @@ PROGRESS_BANDS = (
 )
 
 
-def _month_start(value: date) -> date:
-    return value.replace(day=1)
-
-
 def _window_start(today: date) -> date:
     year = today.year
     month = today.month - (MONTHS_BACK - 1)

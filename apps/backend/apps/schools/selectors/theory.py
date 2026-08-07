@@ -1,6 +1,6 @@
 """Read queries for group theory classes and attendance (L26-TEO-01)."""
 
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Q
 
 from ..models import (
     CourseEnrollment,
@@ -110,15 +110,4 @@ def get_enrollment_theory_attendance(enrollment):
         TheoryAttendance.objects.filter(enrollment=enrollment)
         .select_related("session")
         .order_by("-session__starts_at", "-id")
-    )
-
-
-def with_session_attendance(queryset, enrollment):
-    """Prefetch one enrollment's attendance onto a session queryset."""
-    return queryset.prefetch_related(
-        Prefetch(
-            "attendances",
-            queryset=TheoryAttendance.objects.filter(enrollment=enrollment),
-            to_attr="prefetched_enrollment_attendance",
-        )
     )

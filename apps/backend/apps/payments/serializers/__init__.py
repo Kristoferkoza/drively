@@ -19,7 +19,6 @@ from .base import (
     PaymentProductSerializer,
     PaymentPromotionRedemptionSerializer,
     PaymentRefundSerializer,
-    PaymentSellerAccountSerializer,
 )
 from .checkout import (
     PaymentCheckoutSessionCreateSerializer,
@@ -85,7 +84,6 @@ __all__ = [
     "PaymentPromotionRedemptionSerializer",
     "PaymentProviderEventSerializer",
     "PaymentRefundSerializer",
-    "PaymentSellerAccountSerializer",
     "PaymentSubscriptionCancelSerializer",
     "PaymentSubscriptionSerializer",
     "serialize_payment_access_summary",

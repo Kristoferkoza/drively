@@ -19,10 +19,6 @@ from .orders import get_order_status_for_checkout_status
 from .signals import payment_refund_succeeded
 
 
-def get_succeeded_refunds_for_session(session: PaymentCheckoutSession):
-    return session.refunds.filter(status=PaymentRefundStatus.SUCCEEDED)
-
-
 def get_refunded_amount_for_session(session: PaymentCheckoutSession) -> int:
     return (
         PaymentRefund.objects.filter(

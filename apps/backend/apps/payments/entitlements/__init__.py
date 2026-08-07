@@ -5,7 +5,6 @@ from .queries import (
     active_entitlement_filter,
     get_active_entitlement_codes,
     user_has_active_entitlement,
-    user_has_driver_zone_material_access,
     user_has_theory_access,
 )
 from .theory import get_theory_access_status, get_theory_free_exam_attempts_remaining
@@ -20,6 +19,5 @@ __all__ = [
     "grant_entitlements_for_session",
     "grant_manual_entitlement",
     "user_has_active_entitlement",
-    "user_has_driver_zone_material_access",
     "user_has_theory_access",
 ]
