@@ -1,7 +1,7 @@
-# System wizualny Drively — tokeny i fundament (iteracja 1)
+# System wizualny Drively, tokeny i fundament (iteracja 1)
 
 Status: **propozycja do akceptacji właściciela** (sesja projektowa 2026-07-21).
-Referencja wizualna: [`system.html`](system.html) — samodzielny plik, otwórz w
+Referencja wizualna: [`system.html`](system.html), samodzielny plik, otwórz w
 przeglądarce (działa bez aplikacji i offline; fonty Archivo/Manrope leżą obok w
 `fonts/`).
 
@@ -27,15 +27,15 @@ Wejścia: [audyt designu](../audits/2026-07-21-audyt-designu.md),
 ## 2. Teza kierunku (propozycja reguły pozytywnej do `DESIGN.md` §5)
 
 > Drively wygląda tak: **spokojna, biurowa precyzja na biało-niebieskim
-> kontraście tablicy „L"** — kwadratowe sygnały (markery statusów, awatary,
+> kontraście tablicy „L"**, kwadratowe sygnały (markery statusów, awatary,
 > segmenty postępu), Archivo pracuje na nagłówkach i liczbach, Manrope niesie
-> treść, a w ciemnym motywie akcent **świeci, nie przygasa** — jak
+> treść, a w ciemnym motywie akcent **świeci, nie przygasa**, jak
 > podświetlana tablica „L" nocą.
 
 Motyw jest przełożeniem, nie ilustracją: nigdzie nie rysujemy tabliczki,
 nigdzie kwadrat sam nie niesie znaczenia.
 
-## 3. Typografia — role (NOWE tokeny ról, zero nowych krojów)
+## 3. Typografia, role (NOWE tokeny ról, zero nowych krojów)
 
 Odpowiedź na `[DS-02]`: Archivo przestaje być krojem „tylko od `CardTitle`" i
 dostaje jawne role także w panelu i na stronie publicznej.
@@ -48,24 +48,24 @@ dostaje jawne role także w panelu i na stronie publicznej.
 | `--type-metric` | Archivo bold | 32 px / 1.1 + `tabular-nums` | liczby „hero" w kafelkach |
 | `--type-body` | Manrope 400 | 16 px / 1.5 | treść robocza |
 | `--type-support` | Manrope 400 | 14 px / 1.5 | tekst pomocniczy, opisy |
-| `--type-label` | Manrope bold | 12 px / 1.5 | etykiety pól, nagłówki tabel, eyebrow — **nieprzyjęte**: kod ma Archivo 10 px / `letter-spacing: 0.11em` / 700 (`--text-label`) |
+| `--type-label` | Manrope bold | 12 px / 1.5 | etykiety pól, nagłówki tabel, eyebrow, **nieprzyjęte**: kod ma Archivo 10 px / `letter-spacing: 0.11em` / 700 (`--text-label`) |
 
 Zasady:
 
 - Limit z `DESIGN.md` §5: maksymalnie **dwie role display** (screen + object
   albo screen + section) na jednym ekranie; reszta to Manrope.
 - `tabular-nums` jest **obowiązkowe** dla kwot, godzin, sald i osi czasu
-  (utility `.tabular`, NOWE) — kolumny liczb przestają „skakać".
-- Roboto: wyłącznie przyciski social; jeśli nie ma innych użyć — kandydat do
+  (utility `.tabular`, NOWE), kolumny liczb przestają „skakać".
+- Roboto: wyłącznie przyciski social; jeśli nie ma innych użyć, kandydat do
   wycięcia z bundle'a (decyzja przy implementacji `DS-02`).
 
-## 4. Kolor — bez zmian, plus jeden token ciemnego motywu
+## 4. Kolor, bez zmian, plus jeden token ciemnego motywu
 
 Paleta, semantyka (`--background`, `--surface`, `--muted`, `--border`,
 statusy, tabela, sidebar, wykresy) i wartości OKLCH pozostają dokładnie takie
-jak w `globals.css` — mockup ich nie modyfikuje.
+jak w `globals.css`, mockup ich nie modyfikuje.
 
-Jedyny nowy token — `--accent-glow` (NOWE), odpowiedź na `[DS-03]`
+Jedyny nowy token, `--accent-glow` (NOWE), odpowiedź na `[DS-03]`
 „w ciemnym motywie motyw świeci, a nie przygasa":
 
 | Token | Motyw jasny | Motyw ciemny |
@@ -74,26 +74,26 @@ Jedyny nowy token — `--accent-glow` (NOWE), odpowiedź na `[DS-03]`
 
 Zastosowanie wyłącznie dla stanów **focus i aktywny** (ring, aktywna pozycja
 nawigacji, bieżący segment postępu). Nie jest cieniem dekoracyjnym i nie
-buduje hierarchii — to semantyczne „podświetlenie tablicy nocą", zdefiniowane
+buduje hierarchii: to semantyczne „podświetlenie tablicy nocą", zdefiniowane
 raz, żeby nie powstawały lokalne hacki.
 
 Przypomnienie zasad `DESIGN.md` §5 (obowiązują w mockupach): czerwień tylko
 dla błędu/ryzyka/destrukcji; kolor nigdy nie jest jedynym nośnikiem statusu;
 bez hover lift, blur i gradientów jako hierarchii.
 
-## 5. Spacing, promienie, elewacja — dokumentacja stanu (bez zmian)
+## 5. Spacing, promienie, elewacja, dokumentacja stanu (bez zmian)
 
 - **Spacing:** skala 4 px (4 / 8 / 12 / 16 / 24 / 32 / 48). Panel = gęsto
   („biurowa precyzja"), powierzchnia publiczna = oddech wokół ceny i CTA.
 - **Promienie:** `--radius-sm` 4 px, `--radius-md` 8 px (przyciski, inputy,
   badge), `--radius-lg` 16 px (karty), `--radius-xl` 24 px. Markery motywu
-  „L" używają 2–3 px — kwadrat ma zostać kwadratem.
+  „L" używają 2–3 px, kwadrat ma zostać kwadratem.
 - **Cienie:** `--shadow-card` (spoczynek), `--shadow-sm` (przyciski),
   `--shadow-lg` (popovery). Hierarchię niesie krawędź + tło, nie cień.
 
 ## 6. Motyw sygnaturowy: tablica „L" (`DS-03`)
 
-Trzy przełożenia, stosowane konsekwentnie w miejscach wysokiej widoczności —
+Trzy przełożenia, stosowane konsekwentnie w miejscach wysokiej widoczności,
 i nigdzie indziej:
 
 1. **Kwadrat zamiast kropki.** Markery statusów (10×10 px, promień 2 px),
@@ -105,7 +105,7 @@ i nigdzie indziej:
 3. **Postęp jako segmenty.** Pasek postępu kursu to seria kwadratowych
    segmentów = godzin jazd (wypełniony / bieżący / pozostały), u kursanta,
    na karcie kursanta i w hero profilu szkoły. Zawsze z tekstową etykietą
-   („17 z 30 godzin") — segmenty nigdy nie są jedynym nośnikiem.
+   („17 z 30 godzin"), segmenty nigdy nie są jedynym nośnikiem.
 
 Zakazy: motyw nie niesie znaczenia sam; nie jest dosłowną ilustracją
 tabliczki; nie łamie zakazów §5; działa przy `prefers-reduced-motion`
@@ -115,14 +115,14 @@ tabliczki; nie łamie zakazów §5; działa przy `prefers-reduced-motion`
 
 Każda sekcja ma loading / empty / error / data. Dodatkowo **forbidden ≠
 empty**: brak uprawnienia mówi, czego dotyczy, jaka rola ma dostęp i dokąd
-wrócić — nigdy „brak danych". Wzorce wizualne wszystkich pięciu stanów są w
+wrócić, nigdy „brak danych". Wzorce wizualne wszystkich pięciu stanów są w
 `system.html` (sekcja „Stany widoku").
 
 ## 8. Mapowanie na backlog
 
 | ID | Co ta iteracja wnosi |
 |---|---|
-| `DS-01` | materiał wariantu kierunku (teza §2 + referencja wizualna) — wybór należy do właściciela |
+| `DS-01` | materiał wariantu kierunku (teza §2 + referencja wizualna), wybór należy do właściciela |
 | `DS-02` | skala ról typograficznych §3 + utility `tabular-nums` |
 | `DS-03` | motyw „L" §6 + token `--accent-glow` |
 | `DS-04` | wzorce empty/forbidden/error z `system.html` |
@@ -131,8 +131,8 @@ wrócić — nigdy „brak danych". Wzorce wizualne wszystkich pięciu stanów s
 
 ## 9. Do decyzji właściciela (iteracja 1)
 
-1. Teza kierunku (§2) — akceptacja jako baza dalszych ekranów?
-2. Kwadratowe markery i awatary — czy motyw jest czytelny, nie nachalny?
-3. Świecenie w dark (`--accent-glow`) — dobra intensywność?
-4. Segmentowy postęp — czytelny jako godziny jazd?
-5. Rola Archivo w panelu (nagłówki + liczby) — za dużo / za mało?
+1. Teza kierunku (§2), akceptacja jako baza dalszych ekranów?
+2. Kwadratowe markery i awatary, czy motyw jest czytelny, nie nachalny?
+3. Świecenie w dark (`--accent-glow`), dobra intensywność?
+4. Segmentowy postęp, czytelny jako godziny jazd?
+5. Rola Archivo w panelu (nagłówki + liczby), za dużo / za mało?

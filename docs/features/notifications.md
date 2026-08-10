@@ -7,14 +7,12 @@ jazdy i nowosci w Strefie kierowcy. Strona: **Powiadomienia**.
 
 - **Platnosci** - status platnosci, zwrot pieniedzy, sprawy subskrypcji i reklamacji.
 - **Przypomnienia o jazdach** - o nadchodzacej jezdzie (np. "Twoja jazda rozpocznie sie jutro").
-- **Przypomnienia o terminach** - oferty pracy, ktore wkrotce wygasaja, oraz prywatne przypomnienia kierowcy, ktore sam sobie ustawiles.
-- **Strefa kierowcy - Twoje tresci** - decyzja moderacji o zgloszonym materiale: opublikowano, poproszono o zmiany albo odrzucono.
-- **Strefa kierowcy - oferty pracy** - nowe oferty pasujace do Twoich alertow pracy.
+- **Przypomnienia o terminach** - prywatne przypomnienia kierowcy, ktore sam sobie ustawiles.
 - **Strefa kierowcy - aktualnosci prawne** - nowe aktualnosci pasujace do zapisanych powiadomien. Wazne zmiany przychodza jako pilne, wyroznione ostrzezeniem.
-- **Strefa kierowcy - tygodniowy przeglad** - raz w tygodniu podsumowanie nowych rekomendowanych materialow, aktualnosci prawnych i ofert pracy z ostatnich 7 dni.
+- **Strefa kierowcy - tygodniowy przeglad** - raz w tygodniu podsumowanie nowych rekomendowanych materialow i aktualnosci prawnych z ostatnich 7 dni.
 
 Kazde powiadomienie ma tytul i tresc, a jesli jest dokad przejsc - przycisk
-prowadzacy prosto do sprawy (np. do kursu, oferty pracy albo listy przypomnien).
+prowadzacy prosto do sprawy (np. do kursu, aktualnosci prawnej albo listy przypomnien).
 Niektore pokazuja tez nazwe szkoly.
 
 ## Skrzynka powiadomien
@@ -36,7 +34,6 @@ i na dolnym pasku na telefonie. Plakietka aktualizuje sie od razu, gdy cos przec
 
 Czesc powiadomien zalezy od Twoich wlasnych ustawien:
 
-- **Alerty pracy** - powiadomienia o nowych ofertach dostajesz tylko dla zapisanych alertow.
 - **Zapisane aktualnosci prawne** - powiadomienia o zmianach przychodza z tematow, ktore obserwujesz.
 - **Tygodniowy przeglad** - dostajesz go tylko wtedy, gdy w ustawieniach Strefy kierowcy masz wlaczone powiadomienia o rekomendacjach.
 - **Prywatne przypomnienia** - sam ustawiasz, o czym i kiedy chcesz dostac przypomnienie.

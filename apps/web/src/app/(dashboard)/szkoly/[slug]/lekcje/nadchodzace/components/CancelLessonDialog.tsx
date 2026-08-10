@@ -63,9 +63,9 @@ export const CancelLessonDialog = ({
                 <Button
                     size="sm"
                     variant="destructive"
+                    icon={XCircle}
                     className={triggerClassName}
                 >
-                    <XCircle className="size-4" aria-hidden="true" />
                     Odwołaj
                 </Button>
             </DialogTrigger>
@@ -80,6 +80,7 @@ export const CancelLessonDialog = ({
 
                 <Form {...form}>
                     <form
+                        method="post"
                         ref={formRef}
                         onSubmit={handleSubmit}
                         className="space-y-4"

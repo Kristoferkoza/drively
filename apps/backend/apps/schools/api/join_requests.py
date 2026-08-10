@@ -106,7 +106,7 @@ class SchoolStaffJoinRequestApproveView(APIView):
 
         # Created with nothing: a pending membership is a placeholder, and the
         # permissions arrive with the approval that follows in this same
-        # transaction — never before someone chose them.
+        # transaction, never before someone chose them.
         staff_membership, _ = SchoolStaffMembership.objects.get_or_create(
             user=join_request.user,
             school=join_request.school,

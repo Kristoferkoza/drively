@@ -13,7 +13,6 @@ import { InputFormField } from '@/components/form-fields';
 import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { requestPasswordReset } from './lib/actions';
 import {
@@ -56,14 +55,8 @@ export const ForgotPasswordClientPage = () => {
                 <div className="flex w-full items-center justify-between">
                     <LogoLink />
 
-                    <Button variant="link" asChild>
-                        <Link href="/logowanie">
-                            <ArrowLeft
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            Powrót do logowania
-                        </Link>
+                    <Button variant="link" asChild icon={ArrowLeft}>
+                        <Link href="/logowanie">Powrót do logowania</Link>
                     </Button>
                 </div>
 
@@ -83,6 +76,7 @@ export const ForgotPasswordClientPage = () => {
 
                         <Form {...form}>
                             <form
+                                method="post"
                                 onSubmit={handleSubmit}
                                 className="space-y-4"
                                 aria-label="Formularz resetowania hasła"
@@ -102,22 +96,13 @@ export const ForgotPasswordClientPage = () => {
                                 <Button
                                     type="submit"
                                     className="w-full"
-                                    disabled={isPending}
+                                    icon={Mail}
+                                    iconClassName="size-5"
+                                    loading={isPending}
                                 >
-                                    {isPending ? (
-                                        <>
-                                            <Spinner />
-                                            Wysyłanie...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Mail
-                                                className="size-5 shrink-0"
-                                                aria-hidden="true"
-                                            />
-                                            Wyślij link resetujący
-                                        </>
-                                    )}
+                                    {isPending
+                                        ? 'Wysyłanie...'
+                                        : 'Wyślij link resetujący'}
                                 </Button>
                             </form>
                         </Form>
@@ -160,13 +145,12 @@ export const ForgotPasswordClientPage = () => {
                         </div>
                         <Button
                             variant="outline"
+                            icon={Repeat2}
+                            iconPosition="end"
+                            iconClassName="size-5 shrink-0"
                             onClick={() => setIsSubmitted(false)}
                         >
                             Wyślij ponownie
-                            <Repeat2
-                                className="size-5 shrink-0"
-                                aria-hidden="true"
-                            />
                         </Button>
                     </div>
                 )}

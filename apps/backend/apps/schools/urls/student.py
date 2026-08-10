@@ -14,7 +14,10 @@ from ..api.courses import (
     MyCourseInstructorProposalResponseView,
     MyCourseReadinessView,
 )
-from ..api.documents import MyCourseDocumentUploadView
+from ..api.documents import (
+    MyCourseDocumentAttachmentDownloadView,
+    MyCourseDocumentUploadView,
+)
 from ..api.exams import MyCourseExamDetailView, MyCourseExamListCreateView
 from ..api.join_requests import SchoolStaffJoinRequestCreateView
 from ..api.lessons import (
@@ -112,6 +115,12 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/documents/<uuid:document_uuid>/upload/",
         MyCourseDocumentUploadView.as_view(),
         name="my-course-document-upload",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/documents/<uuid:document_uuid>"
+        "/attachments/<uuid:attachment_uuid>/",
+        MyCourseDocumentAttachmentDownloadView.as_view(),
+        name="my-course-document-attachment",
     ),
     path(
         "my-courses/<uuid:course_uuid>/exams/",

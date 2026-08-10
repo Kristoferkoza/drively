@@ -6,11 +6,11 @@ from django.db import models
 from apps.common.db_scope import TenantScopedManager
 
 from .choices import CourseDocumentStatus, CourseDocumentType, DataSensitivity
-from .utils import course_document_attachment_upload_path
+from .utils import course_document_attachment_upload_path, private_document_storage
 
 
 class CourseDocument(models.Model):
-    # ABAC-03: PKK, medical certificates, guardian consents — the record is
+    # ABAC-03: PKK, medical certificates, guardian consents, the record is
     # about a person's paperwork, so the whole entity carries the tag.
     data_sensitivity = DataSensitivity.PERSONAL
 
@@ -80,7 +80,10 @@ class CourseDocumentAttachment(models.Model):
         null=True,
         blank=True,
     )
-    file = models.FileField(upload_to=course_document_attachment_upload_path)
+    file = models.FileField(
+        upload_to=course_document_attachment_upload_path,
+        storage=private_document_storage,
+    )
     original_filename = models.CharField(max_length=255)
     content_type = models.CharField(max_length=120, blank=True)
     size = models.PositiveIntegerField(default=0)

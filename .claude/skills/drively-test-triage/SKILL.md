@@ -6,7 +6,7 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell
 # Drively test triage
 
 1. Zreprodukuj porażkę najmniejszą możliwą komendą (pojedynczy plik/test),
-   zachowując pełny traceback — nie skracaj go przed analizą.
+   zachowując pełny traceback, nie skracaj go przed analizą.
 2. Pogrupuj porażki po wspólnej przyczynie (ten sam wyjątek, ten sam helper,
    ta sama fixture), zanim naprawisz pierwszą z brzegu.
 3. Rozstrzygnij dla każdej grupy: błąd implementacji, nieaktualny test, czy

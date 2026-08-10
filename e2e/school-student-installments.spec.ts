@@ -4,7 +4,7 @@ import { signInAs } from "./auth-state";
 import { trackPageTelemetry } from "./helpers";
 
 // L26-FIN-02: the instalment schedule warns about arrears and never blocks the
-// lesson — the school decides whether to keep teaching.
+// lesson, the school decides whether to keep teaching.
 test("the instalment card states arrears without blocking anything", async ({
   page,
 }) => {

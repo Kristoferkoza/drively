@@ -1,7 +1,11 @@
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../../lib/access';
+import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
 import { ServiceDialog } from './components/ServiceDialog';
 import { ServicesList } from './components/ServicesList';
 import { getSchoolServices } from './lib/api';
@@ -16,10 +20,19 @@ const ServicesPage = async ({
     params: Promise<{ slug: string }>;
 }) => {
     const { slug } = await params;
-    const [access, services, categories] = await Promise.all([
-        getSchoolAccessOrNotFound(slug, {
-            requireCapabilitiesAny: ['pricing:view'],
-        }),
+    const access = await getSchoolAccessOrForbidden(slug, {
+        requireCapabilitiesAny: ['pricing:view'],
+    });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+
+    const [services, categories] = await Promise.all([
         getSchoolServices(slug),
         getLicenseCategories(),
     ]);

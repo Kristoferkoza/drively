@@ -22,8 +22,6 @@ class DriverZoneRecommendationPreferenceSummary:
     license_categories: list[str]
     topics: list[str]
     learning_categories: list[str]
-    job_offer_types: list[str]
-    interested_in_job_offers: bool
     has_preferences: bool
 
 
@@ -51,7 +49,6 @@ def get_driver_zone_recommendations(*, user) -> DriverZoneRecommendations:
         preference_summary=_build_preference_summary(preferences),
         sections=(
             _build_materials_section(preferences),
-            _build_job_offers_section(preferences),
             _build_legal_updates_section(preferences),
         ),
     )
@@ -69,8 +66,6 @@ def _build_preference_summary(
         license_categories=preferences.license_categories,
         topics=preferences.topics,
         learning_categories=preferences.learning_categories,
-        job_offer_types=preferences.job_offer_types,
-        interested_in_job_offers=preferences.interested_in_job_offers,
         has_preferences=_has_preferences(preferences),
     )
 
@@ -100,45 +95,6 @@ def _build_materials_section(
         empty_description=(
             "Uzupełnij preferencje albo wróć później, gdy pojawią się nowe materiały."
         ),
-    )
-
-
-def _build_job_offers_section(
-    preferences: DriverZoneUserPreference,
-) -> DriverZoneRecommendationSection:
-    base_queryset = published_driver_zone_posts().filter(
-        kind=DriverZonePostKind.JOB_OFFER,
-    )
-    matching_queryset = _filter_jobs_by_preferences(base_queryset, preferences)
-    if preferences.interested_in_job_offers:
-        items = _recommended_posts_with_fallback(
-            base_queryset=base_queryset,
-            matching_queryset=matching_queryset,
-        )
-    else:
-        items = []
-    empty_title = "Brak pasujących ofert pracy"
-    empty_description = (
-        "Dodaj miasto lub kategorię prawa jazdy w preferencjach, aby zawęzić rekomendacje."
-    )
-    if not preferences.interested_in_job_offers:
-        empty_title = "Oferty pracy są wyłączone"
-        empty_description = (
-            "W preferencjach oznaczyłeś, że nie interesują Cię rekomendacje ofert pracy."
-        )
-
-    return DriverZoneRecommendationSection(
-        id="JOB_OFFERS",
-        title="Oferty pracy blisko Twojego profilu",
-        description=(
-            "Propozycje pracy dopasowane do miasta, kategorii prawa jazdy "
-            "i typów ofert, które wskazujesz w preferencjach."
-        ),
-        reason=_build_jobs_reason(preferences),
-        items=items,
-        total_count=len(items),
-        empty_title=empty_title,
-        empty_description=empty_description,
     )
 
 
@@ -187,25 +143,6 @@ def _filter_materials_by_preferences(
         query |= Q(tags__slug__icontains="formal") | Q(title__icontains="pkk")
     if DriverZonePreferenceTopic.AFTER_PASSING in preferences.topics:
         query |= Q(tags__slug__icontains="po-zdaniu") | Q(title__icontains="po zdaniu")
-    if not query:
-        return queryset.none()
-    return queryset.filter(query).distinct()
-
-
-def _filter_jobs_by_preferences(
-    queryset: QuerySet[DriverZonePost],
-    preferences: DriverZoneUserPreference,
-) -> QuerySet[DriverZonePost]:
-    if not preferences.interested_in_job_offers:
-        return queryset.none()
-
-    query = Q()
-    if preferences.city:
-        query |= Q(city__iexact=preferences.city)
-    if preferences.license_categories:
-        query |= Q(license_category__in=preferences.license_categories)
-    if preferences.job_offer_types:
-        query |= Q(job_offer_type__in=preferences.job_offer_types)
     if not query:
         return queryset.none()
     return queryset.filter(query).distinct()
@@ -268,8 +205,6 @@ def _has_preferences(preferences: DriverZoneUserPreference) -> bool:
             preferences.license_categories,
             preferences.topics,
             preferences.learning_categories,
-            preferences.job_offer_types,
-            not preferences.interested_in_job_offers,
         ),
     )
 
@@ -282,18 +217,6 @@ def _build_materials_reason(preferences: DriverZoneUserPreference) -> str:
     if preferences.license_categories:
         return "Uwzględniamy zapisane kategorie prawa jazdy."
     return "Pokazujemy najważniejsze materiały, dopóki nie uzupełnisz preferencji."
-
-
-def _build_jobs_reason(preferences: DriverZoneUserPreference) -> str:
-    if not preferences.interested_in_job_offers:
-        return "Nie pokazujemy ofert pracy, bo wyłączyłeś je w preferencjach."
-    if preferences.city and preferences.license_categories:
-        return f"Uwzględniamy miasto {preferences.city} i zapisane kategorie prawa jazdy."
-    if preferences.city:
-        return f"Uwzględniamy miasto {preferences.city}."
-    if preferences.job_offer_types:
-        return "Uwzględniamy typy pracy wskazane w preferencjach."
-    return "Pokazujemy aktualne oferty, dopóki nie uzupełnisz profilu zawodowego."
 
 
 def _build_legal_updates_reason(preferences: DriverZoneUserPreference) -> str:

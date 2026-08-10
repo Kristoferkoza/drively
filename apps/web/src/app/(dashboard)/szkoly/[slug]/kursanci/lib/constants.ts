@@ -40,7 +40,7 @@ export const studentProgressOptions = [
 
 // L26-AN-10: the analytics pipeline's stages, in the order the journey reads.
 // Kept in step with `STAGE_DISPLAY_ORDER` in
-// `apps/backend/apps/schools/selectors/student_pipeline.py` — the backend owns
+// `apps/backend/apps/schools/selectors/student_pipeline.py`, the backend owns
 // which stage a course is in, this list only names them.
 export const studentStageOptions = [
     { value: 'NEW', label: 'Nowy zapis' },

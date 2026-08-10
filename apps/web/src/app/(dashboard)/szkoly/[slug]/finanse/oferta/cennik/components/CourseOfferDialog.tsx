@@ -93,6 +93,7 @@ export const CourseOfferDialog = ({
 
                 <Form {...form}>
                     <form
+                        method="post"
                         ref={formRef}
                         onSubmit={handleSubmit}
                         className="space-y-6"

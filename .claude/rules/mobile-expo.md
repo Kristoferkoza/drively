@@ -5,7 +5,7 @@ paths:
 # Mobile (Expo SDK 54 / React Native)
 
 - Nawigacja przez Expo Router (file-based); style przez NativeWind. Auth
-  używa nagłówka Bearer i SecureStore — bez zmian kontraktu backendu.
+  używa nagłówka Bearer i SecureStore, bez zmian kontraktu backendu.
 - Start do testu na telefonie: `pnpm --dir apps/mobile start`. Przez `pnpm nx
   serve mobile` ten sam serwer wstanie, ale **bez kodu QR**: Expo rysuje QR i
   menu klawiszy tylko przy `process.stdout.isTTY`, a Nx na tej maszynie nie ma

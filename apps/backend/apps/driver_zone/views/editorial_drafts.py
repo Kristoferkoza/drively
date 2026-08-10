@@ -1,9 +1,9 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.common.throttling import AtomicScopedRateThrottle
 from apps.driver_zone.choices import DriverZonePostStatus
 from apps.driver_zone.permissions import HasEditorialIngestKey
 from apps.driver_zone.serializers import (
@@ -32,7 +32,7 @@ class DriverZoneEditorialDraftView(APIView):
     permission_classes = (HasEditorialIngestKey,)
     # A source watcher that loops would otherwise be able to fill the moderation
     # queue faster than anybody can empty it.
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "editorial_ingest"
 
     def post(self, request):

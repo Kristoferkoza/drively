@@ -74,14 +74,14 @@ def delete_seed_school_operational_data(seed_schools) -> int:
     dependency order: documentation, then lessons, then memberships, then the
     branch-referencing resources (vehicles, enrollments, theory sessions) and
     finally the branches themselves. Anything left behind would block the school
-    delete that follows — a school delete cascades to ``Branch``, which
+    delete that follows, a school delete cascades to ``Branch``, which
     ``vehicles``, ``course_enrollments``, ``driving_lessons`` and
     ``theory_sessions`` protect.
 
     Keep this list in step with every ``PROTECT`` pointing at ``Branch``: the
     one that was missing (``TheorySession``) did not fail on seeded data,
     because the scenario registry removes what the seed itself created. It
-    failed on rows made through the product — an e2e run scheduling a theory
+    failed on rows made through the product, an e2e run scheduling a theory
     class was enough to leave the demo database unseedable until someone
     deleted them by hand.
     """
@@ -217,8 +217,6 @@ def get_school_upsert_defaults(school_data: dict[str, Any], *, now) -> dict[str,
             school_name=school_data["name"],
         ),
         "opening_hours": school_data["opening_hours"],
-        "rating": school_data["rating"],
-        "review_count": school_data["review_count"],
         "pass_rate": school_data["pass_rate"],
         "registry_authority": school_data["registry_authority"],
         "registry_verified_at": now if school_data["is_registry_verified"] else None,

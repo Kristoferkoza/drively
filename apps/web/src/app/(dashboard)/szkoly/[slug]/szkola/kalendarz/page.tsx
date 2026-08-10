@@ -12,10 +12,14 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 import { formatCountPl } from '@/utils/pluralizePl';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
 import { getSchoolCalendarRange } from '../../lib/api';
 import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 
 export const metadata = privatePageMetadata(
@@ -58,9 +62,17 @@ const SchoolCalendarPage = async ({
 }: SchoolCalendarPageProps) => {
     const { slug } = await params;
     const resolvedSearchParams = await searchParams;
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireAny: ['canManageAvailability'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     const selectedDay = parseScheduleCalendarDate(
         getSearchParam(resolvedSearchParams.dzien),

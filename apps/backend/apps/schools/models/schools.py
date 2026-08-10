@@ -46,8 +46,10 @@ class DrivingSchool(models.Model):
     image_url = models.URLField(blank=True)
     logo_url = models.URLField(blank=True)
     opening_hours = models.CharField(max_length=255, blank=True)
-    rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
-    review_count = models.PositiveIntegerField(default=0)
+    # No `rating` / `review_count` columns here. They existed, nothing ever
+    # recomputed them, and one API response ended up carrying "rating: 0"
+    # alongside five reviews. Both numbers are annotated from the reviews by
+    # `selectors/review_stats.py`.
     pass_rate = models.PositiveSmallIntegerField(default=0)
     cancellation_policy_hours = models.PositiveSmallIntegerField(default=24)
     documentation_workflow_enabled = models.BooleanField(default=True)

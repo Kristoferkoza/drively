@@ -72,37 +72,31 @@ export const StudentDetailsSummaryCard = ({
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <Button variant="outline" size="sm" asChild>
-                    <a href={`mailto:${student.email}`}>
-                        <Mail className="size-4 shrink-0" aria-hidden="true" />
-                        {student.email}
-                    </a>
+                <Button variant="outline" size="sm" asChild icon={Mail}>
+                    <a href={`mailto:${student.email}`}>{student.email}</a>
                 </Button>
                 {student.phoneNumber && (
-                    <Button variant="outline" size="sm" asChild>
+                    <Button variant="outline" size="sm" asChild icon={Phone}>
                         <a
                             href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}
                         >
-                            <Phone
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                             {student.phoneNumber}
                         </a>
                     </Button>
                 )}
                 {canOpenChat && (
-                    <Button variant="outline" size="sm" asChild>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        asChild
+                        icon={MessageCircle}
+                    >
                         <Link
                             href={schoolRoutes.messageThread.format({
                                 schoolSlug,
                                 enrollmentUuid: courseUuid,
                             })}
                         >
-                            <MessageCircle
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                             Wiadomości
                         </Link>
                     </Button>

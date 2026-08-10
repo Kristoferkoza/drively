@@ -6,7 +6,6 @@ import type { DrivingSchoolDetails } from '../lib/schemas';
 import { CoursePricingSection } from './CoursePricingSection';
 import { SchoolHeaderCard } from './SchoolHeaderCard';
 import { SchoolImage } from './SchoolImage';
-import { SchoolInstructorsCard } from './SchoolInstructorsCard';
 import { SchoolLocationCard } from './SchoolLocationCard';
 import { SchoolReviewsCard } from './SchoolReviewsCard';
 import { SchoolStandaloneServicesCard } from './SchoolStandaloneServicesCard';
@@ -57,8 +56,6 @@ export const SchoolDetails = ({
                     categories={school.categories}
                 />
             )}
-
-            <SchoolInstructorsCard instructors={school.instructors} />
 
             <SchoolVehiclesCard vehicles={school.vehicles} />
 

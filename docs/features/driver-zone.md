@@ -54,9 +54,8 @@ donikąd.
 Na publicznej wersji strony nie ma przycisków „Zapisz" i „Przerobione". To nie
 jest okrojona treść, tylko brak akcji, które bez konta nie mają co zapisać.
 
-Za logowaniem zostają „Dla mnie", preferencje, zapisane, przerobione, moje
-zgłoszenia, dodawanie własnych treści, moderacja, przypomnienia okresu próbnego
-oraz powiadomienia o aktualnościach (subskrypcja zapisuje się na koncie, więc bez
+Za logowaniem zostają „Dla mnie", preferencje, zapisane, przerobione, kolejka
+redakcyjna, przypomnienia okresu próbnego oraz powiadomienia o aktualnościach (subskrypcja zapisuje się na koncie, więc bez
 konta nie ma czego zapisać).
 
 Strona glowna to punkt startowy. Pokazuje spersonalizowany podglad Twojej drogi
@@ -70,7 +69,6 @@ Kafle na stronie glownej prowadza do:
 
 - **Materialy** - dodatkowe filmy, poradniki, checklisty i materialy do nauki od instruktorow i tworcow zewnetrznych.
 - **Aktualnosci** - zmiany prawne i przepisy, publikowane przez redakcje Drively.
-- **Praca** - oferty pracy dla kierowcow z firm transportowych, logistycznych i kurierskich.
 - **Droga do prawa jazdy** - Twoja sciezka krok po kroku, od wyboru kategorii do pierwszych dni po egzaminie.
 - **Poradniki tematyczne** - Egzamin, Formalnosci, Kariera kierowcy i Po zdaniu.
 - **Narzedzia** - kalkulatory, checklisty i generatory pomagajace w nauce i przygotowaniu.
@@ -79,7 +77,7 @@ Kafle na stronie glownej prowadza do:
 
 ## Przegladanie tresci
 
-Listy materialow, aktualnosci i ofert pracy dzialaja tak samo: masz
+Listy materialow i aktualnosci dzialaja tak samo: masz
 wyszukiwarke, kilka najwazniejszych filtrow widocznych od razu i sortowanie, a
 pozostale filtry chowaja sie w bocznym panelu z licznikiem aktywnych filtrow i
 opcja ich wyczyszczenia.
@@ -92,7 +90,6 @@ Filtry zalezne od sekcji:
 
 - **Materialy** - typ materialu, temat nauki, etap kursu, rodzaj dostepu (platne/darmowe), poziom trudnosci, czas nauki, status autora (zweryfikowany instruktor, szkola albo partner Drively), kategoria prawa jazdy, miasto i tagi.
 - **Aktualnosci** - zakres (krajowy albo lokalny), poziom wplywu, tylko alerty oraz daty publikacji, obowiazywania i ostatniej weryfikacji.
-- **Praca** - status firmy, typ umowy, typ oferty, tryb pracy, poziom doswiadczenia, widelki wynagrodzenia, kategoria prawa jazdy i miasto.
 
 Karty tresci moga pokazywac odznake **Polecane**, licznik wyswietlen oraz
 ostrzezenie o swiezosci, gdy tresc jest oznaczona jako nieaktualna, archiwalna
@@ -108,41 +105,32 @@ Przy materiale mozesz:
 - **Oznaczyc jako przerobiony** - masz osobna liste przerobionych; zapisanie i przerobienie sa niezalezne.
 - **Ocenic** w skali 1-5; przy materiale widac srednia ocen i liczbe glosow.
 
+Materiał czyta się na miejscu. Nie ma z niego wyjścia do cudzego serwisu i nie
+ma profilu zewnętrznego autora: te dwa przyciski prowadziły do adresu, którego
+serwer weba nie obsługiwał, i zwracały 404, a po rozstrzygnięciu z 2026-08-10
+materiał jest tekstem redakcji Drively.
+
 Czesc materialow jest platna lub czesciowo platna (freemium). Te sprzedawane
-przez Drively kupisz od razu w strefie; przy pozostalych zobaczysz link do
-zakupu u autora. Aktywny dostep premium odblokowuje platne materialy premium
-oferowane przez Drively. W **Narzedziach** jest tez porownywarka materialow
-platnych i darmowych - po cenie, typie, autorze, ocenie i czasie nauki.
+przez Drively kupisz od razu w strefie. Aktywny dostep premium odblokowuje
+platne materialy premium oferowane przez Drively. W **Narzedziach** jest tez
+porownywarka materialow platnych i darmowych - po cenie, typie, autorze, ocenie
+i czasie nauki.
 
 ## Aktualnosci prawne
 
 Aktualnosci to zmiany prawne i przepisy przygotowane przez redakcje Drively.
 Kazda aktualnosc pokazuje zakres i poziom wplywu, date obowiazywania, zrodlo,
 date weryfikacji oraz sekcje **Co to oznacza dla Ciebie?** dla konkretnych grup
-(kursanci, szkoly, instruktorzy, kierowcy zawodowi).
+(kursanci, szkoly, instruktorzy, kierowcy zawodowi). Przycisk **Zobacz źródło**
+prowadzi wprost do dziennika, z ktorego zmiana pochodzi. To jedyne wyjscie z
+tresci strefy na zewnatrz i jest celowe: artykul, ktory nie pokazuje zrodla
+przepisu, kaze wierzyc na slowo.
 
 Najwazniejsze zmiany moga byc oznaczone jako alerty - pojawiaja sie na pulpicie
 i na stronie glownej strefy, a po wygasnieciu wracaja do zwyklej listy.
 
 Mozesz wlaczyc powiadomienia o nowych aktualnosciach dopasowane do wybranych
 kryteriow: kategoria, miasto, zakres, poziom wplywu albo tylko wazne alerty.
-
-## Oferty pracy
-
-Oferty pracy pochodza z firm transportowych, logistycznych i kurierskich. Kazda
-oferta pokazuje status firmy (niezweryfikowana, zweryfikowana albo partner
-Drively), typ umowy, wymagania, obowiazki, tryb pracy, wynagrodzenie i sposob
-kontaktu, a takze termin aplikowania, jesli zostal podany.
-
-Oferty mozesz **zapisywac** na osobna liste (tylko aktywne, jeszcze
-niewygasle). Mozesz tez utworzyc **alerty o pracy** - powiadomienia o nowych
-ofertach pasujacych do kryteriow: miasto, kategoria, typ oferty, typ umowy, tryb
-pracy i doswiadczenie. Alerty mozna wstrzymywac, wznawiac i usuwac.
-
-Oferty maja okno rekrutacji - po jego uplywie znikaja z listy. Autor oferty moze
-ja odswiezyc, zeby przedluzyc jej waznosc. Drively publikuje oferte, ale nie
-jest strona rekrutacji ani umowy - przy szczegolach jest o tym krotka
-informacja.
 
 ## Twoja droga do prawa jazdy
 
@@ -160,7 +148,7 @@ wokol jednego tematu:
 
 - **Egzamin** - checklisty egzaminacyjne, materialy do teorii i praktyki, najczestsze bledy, plan na ostatni tydzien i istotne zmiany prawne.
 - **Formalnosci** - kroki PKK i WORD, checklisty formalne, co robic po wyniku oraz krotki slowniczek pojec (m.in. PKK, WORD, OSK).
-- **Kariera kierowcy** - dla przyszlych kierowcow zawodowych: porownanie sciezek, dodatkowe kwalifikacje, materialy i oferty dla poczatkujacych, a takze kalkulator wymagan (kategorie, kwalifikacje, dokumenty, badania i kolejne kroki dla wybranego celu).
+- **Kariera kierowcy** - dla przyszlych kierowcow zawodowych: porownanie sciezek, dodatkowe kwalifikacje, materialy dla poczatkujacych, a takze kalkulator wymagan (kategorie, kwalifikacje, dokumenty, badania i kolejne kroki dla wybranego celu).
 - **Po zdaniu** - odbior dokumentow, pierwszy samochod, eksploatacja, bezpieczna jazda i slowniczek dla swiezego kierowcy.
 
 ## Narzedzia
@@ -187,42 +175,20 @@ trafiaja do skrzynki.
 ## Dla mnie i preferencje
 
 W **Preferencjach** ustawiasz miasto, etap kursu, kategorie prawa jazdy,
-preferowane tematy, kategorie nauki i typy ofert pracy. Mozesz tez wylaczyc
-rekomendacje ofert pracy (np. gdy uczysz sie prywatnie) i wlaczyc powiadomienia
+preferowane tematy i kategorie nauki. Mozesz tez wlaczyc powiadomienia
 z rekomendacjami.
 
-Strona **Dla mnie** na podstawie preferencji zbiera trzy sekcje: materialy
-dopasowane do etapu i tematow nauki, oferty pracy dopasowane do miasta,
-kategorii i typu oraz lokalne albo tematyczne zmiany prawne. Raz w tygodniu
-mozesz dostac w skrzynce podsumowanie nowych dopasowanych tresci.
-
-## Dodawanie wlasnych tresci
-
-Zalogowani uzytkownicy moga zglaszac wlasne **materialy** i **oferty pracy**
-przez formularze. Aktualnosci prawne dodaje tylko redakcja Drively.
-
-Kazde zgloszenie trafia najpierw do moderacji i pojawia sie publicznie dopiero
-po akceptacji. Zanim wyslesz formularz, widzisz zasady publikacji oraz swoj
-aktualny limit zgloszen (poziom zaufania, wykorzystanie dzienne i miesieczne).
-Obowiazuja:
-
-- odstep czasu miedzy kolejnymi zgloszeniami (obecnie 5 minut),
-- dzienne i miesieczne limity zalezne od poziomu zaufania autora - nowi autorzy maja ostrzejsze limity, a po opublikowanych tresciach limity rosna,
-- zasady tresci: pelne adresy URL, ograniczona liczba linkow w opisie, brak skracaczy linkow oraz zakaz obietnic typu gwarancja zdania egzaminu, kupienie prawa jazdy czy obejscie wymogow.
-
-Swoje zgloszenia sledzisz w **Moje zgloszenia**: widzisz status (oczekuje,
-wymaga poprawek, opublikowane, odrzucone), powod odrzucenia, notatke moderatora
-i historie zmian statusu. Przy statusie "Wymaga poprawek" notatka moderatora
-mowi, co poprawic. Opublikowana wlasna oferte pracy mozesz odswiezyc, zeby
-przedluzyc jej waznosc.
+Strona **Dla mnie** na podstawie preferencji zbiera dwie sekcje: materialy
+dopasowane do etapu i tematow nauki oraz lokalne albo tematyczne zmiany prawne.
+Raz w tygodniu mozesz dostac w skrzynce podsumowanie nowych dopasowanych tresci.
 
 ## Redakcja aktualności prawnych
 
-Wpisy z monitoringu źródeł prawnych trafiają do tej samej kolejki moderacji co
-zgłoszenia od ludzi, ale są w niej **oznaczone jako szkic automatyczny**.
-Różnica jest praktyczna, nie kosmetyczna: przy zgłoszeniu człowieka właściwą
-akcją jest „poproś o poprawki", bo jest komu je nanieść, a szkic automatyczny
-nie ma autora, który cokolwiek przeczyta.
+Wpisy z monitoringu źródeł prawnych trafiają do kolejki moderacji pod
+[`/strefa-kierowcy/moderacja/oczekujace`](../../apps/web/src/app/(dashboard)/strefa-kierowcy/moderacja/oczekujace/page.tsx)
+i są w niej **oznaczone jako szkic automatyczny**. To jedyna droga publikacji
+aktualności prawnych: nic nie trafia na stronę bez decyzji człowieka. Szkic nie
+ma autora, który przeczytałby prośbę o poprawki, więc redaktor nanosi je sam.
 
 Dlatego karta takiego szkicu ma formularz **„Popraw szkic"**: tytuł, zapowiedź,
 treść i podsumowanie dla kursantów, wypełnione tym, co jest w kolejce. Redaktor
@@ -232,13 +198,3 @@ wpis wyszedł taki, jaki przyszedł.
 
 Poprawienie nie jest akceptacją: szkic dalej czeka na decyzję. Nic nie
 publikuje się bez człowieka.
-
-## Zglaszanie tresci
-
-Kazda opublikowana tresc ma akcje **Zglos tresc**. Podajesz powod (spam,
-oszustwo, nieaktualne, blad merytoryczny, naruszenie regulaminu, inne) i
-opcjonalnie notatke. Jeden uzytkownik ma jedno zgloszenie na dana tresc - po
-zgloszeniu przycisk zmienia sie na "Zgloszono". Gdy tresc zbierze wystarczajaco
-duzo zgloszen, automatycznie wraca do moderacji i znika z listy do czasu
-decyzji. Zespol Drively przeglada nowe zgloszenia i zgloszone tresci w osobnych
-widokach moderacji.

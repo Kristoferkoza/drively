@@ -69,6 +69,8 @@ export default function StaffMemberScreen() {
                 deniedDescription="Nie masz uprawnień do danych kadry."
             >
                 <QueryState
+                    skeleton="detail"
+                    loadingLabel="Wczytuję dane pracownika"
                     isLoading={member.isLoading}
                     isError={!!member.error}
                     onRetry={member.refetch}

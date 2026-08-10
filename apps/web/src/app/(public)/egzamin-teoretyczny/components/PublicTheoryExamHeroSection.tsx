@@ -28,13 +28,9 @@ export const PublicTheoryExamHeroSection = () => (
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row">
-                    <Button asChild>
+                    <Button asChild icon={ArrowRight} iconPosition="end">
                         <Link href={publicRoutes.theoryExamStart.format()}>
                             Rozpocznij darmowy egzamin
-                            <ArrowRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                         </Link>
                     </Button>
                     <Button variant="outline" asChild>

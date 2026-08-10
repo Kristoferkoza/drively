@@ -5,7 +5,7 @@ is a hard stop, attribution cannot be poisoned, the response says nothing back,
 and there is no way to read a lead through the API at all.
 
 The rate-limit test patches ``SimpleRateThrottle.THROTTLE_RATES`` for the same
-reason the document-upload one does — DRF resolves that table at import time,
+reason the document-upload one does, DRF resolves that table at import time,
 so ``override_settings`` does not reliably reach it.
 """
 

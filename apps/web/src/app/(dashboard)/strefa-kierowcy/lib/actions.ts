@@ -3,15 +3,6 @@
 import type { FormState } from '@/types/formState';
 
 import {
-    createJobAlert as createJobAlertAction,
-    deleteJobAlert as deleteJobAlertAction,
-    toggleJobAlert as toggleJobAlertAction,
-} from './actions/jobAlerts';
-import {
-    removeSavedJobOffer as removeSavedJobOfferAction,
-    saveJobOffer as saveJobOfferAction,
-} from './actions/jobOfferInteractions';
-import {
     createLegalUpdateSubscription as createLegalUpdateSubscriptionAction,
     deleteLegalUpdateSubscription as deleteLegalUpdateSubscriptionAction,
     toggleLegalUpdateSubscription as toggleLegalUpdateSubscriptionAction,
@@ -25,7 +16,6 @@ import {
     saveMaterial as saveMaterialAction,
 } from './actions/materialInteractions';
 import {
-    resolveDriverZoneReports as resolveDriverZoneReportsAction,
     resolveDriverZoneSubmission as resolveDriverZoneSubmissionAction,
     reviseDriverZoneDraft as reviseDriverZoneDraftAction,
 } from './actions/moderation';
@@ -36,19 +26,10 @@ import {
     deleteReminder as deleteReminderAction,
     toggleReminder as toggleReminderAction,
 } from './actions/reminders';
-import { reportDriverZoneContent as reportDriverZoneContentAction } from './actions/reports';
-import {
-    renewJobOffer as renewJobOfferAction,
-    submitEducationalMaterial as submitEducationalMaterialAction,
-    submitJobOffer as submitJobOfferAction,
-} from './actions/submissions';
 import type {
     DraftRevisionFormState,
-    DriverZonePostKind,
-    JobAlertFormState,
     LegalUpdateSubscriptionFormState,
     ReminderFormState,
-    ReportModerationFormState,
     SubmissionModerationFormState,
 } from './schemas';
 
@@ -92,28 +73,6 @@ export const removeMaterialRating = async (
     formData?: FormData,
 ): Promise<void> => {
     await removeMaterialRatingAction(postUuid, formData);
-};
-
-export const createJobAlert = async (
-    previousState: JobAlertFormState,
-    formData: FormData,
-): Promise<JobAlertFormState> => {
-    return await createJobAlertAction(previousState, formData);
-};
-
-export const toggleJobAlert = async (
-    alertUuid: string,
-    isActive: boolean,
-    formData?: FormData,
-): Promise<void> => {
-    await toggleJobAlertAction(alertUuid, isActive, formData);
-};
-
-export const deleteJobAlert = async (
-    alertUuid: string,
-    formData?: FormData,
-): Promise<void> => {
-    await deleteJobAlertAction(alertUuid, formData);
 };
 
 export const createReminder = async (
@@ -171,51 +130,11 @@ export const deleteLegalUpdateSubscription = async (
     await deleteLegalUpdateSubscriptionAction(subscriptionUuid, formData);
 };
 
-export const saveJobOffer = async (
-    postUuid: string,
-    formData?: FormData,
-): Promise<void> => {
-    await saveJobOfferAction(postUuid, formData);
-};
-
-export const removeSavedJobOffer = async (
-    postUuid: string,
-    formData?: FormData,
-): Promise<void> => {
-    await removeSavedJobOfferAction(postUuid, formData);
-};
-
-export const reportDriverZoneContent = async (
-    postUuid: string,
-    kind: DriverZonePostKind,
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => {
-    return await reportDriverZoneContentAction(
-        postUuid,
-        kind,
-        previousState,
-        formData,
-    );
-};
-
 export const updateDriverZoneUserPreferences = async (
     previousState: FormState,
     formData: FormData,
 ): Promise<FormState> => {
     return await updateDriverZoneUserPreferencesAction(previousState, formData);
-};
-
-export const resolveDriverZoneReports = async (
-    postUuid: string,
-    previousState: ReportModerationFormState,
-    formData: FormData,
-): Promise<ReportModerationFormState> => {
-    return await resolveDriverZoneReportsAction(
-        postUuid,
-        previousState,
-        formData,
-    );
 };
 
 export const resolveDriverZoneSubmission = async (
@@ -228,27 +147,6 @@ export const resolveDriverZoneSubmission = async (
         previousState,
         formData,
     );
-};
-
-export const renewJobOffer = async (
-    postUuid: string,
-    formData?: FormData,
-): Promise<void> => {
-    await renewJobOfferAction(postUuid, formData);
-};
-
-export const submitEducationalMaterial = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => {
-    return await submitEducationalMaterialAction(previousState, formData);
-};
-
-export const submitJobOffer = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => {
-    return await submitJobOfferAction(previousState, formData);
 };
 
 export const reviseDriverZoneDraft = async (

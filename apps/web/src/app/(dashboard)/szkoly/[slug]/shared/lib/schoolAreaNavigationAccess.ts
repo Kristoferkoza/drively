@@ -5,7 +5,7 @@ import type { SchoolPolicy } from '@/lib/work-permissions/access';
 import type { SchoolFinanceTabKey } from './schoolAreaNavigationTypes';
 
 // Navigation gating asks the backend's resolved capability set (ABAC-04); only
-// single permission keys — layer-1 primitives the backend emits verbatim — are
+// single permission keys, layer-1 primitives the backend emits verbatim, are
 // read straight off the permission map. Hiding a tile is still not a security
 // boundary: every route and mutation is re-guarded server-side.
 export const canAccessStudentOperations = ({
@@ -19,7 +19,7 @@ export const canAccessSchoolProfileArea = () => true;
 
 // The operations hub is a union of three unrelated jobs; the backend registry
 // decides it (apps/schools/modules.py) and its presence in the payload is the
-// answer — restating the union here is how the two drifted before SHELL-01.
+// answer, restating the union here is how the two drifted before SHELL-01.
 export const canAccessOperationsHub = ({ modules }: SchoolPolicy) =>
     hasSchoolModule(modules, 'operations');
 

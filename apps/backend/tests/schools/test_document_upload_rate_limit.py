@@ -4,7 +4,7 @@ compromised or scripted account cannot flood storage with uploads.
 The production rate (DEFAULT_THROTTLE_RATES["document_upload"]) is generous; these
 tests patch the resolved throttle-rate table down to 1/min so the limit is
 reachable in two requests. Patching ``SimpleRateThrottle.THROTTLE_RATES`` directly
-is deterministic — DRF resolves that class attribute at import time, so an
+is deterministic, DRF resolves that class attribute at import time, so an
 ``@override_settings(REST_FRAMEWORK=...)`` does not reliably reach it.
 """
 

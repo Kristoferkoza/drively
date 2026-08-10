@@ -6,7 +6,7 @@ place they are held and the start and end hours of each class.
 
 The schedule is derived from the attendance record rather than from a separate
 plan: a class a student was marked at (present or not) is a class of their
-course. That keeps one source of truth — a plan that nobody attends and an
+course. That keeps one source of truth, a plan that nobody attends and an
 attendance list that nobody planned are exactly the two documents an inspection
 finds contradicting each other.
 

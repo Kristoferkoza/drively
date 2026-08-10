@@ -40,20 +40,6 @@ class DriverZoneModerationSubmissionSerializer(
         source="content_last_reviewed_at",
         allow_null=True,
     )
-    employerVerificationStatus = serializers.CharField(
-        source="employer_verification_status",
-        allow_blank=True,
-    )
-    employerVerificationStatusLabel = serializers.SerializerMethodField()
-    employerDescription = serializers.CharField(
-        source="employer_description",
-        allow_blank=True,
-    )
-    employerWebsiteUrl = serializers.URLField(
-        source="employer_website_url",
-        allow_blank=True,
-    )
-    externalUrl = serializers.URLField(source="external_url", allow_blank=True)
     legalScope = serializers.CharField(source="legal_scope", allow_blank=True)
     legalScopeLabel = serializers.SerializerMethodField()
     legalImpactLevel = serializers.CharField(
@@ -135,7 +121,6 @@ class DriverZoneModerationSubmissionSerializer(
         allow_null=True,
     )
     priceCurrency = serializers.CharField(source="price_currency", allow_blank=True)
-    purchaseUrl = serializers.URLField(source="purchase_url", allow_blank=True)
     isDrivelyIntermediated = serializers.BooleanField(
         source="is_drively_intermediated",
     )
@@ -151,7 +136,6 @@ class DriverZoneModerationSubmissionSerializer(
         source="author_school_name",
         allow_blank=True,
     )
-    authorUrl = serializers.URLField(source="author_url", allow_blank=True)
     authorBio = serializers.CharField(source="author_bio", allow_blank=True)
     authorVerificationStatus = serializers.CharField(
         source="author_verification_status",
@@ -159,35 +143,6 @@ class DriverZoneModerationSubmissionSerializer(
     )
     authorVerificationStatusLabel = serializers.SerializerMethodField()
     authorPublishedMaterialsCount = serializers.SerializerMethodField()
-    jobOfferType = serializers.CharField(source="job_offer_type", allow_blank=True)
-    jobOfferTypeLabel = serializers.SerializerMethodField()
-    jobContractType = serializers.CharField(source="job_contract_type", allow_blank=True)
-    jobContractTypeLabel = serializers.SerializerMethodField()
-    jobRequirements = serializers.CharField(
-        source="job_requirements",
-        allow_blank=True,
-    )
-    jobResponsibilities = serializers.CharField(
-        source="job_responsibilities",
-        allow_blank=True,
-    )
-    jobWorkMode = serializers.CharField(source="job_work_mode", allow_blank=True)
-    jobWorkModeLabel = serializers.SerializerMethodField()
-    jobWorkSystem = serializers.CharField(source="job_work_system", allow_blank=True)
-    jobSalary = serializers.CharField(source="job_salary", allow_blank=True)
-    jobSalaryMin = serializers.IntegerField(source="job_salary_min", allow_null=True)
-    jobSalaryMax = serializers.IntegerField(source="job_salary_max", allow_null=True)
-    jobBenefits = serializers.CharField(source="job_benefits", allow_blank=True)
-    jobApplicationDeadline = serializers.DateField(
-        source="job_application_deadline",
-        allow_null=True,
-    )
-    isRemoteRecruitment = serializers.BooleanField(source="is_remote_recruitment")
-    jobExperienceLevel = serializers.CharField(
-        source="job_experience_level",
-        allow_blank=True,
-    )
-    jobExperienceLevelLabel = serializers.SerializerMethodField()
     moderationNote = serializers.CharField(source="moderation_note", allow_blank=True)
     rejectionReason = serializers.CharField(
         source="rejection_reason",
@@ -195,10 +150,8 @@ class DriverZoneModerationSubmissionSerializer(
     )
     rejectionReasonLabel = serializers.SerializerMethodField()
     viewCount = serializers.IntegerField(source="view_count")
-    ctaClickCount = serializers.IntegerField(source="cta_click_count")
     tags = serializers.SerializerMethodField()
     statusHistory = serializers.SerializerMethodField()
-    expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
     createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
 
@@ -221,11 +174,6 @@ class DriverZoneModerationSubmissionSerializer(
             "contentFreshnessStatusLabel",
             "contentFreshnessNote",
             "contentLastReviewedAt",
-            "employerVerificationStatus",
-            "employerVerificationStatusLabel",
-            "employerDescription",
-            "employerWebsiteUrl",
-            "externalUrl",
             "legalScope",
             "legalScopeLabel",
             "legalImpactLevel",
@@ -263,7 +211,6 @@ class DriverZoneModerationSubmissionSerializer(
             "recommendedAfterProblem",
             "priceAmount",
             "priceCurrency",
-            "purchaseUrl",
             "isDrivelyIntermediated",
             "isPremiumIncluded",
             "requiresPayment",
@@ -274,36 +221,16 @@ class DriverZoneModerationSubmissionSerializer(
             "authorRole",
             "authorCity",
             "authorSchoolName",
-            "authorUrl",
             "authorBio",
             "authorVerificationStatus",
             "authorVerificationStatusLabel",
             "authorPublishedMaterialsCount",
-            "jobOfferType",
-            "jobOfferTypeLabel",
-            "jobContractType",
-            "jobContractTypeLabel",
-            "jobRequirements",
-            "jobResponsibilities",
-            "jobWorkMode",
-            "jobWorkModeLabel",
-            "jobWorkSystem",
-            "jobSalary",
-            "jobSalaryMin",
-            "jobSalaryMax",
-            "jobBenefits",
-            "jobApplicationDeadline",
-            "isRemoteRecruitment",
-            "jobExperienceLevel",
-            "jobExperienceLevelLabel",
             "moderationNote",
             "rejectionReason",
             "rejectionReasonLabel",
             "viewCount",
-            "ctaClickCount",
             "tags",
             "statusHistory",
-            "expiresAt",
             "createdAt",
             "updatedAt",
         )

@@ -137,7 +137,6 @@ def catalogue():
         name="OSK Kontraktowa",
         city="Warszawa",
         email="kontrakt@example.com",
-        rating=4.5,
         latitude=52.2297,
         longitude=21.0122,
     )

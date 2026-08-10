@@ -112,14 +112,14 @@ export const DrivingProgressCard = ({
                 </p>
             )}
 
-            <Button className="group mt-6 self-start" asChild>
-                <Link href={actionHref}>
-                    {actionLabel}
-                    <ArrowRight
-                        className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
-                        aria-hidden="true"
-                    />
-                </Link>
+            <Button
+                className="group mt-6 self-start"
+                asChild
+                icon={ArrowRight}
+                iconPosition="end"
+                iconClassName="size-4 shrink-0 transition-transform group-hover:translate-x-1"
+            >
+                <Link href={actionHref}>{actionLabel}</Link>
             </Button>
         </article>
     );

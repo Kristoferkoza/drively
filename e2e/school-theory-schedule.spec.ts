@@ -4,7 +4,7 @@ import { signInAs } from "./auth-state";
 import { trackPageTelemetry } from "./helpers";
 
 // L26-TEO-03: the course's theory schedule is a document the school can print.
-// The route is reached the way a user reaches it — from the student's card.
+// The route is reached the way a user reaches it, from the student's card.
 test("the theory schedule renders as a printable document", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
 

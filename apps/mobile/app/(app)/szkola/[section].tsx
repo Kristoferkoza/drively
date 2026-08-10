@@ -19,7 +19,7 @@ export default function SchoolWorkSectionPlaceholder() {
     const { status, activeSchool, refetch } = useActiveSchool();
 
     // The backend sends only the modules this membership reaches, so a slug
-    // that is not among them is exactly the denial case — one lookup, no
+    // that is not among them is exactly the denial case, one lookup, no
     // second copy of the rule (SHELL-01).
     const section = activeSchool
         ? getAccessibleSchoolWorkSections(activeSchool).find(

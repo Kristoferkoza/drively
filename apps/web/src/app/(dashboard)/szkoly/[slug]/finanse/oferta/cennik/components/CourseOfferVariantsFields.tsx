@@ -44,6 +44,7 @@ export const CourseOfferVariantsFields = ({
                     type="button"
                     variant="outline"
                     size="sm"
+                    icon={Plus}
                     onClick={() =>
                         append({
                             ...toCourseOfferFormVariant(),
@@ -53,7 +54,6 @@ export const CourseOfferVariantsFields = ({
                         })
                     }
                 >
-                    <Plus className="size-4 shrink-0" aria-hidden="true" />
                     Wariant
                 </Button>
             }
@@ -160,14 +160,10 @@ export const CourseOfferVariantsFields = ({
                                     type="button"
                                     variant="ghost"
                                     size="xs"
+                                    icon={Trash2}
                                     aria-label="Usuń wariant"
                                     onClick={() => remove(index)}
-                                >
-                                    <Trash2
-                                        className="size-4 shrink-0"
-                                        aria-hidden="true"
-                                    />
-                                </Button>
+                                ></Button>
                             </div>
                         </div>
                     ))}

@@ -98,6 +98,8 @@ export default function SchoolOfficeTasksScreen() {
                 ) : null}
 
                 <QueryState
+                    skeleton="list"
+                    loadingLabel="Wczytuję zadania"
                     isLoading={tasks.isLoading}
                     isError={!!tasks.error}
                     onRetry={tasks.refetch}

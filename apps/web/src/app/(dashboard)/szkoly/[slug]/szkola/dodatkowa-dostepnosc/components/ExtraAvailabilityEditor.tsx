@@ -23,7 +23,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
@@ -288,6 +287,7 @@ export const ExtraAvailabilityEditor = ({
                 </CardHeader>
                 <CardContent>
                     <form
+                        method="post"
                         ref={formRef}
                         className="space-y-4"
                         onSubmit={prepareSubmission}
@@ -371,16 +371,9 @@ export const ExtraAvailabilityEditor = ({
                         <Button
                             type="submit"
                             className="w-full sm:w-auto"
-                            disabled={pending || previewPending}
+                            icon={CalendarPlus}
+                            loading={pending || previewPending}
                         >
-                            {pending || previewPending ? (
-                                <Spinner />
-                            ) : (
-                                <CalendarPlus
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                            )}
                             Dodaj dodatkowy termin
                         </Button>
                     </form>

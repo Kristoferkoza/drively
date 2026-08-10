@@ -5,7 +5,7 @@ import type { SchoolAreaMetric } from '../components/SchoolAreaCard';
 import type { SchoolAreaDefinition } from './schoolAreaNavigation';
 
 // `import type` is erased at compile time, so pulling the metric type from a
-// component file does not import React runtime — this module stays testable
+// component file does not import React runtime, this module stays testable
 // under node:test.
 
 // The dashboard finances array is the current year in month order (Jan..Dec),

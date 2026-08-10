@@ -34,7 +34,6 @@ def _school(name: str, **offer_kwargs) -> DrivingSchool:
         street="ul. Testowa 1",
         email=f"{name.lower().replace(' ', '.')}@example.com",
         phone="+48 123 123 123",
-        rating=4.5,
         pass_rate=70,
         is_registry_verified=True,
     )

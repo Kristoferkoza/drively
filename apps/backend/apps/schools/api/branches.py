@@ -1,7 +1,7 @@
 """Branch (oddział) management for the settings panel (UST-02).
 
 The ``Branch`` model and its scope have existed since IDENT-02, but nothing let
-a school see or change its own branches — the structure was set by a migration
+a school see or change its own branches, the structure was set by a migration
 and then frozen. These endpoints are the missing door.
 
 Everything here is school-structure editing, so it is gated on managing school
@@ -54,7 +54,7 @@ class SchoolBranchListCreateView(APIView):
         # The model says every school has at least one branch, but nothing in
         # the product ever enforced it: ensure_default_branch is called by
         # the seed, by migration 0062 and lazily when a resource needs a home
-        # branch — so a school created after that migration has none until
+        # branch, so a school created after that migration has none until
         # someone adds a vehicle. Repairing it here, idempotently, means the
         # tab tells the truth instead of showing a school with no branches at
         # all - the same lazy repair resolve_membership_home_branch does.
@@ -152,7 +152,7 @@ class SchoolBranchDetailView(APIView):
 
         if branch.is_default:
             raise ValidationError(
-                "Nie można wyłączyć oddziału głównego — to jedyny oddział, "
+                "Nie można wyłączyć oddziału głównego: to jedyny oddział, "
                 "który szkoła ma zawsze.",
             )
 

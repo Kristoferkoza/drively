@@ -12,7 +12,6 @@ import { InputFormField } from '@/components/form-fields';
 import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
 
@@ -88,6 +87,7 @@ export const CheckEmailCard = ({
 
             <Form {...form}>
                 <form
+                    method="post"
                     onSubmit={handleResend}
                     className="space-y-4 text-left"
                     aria-label="Formularz ponownej wysyłki linku weryfikacyjnego"
@@ -111,21 +111,13 @@ export const CheckEmailCard = ({
                         </div>
                     )}
 
-                    <Button type="submit" className="w-full" disabled={pending}>
-                        {pending ? (
-                            <>
-                                <Spinner />
-                                Wysyłanie...
-                            </>
-                        ) : (
-                            <>
-                                <Repeat2
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                Wyślij link ponownie
-                            </>
-                        )}
+                    <Button
+                        type="submit"
+                        className="w-full"
+                        icon={Repeat2}
+                        loading={pending}
+                    >
+                        {pending ? 'Wysyłanie...' : 'Wyślij link ponownie'}
                     </Button>
 
                     <Button variant="outline" asChild className="w-full">

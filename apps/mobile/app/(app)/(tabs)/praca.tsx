@@ -43,7 +43,7 @@ export default function SchoolWorkHubScreen() {
         queryFn: () => fetchSchoolMembershipDetail(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    // Dashboard — heavier; one endpoint carries both the manager KPI summary
+    // Dashboard, heavier; one endpoint carries both the manager KPI summary
     // (permission-zeroed per section) and the instructor's own lessons. Fetch it
     // only when the user can see EITHER block, so a member with neither (rare)
     // pays nothing and gets no spurious spinner/error. Its own query so a failure

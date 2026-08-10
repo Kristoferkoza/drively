@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { fetchValidated } from '@/lib/api/client';
 
 // School-work dashboard summary. The backend SchoolDashboardSerializer
-// (GET /schools/memberships/{uuid}/dashboard/) returns a large payload — lesson
+// (GET /schools/memberships/{uuid}/dashboard/) returns a large payload, lesson
 // lists, staff/student/vehicle/review/pricing/finance summaries, availability.
 // D02 renders only the manager KPI summaries; every other key is stripped by
 // Zod (unknown keys are dropped), so the detailed lists land in their own D/E/F
@@ -39,11 +39,11 @@ const dashboardReviewsSchema = z.object({
     publicCount: z.number().int(),
     pendingCount: z.number().int(),
     hiddenCount: z.number().int(),
-    // latestReviews[] omitted here — the reviews screen renders it (G stack).
+    // latestReviews[] omitted here, the reviews screen renders it (G stack).
 });
 
 // Compact projection of the backend DrivingLessonSerializer (40+ fields incl.
-// action flags) — only what an instructor's dashboard row shows. The full lesson
+// action flags), only what an instructor's dashboard row shows. The full lesson
 // contract (status actions, documentation) lands with the lesson-detail screens
 // (D05+). Backend caps myToday/myPending at 6 each, so these are lists to render,
 // NOT totals to count.
@@ -64,7 +64,7 @@ export const schoolDashboardSchema = z.object({
     staff: dashboardStaffSchema,
     vehicles: dashboardVehiclesSchema,
     reviews: dashboardReviewsSchema,
-    // Instructor "self" sections — populated only when the membership has
+    // Instructor "self" sections, populated only when the membership has
     // canTeachLessons (else empty). SCHEDULED lessons today, and past SCHEDULED
     // lessons still awaiting completion.
     myTodayLessons: z.array(dashboardLessonSchema),

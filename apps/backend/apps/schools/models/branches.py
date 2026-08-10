@@ -13,7 +13,7 @@ class Branch(models.Model):
 
     Branch scope narrows staff access *inside* a school: a membership with
     ``all_branches=False`` reaches only resources of its assigned branches
-    (``SchoolStaffMembership.branches``). An empty branch set is never "all" —
+    (``SchoolStaffMembership.branches``). An empty branch set is never "all",
     ``all_branches`` is the explicit, fail-closed marker for school-wide access.
     Branch scope sits *inside* tenant scope, never instead of it.
     """

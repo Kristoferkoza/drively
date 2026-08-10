@@ -105,6 +105,8 @@ export const SchoolBranchList = ({
                                 variant="outline"
                                 size="sm"
                                 asChild
+                                icon={ArrowRight}
+                                iconPosition="end"
                             >
                                 <Link
                                     href={schoolRoutes.schoolBranch.format({
@@ -113,10 +115,6 @@ export const SchoolBranchList = ({
                                     })}
                                 >
                                     Szczegóły
-                                    <ArrowRight
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
                                 </Link>
                             </Button>
 
@@ -129,12 +127,9 @@ export const SchoolBranchList = ({
                                                 type="button"
                                                 variant="outline"
                                                 size="sm"
+                                                icon={Power}
                                                 disabled={pending}
                                             >
-                                                <Power
-                                                    className="size-4"
-                                                    aria-hidden="true"
-                                                />
                                                 Wyłącz oddział
                                             </Button>
                                         </AlertDialogTrigger>
@@ -146,7 +141,7 @@ export const SchoolBranchList = ({
                                                     {branch.name}?
                                                 </AlertDialogTitle>
                                                 <AlertDialogDescription>
-                                                    Historia oddziału zostaje —
+                                                    Historia oddziału zostaje,
                                                     lekcje, pojazdy i zapisy
                                                     nadal będą do niego
                                                     przypisane. Oddział

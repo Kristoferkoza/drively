@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
 
-// L26-LEX-02: the training contract. The act does not require it — both sides
+// L26-LEX-02: the training contract. The act does not require it, both sides
 // having the same piece of paper is the point.
 const studentContractSchema = z.object({
     templateVersion: z.string(),

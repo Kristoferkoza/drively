@@ -1,8 +1,8 @@
-"""ONB-01 — approving a join request grants what the admin chose, and no more.
+"""ONB-01, approving a join request grants what the admin chose, and no more.
 
 Approval used to write ``INSTRUCTOR_WORK_PERMISSIONS`` unconditionally: one
 click handed out thirteen permissions nobody picked, including the price list
-and the school settings. These tests pin the three things that replaced it —
+and the school settings. These tests pin the three things that replaced it,
 the grant is required, it is the admin's choice, and it cannot exceed the
 admin's own access.
 """
@@ -53,7 +53,7 @@ def _approve(client, school, join_request, payload):
 
 def test_approval_without_a_chosen_preset_is_rejected():
     """No body, no grant. The old endpoint answered a missing choice with the
-    instructor preset, which is the whole bug — a default is not a decision."""
+    instructor preset, which is the whole bug, a default is not a decision."""
     client, school, candidate, join_request = _setup()
 
     response = _approve(client, school, join_request, {})
@@ -110,7 +110,7 @@ def test_the_office_grant_does_not_smuggle_in_the_instructor_default():
 def test_an_approver_cannot_grant_permissions_they_lack():
     """The join code grants nothing on its own; an approval that can exceed the
     approver would give it teeth. A staff manager without finances registers a
-    second account, joins with the code, and approves it as the owner — this is
+    second account, joins with the code, and approves it as the owner, this is
     the door that closes."""
     staff_only = {
         **EMPTY_WORK_PERMISSIONS,
@@ -138,7 +138,7 @@ def test_an_approver_can_grant_a_subset_of_their_own_access():
 
 def test_a_pending_membership_reaches_nothing():
     """The grant lands with the approval, so the placeholder in between is inert
-    — and a membership stuck in `pending` for any other reason is too."""
+    , and a membership stuck in `pending` for any other reason is too."""
     school = create_school()
     user = create_user("pending-member@example.com")
     SchoolStaffMembership.objects.create(

@@ -36,7 +36,7 @@ class SchoolInstructorSettlementsView(APIView):
     """Hours and, for finance roles, amounts owed per instructor (L26-FIN-03).
 
     Reading hours is part of running lessons; reading money is not. The service
-    decides which of the two this membership gets — the panel only renders what
+    decides which of the two this membership gets, the panel only renders what
     it was given.
     """
 

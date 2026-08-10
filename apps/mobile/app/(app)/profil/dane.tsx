@@ -200,7 +200,7 @@ export default function PersonalDataScreen() {
                             {user?.email ?? '-'}
                         </Text>
                         <Text className="text-sm text-muted-foreground">
-                            Adresu e-mail nie zmienisz tutaj — jest powiązany z
+                            Adresu e-mail nie zmienisz tutaj, jest powiązany z
                             potwierdzeniem konta.
                         </Text>
                     </View>

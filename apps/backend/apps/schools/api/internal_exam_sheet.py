@@ -23,7 +23,7 @@ def _examiner_name(exam):
     """Who ran the exam, as the sheet has to name them.
 
     ``CourseExam.examiner`` is never assigned by any write path today, so the
-    person who signed is the only record of who examined — and a sheet with an
+    person who signed is the only record of who examined, and a sheet with an
     empty examiner line is not the document §§ 20-21 asks for.
     """
     for user in (getattr(exam.examiner, "user", None), exam.examiner_signed_by):

@@ -1,7 +1,7 @@
 """Retention of course document attachments (L26-SEC-02).
 
 An attachment is the most sensitive payload the platform stores: a scan of the
-student's own paperwork — PKK, a medical certificate (health data under art. 9
+student's own paperwork. PKK, a medical certificate (health data under art. 9
 GDPR), a guardian's consent. Nothing obliges a school to keep those scans once
 the course is over, so keeping them forever is the one option that is certainly
 wrong.
@@ -17,7 +17,7 @@ alive regardless of age; only a finished or suspended course lets them expire.
 
 The window is deliberately the same 24 months the lesson card gets under § 18
 of Dz.U. 2018 poz. 1885 (see ``lesson_documentation.retention``). That regime
-does not govern these scans — no statute names them — so this is a product
+does not govern these scans, no statute names them, so this is a product
 default chosen to match the shortest period already accepted in the product
 rather than to invent a second one. It is a knob, not a legal finding, and the
 legal review tracked in ``docs/backlog/prawo`` may move it.
@@ -58,13 +58,13 @@ def purge_expired_document_attachments(*, now=None) -> int:
     ``apps.schools.signals``, which is also why this deletes through the ORM
     instead of a raw query: the signal is the only thing that unlinks a file.
 
-    Idempotent — a purged attachment leaves no row, so a second run finds it no
+    Idempotent, a purged attachment leaves no row, so a second run finds it no
     longer.
     """
     cutoff = get_attachment_retention_cutoff(now or timezone.now())
 
     with global_scope():
         # ponytail: one batch per run. Chunk it if a purge ever spans tens of
-        # thousands of rows — the ORM loads each instance to fire the signal.
+        # thousands of rows, the ORM loads each instance to fire the signal.
         _total, per_model = get_expired_attachments(cutoff).delete()
     return per_model.get("schools.CourseDocumentAttachment", 0)

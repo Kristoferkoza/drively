@@ -10,15 +10,28 @@ import { Toaster } from '@/components/ui/sonner';
 import { BRAND_NAME } from '@/lib/brand';
 import { getSiteOrigin } from '@/lib/site-origin';
 
+// Polish validation messages for every schema (server: renderowanie i server actions).
+import '@/lib/zod-pl';
+
 const manrope = Manrope({
     variable: '--font-manrope',
     weight: ['400', '700'],
     subsets: ['latin', 'latin-ext'],
 });
 
-// Display face for headlines - confident, signage-like grotesk with full Polish support
+/*
+ * Display face for headlines: a confident, signage-like grotesk with full
+ * Polish support.
+ *
+ * The variable is named after the family, not after the role, exactly like
+ * Manrope above. `globals.css` owns the role mapping and reads
+ * `--font-heading: var(--font-archivo)`; publishing the face directly as
+ * `--font-heading` made that line overwrite the real value with an undefined
+ * one, so every heading in the product silently fell back to Manrope while the
+ * font was still being downloaded.
+ */
 const archivo = Archivo({
-    variable: '--font-heading',
+    variable: '--font-archivo',
     weight: ['400', '700'],
     subsets: ['latin', 'latin-ext'],
 });

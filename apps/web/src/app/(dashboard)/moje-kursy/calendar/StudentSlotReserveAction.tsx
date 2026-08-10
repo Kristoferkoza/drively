@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { Info, Send } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import type { FormState } from '@/types/formState';
@@ -66,12 +65,12 @@ export const StudentSlotReserveAction = ({
                 name="bookableSlotUuid"
                 value={bookableSlotUuid}
             />
-            <Button type="submit" disabled={pending} className="w-full">
-                {pending ? (
-                    <Spinner />
-                ) : (
-                    <Send className="size-4" aria-hidden="true" />
-                )}
+            <Button
+                type="submit"
+                icon={Send}
+                loading={pending}
+                className="w-full"
+            >
                 Zarezerwuj ten termin
             </Button>
         </form>

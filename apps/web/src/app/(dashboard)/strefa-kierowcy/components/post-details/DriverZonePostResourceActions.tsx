@@ -1,14 +1,10 @@
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 
 import type { DriverZonePost } from '../../lib/schemas';
-import { getDriverZonePostExternalActionLabel } from '../../lib/utils';
 import { CompletedMaterialButton } from '../CompletedMaterialButton';
-import { DriverZoneContentReportDialog } from '../DriverZoneContentReportDialog';
 import { DriverZoneMaterialCheckoutButton } from '../DriverZoneMaterialCheckoutButton';
-import { SavedJobOfferButton } from '../SavedJobOfferButton';
 import { SavedMaterialButton } from '../SavedMaterialButton';
 import { DriverZoneResourceActionLink } from './DriverZoneResourceActionLink';
-import { getDriverZoneCtaRedirectHref } from './helpers';
 
 interface DriverZonePostResourceActionsProps {
     post: DriverZonePost;
@@ -39,38 +35,11 @@ export const DriverZonePostResourceActions = ({
                 </>
             )}
 
-            {showPersonalActions && post.kind === 'JOB_OFFER' && (
-                <SavedJobOfferButton
-                    postUuid={post.uuid}
-                    isSaved={post.isSaved}
-                    className="w-full sm:w-auto"
-                />
-            )}
-
-            {post.externalUrl && (
-                <DriverZoneResourceActionLink
-                    href={getDriverZoneCtaRedirectHref(post.uuid, 'external')}
-                    label={getDriverZonePostExternalActionLabel(post)}
-                    icon={ArrowUpRight}
-                    variant="default"
-                    isExternal
-                />
-            )}
-
             {showPersonalActions && post.requiresPayment && (
                 <DriverZoneMaterialCheckoutButton
                     postUuid={post.uuid}
                     hasAccess={post.hasAccess}
                     className="w-full sm:w-auto"
-                />
-            )}
-
-            {post.purchaseUrl && !post.requiresPayment && (
-                <DriverZoneResourceActionLink
-                    href={getDriverZoneCtaRedirectHref(post.uuid, 'purchase')}
-                    label="Zobacz ofertę zakupu"
-                    icon={ArrowUpRight}
-                    isExternal
                 />
             )}
 
@@ -90,18 +59,21 @@ export const DriverZonePostResourceActions = ({
                 />
             )}
 
-            {showPersonalActions && (
-                <DriverZoneContentReportDialog
-                    postUuid={post.uuid}
-                    kind={post.kind}
-                    isReportedByMe={post.isReportedByMe}
-                    className="w-full sm:w-auto"
-                />
-            )}
-
+            {/*
+             * Straight to the source, not through a counting redirect.
+             *
+             * This is the one external link a Driver Zone post still offers: a
+             * legal update names the journal it came from, and the feature
+             * documentation promises it. The redirect endpoint that used to
+             * wrap it served five targets and had no route in the web app, so
+             * every one of them answered 404. Four targets left with external
+             * materials and the job board; wrapping the survivor in an endpoint
+             * would be machinery for one link, and nobody asked how many people
+             * click through to the journal.
+             */}
             {post.sourceUrl && (
                 <DriverZoneResourceActionLink
-                    href={getDriverZoneCtaRedirectHref(post.uuid, 'source')}
+                    href={post.sourceUrl}
                     label="Zobacz źródło"
                     icon={ArrowUpRight}
                     isExternal

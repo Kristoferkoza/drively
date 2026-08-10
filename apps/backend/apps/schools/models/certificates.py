@@ -106,7 +106,7 @@ class TrainingCompletionCertificateRefusal(models.Model):
         blank=True,
     )
     # Keys of the unmet statutory conditions, plus the measured values behind
-    # them — "theory attendance 60%" reads very differently from "no exam yet".
+    # them, "theory attendance 60%" reads very differently from "no exam yet".
     missing_requirements = models.JSONField(default=list, blank=True)
     requirements_snapshot = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

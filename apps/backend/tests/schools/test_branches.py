@@ -10,7 +10,7 @@ pytestmark = pytest.mark.django_db
 
 
 def test_ensure_default_branch_copies_school_address():
-    """The default branch inherits the school's address — same field-copy the
+    """The default branch inherits the school's address, same field-copy the
     0062 backfill migration performs for existing schools."""
     school = create_school("OSK Oddziały")
 
@@ -47,7 +47,7 @@ def test_school_cannot_have_two_default_branches():
 
 def test_membership_defaults_to_all_branches_fail_closed():
     """A fresh membership sees the whole school (all_branches=True) and carries
-    no explicit branch assignments — an empty branch set never means 'all'."""
+    no explicit branch assignments, an empty branch set never means 'all'."""
     user = create_user("branch-scope@example.com")
     school = create_school("OSK Scope")
 

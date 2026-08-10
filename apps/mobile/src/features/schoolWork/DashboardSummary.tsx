@@ -15,6 +15,7 @@ import {
     type CapabilityName,
 } from '@/lib/permissions/capabilities';
 import { type Capabilities } from '@/lib/permissions/workPermissions';
+import { plural } from '@/lib/plural';
 
 import { type SchoolDashboard } from './dashboardApi';
 
@@ -43,7 +44,7 @@ export function canSeeDashboardSummary(capabilities: Capabilities): boolean {
 // Manager KPI cards for the school-work home. Each card is gated by the same
 // section-view permission the backend uses to populate (vs. zero) its summary,
 // so we never show a misleading "0" to someone who simply can't view that area.
-// A pure instructor sees no cards here — their lesson-focused dashboard is D03.
+// A pure instructor sees no cards here, their lesson-focused dashboard is D03.
 export function DashboardSummary({
     capabilities,
     data,
@@ -70,7 +71,7 @@ export function DashboardSummary({
             value: String(totalCount),
             helper:
                 pendingCount > 0
-                    ? `Obecni: ${presentCount} · ${pendingCount} oczekuje`
+                    ? `Obecni: ${presentCount} · ${pendingCount} ${plural(pendingCount, 'oczekuje', 'oczekują', 'oczekuje')}`
                     : `Obecni: ${presentCount}`,
             icon: UserCog,
         });

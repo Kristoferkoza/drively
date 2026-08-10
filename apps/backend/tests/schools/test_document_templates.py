@@ -1,4 +1,4 @@
-"""L26-DOC-09 — versioned document templates.
+"""L26-DOC-09, versioned document templates.
 
 A template that is only a sentence cannot be checked. These tests hold the three
 promises the row asks for: a required field set with teeth, a declared section

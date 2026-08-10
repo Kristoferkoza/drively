@@ -11,7 +11,6 @@ import { EmailInput } from '@/components/inputs/EmailInput';
 import { PasswordInput } from '@/components/inputs/PasswordInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -53,6 +52,7 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
     return (
         <Form {...form}>
             <form
+                method="post"
                 onSubmit={handleSubmit}
                 className="space-y-4"
                 ref={formRef}
@@ -97,16 +97,14 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
                     <ErrorBox ref={alertRef}>{state.message}</ErrorBox>
                 )}
 
-                <Button type="submit" className="w-full" disabled={pending}>
+                <Button
+                    type="submit"
+                    className="w-full"
+                    icon={ArrowRightIcon}
+                    iconPosition="end"
+                    loading={pending}
+                >
                     Zaloguj się
-                    {pending ? (
-                        <Spinner />
-                    ) : (
-                        <ArrowRightIcon
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                    )}
                 </Button>
             </form>
         </Form>

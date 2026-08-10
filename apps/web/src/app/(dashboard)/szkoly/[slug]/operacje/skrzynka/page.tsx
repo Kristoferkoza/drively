@@ -8,7 +8,6 @@ import { isForbidden } from '@/server';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolOperationsInbox } from '../../lib/api';
-import { canAccessOperationsHub } from '../../shared/lib/schoolAreaNavigation';
 import { OperationsInboxList } from '../components/OperationsInboxList';
 import {
     parseOperationsInboxBucketFilter,
@@ -28,9 +27,9 @@ const SchoolOperationsInboxPage = async ({
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
     const [{ slug }, query] = await Promise.all([params, searchParams]);
-    const { schoolDetails } = await getSchoolAccessOrNotFound(slug);
-
-    if (!canAccessOperationsHub(schoolDetails)) notFound();
+    // Membership only. Whether this role reaches the operations module is the
+    // layout's answer, and it gives a named denial rather than a 404.
+    await getSchoolAccessOrNotFound(slug);
 
     // Page size comes from the URL, as in every other list in the product. The
     // hardcoded 25 disagreed with the pagination footer, which derives its
@@ -70,7 +69,7 @@ const SchoolOperationsInboxPage = async ({
                     Skrzynka spraw
                 </h2>
                 <p className="text-muted-foreground text-sm">
-                    Wszystko, co produkt potrafi wyliczyć z danych szkoły —
+                    Wszystko, co produkt potrafi wyliczyć z danych szkoły,
                     posortowane po tym, co pali się najbardziej.
                 </p>
             </div>

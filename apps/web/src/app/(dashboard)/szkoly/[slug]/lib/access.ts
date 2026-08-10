@@ -2,6 +2,7 @@ import 'server-only';
 
 import { notFound } from 'next/navigation';
 
+import { isSchoolUuidSpelling } from '@/lib/routes/school-reference';
 import {
     hasCapability,
     hasPermission,
@@ -9,6 +10,7 @@ import {
     type WorkPermissions,
 } from '@/lib/work-permissions';
 
+import type { DeniedRequirement } from '../shared/lib/areaDenial';
 import { getWorkSchoolDetails } from './api';
 import type { SchoolDetails } from './schemas';
 
@@ -26,6 +28,14 @@ type SchoolAccessRequirement = keyof SchoolAccessFlags;
 interface SchoolAccessOptions {
     requireAny?: readonly SchoolAccessRequirement[];
     requireCapabilitiesAny?: readonly CapabilityName[];
+    /**
+     * What to call the section when no single capability names it.
+     *
+     * Analytics is the case this exists for: three unrelated capabilities open
+     * it, so reporting the first would tell someone standing on `/analityka`
+     * that "Opinie i zdawalność" are outside their scope.
+     */
+    denyAs?: DeniedRequirement;
 }
 
 // The resolved view of one membership. Every non-primitive answer comes from the
@@ -97,6 +107,29 @@ const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
     };
 };
 
+/**
+ * Says "no such school" and leaves a trace that it happened.
+ *
+ * `notFound()` here runs after streaming has started, so Next cannot change the
+ * status and the response is a 200 carrying a "not found" page. Owner's
+ * decision, 2026-08-09: the status stays. Nobody reading the page can tell, and
+ * moving the check ahead of the render would touch the gate every school page
+ * goes through. What was actually missing is the signal: monitoring counts by
+ * response code, so today nothing records that somebody reached for a school
+ * that is not there. This line is that record.
+ */
+// A function declaration, not the arrow the rest of this file uses: TypeScript
+// narrows on a `never` return only when the declaration says so explicitly, and
+// the callers below rely on that to know the school is non-null afterwards.
+function schoolNotFound(
+    slug: string,
+    reason: 'uuid-spelling' | 'no-membership',
+): never {
+    console.warn('[school-not-found]', JSON.stringify({ slug, reason }));
+
+    notFound();
+}
+
 const hasSchoolAccessRequirement = (
     access: SchoolAccess,
     requirement: SchoolAccessRequirement,
@@ -135,12 +168,107 @@ const requireSchoolPermission = (
     return access;
 };
 
+/**
+ * The requirement a membership failed, so the screen can name it.
+ *
+ * Reported as the first entry of whichever list went unmet: these lists are
+ * any-of, and in every gate in the panel the first entry is the one the section
+ * is really about. Carrying it here rather than letting the page repeat the
+ * capability is what stops the message and the gate from drifting apart - the
+ * five hand-written denials that existed before had already described the same
+ * missing permission three different ways.
+ */
+export interface SchoolAreaDenied {
+    readonly kind: 'school-area-denied';
+    readonly requirement: DeniedRequirement;
+}
+
+export const isSchoolAreaDenied = (
+    result: SchoolAccess | SchoolAreaDenied,
+): result is SchoolAreaDenied =>
+    'kind' in result && result.kind === 'school-area-denied';
+
+const deniedRequirement = (
+    access: SchoolAccess,
+    options: SchoolAccessOptions,
+): DeniedRequirement | null => {
+    if (
+        options.requireCapabilitiesAny?.length &&
+        !options.requireCapabilitiesAny.some((capability) =>
+            hasCapability(access.capabilities, capability),
+        )
+    ) {
+        return options.denyAs ?? options.requireCapabilitiesAny[0];
+    }
+
+    if (
+        options.requireAny?.length &&
+        !options.requireAny.some((requirement) =>
+            hasSchoolAccessRequirement(access, requirement),
+        )
+    ) {
+        return options.denyAs ?? options.requireAny[0];
+    }
+
+    return null;
+};
+
+/**
+ * The school this route is about, or the reason this role may not open it.
+ *
+ * Replaces `getSchoolAccessOrNotFound` wherever a permission is required. The
+ * `notFound()` in that function is what the review of 2026-08-07 measured as 42
+ * false "Nie znaleziono strony" answers against 6 proper denials: a section that
+ * exists and is visible to the owner was telling everybody else the address was
+ * wrong. `notFound()` stays for the two cases where it is the truth - a school
+ * this account has no membership in, and the uuid spelling of an address.
+ *
+ * The page renders `SchoolAreaForbidden`, which keeps the module tabs, so the
+ * person can still reach the parts of the module they do have.
+ */
+export const getSchoolAccessOrForbidden = async (
+    slug: string,
+    options: SchoolAccessOptions = {},
+): Promise<SchoolAccess | SchoolAreaDenied> => {
+    if (isSchoolUuidSpelling(slug)) schoolNotFound(slug, 'uuid-spelling');
+
+    const schoolDetails = await getWorkSchoolDetails(slug);
+    if (!schoolDetails) schoolNotFound(slug, 'no-membership');
+
+    const access = buildSchoolAccess(schoolDetails);
+    const requirement = deniedRequirement(access, options);
+    if (requirement) {
+        return { kind: 'school-area-denied', requirement };
+    }
+
+    return access;
+};
+
+/**
+ * The panel addresses a school by slug, and only by slug.
+ *
+ * The API deliberately accepts either spelling (`build_school_lookup`,
+ * L26-STD-03: mobile sends the uuid it already stores), so a uuid in a web
+ * address used to load the page - just badly. It rendered with "Wybierz szkołę"
+ * where the school name belongs, because the breadcrumb has a slug to work with
+ * and nothing else. Two spellings of one address also mean two entries in
+ * history, two things to compare in a bug report, and one of them wrong.
+ *
+ * Owner's decision, 2026-08-08: the uuid spelling is not an address here.
+ * Checked before the fetch so it costs nothing, and safe to make strict now
+ * because nothing in the product still emits such a link - `panel_urls.py` on
+ * the backend builds every one of them from the slug, and mobile never opens the
+ * web panel (its `Linking.openURL` calls are mailto, tel, checkout and external
+ * driver-zone links only).
+ */
 export const getSchoolAccessOrNotFound = async (
-    uuid: string,
+    slug: string,
     options: SchoolAccessOptions = {},
 ): Promise<SchoolAccess> => {
-    const schoolDetails = await getWorkSchoolDetails(uuid);
-    if (!schoolDetails) notFound();
+    if (isSchoolUuidSpelling(slug)) schoolNotFound(slug, 'uuid-spelling');
+
+    const schoolDetails = await getWorkSchoolDetails(slug);
+    if (!schoolDetails) schoolNotFound(slug, 'no-membership');
 
     return requireSchoolPermission(buildSchoolAccess(schoolDetails), options);
 };

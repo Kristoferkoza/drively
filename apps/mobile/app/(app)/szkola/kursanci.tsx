@@ -86,6 +86,8 @@ export default function SchoolStudentsScreen() {
                 />
 
                 <QueryState
+                    skeleton="list"
+                    loadingLabel="Wczytuję kursantów"
                     isLoading={students.isLoading}
                     isError={!!students.error}
                     onRetry={students.refetch}

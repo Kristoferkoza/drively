@@ -9,9 +9,10 @@ import {
 
 // L26-DS-02: skala typograficzna z jawnymi rolami. Strażnik pilnuje, że rola
 // `label` istnieje jako token (nie klasa ad hoc) i że web i mobile mówią tą
-// samą skalą — walidator parytetu (DS-08) pokrywa wyłącznie kolory.
+// samą skalą, walidator parytetu (DS-08) pokrywa wyłącznie kolory.
 // Ścieżki literalne względem cwd runnera (`apps/web`).
 const globalsCss = readFileSync('src/app/globals.css', 'utf8');
+const layoutTsx = readFileSync('src/app/layout.tsx', 'utf8');
 const mobileTokens = JSON.parse(
     readFileSync('../mobile/src/theme/tokens.json', 'utf8'),
 ) as {
@@ -43,6 +44,41 @@ describe('font roles (name parity with mobile)', () => {
     it('mobile carries the same roles in tokens.json', () => {
         assert.ok(mobileTokens.fontFamily.heading[0].startsWith('Archivo'));
         assert.ok(mobileTokens.fontFamily.body[0].startsWith('Manrope'));
+    });
+
+    /*
+     * The alias above is half a contract, and the half that was checked was the
+     * half that was right. `--font-heading: var(--font-archivo)` passed for
+     * months while `next/font` published the face as `--font-heading` instead,
+     * so the alias overwrote the real value with an undefined one and Archivo
+     * rendered nowhere in the product. Both halves are read from the source
+     * now: whatever a role points at has to be a variable `layout.tsx` really
+     * declares.
+     */
+    it('every face a role points at is published by next/font', () => {
+        const declared = new Set(
+            [...layoutTsx.matchAll(/variable:\s*'(--font-[a-z-]+)'/g)].map(
+                (match) => match[1],
+            ),
+        );
+
+        const referenced = [
+            ...globalsCss.matchAll(
+                /--font-(?:heading|body|roboto):\s*var\((--font-[a-z-]+)\)/g,
+            ),
+        ].map((match) => match[1]);
+
+        assert.ok(
+            referenced.length >= 2,
+            'no role aliases found in globals.css',
+        );
+
+        for (const face of referenced) {
+            assert.ok(
+                declared.has(face),
+                `globals.css reads ${face}, which layout.tsx never publishes (declared: ${[...declared].join(', ')})`,
+            );
+        }
     });
 });
 

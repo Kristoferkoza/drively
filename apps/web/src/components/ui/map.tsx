@@ -332,26 +332,24 @@ const MapZoomControl = ({
                     type="button"
                     size="circle"
                     variant="secondary"
+                    icon={PlusIcon}
                     aria-label="Zoom in"
                     title="Zoom in"
                     className="border"
                     disabled={zoomLevel >= map.getMaxZoom()}
                     onClick={() => map.zoomIn()}
-                >
-                    <PlusIcon />
-                </Button>
+                ></Button>
                 <Button
                     type="button"
                     size="circle"
                     variant="secondary"
+                    icon={MinusIcon}
                     aria-label="Zoom out"
                     title="Zoom out"
                     className="border"
                     disabled={zoomLevel <= map.getMinZoom()}
                     onClick={() => map.zoomOut()}
-                >
-                    <MinusIcon />
-                </Button>
+                ></Button>
             </ButtonGroup>
         </MapControlContainer>
     );

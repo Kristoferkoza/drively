@@ -1,4 +1,4 @@
-"""L26-DOC-04 — history of generated documents.
+"""L26-DOC-04, history of generated documents.
 
 A printout is rendered from current data, which cannot answer "which version did
 the student get". These tests pin that a version is recorded once, that an

@@ -137,7 +137,7 @@ describe('buildScheduleDragSubmission', () => {
 
     // oneTime uses DELTA semantics: closures for the vacated part (original − new)
     // and extras for the gained part (new − original). These are disjoint by
-    // construction, so the backend's overlap validation accepts them — unlike a
+    // construction, so the backend's overlap validation accepts them, unlike a
     // full-original-closure + full-new-extra pair, which overlaps whenever the
     // ranges overlap (the normal move/resize case).
 

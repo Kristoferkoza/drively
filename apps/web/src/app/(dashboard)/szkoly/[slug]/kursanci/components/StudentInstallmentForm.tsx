@@ -67,8 +67,7 @@ export const StudentInstallmentForm = ({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="sm" variant="outline">
-                    <Plus className="size-4" aria-hidden="true" />
+                <Button size="sm" variant="outline" icon={Plus}>
                     Dodaj ratę
                 </Button>
             </DialogTrigger>
@@ -83,6 +82,7 @@ export const StudentInstallmentForm = ({
 
                 <Form {...form}>
                     <form
+                        method="post"
                         ref={formRef}
                         onSubmit={handleSubmit}
                         className="space-y-4"

@@ -57,7 +57,7 @@ def create_demo_vehicle_operations(*, school, now) -> None:
         now=now,
         inspection_days=380,
         insurance_days=340,
-        service_notes="Główne auto manualne do jazd kat. B w seedzie operacyjnym.",
+        service_notes="Główne auto manualne do jazd kat. B.",
     )
     update_vehicle_state(
         school=school,

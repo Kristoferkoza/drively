@@ -86,7 +86,7 @@ const STEP_COPY: Record<DocumentationStep, StepCopy> = {
     'ready-to-lock': {
         title: 'Karta gotowa do zamknięcia',
         description:
-            'Obie strony podpisały. Zamknięcie blokuje wpis — od tego momentu zmiana wymaga korekty z uzasadnieniem.',
+            'Obie strony podpisały. Zamknięcie blokuje wpis, od tego momentu zmiana wymaga korekty z uzasadnieniem.',
     },
     locked: {
         title: 'Karta zamknięta',

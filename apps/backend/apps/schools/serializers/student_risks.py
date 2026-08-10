@@ -187,7 +187,7 @@ def _append_payment_risks(risks, enrollment):
             category="PAYMENT",
             title="Płatność zwrócona w całości",
             description=(
-                "Kurs nie ma już pokrycia w płatności — ustal z kursantem dalszy "
+                "Kurs nie ma już pokrycia w płatności, ustal z kursantem dalszy "
                 "przebieg kursu i rozliczenie."
             ),
             action_label="Sprawdź rozliczenie",
@@ -202,7 +202,7 @@ def _append_payment_risks(risks, enrollment):
             category="PAYMENT",
             title="Płatność częściowo zwrócona",
             description=(
-                "Część płatności za kurs została zwrócona — sprawdź, czy zakres "
+                "Część płatności za kurs została zwrócona, sprawdź, czy zakres "
                 "kursu i rozliczenie są aktualne."
             ),
             action_label="Sprawdź rozliczenie",

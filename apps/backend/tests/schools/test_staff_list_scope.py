@@ -1,7 +1,7 @@
-"""L26-KAD-02 — instructor scope on the staff list, card and workload.
+"""L26-KAD-02, instructor scope on the staff list, card and workload.
 
 Least privilege: running the school means seeing the team, teaching in it does
-not. A member who only teaches reaches exactly one row — their own — instead of
+not. A member who only teaches reaches exactly one row, their own, instead of
 every colleague's contact data behind the single ``canViewStaff`` key.
 """
 
@@ -40,7 +40,7 @@ def _client(membership):
     return client
 
 
-# The instructor preset has no canViewStaff — the gap is about a school that
+# The instructor preset has no canViewStaff, the gap is about a school that
 # grants it by hand (e.g. so an instructor can see the team's schedule) and hands
 # over the whole team's contact data along with it.
 INSTRUCTOR_WITH_STAFF_VIEW = {**INSTRUCTOR_WORK_PERMISSIONS, "canViewStaff": True}
@@ -130,7 +130,7 @@ def test_the_scope_helper_passes_office_through_and_narrows_an_instructor():
 
 def test_a_hand_built_view_only_membership_keeps_the_team():
     """A hand-granted "Kadra: podglad" without an ABAC role still means the
-    same — narrowing belongs to a role, not to the absence of one."""
+    same, narrowing belongs to a role, not to the absence of one."""
     school, _, _, _ = _school_with_team()
     viewer = _member(school, "viewer", {"canViewStaff": True}, position="Koordynator")
 

@@ -61,7 +61,7 @@ describe('getCurrentMonthRevenue', () => {
     });
 });
 
-describe('getAreaMetrics — AN-02 data correctness', () => {
+describe('getAreaMetrics. AN-02 data correctness', () => {
     const dashboard = buildDashboard();
 
     it('queue KPIs use the real count, not the capped preview length', () => {

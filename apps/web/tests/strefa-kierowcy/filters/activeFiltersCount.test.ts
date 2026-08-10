@@ -25,31 +25,17 @@ const emptyValues: DriverZoneFilterValues = {
     zakres: '',
     poziomWplywu: '',
     alerty: '',
-    statusFirmy: '',
-    typPracy: '',
-    typUmowy: '',
-    trybPracy: '',
-    doswiadczenie: '',
-    wynagrodzenie: '',
     sortowanie: '',
 };
 
 const materialVisibility: DriverZoneFilterVisibility = {
     showMaterialFilters: true,
     showLegalUpdateFilters: false,
-    showJobOfferFilters: false,
 };
 
 const legalVisibility: DriverZoneFilterVisibility = {
     showMaterialFilters: false,
     showLegalUpdateFilters: true,
-    showJobOfferFilters: false,
-};
-
-const jobOfferVisibility: DriverZoneFilterVisibility = {
-    showMaterialFilters: false,
-    showLegalUpdateFilters: false,
-    showJobOfferFilters: true,
 };
 
 describe('getActiveSheetFiltersCount', () => {
@@ -60,10 +46,6 @@ describe('getActiveSheetFiltersCount', () => {
         );
         assert.equal(
             getActiveSheetFiltersCount(emptyValues, legalVisibility),
-            0,
-        );
-        assert.equal(
-            getActiveSheetFiltersCount(emptyValues, jobOfferVisibility),
             0,
         );
     });
@@ -91,17 +73,6 @@ describe('getActiveSheetFiltersCount', () => {
         assert.equal(getActiveSheetFiltersCount(values, legalVisibility), 3);
     });
 
-    it('counts active job offer filters', () => {
-        const values: DriverZoneFilterValues = {
-            ...emptyValues,
-            kategoria: 'B',
-            typUmowy: 'B2B',
-            trybPracy: 'remote',
-        };
-
-        assert.equal(getActiveSheetFiltersCount(values, jobOfferVisibility), 3);
-    });
-
     it('counts shared filters (tag, content freshness) in every variant', () => {
         const values: DriverZoneFilterValues = {
             ...emptyValues,
@@ -111,7 +82,6 @@ describe('getActiveSheetFiltersCount', () => {
 
         assert.equal(getActiveSheetFiltersCount(values, materialVisibility), 2);
         assert.equal(getActiveSheetFiltersCount(values, legalVisibility), 2);
-        assert.equal(getActiveSheetFiltersCount(values, jobOfferVisibility), 2);
     });
 
     it('counts kind-specific material selects (category, material type)', () => {
@@ -132,15 +102,5 @@ describe('getActiveSheetFiltersCount', () => {
         };
 
         assert.equal(getActiveSheetFiltersCount(values, legalVisibility), 2);
-    });
-
-    it('counts kind-specific job offer selects (city, job type)', () => {
-        const values: DriverZoneFilterValues = {
-            ...emptyValues,
-            miasto: 'Warszawa',
-            typPracy: 'INSTRUCTOR',
-        };
-
-        assert.equal(getActiveSheetFiltersCount(values, jobOfferVisibility), 2);
     });
 });

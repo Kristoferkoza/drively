@@ -1,29 +1,23 @@
 import 'server-only';
 
-import { query, queryRequired } from '@/server';
+import { queryRequired } from '@/server';
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
     driverZoneCareerGoalsResponseSchema,
-    driverZoneJobAlertsResponseSchema,
     driverZoneLegalUpdateSubscriptionsResponseSchema,
     driverZonePostFilterOptionsSchema,
-    driverZonePostSchema,
     driverZonePostsResponseSchema,
     driverZoneRecommendationsResponseSchema,
     driverZoneRemindersResponseSchema,
-    driverZoneSubmissionLimitsResponseSchema,
     driverZoneUserPreferencesSchema,
     type DriverZoneCareerGoal,
-    type DriverZoneJobAlert,
     type DriverZoneLegalUpdateSubscription,
-    type DriverZonePost,
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
     type DriverZonePostsResponse,
     type DriverZoneRecommendationsResponse,
     type DriverZoneReminder,
-    type DriverZoneSubmissionLimitStatus,
     type DriverZoneUserPreferences,
 } from '../schemas';
 import {
@@ -63,26 +57,6 @@ export const getCompletedDriverZoneMaterials = async (
     );
 };
 
-export const getSavedDriverZoneJobOffers = async (
-    params: DriverZonePaginationParams,
-): Promise<DriverZonePostsResponse> => {
-    return queryRequired(
-        driverZoneApiPaths.savedJobOffers.format(),
-        driverZonePostsResponseSchema,
-        { params: buildDriverZonePaginationParams(params) },
-    );
-};
-
-export const getDriverZonePost = async (
-    postUuid: string,
-): Promise<DriverZonePost | null> => {
-    return query(
-        driverZoneApiPaths.postDetail.format({ postUuid }),
-        driverZonePostSchema,
-        { nullableStatuses: [401, 403, 404] },
-    );
-};
-
 export const getDriverZoneCareerGoals = async (): Promise<
     DriverZoneCareerGoal[]
 > => {
@@ -113,16 +87,6 @@ export const getDriverZoneReminders = async (): Promise<
     );
 };
 
-export const getDriverZoneJobAlerts = async (): Promise<
-    DriverZoneJobAlert[]
-> => {
-    return queryRequired(
-        driverZoneApiPaths.jobAlerts.format(),
-        driverZoneJobAlertsResponseSchema,
-        { select: (response) => response.items },
-    );
-};
-
 export const getDriverZoneRecommendations =
     async (): Promise<DriverZoneRecommendationsResponse> => {
         return queryRequired(
@@ -146,15 +110,5 @@ export const getDriverZonePostFilterOptions = async (
         driverZoneApiPaths.postFilters.format(),
         driverZonePostFilterOptionsSchema,
         { params: { kind } },
-    );
-};
-
-export const getDriverZoneSubmissionLimits = async (): Promise<
-    DriverZoneSubmissionLimitStatus[]
-> => {
-    return queryRequired(
-        driverZoneApiPaths.submissionLimits.format(),
-        driverZoneSubmissionLimitsResponseSchema,
-        { select: (response) => response.items },
     );
 };

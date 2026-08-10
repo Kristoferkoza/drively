@@ -6,7 +6,7 @@ of the person examined. Until now the exam existed as a flag and a score.
 
 A signature is a fact with a time, not a checkbox: once given it is not taken
 back through this path, and the sheet cannot be signed by the examiner before
-the exam has a result — a signature under an empty result says nothing.
+the exam has a result, a signature under an empty result says nothing.
 """
 
 from django.utils import timezone

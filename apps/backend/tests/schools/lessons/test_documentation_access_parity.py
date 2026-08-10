@@ -1,10 +1,10 @@
-"""ABAC-01 slice 5 — golden parity test for lesson_documentation/access.py.
+"""ABAC-01 slice 5, golden parity test for lesson_documentation/access.py.
 
 The access helpers were refactored from raw single-permission-key checks to
 capability (layer 1) x object-scope (own lesson). This test freezes the ORIGINAL
 logic as an oracle and sweeps the full truth table of the relevant permission
 keys x lesson ownership, asserting the refactored functions agree on every
-combination. Any drift in authorization — a widened or narrowed gate — fails here.
+combination. Any drift in authorization, a widened or narrowed gate, fails here.
 
 Pure booleans over fakes: no DB, runs in the fast lane.
 """
@@ -157,7 +157,7 @@ def _oracle_lock_official_entry(m, lesson):
     )
 
 
-# (new function under test, oracle) pairs — all take (membership, lesson).
+# (new function under test, oracle) pairs, all take (membership, lesson).
 _LESSON_FUNCTIONS = [
     (access.can_view_lesson_documentation, _oracle_view_documentation),
     (access.can_view_lesson_teaching_note, _oracle_view_teaching_note),

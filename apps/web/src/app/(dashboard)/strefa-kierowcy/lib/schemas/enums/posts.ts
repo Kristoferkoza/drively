@@ -3,7 +3,6 @@ import { z } from 'zod';
 export const driverZonePostKindSchema = z.enum([
     'EDUCATIONAL_MATERIAL',
     'LEGAL_UPDATE',
-    'JOB_OFFER',
 ]);
 
 export type DriverZonePostKind = z.infer<typeof driverZonePostKindSchema>;

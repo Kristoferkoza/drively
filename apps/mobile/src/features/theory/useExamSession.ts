@@ -22,9 +22,9 @@ export type ExamPhase = 'read' | 'answer';
 
 export type ExamState =
     | 'loading' // restoring a stored session
-    | 'idle' // no session — show the start screen
+    | 'idle' // no session, show the start screen
     | 'running' // exam in progress
-    | 'done'; // finished/expired — show the result
+    | 'done'; // finished/expired, show the result
 
 // Drives the mock exam against the server-authoritative clock. The client only
 // renders countdowns off the payload deadlines and force-submits an empty answer
@@ -54,7 +54,7 @@ export function useExamSession(licenseCategory: string) {
         [licenseCategory],
     );
 
-    // Restore a stored session on mount (do NOT auto-create — creating burns a
+    // Restore a stored session on mount (do NOT auto-create, creating burns a
     // free daily attempt; the user starts explicitly).
     useEffect(() => {
         let active = true;
@@ -97,7 +97,7 @@ export function useExamSession(licenseCategory: string) {
                 );
                 applySession(next);
             } catch (e) {
-                // Stale question (server already advanced) — resync.
+                // Stale question (server already advanced), resync.
                 if (e instanceof ApiError && e.status === 409) {
                     try {
                         applySession(await fetchExamSession(session.sessionId));

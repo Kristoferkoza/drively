@@ -20,7 +20,6 @@ import { withListLimit } from '@/lib/listPage';
 const driverZonePostKindSchema = z.enum([
     'EDUCATIONAL_MATERIAL',
     'LEGAL_UPDATE',
-    'JOB_OFFER',
 ]);
 
 export type DriverZonePostKind = z.infer<typeof driverZonePostKindSchema>;
@@ -62,8 +61,6 @@ const driverZonePostDetailSchema = driverZonePostSchema.extend({
      */
     requiresPayment: z.boolean().default(false),
     hasAccess: z.boolean().default(true),
-    purchaseUrl: z.string().default(''),
-    externalUrl: z.string().default(''),
 });
 
 type DriverZonePostDetail = z.infer<typeof driverZonePostDetailSchema>;

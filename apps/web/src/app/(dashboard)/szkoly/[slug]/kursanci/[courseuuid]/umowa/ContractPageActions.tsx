@@ -14,20 +14,20 @@ export const ContractPageActions = ({ backHref }: { backHref: string }) => (
         <div className="space-y-1">
             <h1 className="text-xl font-bold">Umowa o szkolenie</h1>
             <p className="text-muted-foreground text-sm">
-                Ustawa nie wymaga pisemnej umowy — ten dokument porządkuje to,
-                co szkoła i kursant i tak ustalili. Wydruk podpisują obie
-                strony.
+                Ustawa nie wymaga pisemnej umowy, ten dokument porządkuje to, co
+                szkoła i kursant i tak ustalili. Wydruk podpisują obie strony.
             </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
-            <Button asChild variant="outline" size="sm">
-                <Link href={backHref}>
-                    <ArrowLeft className="size-4" aria-hidden="true" />
-                    Wróć do kursanta
-                </Link>
+            <Button asChild variant="outline" size="sm" icon={ArrowLeft}>
+                <Link href={backHref}>Wróć do kursanta</Link>
             </Button>
-            <Button type="button" size="sm" onClick={() => window.print()}>
-                <Printer className="size-4" aria-hidden="true" />
+            <Button
+                type="button"
+                size="sm"
+                icon={Printer}
+                onClick={() => window.print()}
+            >
                 Drukuj / zapisz PDF
             </Button>
         </div>

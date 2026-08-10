@@ -101,22 +101,19 @@ const ProbationPeriodPage = () => {
             </div>
 
             <div className="flex flex-wrap gap-3">
-                <Button asChild>
+                <Button asChild icon={AlarmClock}>
                     <Link href={driverZoneRoutes.driverReminders.format()}>
-                        <AlarmClock
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
                         Ustaw przypomnienie
                     </Link>
                 </Button>
-                <Button asChild variant="outline">
+                <Button
+                    asChild
+                    variant="outline"
+                    icon={ArrowRight}
+                    iconPosition="end"
+                >
                     <Link href={driverZoneRoutes.afterPassing.format()}>
                         Materiały po zdaniu
-                        <ArrowRight
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
                     </Link>
                 </Button>
             </div>

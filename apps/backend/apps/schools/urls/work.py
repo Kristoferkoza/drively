@@ -23,6 +23,7 @@ from ..api.course_chat import (
     SchoolCourseChatView,
 )
 from ..api.documents import (
+    SchoolCourseDocumentAttachmentDownloadView,
     SchoolCourseDocumentDetailView,
     SchoolCourseDocumentListView,
     SchoolCourseDocumentUploadView,
@@ -157,6 +158,12 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/documents/<uuid:document_uuid>/upload/",
         SchoolCourseDocumentUploadView.as_view(),
         name="school-course-document-upload",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/documents/<uuid:document_uuid>"
+        "/attachments/<uuid:attachment_uuid>/",
+        SchoolCourseDocumentAttachmentDownloadView.as_view(),
+        name="school-course-document-attachment",
     ),
     path(
         "memberships/<slug:school_uuid>/lessons/options/",

@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { QueryState } from './QueryState';
 
-// QueryState is provider-free (pure UI), so render it bare — no need for the
+// QueryState is provider-free (pure UI), so render it bare, no need for the
 // app provider stack, and it avoids the SessionProvider async-effect noise.
 
 function Child() {
@@ -30,6 +30,53 @@ describe('QueryState', () => {
         );
 
         expect(screen.queryByText('zawartość')).toBeNull();
+    });
+
+    // The spinner stays the default on purpose: a screen gets the skeleton only
+    // once somebody has decided which shape its content is.
+    it('keeps the spinner when no skeleton shape is given', () => {
+        render(
+            <QueryState isLoading isError={false}>
+                <Child />
+            </QueryState>,
+        );
+
+        expect(screen.queryByTestId('skeleton')).toBeNull();
+        expect(screen.getByLabelText('Wczytuję dane')).toBeTruthy();
+    });
+
+    it('shows placeholder blocks in the shape the screen asked for', () => {
+        render(
+            <QueryState
+                isLoading
+                isError={false}
+                skeleton="list"
+                loadingLabel="Wczytuję kursy"
+            >
+                <Child />
+            </QueryState>,
+        );
+
+        expect(screen.queryByText('zawartość')).toBeNull();
+        expect(screen.getByLabelText('Wczytuję kursy')).toBeTruthy();
+    });
+
+    // The blocks carry no meaning, so the wait has to be named in text. Without
+    // this the screen reader would hear nothing at all while the screen loads.
+    it('names the wait even though the blocks are hidden from the reader', () => {
+        render(
+            <QueryState
+                isLoading
+                isError={false}
+                skeleton="detail"
+                loadingLabel="Wczytuję kartę kursanta"
+            >
+                <Child />
+            </QueryState>,
+        );
+
+        const status = screen.getByLabelText('Wczytuję kartę kursanta');
+        expect(status.props.accessibilityRole).toBe('progressbar');
     });
 
     it('shows the error message and calls onRetry', () => {

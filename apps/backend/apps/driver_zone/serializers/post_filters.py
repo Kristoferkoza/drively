@@ -76,52 +76,7 @@ class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
         source="content_freshness_statuses",
         many=True,
     )
-    employerVerificationStatuses = DriverZoneFilterOptionSerializer(
-        source="employer_verification_statuses",
-        many=True,
-    )
-    jobOfferTypes = DriverZoneFilterOptionSerializer(
-        source="job_offer_types",
-        many=True,
-    )
-    jobContractTypes = DriverZoneFilterOptionSerializer(
-        source="job_contract_types",
-        many=True,
-    )
-    jobWorkModes = DriverZoneFilterOptionSerializer(
-        source="job_work_modes",
-        many=True,
-    )
-    jobExperienceLevels = DriverZoneFilterOptionSerializer(
-        source="job_experience_levels",
-        many=True,
-    )
-    jobSalaryRanges = DriverZoneFilterOptionSerializer(
-        source="job_salary_ranges",
-        many=True,
-    )
     tags = DriverZoneFilterOptionSerializer(many=True)
-
-
-class DriverZoneSubmissionLimitStatusSerializer(serializers.Serializer):
-    kind = serializers.CharField()
-    kindLabel = serializers.CharField(source="kind_label")
-    trustLevel = serializers.CharField(source="trust_level")
-    trustLevelLabel = serializers.CharField(source="trust_level_label")
-    dailyLimit = serializers.IntegerField(source="daily_limit")
-    dailyUsed = serializers.IntegerField(source="daily_used")
-    monthlyLimit = serializers.IntegerField(source="monthly_limit")
-    monthlyUsed = serializers.IntegerField(source="monthly_used")
-    cooldownSeconds = serializers.IntegerField(source="cooldown_seconds")
-    cooldownRemainingSeconds = serializers.IntegerField(
-        source="cooldown_remaining_seconds",
-    )
-    canSubmit = serializers.BooleanField(source="can_submit")
-    blockingReason = serializers.CharField(source="blocking_reason")
-
-
-class DriverZoneSubmissionLimitStatusListSerializer(serializers.Serializer):
-    items = DriverZoneSubmissionLimitStatusSerializer(many=True)
 
 
 def get_driver_zone_kind_payload():

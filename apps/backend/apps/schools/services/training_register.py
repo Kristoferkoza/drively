@@ -1,4 +1,4 @@
-"""The training register — książka ewidencji osób szkolonych (L26-DOC-08).
+"""The training register, książka ewidencji osób szkolonych (L26-DOC-08).
 
 § 6 of the training regulation (Dz.U. 2016 poz. 280) has the school keep a
 register of the people it trains; § 17 requires the realised hours and the date
@@ -6,12 +6,12 @@ to be entered once training ends *or is interrupted*. The register is kept for
 ten years.
 
 The register is derived, not stored. Every column the regulation asks for
-already lives on the enrollment, the student and the instructor membership — a
+already lives on the enrollment, the student and the instructor membership, a
 parallel table would be a second copy of the same facts, free to drift from the
 one the panel actually works with. What the closing event snapshots (L26-KUR-03)
 is what the register shows; open courses report their running totals and say so.
 
-The ordinal counts within the year training started, in start-date order — the
+The ordinal counts within the year training started, in start-date order, the
 way a paper register runs one book per year. Numbering per year rather than per
 school keeps an entry's number the same whether the whole register or a single
 year is on screen; a number that moved with a filter would be no number at all.
@@ -23,11 +23,9 @@ have to protect for ten years.
 
 from ..models import CourseClosureReason
 from ..presenters.users import get_user_display_name
+from .print_templates import working_layout_label
 
-REGISTER_VERSION = (
-    "książka ewidencji osób szkolonych · układ roboczy v1 (2026-07) — "
-    "oczekuje na potwierdzenie praktyków OSK"
-)
+REGISTER_VERSION = working_layout_label("książka ewidencji osób szkolonych")
 
 LEGAL_BASIS = (
     "§ 6 i § 17 rozporządzenia w sprawie szkolenia osób ubiegających się "
@@ -37,13 +35,16 @@ LEGAL_BASIS = (
 _CLOSURE_LABELS = dict(CourseClosureReason.choices)
 
 
-def _entry(enrollment, ordinal):
+def _entry(enrollment, ordinal, entry_year):
     user = enrollment.user
     instructor = enrollment.assigned_instructor
     closed = enrollment.closed_at is not None
 
     return {
         "ordinal": ordinal,
+        # The year the ordinal counts within, so the table can show where one
+        # book ends and the next begins instead of printing two rows numbered 1.
+        "registerYear": entry_year,
         "enrollmentUuid": enrollment.uuid,
         "fullName": get_user_display_name(user),
         "birthDate": user.birth_date,
@@ -84,7 +85,7 @@ def build_training_register(school, *, enrollments, year=None) -> dict:
         ordinals[entry_year] = ordinals.get(entry_year, 0) + 1
         if year is not None and entry_year != year:
             continue
-        entries.append(_entry(enrollment, ordinals[entry_year]))
+        entries.append(_entry(enrollment, ordinals[entry_year], entry_year))
 
     closed_count = sum(1 for entry in entries if entry["isClosed"])
 

@@ -126,31 +126,33 @@ const DriverZoneMaterialComparisonPage = async () => {
                     </p>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-2 sm:flex-row">
-                    <Button asChild size="sm" variant="outline">
-                        <Link href={paidMaterialsHref}>
-                            Płatne materiały
-                            <ArrowRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </Link>
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        icon={ArrowRight}
+                        iconPosition="end"
+                    >
+                        <Link href={paidMaterialsHref}>Płatne materiały</Link>
                     </Button>
-                    <Button asChild size="sm" variant="outline">
-                        <Link href={freemiumMaterialsHref}>
-                            Freemium
-                            <ArrowRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </Link>
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        icon={ArrowRight}
+                        iconPosition="end"
+                    >
+                        <Link href={freemiumMaterialsHref}>Freemium</Link>
                     </Button>
-                    <Button asChild size="sm" variant="outline">
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        icon={ArrowRight}
+                        iconPosition="end"
+                    >
                         <Link href={comparisonMaterialsHref}>
                             Materiały z porównywarki
-                            <ArrowRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                         </Link>
                     </Button>
                 </CardContent>

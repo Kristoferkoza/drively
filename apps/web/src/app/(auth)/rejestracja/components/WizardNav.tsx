@@ -26,25 +26,23 @@ export const WizardNav = ({
                 <Button
                     type="button"
                     variant="outline"
+                    icon={ArrowLeft}
                     onClick={onBack}
                     disabled={pending}
                 >
-                    <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
                     {isFirst ? 'Powrót' : 'Wstecz'}
                 </Button>
 
                 {!isLast ? (
                     <Button
                         type="button"
+                        icon={ArrowRight}
+                        iconPosition="end"
                         className="flex-1"
                         onClick={onNext}
                         disabled={pending}
                     >
                         Dalej
-                        <ArrowRight
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
                     </Button>
                 ) : (
                     <Button type="submit" className="flex-1" disabled={pending}>

@@ -12,7 +12,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -219,18 +218,17 @@ const AvailabilityDayRow = ({
                     type="button"
                     variant="ghost"
                     size="sm"
+                    icon={ChevronDown}
+                    iconPosition="end"
+                    iconClassName={cn(
+                        'transition-transform',
+                        isOpen && 'rotate-180',
+                    )}
                     onClick={onToggleOpen}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                 >
                     {isOpen ? 'Zwiń' : 'Zmień godziny'}
-                    <ChevronDown
-                        className={cn(
-                            'size-4 transition-transform',
-                            isOpen && 'rotate-180',
-                        )}
-                        aria-hidden="true"
-                    />
                 </Button>
             </div>
 
@@ -269,16 +267,12 @@ const AvailabilityDayRow = ({
                                 type="button"
                                 variant="outline"
                                 size="circle"
+                                icon={Trash2}
                                 className="justify-self-start sm:mb-0 sm:justify-self-auto"
                                 onClick={() => removeRange(index)}
                                 disabled={ranges.length <= 1}
                                 aria-label={`Usuń zakres godzin, ${getDayLabel(day)}`}
-                            >
-                                <Trash2
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                            </Button>
+                            ></Button>
                         </div>
                     );
                 })}
@@ -363,6 +357,7 @@ export const AvailabilityWeeklyEditor = ({
             <CardContent>
                 <Form {...form}>
                     <form
+                        method="post"
                         ref={formRef}
                         onSubmit={handleSubmit}
                         className="space-y-4"
@@ -411,15 +406,7 @@ export const AvailabilityWeeklyEditor = ({
                         </div>
 
                         <div className="flex justify-end">
-                            <Button type="submit" disabled={pending}>
-                                {pending ? (
-                                    <Spinner />
-                                ) : (
-                                    <Save
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                )}
+                            <Button type="submit" icon={Save} loading={pending}>
                                 Zapisz godziny
                             </Button>
                         </div>

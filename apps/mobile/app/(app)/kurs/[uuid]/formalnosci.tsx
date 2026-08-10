@@ -32,7 +32,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 /**
- * "Formalności" — what the course still needs from the learner.
+ * "Formalności", what the course still needs from the learner.
  *
  * The panel shows the same material as a checklist an employee ticks; here it
  * is ordered by whose move it is. What the learner has to do comes first, the

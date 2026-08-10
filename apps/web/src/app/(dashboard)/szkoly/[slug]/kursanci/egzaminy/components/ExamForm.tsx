@@ -7,7 +7,6 @@ import { Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
 import { useDialogFormReset } from '@/hooks/useDialogFormReset';
@@ -70,6 +69,7 @@ export const ExamForm = ({
     return (
         <Form {...form}>
             <form
+                method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="space-y-5"
@@ -90,16 +90,10 @@ export const ExamForm = ({
                 <DialogFooter>
                     <Button
                         type="submit"
-                        disabled={pending || (!exam && students.length === 0)}
+                        icon={Save}
+                        loading={pending}
+                        disabled={!exam && students.length === 0}
                     >
-                        {pending ? (
-                            <Spinner />
-                        ) : (
-                            <Save
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                        )}
                         {exam ? 'Zapisz zmiany' : 'Dodaj egzamin'}
                     </Button>
                 </DialogFooter>

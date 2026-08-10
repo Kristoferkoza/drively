@@ -18,15 +18,11 @@ export const CTASection = () => (
 
             <Button
                 asChild
+                icon={ArrowRight}
+                iconPosition="end"
                 className="bg-white text-blue-600 hover:bg-white/90 hover:text-blue-600"
             >
-                <Link href="/rejestracja">
-                    Załóż darmowe konto
-                    <ArrowRight
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
-                </Link>
+                <Link href="/rejestracja">Załóż darmowe konto</Link>
             </Button>
 
             <p className="mt-5 text-sm text-white/60">

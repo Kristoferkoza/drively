@@ -212,7 +212,7 @@ def create_demo_school_data(
     )
     # L26-DOC-07: the certificate and its printout only exist once a manager has
     # signed one, so a demo without an issued certificate leaves both screens
-    # empty. This goes through the statutory gate rather than around it — if the
+    # empty. This goes through the statutory gate rather than around it, if the
     # demo student stopped meeting the conditions, the seed would stop issuing
     # it, which is the correct thing to notice.
     _issue_demo_completion_certificate(enrollments.get("passed_b"), manager)

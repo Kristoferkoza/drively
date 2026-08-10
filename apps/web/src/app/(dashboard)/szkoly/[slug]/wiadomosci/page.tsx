@@ -6,7 +6,8 @@ import { EmptyState } from '@/components/EmptyState';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../lib/access';
+import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
+import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { ThreadListItem } from './components/ThreadListItem';
 import { getSchoolChatThreads } from './lib/api';
 
@@ -20,9 +21,17 @@ const SchoolMessagesPage = async ({
     params: Promise<{ slug: string }>;
 }) => {
     const { slug } = await params;
-    await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['chat:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     const threads = await getSchoolChatThreads(slug);
 

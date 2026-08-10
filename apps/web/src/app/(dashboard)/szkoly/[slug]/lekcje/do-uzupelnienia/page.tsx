@@ -2,8 +2,12 @@ import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
 import { getSchoolLessonSchedulingOptions } from '../../lib/api';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { fetchOutstandingDocumentation } from '../lib/api';
 import { loadOutstandingDocsSearchParams } from '../lib/searchParams';
 import { OutstandingDocsTable } from './components/OutstandingDocsTable';
@@ -26,9 +30,17 @@ const OutstandingDocsPage = async ({
         loadOutstandingDocsSearchParams(searchParams),
     ]);
 
-    await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['action:view_lesson_documentation'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     const [response, schedulingOptions] = await Promise.all([
         fetchOutstandingDocumentation(slug, {

@@ -21,10 +21,10 @@ export const CheckoutHeader = ({ courseUuid }: CheckoutHeaderProps) => {
                 className="shrink-0"
                 aria-label="Wróć"
                 asChild
+                icon={ArrowLeft}
+                iconClassName="size-5 shrink-0"
             >
-                <Link href={href}>
-                    <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
-                </Link>
+                <Link href={href}></Link>
             </Button>
 
             <div>

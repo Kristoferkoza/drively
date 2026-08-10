@@ -55,7 +55,7 @@ def create_background_availability(
                     starts_at=_parse_time(starts_at),
                     ends_at=_parse_time(ends_at),
                     is_available=True,
-                    note="Grafik instruktora tła w seedzie demo.",
+                    note="Podstawowy grafik pracy instruktora.",
                 )
                 if scenario_key:
                     register(scenario_key, slot)
@@ -79,6 +79,6 @@ def _create_leave_absence(*, school, instructor, now, scenario_key: str) -> None
             value=value,
             starts_at="08:00",
             ends_at="18:00",
-            note="Urlop instruktora tła w seedzie demo - termin niedostępny do zapisów.",
+            note="Urlop instruktora, termin niedostępny do zapisów.",
             scenario_key=scenario_key,
         )

@@ -20,10 +20,10 @@ export const CourseEnrollmentHeader = ({
             className="shrink-0"
             aria-label="Wróć"
             asChild
+            icon={ArrowLeft}
+            iconClassName="size-5 shrink-0"
         >
-            <Link href={searchRoutes.school.format({ schoolUuid })}>
-                <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
-            </Link>
+            <Link href={searchRoutes.school.format({ schoolUuid })}></Link>
         </Button>
 
         <div>

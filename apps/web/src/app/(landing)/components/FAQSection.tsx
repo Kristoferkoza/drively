@@ -16,7 +16,13 @@ interface Faq {
 const faqs: Faq[] = [
     {
         question: 'Czy aplikacja jest naprawdę darmowa?',
-        answer: `Tak! Dostęp do pełnej bazy pytań egzaminacyjnych i symulacji egzaminu jest bezpłatny. Opcjonalnie możesz dokupić dodatkowe materiały edukacyjne w Strefie Kierowcy, ale nie są one wymagane do zdania egzaminu teorii.`,
+        // Until 2026-08-08 this answered "Tak!" and named the paid part as
+        // optional Driver Zone extras. Measured against the backend, an account
+        // without theory access gets 403 on the question bank, on quick review
+        // and on mistake review, and one mock exam a day - so the paid part is
+        // the core of learning theory, not an extra. Naming that here is
+        // cheaper than a customer finding out after signing up.
+        answer: `Konto i jeden pełny egzamin próbny dziennie są bezpłatne. Nauka bez limitu, cała baza pytań, powtórka błędów i ćwiczenia po kategoriach, wymaga dostępu do nauki teorii. Materiały w Strefie Kierowcy kupujesz osobno.`,
     },
     {
         question: 'Czy pytania są aktualne?',

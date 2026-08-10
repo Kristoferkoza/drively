@@ -9,7 +9,6 @@ import { SubmissionModerationActions } from './SubmissionModerationActions';
 import { SubmissionModerationBadges } from './SubmissionModerationBadges';
 import { SubmissionModerationContentPreview } from './SubmissionModerationContentPreview';
 import { SubmissionModerationDetailsGrid } from './SubmissionModerationDetailsGrid';
-import { SubmissionModerationLinkActions } from './SubmissionModerationLinkActions';
 import { SubmissionModerationTextSection } from './SubmissionModerationTextSection';
 
 interface SubmissionModerationCardProps {
@@ -46,7 +45,6 @@ export const SubmissionModerationCard = ({
             <CardContent className="space-y-5">
                 <SubmissionModerationContentPreview content={post.content} />
                 <SubmissionModerationDetailsGrid post={post} />
-                <SubmissionModerationLinkActions post={post} />
                 <DriverZoneSubmissionStatusHistory items={post.statusHistory} />
 
                 <SubmissionModerationTextSection
@@ -57,28 +55,6 @@ export const SubmissionModerationCard = ({
                     title="Opis autora"
                     content={post.authorBio}
                 />
-                <SubmissionModerationTextSection
-                    title="Opis firmy"
-                    content={post.employerDescription}
-                />
-                <SubmissionModerationTextSection
-                    title="Benefity"
-                    content={post.jobBenefits}
-                />
-
-                {(post.jobRequirements || post.jobResponsibilities) && (
-                    <div className="grid gap-4 lg:grid-cols-2">
-                        <SubmissionModerationTextSection
-                            title="Wymagania"
-                            content={post.jobRequirements}
-                        />
-                        <SubmissionModerationTextSection
-                            title="Obowiązki"
-                            content={post.jobResponsibilities}
-                        />
-                    </div>
-                )}
-
                 {post.isEditorialDraft && (
                     <SubmissionDraftRevisionForm post={post} />
                 )}

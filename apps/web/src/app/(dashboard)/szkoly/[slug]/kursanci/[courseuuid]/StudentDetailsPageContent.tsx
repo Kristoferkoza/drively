@@ -4,11 +4,15 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
 import {
     getSchoolEnrollmentDocumentationCard,
     getSchoolLessonSchedulingOptions,
 } from '../../lib/api';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StudentCourseDetails } from '../components/StudentCourseDetails';
 import { uploadSchoolCourseDocument } from '../dokumenty/lib/actions';
 import { updateStudentReadiness } from '../lib/actions';
@@ -37,9 +41,17 @@ export const StudentDetailsPageContent = async ({
     activeTab,
     openSchedulingOnMount = false,
 }: StudentDetailsPageContentProps) => {
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
     const [
         student,
         readiness,

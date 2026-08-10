@@ -1,7 +1,7 @@
 """ONB-03: the school join code is a shared secret, so it has to be revocable.
 
 The code was generated once at creation and never rotated, which meant a leak
-was permanent — anyone holding it could keep knocking forever. Two controls
+was permanent, anyone holding it could keep knocking forever. Two controls
 replace that: rotation invalidates the old code the moment it is written, and
 the enabled flag closes the door without changing what is printed on it.
 """
@@ -12,7 +12,7 @@ from ..models import DrivingSchool
 from ..models.utils import generate_school_join_code
 
 # The code is 40 bits of hex, so a collision is a lottery win rather than a
-# risk — but the column is unique, and a lost lottery must not be a 500.
+# risk, but the column is unique, and a lost lottery must not be a 500.
 _ROTATION_ATTEMPTS = 5
 
 

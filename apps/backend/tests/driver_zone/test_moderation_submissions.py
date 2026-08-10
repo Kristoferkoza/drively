@@ -1,13 +1,11 @@
 import pytest
 
 from apps.driver_zone.choices import (
-    DriverZoneContentReportReason,
     DriverZonePostStatus,
     DriverZoneSubmissionModerationAction,
     DriverZoneSubmissionRejectionReason,
 )
 from apps.driver_zone.models import (
-    DriverZoneContentReport,
     DriverZonePostStatusHistory,
 )
 from apps.users.models import (
@@ -51,17 +49,6 @@ def test_staff_user_can_read_pending_driver_zone_submission_moderation_queue():
         new_status=DriverZonePostStatus.PENDING,
         actor=author,
         note="Zgłoszenie czeka na decyzję moderatora.",
-    )
-    reported_post = create_post(
-        title="Materiał ukryty przez zgłoszenia",
-        status=DriverZonePostStatus.PENDING,
-        published_at=None,
-        report_count=2,
-    )
-    DriverZoneContentReport.objects.create(
-        user=create_user(email="pending-report@example.com"),
-        post=reported_post,
-        reason=DriverZoneContentReportReason.SPAM,
     )
     client = authenticated_client(
         create_user(email="staff-submission-reader@example.com", is_staff=True)

@@ -111,7 +111,7 @@ tygodniowy grafik normalnie by go dopuszczal.
 
 Instruktor wpisuje **własne odstępstwa** od zwykłego tygodnia: dzień wolny,
 wizytę u lekarza, ale też sobotę, którą wyjątkowo bierze. Plan tygodniowy
-zostaje w panelu — on się rzadko zmienia; zmienia się pojedynczy wtorek.
+zostaje w panelu, on się rzadko zmienia; zmienia się pojedynczy wtorek.
 
 Niedostępność i dodatkowa dostępność to **to samo odstępstwo z przeciwnym
 znakiem**, dlatego pisze je jeden ekran i jeden przełącznik. Rozdzielanie ich
@@ -150,7 +150,7 @@ miesiąca chipów na małym ekranie to znowu ta sama praca zza biurka.
 **Podmiana istniejących wolnych terminów jest wyłączona.** Przepływ z telefonu
 nie może po cichu usunąć terminu, który ktoś właśnie rezerwuje.
 
-Nowy podgląd to nowa propozycja, więc zaznaczenia są resetowane — zostawienie
+Nowy podgląd to nowa propozycja, więc zaznaczenia są resetowane, zostawienie
 starych ptaszków opublikowałoby terminy, których instruktor nie widział. Dzień,
 w którym nic nie powstało, pokazuje **powód od backendu** (brak dostępności,
 dzień zablokowany, dzień miniony, resztka za krótka), a nie znika z listy.

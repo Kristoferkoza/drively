@@ -82,7 +82,7 @@ describe('isSavable', () => {
         // LEGAL_UPDATE uuid returns 404. The button would be an action that
         // cannot succeed, not a matter of taste.
         expect(isSavable({ kind: 'LEGAL_UPDATE' })).toBe(false);
-        expect(isSavable({ kind: 'JOB_OFFER' })).toBe(false);
+        expect(isSavable({ kind: 'LEGAL_UPDATE' })).toBe(false);
     });
 });
 

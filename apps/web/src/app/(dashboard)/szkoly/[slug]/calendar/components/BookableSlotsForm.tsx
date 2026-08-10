@@ -271,10 +271,10 @@ export const BookableSlotsForm = ({
                 <p className="text-muted-foreground text-sm">{slotSummary}</p>
                 <Button
                     type="submit"
+                    icon={PlusCircle}
                     disabled={pending || !instructorUuid}
                     className="w-full sm:w-auto"
                 >
-                    <PlusCircle className="size-4" aria-hidden="true" />
                     Dodaj slot
                 </Button>
             </div>

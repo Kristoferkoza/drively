@@ -103,7 +103,7 @@ def test_user_can_remove_saved_educational_material():
 
 
 def test_user_cannot_save_non_educational_material_post_as_material():
-    post = create_post(kind=DriverZonePostKind.JOB_OFFER)
+    post = create_post(kind=DriverZonePostKind.LEGAL_UPDATE)
     client = authenticated_client()
 
     response = client.post(f"/api/v1/driver-zone/posts/{post.uuid}/saved-material/")

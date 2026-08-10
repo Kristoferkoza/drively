@@ -172,13 +172,10 @@ const ImageCropDialogContent = ({
                                         type="button"
                                         variant="ghost"
                                         size="sm"
+                                        icon={RotateCcw}
                                         disabled={pending}
                                         onClick={resetCrop}
                                     >
-                                        <RotateCcw
-                                            className="size-4"
-                                            aria-hidden="true"
-                                        />
                                         Reset
                                     </Button>
                                 </div>

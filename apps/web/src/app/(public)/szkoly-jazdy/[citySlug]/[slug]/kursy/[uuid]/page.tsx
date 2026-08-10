@@ -166,16 +166,12 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
                                 'Załóż konto lub zaloguj się, aby przejść do zapisu online.'}
                         </p>
                     </div>
-                    <Button asChild>
+                    <Button asChild icon={ArrowRightIcon} iconPosition="end">
                         <Link
                             href={`/logowanie?next=${encodeURIComponent(loginNextTarget)}`}
                             rel="nofollow"
                         >
                             Zaloguj się, aby się zapisać
-                            <ArrowRightIcon
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                         </Link>
                     </Button>
                 </div>

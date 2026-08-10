@@ -202,34 +202,34 @@ const BookableSlotDraftRow = ({
                 type="button"
                 variant="outline"
                 size="sm"
+                icon={Copy}
                 onClick={() => onDuplicateDraftSlot(slot)}
                 aria-label={`Duplikuj slot ${getBookableSlotGenerationSlotLabel(
                     slot,
                 )}`}
             >
-                <Copy className="size-4" aria-hidden="true" />
                 Duplikuj
             </Button>
             <Button
                 type="button"
                 variant="outline"
                 size="sm"
+                icon={CalendarPlus}
                 onClick={() => onCopyDraftSlotToNextDay(slot)}
                 aria-label={`Skopiuj slot ${getBookableSlotGenerationSlotLabel(
                     slot,
                 )} na kolejny dzień`}
             >
-                <CalendarPlus className="size-4" aria-hidden="true" />
                 +1 dzień
             </Button>
             <Button
                 type="button"
                 variant="ghost"
                 size="sm"
+                icon={Trash2}
                 onClick={() => onRemoveDraftSlot(slot.id)}
                 aria-label={`Usuń slot ${getBookableSlotGenerationSlotLabel(slot)}`}
             >
-                <Trash2 className="size-4" aria-hidden="true" />
                 Usuń
             </Button>
         </div>

@@ -85,9 +85,9 @@ export const ServiceOrderFulfillmentDialog = ({
                 <Button
                     size="sm"
                     variant="outline"
+                    icon={Edit3}
                     disabled={order.status !== 'PAID'}
                 >
-                    <Edit3 className="size-4 shrink-0" aria-hidden="true" />
                     Zmień status
                 </Button>
             </DialogTrigger>
@@ -97,7 +97,11 @@ export const ServiceOrderFulfillmentDialog = ({
                     <DialogDescription>{dialogDescription}</DialogDescription>
                 </DialogHeader>
 
-                <form className="space-y-4" onSubmit={handleSubmit}>
+                <form
+                    method="post"
+                    className="space-y-4"
+                    onSubmit={handleSubmit}
+                >
                     <SingleSelect
                         label="Status realizacji"
                         options={schoolServiceOrderFulfillmentStatusOptions}

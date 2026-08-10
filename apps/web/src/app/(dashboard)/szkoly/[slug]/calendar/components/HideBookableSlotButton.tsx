@@ -39,10 +39,11 @@ export const HideBookableSlotButton = ({
                 type="submit"
                 size="sm"
                 variant="ghost"
+                icon={EyeOff}
+                iconClassName="size-3.5"
                 disabled={pending}
                 className={compact ? 'h-7 px-2 text-xs' : undefined}
             >
-                <EyeOff className="size-3.5" aria-hidden="true" />
                 Ukryj
             </Button>
         </form>

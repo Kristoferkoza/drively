@@ -37,14 +37,8 @@ export const HeroSection = () => (
                 </p>
 
                 <div className="animate-landing-in-d2 flex flex-col gap-3 sm:flex-row">
-                    <Button asChild>
-                        <Link href="/rejestracja">
-                            Załóż darmowe konto
-                            <ArrowRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </Link>
+                    <Button asChild icon={ArrowRight} iconPosition="end">
+                        <Link href="/rejestracja">Załóż darmowe konto</Link>
                     </Button>
 
                     <Button variant="outline" asChild>

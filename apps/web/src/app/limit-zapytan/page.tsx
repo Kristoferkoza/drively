@@ -1,0 +1,78 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+
+import { Hourglass } from 'lucide-react';
+
+import { Footer } from '@/components/Footer';
+import { LogoLink } from '@/components/LogoLink';
+import { Button } from '@/components/ui/button';
+
+import {
+    describeWait,
+    isSafeReturnPath,
+    parseWaitSeconds,
+} from '@/lib/rate-limit-copy';
+
+export const metadata: Metadata = {
+    title: 'Za dużo zapytań',
+    description:
+        'Osiągnąłeś chwilowy limit zapytań do Drively. Odczekaj moment i wróć do pracy.',
+    robots: {
+        index: false,
+        follow: false,
+    },
+};
+
+const RateLimitNotice = async ({
+    searchParams,
+}: {
+    searchParams: Promise<{ za?: string; wroc?: string }>;
+}) => {
+    const { za, wroc } = await searchParams;
+    const wait = describeWait(parseWaitSeconds(za));
+    // An open redirect would be a real hole, so anything that is not a path on
+    // this site falls back to the panel entry point.
+    const back = isSafeReturnPath(wroc) ? wroc : '/strona-glowna';
+
+    return (
+        <div className="bg-background flex min-h-dvh w-full flex-col items-center overflow-hidden pt-8 md:pt-16">
+            <header className="flex justify-center">
+                <LogoLink />
+            </header>
+
+            <main
+                id="main-content"
+                tabIndex={-1}
+                className="flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center"
+            >
+                <div className="bg-warning flex size-20 items-center justify-center rounded-lg">
+                    <Hourglass
+                        className="text-warning-text size-8"
+                        aria-hidden="true"
+                    />
+                </div>
+
+                <h1 className="text-2xl font-bold">Za dużo zapytań</h1>
+
+                <p className="text-muted-foreground max-w-prose text-sm text-balance">
+                    Wysłaliśmy do serwera więcej zapytań, niż pozwala chwilowy
+                    limit. Nic się nie zepsuło i nic nie zginęło. {wait}
+                </p>
+
+                <p className="text-muted-foreground max-w-prose text-sm text-balance">
+                    Jeśli wraca to często przy zwykłej pracy, napisz do nas,
+                    limit jest wtedy ustawiony za nisko i to my mamy go
+                    poprawić, nie Ty.
+                </p>
+
+                <Button asChild className="mt-2">
+                    <Link href={back}>Wróć do pracy</Link>
+                </Button>
+            </main>
+
+            <Footer />
+        </div>
+    );
+};
+
+export default RateLimitNotice;

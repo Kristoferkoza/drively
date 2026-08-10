@@ -62,12 +62,6 @@ export const DriverZoneFilters = ({
         zakres,
         poziomWplywu,
         alerty,
-        statusFirmy,
-        typPracy,
-        typUmowy,
-        trybPracy,
-        doswiadczenie,
-        wynagrodzenie,
         sortowanie,
     } = queryValues;
 
@@ -89,12 +83,6 @@ export const DriverZoneFilters = ({
         zakres,
         poziomWplywu,
         alerty,
-        statusFirmy,
-        typPracy,
-        typUmowy,
-        trybPracy,
-        doswiadczenie,
-        wynagrodzenie,
         sortowanie,
     };
 
@@ -152,24 +140,6 @@ export const DriverZoneFilters = ({
             'poziomWplywu',
         ),
         onLegalAlertOnlyChange: createFilterValueSetter(setFilters, 'alerty'),
-        onEmployerVerificationStatusChange: createFilterValueSetter(
-            setFilters,
-            'statusFirmy',
-        ),
-        onJobOfferTypeChange: createFilterValueSetter(setFilters, 'typPracy'),
-        onJobContractTypeChange: createFilterValueSetter(
-            setFilters,
-            'typUmowy',
-        ),
-        onJobWorkModeChange: createFilterValueSetter(setFilters, 'trybPracy'),
-        onJobExperienceLevelChange: createFilterValueSetter(
-            setFilters,
-            'doswiadczenie',
-        ),
-        onJobSalaryRangeChange: createFilterValueSetter(
-            setFilters,
-            'wynagrodzenie',
-        ),
         onSortChange: createFilterValueSetter(setFilters, 'sortowanie'),
     };
 
@@ -217,12 +187,6 @@ export const DriverZoneFilters = ({
             aktualnoscTresci: '',
             tag: '',
             miasto: '',
-            typPracy: '',
-            statusFirmy: '',
-            typUmowy: '',
-            trybPracy: '',
-            doswiadczenie: '',
-            wynagrodzenie: '',
         });
     };
 

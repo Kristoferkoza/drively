@@ -1,4 +1,4 @@
-"""L26-FIN-02 — the instalment schedule a school keeps for a course.
+"""L26-FIN-02, the instalment schedule a school keeps for a course.
 
 Paying in instalments is what driving schools actually do; the product knew only
 about one online payment per enrollment. An overdue instalment warns whoever

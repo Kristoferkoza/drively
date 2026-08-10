@@ -59,14 +59,14 @@ that part is the same whichever road the message takes.
    the domain you send from (for example `drively.pl`), and add the DNS records
    it shows (SPF, DKIM, and the return-path CNAME) at your DNS provider.
    Verification usually completes within minutes.
-   *Skipping this step is possible for testing* — Resend allows sending from
+   *Skipping this step is possible for testing*. Resend allows sending from
    `onboarding@resend.dev` to your own address only.
 3. **Create an API key**: *API Keys → Create API Key*, permission `Sending
    access`. Copy it once; Resend will not show it again.
 4. **Put the key in the environment**, never in the repository:
 
    ```bash
-   # apps/backend/.env — this file is git-ignored and must stay that way
+   # apps/backend/.env, this file is git-ignored and must stay that way
    EMAIL_PROVIDER=resend
    RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
    NOTIFICATION_EMAIL_FROM=Drively <powiadomienia@twoja-domena.pl>
@@ -103,7 +103,7 @@ that part is the same whichever road the message takes.
 
 ## Addresses that are never e-mailed
 
-The demo seed creates dozens of accounts on `drively.com` — a domain nobody
+The demo seed creates dozens of accounts on `drively.com`, a domain nobody
 reads. Sending to them would produce a burst of bounces, and a new sending
 domain that starts with bounces has its reputation ruined before the first real
 message goes out. Those recipients are therefore **skipped, not attempted**.
@@ -156,7 +156,7 @@ the status code alone does not tell anyone what to change.
 
 `apps/users/services/email_delivery.py` talks to an `EmailAdapter`: something
 that takes a message and returns an outcome. `SmtpEmailAdapter` goes through
-`django.core.mail`, `ResendEmailAdapter` over a plain REST call — no SDK, no
+`django.core.mail`, `ResendEmailAdapter` over a plain REST call, no SDK, no
 extra dependency.
 
 With `EMAIL_PROVIDER=smtp`, changing provider is **five environment variables

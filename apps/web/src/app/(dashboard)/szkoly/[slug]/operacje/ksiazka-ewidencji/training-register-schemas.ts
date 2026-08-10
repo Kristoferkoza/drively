@@ -8,7 +8,7 @@ import {
 
 // L26-DOC-08: the training register (książka ewidencji osób szkolonych) the
 // school keeps under § 6 and completes under § 17 once training ends or is
-// interrupted. Derived from the enrollments — there is no second table.
+// interrupted. Derived from the enrollments, there is no second table.
 const trainingRegisterSchema = z.object({
     schoolName: z.string(),
     legalBasis: z.string(),
@@ -18,6 +18,10 @@ const trainingRegisterSchema = z.object({
     entries: z.array(
         z.object({
             ordinal: z.number(),
+            // The year the ordinal counts within. Numbering restarts with each
+            // book, so without this the table shows two rows numbered 1 and no
+            // way to tell which book either belongs to.
+            registerYear: z.number().nullable(),
             enrollmentUuid: z.string(),
             fullName: z.string(),
             birthDate: dateSchema.nullable(),

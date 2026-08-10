@@ -1,4 +1,4 @@
-"""L26-LEX-02 — the training contract between the school and the student.
+"""L26-LEX-02, the training contract between the school and the student.
 
 The act does not require it; both sides having the same piece of paper is the
 point. The document never claims to be legally verified, and its financial terms

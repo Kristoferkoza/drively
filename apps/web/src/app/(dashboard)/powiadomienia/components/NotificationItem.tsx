@@ -123,6 +123,9 @@ export const NotificationItem = ({
                                 type="button"
                                 variant="link"
                                 size="xs"
+                                icon={ChevronRight}
+                                iconPosition="end"
+                                iconClassName="size-3 shrink-0"
                                 className="relative z-10 p-2 text-xs has-[>svg]:px-2"
                                 onClick={(e) => {
                                     e.stopPropagation();
@@ -130,10 +133,6 @@ export const NotificationItem = ({
                                 }}
                             >
                                 {notification.actionLabel ?? 'Zobacz więcej'}
-                                <ChevronRight
-                                    className="size-3 shrink-0"
-                                    aria-hidden="true"
-                                />
                             </Button>
                         )}
                     </div>

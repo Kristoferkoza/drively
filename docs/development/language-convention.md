@@ -176,11 +176,31 @@ path, in any app or docs directory.
   Both use ASCII kebab-case file names, so an English file name over a Polish
   document is correct, not a violation.
 
+## Punctuation: no long dash
+
+The long dash (`—`) does not appear in text a person reads: no code comments, no
+docstrings, no documentation, no UI copy, no commit message or PR description. It
+is a well known tell for machine-written prose. Use a comma, a colon, parentheses,
+or a full stop and a new sentence.
+
+Three exceptions, each because the character is a value rather than punctuation:
+
+1. A lone dash as a table cell, `'—'` in JSX or `| — |` in markdown, meaning "no
+   value". `validate-backlog.mjs` reads the markdown one as data.
+2. The published document-template notice in `print_templates.py` and its web
+   mirror. `PUBLISHED_FINGERPRINTS` hashes that label and its test says to append
+   the next version rather than edit a published one.
+3. The en dash in a range (`08:00–20:00`, `2–5`). Correct Polish typography.
+
+`scripts/claude/validate-no-em-dash.mjs` enforces this and runs in the automation
+gate. The sweep of 2026-08-09 removed 2594 occurrences; the guard exists because
+most of them were written by the agent that is also expected to follow the rule.
+
 ## Enforcement
 
-This document defines the standard; it is not yet enforced by lint/CI. Linting
-or CI enforcement, where practical, and the sweep of existing non-conforming
-code are tracked in `L26-STD-02`.
+The language split itself is not yet enforced by lint/CI (the long-dash rule
+above is). Linting or CI enforcement, where practical, and the sweep of existing
+non-conforming code are tracked in `L26-STD-02`.
 
 A detector has to tokenize and skip string literals; a regex over diacritics or
 Polish stems does not work here. `L26-STD-02` in

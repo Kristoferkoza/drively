@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 
-// GET /api/v1/auth/profile/security/ — the ten most recent sign-ins.
+// GET /api/v1/auth/profile/security/, the ten most recent sign-ins.
 const loginEventSchema = z.object({
     id: z.number(),
     device: z.string(),

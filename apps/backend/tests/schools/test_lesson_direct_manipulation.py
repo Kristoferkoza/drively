@@ -1,4 +1,4 @@
-"""Tests for calendar direct-manipulation v1 — lesson rescheduling behavior.
+"""Tests for calendar direct-manipulation v1, lesson rescheduling behavior.
 
 Covers:
 - Confirmed (SCHEDULED) lesson rescheduled with requiresStudentConfirmation=True

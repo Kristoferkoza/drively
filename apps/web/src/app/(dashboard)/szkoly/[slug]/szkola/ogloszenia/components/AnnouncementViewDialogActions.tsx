@@ -20,31 +20,19 @@ export const AnnouncementViewDialogActions = ({
                 variant="outline"
                 className="w-full sm:w-auto"
                 size="sm"
+                icon={pinned ? PinOff : Pin}
                 onClick={onTogglePin}
             >
-                {pinned ? (
-                    <>
-                        <PinOff
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        Odepnij
-                    </>
-                ) : (
-                    <>
-                        <Pin className="size-4 shrink-0" aria-hidden="true" />
-                        Przypnij
-                    </>
-                )}
+                {pinned ? 'Odepnij' : 'Przypnij'}
             </Button>
 
             <Button
                 variant="outline"
                 size="sm"
+                icon={Pencil}
                 onClick={onEdit}
                 className="w-full sm:w-auto"
             >
-                <Pencil className="size-4 shrink-0" aria-hidden="true" />
                 Edytuj
             </Button>
         </div>
@@ -52,10 +40,10 @@ export const AnnouncementViewDialogActions = ({
         <Button
             variant="destructive"
             size="sm"
+            icon={Trash2}
             onClick={onDelete}
             className="w-full sm:w-auto"
         >
-            <Trash2 className="size-4 shrink-0" aria-hidden="true" />
             Usuń
         </Button>
     </DialogFooter>

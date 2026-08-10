@@ -7,7 +7,6 @@ import { PencilLine } from 'lucide-react';
 import { InputFormField, TextareaFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -69,6 +68,7 @@ export const SubmissionDraftRevisionForm = ({
     return (
         <Form {...form}>
             <form
+                method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="space-y-3 rounded-lg border p-4"
@@ -122,15 +122,12 @@ export const SubmissionDraftRevisionForm = ({
                     placeholder="Trafi do historii statusów razem z listą zmienionych pól."
                 />
 
-                <Button type="submit" size="sm" disabled={pending}>
-                    {pending ? (
-                        <Spinner />
-                    ) : (
-                        <PencilLine
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                    )}
+                <Button
+                    type="submit"
+                    size="sm"
+                    icon={PencilLine}
+                    loading={pending}
+                >
                     Zapisz poprawkę
                 </Button>
             </form>

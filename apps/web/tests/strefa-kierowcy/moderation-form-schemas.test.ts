@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-    reportModerationFormSchema,
-    submissionModerationFormSchema,
-} from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
+import { submissionModerationFormSchema } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
 
 const getFieldMessage = (
     result: {
@@ -77,37 +74,5 @@ describe('submissionModerationFormSchema', () => {
 
         assert.equal(result.success, true);
         assert.equal(result.data?.rejectionReason, 'SPAM');
-    });
-});
-
-describe('reportModerationFormSchema', () => {
-    it('accepts a decision without a note and trims whitespace', () => {
-        const result = reportModerationFormSchema.safeParse({
-            action: 'RESTORE',
-            note: '  ok  ',
-        });
-
-        assert.equal(result.success, true);
-        assert.equal(result.data?.note, 'ok');
-    });
-
-    it('rejects an unknown action and a note longer than 500 characters', () => {
-        assert.equal(
-            reportModerationFormSchema.safeParse({
-                action: 'DELETE',
-                note: '',
-            }).success,
-            false,
-        );
-        const tooLong = reportModerationFormSchema.safeParse({
-            action: 'ARCHIVE',
-            note: 'a'.repeat(501),
-        });
-
-        assert.equal(tooLong.success, false);
-        assert.equal(
-            getFieldMessage(tooLong, 'note'),
-            'Notatka może mieć maksymalnie 500 znaków.',
-        );
     });
 });

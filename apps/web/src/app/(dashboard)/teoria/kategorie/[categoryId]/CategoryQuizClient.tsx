@@ -99,9 +99,10 @@ export const CategoryQuizClient = ({
                             <Button
                                 onClick={quiz.handleRestart}
                                 variant="outline"
+                                icon={RotateCcw}
+                                iconPosition="end"
                             >
                                 Przećwicz kategorię ponownie
-                                <RotateCcw className="size-4 shrink-0" />
                             </Button>
                         )}
                         <Button asChild>

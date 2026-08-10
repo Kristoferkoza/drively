@@ -18,7 +18,6 @@ def test_driver_zone_career_goals_returns_only_active_items_ordered():
         suggested_steps=["Zrób C", "Zrób C+E", "Wyrób kartę kierowcy"],
         estimated_timeline="Najdłuższa ścieżka wejścia.",
         cost_level="HIGH",
-        job_offer_type="DRIVER_CATEGORY_CE",
         material_search_tag="tachograf",
         order=20,
     )
@@ -33,7 +32,6 @@ def test_driver_zone_career_goals_returns_only_active_items_ordered():
         suggested_steps=["Sprawdź oferty dla początkujących"],
         estimated_timeline="Szybki start po uzyskaniu prawa jazdy.",
         cost_level="LOW",
-        job_offer_type="DELIVERY_DRIVER",
         material_search_tag="pierwsza-praca-kierowcy",
         order=10,
     )
@@ -66,7 +64,6 @@ def test_driver_zone_career_goals_returns_only_active_items_ordered():
         "suggestedSteps": ["Zrób C", "Zrób C+E", "Wyrób kartę kierowcy"],
         "estimatedTimeline": "Najdłuższa ścieżka wejścia.",
         "costLevel": "HIGH",
-        "jobOfferType": "DRIVER_CATEGORY_CE",
         "materialSearchTag": "tachograf",
         "updatedAt": response.data["items"][1]["updatedAt"],
     }

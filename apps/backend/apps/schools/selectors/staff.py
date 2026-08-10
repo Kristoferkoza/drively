@@ -32,14 +32,14 @@ def apply_staff_scope(queryset, membership):
     """Narrow an already school-scoped staff queryset to ``membership`` (KAD-02).
 
     Least privilege: running the school means seeing the team, teaching in it
-    does not. An instructor without office standing reaches exactly one row —
-    their own — instead of every colleague's contact data behind the single
+    does not. An instructor without office standing reaches exactly one row,
+    their own, instead of every colleague's contact data behind the single
     ``canViewStaff`` key.
 
     Unlike the enrollment scope, there is no branch tier here: a membership is
     not "in" a branch the way a course is, and narrowing the office's view of
     the team by branch is a policy nobody has decided. Anything the role
-    vocabulary does not describe keeps what ``staff:view`` has always meant —
+    vocabulary does not describe keeps what ``staff:view`` has always meant,
     fail-closed belongs to a role with an empty scope, not to the absence of a
     role.
     """

@@ -117,7 +117,7 @@ class EmailAdapter:
 
 
 class DisabledEmailAdapter(EmailAdapter):
-    """No provider key configured — the product says so instead of pretending."""
+    """No provider key configured, the product says so instead of pretending."""
 
     def __init__(self, reason: str):
         self.reason = reason
@@ -199,7 +199,7 @@ class ResendEmailAdapter(EmailAdapter):
                 data = json.loads(response.read().decode("utf-8") or "{}")
             return DeliveryOutcome(delivered=True, message_id=str(data.get("id", "")))
         except urllib.error.HTTPError as error:
-            # A bare status does not say what to fix — that cost a real
+            # A bare status does not say what to fix, that cost a real
             # debugging session. The provider's error *name* does say it
             # (validation_error, not_authorized...) and, unlike the message
             # body, cannot echo the recipient's address.
@@ -341,7 +341,7 @@ def process_pending_email_deliveries(*, adapter: EmailAdapter | None = None) -> 
             _record(
                 delivery,
                 UserNotificationDeliveryStatus.SKIPPED,
-                error="Adres należy do danych demonstracyjnych — nie wysyłamy.",
+                error="Adres należy do danych demonstracyjnych, nie wysyłamy.",
             )
             counts["skipped"] += 1
             continue

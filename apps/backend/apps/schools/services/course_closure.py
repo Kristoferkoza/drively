@@ -1,7 +1,7 @@
 """Closing a course (L26-KUR-03).
 
 Until now a course ran forever: nothing in the product ever ended one. That is
-not a missing button — it is the moment two legal obligations start counting
+not a missing button, it is the moment two legal obligations start counting
 from. § 17 of the training regulation requires an entry in the training register
 after training **ends or is interrupted**, and art. 27 ust. 1 pkt 4 gives the
 school 14 days from the end to report the participants' data to the starosta.
@@ -9,7 +9,7 @@ Neither clock could start.
 
 Closing is deliberately a one-way door with a reason. Reopening a closed course
 would falsify the register entry that has already been made, so a course that
-resumes is a new enrollment — the same rule the record book follows on paper.
+resumes is a new enrollment, the same rule the record book follows on paper.
 """
 
 from django.db import transaction
@@ -72,5 +72,5 @@ def assert_enrollment_open(enrollment):
     """
     if enrollment is not None and getattr(enrollment, "closed_at", None) is not None:
         raise DRFValidationError(
-            {"detail": "Kurs jest zamknięty — nie można planować jazd ani zmieniać przebiegu."}
+            {"detail": "Kurs jest zamknięty, nie można planować jazd ani zmieniać przebiegu."}
         )

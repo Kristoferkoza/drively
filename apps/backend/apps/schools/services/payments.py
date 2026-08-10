@@ -181,7 +181,7 @@ def get_refund_fee_totals_by_provider_reference(checkout_sessions_by_reference):
     """Aggregate SUCCEEDED refund fee splits per checkout session.
 
     The refund ledger stores the exact proportional split each refund took out
-    of the platform/provider/seller cut — summing it beats recomputing the
+    of the platform/provider/seller cut, summing it beats recomputing the
     proportion and keeps the finance summary equal to the settlement's math.
     """
     if not checkout_sessions_by_reference:
@@ -376,7 +376,7 @@ def build_finance_summary(rows):
                     monthly_platform_fee_amount += row["platformFeeAmount"]
                     monthly_provider_fee_amount += row["providerFeeAmount"]
                     monthly_seller_amount += row["sellerAmount"]
-        # A row is either settled (paid, nothing owed) or a receivable —
+        # A row is either settled (paid, nothing owed) or a receivable,
         # a refunded course lands back among receivables, not among paid.
         if row["outstandingAmount"] > 0:
             overdue_count += 1
@@ -439,7 +439,7 @@ def build_school_finance_csv_response(school, request, *, membership=None):
     financial: the first two columns are a student's name and e-mail. Someone
     granted the books is not thereby granted the address book, so those columns
     are redacted unless the subject could read personal data on screen
-    (ABAC-03). Redacted rather than dropped — a finance CSV with a shifting
+    (ABAC-03). Redacted rather than dropped, a finance CSV with a shifting
     column count would break every spreadsheet consuming it.
     """
     can_export_personal = can_export_data(membership, DataSensitivity.PERSONAL, module="students")

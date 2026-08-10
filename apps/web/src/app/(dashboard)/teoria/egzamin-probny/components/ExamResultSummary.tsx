@@ -113,13 +113,10 @@ export const ExamResultSummary = ({
                         <Button
                             type="button"
                             variant="outline"
+                            icon={ArrowLeft}
                             onClick={onBack}
                             className="w-full sm:w-auto"
                         >
-                            <ArrowLeft
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                             {backLabel}
                         </Button>
                     </div>

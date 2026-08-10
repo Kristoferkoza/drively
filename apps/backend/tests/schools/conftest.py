@@ -124,7 +124,7 @@ def future_available_range(school, staff_membership):
     proposal validation (validate_lesson_proposal_start) passes.
     """
     # get_next_available_lesson_start(days_ahead=2) gives us a weekday 2+ days
-    # out at 10:00 local time — well beyond the 24-hour window.
+    # out at 10:00 local time, well beyond the 24-hour window.
     starts_at = get_next_available_lesson_start(days_ahead=2)
     ends_at = starts_at + timedelta(minutes=90)
     return starts_at, ends_at

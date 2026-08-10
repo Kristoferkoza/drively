@@ -13,7 +13,7 @@ Three things this is careful about:
 * **The student's choice is respected, twice.** `lesson_reminders` decides
   whether a reminder happens at all; the `email` channel switch decides whether
   it also leaves the platform. Someone who kept reminders but turned e-mail off
-  still sees them in the inbox — that is what the two switches mean.
+  still sees them in the inbox, that is what the two switches mean.
 * **Only lessons that are still going to happen.** Cancelled and completed
   lessons are not reminded about, and neither is one that starts in ten minutes:
   a reminder that arrives after the student has already left is noise.
@@ -24,6 +24,7 @@ from datetime import timedelta
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from apps.common.panel_urls import student_course_lessons_url
 from apps.users.models.notifications import (
     UserNotification,
     UserNotificationDeliveryChannel,
@@ -46,7 +47,7 @@ REMINDER_MINIMUM_LEAD_MINUTES = 30
 def _preferences(user):
     """Preferences live in their own model and may simply not exist yet.
 
-    Absent preferences mean the defaults, and the default is to remind — a
+    Absent preferences mean the defaults, and the default is to remind, a
     student who never opened the settings still wants to know about tomorrow.
     """
     return getattr(user, "notification_preferences", None)
@@ -61,7 +62,7 @@ def _already_reminded(lesson) -> bool:
 
 
 def _lesson_url(lesson) -> str:
-    return f"/moje-kursy/jazdy/{lesson.uuid}"
+    return student_course_lessons_url(lesson.enrollment)
 
 
 def _channels_for(preferences) -> tuple[str, ...]:

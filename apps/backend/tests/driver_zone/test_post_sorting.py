@@ -79,19 +79,16 @@ def test_driver_zone_post_list_sorts_by_popularity():
         title="Najmniej popularny poradnik",
         published_at=timezone.now(),
         view_count=12,
-        cta_click_count=8,
     )
     most_popular_post = create_post(
         title="Najpopularniejszy poradnik",
         published_at=timezone.now() - timedelta(days=1),
         view_count=80,
-        cta_click_count=2,
     )
     middle_popular_post = create_post(
         title="Średnio popularny poradnik",
         published_at=timezone.now() - timedelta(days=2),
         view_count=40,
-        cta_click_count=12,
     )
     client = authenticated_client()
 
@@ -110,4 +107,3 @@ def test_driver_zone_post_list_sorts_by_popularity():
         str(least_popular_post.uuid),
     ]
     assert response.data["items"][0]["viewCount"] == 80
-    assert response.data["items"][0]["ctaClickCount"] == 2

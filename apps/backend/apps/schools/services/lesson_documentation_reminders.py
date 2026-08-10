@@ -3,6 +3,7 @@ from __future__ import annotations
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from apps.common.panel_urls import school_outstanding_documentation_url
 from apps.schools.models import LessonDocumentationReminder
 from apps.schools.models.choices import LessonDocumentationReminderLevel
 from apps.schools.selectors.lesson_documentation import (
@@ -24,7 +25,7 @@ INSTRUCTOR_LEVELS = (
 
 
 def _documentation_action_url(entry) -> str:
-    return f"/szkoly/{entry.school.uuid}/lekcje/do-uzupelnienia"
+    return school_outstanding_documentation_url(entry.school)
 
 
 def _instructor_user(entry):
@@ -95,7 +96,7 @@ def send_documentation_reminder(*, entry, level, now=None) -> int:
                 )
                 created += 1
         except IntegrityError:
-            # Unique (entry, level, recipient) already exists — idempotent skip.
+            # Unique (entry, level, recipient) already exists, idempotent skip.
             continue
     return created
 

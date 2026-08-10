@@ -1,5 +1,6 @@
 """Notifications for instructor assignment workflows."""
 
+from apps.common.panel_urls import school_student_instructor_url, student_course_url
 from apps.users.models import (
     UserNotificationPriority,
     UserNotificationStatus,
@@ -19,11 +20,11 @@ def get_instructor_display_name(instructor):
 
 
 def get_student_course_action_url(enrollment):
-    return f"/moje-kursy/{enrollment.uuid}"
+    return student_course_url(enrollment)
 
 
 def get_school_student_action_url(enrollment):
-    return f"/szkoly/{enrollment.school.uuid}/kursanci/{enrollment.uuid}/instruktor"
+    return school_student_instructor_url(enrollment)
 
 
 def get_student_display_name(enrollment):

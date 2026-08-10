@@ -27,7 +27,6 @@ def school() -> DrivingSchool:
         city="Warszawa",
         email="lejek@example.com",
         phone="+48 123 123 123",
-        rating=4.5,
         pass_rate=70,
     )
     SchoolCourseOffer.objects.create(

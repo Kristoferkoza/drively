@@ -59,8 +59,8 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
                 </p>
                 <p className="text-muted-foreground text-sm">
                     Odezwiemy się telefonicznie w ciągu jednego dnia roboczego.
-                    Rozmowa jest bez zobowiązań — chcemy poznać, jak działa
-                    Wasza szkoła.
+                    Rozmowa jest bez zobowiązań, chcemy poznać, jak działa Wasza
+                    szkoła.
                 </p>
             </div>
         );
@@ -69,6 +69,7 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
     return (
         <Form {...form}>
             <form
+                method="post"
                 onSubmit={handleSubmit}
                 ref={formRef}
                 className="space-y-5"

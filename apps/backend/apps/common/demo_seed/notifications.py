@@ -2,6 +2,12 @@ from datetime import timedelta
 
 from django.db.models import Max
 
+from apps.common.panel_urls import (
+    school_announcements_url,
+    school_staff_requests_url,
+    school_student_documents_url,
+    school_upcoming_lessons_url,
+)
 from apps.users.models import (
     UserNotification,
     UserNotificationDelivery,
@@ -95,7 +101,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.SUCCESS,
             "priority": UserNotificationPriority.LOW,
             "school_name": school.name,
-            "action_url": f"/szkoly/{school.uuid}/ogloszenia",
+            "action_url": school_announcements_url(school),
             "action_label": "Przejdź do ogłoszeń",
             "created_at": now - timedelta(days=1),
             "read_at": now - timedelta(hours=12),
@@ -137,7 +143,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.MEDIUM,
             "school_name": school.name,
-            "action_url": f"/szkoly/{school.uuid}/pracownicy/oczekujacy",
+            "action_url": school_staff_requests_url(school),
             "action_label": "Sprawdź zgłoszenia",
             "created_at": now - timedelta(minutes=45),
             "read_at": None,
@@ -150,7 +156,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.SUCCESS,
             "priority": UserNotificationPriority.MEDIUM,
             "school_name": school.name,
-            "action_url": f"/szkoly/{school.uuid}/lekcje/nadchodzace",
+            "action_url": school_upcoming_lessons_url(school),
             "action_label": "Zobacz lekcje",
             "created_at": now - timedelta(hours=2),
             "read_at": None,
@@ -163,7 +169,7 @@ def create_demo_notifications(
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.LOW,
             "school_name": school.name,
-            "action_url": f"/szkoly/{school.uuid}/dokumenty",
+            "action_url": school_student_documents_url(school),
             "action_label": "Otwórz dokumenty",
             "created_at": now - timedelta(days=3),
             "read_at": None,

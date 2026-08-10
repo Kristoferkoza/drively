@@ -20,7 +20,7 @@
  * reached that way: `.mcp.json` allows 3001 and 8000 only, and Playwright's own
  * default baseURL is 3001 as well. So this mode pins the port, detaches the
  * server so it survives this process, and records its PID the same way
- * `dev-env.mjs` records the one it owns — `dev-env stop` then takes both down.
+ * `dev-env.mjs` records the one it owns, `dev-env stop` then takes both down.
  *
  * The backend is expected to be up already (see .claude/rules/backend-django.md
  * on 8000); this script never starts or migrates it.
@@ -227,7 +227,7 @@ async function main() {
     if (!skipBuild) buildWeb();
     if (!existsSync(path.join(standaloneRoot, 'server.js'))) {
         throw new Error(
-            'No standalone build found — run without --skip-build first.',
+            'No standalone build found, run without --skip-build first.',
         );
     }
     prepareStandalone();

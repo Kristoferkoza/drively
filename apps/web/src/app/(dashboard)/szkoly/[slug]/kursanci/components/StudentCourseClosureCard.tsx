@@ -32,7 +32,7 @@ import type { CourseClosureState } from '../lib/courseClosureSchemas';
 const INITIAL_STATE: FormState = { success: false };
 
 // The confirmation button lives inside AlertDialogContent, which Radix renders
-// through a portal into document.body — outside the form in the DOM. Without
+// through a portal into document.body, outside the form in the DOM. Without
 // this explicit form owner the click would only close the dialog and the
 // closure would never be submitted.
 const CLOSURE_FORM_ID = 'close-course-form';
@@ -42,7 +42,7 @@ const CLOSURE_FORM_ID = 'close-course-form';
  *
  * The confirmation names the consequence rather than asking "are you sure":
  * closing writes the training-register entry and starts the 14-day reporting
- * clock, and the panel offers no way back — a course that resumes is a new
+ * clock, and the panel offers no way back, a course that resumes is a new
  * enrollment.
  */
 export const StudentCourseClosureCard = ({
@@ -165,19 +165,13 @@ export const StudentCourseClosureCard = ({
                                     }
                                     role="radio"
                                     aria-checked={reason === option.value}
+                                    icon={
+                                        option.value === 'COMPLETED'
+                                            ? CircleCheckBig
+                                            : TriangleAlert
+                                    }
                                     onClick={() => setReason(option.value)}
                                 >
-                                    {option.value === 'COMPLETED' ? (
-                                        <CircleCheckBig
-                                            className="size-4"
-                                            aria-hidden="true"
-                                        />
-                                    ) : (
-                                        <TriangleAlert
-                                            className="size-4"
-                                            aria-hidden="true"
-                                        />
-                                    )}
                                     {option.label}
                                 </Button>
                             ))}

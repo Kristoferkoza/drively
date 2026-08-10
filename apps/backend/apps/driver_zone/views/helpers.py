@@ -7,43 +7,15 @@ from apps.driver_zone.selectors.posts import (
     get_completed_driver_zone_material_ids,
     get_driver_zone_material_rating_values,
     get_published_driver_zone_post_by_uuid,
-    get_reported_driver_zone_post_ids,
     get_saved_driver_zone_post_ids,
 )
 from apps.driver_zone.serializers import (
-    DriverZoneModerationQueueResponseSerializer,
     DriverZoneModerationSubmissionQueueResponseSerializer,
     DriverZonePostListResponseSerializer,
     DriverZonePostSerializer,
     DriverZoneSubmissionModerationResponseSerializer,
-    DriverZoneUserSubmissionQueueResponseSerializer,
 )
 from apps.payments.entitlements import get_active_entitlement_codes
-
-
-def get_driver_zone_post_cta_url(post, target: str = "") -> str:
-    if target == "external":
-        return post.external_url
-
-    if target == "purchase":
-        return post.purchase_url
-
-    if target == "source":
-        return post.source_url
-
-    if target == "employer":
-        return post.employer_website_url
-
-    if target == "author":
-        return post.author_url
-
-    if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL:
-        return post.purchase_url or post.external_url or post.author_url
-
-    if post.kind == DriverZonePostKind.JOB_OFFER:
-        return post.external_url or post.employer_website_url
-
-    return post.source_url or post.external_url
 
 
 def _build_post_serializer_context(request, posts):
@@ -57,10 +29,6 @@ def _build_post_serializer_context(request, posts):
             posts=items,
         ),
         "material_rating_values": get_driver_zone_material_rating_values(
-            user=request.user,
-            posts=items,
-        ),
-        "reported_post_ids": get_reported_driver_zone_post_ids(
             user=request.user,
             posts=items,
         ),
@@ -87,28 +55,8 @@ def serialize_driver_zone_post(*, request, post, response_status=status.HTTP_200
     return Response(serializer.data, status=response_status)
 
 
-def serialize_driver_zone_moderation_queue(*, posts, total_count):
-    serializer = DriverZoneModerationQueueResponseSerializer(
-        {
-            "items": list(posts),
-            "totalCount": total_count,
-        }
-    )
-    return Response(serializer.data)
-
-
 def serialize_driver_zone_submission_moderation_queue(*, posts, total_count):
     serializer = DriverZoneModerationSubmissionQueueResponseSerializer(
-        {
-            "items": list(posts),
-            "totalCount": total_count,
-        }
-    )
-    return Response(serializer.data)
-
-
-def serialize_driver_zone_user_submission_queue(*, posts, total_count):
-    serializer = DriverZoneUserSubmissionQueueResponseSerializer(
         {
             "items": list(posts),
             "totalCount": total_count,
@@ -135,14 +83,6 @@ def serialize_submission_moderation_result(post):
 def get_published_educational_material_or_404(post_uuid):
     post = get_published_driver_zone_post_by_uuid(post_uuid)
     if not post or post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
-        raise NotFound()
-
-    return post
-
-
-def get_published_job_offer_or_404(post_uuid):
-    post = get_published_driver_zone_post_by_uuid(post_uuid)
-    if not post or post.kind != DriverZonePostKind.JOB_OFFER:
         raise NotFound()
 
     return post

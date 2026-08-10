@@ -1,9 +1,9 @@
-"""L26-LIFE-03 — tenant-aware kill-switch on revoke/suspend.
+"""L26-LIFE-03, tenant-aware kill-switch on revoke/suspend.
 
 The kill-switch is the per-request membership status gate delivered by LIFE-01:
 every panel route resolves the requester's membership through
 ``get_active_staff_memberships`` (``status=active``), so revoking or suspending a
-membership cuts that school's access on the very next request — no token
+membership cuts that school's access on the very next request, no token
 lifetime window applies. A separate ``token_version`` mechanism would be
 redundant here and inconsistent with the single global identity token (one
 login), so it is intentionally not built; the deeper "even a forgotten filter
@@ -43,7 +43,7 @@ def _detail(school):
 
 def test_revoke_cuts_active_token_access_to_that_school():
     """Crit 1: after revoke in school A, an already-issued access token no longer
-    reaches school A's panel — within the same token's validity window."""
+    reaches school A's panel, within the same token's validity window."""
     user = create_user("kill-switch-a@example.com")
     school_a = create_school("OSK Kill A")
     school_b = create_school("OSK Kill B")

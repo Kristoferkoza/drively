@@ -40,7 +40,7 @@ transcoding video is not a regression.
 ## Why this is a script and not a test
 
 A query count is a property of the code and belongs in a gate that runs
-everywhere — that is `tests/schools/test_panel_list_query_counts.py`, which
+everywhere, that is `tests/schools/test_panel_list_query_counts.py`, which
 fails when a list starts querying per row.
 
 A duration is a property of the machine. A timing assertion in the ordinary test

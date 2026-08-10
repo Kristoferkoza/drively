@@ -152,6 +152,7 @@ export const ProbationScheduleCalculator = () => {
             <CardContent className="space-y-6">
                 <Form {...form}>
                     <form
+                        method="post"
                         className="space-y-4"
                         onSubmit={(event) => event.preventDefault()}
                     >

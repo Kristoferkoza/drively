@@ -10,7 +10,6 @@ import {
 } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -102,6 +101,7 @@ export const StudentInstructorProposalForm = ({
     return (
         <Form {...form}>
             <form
+                method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="space-y-3"
@@ -144,12 +144,7 @@ export const StudentInstructorProposalForm = ({
                     Propozycja będzie ważna 7 dni. Po akceptacji kursant
                     zostanie przypisany do wskazanego instruktora.
                 </p>
-                <Button type="submit" size="sm" disabled={pending}>
-                    {pending ? (
-                        <Spinner />
-                    ) : (
-                        <Send className="size-4" aria-hidden="true" />
-                    )}
+                <Button type="submit" size="sm" icon={Send} loading={pending}>
                     Wyślij propozycję
                 </Button>
             </form>

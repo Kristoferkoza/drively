@@ -3,7 +3,6 @@
 import { CalendarClock, Info } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 interface StudentSlotRescheduleActionProps {
     courseUuid: string;
@@ -58,12 +57,12 @@ export const StudentSlotRescheduleAction = ({
                 name="bookableSlotUuid"
                 value={bookableSlotUuid}
             />
-            <Button type="submit" disabled={pending} className="w-full">
-                {pending ? (
-                    <Spinner />
-                ) : (
-                    <CalendarClock className="size-4" aria-hidden="true" />
-                )}
+            <Button
+                type="submit"
+                icon={CalendarClock}
+                loading={pending}
+                className="w-full"
+            >
                 Przełóż na ten termin
             </Button>
         </form>

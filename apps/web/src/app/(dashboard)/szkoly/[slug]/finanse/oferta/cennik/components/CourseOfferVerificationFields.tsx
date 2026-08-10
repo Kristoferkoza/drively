@@ -47,7 +47,7 @@ interface CourseOfferVerificationFieldsProps {
  * What the price came from, when the next course starts, and what it covers.
  *
  * Each scope item has **two** switches on purpose: whether the school answered
- * at all, and what the answer is. An unanswered question is not a "no" — the
+ * at all, and what the answer is. An unanswered question is not a "no", the
  * comparison is forbidden from treating an empty field as equivalent to a
  * declined one, so silence has to be expressible.
  */

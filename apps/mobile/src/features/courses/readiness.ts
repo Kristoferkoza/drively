@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { fetchValidated } from '@/lib/api/client';
 
 // Read subset of GET /api/v1/schools/my-courses/{uuid}/readiness/
-// (CourseReadinessSerializer). The payload also carries `manual` — the flags a
-// school employee ticks — which the learner screen has no business showing:
+// (CourseReadinessSerializer). The payload also carries `manual`, the flags a
+// school employee ticks, which the learner screen has no business showing:
 // what matters to the learner is what is still on them, not which checkbox the
 // office used.
 const documentStatusSchema = z.enum([

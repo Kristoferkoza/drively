@@ -7,7 +7,7 @@ import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 
 // MOBP-01: losing access to one school is not a sign-out. The user stays logged
 // in and keeps their other schools, so the app owes them an explanation for why
-// the screen changed under them — otherwise the switch reads as a bug.
+// the screen changed under them, otherwise the switch reads as a bug.
 export function RevokedSchoolNotice() {
     const { revokedSchool, dismissRevokedSchool, activeSchool } =
         useActiveSchool();

@@ -26,8 +26,7 @@ export const AnnouncementCreateDialog = ({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="sm">
-                    <Plus className="size-4 shrink-0" aria-hidden="true" />
+                <Button size="sm" icon={Plus}>
                     Nowe
                 </Button>
             </DialogTrigger>

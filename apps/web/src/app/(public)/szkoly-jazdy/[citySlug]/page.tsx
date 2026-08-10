@@ -7,6 +7,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { FunnelImpressions } from '@/lib/funnel/FunnelImpressions';
 import { publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import { PublicSchoolCard } from '../components/PublicSchoolCard';
 import { findCityBySlug, getCitySchools } from '../lib/api';
@@ -27,7 +28,14 @@ export async function generateMetadata({
     if (!city) return {};
 
     return publicPageMetadata({
-        title: `Szkoły jazdy ${city.city} - ranking ${city.schoolCount} szkół, ceny i opinie`,
+        title: `Szkoły jazdy ${city.city} - ranking ${formatCountPl(
+            city.schoolCount,
+            {
+                one: 'szkoły',
+                few: 'szkół',
+                many: 'szkół',
+            },
+        )}, ceny i opinie`,
         description: `Porównaj szkoły jazdy w mieście ${city.city}: oceny kursantów, zdawalność egzaminów, ceny kursów kat. B i opinie. Zapisz się na kurs prawa jazdy online.`,
         canonical: publicRoutes.city.format({ citySlug }),
     });

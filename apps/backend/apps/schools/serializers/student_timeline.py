@@ -86,7 +86,7 @@ def _append_payment_events(events, enrollment):
     if payment is None:
         return
 
-    # A refunded payment still succeeded once — the timeline keeps the original
+    # A refunded payment still succeeded once, the timeline keeps the original
     # charge and adds the refund as its own event instead of erasing history.
     if payment.status == CoursePaymentStatus.FAILED:
         event_type = "PAYMENT_FAILED"

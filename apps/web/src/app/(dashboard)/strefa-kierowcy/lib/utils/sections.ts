@@ -1,6 +1,5 @@
 import {
     BadgeCheck,
-    BriefcaseBusiness,
     Calculator,
     CarFront,
     ClipboardCheck,
@@ -48,22 +47,6 @@ const DRIVER_ZONE_LEGAL_UPDATES_SECTION: DriverZoneSectionDefinition = {
     emptyTitle: 'Brak aktualności prawnych',
     emptyDescription:
         'Nowe komunikaty pojawią się tutaj po publikacji przez administrację Drively.',
-};
-
-const DRIVER_ZONE_JOB_OFFERS_SECTION: DriverZoneSectionDefinition = {
-    kind: 'JOB_OFFER',
-    title: 'Oferty pracy',
-    description:
-        'Ogłoszenia od firm transportowych, logistycznych i przewozowych dla osób z uprawnieniami kierowcy.',
-    detailsDescription:
-        'Zweryfikowane ogłoszenia od firm transportowych, logistycznych, kurierskich i przewozowych.',
-    icon: BriefcaseBusiness,
-    color: 'green',
-    href: driverZoneRoutes.jobOffers.format(),
-    actionLabel: 'Przejdź do ofert pracy',
-    emptyTitle: 'Brak opublikowanych ofert pracy',
-    emptyDescription:
-        'Po akceptacji przez moderację nowe oferty pracy pojawią się w tej sekcji.',
 };
 
 const DRIVER_ZONE_FOR_ME_TOPIC: DriverZoneTopicDefinition = {
@@ -146,7 +129,6 @@ export const DRIVER_ZONE_TOPICS: DriverZoneTopicDefinition[] = [
 export const DRIVER_ZONE_SECTIONS: DriverZoneSectionDefinition[] = [
     DRIVER_ZONE_EDUCATIONAL_MATERIALS_SECTION,
     DRIVER_ZONE_LEGAL_UPDATES_SECTION,
-    DRIVER_ZONE_JOB_OFFERS_SECTION,
 ];
 
 export const getDriverZoneSectionByKind = (
@@ -157,8 +139,6 @@ export const getDriverZoneSectionByKind = (
             return DRIVER_ZONE_EDUCATIONAL_MATERIALS_SECTION;
         case 'LEGAL_UPDATE':
             return DRIVER_ZONE_LEGAL_UPDATES_SECTION;
-        case 'JOB_OFFER':
-            return DRIVER_ZONE_JOB_OFFERS_SECTION;
         default: {
             const _exhaustive: never = kind;
             return _exhaustive;

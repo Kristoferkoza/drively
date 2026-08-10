@@ -10,9 +10,9 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.common.throttling import AtomicScopedRateThrottle
 from apps.users.models import SocialAccount, SocialAuthTokenKind
 from apps.users.serializers.api_responses import (
     AuthSessionResponseSerializer,
@@ -41,7 +41,7 @@ SOCIAL_OAUTH_STATE_SALT = "drively.social-oauth-state"
 
 class SocialOAuthMixin:
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "oauth"
     authentication_classes = ()
 
@@ -190,7 +190,7 @@ class SocialOAuthCallbackView(SocialOAuthMixin, APIView):
 )
 class SocialAuthSessionView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "oauth"
     authentication_classes = ()
 
@@ -206,7 +206,7 @@ class SocialAuthSessionView(APIView):
 )
 class SocialAuthOnboardingPreviewView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "oauth"
     authentication_classes = ()
 
@@ -222,7 +222,7 @@ class SocialAuthOnboardingPreviewView(APIView):
 )
 class SocialAuthOnboardingCompleteView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "oauth"
     authentication_classes = ()
 

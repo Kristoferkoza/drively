@@ -1,6 +1,6 @@
 """ABAC-01 slice 5 (migrate): dashboard & operations-inbox selectors gate on
 named capabilities. Exact parity with the raw ``*_PERMISSION_KEYS`` groups they
-replaced — the migration widens or narrows no gate.
+replaced, the migration widens or narrows no gate.
 
 Consumer-level counterpart of ``test_capability_gates.py`` (slice 3, the panel
 gates). The behavioral suites ``test_dashboard.py`` / ``test_operations_inbox.py``

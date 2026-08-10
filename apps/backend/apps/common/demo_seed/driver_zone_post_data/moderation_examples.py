@@ -2,14 +2,15 @@ from datetime import timedelta
 
 from apps.driver_zone.choices import (
     DriverZoneCourseStage,
-    DriverZoneJobExperienceLevel,
     DriverZoneLearningCategory,
     DriverZoneMaterialDifficultyLevel,
     DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostStatus,
-    DriverZoneSubmissionRejectionReason,
+)
+from apps.driver_zone.services.editorial_drafts import (
+    EDITORIAL_AGENT_AUTHOR_NAME,
 )
 
 
@@ -17,10 +18,33 @@ def build_demo_moderation_example_posts(
     *,
     editorial_author,
     material_author,
-    job_author,
     now,
 ):
     return [
+        {
+            # No author and the agent byline: that pair is what makes the queue
+            # call this an automated draft (serializers get_isEditorialDraft).
+            "kind": DriverZonePostKind.LEGAL_UPDATE,
+            "status": DriverZonePostStatus.PENDING,
+            "title": "Szkic automatu: zmiana stawek za egzamin praktyczny",
+            "excerpt": (
+                "Szkic z monitoringu źródeł prawnych, czekający na przejrzenie " "przez redakcję."
+            ),
+            "content": (
+                "Monitoring wykrył zmianę w komunikacie WORD. Tekst pochodzi "
+                "z automatu i nie jest opublikowany: redaktor poprawia go "
+                "formularzem w kolejce, a potem publikuje albo odrzuca."
+            ),
+            "author": None,
+            "author_name": EDITORIAL_AGENT_AUTHOR_NAME,
+            "organization_name": "Drively",
+            "source_label": "Monitoring źródeł prawnych",
+            "tags": ["word", "formalnosci"],
+            "published_at": None,
+            "summary_for_learners": (
+                "Sprawdź stawkę przed zapisem na egzamin, bo mogła się zmienić."
+            ),
+        },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "status": DriverZonePostStatus.PENDING,
@@ -88,29 +112,6 @@ def build_demo_moderation_example_posts(
             "moderation_note": (
                 "Dopisz konkretną checklistę obserwacji, przykłady błędów oraz jasny efekt po materiale."
             ),
-        },
-        {
-            "kind": DriverZonePostKind.JOB_OFFER,
-            "status": DriverZonePostStatus.REJECTED,
-            "title": "Odrzucone demo: oferta bez danych firmy",
-            "excerpt": (
-                "Przykładowa oferta odrzucona w moderacji z powodu braku danych "
-                "organizacji i zbyt ogólnego opisu."
-            ),
-            "content": (
-                "Ten wpis nie jest publikowany. Ma ułatwić przyszłe testowanie panelu "
-                "moderacji i powodów odrzucenia treści."
-            ),
-            "author": job_author,
-            "author_name": "Marta Manager",
-            "organization_name": "",
-            "city": "Warszawa",
-            "license_category": "B",
-            "job_experience_level": DriverZoneJobExperienceLevel.NO_EXPERIENCE,
-            "tags": ["praca-kierowcy"],
-            "published_at": None,
-            "rejection_reason": DriverZoneSubmissionRejectionReason.MISSING_AUTHOR_DATA,
-            "moderation_note": "Brak danych firmy i konkretnego kontaktu do rekrutacji.",
         },
         {
             "kind": DriverZonePostKind.LEGAL_UPDATE,

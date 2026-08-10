@@ -158,7 +158,7 @@ describe('ActiveSchoolProvider', () => {
     it('drops a revoked school without signing the user out', async () => {
         // MOBP-01: a revoke removes the school from the memberships list (the
         // backend returns active ones only). The user keeps the other school
-        // and stays logged in — losing one school is a change of context.
+        // and stays logged in, losing one school is a change of context.
         let memberships = [SCHOOL_1, SCHOOL_2];
         mockFetch(() => fakeResponse(memberships));
         renderProvider();

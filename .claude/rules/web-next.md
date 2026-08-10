@@ -17,7 +17,7 @@ paths:
 - Testy jednostkowe: `node:test` w `apps/web/tests/**`, uruchamiane przez
   `pnpm nx test web`. Lint z `--max-warnings=0` w `pnpm nx check web`.
 - Zmiana widoczna dla użytkownika nie jest zweryfikowana samym
-  check/test/build — wymaga obejrzenia działającej strony w przeglądarce
+  check/test/build, wymaga obejrzenia działającej strony w przeglądarce
   (stany, responsywność, konsola bez błędów).
 - Akcje destrukcyjne i finansowe: CTA nazywa skutek, wymagane potwierdzenie,
   bez optimistic update dla nieodwracalnych statusów.

@@ -1,13 +1,14 @@
-import { notFound } from 'next/navigation';
-
 import type { SearchParams } from 'nuqs/server';
 
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { canAccessFinanceTab } from '../../shared/lib/schoolAreaNavigationAccess';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { FinancePaymentsPanel } from '../components/FinancePaymentsPanel';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { getSchoolFinances } from '../lib/api';
@@ -38,10 +39,19 @@ const FinancePaymentsPage = async ({
         offset,
     } = parsedSearchParams;
 
-    const [access, finances, categories] = await Promise.all([
-        getSchoolAccessOrNotFound(slug, {
-            requireCapabilitiesAny: ['finances:view'],
-        }),
+    const access = await getSchoolAccessOrForbidden(slug, {
+        requireCapabilitiesAny: ['finances:view'],
+    });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+
+    const [finances, categories] = await Promise.all([
         getSchoolFinances(slug, {
             search: szukaj,
             category: kategoria,
@@ -53,10 +63,6 @@ const FinancePaymentsPage = async ({
         }),
         getLicenseCategories(),
     ]);
-
-    if (!canAccessFinanceTab(access.schoolDetails, 'payments')) {
-        notFound();
-    }
 
     return (
         <FinancesAreaShell

@@ -282,8 +282,20 @@ describe('progressSummary (via buildHomeDashboardData)', () => {
 
         assert.equal(
             data.progressSummary,
-            'Masz 42 rozwiązanych pytań teorii.',
+            'Masz 42 rozwiązane pytania teorii.',
         );
+    });
+
+    it('inflects the answered-question count', () => {
+        const summaryFor = (answeredQuestions: number) =>
+            buildHomeDashboardData({
+                courses: [],
+                theorySummary: makeTheorySummary({ answeredQuestions }),
+            }).progressSummary;
+
+        assert.equal(summaryFor(1), 'Masz 1 rozwiązane pytanie teorii.');
+        assert.equal(summaryFor(3), 'Masz 3 rozwiązane pytania teorii.');
+        assert.equal(summaryFor(13), 'Masz 13 rozwiązanych pytań teorii.');
     });
 
     it('no course and no theory - getting-started message', () => {

@@ -40,8 +40,13 @@ const RemoveMaterialRatingButton = () => {
     const { pending } = useFormStatus();
 
     return (
-        <Button type="submit" variant="ghost" size="sm" disabled={pending}>
-            <X className="size-4 shrink-0" aria-hidden="true" />
+        <Button
+            type="submit"
+            variant="ghost"
+            size="sm"
+            icon={X}
+            disabled={pending}
+        >
             Usuń ocenę
         </Button>
     );

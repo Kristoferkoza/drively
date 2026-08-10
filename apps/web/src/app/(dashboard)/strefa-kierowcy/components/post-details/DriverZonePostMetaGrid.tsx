@@ -1,8 +1,5 @@
 import {
     AlertTriangle,
-    BadgeCheck,
-    Banknote,
-    Briefcase,
     CalendarClock,
     CalendarDays,
     CircleDollarSign,
@@ -11,7 +8,6 @@ import {
     Gauge,
     Globe2,
     MapPin,
-    Route,
     Star,
     TimerReset,
     UserRound,
@@ -32,19 +28,6 @@ export const DriverZonePostMetaGrid = ({
     post,
 }: DriverZonePostMetaGridProps) => {
     const displayAuthor = post.organizationName || post.authorName;
-    const jobOfferType = post.jobOfferTypeLabel || post.jobOfferType;
-    const contractType = post.jobContractTypeLabel || post.jobContractType;
-    const workMode = post.jobWorkModeLabel || post.jobWorkMode;
-    const experienceLevel =
-        post.jobExperienceLevelLabel || post.jobExperienceLevel;
-    const workSummary = [
-        contractType,
-        workMode,
-        post.jobWorkSystem,
-        experienceLevel,
-    ]
-        .filter(Boolean)
-        .join(' · ');
     const ratingSummary =
         post.ratingCount > 0
             ? `Ocena ${post.ratingAverage.toFixed(1)} (${post.ratingCount})`
@@ -56,13 +39,6 @@ export const DriverZonePostMetaGrid = ({
             <DriverZoneDetailInfoItem icon={UserRound}>
                 {displayAuthor}
             </DriverZoneDetailInfoItem>
-
-            {post.kind === 'JOB_OFFER' &&
-                post.employerVerificationStatusLabel && (
-                    <DriverZoneDetailInfoItem icon={BadgeCheck}>
-                        {post.employerVerificationStatusLabel}
-                    </DriverZoneDetailInfoItem>
-                )}
 
             <DriverZoneDetailInfoItem icon={CalendarDays}>
                 {formatDate(post.publishedAt, { long: true })}
@@ -136,36 +112,6 @@ export const DriverZonePostMetaGrid = ({
             {post.kind === 'EDUCATIONAL_MATERIAL' && priceSummary && (
                 <DriverZoneDetailInfoItem icon={CircleDollarSign}>
                     {priceSummary}
-                </DriverZoneDetailInfoItem>
-            )}
-
-            {post.kind === 'JOB_OFFER' && jobOfferType && (
-                <DriverZoneDetailInfoItem icon={Briefcase}>
-                    {jobOfferType}
-                </DriverZoneDetailInfoItem>
-            )}
-
-            {post.kind === 'JOB_OFFER' && post.jobSalary && (
-                <DriverZoneDetailInfoItem icon={Banknote}>
-                    {post.jobSalary}
-                </DriverZoneDetailInfoItem>
-            )}
-
-            {post.kind === 'JOB_OFFER' && workSummary && (
-                <DriverZoneDetailInfoItem icon={Route}>
-                    {workSummary}
-                </DriverZoneDetailInfoItem>
-            )}
-
-            {post.kind === 'JOB_OFFER' && post.jobApplicationDeadline && (
-                <DriverZoneDetailInfoItem icon={CalendarClock}>
-                    Aplikuj do {formatDate(post.jobApplicationDeadline)}
-                </DriverZoneDetailInfoItem>
-            )}
-
-            {post.kind === 'JOB_OFFER' && post.expiresAt && (
-                <DriverZoneDetailInfoItem icon={CalendarClock}>
-                    Ważna do {formatDate(post.expiresAt)}
                 </DriverZoneDetailInfoItem>
             )}
         </div>

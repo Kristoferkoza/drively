@@ -25,19 +25,6 @@ class DriverZonePostSerializer(
         source="organization_name",
         allow_blank=True,
     )
-    employerVerificationStatus = serializers.CharField(
-        source="employer_verification_status",
-        allow_blank=True,
-    )
-    employerVerificationStatusLabel = serializers.SerializerMethodField()
-    employerDescription = serializers.CharField(
-        source="employer_description",
-        allow_blank=True,
-    )
-    employerWebsiteUrl = serializers.URLField(
-        source="employer_website_url",
-        allow_blank=True,
-    )
     contentFreshnessStatus = serializers.CharField(
         source="content_freshness_status",
     )
@@ -52,7 +39,6 @@ class DriverZonePostSerializer(
     )
     sourceLabel = serializers.CharField(source="source_label", allow_blank=True)
     sourceUrl = serializers.URLField(source="source_url", allow_blank=True)
-    externalUrl = serializers.URLField(source="external_url", allow_blank=True)
     legalScope = serializers.CharField(source="legal_scope", allow_blank=True)
     legalScopeLabel = serializers.SerializerMethodField()
     legalImpactLevel = serializers.CharField(
@@ -134,7 +120,6 @@ class DriverZonePostSerializer(
         allow_null=True,
     )
     priceCurrency = serializers.CharField(source="price_currency", allow_blank=True)
-    purchaseUrl = serializers.URLField(source="purchase_url", allow_blank=True)
     isDrivelyIntermediated = serializers.BooleanField(
         source="is_drively_intermediated",
     )
@@ -150,7 +135,6 @@ class DriverZonePostSerializer(
         source="author_school_name",
         allow_blank=True,
     )
-    authorUrl = serializers.URLField(source="author_url", allow_blank=True)
     authorBio = serializers.CharField(source="author_bio", allow_blank=True)
     authorVerificationStatus = serializers.CharField(
         source="author_verification_status",
@@ -158,35 +142,6 @@ class DriverZonePostSerializer(
     )
     authorVerificationStatusLabel = serializers.SerializerMethodField()
     authorPublishedMaterialsCount = serializers.SerializerMethodField()
-    jobOfferType = serializers.CharField(source="job_offer_type", allow_blank=True)
-    jobOfferTypeLabel = serializers.SerializerMethodField()
-    jobContractType = serializers.CharField(source="job_contract_type", allow_blank=True)
-    jobContractTypeLabel = serializers.SerializerMethodField()
-    jobRequirements = serializers.CharField(
-        source="job_requirements",
-        allow_blank=True,
-    )
-    jobResponsibilities = serializers.CharField(
-        source="job_responsibilities",
-        allow_blank=True,
-    )
-    jobWorkMode = serializers.CharField(source="job_work_mode", allow_blank=True)
-    jobWorkModeLabel = serializers.SerializerMethodField()
-    jobWorkSystem = serializers.CharField(source="job_work_system", allow_blank=True)
-    jobSalary = serializers.CharField(source="job_salary", allow_blank=True)
-    jobSalaryMin = serializers.IntegerField(source="job_salary_min", allow_null=True)
-    jobSalaryMax = serializers.IntegerField(source="job_salary_max", allow_null=True)
-    jobBenefits = serializers.CharField(source="job_benefits", allow_blank=True)
-    jobApplicationDeadline = serializers.DateField(
-        source="job_application_deadline",
-        allow_null=True,
-    )
-    isRemoteRecruitment = serializers.BooleanField(source="is_remote_recruitment")
-    jobExperienceLevel = serializers.CharField(
-        source="job_experience_level",
-        allow_blank=True,
-    )
-    jobExperienceLevelLabel = serializers.SerializerMethodField()
     isSaved = serializers.SerializerMethodField()
     isCompleted = serializers.SerializerMethodField()
     ratingAverage = serializers.DecimalField(
@@ -197,14 +152,11 @@ class DriverZonePostSerializer(
     )
     ratingCount = serializers.IntegerField(source="rating_count")
     viewCount = serializers.IntegerField(source="view_count")
-    ctaClickCount = serializers.IntegerField(source="cta_click_count")
     myRating = serializers.SerializerMethodField()
     isFeatured = serializers.BooleanField(source="is_featured")
-    isReportedByMe = serializers.SerializerMethodField()
     tags = DriverZoneTagSerializer(many=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
     updatedAt = serializers.DateTimeField(source="updated_at")
-    expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
 
     class Meta:
         model = DriverZonePost
@@ -221,13 +173,8 @@ class DriverZonePostSerializer(
             "contentFreshnessStatusLabel",
             "contentFreshnessNote",
             "contentLastReviewedAt",
-            "employerVerificationStatus",
-            "employerVerificationStatusLabel",
-            "employerDescription",
-            "employerWebsiteUrl",
             "sourceLabel",
             "sourceUrl",
-            "externalUrl",
             "legalScope",
             "legalScopeLabel",
             "legalImpactLevel",
@@ -265,7 +212,6 @@ class DriverZonePostSerializer(
             "recommendedAfterProblem",
             "priceAmount",
             "priceCurrency",
-            "purchaseUrl",
             "isDrivelyIntermediated",
             "isPremiumIncluded",
             "requiresPayment",
@@ -276,39 +222,18 @@ class DriverZonePostSerializer(
             "authorRole",
             "authorCity",
             "authorSchoolName",
-            "authorUrl",
             "authorBio",
             "authorVerificationStatus",
             "authorVerificationStatusLabel",
             "authorPublishedMaterialsCount",
-            "jobOfferType",
-            "jobOfferTypeLabel",
-            "jobContractType",
-            "jobContractTypeLabel",
-            "jobRequirements",
-            "jobResponsibilities",
-            "jobWorkMode",
-            "jobWorkModeLabel",
-            "jobWorkSystem",
-            "jobSalary",
-            "jobSalaryMin",
-            "jobSalaryMax",
-            "jobBenefits",
-            "jobApplicationDeadline",
-            "isRemoteRecruitment",
-            "jobExperienceLevel",
-            "jobExperienceLevelLabel",
             "isSaved",
             "isCompleted",
             "ratingAverage",
             "ratingCount",
             "viewCount",
-            "ctaClickCount",
             "myRating",
             "isFeatured",
-            "isReportedByMe",
             "tags",
             "publishedAt",
             "updatedAt",
-            "expiresAt",
         )

@@ -100,6 +100,7 @@ export const ProfilePersonalTab = ({
 
             <Form {...form}>
                 <form
+                    method="post"
                     id={formId}
                     onSubmit={handleSubmit}
                     className="space-y-6"

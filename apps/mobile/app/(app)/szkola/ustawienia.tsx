@@ -147,7 +147,7 @@ export default function SchoolSettingsScreen() {
                                     </Text>
                                     <Text className="text-xs text-muted-foreground">
                                         Nazwy i adresu nie zmienia się z
-                                        telefonu — wpływają na wizytówkę
+                                        telefonu, wpływają na wizytówkę
                                         publiczną i pozycję na mapie.
                                     </Text>
                                 </Card>
@@ -292,7 +292,7 @@ export default function SchoolSettingsScreen() {
                                         />
                                         <Text className="text-xs text-muted-foreground">
                                             Rejestru i zasad odwołań nie zmienia
-                                            się z telefonu — zasada odwołań
+                                            się z telefonu, zasada odwołań
                                             dotyczy wszystkich umówionych jazd.
                                         </Text>
                                     </Card>

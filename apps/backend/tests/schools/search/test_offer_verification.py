@@ -1,4 +1,4 @@
-"""L26-SUPPLY-03 — an offer says who verified it, when, and what it covers.
+"""L26-SUPPLY-03, an offer says who verified it, when, and what it covers.
 
 The badge is only worth something if three things hold, and each has a test here:
 

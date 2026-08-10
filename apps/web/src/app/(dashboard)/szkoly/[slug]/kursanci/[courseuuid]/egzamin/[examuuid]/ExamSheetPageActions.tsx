@@ -19,14 +19,15 @@ export const ExamSheetPageActions = ({ backHref }: { backHref: string }) => (
             </p>
         </div>
         <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline" size="sm">
-                <Link href={backHref}>
-                    <ArrowLeft className="size-4" aria-hidden="true" />
-                    Wróć do kursanta
-                </Link>
+            <Button asChild variant="outline" size="sm" icon={ArrowLeft}>
+                <Link href={backHref}>Wróć do kursanta</Link>
             </Button>
-            <Button type="button" size="sm" onClick={() => window.print()}>
-                <Printer className="size-4" aria-hidden="true" />
+            <Button
+                type="button"
+                size="sm"
+                icon={Printer}
+                onClick={() => window.print()}
+            >
                 Drukuj / zapisz PDF
             </Button>
         </div>

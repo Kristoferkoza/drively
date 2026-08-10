@@ -1,13 +1,13 @@
 """Office tasks: the work the inbox cannot derive (L26-OPS-04).
 
-The operations inbox reads live state — a missing document, an unassigned
+The operations inbox reads live state, a missing document, an unassigned
 student, an expiring licence. It is very good at that, and it can never hold
 "call the printer about the certificate paper" or "Anna asked us to move her
 course to evenings". Those exist only because somebody said so.
 
 Hence a model rather than another provider: the inbox answers *what does the
 product see*, this answers *what did we agree to do*. Mixing the two would make
-one of them lie — a derived row that nobody can close, or a manual row that
+one of them lie, a derived row that nobody can close, or a manual row that
 silently disappears when the underlying state changes.
 
 The optional link to a student is what makes a task actionable rather than a

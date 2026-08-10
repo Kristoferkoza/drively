@@ -43,10 +43,14 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
 
     return (
         <div className="space-y-3">
+            {/* `tabIndex={-1}` because Recharts makes the svg focusable by default
+                and `ChartContainer` hides both the outline and the picture itself.
+                The numbers are reachable as text below, in the summary line and in
+                "Dane wykresu (tabela)". */}
             <ChartContainer config={chartConfig} className="mt-2 h-60 w-full">
                 <BarChart
-                    accessibilityLayer
                     data={measured}
+                    tabIndex={-1}
                     margin={{ top: 8, right: 12, left: 12, bottom: 8 }}
                 >
                     <CartesianGrid vertical={false} />

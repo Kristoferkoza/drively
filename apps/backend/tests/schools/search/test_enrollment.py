@@ -89,7 +89,7 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     assert enrollment.selected_service_addons == []
     assert enrollment.total_price == 3900
     # AN-08: this path is the paid Drively checkout, so the match belongs to the
-    # marketplace — the column has to say so, not fall back to its default.
+    # marketplace, the column has to say so, not fall back to its default.
     assert enrollment.source == CourseEnrollmentSource.MARKETPLACE
 
     payment = CoursePayment.objects.get(enrollment=enrollment)

@@ -1,4 +1,4 @@
-"""SHELL-01 — the panel module registry is one list, and it is the only list.
+"""SHELL-01, the panel module registry is one list, and it is the only list.
 
 These tests pin what the two clients used to restate independently: the module
 set, its order, and who reaches each module. A client that drops or reorders a
@@ -51,7 +51,7 @@ def test_every_module_is_named_and_placed():
 
 
 def test_the_web_only_modules_are_the_two_desk_surfaces():
-    """Deliberate differences, documented in the registry — not drift.
+    """Deliberate differences, documented in the registry, not drift.
 
     Both are desk work: the operations hub is three queues worked side by side,
     and analytics is school-wide finance and quality reporting. Every other
@@ -73,7 +73,7 @@ def test_a_member_without_permissions_reaches_only_the_school_module():
     """Fail-closed everywhere except the one module that is membership-level.
 
     Announcements and one's own schedule live under ``school`` and are gated by
-    being an active member, not by a permission — so that module stays, and
+    being an active member, not by a permission, so that module stays, and
     nothing else does.
     """
     assert _keys(EMPTY_WORK_PERMISSIONS) == ["school"]
@@ -89,7 +89,7 @@ def test_the_instructor_preset_reaches_teaching_modules_but_not_the_team():
     assert "vehicles" in keys
     assert "quality" in keys
     # The instructor may see the price list, so the finance module opens on its
-    # offer tab — the money tabs behind it stay shut (finances:view is false).
+    # offer tab, the money tabs behind it stay shut (finances:view is false).
     assert "finances" in keys
     assert "staff" not in keys
 
@@ -120,7 +120,7 @@ def test_the_analytics_module_opens_for_any_reportable_read():
     """Reporting sits on top of the modules it summarises (SHELL-03).
 
     An instructor seeing only their own numbers is scope inside the module
-    (ANA-01), not a different door — so reaching any reportable module is what
+    (ANA-01), not a different door, so reaching any reportable module is what
     opens it, and a member with none of them does not see the tile at all.
     """
     for permissions in (

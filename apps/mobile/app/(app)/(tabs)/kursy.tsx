@@ -23,6 +23,8 @@ export default function CoursesScreen() {
             <Heading>Moje kursy</Heading>
 
             <QueryState
+                skeleton="list"
+                loadingLabel="Wczytuję kursy"
                 isLoading={isLoading}
                 isError={!!error}
                 onRetry={refetch}

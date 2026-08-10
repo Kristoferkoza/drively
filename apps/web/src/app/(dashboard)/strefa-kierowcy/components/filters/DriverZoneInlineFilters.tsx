@@ -72,30 +72,6 @@ export const DriverZoneInlineFilters = ({
                 </>
             )}
 
-            {visibility.showJobOfferFilters && (
-                <>
-                    <DriverZoneFilterSelect
-                        label="Miasto"
-                        placeholder="Miasto"
-                        options={filterOptions.cities}
-                        value={values.miasto}
-                        onValueChange={actions.onCityChange}
-                        variant="inline"
-                        containerClassName="hidden lg:block"
-                    />
-
-                    <DriverZoneFilterSelect
-                        label="Typ pracy"
-                        placeholder="Typ pracy"
-                        options={filterOptions.jobOfferTypes}
-                        value={values.typPracy}
-                        onValueChange={actions.onJobOfferTypeChange}
-                        variant="inline"
-                        containerClassName="hidden lg:block"
-                    />
-                </>
-            )}
-
             <DriverZoneFilterSelect
                 label="Sortowanie"
                 placeholder="Sortuj"

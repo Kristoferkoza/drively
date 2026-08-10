@@ -138,7 +138,7 @@ export const MaterialComparisonTable = ({
                                                 Szczegóły
                                             </Link>
                                         </Button>
-                                        {material.requiresPayment ? (
+                                        {material.requiresPayment && (
                                             <MaterialCheckoutDialog
                                                 postUuid={material.uuid}
                                                 title={material.title}
@@ -147,24 +147,6 @@ export const MaterialComparisonTable = ({
                                                 )}
                                                 hasAccess={material.hasAccess}
                                             />
-                                        ) : (
-                                            material.purchaseUrl && (
-                                                <Button
-                                                    asChild
-                                                    size="sm"
-                                                    variant="outline"
-                                                >
-                                                    <a
-                                                        href={
-                                                            material.purchaseUrl
-                                                        }
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                    >
-                                                        Oferta
-                                                    </a>
-                                                </Button>
-                                            )
                                         )}
                                     </div>
                                 </TableCell>

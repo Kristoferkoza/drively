@@ -115,7 +115,7 @@ cena** dostarcza szkoła, **weryfikację** dokłada Drively na końcu.
 
 O tym, czy oferta jest porównywalna, decyduje backend i wysyła gotową odpowiedź.
 Warunki są trzy naraz, a klient, który liczyłby je po swojemu, rozjechałby się z
-wyszukiwarką po cichu — plakietka dalej wyglądałaby wiarygodnie, przestając być
+wyszukiwarką po cichu, plakietka dalej wyglądałaby wiarygodnie, przestając być
 prawdziwa.
 
 Oferta niezweryfikowana **jest widoczna** na wizytówce; nie trafia tylko do

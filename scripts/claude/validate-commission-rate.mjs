@@ -41,7 +41,7 @@ export function validateCommissionRate({ product, constants, adr }) {
   if (!documented) {
     errors.push(
       `${SOURCES.product}: nie znaleziono zdania o prowizji ("prowizja N% pełnej ceny kursu"). ` +
-        "Stawka ma jedno źródło — jeśli zdanie się przeniosło, przenieś regułę razem z nim.",
+        "Stawka ma jedno źródło, jeśli zdanie się przeniosło, przenieś regułę razem z nim.",
     );
     return { errors, rate: null };
   }

@@ -61,7 +61,7 @@ def assert_demo_questions_available():
 
 
 # The seed builds several schools in one transaction, which is exactly the shape
-# a tenant scope forbids — so it says so (SEC-07).
+# a tenant scope forbids, so it says so (SEC-07).
 @transaction.atomic
 @global_scope()
 def seed_demo_data(
@@ -122,7 +122,6 @@ def seed_demo_data(
     create_demo_driver_zone_posts(
         editorial_author=users["manager"],
         material_author=users["instructor"],
-        job_author=users["manager"],
         user_state_users=(
             users["student"],
             users["theory_heavy"],

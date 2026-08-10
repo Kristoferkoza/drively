@@ -4,7 +4,11 @@ import { StaticTable } from '@/components/static-table';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StaffAreaShell } from '../components/StaffAreaShell';
 import { getStaffWorkload } from '../lib/api';
 import { WorkloadWeekNav } from './components/WorkloadWeekNav';
@@ -29,9 +33,18 @@ const StaffWorkloadPage = async ({
 }) => {
     const { slug } = await params;
     const resolvedSearchParams = await searchParams;
-    const { schoolDetails } = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['staff:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+    const { schoolDetails } = access;
 
     const workload = await getStaffWorkload(slug, {
         weekStart: getWeekStartParam(resolvedSearchParams.weekStart),

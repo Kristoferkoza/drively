@@ -78,7 +78,7 @@ export function AmendmentForm({
         <Card className="gap-3">
             <Text weight="bold">Poproś o korektę</Text>
             <Text className="text-sm text-muted-foreground">
-                Wpis jest zamknięty, więc nie zmieniasz go wprost — zgłaszasz
+                Wpis jest zamknięty, więc nie zmieniasz go wprost, zgłaszasz
                 poprawkę, którą zatwierdza szkoła.
             </Text>
 
@@ -122,7 +122,7 @@ export function AmendmentForm({
                     }
                     multiline
                     maxLength={2000}
-                    placeholder="Np. wpisano 90 minut, jazda trwała 120 — pomyłka przy zamykaniu."
+                    placeholder="Np. wpisano 90 minut, jazda trwała 120, pomyłka przy zamykaniu."
                     className="min-h-[80px] py-3"
                     editable={!submit.isPending}
                     textAlignVertical="top"

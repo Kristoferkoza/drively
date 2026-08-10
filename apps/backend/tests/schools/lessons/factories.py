@@ -1,6 +1,6 @@
 """Plain Django ORM helpers for lesson documentation tests.
 
-No factory_boy — follows the project convention of bare ORM calls.
+No factory_boy, follows the project convention of bare ORM calls.
 """
 
 import itertools

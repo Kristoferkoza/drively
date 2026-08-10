@@ -59,9 +59,9 @@ export const CityMapPicker = ({
                         type="button"
                         variant="ghost"
                         size="sm"
+                        icon={MapPinOff}
                         onClick={onClear}
                     >
-                        <MapPinOff className="size-4" aria-hidden="true" />
                         Wyczyść miasto
                     </Button>
                 )}

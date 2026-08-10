@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import type { LessonDocumentationExportPayload } from '@/lib/lesson/documentation-schemas';
+import { printTemplateLine } from '@/lib/print/template-version';
 
 import {
     EMPTY_VALUE,
@@ -77,10 +78,20 @@ export const LessonDocumentationPrintDocument = ({
         className={cn('lesson-documentation-print-root', className)}
     >
         <header className="print-header">
-            <h1>Oficjalna dokumentacja lekcji jazdy</h1>
+            {/*
+             * "Oficjalna" is gone from the title on purpose. The sheet carries the
+             * official entry - that is what the note below says - but the layout
+             * itself is a draft awaiting OSK practitioners, exactly like the other
+             * seven. Titling it "official" made it the boldest claim of the eight
+             * on the only sheet that did not disclose it.
+             */}
+            <h1>Dokumentacja lekcji jazdy</h1>
             <p>
                 Wygenerowano: {formatDateTime(payload.generatedAt)} ·
                 Przygotował: {formatOptionalText(payload.exportedByName)}
+            </p>
+            <p data-lesson-documentation-template>
+                {printTemplateLine('lessonDocumentation')}
             </p>
             <p className="print-note">
                 Dokument zawiera wyłącznie oficjalny wpis lekcji. Nie zawiera

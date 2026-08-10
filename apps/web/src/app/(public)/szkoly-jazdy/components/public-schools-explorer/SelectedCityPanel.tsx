@@ -90,10 +90,14 @@ export const SelectedCityPanel = ({
                     )}
                 </div>
 
-                <Button asChild className="mt-auto w-full">
+                <Button
+                    asChild
+                    icon={ArrowRight}
+                    iconPosition="end"
+                    className="mt-auto w-full"
+                >
                     <Link href={cityPath}>
                         Zobacz wszystkie szkoły w mieście {city.city}
-                        <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
                 </Button>
             </CardContent>

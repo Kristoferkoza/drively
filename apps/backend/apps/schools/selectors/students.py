@@ -100,8 +100,8 @@ def apply_student_scope(queryset, membership):
 
     Object scope (ABAC-02) classifies owner / manager / office / instructor, and
     an instructor's own rows are the courses assigned to them. A membership the
-    role vocabulary does not describe at all — a hand-built permission set whose
-    only student key is the ``students:view`` gate this route already enforced —
+    role vocabulary does not describe at all, a hand-built permission set whose
+    only student key is the ``students:view`` gate this route already enforced,
     keeps the school-wide reach that key has always meant. Fail-closed belongs
     where a role exists and its scope is empty (an office member assigned to no
     branch), not where there is no role to scope: silently emptying "Kursanci:
@@ -129,7 +129,7 @@ def get_scoped_enrollment_ids(membership):
 
     Documents and exams hang off an enrollment, so "which students may I see"
     is the only question that decides who may list them. Sharing the answer
-    keeps them from re-deriving it — a second copy of the role ladder is how
+    keeps them from re-deriving it, a second copy of the role ladder is how
     the roster ends up narrowed while the documents tab still lists everyone.
     """
     return apply_student_scope(
@@ -142,7 +142,7 @@ def get_school_student_enrollments(membership):
     """Enrollments of ``membership``'s school, narrowed to what it may see (KUR-01).
 
     Takes a membership, not a school: the school-only signature is exactly what
-    let every holder of ``canViewStudents`` — the instructor preset included —
+    let every holder of ``canViewStudents``, the instructor preset included,
     read the whole roster with its contact data. Object scope (ABAC-02) decides
     here, once, so every reader built on this queryset (list, detail, readiness,
     instructor assignment, proposals) is scoped by construction instead of by
@@ -351,7 +351,7 @@ def get_school_waiting_queue_summary_counts(queryset) -> dict[str, int]:
     `withPreferenceCount` and `withActiveProposalCount` are plain set questions.
     `longWaitCount` is not: the level comes from a per-enrollment estimate whose
     inputs are per-instructor aggregates, so it is computed here from those
-    aggregates and classified by `classify_wait_estimate_level` — the same
+    aggregates and classified by `classify_wait_estimate_level`, the same
     function the per-row estimate uses. Re-deriving the thresholds would put the
     tile and the row it summarises on two different rulebooks.
     """

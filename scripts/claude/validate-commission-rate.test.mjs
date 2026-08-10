@@ -16,7 +16,7 @@ const constants = (course, service = course) =>
     'DRIVER_ZONE_MATERIAL_COMMISSION_RATE = Decimal("10.00")',
   ].join("\n");
 const acceptedAdr = "Data: 2026-07-21. Status: **przyjęte 2026-07-21** (merge #139).";
-const proposedAdr = "Data: 2026-07-21. Status: **proponowane — decyzja właściciela**.";
+const proposedAdr = "Data: 2026-07-21. Status: **proponowane, decyzja właściciela**.";
 
 const run = (overrides = {}) =>
   validateCommissionRate({

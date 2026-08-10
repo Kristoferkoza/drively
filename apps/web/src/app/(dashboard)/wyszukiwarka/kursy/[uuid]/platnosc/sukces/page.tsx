@@ -74,8 +74,8 @@ const CoursePaymentSuccessPage = async ({
         succeeded:
             'Twój zapis na kurs jest opłacony. Szkoła jazdy może teraz rozpocząć dalszą obsługę zgłoszenia.',
         processing:
-            'Operator płatności potwierdza wpłatę. Zapis jest przyjęty, a status zaktualizuje się automatycznie — zwykle trwa to do kilku minut. Nie musisz płacić ponownie.',
-        failed: 'Operator odrzucił płatność albo została przerwana. Zapis czeka — możesz bezpiecznie spróbować zapłacić jeszcze raz.',
+            'Operator płatności potwierdza wpłatę. Zapis jest przyjęty, a status zaktualizuje się automatycznie, zwykle trwa to do kilku minut. Nie musisz płacić ponownie.',
+        failed: 'Operator odrzucił płatność albo została przerwana. Zapis czeka, możesz bezpiecznie spróbować zapłacić jeszcze raz.',
         enrolled:
             'Twój zapis na kurs został przyjęty. Szkoła jazdy skontaktuje się w sprawie dalszych kroków i płatności.',
     }[state];
@@ -136,14 +136,10 @@ const CoursePaymentSuccessPage = async ({
             </div>
 
             {state === 'processing' && (
-                <Button variant="outline" asChild>
+                <Button variant="outline" asChild icon={RefreshCw}>
                     <Link
                         href={`${searchRoutes.courseCheckoutSuccess.format({ courseUuid: offerUuid })}?enrollment=${enrollmentUuid ?? ''}&payment=${paymentReference ?? ''}`}
                     >
-                        <RefreshCw
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
                         Odśwież status
                     </Link>
                 </Button>

@@ -4,9 +4,26 @@ import { HttpError } from '@/lib/errors';
 
 import { api } from './api';
 import { FORBIDDEN, type Forbidden } from './query-access';
+import {
+    TOO_MANY_REQUESTS_STATUS,
+    readRetryAfterSeconds,
+    redirectToRateLimitNotice,
+} from './rate-limit';
 import type { QueryParams } from './url';
 
 const UNAUTHORIZED_STATUS = 401;
+
+/**
+ * A throttled read, carried out of the fetch so the redirect happens outside
+ * the catch that logs read failures. Hitting a rate limit is a known answer
+ * with a known remedy, not a failure worth a log line and an error page.
+ */
+class ThrottledRead extends Error {
+    constructor(readonly retryAfterSeconds: number | null) {
+        super('THROTTLED_READ');
+        this.name = 'ThrottledRead';
+    }
+}
 
 type FallbackValue<T> = T | (() => T);
 
@@ -100,6 +117,10 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
         const response = await api.get(path, params, next);
 
         if (!response.ok) {
+            if (response.status === TOO_MANY_REQUESTS_STATUS) {
+                throw new ThrottledRead(readRetryAfterSeconds(response));
+            }
+
             if (includesStatus(forbiddenStatuses, response.status)) {
                 return FORBIDDEN;
             }
@@ -127,6 +148,10 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
 
         return select ? select(parsed) : parsed;
     } catch (error) {
+        if (error instanceof ThrottledRead) {
+            return redirectToRateLimitNotice(error.retryAfterSeconds);
+        }
+
         logReadError(path, error);
         throw error;
     }

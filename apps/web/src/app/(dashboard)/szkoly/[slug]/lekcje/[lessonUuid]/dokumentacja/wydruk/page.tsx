@@ -66,7 +66,7 @@ const LessonDocumentationPrintPage = async ({
                             aria-hidden="true"
                         />
                         <p>
-                            Nie udało się przygotować widoku wydruku — wpis
+                            Nie udało się przygotować widoku wydruku, wpis
                             dokumentacji dla tej lekcji nie istnieje.
                         </p>
                     </div>

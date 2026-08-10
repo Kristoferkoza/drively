@@ -125,12 +125,12 @@ Kursant widzi swoje formalności na ekranie kursu, pod pozycją **Formalności**
 Ekran pokazuje to samo, co panel, ale poukładane według tego, **czyj jest
 ruch**:
 
-- **Do dostarczenia** — dokumenty, przy których czeka się na kursanta: brak,
+- **Do dostarczenia**, dokumenty, przy których czeka się na kursanta: brak,
   do poprawy albo odrzucony. Przy dokumencie do poprawy stoi powód, bo tylko on
   mówi, co naprawić.
-- **Pozostałe dokumenty** — to, co szkoła już ma albo właśnie ogląda:
+- **Pozostałe dokumenty**, to, co szkoła już ma albo właśnie ogląda:
   otrzymany, do weryfikacji, zaakceptowany. Kursant nie musi tu nic robić.
-- **Lista gotowości** — pozycje wymagane przez kurs, z zaznaczeniem, które są
+- **Lista gotowości**, pozycje wymagane przez kurs, z zaznaczeniem, które są
   odhaczone.
 
 Rozróżnienie „szkoła to ogląda" od „szkoła czeka na Ciebie" jest celowe: gdyby
@@ -141,7 +141,7 @@ kursant już oddał.
 
 Przy dokumencie, który czeka na kursanta, są dwa przyciski: **Zrób zdjęcie** i
 **Wybierz z galerii**. Aparat jest pierwszy, bo o to w robieniu tego na
-telefonie chodzi — orzeczenie leży na stole, a nie w folderze.
+telefonie chodzi, orzeczenie leży na stole, a nie w folderze.
 
 Aplikacja przyjmuje JPG, PNG i WEBP do 10 MB. Zdjęcie z aparatu jest
 zapisywane w jakości wystarczającej, żeby tekst dokumentu był czytelny, ale
@@ -149,11 +149,11 @@ niższej niż pełna: pełna jakość regularnie przekracza limit, a kursant
 dowiadywałby się o tym dopiero po odrzuceniu. Rozmiar sprawdzamy jeszcze przed
 wysłaniem, bo liczba prób wysłania w ciągu doby jest ograniczona.
 
-Po wysłaniu dokument dostaje status **Do weryfikacji** — decyzję podejmuje
+Po wysłaniu dokument dostaje status **Do weryfikacji**, decyzję podejmuje
 szkoła. Jeśli aplikacja nie dostanie dostępu do aparatu albo do zdjęć, mówi o
 tym wprost i odsyła do ustawień telefonu.
 
-Plików PDF nie wyślesz jeszcze z aplikacji — tę drogę obsługuje panel.
+Plików PDF nie wyślesz jeszcze z aplikacji, tę drogę obsługuje panel.
 
 ## Masowy eksport dokumentów końcowych
 
@@ -197,7 +197,7 @@ wersji, bo tak wygląda dokument, który ktoś dostał do ręki.
 
 Wymagane pola nie są opisem, tylko warunkiem. Dokument, w którym zabrakłoby pola
 wymaganego przez wzór (numeru zaświadczenia, nazwy ośrodka, imienia i nazwiska
-kursanta), **nie wydrukuje się z pustym miejscem** — szkoła dostaje jasny błąd z
+kursanta), **nie wydrukuje się z pustym miejscem**, szkoła dostaje jasny błąd z
 nazwą brakującego pola. Puste miejsce w takim dokumencie wygląda na skończony
 dokument i to jest gorsze niż odmowa.
 

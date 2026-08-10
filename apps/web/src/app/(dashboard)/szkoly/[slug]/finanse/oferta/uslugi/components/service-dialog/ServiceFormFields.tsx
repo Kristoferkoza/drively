@@ -71,9 +71,9 @@ const ServiceDiscountRulesFields = ({
                     type="button"
                     variant="outline"
                     size="xs"
+                    icon={Plus}
                     onClick={() => append(toSchoolServiceDiscountRule())}
                 >
-                    <Plus className="size-4 shrink-0" aria-hidden="true" />
                     Próg
                 </Button>
             </div>
@@ -118,14 +118,10 @@ const ServiceDiscountRulesFields = ({
                                 type="button"
                                 variant="ghost"
                                 size="xs"
+                                icon={Trash2}
                                 aria-label="Usuń próg cenowy"
                                 onClick={() => remove(index)}
-                            >
-                                <Trash2
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                            </Button>
+                            ></Button>
                         </div>
                     ))}
                 </div>

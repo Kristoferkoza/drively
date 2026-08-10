@@ -28,18 +28,18 @@ One paragraph: Does this feel polished? Too much? Too little? What's working, wh
 
 ### Per-Designer Sections
 
-For each designer (Emil, Jakub, Jhey — ordered by weighting), use a horizontal-rule header and the body format:
+For each designer (Emil, Jakub, Jhey, ordered by weighting), use a horizontal-rule header and the body format:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚡ EMIL KOWALSKI — Restraint & Speed       (Secondary)
+⚡ EMIL KOWALSKI. Restraint & Speed       (Secondary)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 What's Working Well
-- ✓ [Observation] — `file.tsx:line`
+- ✓ [Observation], `file.tsx:line`
 
 Issues to Address
-- ✗ [Issue] — `file.tsx:line`
+- ✗ [Issue], `file.tsx:line`
   [Brief explanation]
   Recommended: [Brief recommendation]
 
@@ -70,7 +70,7 @@ Opportunities · Could Enhance
 ### Lens Reference Summary
 
 ```
-> Lens referenced most: [Designer Name] — [Perspective]
+> Lens referenced most: [Designer Name], [Perspective]
 >
 > Why: [Explanation based on the project context]
 >

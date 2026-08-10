@@ -3,7 +3,11 @@ import type { SearchParams } from 'nuqs/server';
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StudentsAreaShell } from '../components/StudentsAreaShell';
 import { getSchoolStudents } from '../lib/api';
 import { ExamDialog } from './components/ExamDialog';
@@ -37,9 +41,17 @@ const SchoolExamsPage = async ({
         offset,
     } = await loadSchoolExamsSearchParams(searchParams);
 
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['exams:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     const [exams, students, categories] = await Promise.all([
         getSchoolCourseExams(slug, {

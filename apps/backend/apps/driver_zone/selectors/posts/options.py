@@ -3,12 +3,6 @@ from apps.driver_zone.choices import (
     DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
     DriverZoneDateRange,
-    DriverZoneEmployerVerificationStatus,
-    DriverZoneJobContractType,
-    DriverZoneJobExperienceLevel,
-    DriverZoneJobOfferType,
-    DriverZoneJobSalaryRange,
-    DriverZoneJobWorkMode,
     DriverZoneLearningCategory,
     DriverZoneLegalImpactLevel,
     DriverZoneLegalUpdateScope,
@@ -24,7 +18,6 @@ from apps.driver_zone.selectors.posts.ranges import (
     has_posts_in_date_range,
     has_posts_in_datetime_range,
     has_posts_in_material_duration_range,
-    has_posts_in_salary_range,
 )
 from apps.driver_zone.selectors.posts.types import (
     DriverZoneFilterOption,
@@ -87,7 +80,6 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         DriverZonePostKind.EDUCATIONAL_MATERIAL,
     )
     include_legal_filters = requested_kind in (None, DriverZonePostKind.LEGAL_UPDATE)
-    include_job_filters = requested_kind in (None, DriverZonePostKind.JOB_OFFER)
 
     license_categories = [
         DriverZoneFilterOption(value=value, label=value)
@@ -242,70 +234,6 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         .values_list("content_freshness_status", flat=True)
         .distinct(),
     )
-    employer_verification_statuses = (
-        get_choice_filter_options(
-            choices=DriverZoneEmployerVerificationStatus,
-            values=queryset.exclude(employer_verification_status="")
-            .order_by("employer_verification_status")
-            .values_list("employer_verification_status", flat=True)
-            .distinct(),
-        )
-        if include_job_filters
-        else []
-    )
-    job_offer_types = (
-        get_choice_filter_options(
-            choices=DriverZoneJobOfferType,
-            values=queryset.exclude(job_offer_type="")
-            .order_by("job_offer_type")
-            .values_list("job_offer_type", flat=True)
-            .distinct(),
-        )
-        if include_job_filters
-        else []
-    )
-    job_contract_types = (
-        get_choice_filter_options(
-            choices=DriverZoneJobContractType,
-            values=queryset.exclude(job_contract_type="")
-            .order_by("job_contract_type")
-            .values_list("job_contract_type", flat=True)
-            .distinct(),
-        )
-        if include_job_filters
-        else []
-    )
-    job_work_modes = (
-        get_choice_filter_options(
-            choices=DriverZoneJobWorkMode,
-            values=queryset.exclude(job_work_mode="")
-            .order_by("job_work_mode")
-            .values_list("job_work_mode", flat=True)
-            .distinct(),
-        )
-        if include_job_filters
-        else []
-    )
-    job_experience_levels = (
-        get_choice_filter_options(
-            choices=DriverZoneJobExperienceLevel,
-            values=queryset.exclude(job_experience_level="")
-            .order_by("job_experience_level")
-            .values_list("job_experience_level", flat=True)
-            .distinct(),
-        )
-        if include_job_filters
-        else []
-    )
-    job_salary_ranges = (
-        [
-            DriverZoneFilterOption(value=value, label=label)
-            for value, label in DriverZoneJobSalaryRange.choices
-            if has_posts_in_salary_range(queryset, value)
-        ]
-        if include_job_filters
-        else []
-    )
     post_ids = queryset.values("pk")
     tags = [
         DriverZoneFilterOption(value=tag.slug, label=tag.label)
@@ -328,11 +256,5 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         legal_scopes=legal_scopes,
         legal_impact_levels=legal_impact_levels,
         content_freshness_statuses=content_freshness_statuses,
-        employer_verification_statuses=employer_verification_statuses,
-        job_offer_types=job_offer_types,
-        job_contract_types=job_contract_types,
-        job_work_modes=job_work_modes,
-        job_experience_levels=job_experience_levels,
-        job_salary_ranges=job_salary_ranges,
         tags=tags,
     )

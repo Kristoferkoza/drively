@@ -248,7 +248,7 @@ def _student_waiting_for_instructor_item(enrollment, *, now):
     """A student who started training and still has nobody teaching them.
 
     The waiting starts on the day the course did, so that date *is* the due
-    date — no invented "reasonable waiting window" is needed to know that a
+    date, no invented "reasonable waiting window" is needed to know that a
     course running without an instructor is already late.
     """
     started_at = enrollment.started_at
@@ -270,7 +270,7 @@ def _student_waiting_for_instructor_item(enrollment, *, now):
         subject_uuid=enrollment.uuid,
         student=_person(enrollment.user),
         # The preferred instructor is who the student asked for, not who teaches
-        # them — naming them here is what makes the row actionable in one step.
+        # them, naming them here is what makes the row actionable in one step.
         instructor=_person(preferred.user) if preferred else None,
         owner=None,
     )
@@ -592,7 +592,7 @@ _UNDATED_PLACEHOLDER = datetime.min.replace(tzinfo=UTC)
 def _ordering_key(item):
     """Most pressing first: bucket, then urgency, then the due date itself.
 
-    An undated item sorts after dated ones inside its bucket — there is no date
+    An undated item sorts after dated ones inside its bucket, there is no date
     to act on, so it cannot be the next thing to do. The placeholder is only
     ever compared against itself (the ``is None`` rank separates the two
     groups first), so it never meets a real timestamp.
@@ -643,8 +643,8 @@ def build_school_operations_inbox(membership, *, bucket=None, urgent_only=False)
     there is nothing left to look at. ``totalCount`` is the size of the filtered
     set, so a caller paginating ``items`` knows how far the list goes.
 
-    Items come back in one deterministic order — bucket, then urgent, then
-    due date — instead of provider registration order. A page of results only
+    Items come back in one deterministic order, bucket, then urgent, then
+    due date, instead of provider registration order. A page of results only
     means something if page 2 holds what page 1 left behind.
     """
 

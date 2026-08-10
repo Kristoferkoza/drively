@@ -11,7 +11,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { useFunnelStep } from '@/lib/funnel/useFunnelStep';
@@ -97,6 +96,7 @@ export const PublicSchoolInquiryCard = ({
                 ) : (
                     <Form {...form}>
                         <form
+                            method="post"
                             onSubmit={handleSubmit}
                             ref={formRef}
                             className="space-y-4"
@@ -195,7 +195,7 @@ export const PublicSchoolInquiryCard = ({
                             />
 
                             <p className="text-muted-foreground text-xs">
-                                Telefon albo e-mail — wystarczy jedno, szkoła
+                                Telefon albo e-mail, wystarczy jedno, szkoła
                                 odpowie tym kanałem. Podane dane trafiają
                                 wyłącznie do szkoły {schoolName} i służą
                                 wyłącznie{' '}
@@ -207,17 +207,10 @@ export const PublicSchoolInquiryCard = ({
 
                             <Button
                                 type="submit"
-                                disabled={pending}
+                                icon={MessageSquare}
+                                loading={pending}
                                 className="w-full"
                             >
-                                {pending ? (
-                                    <Spinner />
-                                ) : (
-                                    <MessageSquare
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                )}
                                 {pending
                                     ? 'Wysyłamy…'
                                     : isWaitingList

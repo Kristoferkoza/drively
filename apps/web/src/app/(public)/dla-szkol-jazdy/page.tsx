@@ -4,7 +4,7 @@ import { SchoolLeadForm } from './components/SchoolLeadForm';
 import { normalizeLeadSource } from './lib/schemas';
 
 export const metadata = publicPageMetadata({
-    title: 'Drively dla szkół jazdy — pozyskuj kursantów bez abonamentu',
+    title: 'Drively dla szkół jazdy, pozyskuj kursantów bez abonamentu',
     description:
         'Bezpłatny system do prowadzenia szkoły jazdy i dostęp do kursantów szukających kursu. Bez opłaty abonamentowej. Zostaw kontakt i porozmawiajmy.',
     canonical: '/dla-szkol-jazdy',
@@ -13,7 +13,7 @@ export const metadata = publicPageMetadata({
 const PROMISES = [
     {
         title: 'Kursanci, nie leady do odkupienia',
-        body: 'Kursant znajduje Waszą szkołę w wyszukiwarce, porównuje ofertę i kupuje kurs. Płacicie prowizję od ceny opłaconego kursu — nie za kliknięcia i nie z góry.',
+        body: 'Kursant znajduje Waszą szkołę w wyszukiwarce, porównuje ofertę i kupuje kurs. Płacicie prowizję od ceny opłaconego kursu, nie za kliknięcia i nie z góry.',
     },
     {
         title: 'System szkoły za 0 zł',
@@ -41,8 +41,7 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
                 <p className="text-muted-foreground text-lg">
                     Drively łączy marketplace kursów prawa jazdy z bezpłatnym
                     systemem do prowadzenia szkoły. Startujemy w Warszawie i
-                    Toruniu — szukamy szkół, które wejdą w to z nami od
-                    początku.
+                    Toruniu, szukamy szkół, które wejdą w to z nami od początku.
                 </p>
             </header>
 
@@ -73,12 +72,12 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
                     <p className="text-muted-foreground text-sm">
                         Zostawcie kontakt, a oddzwonimy w ciągu jednego dnia
                         roboczego. Nie zakładamy konta, nie prosimy o NIP ani o
-                        cennik — chcemy najpierw posłuchać, jak działa Wasza
+                        cennik, chcemy najpierw posłuchać, jak działa Wasza
                         szkoła i czy Drively ma Wam co zaoferować.
                     </p>
                     <p className="text-muted-foreground text-sm">
                         Jesteście spoza Warszawy i Torunia? Zostawcie kontakt
-                        mimo to — kolejne miasta wybieramy właśnie na podstawie
+                        mimo to, kolejne miasta wybieramy właśnie na podstawie
                         takich zgłoszeń.
                     </p>
                 </div>

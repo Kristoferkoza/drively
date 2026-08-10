@@ -6,7 +6,7 @@ import type { Capabilities, SchoolModule, WorkPermissions } from './schemas';
 // module or action requires (apps/backend/apps/schools/capabilities.py). It
 // resolves them per membership and emits the answer as `capabilities`; the web
 // only names what it needs. The key groups that used to live here were a copy of
-// that policy and drifted silently — the names below are shared vocabulary, and
+// that policy and drifted silently, the names below are shared vocabulary, and
 // the backend↔web↔mobile parity test pins them.
 //
 /**
@@ -63,7 +63,7 @@ export interface SchoolPolicy {
 }
 
 // SHELL-01: the backend sends only the modules this membership reaches, so
-// presence is the whole question — the client never re-decides it.
+// presence is the whole question, the client never re-decides it.
 export const hasSchoolModule = (
     modules: readonly SchoolModule[],
     key: string,

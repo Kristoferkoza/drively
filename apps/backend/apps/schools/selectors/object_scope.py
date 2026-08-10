@@ -1,7 +1,7 @@
 """The object-scope engine (L26-ABAC-02).
 
 One idiom, not a rule per module. Adding a module means calling this, not
-writing another "own vs whole school" branch that drifts from the others — the
+writing another "own vs whole school" branch that drifts from the others, the
 pattern already existed twice (lesson documentation, course chat) and diverging
 copies of an authorization rule is how a school stops being isolated from
 itself.
@@ -12,7 +12,7 @@ a row belongs to (IDENT-01 owns that, and nothing here may weaken it).
 
 **Effective access is the maximum, never a subtraction.** A member who both
 teaches and works the office desk of one branch sees their own lessons *and*
-that branch's — the scopes add up. The sketch in the spec chains ``if/elif``,
+that branch's, the scopes add up. The sketch in the spec chains ``if/elif``,
 which would silently take an instructor's own resources away the moment they
 were also assigned to a branch; the normative rule next to it says
 "addytywnie/most-permissive, nigdy odejmowanie", and that is what this
@@ -20,11 +20,11 @@ implements.
 
 Three levels, from the widest:
 
-* **owner / manager** — the whole school. Running the business is not a
+* **owner / manager**, the whole school. Running the business is not a
   branch-local job.
-* **office** — the whole school when ``all_branches``, otherwise the branches
+* **office**, the whole school when ``all_branches``, otherwise the branches
   they are assigned to.
-* **instructor** — their own resources, whatever branch those sit in.
+* **instructor**, their own resources, whatever branch those sit in.
 
 Anything else reaches nothing. That is stricter than some call sites are today
 (several return the full queryset when no branch matches), and deliberately so:
@@ -70,13 +70,13 @@ def _assert_field_resolves(queryset, path: str) -> None:
 def visible_to(queryset, membership, *, owner_field, branch_field="branch", also_own=None):
     """Narrow an already school-scoped `queryset` to what `membership` may see.
 
-    ``owner_field`` names the relation making a row "theirs" — ``instructor`` on
+    ``owner_field`` names the relation making a row "theirs": ``instructor`` on
     a lesson, ``assigned_instructor`` on an enrollment, ``lesson__instructor``
     across a join. It is required rather than guessed: a wrong default here
     silently widens access, and there is no name that is right for every model.
 
     ``also_own`` is an extra ``Q`` OR-ed into the instructor branch for models
-    where one relation does not describe ownership — an enrollment is "theirs"
+    where one relation does not describe ownership, an enrollment is "theirs"
     when assigned to them *or* when they teach one of its lessons (a stand-in
     for a colleague). It stays a parameter rather than a second engine: the same
     role ladder must decide, or the copies drift.
@@ -108,7 +108,7 @@ def visible_to(queryset, membership, *, owner_field, branch_field="branch", also
 
     if not matched:
         # Fail closed. An office member scoped to zero branches means "none",
-        # never "all" — the explicit ``all_branches`` marker is what says all.
+        # never "all", the explicit ``all_branches`` marker is what says all.
         return queryset.none()
 
     return queryset.filter(scope)

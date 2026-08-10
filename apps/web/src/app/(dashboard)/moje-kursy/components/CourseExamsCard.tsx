@@ -24,7 +24,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -129,6 +128,7 @@ export const CourseExamsCard = ({
 
                 <Form {...form}>
                     <form
+                        method="post"
                         ref={formRef}
                         onSubmit={handleSubmit}
                         className="bg-muted/40 grid gap-3 rounded-md p-4"
@@ -169,15 +169,12 @@ export const CourseExamsCard = ({
                             showLabel={false}
                             placeholder="Opcjonalna notatka, np. WORD Kraków"
                         />
-                        <Button type="submit" size="sm" disabled={pending}>
-                            {pending ? (
-                                <Spinner />
-                            ) : (
-                                <Save
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                            )}
+                        <Button
+                            type="submit"
+                            size="sm"
+                            icon={Save}
+                            loading={pending}
+                        >
                             Zapisz termin WORD
                         </Button>
                     </form>

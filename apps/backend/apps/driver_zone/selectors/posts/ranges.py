@@ -5,36 +5,9 @@ from django.utils import timezone
 
 from apps.driver_zone.choices import (
     DriverZoneDateRange,
-    DriverZoneJobSalaryRange,
     DriverZoneMaterialDurationRange,
 )
 from apps.driver_zone.models import DriverZonePost
-
-
-def filter_job_salary_range(
-    queryset: QuerySet[DriverZonePost],
-    salary_range: str,
-) -> QuerySet[DriverZonePost]:
-    if salary_range == DriverZoneJobSalaryRange.UP_TO_6000:
-        return queryset.filter(job_salary_min__lte=6000)
-
-    if salary_range == DriverZoneJobSalaryRange.FROM_6000_TO_9000:
-        return queryset.filter(job_salary_max__gte=6000, job_salary_min__lte=9000)
-
-    if salary_range == DriverZoneJobSalaryRange.FROM_9000_TO_12000:
-        return queryset.filter(job_salary_max__gte=9000, job_salary_min__lte=12000)
-
-    if salary_range == DriverZoneJobSalaryRange.FROM_12000:
-        return queryset.filter(job_salary_max__gte=12000)
-
-    return queryset
-
-
-def has_posts_in_salary_range(
-    queryset: QuerySet[DriverZonePost],
-    salary_range: str,
-) -> bool:
-    return filter_job_salary_range(queryset, salary_range).exists()
 
 
 def filter_material_duration_range(

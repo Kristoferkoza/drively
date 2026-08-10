@@ -3,8 +3,9 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../lib/access';
+import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { getSchoolLessonSchedulingOptions } from '../lib/api';
+import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { SchoolLessonsTabs } from '../shared/components/SchoolAreaTabs';
 import { LessonScheduleDialog } from './nadchodzace/components/LessonScheduleDialog';
 
@@ -16,9 +17,23 @@ const LessonsLayout = async ({
     params: Promise<{ slug: string }>;
 }) => {
     const { slug } = await params;
-    const { schoolDetails } = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['lessons:view'],
     });
+
+    // Answered before the scheduling options are fetched: this gate covers the
+    // whole subtree, and a role it turns away has no business asking the API who
+    // could be scheduled. The denial stands alone rather than inside the module
+    // tabs, because every one of those tabs comes back through this same gate.
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+    const { schoolDetails } = access;
 
     const schedulingOptions = await getSchoolLessonSchedulingOptions(slug);
     const canScheduleLessons = schedulingOptions

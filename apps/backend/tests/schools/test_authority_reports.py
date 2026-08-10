@@ -1,9 +1,9 @@
-"""L26-LEX-04 — the reports a school owes the starosta.
+"""L26-LEX-04, the reports a school owes the starosta.
 
 Art. 27 ust. 1: the list of participants with the date of the first class
 (pkt 1), the date of an internal exam three days ahead (pkt 3) and the data of
 participants within 14 days of the course ending (pkt 4). The product generates
-the document; the school files it — the same decision as PKK.
+the document; the school files it, the same decision as PKK.
 """
 
 from datetime import date, timedelta

@@ -67,7 +67,7 @@ export const roleAttributesSchema = z.object({
 
 // SHELL-01: the panel's module registry, resolved and ordered by the backend
 // (apps/schools/modules.py). Only the modules this membership reaches are sent,
-// so the client never re-decides who sees a tile — it decides how to draw one.
+// so the client never re-decides who sees a tile, it decides how to draw one.
 // `icon` is a lucide identifier resolved per platform; `platforms` carries the
 // deliberate web/mobile differences the registry documents.
 const schoolModuleSchema = z.object({

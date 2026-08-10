@@ -19,22 +19,12 @@ export const EnrollmentCTA = ({
     <StickyCTAWrapper>
         <div className="space-y-2">
             {disabled ? (
-                <Button className="w-full" disabled>
-                    <CreditCard
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
+                <Button icon={CreditCard} className="w-full" disabled>
                     Przejdź do płatności
                 </Button>
             ) : (
-                <Button className="w-full" asChild>
-                    <Link href={href}>
-                        <CreditCard
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        Przejdź do płatności
-                    </Link>
+                <Button className="w-full" asChild icon={CreditCard}>
+                    <Link href={href}>Przejdź do płatności</Link>
                 </Button>
             )}
 

@@ -1,11 +1,12 @@
-import { notFound } from 'next/navigation';
-
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { canAccessVehicleTab } from '../../shared/lib/schoolAreaNavigation';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { VehicleAvailabilityPanel } from '../components/VehicleAvailabilityPanel';
 import { VehiclesAreaShell } from '../components/VehiclesAreaShell';
 import { getSchoolVehicles } from '../lib/api';
@@ -20,17 +21,22 @@ const VehicleAvailabilityPage = async ({
     params: Promise<{ slug: string }>;
 }) => {
     const { slug } = await params;
-    const [access, vehicles, categories] = await Promise.all([
-        getSchoolAccessOrNotFound(slug, {
-            requireCapabilitiesAny: ['vehicles:view'],
-        }),
+    const access = await getSchoolAccessOrForbidden(slug, {
+        requireCapabilitiesAny: ['vehicles:view'],
+    });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+
+    const [vehicles, categories] = await Promise.all([
         getSchoolVehicles(slug),
         getLicenseCategories(),
     ]);
-
-    if (!canAccessVehicleTab(access.schoolDetails, 'availability')) {
-        notFound();
-    }
 
     return (
         <VehiclesAreaShell

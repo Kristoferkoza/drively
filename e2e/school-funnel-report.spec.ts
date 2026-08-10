@@ -27,8 +27,12 @@ test("browsing the search feeds the school's own funnel report", async ({
   ).toBeVisible();
   await expect(page.getByText("Pokazana w wynikach")).toBeVisible();
   await expect(page.getByText("Opłacony zapis")).toBeVisible();
-  // The ruling: no market comparison anywhere on this surface.
-  await expect(page.getByText(/średnia|benchmark|konkurenc/i)).toHaveCount(0);
+  // The ruling: no market comparison anywhere on this surface. The school's own
+  // averages are fine and appear elsewhere on the page, so the pattern names the
+  // comparison rather than the word "średnia".
+  await expect(
+    page.getByText(/benchmark|konkurenc|na tle|inne szkoły|średnia rynkow/i),
+  ).toHaveCount(0);
 
   const realFailures = telemetry.failedRequests.filter(
     (entry) => !entry.includes("ERR_ABORTED"),

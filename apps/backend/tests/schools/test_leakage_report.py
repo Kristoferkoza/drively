@@ -1,8 +1,8 @@
-"""AN-08 slice 2 — the internal leakage report.
+"""AN-08 slice 2, the internal leakage report.
 
 Three metrics are computable on today's schema (source structure,
 cancel-and-rebook, panel-only school); two wait on Phase 8 and must be reported
-as waiting, not folded into a false total. The report counts only REAL data —
+as waiting, not folded into a false total. The report counts only REAL data,
 anything registered as synthetic in DemoSeedRecord is excluded.
 """
 

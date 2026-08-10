@@ -25,8 +25,8 @@ export const TrainingFunnelSection = ({
                 <p className="text-muted-foreground text-xs">
                     Kursanci zapisani w ostatnich {funnel.windowDays} dniach i
                     to, jak daleko doszli. Świeży zapis nie zdążył jeszcze
-                    dojechać do egzaminu — dolne kroki dotyczą tych, którzy
-                    mieli na to czas.
+                    dojechać do egzaminu, dolne kroki dotyczą tych, którzy mieli
+                    na to czas.
                 </p>
             </div>
 
@@ -91,7 +91,7 @@ export const TrainingFunnelSection = ({
                                 {funnel.churn.interrupted} z zapisanych, czyli{' '}
                                 {funnel.churn.rate}%. Z tego{' '}
                                 {funnel.churn.interruptedBeforeFirstLesson}{' '}
-                                przed pierwszą jazdą — to inny problem niż
+                                przed pierwszą jazdą: to inny problem niż
                                 rezygnacja w połowie kursu.
                             </p>
                         )}

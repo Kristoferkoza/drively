@@ -19,13 +19,6 @@ class DriverZoneRecommendationPreferenceSummarySerializer(serializers.Serializer
         source="learning_categories",
         child=serializers.CharField(),
     )
-    jobOfferTypes = serializers.ListField(
-        source="job_offer_types",
-        child=serializers.CharField(),
-    )
-    interestedInJobOffers = serializers.BooleanField(
-        source="interested_in_job_offers",
-    )
     hasPreferences = serializers.BooleanField(source="has_preferences")
 
 

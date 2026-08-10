@@ -3,7 +3,7 @@ just the client-controlled extension and MIME header.
 
 The magic-byte check blocks a file whose bytes are not one of the allowed
 formats (PDF/JPG/PNG/WEBP) even when the name ends in ``.pdf`` and the browser
-sends ``content_type: application/pdf`` — the classic content-type spoof.
+sends ``content_type: application/pdf``, the classic content-type spoof.
 """
 
 import pytest
@@ -43,7 +43,7 @@ def _upload(content, *, name="dokument.pdf", content_type="application/pdf"):
 
 
 def test_upload_rejects_content_type_spoof():
-    # Valid name + valid MIME header, but the bytes are plain text — rejected.
+    # Valid name + valid MIME header, but the bytes are plain text, rejected.
     serializer = _upload(b"To nie jest plik PDF, tylko zwykly tekst.")
 
     assert not serializer.is_valid()

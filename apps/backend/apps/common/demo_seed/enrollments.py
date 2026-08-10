@@ -242,7 +242,7 @@ def create_demo_enrollments(
         practice_done=30,
     )
     # L26-KUR-03/DOC-08/LEX-04: a demo school with no closed course would show
-    # an empty training register and an empty pkt 4 report — the two documents
+    # an empty training register and an empty pkt 4 report, the two documents
     # that only exist once training ends. One recent closure lands inside the
     # 14-day reporting window, one old one only reaches the register.
     _close_enrollment(
@@ -259,7 +259,7 @@ def create_demo_enrollments(
     )
 
     # L26-FIN-02: paying in instalments is the norm, so the demo shows all three
-    # states the office deals with — paid, upcoming and overdue.
+    # states the office deals with, paid, upcoming and overdue.
     _add_demo_installments(paperwork_b_enrollment, now)
 
     return {

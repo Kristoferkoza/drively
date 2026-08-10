@@ -13,9 +13,14 @@ export const CategorySelectCTA = ({
     className?: string;
 }) => (
     <StickyCTAWrapper className={className}>
-        <Button className="w-full" disabled={disabled} onClick={onClick}>
+        <Button
+            icon={ArrowRight}
+            iconPosition="end"
+            className="w-full"
+            disabled={disabled}
+            onClick={onClick}
+        >
             Szukaj szkół jazdy
-            <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
         </Button>
     </StickyCTAWrapper>
 );

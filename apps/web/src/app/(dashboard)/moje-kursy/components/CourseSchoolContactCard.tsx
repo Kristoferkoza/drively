@@ -28,16 +28,22 @@ export const CourseSchoolContactCard = ({
             <p className="text-muted-foreground text-sm">{school.city}</p>
 
             {school.email ? (
-                <Button variant="outline" className="w-full" asChild>
-                    <a href={`mailto:${school.email}`}>
-                        <Mail className="size-4 shrink-0" aria-hidden="true" />
-                        Napisz do szkoły
-                    </a>
+                <Button
+                    variant="outline"
+                    className="w-full"
+                    asChild
+                    icon={Mail}
+                >
+                    <a href={`mailto:${school.email}`}>Napisz do szkoły</a>
                 </Button>
             ) : school.phone ? (
-                <Button variant="outline" className="w-full" asChild>
+                <Button
+                    variant="outline"
+                    className="w-full"
+                    asChild
+                    icon={Phone}
+                >
                     <a href={`tel:${school.phone.replace(/\s/g, '')}`}>
-                        <Phone className="size-4 shrink-0" aria-hidden="true" />
                         Zadzwoń do szkoły
                     </a>
                 </Button>

@@ -16,7 +16,7 @@ import {
 // first: nine destinations, five thumb-sized slots, and a set of them that
 // depends on who is looking. The answer there is four direct tabs picked from a
 // preference list plus an overflow entry holding the rest, and it is the answer
-// here — a school employee gets a "Praca" tab instead of reaching the panel
+// here, a school employee gets a "Praca" tab instead of reaching the panel
 // through a row buried in the profile screen.
 //
 // The destination list is the same as web's, and since L26-MOB-E01 every entry

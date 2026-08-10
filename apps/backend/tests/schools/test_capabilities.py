@@ -1,4 +1,4 @@
-"""ABAC-01 slice 2 — capability schema resolved from the permission map.
+"""ABAC-01 slice 2, capability schema resolved from the permission map.
 
 The resolver wraps the existing ``*_PERMISSION_KEYS`` groups, so it is exact
 parity with today's gating. These tests pin the acceptance criteria: every one
@@ -66,7 +66,7 @@ def test_instructor_preset_grants_lesson_view_not_management():
 
 def test_documentation_export_is_a_standalone_action():
     """Documentation export is gated by its own key, not folded into a broader
-    module boolean — breaks if it is ever collapsed into e.g. lessons:manage."""
+    module boolean, breaks if it is ever collapsed into e.g. lessons:manage."""
     doc_only = resolve_capabilities({"canExportLessonDocumentation": True})
 
     assert doc_only["actions"]["export_lesson_documentation"] is True

@@ -74,7 +74,7 @@ export default function SchoolOffersScreen() {
                             items.length > 0 ? (
                                 <Text className="pt-4 text-xs text-muted-foreground">
                                     Ceny, warianty i zakres zmienia się w panelu
-                                    na komputerze — każda zmiana zdejmuje
+                                    na komputerze, każda zmiana zdejmuje
                                     weryfikację Drively.
                                 </Text>
                             ) : null

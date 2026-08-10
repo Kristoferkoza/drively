@@ -4,6 +4,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolDashboard } from '../../lib/api';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { canAccessOperationTab } from '../../shared/lib/schoolAreaNavigation';
 import { FirstLessonPlanningCard } from '../components/FirstLessonPlanningCard';
 
@@ -23,7 +24,12 @@ const SchoolOperationsFirstLessonPage = async ({
     ]);
 
     if (!canAccessOperationTab(schoolDetails, 'firstLesson')) {
-        notFound();
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="tab:operations:first-lesson"
+            />
+        );
     }
     if (!dashboard) notFound();
 

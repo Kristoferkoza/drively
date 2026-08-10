@@ -76,15 +76,11 @@ export const DriverZoneLearnerJourneyPreview = ({
                     </div>
 
                     <div className="flex flex-wrap gap-2">
-                        <Button asChild>
+                        <Button asChild icon={ArrowRight} iconPosition="end">
                             <Link
                                 href={driverZoneRoutes.learnerJourney.format()}
                             >
                                 Zobacz cały plan
-                                <ArrowRight
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
                             </Link>
                         </Button>
                         {profile.recommendedActions

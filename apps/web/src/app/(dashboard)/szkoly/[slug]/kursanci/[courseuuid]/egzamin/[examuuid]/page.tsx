@@ -2,13 +2,18 @@ import { notFound } from 'next/navigation';
 
 import { DateTime } from '@/components/time/DateTime';
 
+import { printTemplateLine } from '@/lib/print/template-version';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { safeGet } from '@/utils/safeGet';
 
-import { getSchoolAccessOrNotFound } from '../../../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../../../lib/access';
+import { SchoolAreaForbidden } from '../../../../shared/components/SchoolAreaForbidden';
 import { ExamSheetPageActions } from './ExamSheetPageActions';
 import { EXAM_SHEET_PRINT_STYLES } from './exam-sheet-print-styles';
 import {
@@ -28,9 +33,17 @@ const SchoolInternalExamSheetPage = async ({
     params: Promise<{ slug: string; courseuuid: string; examuuid: string }>;
 }) => {
     const { slug, courseuuid, examuuid } = await params;
-    await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     const sheet = await query(
         schoolsApiPaths.membershipInternalExamSheet.format({
@@ -77,6 +90,15 @@ const SchoolInternalExamSheetPage = async ({
                         Podstawa: §§ 13 i 20-21 rozporządzenia w sprawie
                         szkolenia osób ubiegających się o uprawnienia do
                         kierowania pojazdami
+                    </p>
+                    {/* Naming the regulation without naming the template version
+                        was the asymmetry: the sheet cited the law and left out
+                        that its own layout is still a draft. */}
+                    <p
+                        data-exam-sheet-template
+                        className="text-muted-foreground text-xs"
+                    >
+                        {printTemplateLine('internalExamSheet')}
                     </p>
                 </header>
 

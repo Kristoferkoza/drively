@@ -30,12 +30,6 @@ export const driverZoneFilterParsers = {
     zakres: parseAsString.withDefault(''),
     poziomWplywu: parseAsString.withDefault(''),
     alerty: parseAsString.withDefault(''),
-    statusFirmy: parseAsString.withDefault(''),
-    typPracy: parseAsString.withDefault(''),
-    typUmowy: parseAsString.withDefault(''),
-    trybPracy: parseAsString.withDefault(''),
-    doswiadczenie: parseAsString.withDefault(''),
-    wynagrodzenie: parseAsString.withDefault(''),
     sortowanie: parseAsString.withDefault('NEWEST'),
 };
 

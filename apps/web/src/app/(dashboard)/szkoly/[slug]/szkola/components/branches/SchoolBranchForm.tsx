@@ -12,7 +12,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -54,6 +53,7 @@ export const SchoolBranchForm = ({ schoolSlug }: SchoolBranchFormProps) => {
             <CardContent>
                 <Form {...form}>
                     <form
+                        method="post"
                         ref={formRef}
                         onSubmit={handleSubmit}
                         className="space-y-4"
@@ -100,16 +100,9 @@ export const SchoolBranchForm = ({ schoolSlug }: SchoolBranchFormProps) => {
                             <Button
                                 type="submit"
                                 className="w-full sm:w-auto"
-                                disabled={pending}
+                                icon={Plus}
+                                loading={pending}
                             >
-                                {pending ? (
-                                    <Spinner />
-                                ) : (
-                                    <Plus
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                )}
                                 Dodaj oddział
                             </Button>
                         </div>

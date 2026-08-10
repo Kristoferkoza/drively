@@ -18,6 +18,8 @@ from apps.schools.models import (
     DrivingSchool,
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
+    SchoolReview,
+    SchoolReviewStatus,
     SchoolStaffMembership,
     SchoolVehicle,
 )
@@ -44,6 +46,27 @@ def create_school(name="OSK AutoStart"):
         phone="+48 12 345 67 89",
         email="kontakt@example.com",
     )
+
+
+def give_public_reviews(school, *ratings: int, category_code: str = "B"):
+    """Public reviews whose average is the school's public rating.
+
+    The rating is counted from reviews now, so a test that wants a school to
+    score 4.5 gives it a four and a five instead of writing 4.5 into a column
+    nothing maintained.
+    """
+    category = LicenseCategory.objects.get(code=category_code)
+
+    return [
+        SchoolReview.objects.create(
+            school=school,
+            category=category,
+            author_name=f"Kursant {index + 1}",
+            rating=rating,
+            status=SchoolReviewStatus.PUBLIC,
+        )
+        for index, rating in enumerate(ratings)
+    ]
 
 
 def get_category(code="B"):

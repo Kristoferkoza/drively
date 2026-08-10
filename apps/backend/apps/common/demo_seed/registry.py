@@ -123,7 +123,7 @@ def delete_scenario(scenario_key: str) -> int:
 
     Objects are deleted in reverse registration order. Registration follows
     creation, so parents are registered before the children that reference them
-    and the reverse walk removes children first — which is what `PROTECT` on a
+    and the reverse walk removes children first, which is what `PROTECT` on a
     staff membership requires before its user can go.
     """
     live_objects = list(iter_scenario_objects(scenario_key))

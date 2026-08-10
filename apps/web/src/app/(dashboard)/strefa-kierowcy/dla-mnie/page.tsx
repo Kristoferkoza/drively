@@ -29,12 +29,13 @@ const DriverZoneForMePage = async () => {
                 backLinkHref={driverZoneRoutes.hub.format()}
                 backLinkText="Wróć do Strefy kierowcy"
             >
-                <Button asChild size="sm" variant="outline">
+                <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    icon={SlidersHorizontal}
+                >
                     <Link href={driverZoneRoutes.preferences.format()}>
-                        <SlidersHorizontal
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
                         Edytuj preferencje
                     </Link>
                 </Button>

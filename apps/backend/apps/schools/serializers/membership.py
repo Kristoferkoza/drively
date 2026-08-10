@@ -2,6 +2,7 @@ from ..capabilities import resolve_capabilities
 from ..modules import resolve_school_modules
 from ..permissions import resolve_role_attributes, resolve_role_label
 from ..selectors.pass_rate import get_school_practical_exam_pass_rate
+from ..selectors.review_stats import get_public_review_stats
 from .common import (
     SchoolStaffMembership,
     WorkPermissionsSerializerMixin,
@@ -119,8 +120,8 @@ class SchoolMembershipDetailSerializer(
         source="school.opening_hours",
         allow_blank=True,
     )
-    rating = serializers.FloatField(source="school.rating")
-    reviewCount = serializers.IntegerField(source="school.review_count")
+    rating = serializers.SerializerMethodField()
+    reviewCount = serializers.SerializerMethodField()
     passRate = serializers.SerializerMethodField()
     categories = serializers.SerializerMethodField()
     location = serializers.SerializerMethodField()
@@ -177,6 +178,15 @@ class SchoolMembershipDetailSerializer(
 
     def get_passRate(self, membership):
         return get_school_practical_exam_pass_rate(membership.school)
+
+    # One school per response here, so the two numbers are counted rather than
+    # annotated; `get_public_review_stats` caches them on the school instance so
+    # both fields cost one query together.
+    def get_rating(self, membership):
+        return get_public_review_stats(membership.school)[0]
+
+    def get_reviewCount(self, membership):
+        return get_public_review_stats(membership.school)[1]
 
     def get_website(self, membership):
         return membership.school.website or None

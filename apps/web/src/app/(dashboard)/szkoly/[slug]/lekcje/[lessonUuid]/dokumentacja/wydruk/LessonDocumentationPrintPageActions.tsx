@@ -27,14 +27,15 @@ export const LessonDocumentationPrintPageActions = ({
                 </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
-                <Button asChild variant="outline" size="sm">
-                    <Link href={backHref}>
-                        <ArrowLeft className="size-4" aria-hidden="true" />
-                        Wróć do lekcji
-                    </Link>
+                <Button asChild variant="outline" size="sm" icon={ArrowLeft}>
+                    <Link href={backHref}>Wróć do lekcji</Link>
                 </Button>
-                <Button type="button" size="sm" onClick={printPage}>
-                    <Printer className="size-4" aria-hidden="true" />
+                <Button
+                    type="button"
+                    size="sm"
+                    icon={Printer}
+                    onClick={printPage}
+                >
                     Drukuj / zapisz PDF
                 </Button>
             </div>

@@ -17,12 +17,16 @@ import {
 } from '@/lib/status/vehicles';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../../lib/access';
 import { getSchoolLessons } from '../../../lib/api';
 import { getSchoolVehicles } from '../../../pojazdy/lib/api';
 import type { SchoolVehicle } from '../../../pojazdy/lib/schemas';
 import { getSchoolStaff } from '../../../pracownicy/lib/api';
 import type { StaffMember } from '../../../pracownicy/lib/schemas';
+import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
 import { SchoolProfileAreaShell } from '../../components/SchoolProfileAreaShell';
 import { getSchoolBranch } from '../../lib/branches/api';
 import { BranchResourceSection } from './components/BranchResourceSection';
@@ -35,7 +39,7 @@ export const metadata = privatePageMetadata(
 /**
  * How many rows each resource block shows.
  *
- * A branch screen answers "what is here", not "give me every lesson ever" —
+ * A branch screen answers "what is here", not "give me every lesson ever",
  * the module lists stay the place for that, and each block links to them.
  */
 const RESOURCE_LIMIT = 25;
@@ -134,9 +138,17 @@ const SchoolBranchPage = async ({
     params: Promise<{ slug: string; branchUuid: string }>;
 }) => {
     const { slug, branchUuid } = await params;
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['settings:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
     const branch = await getSchoolBranch(slug, branchUuid);
 
     if (!branch) notFound();
@@ -176,13 +188,12 @@ const SchoolBranchPage = async ({
         >
             <div className="space-y-6">
                 <div className="space-y-3">
-                    <Button variant="ghost" size="sm" asChild>
+                    <Button variant="ghost" size="sm" asChild icon={ArrowLeft}>
                         <Link
                             href={schoolRoutes.schoolBranches.format({
                                 schoolSlug: slug,
                             })}
                         >
-                            <ArrowLeft className="size-4" aria-hidden="true" />
                             Wróć do oddziałów
                         </Link>
                     </Button>

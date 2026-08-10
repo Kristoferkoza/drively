@@ -5,7 +5,7 @@ enrollment (``theory_mode``, ``theory_done``, ``theory_completed``): a number
 somebody typed, with nothing behind it. Art. 27 ust. 1 pkt 2a of the driver
 licensing act expects a school to run a schedule of theory classes carrying the
 date, the place and the start/end hours of each class, and art. 27 ust. 4 ties
-the certificate to attending at least 80% of them — neither survives a hand-kept
+the certificate to attending at least 80% of them, neither survives a hand-kept
 counter.
 
 Scope of this model, deliberately narrow (owner decision 2026-07-16): classes
@@ -27,7 +27,7 @@ from .choices import DataSensitivity, TheoryAttendanceStatus
 class TheorySession(models.Model):
     """One theory class: when, where, how long and who taught it."""
 
-    # The class itself is school operations, not personal data — who attended
+    # The class itself is school operations, not personal data, who attended
     # is (see TheoryAttendance).
     data_sensitivity = DataSensitivity.OPERATIONAL
 

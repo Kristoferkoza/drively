@@ -77,7 +77,7 @@ The backend stays authoritative for the label, so the parity guarantee lives in
 
 These fields are emitted only on the **session** endpoints, not on the staff
 roster (`.../staff/`). The roster and the permission editor still read the raw
-`permissions` dict — there the keys *are* the subject of the screen.
+`permissions` dict, there the keys *are* the subject of the screen.
 
 ## Shared policy engine (ABAC-04)
 
@@ -95,7 +95,7 @@ The naming is the backend's: `"<module>:view"`, `"<module>:manage"` and
 `"action:<name>"`, matching `capabilities.py::_capability_keys`. An unknown or
 no-longer-emitted capability reads as **denied**, never granted.
 
-Clients keep reading single `canX` keys directly — those are layer-1 primitives
+Clients keep reading single `canX` keys directly, those are layer-1 primitives
 the backend emits verbatim, and they carry no hidden grouping.
 
 ## Module registry (SHELL-01)
@@ -117,7 +117,7 @@ presentation for is skipped, never drawn broken.
 
 Adding a module to the panel is one entry in `modules.py` plus one route entry
 per platform. Deliberate platform differences belong in the registry's
-`platforms` field — today the operations hub and analytics are web-only, both
+`platforms` field, today the operations hub and analytics are web-only, both
 because they are desk work rather than phone work.
 
 ## Parity gate (SHELL-02)
@@ -145,13 +145,29 @@ It runs in `preflight.mjs` and in the `automation` gate of
 
 School panel pages should use:
 
-```ts
-const access = await getSchoolAccessOrNotFound(slug, {
+```tsx
+const access = await getSchoolAccessOrForbidden(slug, {
     requireCapabilitiesAny: ['students:view'],
 });
+if (isSchoolAreaDenied(access)) {
+    return <SchoolAreaForbidden schoolSlug={slug} denied={access.requirement} />;
+}
 ```
 
 `requireAny` remains for gates that genuinely hang on one raw permission key.
+`denyAs` names the section when several unrelated capabilities open it, so
+`/analityka` does not report whichever one is listed first.
+
+The requirement travels to the screen; the page never writes the wording. One
+map, `shared/lib/areaDenial.ts`, holds every denial and reads its permission
+labels from `PERMISSION_META`. `apps/web/tests/schools/area-denial.test.ts` scans
+the panel for gates and fails when a requirement has no copy, or when copy has no
+gate. Before that map, the three hand-written denials all asked for a permission
+called „Kursanci: zarządzanie", which the staff screen does not have.
+
+Reserve `getSchoolAccessOrNotFound()` for a school without a membership and for
+the uuid spelling of a panel address. A permission answered with `notFound()`
+tells the user the address is wrong about a page the owner can see.
 
 ## Permission naming
 
@@ -166,6 +182,24 @@ Examples:
 - `canViewFinances`
 
 Finance management is intentionally narrower at this stage because the module starts as a payments overview and CSV export.
+
+## Platform staff is one flag, on purpose
+
+`is_staff` opens every platform-wide surface at once: payment administration
+(payouts, seller accounts, commission policy), the Driver Zone moderation queue
+and the cross-school leakage report. One account, `payments-staff@drively.com`,
+holds all of it.
+
+That is a separation-of-duties question, not a hole. The endpoints are meant for
+platform staff and the account is platform staff. Reviewed 2026-08-09, owner's
+decision: **the single flag stays**. Splitting duties is worth doing when
+different people hold different roles; before launch there is one team and one
+technical account, so a second permission layer would cost maintenance and buy
+nothing.
+
+Revisit this when the first person is given platform access who should not see
+all three, and split it then into Django groups the endpoints ask about, rather
+than into another boolean on the user.
 
 ## Tenant isolation floor (SEC-07)
 
@@ -194,7 +228,7 @@ what it may reach, never from an identifier in the URL:
 
 A student belongs to whole schools at a time and the course list counts unread
 messages per enrollment, so one school setting could never describe the student
-side — hence the second one. **Neither set means no rows.** Unscoped is empty,
+side, hence the second one. **Neither set means no rows.** Unscoped is empty,
 not everything.
 
 ### Outside a request the models raise instead
@@ -213,13 +247,13 @@ with global_scope():
 ```
 
 Requests declare it automatically (the middleware wraps the whole request, admin
-included — there, the question is not *which* school but whether anything is
+included, there, the question is not *which* school but whether anything is
 accountable for the query at all). Everything else says it in the open. Retention
 and the demo seed do, because sweeping the whole database is exactly their job:
 scoping `purge_expired_document_attachments` to a tenant would quietly stop it
 deleting anything.
 
-Forgetting still fails — it just fails at the first query with a message naming
+Forgetting still fails, it just fails at the first query with a message naming
 the way out, instead of silently returning other schools' rows.
 
 The test suite declares a scope globally (`tests/conftest.py`), because a test
@@ -234,8 +268,8 @@ is ever added, connect as a dedicated login role instead of entering it.
 ### A new table cannot skip the floor (SEC-09)
 
 Migration `0074` grants the application role every *future* table through
-`ALTER DEFAULT PRIVILEGES`. That is deliberate — a table nobody granted would
-fail loudly with a permission error instead of quietly returning nothing — but
+`ALTER DEFAULT PRIVILEGES`. That is deliberate, a table nobody granted would
+fail loudly with a permission error instead of quietly returning nothing, but
 it also means a table created later is readable by default and leaves the
 protection by simply existing. `schools_studentlead` (name, phone, e-mail,
 message) and `schools_funnelevent` were born that way, and nothing said a word.
@@ -266,11 +300,11 @@ about.
 - **Every `/api/` request returns 500 until migration `0074` has run**, because
   the middleware enters a role the database does not have yet. On a development
   database that has been sitting unmigrated, `pnpm nx run backend:migrate` is the
-  fix. The hard failure is deliberate — the alternative, skipping the role when
+  fix. The hard failure is deliberate, the alternative, skipping the role when
   it is missing, would turn a missing floor into something nobody notices.
 - A command, task or script that reads these tables outside a request must wrap
   the work in `global_scope()`. `run_scheduled_tasks` reaches retention that way
-  every 24 hours, and `test_tenant_scope_guard.py` runs that exact path — the
+  every 24 hours, and `test_tenant_scope_guard.py` runs that exact path, the
   scheduler's own tests patch `call_command` out, so they would not catch it.
 
 ## Adding a new permission

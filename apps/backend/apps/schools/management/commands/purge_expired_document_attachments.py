@@ -11,7 +11,7 @@ from apps.schools.services.document_retention import (
 
 class Command(BaseCommand):
     help = (
-        f"Deletes course document attachments — and their stored scans — "
+        f"Deletes course document attachments, and their stored scans, "
         f"{ATTACHMENT_RETENTION_MONTHS} months after upload, once the course is no "
         f"longer active."
     )

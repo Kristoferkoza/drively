@@ -6,12 +6,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
 import { getSchoolAvailability } from '../../lib/api';
 import {
     updateSchoolAvailabilityAction,
     updateSchoolAvailabilityDateExceptionsAction,
 } from '../../lib/availability-actions';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { AvailabilityDateExceptionsEditor } from '../moj-grafik/components/AvailabilityDateExceptionsEditor';
 import { AvailabilityWeeklyEditor } from '../moj-grafik/components/AvailabilityWeeklyEditor';
@@ -27,9 +31,17 @@ const SchoolWorkingHoursPage = async ({
 }) => {
     const { slug } = await params;
 
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['action:manage_school_availability'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
     const availability = await getSchoolAvailability(slug);
     if (!availability) notFound();
 

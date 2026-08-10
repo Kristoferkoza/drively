@@ -1,4 +1,4 @@
-"""UST-02 — a school can finally see and change its own branches.
+"""UST-02, a school can finally see and change its own branches.
 
 The ``Branch`` model and its scope arrived with IDENT-02, but nothing let a
 school manage them: the structure was written by a migration and then frozen.
@@ -150,7 +150,7 @@ def test_the_school_wide_marker_clears_a_stale_assignment():
 
 def test_staff_detail_reports_the_branch_access_the_editor_renders():
     """The assignment UI (UST-02 slice 2) reads the current state from the staff
-    detail payload, so it has to carry it — and hide the list a school-wide
+    detail payload, so it has to carry it, and hide the list a school-wide
     marker overrides, matching the write path."""
     client, school = _setup()
     branch = Branch.objects.create(school=school, name="Praga")

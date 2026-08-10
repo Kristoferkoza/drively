@@ -33,7 +33,6 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     openingHours = serializers.CharField(source="opening_hours", allow_blank=True)
     categories = serializers.SerializerMethodField()
     location = serializers.SerializerMethodField()
-    instructors = serializers.SerializerMethodField()
     vehicles = serializers.SerializerMethodField()
     reviews = serializers.SerializerMethodField()
     courses = serializers.SerializerMethodField()
@@ -63,7 +62,6 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             "website",
             "openingHours",
             "location",
-            "instructors",
             "vehicles",
             "reviews",
             "courses",
@@ -98,12 +96,6 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
 
     def get_citySlug(self, school):
         return polish_slugify(school.city)
-
-    def get_instructors(self, school):
-        # SchoolInstructor was retired (IDENT-04); public instructor profiles are
-        # not sourced from staff memberships yet. The field stays for contract
-        # stability and is always empty, as it was in practice before.
-        return []
 
     def get_vehicles(self, school):
         vehicles = school.vehicles.filter(

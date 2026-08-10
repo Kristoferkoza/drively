@@ -25,7 +25,7 @@ class CourseEnrollmentSource(models.TextChoices):
 
     The panel is free and unconditional, so a school can consume the whole
     platform and sell through its own channel for nothing. The North Star counts
-    paid courses but cannot see the courses **lost** to the direct channel —
+    paid courses but cannot see the courses **lost** to the direct channel,
     without this column there is no way to tell whether the business thesis
     holds.
 
@@ -45,7 +45,7 @@ class CoursePaymentStatus(models.TextChoices):
     REFUNDED = "REFUNDED", "Zwrócona"
 
 
-# Statuses whose original charge succeeded — the money actually arrived once,
+# Statuses whose original charge succeeded, the money actually arrived once,
 # even if part or all of it has since gone back. Revenue math starts from these
 # and subtracts `refunded_amount`; FAILED never enters it.
 COURSE_PAYMENT_PAID_STATUSES = (
@@ -419,7 +419,7 @@ class SchoolLeadCity(models.TextChoices):
 
 
 class SchoolLeadInstructorCount(models.TextChoices):
-    """Size brackets, not a headcount — brackets segment, a number would not."""
+    """Size brackets, not a headcount, brackets segment, a number would not."""
 
     SOLO = "SOLO", "1 instruktor"
     SMALL = "SMALL", "2–5 instruktorów"
@@ -437,7 +437,7 @@ class SchoolLeadInterest(models.TextChoices):
 
 
 class SchoolLeadSource(models.TextChoices):
-    """Where the lead came in from — set server-side, never trusted from input."""
+    """Where the lead came in from, set server-side, never trusted from input."""
 
     ORGANIC = "ORGANIC", "Wejście organiczne"
     OUTBOUND = "OUTBOUND", "Kontakt zespołu"

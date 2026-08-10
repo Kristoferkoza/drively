@@ -6,7 +6,6 @@ from django.utils import timezone
 
 from apps.driver_zone.choices import (
     DriverZoneCourseStage,
-    DriverZoneJobOfferType,
     DriverZoneLearningCategory,
     DriverZonePostKind,
     DriverZonePreferenceTopic,
@@ -28,25 +27,14 @@ def test_weekly_digest_command_creates_single_personalized_notification():
         topics=[
             DriverZonePreferenceTopic.EDUCATIONAL_MATERIALS,
             DriverZonePreferenceTopic.LEGAL_UPDATES,
-            DriverZonePreferenceTopic.JOB_OFFERS,
         ],
         learning_categories=[DriverZoneLearningCategory.PARKING],
-        job_offer_types=[DriverZoneJobOfferType.DELIVERY_DRIVER],
     )
     matching_material = create_post(
         title="Parkowanie równoległe przed egzaminem",
         learning_category=DriverZoneLearningCategory.PARKING,
         course_stage=DriverZoneCourseStage.BEFORE_STATE_EXAM,
         published_at=timezone.now() - timedelta(days=2),
-    )
-    matching_job = create_post(
-        kind=DriverZonePostKind.JOB_OFFER,
-        title="Dostawca kat. B w Warszawie",
-        city="Warszawa",
-        license_category="B",
-        job_offer_type=DriverZoneJobOfferType.DELIVERY_DRIVER,
-        published_at=timezone.now() - timedelta(days=1),
-        expires_at=timezone.now() + timedelta(days=20),
     )
     matching_legal_update = create_post(
         kind=DriverZonePostKind.LEGAL_UPDATE,
@@ -59,14 +47,6 @@ def test_weekly_digest_command_creates_single_personalized_notification():
     create_post(
         title="Stary materiał spoza digestu",
         published_at=timezone.now() - timedelta(days=10),
-    )
-    create_post(
-        kind=DriverZonePostKind.JOB_OFFER,
-        title="Kierowca C+E w Poznaniu",
-        city="Poznań",
-        license_category="C+E",
-        published_at=timezone.now() - timedelta(days=1),
-        expires_at=timezone.now() + timedelta(days=20),
     )
 
     call_command("notify_driver_zone_weekly_digest")
@@ -82,9 +62,8 @@ def test_weekly_digest_command_creates_single_personalized_notification():
     assert notification.status == "info"
     assert notification.action_url == "/strefa-kierowcy/dla-mnie"
     assert matching_material.title in notification.message
-    assert matching_job.title in notification.message
     assert matching_legal_update.title in notification.message
-    assert "Kierowca C+E w Poznaniu" not in notification.message
+    assert "Stary materiał spoza digestu" not in notification.message
 
 
 def test_weekly_digest_respects_recommendation_opt_out():
@@ -110,17 +89,14 @@ def test_weekly_digest_skips_user_without_matching_content():
         user=user,
         city="Gdańsk",
         license_categories=["D"],
-        topics=[DriverZonePreferenceTopic.JOB_OFFERS],
-        job_offer_types=[DriverZoneJobOfferType.BUS_DRIVER],
+        topics=[DriverZonePreferenceTopic.LEGAL_UPDATES],
     )
     create_post(
-        kind=DriverZonePostKind.JOB_OFFER,
-        title="Oferta kat. B w Warszawie",
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        title="Komunikat kat. B w Warszawie",
         city="Warszawa",
         license_category="B",
-        job_offer_type=DriverZoneJobOfferType.DELIVERY_DRIVER,
         published_at=timezone.now() - timedelta(days=1),
-        expires_at=timezone.now() + timedelta(days=20),
     )
 
     call_command("notify_driver_zone_weekly_digest")

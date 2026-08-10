@@ -1,4 +1,4 @@
-"""L26-OPS-02 — time/priority filters and paging on the operational inbox.
+"""L26-OPS-02, time/priority filters and paging on the operational inbox.
 
 The inbox read model itself is covered by ``test_operations_inbox.py``; this
 file pins the query layer around it: what the filters select, what the counts
@@ -71,7 +71,7 @@ def test_bucket_filter_returns_only_that_bucket():
 
 def test_counts_describe_the_unfiltered_inbox():
     """Counts label the filter controls, so they must not shrink with the
-    filter they label — otherwise the office reads "0 later" as "nothing left"."""
+    filter they label, otherwise the office reads "0 later" as "nothing left"."""
     school = _school_with_mixed_inbox()
     client = _manager_client(school)
 

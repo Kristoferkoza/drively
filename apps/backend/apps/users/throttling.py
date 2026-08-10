@@ -1,7 +1,9 @@
 from rest_framework.throttling import SimpleRateThrottle
 
+from apps.common.throttling import AtomicRateThrottleMixin
 
-class EmailScopedRateThrottle(SimpleRateThrottle):
+
+class EmailScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
     """Rate-limit by the e-mail address in the request body.
 
     The default per-IP scoped throttles bound abuse per client, but behind a
@@ -11,7 +13,7 @@ class EmailScopedRateThrottle(SimpleRateThrottle):
     password reset) are limited per account as well.
 
     It returns ``None`` when no e-mail is present, which tells DRF to skip this
-    throttle for that request — the per-IP scoped throttle still applies.
+    throttle for that request, the per-IP scoped throttle still applies.
     """
 
     def get_cache_key(self, request, view):
@@ -29,7 +31,7 @@ class PasswordResetEmailRateThrottle(EmailScopedRateThrottle):
     scope = "password_reset_email"
 
 
-class UidScopedRateThrottle(SimpleRateThrottle):
+class UidScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
     """Rate-limit by the ``uid`` in the request body.
 
     Mirrors EmailScopedRateThrottle for account-targeted flows keyed by a user

@@ -1,11 +1,6 @@
 import Link from 'next/link';
 
-import {
-    ArrowRight,
-    BriefcaseBusiness,
-    FileText,
-    GraduationCap,
-} from 'lucide-react';
+import { ArrowRight, FileText, GraduationCap } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { EmptyState } from '@/components/EmptyState';
@@ -26,8 +21,6 @@ const getSectionIcon = (
     switch (sectionId) {
         case 'MATERIALS':
             return GraduationCap;
-        case 'JOB_OFFERS':
-            return BriefcaseBusiness;
         case 'LEGAL_UPDATES':
             return FileText;
         default: {
@@ -43,8 +36,6 @@ const getSectionHref = (
     switch (sectionId) {
         case 'MATERIALS':
             return driverZoneRoutes.educationalMaterials.format();
-        case 'JOB_OFFERS':
-            return driverZoneRoutes.jobOffers.format();
         case 'LEGAL_UPDATES':
             return driverZoneRoutes.legalUpdates.format();
         default: {
@@ -78,14 +69,14 @@ export const DriverZoneRecommendationsSection = ({
                     </div>
                 </div>
 
-                <Button asChild variant="outline" size="sm">
-                    <Link href={href}>
-                        Zobacz całą sekcję
-                        <ArrowRight
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                    </Link>
+                <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    icon={ArrowRight}
+                    iconPosition="end"
+                >
+                    <Link href={href}>Zobacz całą sekcję</Link>
                 </Button>
             </div>
 

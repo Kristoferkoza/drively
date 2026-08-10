@@ -15,7 +15,6 @@ import { CareerGuideSummaryGrid } from './components/CareerGuideSummaryGrid';
 import { CareerPathGrid } from './components/CareerPathGrid';
 import { CareerQualificationSection } from './components/CareerQualificationSection';
 import { FirstDriverJobNotice } from './components/FirstDriverJobNotice';
-import { ProfessionalJobOffersSection } from './components/ProfessionalJobOffersSection';
 import { careerGuidePostQueries } from './components/careerGuideData';
 
 export const metadata: Metadata = {
@@ -25,12 +24,9 @@ export const metadata: Metadata = {
 };
 
 const DriverZoneCareerGuidePage = async () => {
-    const [careerMaterials, professionalJobOffers, entryJobOffers] =
-        await Promise.all([
-            getDriverZonePosts(careerGuidePostQueries.careerMaterials),
-            getDriverZonePosts(careerGuidePostQueries.professionalJobOffers),
-            getDriverZonePosts(careerGuidePostQueries.entryJobOffers),
-        ]);
+    const careerMaterials = await getDriverZonePosts(
+        careerGuidePostQueries.careerMaterials,
+    );
 
     return (
         <div className="space-y-6">
@@ -41,20 +37,16 @@ const DriverZoneCareerGuidePage = async () => {
                 backLinkText="Wróć do Strefy kierowcy"
             >
                 <div className="flex flex-wrap gap-2">
-                    <Button asChild size="sm" variant="outline">
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        icon={Calculator}
+                    >
                         <Link
                             href={driverZoneRoutes.careerRequirementCalculator.format()}
                         >
-                            <Calculator
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                             Kalkulator celu
-                        </Link>
-                    </Button>
-                    <Button asChild size="sm" variant="outline">
-                        <Link href={driverZoneRoutes.jobOffers.format()}>
-                            Przeglądaj oferty
                         </Link>
                     </Button>
                 </div>
@@ -64,13 +56,7 @@ const DriverZoneCareerGuidePage = async () => {
             <CareerPathGrid />
             <CareerComparisonTable />
             <CareerQualificationSection />
-            <CareerFeaturedSections
-                careerMaterials={careerMaterials}
-                entryJobOffers={entryJobOffers}
-            />
-            <ProfessionalJobOffersSection
-                professionalJobOffers={professionalJobOffers}
-            />
+            <CareerFeaturedSections careerMaterials={careerMaterials} />
             <FirstDriverJobNotice />
         </div>
     );

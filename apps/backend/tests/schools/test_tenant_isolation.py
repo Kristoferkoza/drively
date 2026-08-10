@@ -61,7 +61,7 @@ def _role_client(school, email, permissions):
 
 
 # SEC-01 slice 2: the tenant scope must hold for EVERY role, not just a full
-# manager — a lower-privileged role hitting an endpoint it can read must still be
+# manager, a lower-privileged role hitting an endpoint it can read must still be
 # denied another school's resource (404, never that resource's data). Instructor
 # and office are the two non-manager tiers that can read student/vehicle detail.
 _OFFICE_WORK_PERMISSIONS = {
@@ -382,7 +382,7 @@ def test_finance_export_denies_access_to_other_school():
 
 def test_finance_export_csv_excludes_other_school_student_pii():
     """The finance CSV is built directly from an enrollment queryset, bypassing
-    the panel serializers — so it needs its own tenant-scope proof. School A's
+    the panel serializers, so it needs its own tenant-scope proof. School A's
     export must never contain a school B student's name or e-mail."""
     client, school_a, school_b = _setup()
     _enrollment(school_a, "iso-finance-a@example.com")
@@ -401,5 +401,5 @@ def test_documentation_export_denies_access_to_other_school():
 
     response = client.get(_panel(school_b, "lessons", _NONEXISTENT_UUID, "documentation", "export"))
 
-    # Not a member of B — the membership guard rejects before any lesson lookup.
+    # Not a member of B, the membership guard rejects before any lesson lookup.
     assert response.status_code == 404

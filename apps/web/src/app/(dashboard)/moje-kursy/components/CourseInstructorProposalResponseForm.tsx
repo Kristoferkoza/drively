@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle2, XCircle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import type { FormState } from '@/types/formState';
@@ -46,16 +45,10 @@ export const CourseInstructorProposalResponseForm = ({
                 type="submit"
                 size="sm"
                 variant={accepted ? 'default' : 'outline'}
-                disabled={pending}
+                icon={accepted ? CheckCircle2 : XCircle}
+                loading={pending}
                 className="w-full"
             >
-                {pending ? (
-                    <Spinner />
-                ) : accepted ? (
-                    <CheckCircle2 className="size-4" aria-hidden="true" />
-                ) : (
-                    <XCircle className="size-4" aria-hidden="true" />
-                )}
                 {accepted ? 'Akceptuję zmianę' : 'Wolę poczekać'}
             </Button>
         </form>

@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 // L26-TEO-01: group theory classes and their attendance sheet. The class
-// carries what art. 27 ust. 1 pkt 2a expects of a schedule — date, place and
-// start/end hours — so the same record answers both the panel and TEO-03.
+// carries what art. 27 ust. 1 pkt 2a expects of a schedule, date, place and
+// start/end hours, so the same record answers both the panel and TEO-03.
 const theorySessionSchema = z.object({
     uuid: z.string(),
     topic: z.string(),

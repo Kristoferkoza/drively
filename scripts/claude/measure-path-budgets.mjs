@@ -179,7 +179,7 @@ async function main() {
             console.log(
                 `  ${result.label.padEnd(28)} p50 ${String(result.p50).padStart(4)} ms  ` +
                     `p95 ${String(result.p95).padStart(4)} ms  max ${String(result.max).padStart(4)} ms  ` +
-                    `— ${result.verdict.state} (${result.verdict.detail})`,
+                    `, ${result.verdict.state} (${result.verdict.detail})`,
             );
         }
     }

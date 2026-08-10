@@ -35,14 +35,8 @@ const CheckEmailPage = async ({ searchParams }: CheckEmailPageProps) => {
                 <div className="flex w-full items-center justify-between">
                     <LogoLink />
 
-                    <Button variant="link" asChild>
-                        <Link href={loginHref}>
-                            <ArrowLeft
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            Powrót do logowania
-                        </Link>
+                    <Button variant="link" asChild icon={ArrowLeft}>
+                        <Link href={loginHref}>Powrót do logowania</Link>
                     </Button>
                 </div>
 

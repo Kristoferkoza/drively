@@ -68,6 +68,8 @@ export default function SchoolLessonListScreen() {
                     />
 
                     <QueryState
+                        skeleton="list"
+                        loadingLabel="Wczytuję jazdy"
                         isLoading={lessons.isLoading}
                         isError={!!lessons.error}
                         onRetry={lessons.refetch}

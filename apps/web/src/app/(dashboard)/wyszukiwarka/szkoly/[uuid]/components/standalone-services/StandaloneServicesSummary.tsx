@@ -1,6 +1,7 @@
 import { PaymentCheckoutButton } from '@/components/payments/PaymentCheckoutButton';
 
 import { formatMoney } from '@/lib/formatters/money';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { SelectedStandaloneServiceSummary } from './types';
 
@@ -29,7 +30,11 @@ export const StandaloneServicesSummary = ({
                     </p>
                     <p className="text-muted-foreground text-sm">
                         {selectedServices.length > 0
-                            ? `${selectedServices.length} wybranych usług w jednej płatności.`
+                            ? `${formatCountPl(selectedServices.length, {
+                                  one: 'wybrana usługa',
+                                  few: 'wybrane usługi',
+                                  many: 'wybranych usług',
+                              })} w jednej płatności.`
                             : 'Zaznacz usługi, które chcesz kupić.'}
                     </p>
                 </div>

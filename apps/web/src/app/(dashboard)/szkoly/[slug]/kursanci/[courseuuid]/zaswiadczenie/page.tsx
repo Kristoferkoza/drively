@@ -5,7 +5,11 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
-import { getSchoolAccessOrNotFound } from '../../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../../lib/access';
+import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
 import { CertificateDocument } from './CertificateDocument';
 import { CertificatePageActions } from './CertificatePageActions';
 import { CERTIFICATE_PRINT_STYLES } from './certificate-print-styles';
@@ -22,9 +26,17 @@ const SchoolCompletionCertificatePage = async ({
     params: Promise<{ slug: string; courseuuid: string }>;
 }) => {
     const { slug, courseuuid } = await params;
-    await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     // 404 also covers "not issued yet": there is no unsigned preview, because a
     // sheet that looks like a certificate is one to whoever receives it.

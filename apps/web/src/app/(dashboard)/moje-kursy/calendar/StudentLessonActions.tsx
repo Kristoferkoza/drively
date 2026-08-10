@@ -97,16 +97,22 @@ export const StudentLessonActions = ({
             )}
             <div className="flex flex-col gap-2">
                 {!isLateCancel && (
-                    <Button type="button" onClick={onReschedule}>
-                        <CalendarClock className="size-4" aria-hidden="true" />
+                    <Button
+                        type="button"
+                        icon={CalendarClock}
+                        onClick={onReschedule}
+                    >
                         Przełóż termin
                     </Button>
                 )}
 
                 <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
                     <DialogTrigger asChild>
-                        <Button type="button" variant="destructive">
-                            <XCircle className="size-4" aria-hidden="true" />
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            icon={XCircle}
+                        >
                             Odwołaj jazdę
                         </Button>
                     </DialogTrigger>

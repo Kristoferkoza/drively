@@ -4,7 +4,11 @@ import { loadPaginationParams } from '@/lib/pagination';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../../../lib/access';
+import { SchoolAreaForbidden } from '../../../../shared/components/SchoolAreaForbidden';
 import { StudentsAreaShell } from '../../../components/StudentsAreaShell';
 import { WaitingInstructorQueue } from '../../../components/WaitingInstructorQueue';
 import { getSchoolPreferredInstructorQueue } from '../../../lib/api';
@@ -23,15 +27,27 @@ const PreferredInstructorQueuePage = async ({
     const { slug, instructoruuid } = await params;
     const { limit, offset } = await loadPaginationParams(searchParams);
 
-    const [{ schoolDetails }, queue] = await Promise.all([
-        getSchoolAccessOrNotFound(slug, {
-            requireCapabilitiesAny: ['students:manage'],
-        }),
-        getSchoolPreferredInstructorQueue(slug, instructoruuid, {
+    const access = await getSchoolAccessOrForbidden(slug, {
+        requireCapabilitiesAny: ['students:manage'],
+    });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+    const { schoolDetails } = access;
+
+    const queue = await getSchoolPreferredInstructorQueue(
+        slug,
+        instructoruuid,
+        {
             limit,
             offset,
-        }),
-    ]);
+        },
+    );
 
     const categoriesLabel = queue.instructor.categories.length
         ? `Kategorie: ${queue.instructor.categories.join(', ')}`

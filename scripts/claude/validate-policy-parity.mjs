@@ -6,13 +6,13 @@
 // permission keys a capability needs and which modules the panel has. What the
 // clients still hold is a *vocabulary*: capability name literals and a
 // per-module presentation entry. Those are exactly the things that can drift
-// without anything failing — a renamed capability reads as denied (fail-closed,
+// without anything failing, a renamed capability reads as denied (fail-closed,
 // so a feature silently disappears), and a module with no presentation entry is
 // silently skipped. Neither shows up in a type-check, a pytest run, or a Jest
 // run, because no single language sees both sides.
 //
 // This validator is the only place that does. It reads all three trees on the
-// host and refuses to pass on a mismatch — including a mismatch of the *icon*
+// host and refuses to pass on a mismatch, including a mismatch of the *icon*
 // each platform picked for a module, which is how "CarFront" and "Car" ended up
 // on the same tile before SHELL-01.
 //

@@ -3,6 +3,8 @@ from rest_framework.test import APIClient
 
 from apps.schools.models import DrivingSchool
 
+from ...helpers.schools import give_public_reviews
+
 pytestmark = pytest.mark.django_db
 
 
@@ -11,8 +13,10 @@ def create_school(name, city, **kwargs):
 
 
 def test_cities_endpoint_aggregates_active_schools():
-    create_school("OSK 1", "Warszawa", latitude=52.2297, longitude=21.0122, rating=4.5)
-    create_school("OSK 2", "Warszawa", latitude=52.24, longitude=21.02, rating=4.9)
+    first = create_school("OSK 1", "Warszawa", latitude=52.2297, longitude=21.0122)
+    second = create_school("OSK 2", "Warszawa", latitude=52.24, longitude=21.02)
+    give_public_reviews(first, 4, 5)
+    give_public_reviews(second, 5, 5)
     create_school("OSK 3", "Łódź")
     create_school("OSK 4", "Łódź", is_active=False)
 
@@ -30,15 +34,15 @@ def test_cities_endpoint_aggregates_active_schools():
                 {
                     "name": "OSK 2",
                     "slug": "osk-2",
-                    "rating": 4.9,
-                    "reviewCount": 0,
+                    "rating": 5.0,
+                    "reviewCount": 2,
                     "isRegistryVerified": False,
                 },
                 {
                     "name": "OSK 1",
                     "slug": "osk-1",
                     "rating": 4.5,
-                    "reviewCount": 0,
+                    "reviewCount": 2,
                     "isRegistryVerified": False,
                 },
             ],
@@ -72,8 +76,11 @@ def test_cities_endpoint_sorts_ties_by_city_name():
 
 
 def test_cities_endpoint_limits_featured_schools():
+    # Descending distinct averages, so the order the assertion checks is the
+    # order the endpoint has to produce: 5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0.
     for index in range(7):
-        create_school(f"OSK {index}", "Warszawa", rating=index)
+        school = create_school(f"OSK {index}", "Warszawa")
+        give_public_reviews(school, 2 + index // 2, 2 + (index + 1) // 2)
 
     response = APIClient().get("/api/v1/schools/public/cities/")
 

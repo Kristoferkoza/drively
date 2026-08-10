@@ -3,7 +3,8 @@ import type { SearchParams } from 'nuqs/server';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../lib/access';
+import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
+import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { ReviewsAreaShell } from './components/ReviewsAreaShell';
 import { ReviewsSection } from './components/ReviewsSection';
 import { ReviewsSummaryCards } from './components/ReviewsSummaryCards';
@@ -22,9 +23,17 @@ const ReviewsPage = async ({
     searchParams: Promise<SearchParams>;
 }) => {
     const { slug } = await params;
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['reviews:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     const { szukaj, status, ocena, kategoria, sortowanie, limit, offset } =
         await loadReviewListSearchParams(searchParams);

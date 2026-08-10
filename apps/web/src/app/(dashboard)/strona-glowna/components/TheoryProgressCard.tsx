@@ -86,13 +86,15 @@ export const TheoryProgressCard = ({
                 </p>
             )}
 
-            <Button className="group mt-6 self-start" asChild>
+            <Button
+                className="group mt-6 self-start"
+                asChild
+                icon={ArrowRight}
+                iconPosition="end"
+                iconClassName="size-4 shrink-0 transition-transform group-hover:translate-x-1"
+            >
                 <Link href={theoryRoutes.dashboard.format()}>
                     Ucz się teorii
-                    <ArrowRight
-                        className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
-                        aria-hidden="true"
-                    />
                 </Link>
             </Button>
         </article>

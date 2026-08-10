@@ -75,13 +75,14 @@ const DriverZoneAfterPassingPage = async () => {
                         albo cofnięcie uprawnień. Sprawdź, które daty dotyczą
                         Ciebie.
                     </p>
-                    <Button asChild size="sm">
+                    <Button
+                        asChild
+                        size="sm"
+                        icon={ArrowRight}
+                        iconPosition="end"
+                    >
                         <Link href={driverZoneRoutes.probationPeriod.format()}>
                             Sprawdź swój okres próbny
-                            <ArrowRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                         </Link>
                     </Button>
                 </CardContent>

@@ -1,6 +1,7 @@
 import pytest
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.cache import cache
+from django.core.cache import caches
 
 from apps.common.db_scope import global_scope
 from apps.theory.constants import DEFAULT_LICENSE_CATEGORY_CODE
@@ -13,12 +14,18 @@ from tests.theory_question_seed import QUESTIONS
 def _clear_rate_limit_cache():
     """Reset throttle counters between tests.
 
-    DRF throttles persist in the process-local cache, which would otherwise
-    leak request counts across tests and make rate-limited endpoints flaky.
+    Throttles persist in the cache, which would otherwise leak request counts
+    across tests and make rate-limited endpoints flaky.
+
+    Every alias, not just the default one: the counters live in `throttle`
+    (SEC-11), and clearing only `default` left a `1/12h` limit already spent
+    when the next test reached it.
     """
-    cache.clear()
+    for alias in settings.CACHES:
+        caches[alias].clear()
     yield
-    cache.clear()
+    for alias in settings.CACHES:
+        caches[alias].clear()
 
 
 @pytest.fixture(autouse=True)
@@ -30,7 +37,7 @@ def _tenant_scope_declared():
     Making all of them say `global_scope()` would add the same line 53 times and
     assert nothing about the product.
 
-    The guard is not left untested by this — `test_tenant_scope_guard.py` turns
+    The guard is not left untested by this, `test_tenant_scope_guard.py` turns
     it back on and proves it fires. What the guard protects is runtime code
     outside a request, and test code is not that.
     """

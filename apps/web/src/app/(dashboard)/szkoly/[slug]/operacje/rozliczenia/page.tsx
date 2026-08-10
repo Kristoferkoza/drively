@@ -4,6 +4,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolDashboard } from '../../lib/api';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { canAccessOperationTab } from '../../shared/lib/schoolAreaNavigation';
 import { MyPendingLessonsCard } from '../components/MyPendingLessonsCard';
 
@@ -23,7 +24,12 @@ const SchoolOperationsSettlementsPage = async ({
     ]);
 
     if (!canAccessOperationTab(schoolDetails, 'lessonSettlements')) {
-        notFound();
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="tab:operations:lesson-settlements"
+            />
+        );
     }
     if (!dashboard) notFound();
 

@@ -76,7 +76,7 @@ export const StudentInstallmentsCard = ({
                     />
                     <span>
                         Zaległość {formatMoney(summary.overdueAmount)}. To
-                        ostrzeżenie — jazdy planujesz dalej, decyzję o
+                        ostrzeżenie, jazdy planujesz dalej, decyzję o
                         wstrzymaniu szkolenia podejmuje szkoła.
                     </span>
                 </p>

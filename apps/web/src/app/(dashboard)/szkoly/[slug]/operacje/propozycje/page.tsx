@@ -4,6 +4,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolDashboard } from '../../lib/api';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { canAccessOperationTab } from '../../shared/lib/schoolAreaNavigation';
 import { PendingInstructorProposalsCard } from '../components/PendingInstructorProposalsCard';
 
@@ -23,7 +24,12 @@ const SchoolOperationsProposalsPage = async ({
     ]);
 
     if (!canAccessOperationTab(schoolDetails, 'proposals')) {
-        notFound();
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="tab:operations:proposals"
+            />
+        );
     }
     if (!dashboard) notFound();
 

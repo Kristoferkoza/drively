@@ -1,4 +1,4 @@
-"""L26-DOC-06 — the end-of-course document package.
+"""L26-DOC-06, the end-of-course document package.
 
 One place to see what the school hands over and what is still missing. The
 package generates nothing new; it decides, per document, whether it may be

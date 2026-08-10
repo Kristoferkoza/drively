@@ -2,7 +2,6 @@ import pytest
 
 from apps.driver_zone.choices import (
     DriverZoneCourseStage,
-    DriverZoneJobOfferType,
     DriverZoneLearningCategory,
     DriverZonePreferenceTopic,
 )
@@ -24,8 +23,6 @@ def test_user_gets_default_driver_zone_preferences():
     assert response.data["licenseCategories"] == []
     assert response.data["topics"] == []
     assert response.data["learningCategories"] == []
-    assert response.data["jobOfferTypes"] == []
-    assert response.data["interestedInJobOffers"] is True
     assert response.data["notifyAboutRecommendations"] is True
     assert DriverZoneUserPreference.objects.filter(user=user).exists()
 
@@ -42,11 +39,9 @@ def test_user_can_update_own_driver_zone_preferences():
             "licenseCategories": ["B", "B", "C"],
             "topics": [
                 DriverZonePreferenceTopic.EDUCATIONAL_MATERIALS,
-                DriverZonePreferenceTopic.JOB_OFFERS,
+                DriverZonePreferenceTopic.EXAM_PREPARATION,
             ],
             "learningCategories": [DriverZoneLearningCategory.PARKING],
-            "jobOfferTypes": [DriverZoneJobOfferType.COURIER],
-            "interestedInJobOffers": True,
             "notifyAboutRecommendations": False,
         },
         format="json",
@@ -58,11 +53,9 @@ def test_user_can_update_own_driver_zone_preferences():
     assert response.data["licenseCategories"] == ["B", "C"]
     assert response.data["topics"] == [
         DriverZonePreferenceTopic.EDUCATIONAL_MATERIALS,
-        DriverZonePreferenceTopic.JOB_OFFERS,
+        DriverZonePreferenceTopic.EXAM_PREPARATION,
     ]
     assert response.data["learningCategories"] == [DriverZoneLearningCategory.PARKING]
-    assert response.data["jobOfferTypes"] == [DriverZoneJobOfferType.COURIER]
-    assert response.data["interestedInJobOffers"] is True
     assert response.data["notifyAboutRecommendations"] is False
 
 
@@ -87,39 +80,3 @@ def test_driver_zone_preferences_reject_unknown_topic():
 
     assert response.status_code == 400
     assert "topics" in response.data
-
-
-def test_driver_zone_preferences_can_disable_job_offer_recommendations():
-    user = create_user(email="preferences-no-jobs@example.com")
-    client = authenticated_client(user)
-
-    response = client.patch(
-        "/api/v1/driver-zone/preferences/",
-        {
-            "topics": [DriverZonePreferenceTopic.EDUCATIONAL_MATERIALS],
-            "jobOfferTypes": [],
-            "interestedInJobOffers": False,
-        },
-        format="json",
-    )
-
-    assert response.status_code == 200
-    assert response.data["interestedInJobOffers"] is False
-    assert response.data["jobOfferTypes"] == []
-
-
-def test_driver_zone_preferences_reject_job_types_when_job_offers_are_disabled():
-    user = create_user(email="preferences-no-jobs-invalid@example.com")
-    client = authenticated_client(user)
-
-    response = client.patch(
-        "/api/v1/driver-zone/preferences/",
-        {
-            "jobOfferTypes": [DriverZoneJobOfferType.COURIER],
-            "interestedInJobOffers": False,
-        },
-        format="json",
-    )
-
-    assert response.status_code == 400
-    assert "jobOfferTypes" in response.data

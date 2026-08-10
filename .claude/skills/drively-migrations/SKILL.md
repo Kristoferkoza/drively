@@ -8,9 +8,9 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell
 1. Po zmianie modelu wygeneruj migrację w kontenerze:
    `pnpm nx makemigrations backend`. Jeśli migracji nie da się wygenerować
    (brak kontenera, brak zgody na operację), zatrzymaj slice na
-   `Verification: blocked` i otwórz PR jako draft — zmiana modelu bez migracji
+   `Verification: blocked` i otwórz PR jako draft, zmiana modelu bez migracji
    nie jest kompletna.
-2. Zawsze sprawdź spójność stanu przez szybką linię wrappera — pytest wykonuje
+2. Zawsze sprawdź spójność stanu przez szybką linię wrappera, pytest wykonuje
    migracje na izolowanej bazie i wykryje rozjazd:
    `scripts/claude/backend-worktree-check.ps1 test-fast <test dotkniętego obszaru>`.
 3. Konflikt numeracji między branchami: nie zmieniaj numerów ręcznie; użyj

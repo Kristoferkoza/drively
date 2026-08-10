@@ -1,4 +1,4 @@
-"""L26-SEC-03 — instructor scope on the school lesson list.
+"""L26-SEC-03, instructor scope on the school lesson list.
 
 A member who only teaches (canTeachLessons) must see only their own lessons and
 must not be able to PII-search students of lessons they do not teach. Mirrors the

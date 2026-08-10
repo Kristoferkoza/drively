@@ -1,7 +1,7 @@
 """L26-SEC-02: stored scans die with their rows, and expire on their own.
 
 Every assertion here is about the file on disk, not the row. The row was never
-the problem — Django deletes it happily — while the scan behind it used to
+the problem. Django deletes it happily, while the scan behind it used to
 survive every cascade with nothing left pointing at it.
 """
 

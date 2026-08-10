@@ -1,9 +1,6 @@
-import Link from 'next/link';
-
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { Button } from '@/components/ui/button';
 
 import { driverZoneRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -48,14 +45,6 @@ const DriverZoneModerationSubmissionsPage = async ({
             />
 
             <DriverZoneModerationStats stats={stats} />
-
-            <div className="flex flex-wrap gap-2">
-                <Button asChild variant="outline" size="sm">
-                    <Link href={driverZoneRoutes.moderationReports.format()}>
-                        Zobacz zgłoszenia użytkowników
-                    </Link>
-                </Button>
-            </div>
 
             <DriverZoneSubmissionModerationQueue posts={submissions.items} />
             <DriverZonePagination totalItems={submissions.totalCount} />

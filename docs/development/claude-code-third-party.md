@@ -17,7 +17,7 @@ Do not use moving `@latest` references in the final configuration. Before instal
 | claude-mem | `thedotmack/claude-mem` | Apache-2.0 | plugin/service | not installed | Bun worker, hooks, SQLite/Chroma; reassess only from measured need |
 | gstack | `garrytan/gstack` | MIT | toolkit | not installed | no ship/land/deploy/team/auto-update; methods adapted locally |
 
-## Ocena 2026-07-19 — kandydaci proponowani spoza projektu
+## Ocena 2026-07-19, kandydaci proponowani spoza projektu
 
 Zweryfikowane przez rozpoznanie (źródła pierwotne). Żadnego nie zaadoptowano do
 monorepo; werdykty zapisane, by nie wracać do tematu. Zasada: MCP i pluginy z
@@ -27,19 +27,19 @@ nie należą do workspace'u kodu.
 
 | Kandydat | Upstream | Licencja | Werdykt | Powód |
 |---|---|---|---|---|
-| RTK (Rust Token Killer) | `rtk-ai/rtk` (stable v0.43.0) | Apache-2.0 | odrzucony na natywnym Windows | auto-rewrite hook `PreToolUse` wymaga powłoki Unix; na natywnym Windows spada do miękkiej iniekcji CLAUDE.md (bez przechwytywania komend, ~70–80%). Do tego binarium niepodpisane (tylko checksumy) i `rtk init -g` łata GLOBALNY `~/.claude`. Zysk tokenowy tu się nie materializuje — ewentualnie tylko w WSL |
+| RTK (Rust Token Killer) | `rtk-ai/rtk` (stable v0.43.0) | Apache-2.0 | odrzucony na natywnym Windows | auto-rewrite hook `PreToolUse` wymaga powłoki Unix; na natywnym Windows spada do miękkiej iniekcji CLAUDE.md (bez przechwytywania komend, ~70–80%). Do tego binarium niepodpisane (tylko checksumy) i `rtk init -g` łata GLOBALNY `~/.claude`. Zysk tokenowy tu się nie materializuje, ewentualnie tylko w WSL |
 | Ruflo | `ruvnet/ruflo` | MIT | odrzucony | audyt zewn.: ~290/300 narzędzi MCP to stuby, +15–25k tokenów narzutu/sesję |
 | Impeccable | `pbakaus/impeccable` | Apache-2.0 | usunięty 2026-08-06 | zwendorowany 2026-07-12 i ani razu nieużyty; audyt dokumentacji znalazł w nim co najmniej siedem reguł sprzecznych z DESIGN.md par. 5 (hover lift, cień i poświata jako narzędzia domyślne). Opis skilla ładował się do każdej sesji, więc koszt nie był odroczony do pilota |
-| superpowers | `obra/superpowers` | MIT | odrzucony jako paczka | 20+ generycznych skilli = proliferacja; renomowany autor — ewentualnie zapożyczyć pojedynczy wzorzec ręcznie |
-| find-skills | `vercel-labs/skills` | MIT | odrzucony | jego cel to dokładanie kolejnych skilli — przeciw kuratorowanej minimalnej liście |
+| superpowers | `obra/superpowers` | MIT | odrzucony jako paczka | 20+ generycznych skilli = proliferacja; renomowany autor, ewentualnie zapożyczyć pojedynczy wzorzec ręcznie |
+| find-skills | `vercel-labs/skills` | MIT | odrzucony | jego cel to dokładanie kolejnych skilli, przeciw kuratorowanej minimalnej liście |
 | Perplexity MCP | `perplexityai/modelcontextprotocol` | MIT | odrzucony | dubluje darmowy wbudowany WebSearch; płatny klucz API + dodatkowy lokalny proces |
-| Everything Claude Code | `worldflowai/everything-claude-code` | MIT | odrzucony | do 183 skilli + auto-wykonujące hooki shell od pojedynczego autora — wprost przeciw cięciu bloatu |
+| Everything Claude Code | `worldflowai/everything-claude-code` | MIT | odrzucony | do 183 skilli + auto-wykonujące hooki shell od pojedynczego autora, wprost przeciw cięciu bloatu |
 | humanizer | `blader/humanizer` | MIT | odrzucony dla PL | wzorce „AI-tells" są angielskie, nie przenoszą się na polski; lepszy redaktor PL |
 | marketing-skills (seo-audit, ai-seo, mktg-psychology, social) | `coreyhaines31/marketingskills` | MIT | osobny workspace treści | frameworki OK, ale w repo kodu psują routing skilli; EN, brak local-SEO PL |
-| claude-seo | `AgricIDaniel/claude-seo` | MIT | pilotaż w osobnym workspace | ma warstwę local-SEO (Wizytówka/Mapy), ale wykonuje Python/Playwright — zgoda + zależności |
+| claude-seo | `AgricIDaniel/claude-seo` | MIT | pilotaż w osobnym workspace | ma warstwę local-SEO (Wizytówka/Mapy), ale wykonuje Python/Playwright, zgoda + zależności |
 | claude-for-legal | `anthropics/claude-for-legal` | Apache-2.0 | odrzucony do porad | oficjalny Anthropic, ale prawo US; brak prawa PL / RODO-PL / przepisów OSK → polski radca prawny |
 
-Dostępne od ręki (oficjalne, już pobrane z marketplace, wyłączone — wystarczy
+Dostępne od ręki (oficjalne, już pobrane z marketplace, wyłączone, wystarczy
 przełączyć na `true`, nic się nie instaluje): `skill-creator`,
 `claude-code-setup`, `pyright-lsp` (Python LSP dla backendu Django).
 

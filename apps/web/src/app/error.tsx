@@ -64,23 +64,27 @@ const ErrorPage = ({
                 )}
 
                 <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-                    <Button type="button" onClick={reset}>
+                    <Button
+                        type="button"
+                        icon={RefreshCcw}
+                        iconPosition="end"
+                        iconClassName="size-5 shrink-0"
+                        onClick={reset}
+                    >
                         Odśwież stronę
-                        <RefreshCcw
-                            className="size-5 shrink-0"
-                            aria-hidden="true"
-                        />
                     </Button>
 
-                    <Button asChild variant="outline">
+                    <Button
+                        asChild
+                        variant="outline"
+                        icon={Mail}
+                        iconPosition="end"
+                        iconClassName="size-5 shrink-0"
+                    >
                         <a
                             href={`mailto:${supportEmail}?subject=${subject}&body=${body}`}
                         >
                             Napisz maila
-                            <Mail
-                                className="size-5 shrink-0"
-                                aria-hidden="true"
-                            />
                         </a>
                     </Button>
                 </div>

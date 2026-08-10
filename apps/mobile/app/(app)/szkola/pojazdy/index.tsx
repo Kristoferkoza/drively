@@ -33,6 +33,8 @@ export default function SchoolVehiclesScreen() {
                 deniedDescription="Nie masz uprawnień do listy pojazdów."
             >
                 <QueryState
+                    skeleton="list"
+                    loadingLabel="Wczytuję flotę"
                     isLoading={vehicles.isLoading}
                     isError={!!vehicles.error}
                     onRetry={vehicles.refetch}

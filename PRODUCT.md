@@ -1,4 +1,4 @@
-# Drively — kontekst produktu
+# Drively, kontekst produktu
 
 **Stan:** obowiązujący kierunek produktu
 
@@ -15,7 +15,7 @@ się wyłącznie w [`docs/backlog/launch-2026.md`](docs/backlog/launch-2026.md).
 ## 1. Teza produktu
 
 Drively jest marketplace'em kursów prawa jazdy połączonym z bezpłatnym systemem
-operacyjnym dla szkół. System OSK nie jest osobnym produktem abonamentowym — ma
+operacyjnym dla szkół. System OSK nie jest osobnym produktem abonamentowym, ma
 ułatwiać szkołom wejście na platformę, publikację kupowalnej oferty i obsługę
 kursanta pozyskanego przez Drively.
 
@@ -97,7 +97,7 @@ zakresu przedpremierowego.
 
 ## 6. Etapy produktu
 
-### Etap A — demo-ready przed rozmowami z pierwszymi partnerami
+### Etap A, demo-ready przed rozmowami z pierwszymi partnerami
 
 Najpierw rozwijamy aplikację wewnętrznie na bogatych, jawnie syntetycznych
 danych. Do bramki demo-ready muszą działać:
@@ -119,19 +119,19 @@ danych. Do bramki demo-ready muszą działać:
 Spełnienie tej bramki oznacza, że Drively ma co pokazać. Nie oznacza jeszcze
 gotowości do przyjmowania prawdziwych pieniędzy.
 
-### Etap B — zamknięci partnerzy projektowi
+### Etap B, zamknięci partnerzy projektowi
 
 Po demo-ready pokazujemy produkt małej grupie szkół i instruktorów, zbieramy ich
 realne dokumenty i weryfikujemy workflow. Partnerzy nie są publicznym startem.
 Zmiany po ich uwagach mają pierwszeństwo przed funkcjami P2.
 
-### Etap C — pilot transakcyjny
+### Etap C, pilot transakcyjny
 
 Włączamy realnego PSP, onboarding/KYC sprzedawcy, zwroty, reconciliation,
 monitoring i ograniczoną liczbę prawdziwych ofert. Każda szkoła i cena są
 zweryfikowane.
 
-### Etap D — premiera Warszawa i Toruń
+### Etap D, premiera Warszawa i Toruń
 
 Publiczny start następuje dopiero po spełnieniu kryteriów go/no-go zapisanych w
 kanonicznym backlogu. Miasta mogą wystartować osobno.
@@ -180,6 +180,14 @@ drogi do prawa jazdy, potem aktualności prawne, a oferty pracy i płatne materi
 dopiero, jeśli starczy czasu. Odroczone pozostają wyłącznie te dwa ostatnie
 elementy oraz profile autorów i crowdsourcing tras.
 
+**Korekta 2026-08-10.** Tablica ogłoszeń o pracę i przyjmowanie treści od
+użytkowników zostały usunięte z kodu, nie odłożone: obie funkcje istniały w
+całości, a żadna nie miała trafić na premierę, więc utrzymywanie ich za flagą
+kosztowało przegląd bez korzyści. Kolejka moderacji została, bo jest jedyną
+drogą publikacji aktualności prawnych ze szkiców automatu. Zakres finalnej
+Strefy Kierowcy opisuje
+[`docs/superpowers/specs/2026-08-10-strefa-kierowcy-design.md`](docs/superpowers/specs/2026-08-10-strefa-kierowcy-design.md).
+
 **Non-goal (2026-08-01):** Drively nie jest i nie będzie sprzedawane jako
 instalacja u klienta. Model prowizyjny i marketplace nie mają sensu w wariancie
 on-premise, więc nie jest to kwestia kosztu, tylko sprzeczność z tezą produktu.
@@ -213,12 +221,12 @@ Wskaźniki prowadzące:
 
 ## 12. Źródła prawdy
 
-1. `PRODUCT.md` — kierunek i decyzje produktowe.
-2. `DESIGN.md` — zasady doświadczenia i interfejsu.
-3. `docs/backlog/launch-2026.md` — jedyna kolejka wykonawcza.
-4. `docs/features/*` — wdrożone zachowanie użytkowe.
-5. Backend, uprawnienia i kontrakty API — reguły domenowe i transport.
-6. Szczegółowe pliki `docs/backlog/*` — specyfikacje pomocnicze, nie osobne
+1. `PRODUCT.md`: kierunek i decyzje produktowe.
+2. `DESIGN.md`: zasady doświadczenia i interfejsu.
+3. `docs/backlog/launch-2026.md`: jedyna kolejka wykonawcza.
+4. `docs/features/*`: wdrożone zachowanie użytkowe.
+5. Backend, uprawnienia i kontrakty API, reguły domenowe i transport.
+6. Szczegółowe pliki `docs/backlog/*`: specyfikacje pomocnicze, nie osobne
    źródła kolejności.
 
 Gdy dokumenty są sprzeczne, agent zatrzymuje implementację, wskazuje konflikt i

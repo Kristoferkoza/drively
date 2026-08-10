@@ -111,7 +111,7 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
     Returns entries in DRAFT or COMPLETED status where the school's documentation
     workflow is enabled.  Optionally filter by instructor UUID via ``?instructor=<uuid>``.
 
-    This is a pure read-only projection — no LessonOfficialEntry field, status,
+    This is a pure read-only projection, no LessonOfficialEntry field, status,
     signature, or retention data is mutated.
     """
 
@@ -120,7 +120,7 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
         qs = outstanding_official_entries().filter(school=membership.school)
-        # A teach-only member sees only their own lessons' entries — not the
+        # A teach-only member sees only their own lessons' entries, not the
         # whole school's student PII (SEC-08), mirroring can_view_lesson_documentation.
         qs = apply_outstanding_documentation_scope(qs, membership)
         instructor = request.query_params.get("instructor")
@@ -138,7 +138,7 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
 
         # L26-DOC-05 s2: the overdue-state filter. The level is computed in
         # Python from the school's thresholds (entry_due_level) rather than
-        # stored in a column, so filtering happens on the list — the overdue
+        # stored in a column, so filtering happens on the list, the overdue
         # queue is small by nature (unsigned entries) and pagination has to
         # count after the filter.
         due_level = request.query_params.get("due_level")

@@ -68,14 +68,14 @@ export const FinanceOfferPanel = ({
                         </div>
                     </CardHeader>
                     <CardContent>
-                        <Button asChild variant="outline" size="sm">
-                            <Link href={item.href(schoolSlug)}>
-                                Przejdź
-                                <ArrowRight
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                            </Link>
+                        <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            icon={ArrowRight}
+                            iconPosition="end"
+                        >
+                            <Link href={item.href(schoolSlug)}>Przejdź</Link>
                         </Button>
                     </CardContent>
                 </Card>

@@ -1,5 +1,7 @@
 from django.db import transaction
+from django.http import FileResponse
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -10,7 +12,7 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 from apps.common.throttling import UserScopedRateThrottle
 
-from ..models import CourseDocument
+from ..models import CourseDocument, CourseDocumentAttachment
 from ..selectors.documents import (
     apply_school_document_filters,
     get_document_counts,
@@ -175,3 +177,74 @@ class MyCourseDocumentUploadView(APIView):
             context={"request": request},
         )
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+def _attachment_response(attachment):
+    """Stream one stored attachment back to a caller that proved its permission.
+
+    ``as_attachment=False`` so a scan opens in the browser tab the office just
+    clicked, which is what the previous ``/media/`` link did; the difference is
+    that reaching this line means a membership or an ownership check passed.
+    The stored name is never echoed - the browser gets the name the uploader
+    used, and the random 32-hex on disk stays an implementation detail.
+    """
+
+    return FileResponse(
+        attachment.file.open("rb"),
+        as_attachment=False,
+        filename=attachment.original_filename or "dokument",
+        content_type=attachment.content_type or "application/octet-stream",
+    )
+
+
+@extend_schema(responses={(200, "application/octet-stream"): OpenApiTypes.BINARY})
+class SchoolCourseDocumentAttachmentDownloadView(APIView):
+    """A school employee reads a scan belonging to one of their students.
+
+    Gated by ``documents:view``, the same capability as the list this link comes
+    from. Before 2026-08-08 the API answered with a ``/media/...`` address that
+    Django's static handler served to anybody who had the string - no header, no
+    cookie - so the gate existed on the list and not on the file it pointed at.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, school_uuid, document_uuid, attachment_uuid):
+        # Resolves the membership first: that is also what scopes row level
+        # security, so the two lookups below can only see this school.
+        get_school_document_membership(request.user, school_uuid)
+        document = get_object_or_404(
+            CourseDocument.objects.select_related("enrollment"),
+            uuid=document_uuid,
+        )
+        attachment = get_object_or_404(
+            CourseDocumentAttachment.objects.filter(document=document),
+            uuid=attachment_uuid,
+        )
+        return _attachment_response(attachment)
+
+
+@extend_schema(responses={(200, "application/octet-stream"): OpenApiTypes.BINARY})
+class MyCourseDocumentAttachmentDownloadView(APIView):
+    """A student reads a scan of their own document.
+
+    Scoped by the enrollment rather than by a capability: the only documents
+    reachable here are the ones on a course this account is enrolled in.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, course_uuid, document_uuid, attachment_uuid):
+        enrollment = get_object_or_404(
+            get_user_course_enrollments(request.user),
+            uuid=course_uuid,
+        )
+        document = get_object_or_404(
+            CourseDocument.objects.filter(enrollment=enrollment),
+            uuid=document_uuid,
+        )
+        attachment = get_object_or_404(
+            CourseDocumentAttachment.objects.filter(document=document),
+            uuid=attachment_uuid,
+        )
+        return _attachment_response(attachment)

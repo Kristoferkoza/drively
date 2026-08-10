@@ -14,7 +14,6 @@ import {
 import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -76,6 +75,7 @@ export const SocialOnboardingForm = ({
     return (
         <Form {...form}>
             <form
+                method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="space-y-6"
@@ -209,16 +209,14 @@ export const SocialOnboardingForm = ({
                     />
                 </div>
 
-                <Button type="submit" className="w-full" disabled={pending}>
+                <Button
+                    type="submit"
+                    className="w-full"
+                    icon={ArrowRightIcon}
+                    iconPosition="end"
+                    loading={pending}
+                >
                     Dokończ rejestrację
-                    {pending ? (
-                        <Spinner />
-                    ) : (
-                        <ArrowRightIcon
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                    )}
                 </Button>
             </form>
         </Form>

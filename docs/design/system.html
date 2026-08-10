@@ -8,9 +8,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drively — system wizualny (mockup, iteracja 1)</title>
+<title>Drively, system wizualny (mockup, iteracja 1)</title>
 <style>
-/* Fonty lokalne (variable, wagi 400-700) — plik działa w pełni offline */
+/* Fonty lokalne (variable, wagi 400-700), plik działa w pełni offline */
 @font-face {
     font-family: 'Archivo'; font-style: normal; font-weight: 400 700; font-display: swap;
     src: url('fonts/archivo-latin-ext.woff2') format('woff2');
@@ -33,7 +33,7 @@
 }
 
 /* =========================================================
-   Tokeny — wartości 1:1 z apps/web/src/app/globals.css.
+   Tokeny, wartości 1:1 z apps/web/src/app/globals.css.
    Nowości (oznaczone NOWE na stronie): role typograficzne,
    utility .tabular, token --accent-glow / --ring-shadow.
    ========================================================= */
@@ -48,7 +48,7 @@
     --gray-200: oklch(0.771 0.00746 248.183);
     --gray-100: oklch(0.9401 0.0067 233.64);
 
-    --blue-600: oklch(0.5351 0.1661 254.4); /* #0E6CCA — tablica L */
+    --blue-600: oklch(0.5351 0.1661 254.4); /* #0E6CCA, tablica L */
     --blue-100: oklch(0.9175 0.02837 256.548);
     --navy-700: oklch(0.4 0.11 256);
     --ink: oklch(0.29 0.09 256);
@@ -426,7 +426,7 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
     <div class="brand">
         <div class="brand-mark" aria-hidden="true">D</div>
         <span class="brand-name">Drively</span>
-        <span class="topbar-note">system wizualny — mockup, iteracja 1</span>
+        <span class="topbar-note">system wizualny, mockup, iteracja 1</span>
     </div>
     <div class="topbar-spacer"></div>
     <button type="button" class="btn btn--outline btn--sm" id="theme-toggle" aria-pressed="false">Motyw: jasny → przełącz</button>
@@ -437,7 +437,7 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
         <p class="eyebrow">Fundament redesignu</p>
         <h1 class="type-screen">Ewolucja, nie rebrand</h1>
         <p>Ten plik jest referencją wizualną dla wszystkich dalszych mockupów. Wartości tokenów są
-        identyczne z produkcyjnym <code>globals.css</code> — niebieski <strong>#0E6CCA</strong> zostaje,
+        identyczne z produkcyjnym <code>globals.css</code>, niebieski <strong>#0E6CCA</strong> zostaje,
         oba motywy zostają, promienie i kroje bez zmian. Nowe elementy (role typografii, motyw „L",
         świecenie w ciemnym motywie) są oznaczone znaczkiem <span class="tag-new" style="margin-left:0">NOWE</span>.
         Przełącz motyw przyciskiem w prawym górnym rogu.</p>
@@ -458,35 +458,35 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
     <!-- ============ TYPOGRAFIA ============ -->
     <section id="typografia">
         <p class="eyebrow">01</p>
-        <h2 class="type-section">Typografia — Archivo zaczyna pracować<span class="tag-new">NOWE ROLE</span></h2>
+        <h2 class="type-section">Typografia. Archivo zaczyna pracować<span class="tag-new">NOWE ROLE</span></h2>
         <p class="section-desc">Te same trzy kroje co dziś, ale z jawnymi rolami. Archivo (display) przestaje
-        być krojem „tylko od tytułu karty" — prowadzi nagłówki ekranów, tytuły obiektów i liczby hero,
+        być krojem „tylko od tytułu karty", prowadzi nagłówki ekranów, tytuły obiektów i liczby hero,
         również w panelu szkoły i na stronie publicznej. Manrope niesie całą treść roboczą.
         Tylko wagi 400 i 700. Maksymalnie dwie role display na ekranie.</p>
         <div class="demo">
             <div class="stack">
                 <div>
-                    <p class="demo-label">type-screen · Archivo bold 32/1.15 — tytuł ekranu</p>
+                    <p class="demo-label">type-screen · Archivo bold 32/1.15, tytuł ekranu</p>
                     <p class="type-screen" style="margin:0">Pulpit szkoły</p>
                 </div>
                 <div>
-                    <p class="demo-label">type-object · Archivo bold 24/1.2 — tytuł obiektu</p>
+                    <p class="demo-label">type-object · Archivo bold 24/1.2, tytuł obiektu</p>
                     <p class="type-object" style="margin:0">Anna Kowalska</p>
                 </div>
                 <div>
-                    <p class="demo-label">type-section · Archivo bold 20/1.3 — tytuł sekcji lub karty</p>
+                    <p class="demo-label">type-section · Archivo bold 20/1.3, tytuł sekcji lub karty</p>
                     <p class="type-section" style="margin:0">Płatności</p>
                 </div>
                 <div>
-                    <p class="demo-label">type-body · Manrope 400 16 — treść robocza</p>
+                    <p class="demo-label">type-body · Manrope 400 16, treść robocza</p>
                     <p class="type-body" style="margin:0">Kursantka ukończyła 17 z 30 godzin części praktycznej. Najbliższa jazda w czwartek o 15:30 z Markiem Zającem.</p>
                 </div>
                 <div>
-                    <p class="demo-label">type-support · Manrope 400 14 — tekst pomocniczy</p>
+                    <p class="demo-label">type-support · Manrope 400 14, tekst pomocniczy</p>
                     <p class="type-support" style="margin:0">Ostatnia aktualizacja: dziś, 09:12 · źródło: harmonogram szkoły</p>
                 </div>
                 <div>
-                    <p class="demo-label">type-label · Manrope bold 12 — etykiety pól i nagłówki tabel</p>
+                    <p class="demo-label">type-label · Manrope bold 12, etykiety pól i nagłówki tabel</p>
                     <p class="type-label" style="margin:0">Numer PKK</p>
                 </div>
             </div>
@@ -495,7 +495,7 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
             <p class="demo-label">Liczby: tabular-nums obowiązkowe dla kwot, godzin i osi czasu <span class="tag-new">NOWE UTILITY</span></p>
             <div class="grid-2">
                 <div>
-                    <p class="type-support" style="margin:0 0 8px">Kolumna kwot — cyfry tabelaryczne, wyrównanie do prawej:</p>
+                    <p class="type-support" style="margin:0 0 8px">Kolumna kwot, cyfry tabelaryczne, wyrównanie do prawej:</p>
                     <div class="tabular" style="max-width:220px; display:grid; gap:4px; text-align:right;">
                         <span>1 240,00 zł</span>
                         <span>318,50 zł</span>
@@ -514,9 +514,9 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
     <!-- ============ KOLORY ============ -->
     <section id="kolory">
         <p class="eyebrow">02</p>
-        <h2 class="type-section">Kolor — bez zmian, z jednym wyjątkiem</h2>
+        <h2 class="type-section">Kolor, bez zmian, z jednym wyjątkiem</h2>
         <p class="section-desc">Paleta i semantyka są dokładnie te same co w produkcie. Niebieski to nie
-        „wybór palety", tylko oznakowanie branży — kolor tablicy „L". Czerwień wyłącznie dla błędu,
+        „wybór palety", tylko oznakowanie branży, kolor tablicy „L". Czerwień wyłącznie dla błędu,
         ryzyka i destrukcji. Jedyny nowy token to podświetlenie akcentu w ciemnym motywie (sekcja 03).
         Przełącz motyw, żeby zobaczyć wartości ciemne.</p>
         <div class="demo">
@@ -555,12 +555,12 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
         <p class="eyebrow">03</p>
         <h2 class="type-section">Motyw sygnaturowy: tablica „L"<span class="tag-new">NOWE</span></h2>
         <p class="section-desc">Tablica „L" to niebieski kwadrat z białą literą, montowany na dachu i
-        podświetlany nocą — najmocniejsza przesłanka projektowa, jaką ten produkt ma. Przekładamy ją
+        podświetlany nocą, najmocniejsza przesłanka projektowa, jaką ten produkt ma. Przekładamy ją
         nie-dosłownie, w trzech ruchach: <strong>kwadrat zamiast kropki</strong>,
         <strong>świecenie w ciemności</strong> i <strong>postęp jako segmenty godzin</strong>.
-        Motyw nigdy nie niesie znaczenia sam — zawsze towarzyszy mu etykieta.</p>
+        Motyw nigdy nie niesie znaczenia sam, zawsze towarzyszy mu etykieta.</p>
         <div class="demo">
-            <p class="demo-label">Kwadratowe markery statusów — tam, gdzie dziś okrągłe kropki (zawsze z etykietą)</p>
+            <p class="demo-label">Kwadratowe markery statusów, tam, gdzie dziś okrągłe kropki (zawsze z etykietą)</p>
             <div class="row" style="gap:20px">
                 <span class="marker-item"><span class="marker" style="background:var(--primary)"></span> Zaplanowana</span>
                 <span class="marker-item"><span class="marker" style="background:var(--success-text)"></span> Odbyta</span>
@@ -570,7 +570,7 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
             </div>
         </div>
         <div class="demo">
-            <p class="demo-label">Kwadratowe awatary — szkoła wypełniona, osoba obrysowana</p>
+            <p class="demo-label">Kwadratowe awatary, szkoła wypełniona, osoba obrysowana</p>
             <div class="row" style="gap:20px">
                 <span class="marker-item"><span class="avatar avatar--brand" aria-hidden="true">S</span> Szkoła Jazdy Start</span>
                 <span class="marker-item"><span class="avatar avatar--person" aria-hidden="true">AK</span> Anna Kowalska</span>
@@ -578,21 +578,21 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
             </div>
         </div>
         <div class="demo">
-            <p class="demo-label">Postęp kursu jako segmenty godzin — wypełnione / bieżąca / pozostałe</p>
+            <p class="demo-label">Postęp kursu jako segmenty godzin, wypełnione / bieżąca / pozostałe</p>
             <div class="seg-progress" data-done="17" data-total="30" role="img" aria-label="Postęp: 17 z 30 godzin"></div>
             <p class="seg-caption tabular">17 z 30 godzin części praktycznej</p>
         </div>
         <div class="demo">
-            <p class="demo-label">„Tablica w nocy jest podświetlana" — ten sam akcent w obu motywach</p>
+            <p class="demo-label">„Tablica w nocy jest podświetlana", ten sam akcent w obu motywach</p>
             <div class="theme-compare">
                 <div class="light panel-demo">
-                    <span class="panel-demo-title">Motyw jasny — akcent bez poświaty</span>
+                    <span class="panel-demo-title">Motyw jasny, akcent bez poświaty</span>
                     <a class="nav-item is-active" href="#" onclick="return false"><span class="marker"></span> Pulpit</a>
                     <div class="field"><label for="demo-input-l">Wyszukaj kursanta</label><input id="demo-input-l" class="is-focused" type="text" value="Kow" readonly></div>
                     <div class="seg-progress" data-done="5" data-total="10" role="img" aria-label="Postęp: 5 z 10"></div>
                 </div>
                 <div class="dark panel-demo">
-                    <span class="panel-demo-title">Motyw ciemny — focus i aktywne elementy świecą</span>
+                    <span class="panel-demo-title">Motyw ciemny, focus i aktywne elementy świecą</span>
                     <a class="nav-item is-active" href="#" onclick="return false"><span class="marker"></span> Pulpit</a>
                     <div class="field"><label for="demo-input-d">Wyszukaj kursanta</label><input id="demo-input-d" class="is-focused" type="text" value="Kow" readonly></div>
                     <div class="seg-progress" data-done="5" data-total="10" role="img" aria-label="Postęp: 5 z 10"></div>
@@ -604,10 +604,10 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
     <!-- ============ PRZYCISKI ============ -->
     <section id="przyciski">
         <p class="eyebrow">04</p>
-        <h2 class="type-section">Przyciski — jak w produkcie</h2>
+        <h2 class="type-section">Przyciski, jak w produkcie</h2>
         <p class="section-desc">Warianty i zachowanie zgodne z obecnym systemem (8 wariantów, promień 8 px,
         delikatne uniesienie przy hover na wariantach wypełnionych). CTA nazywa skutek: „Odwołaj jazdę",
-        nie „Potwierdź". Sprawdź focus klawiaturą (Tab) — w ciemnym motywie ring świeci.</p>
+        nie „Potwierdź". Sprawdź focus klawiaturą (Tab), w ciemnym motywie ring świeci.</p>
         <div class="demo">
             <p class="demo-label">Warianty</p>
             <div class="row">
@@ -648,13 +648,13 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
                     <input id="f2" type="text" value="1234">
                     <span class="error-msg" role="alert">
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
-                        Numer PKK ma 20 cyfr — wpisano 4. Dane pozostały w polu.
+                        Numer PKK ma 20 cyfr, wpisano 4. Dane pozostały w polu.
                     </span>
                 </div>
                 <div class="field">
                     <label for="f3">Kategoria kursu</label>
                     <div class="select" id="f3" role="button" tabindex="0" aria-haspopup="listbox">
-                        <span>B — samochód osobowy</span>
+                        <span>B, samochód osobowy</span>
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </div>
                 </div>
@@ -670,8 +670,8 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
     <!-- ============ STATUSY ============ -->
     <section id="statusy">
         <p class="eyebrow">06</p>
-        <h2 class="type-section">Statusy — badge z ikoną</h2>
-        <p class="section-desc">Ten sam status ma zawsze ten sam label, ikonę i ton — na webie i mobile.
+        <h2 class="type-section">Statusy, badge z ikoną</h2>
+        <p class="section-desc">Ten sam status ma zawsze ten sam label, ikonę i ton, na webie i mobile.
         Kolor nigdy nie jest jedynym nośnikiem: ikona + tekst zawsze obecne.</p>
         <div class="demo">
             <div class="row">
@@ -688,11 +688,11 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
             <div class="row" style="gap:24px">
                 <span class="marker-item">
                     <span class="badge badge--success-solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Opłacone</span>
-                    <span class="type-support">A — solidna zieleń (odrzucona: jedyny solidny status psuł spójność zestawu)</span>
+                    <span class="type-support">A, solidna zieleń (odrzucona: jedyny solidny status psuł spójność zestawu)</span>
                 </span>
                 <span class="marker-item">
                     <span class="badge badge--success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Opłacone</span>
-                    <span class="type-support">B — wash (przyjęty): ikona + tekst niosą status, kolor tła nie krzyczy</span>
+                    <span class="type-support">B, wash (przyjęty): ikona + tekst niosą status, kolor tła nie krzyczy</span>
                 </span>
             </div>
         </div>
@@ -754,7 +754,7 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
                 <span class="marker" style="background:var(--primary); margin-top:6px"></span>
                 <div>
                     <p style="margin:0; font-weight:700;">Do zrobienia teraz: 2 jazdy z wczoraj czekają na udokumentowanie</p>
-                    <p class="type-support" style="margin:4px 0 0">Alert operacyjny wyprzedza statystyki — karta podsumowania (wariant „summary") stoi nad kafelkami metryk.</p>
+                    <p class="type-support" style="margin:4px 0 0">Alert operacyjny wyprzedza statystyki, karta podsumowania (wariant „summary") stoi nad kafelkami metryk.</p>
                 </div>
             </div>
         </div>
@@ -763,7 +763,7 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
     <!-- ============ TABELA ============ -->
     <section id="tabela">
         <p class="eyebrow">08</p>
-        <h2 class="type-section">Tabela — narzędzie pracy biura</h2>
+        <h2 class="type-section">Tabela, narzędzie pracy biura</h2>
         <p class="section-desc">Tabela jest lepsza od siatki kart dla rekordów porównywanych po tych samych
         polach. Kwoty do prawej z cyframi tabelarycznymi, zaległość czerwienią (czerwień = ryzyko, nie
         dekoracja), długie nazwiska przycinane. Trzeci wiersz pokazuje stan zaznaczenia.</p>
@@ -815,14 +815,14 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
     <!-- ============ STANY ============ -->
     <section id="stany">
         <p class="eyebrow">09</p>
-        <h2 class="type-section">Stany widoku — pięć, nie cztery</h2>
+        <h2 class="type-section">Stany widoku, pięć, nie cztery</h2>
         <p class="section-desc">Każda niezależna sekcja obsługuje loading / empty / error / data.
-        Piąty wzorzec: <strong>brak uprawnienia nie jest empty state</strong> — mówi, czego dotyczy,
+        Piąty wzorzec: <strong>brak uprawnienia nie jest empty state</strong>, mówi, czego dotyczy,
         kto ma dostęp i dokąd wrócić. Błąd nie udaje pustki i zawsze ma bezpieczne ponowienie.</p>
         <div class="grid-4">
             <div class="card">
                 <div class="card-content" style="padding-top:24px">
-                    <p class="demo-label">Loading — szkielet bez skakania layoutu</p>
+                    <p class="demo-label">Loading, szkielet bez skakania layoutu</p>
                     <div class="skeleton" aria-hidden="true">
                         <span style="width:60%"></span>
                         <span style="width:90%"></span>
@@ -870,7 +870,7 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
         <h2 class="type-section">Nawigacja panelu</h2>
         <p class="section-desc">Struktura 1:1 z produkcyjnego globalnego sidebaru (<code>Sidebar.tsx</code>):
         nawigacja osobista + sekcja „Praca" z listą szkół. Ewolucja dotyczy wnętrza: aktywna pozycja
-        (tu: wybrana szkoła) dostaje kwadratowy marker (motyw „L") zamiast kropki — w ciemnym motywie
+        (tu: wybrana szkoła) dostaje kwadratowy marker (motyw „L") zamiast kropki, w ciemnym motywie
         marker świeci. Licznik powiadomień jest liczbą, nie dekoracją.</p>
         <div class="row" style="align-items:flex-start; gap:24px;">
             <div class="sidebar-demo">
@@ -907,7 +907,7 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
                     <span class="avatar avatar--person avatar--sm" aria-hidden="true">KK</span>
                     <span class="type-support">Krzysztof (właściciel)</span>
                 </div>
-                <p class="type-support" style="margin:0">Ekrany szkoły renderują się wewnątrz globalnego layoutu —
+                <p class="type-support" style="margin:0">Ekrany szkoły renderują się wewnątrz globalnego layoutu,
                 kontekst „która szkoła, który oddział" niesie górna belka ekranu, a wybraną szkołę wskazuje
                 marker w sekcji „Praca" (hierarchia informacji: „gdzie jestem" przed wszystkim innym).</p>
             </div>
@@ -916,7 +916,7 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); fo
 </main>
 
 <footer>
-    Drively — mockup systemu wizualnego, iteracja 1 · wartości tokenów 1:1 z <code>globals.css</code> ·
+    Drively, mockup systemu wizualnego, iteracja 1 · wartości tokenów 1:1 z <code>globals.css</code> ·
     plik w pełni samodzielny (fonty lokalne w <code>fonts/</code>)
 </footer>
 

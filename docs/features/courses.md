@@ -114,21 +114,21 @@ Ekran startowy aplikacji odpowiada na jedno pytanie: **co jest teraz po Twojej
 stronie**. Zamiast liczników pokazuje listę spraw, uporządkowaną według tego,
 jak szybko tracą ważność:
 
-1. **propozycja terminu od szkoły** — jako jedyna sama wygasa, więc stoi na
+1. **propozycja terminu od szkoły**, jako jedyna sama wygasa, więc stoi na
    górze i jest osobną sprawą, a nie „najbliższą jazdą";
-2. **najbliższa potwierdzona jazda** — data, godzina, instruktor i miejsce
+2. **najbliższa potwierdzona jazda**, data, godzina, instruktor i miejsce
    startu;
-3. **płatność** — osobno „kurs czeka na opłatę" i „płatność nie doszła do
+3. **płatność**, osobno „kurs czeka na opłatę" i „płatność nie doszła do
    skutku", bo kursant, któremu przelew się nie powiódł, jest przekonany, że
    zapłacił;
-4. **formalności** — dokumenty, na które szkoła czeka: brak, do poprawy albo
+4. **formalności**, dokumenty, na które szkoła czeka: brak, do poprawy albo
    odrzucony. To ruch kursanta i blokuje egzamin, więc stoi wyżej niż rzeczy,
    z którymi i tak nic nie zrobi;
-5. **brak przydzielonego instruktora** — bez niego nie da się umówić jazdy;
-6. **teoria** — część, którą kursant rusza sam, kiedy chce.
+5. **brak przydzielonego instruktora**, bez niego nie da się umówić jazdy;
+6. **teoria**, część, którą kursant rusza sam, kiedy chce.
 
 Przy jednym brakującym dokumencie tytuł mówi, o który chodzi, a wiersz pod
-nim cytuje **powód odrzucenia albo poprawy** — to jedyne zdanie, które mówi,
+nim cytuje **powód odrzucenia albo poprawy**: to jedyne zdanie, które mówi,
 co naprawić. Przy kilku tytuł podaje liczbę, a wiersz wylicza nazwy.
 Dokumenty, które szkoła właśnie ogląda (otrzymany, do weryfikacji,
 zaakceptowany), na liście spraw nie występują: kursant już swoje zrobił.
@@ -137,7 +137,7 @@ Zaliczona teoria i skompletowane formalności zostają na liście jako wpisy
 wyciszone („nic tu nie musisz robić"), żeby widać było też to, co już z
 głowy.
 
-Lista powstaje z danych, które aplikacja i tak pobiera — nie ma osobnego
+Lista powstaje z danych, które aplikacja i tak pobiera, nie ma osobnego
 źródła „feedu". Kursant bez kursu widzi zaproszenie do nauki teorii, a kursant
 bez zaległości informację, że nic nie czeka.
 
@@ -153,7 +153,7 @@ nie odpowiadał na żadne z tych pytań: przeszłe jazdy były po prostu
 nieosiągalne, a granica okna nie odpowiadała niczemu w kalendarzu.
 
 Pod nazwą miesiąca stoi jedno zdanie podsumowania: ile jazd **odbytych**, ile
-**zaplanowanych**. Liczone są po statusie, nie po kolorze — jazda odwołana i
+**zaplanowanych**. Liczone są po statusie, nie po kolorze, jazda odwołana i
 propozycja, która wygasła, dzielą wyciszony kolor z rzeczami zupełnie innymi,
 a jazda, która się nie odbyła, nie może być policzona jak odbyta. Co nie jest
 ani odbyte, ani przed kursantem, nie trafia do podsumowania, zamiast wpadać do
@@ -174,7 +174,7 @@ dla czytnika ekranu, bo liczy się przy potwierdzaniu, a nie przy przeglądaniu
 ośmiu okienek w poszukiwaniu tego, które pasuje.
 
 **Aplikacja nigdy nie wysyła własnej godziny.** Wysyła identyfikator terminu, a
-serwer sam ustala z niego instruktora, pojazd i godziny — pod blokadą wiersza,
+serwer sam ustala z niego instruktora, pojazd i godziny, pod blokadą wiersza,
 więc dwoje kursantów walczących o to samo okienko nie wygra obojga. Ten, kto
 przegra, dostaje o tym zdanie od serwera („ten termin właśnie przestał być
 wolny"), zamiast jazdy, która nie istnieje.
@@ -186,7 +186,7 @@ przychodzą wyglądając identycznie. Odesłanie kursanta do szkoły, gdy napraw
 skończyły mu się godziny kursu, byłoby wysłaniem go w złe miejsce.
 
 Przycisk **Umów kolejną jazdę** pokazuje się na ekranie kursu tylko wtedy, gdy
-kursant ma przypisanego instruktora — bez niego nikt nie wystawia terminów, a
+kursant ma przypisanego instruktora, bez niego nikt nie wystawia terminów, a
 przycisk prowadziłby na ekran trwale pusty.
 
 ### Propozycje, przełożenie i odwołanie
@@ -195,10 +195,10 @@ Akcje siedzą **przy jeździe na liście**, a nie na osobnym ekranie szczegółu
 karta i tak niesie wszystko, co o jeździe wiadomo, więc dodatkowe kliknięcie
 prowadziłoby do tej samej treści.
 
-- **Propozycja od szkoły** — *Potwierdzam* albo *Nie mogę*. O tym, czy
+- **Propozycja od szkoły**. *Potwierdzam* albo *Nie mogę*. O tym, czy
   propozycja jest jeszcze do odpowiedzi, decyduje backend (`proposalActionable`),
   a nie aplikacja licząca czas do wygaśnięcia po swojemu.
-- **Potwierdzona jazda** — *Przełóż* i *Odwołaj*.
+- **Potwierdzona jazda**. *Przełóż* i *Odwołaj*.
 
 Te dwie akcje rządzą się **różnymi regułami** i aplikacja to pokazuje:
 
@@ -206,12 +206,12 @@ Te dwie akcje rządzą się **różnymi regułami** i aplikacja to pokazuje:
   jazdy przycisk znika, a na jego miejscu stoi zdanie mówiące, ile godzin
   wcześniej trzeba było zdążyć i co zostaje.
 - **Odwołanie** działa aż do startu jazdy, ale **wewnątrz okna godziny praktyki
-  przepadają** — liczone jak nieobecność. Potwierdzenie mówi to **przed**
+  przepadają**, liczone jak nieobecność. Potwierdzenie mówi to **przed**
   kliknięciem, bo po kliknięciu nie ma czego cofać. Gdy godziny jazdy nie da
   się odczytać, aplikacja zakłada wariant kosztowny: ostrzec o stracie, której
   nie będzie, jest mniejszą szkodą niż przemilczeć tę, która będzie.
 
-Przełożenie prowadzi na **ten sam ekran wolnych terminów**, co umawianie —
+Przełożenie prowadzi na **ten sam ekran wolnych terminów**, co umawianie,
 ta sama lista, ta sama blokada wiersza po stronie serwera, inne tylko
 wywołanie. Osobny ekran powielałby całą resztę po to, żeby zmienić jeden adres.
 

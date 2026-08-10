@@ -1,6 +1,6 @@
 ---
 name: drively-next-slice
-description: One turn of an unattended Drively session — resolve the queue's own answer to what comes next, deliver exactly that one row, then stop so the loop can turn again. Use when running without a human present, typically under /loop, or when asked to keep working through the queue until it runs dry. Not for picking a task interactively (that is drively-task-intake).
+description: One turn of an unattended Drively session, resolve the queue's own answer to what comes next, deliver exactly that one row, then stop so the loop can turn again. Use when running without a human present, typically under /loop, or when asked to keep working through the queue until it runs dry. Not for picking a task interactively (that is drively-task-intake).
 allowed-tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Skill
 ---
 # Drively next slice
@@ -20,13 +20,13 @@ supposed to: an unattended session is many turns, not one.
 **End the loop only on a condition in §1 or on exit code 1 or 3 in §2.** Those
 are the complete list. A successful turn is not on it. Neither is "the slice is
 done", "there is a natural stopping point", or "the instruction said to finish
-and stop" — that instruction is about the turn.
+and stop", that instruction is about the turn.
 
 When a turn succeeds, report and hand control back. Do not call the loop's stop
 control, do not announce that the session is over, and do not treat your own
 report as a handover.
 
-**Handing control back is an action, not the absence of one — in one of the two
+**Handing control back is an action, not the absence of one, in one of the two
 modes.** `/loop <interval> …` re-fires on a timer and needs nothing from you.
 `/loop …` with no interval is self-paced: the next turn happens **only** if this
 one schedules it with `ScheduleWakeup`, passing the same `/loop` prompt back
@@ -39,7 +39,7 @@ one is harmless, a missing one costs the rest of the day.
 
 Stop, **end the loop**, report, and select nothing if any of these holds:
 
-- `.claude/runtime/stop-loop` exists — the human asked for a clean end. Say which
+- `.claude/runtime/stop-loop` exists, the human asked for a clean end. Say which
   row was finished last and that the queue was left untouched.
 - `git status --porcelain` on `main` is dirty, or the current branch is not
   `main`. A leftover working tree means the previous turn did not land; hand it
@@ -68,7 +68,7 @@ turn. Warnings on stderr go into the final report verbatim.
 
 The JSON already carries `id`, `priority`, `slice`, `outcome`, `dependsOn`,
 `spec`, `cap` and `section`. That is the whole row. **Do not read the queue file
-to re-read it** — that is 900 lines of context for data you already have.
+to re-read it**: that is 900 lines of context for data you already have.
 
 ## 3. Bound the work
 
@@ -109,7 +109,7 @@ locally and on the origin, no open PR of your own.
 
 Report, in at most five lines: the ID, what shipped, the PR number, the row's new
 state, and any warning from step 2. Do not select the next row, do not summarize
-the session so far, and do not carry findings forward — write them into the queue
+the session so far, and do not carry findings forward, write them into the queue
 or into a PR, or let them go.
 
 Last, keep the loop alive per §0: on a self-paced `/loop`, schedule the next turn

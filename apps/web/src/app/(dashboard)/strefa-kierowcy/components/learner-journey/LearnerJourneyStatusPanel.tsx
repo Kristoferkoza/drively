@@ -116,13 +116,15 @@ export const LearnerJourneyStatusPanel = ({
                         </Link>
                     ))}
 
-                    <Button asChild className="w-full" variant="outline">
+                    <Button
+                        asChild
+                        className="w-full"
+                        variant="outline"
+                        icon={ArrowRight}
+                        iconPosition="end"
+                    >
                         <Link href={primaryRecommendedAction.href}>
                             Zacznij od najważniejszej akcji
-                            <ArrowRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                         </Link>
                     </Button>
                 </CardContent>

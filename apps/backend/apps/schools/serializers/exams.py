@@ -267,7 +267,7 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
             raise serializers.ValidationError(
                 {
                     "detail": (
-                        "Arkusz egzaminu jest podpisany — wyniku nie można już zmienić. "
+                        "Arkusz egzaminu jest podpisany, wyniku nie można już zmienić. "
                         "Powtórzony egzamin zapisz jako nowe podejście."
                     )
                 }

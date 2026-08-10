@@ -620,7 +620,7 @@ def create_demo_course_refund_and_complaint_states(*, sessions_by_email, now):
             provider_reference=f"{paperwork_session.provider_reference}-REFUND-FULL",
             amount=paperwork_session.amount,
             status=PaymentRefundStatus.SUCCEEDED,
-            reason="Rezygnacja z kursu przed rozpoczęciem zajęć — pełny zwrot.",
+            reason="Rezygnacja z kursu przed rozpoczęciem zajęć, pełny zwrot.",
             now=now,
         )
         upsert_demo_course_complaint(

@@ -42,14 +42,13 @@ const NotFound = () => {
                 </p>
 
                 <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-                    <Button asChild>
-                        <Link href="/">
-                            Strona główna
-                            <Home
-                                className="size-5 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </Link>
+                    <Button
+                        asChild
+                        icon={Home}
+                        iconPosition="end"
+                        iconClassName="size-5 shrink-0"
+                    >
+                        <Link href="/">Strona główna</Link>
                     </Button>
                 </div>
             </main>

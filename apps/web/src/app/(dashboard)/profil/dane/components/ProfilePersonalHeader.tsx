@@ -38,10 +38,10 @@ export const ProfilePersonalHeader = ({
                 type="button"
                 variant="outline"
                 size="sm"
+                icon={Pencil}
                 onClick={onBeginEdit}
                 disabled={disabled}
             >
-                <Pencil className="size-4 shrink-0" aria-hidden="true" />
                 Edytuj
             </Button>
         ) : (
@@ -50,19 +50,19 @@ export const ProfilePersonalHeader = ({
                     type="button"
                     variant="ghost"
                     size="sm"
+                    icon={X}
                     onClick={onCancelEdit}
                     disabled={disabled}
                 >
-                    <X className="size-4 shrink-0" aria-hidden="true" />
                     Anuluj
                 </Button>
                 <Button
                     type="submit"
                     form={formId}
                     size="sm"
+                    icon={Check}
                     disabled={disabled}
                 >
-                    <Check className="size-4 shrink-0" aria-hidden="true" />
                     Zapisz
                 </Button>
             </div>

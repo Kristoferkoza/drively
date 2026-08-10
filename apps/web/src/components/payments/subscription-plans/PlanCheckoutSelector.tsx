@@ -371,6 +371,8 @@ export const PlanCheckoutSelector = ({
                     )}
                     <Button
                         type="button"
+                        icon={CreditCard}
+                        iconPosition="end"
                         className="w-full"
                         disabled={isCheckoutDisabled}
                         onClick={startCheckout}
@@ -378,10 +380,6 @@ export const PlanCheckoutSelector = ({
                         {isCheckoutPending
                             ? 'Otwieram płatność...'
                             : buttonLabel}
-                        <CreditCard
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
                     </Button>
                     {error && (
                         <p className="text-danger-text text-sm font-bold">

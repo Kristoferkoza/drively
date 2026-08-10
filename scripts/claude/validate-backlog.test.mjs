@@ -21,7 +21,7 @@ const row = (overrides = {}) => {
 };
 // Every task row lives under an `##` section, and the section decides its place
 // in the executive order, so the fixture carries one too.
-const queue = (...rows) => ["## 4. Faza 0 — baseline", ...HEADER, ...rows].join("\n");
+const queue = (...rows) => ["## 4. Faza 0, baseline", ...HEADER, ...rows].join("\n");
 const section = (heading, ...rows) => [`## ${heading}`, ...HEADER, ...rows].join("\n");
 const allSpecs = { specExists: () => true };
 const noSpecs = { specExists: () => false };
@@ -47,7 +47,7 @@ for (const id of ["L26-life-01", "LIFE-01", "L26-LIFE-1", "L26-LIFE-01a"]) {
 result = run(queue(row({ p: "P9" })));
 check("rejects an unknown priority", hasError(result, "priorytet"));
 
-// The queue said "slice 1/3, 2/3 i 3/4" — the total drifted mid-flight.
+// The queue said "slice 1/3, 2/3 i 3/4", the total drifted mid-flight.
 result = run(queue(row({ slice: "1/?" })));
 check("rejects an unknown slice total", hasError(result, "Slice"), JSON.stringify(result.errors));
 result = run(queue(row({ slice: "4/3" })));
@@ -113,7 +113,7 @@ check("accepts a closed row depending on a closed one", result.errors.length ===
 // keeps its number in the queue until it is archived, so both hops count.
 const archived = (id, proof) => [`## ${id}`, "", `**Dowód:** ${proof}`, ""].join("\n");
 const withArchive = (text) => ({ ...allSpecs, archiveText: text });
-const linkRow = closed("L26-LIFE-01", "Zrealizowane — [archiwum](zrealizowane-2026.md#l26-life-01)");
+const linkRow = closed("L26-LIFE-01", "Zrealizowane, [archiwum](zrealizowane-2026.md#l26-life-01)");
 
 result = run(queue(closed("L26-LIFE-01", "Zrealizowane")));
 check("rejects a closed row citing no pull request", hasError(result, "no pull request number"), JSON.stringify(result.errors));
@@ -133,7 +133,7 @@ check("an archive entry runs to the next heading",
 result = run(queue(row({ id: "L26-LIFE-01" }), row({ id: "L26-LIFE-01" })));
 check("rejects a duplicate id", hasError(result, "zduplikowane"));
 
-// `.../membership-lifecycle/02` — a literal ellipsis, no extension.
+// `.../membership-lifecycle/02`, a literal ellipsis, no extension.
 result = run(queue(row({ spec: ".../membership-lifecycle/02" })), noSpecs);
 check("rejects a spec path that does not resolve", hasError(result, "nie istnieje"), JSON.stringify(result.errors));
 result = run(queue(row({ spec: "refactor-life.md#life-01" })), { specExists: (spec) => spec === "refactor-life.md" });
@@ -173,7 +173,7 @@ check("treats an escaped pipe as cell content, not a column break", result.error
 
 // A section holding tasks but missing from EXECUTION_ORDER would sort last
 // without anyone deciding that, so it is an error rather than a default.
-result = run(section("24. Faza 15 — nowa", row({ stan: "⬜", slice: "0/3" })));
+result = run(section("24. Faza 15, nowa", row({ stan: "⬜", slice: "0/3" })));
 check("rejects a section with no place in the executive order", hasError(result, "EXECUTION_ORDER"), JSON.stringify(result.errors));
 
 // --- selectNext -------------------------------------------------------------
@@ -231,7 +231,7 @@ check("priority breaks the tie inside a section",
 // exactly what a global "started work first" rule selects.
 check("the side track never outranks a phase, even when started",
   pick([
-    section("4. Faza 0 — baseline", row({ id: "L26-STD-06", stan: "⬜", slice: "0/2", p: "P0" })),
+    section("4. Faza 0, baseline", row({ id: "L26-STD-06", stan: "⬜", slice: "0/2", p: "P0" })),
     section("21. Porządki w kodzie po audycie 2026-07-30", row({ id: "L26-HYG-01", stan: "🟡", slice: "1/2", p: "P2" })),
   ].join("\n")) === "L26-STD-06");
 
@@ -239,13 +239,13 @@ check("the side track never outranks a phase, even when started",
 // hardening a release nobody can enter is the wrong order.
 check("phase 13 comes before phase 12",
   pick([
-    section("16. Faza 12 — hardening i premiera", row({ id: "L26-OPER-03", stan: "⬜", slice: "0/1", p: "P0" })),
-    section("22. Faza 13 — parytet aplikacji mobilnej", row({ id: "L26-MOB-C01", stan: "⬜", slice: "0/3", p: "P1" })),
+    section("16. Faza 12, hardening i premiera", row({ id: "L26-OPER-03", stan: "⬜", slice: "0/1", p: "P0" })),
+    section("22. Faza 13, parytet aplikacji mobilnej", row({ id: "L26-MOB-C01", stan: "⬜", slice: "0/3", p: "P1" })),
   ].join("\n")) === "L26-MOB-C01");
 
 check("phase 14 is taken only when nothing else is left",
   pick([
-    section("23. Faza 14 — dług zakresowy", row({ id: "L26-DOC-09", stan: "⬜", slice: "0/2", p: "P0" })),
+    section("23. Faza 14, dług zakresowy", row({ id: "L26-DOC-09", stan: "⬜", slice: "0/2", p: "P0" })),
     section("21. Porządki w kodzie po audycie 2026-07-30", row({ id: "L26-HYG-02", stan: "⬜", slice: "0/1", p: "P3" })),
   ].join("\n")) === "L26-HYG-02");
 

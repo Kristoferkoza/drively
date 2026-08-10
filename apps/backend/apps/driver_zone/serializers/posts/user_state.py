@@ -17,14 +17,8 @@ class DriverZonePostUserStateMixin:
     what the moderation queues do.
     """
 
-    def get_isReportedByMe(self, post):
-        return post.pk in (self.context.get("reported_post_ids") or ())
-
     def get_isSaved(self, post):
-        if post.kind not in (
-            DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            DriverZonePostKind.JOB_OFFER,
-        ):
+        if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
             return False
 
         return post.pk in (self.context.get("saved_post_ids") or ())

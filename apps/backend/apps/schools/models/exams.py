@@ -36,7 +36,7 @@ class CourseExam(models.Model):
     theory_points = models.PositiveSmallIntegerField(null=True, blank=True)
     practice_passed = models.BooleanField(null=True, blank=True)
     result_note = models.TextField(blank=True)
-    # L26-EGZ-02: §§ 13 and 20-21 want the internal exam recorded as a sheet —
+    # L26-EGZ-02: §§ 13 and 20-21 want the internal exam recorded as a sheet,
     # what was examined, how it went, and the signatures of the examiner and of
     # the person examined. The exam existed here as a flag and a score; these
     # fields are what turn it into a document. Electronic form is allowed.

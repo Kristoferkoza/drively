@@ -3,8 +3,6 @@ import { z } from 'zod';
 import type { FormState } from '@/types/formState';
 
 import {
-    driverZoneContentReportReasonSchema,
-    driverZoneModerationActionSchema,
     driverZoneSubmissionModerationActionSchema,
     driverZoneSubmissionRejectionReasonSchema,
 } from './enums';
@@ -46,34 +44,6 @@ export const submissionModerationFormSchema = z
         }
     });
 
-export const reportModerationFormSchema = z.object({
-    action: driverZoneModerationActionSchema,
-    note: z
-        .string()
-        .trim()
-        .max(500, 'Notatka może mieć maksymalnie 500 znaków.')
-        .default(''),
-});
-
-export const contentReportFormSchema = z.object({
-    reason: z
-        .union([driverZoneContentReportReasonSchema, z.literal('')])
-        .refine(Boolean, { message: 'Wybierz powód zgłoszenia.' }),
-    note: z
-        .string()
-        .trim()
-        .max(500, 'Opis zgłoszenia może mieć maksymalnie 500 znaków.')
-        .default(''),
-});
-
-export const contentReportResponseSchema = z.object({
-    isReportedByMe: z.boolean(),
-    reportCount: z.number().int().min(0),
-    wasAutoHidden: z.boolean(),
-});
-
-// L26-DZ-07: what a moderator may rewrite in a draft before publishing it.
-// Mirrors editorial_revisions.py, minus the fields nobody edits from a queue.
 export const draftRevisionFormSchema = z
     .object({
         title: z
@@ -125,12 +95,6 @@ export type SubmissionModerationFormData = z.infer<
     typeof submissionModerationFormSchema
 >;
 export type SubmissionModerationFormField = 'rejectionReason' | 'note';
-export type ReportModerationFormData = z.infer<
-    typeof reportModerationFormSchema
->;
-export type ReportModerationFormField = 'note';
-export type ContentReportFormData = z.infer<typeof contentReportFormSchema>;
-export type ContentReportResponse = z.infer<typeof contentReportResponseSchema>;
 
 export interface SubmissionModerationFormState extends FormState {
     fieldErrors?: Partial<Record<SubmissionModerationFormField, string>>;
@@ -138,8 +102,4 @@ export interface SubmissionModerationFormState extends FormState {
 
 export interface DraftRevisionFormState extends FormState {
     fieldErrors?: Partial<Record<DraftRevisionFormField, string>>;
-}
-
-export interface ReportModerationFormState extends FormState {
-    fieldErrors?: Partial<Record<ReportModerationFormField, string>>;
 }

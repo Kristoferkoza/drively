@@ -4,6 +4,7 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolDashboard } from '../../lib/api';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { canAccessOperationTab } from '../../shared/lib/schoolAreaNavigation';
 import { WaitingInstructorDashboardCard } from '../components/WaitingInstructorDashboardCard';
 
@@ -22,7 +23,14 @@ const SchoolOperationsQueuePage = async ({
         getSchoolDashboard(slug),
     ]);
 
-    if (!canAccessOperationTab(schoolDetails, 'queue')) notFound();
+    if (!canAccessOperationTab(schoolDetails, 'queue')) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="tab:operations:queue"
+            />
+        );
+    }
     if (!dashboard) notFound();
 
     return (

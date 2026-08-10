@@ -867,7 +867,7 @@ def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
     #
     # Compared in Europe/Warsaw on both sides. The response renders the local
     # zone, so taking `.date()` off the UTC value made this test fail whenever
-    # it ran after 22:00 UTC — the assertion was about a timezone, not about
+    # it ran after 22:00 UTC, the assertion was about a timezone, not about
     # the rule it meant to pin.
     assert item["dueAt"].startswith(timezone.localdate(assigned_at).isoformat())
 

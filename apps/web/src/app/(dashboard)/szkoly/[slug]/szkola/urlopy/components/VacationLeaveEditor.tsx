@@ -22,7 +22,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
@@ -33,6 +32,7 @@ import type {
 } from '@/lib/lesson/schemas';
 import type { WeeklyAvailability } from '@/lib/time';
 import type { FormState } from '@/types/formState';
+import { formatDaysPl } from '@/utils/pluralizePl';
 
 import { DateExceptionsHiddenFields } from '../../moj-grafik/components/date-exceptions/DateExceptionsHiddenFields';
 import { PlannedDateExceptionsList } from '../../moj-grafik/components/date-exceptions/PlannedDateExceptionsList';
@@ -209,6 +209,7 @@ export const VacationLeaveEditor = ({
                 </CardHeader>
                 <CardContent>
                     <form
+                        method="post"
                         ref={formRef}
                         className="space-y-4"
                         onSubmit={handleSubmit}
@@ -257,16 +258,9 @@ export const VacationLeaveEditor = ({
                         <Button
                             type="submit"
                             className="w-full sm:w-auto"
-                            disabled={pending || previewPending}
+                            icon={CalendarOff}
+                            loading={pending || previewPending}
                         >
-                            {pending || previewPending ? (
-                                <Spinner />
-                            ) : (
-                                <CalendarOff
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
-                            )}
                             Dodaj urlop
                         </Button>
                     </form>
@@ -286,7 +280,7 @@ export const VacationLeaveEditor = ({
                 summaryLabel={getVacationSummaryLabel}
                 singleDeleteLabel="Usuń dzień"
                 rangeDeleteLabel={(daysCount) =>
-                    `Usuń cały zakres (${daysCount} dni)`
+                    `Usuń cały zakres (${formatDaysPl(daysCount)})`
                 }
             />
 

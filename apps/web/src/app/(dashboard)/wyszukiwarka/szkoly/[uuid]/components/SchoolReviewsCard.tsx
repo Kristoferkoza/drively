@@ -77,14 +77,14 @@ export const SchoolReviewsCard = ({
                 )}
 
                 {canShowAll && (
-                    <Button asChild variant="ghost" className="w-full">
-                        <Link href={reviewsHref}>
-                            Zobacz wszystkie opinie
-                            <ChevronRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </Link>
+                    <Button
+                        asChild
+                        variant="ghost"
+                        icon={ChevronRight}
+                        iconPosition="end"
+                        className="w-full"
+                    >
+                        <Link href={reviewsHref}>Zobacz wszystkie opinie</Link>
                     </Button>
                 )}
             </CardContent>

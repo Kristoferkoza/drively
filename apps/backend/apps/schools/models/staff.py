@@ -39,13 +39,13 @@ class SchoolStaffMembership(models.Model):
     position = models.CharField(max_length=120, blank=True)
     instructor_record_number = models.CharField(max_length=64, blank=True)
     # L26-FIN-03: what the school pays this instructor for an hour of driving,
-    # in whole złote like every other amount. Null means "not agreed" — the
+    # in whole złote like every other amount. Null means "not agreed", the
     # settlement then reports the hours and says the rate is missing, instead of
     # inventing a zero that reads like "we owe nothing".
     hourly_rate = models.PositiveIntegerField(null=True, blank=True)
     categories = models.JSONField(default=list, blank=True)
     # L26-KAD-01: an instructor stops being allowed to teach the day one of
-    # these lapses, and the school finds out from the register — or from an
+    # these lapses, and the school finds out from the register, or from an
     # inspection. Vehicles have had their deadlines since FLO-01; the people
     # driving them did not. Optional: a school that does not track a date leaves
     # it empty and gets no alert for it, rather than a false one.
@@ -55,7 +55,7 @@ class SchoolStaffMembership(models.Model):
     permissions = models.JSONField(default=dict, blank=True)
     # Role attributes are NOT stored. They were, as four columns filled once by
     # the migration that introduced them (ABAC-01) and never maintained
-    # afterwards — every membership created since carried False in all four,
+    # afterwards, every membership created since carried False in all four,
     # which quietly broke a lookup and a classification rule that trusted them.
     # ``permissions.get_role_attributes`` derives them from ``permissions``
     # instead: the map every gate already enforces, so a role cannot drift from

@@ -109,12 +109,12 @@ export function planStart(probe, { backendOnly = false } = {}) {
   const plan = { startBackend: false, startWeb: false, blockers: [], warnings: [] };
   if (probe.backendHttp.ok) {
     if (!probe.compose.containers.length) {
-      plan.warnings.push(`port ${BACKEND_PORT} odpowiada, ale compose 'drively-backend' nie ma kontenerów — prawdopodobnie obcy proces (np. stary kontener sprzed monorepo). Nie przejmuję go i nie zatrzymam.`);
+      plan.warnings.push(`port ${BACKEND_PORT} odpowiada, ale compose 'drively-backend' nie ma kontenerów, prawdopodobnie obcy proces (np. stary kontener sprzed monorepo). Nie przejmuję go i nie zatrzymam.`);
     }
   } else if (probe.backendPort && !(probe.compose.allContainers ?? []).length) {
-    plan.blockers.push(`port ${BACKEND_PORT} jest zajęty, ale backend nie odpowiada poprawnie pod ${BACKEND_URL} — konflikt portu do ręcznego wyjaśnienia (dev-env diagnose).`);
+    plan.blockers.push(`port ${BACKEND_PORT} jest zajęty, ale backend nie odpowiada poprawnie pod ${BACKEND_URL}, konflikt portu do ręcznego wyjaśnienia (dev-env diagnose).`);
   } else if (!probe.compose.available) {
-    plan.blockers.push("podman compose jest niedostępny — backend nie może wystartować.");
+    plan.blockers.push("podman compose jest niedostępny, backend nie może wystartować.");
   } else {
     plan.startBackend = true;
   }
@@ -251,8 +251,8 @@ async function diagnose(root, log) {
   if (probe.webIsDrively === false) {
     log(`HINT: ustal, co trzyma port ${WEB_PORT}: PowerShell → Get-CimInstance Win32_Process -Filter "ProcessId = (Get-NetTCPConnection -LocalPort ${WEB_PORT} -State Listen).OwningProcess" | Select-Object ProcessId,CommandLine. Zwykle to serwer dev innego projektu; zatrzymaj go w jego własnym terminalu.`);
   }
-  if (!fs.existsSync(path.join(root, "node_modules"))) log("BLOCKER: brak node_modules — uruchom pnpm install (wymaga zgody człowieka).");
-  if (!fs.existsSync(path.join(root, "apps", "backend", ".env"))) log("WARN: brak apps/backend/.env — backend nie wystartuje; utwórz go z .env.example (skrypt nie czyta zawartości).");
+  if (!fs.existsSync(path.join(root, "node_modules"))) log("BLOCKER: brak node_modules, uruchom pnpm install (wymaga zgody człowieka).");
+  if (!fs.existsSync(path.join(root, "apps", "backend", ".env"))) log("WARN: brak apps/backend/.env, backend nie wystartuje; utwórz go z .env.example (skrypt nie czyta zawartości).");
   return plan.blockers.length === 0;
 }
 
@@ -295,15 +295,15 @@ async function main() {
           const state = readState(root);
           writeState({ ...state, ownedBackendCompose: true }, root);
           ok = (await startBackend(root, log)) && ok;
-        } else log("Backend już działa — pomijam start.");
+        } else log("Backend już działa, pomijam start.");
         if (backendOnly) log(`Pomijam web (--backend-only): port ${WEB_PORT} zostaje wolny dla web-e2e.mjs --serve-only.`);
         else if (plan.startWeb) ok = (await startWeb(root, log)) && ok;
-        else log("Web już działa — pomijam start.");
+        else log("Web już działa, pomijam start.");
       } finally {
         const probe = await probeAll(root);
         log(formatStatus(probe, readState(root)));
         if (!ok) {
-          log("Start nie powiódł się — zatrzymuję wyłącznie procesy uruchomione przez dev-env.");
+          log("Start nie powiódł się, zatrzymuję wyłącznie procesy uruchomione przez dev-env.");
           stopOwnedWeb(root, log);
           stopOwnedBackend(root, log);
           process.exitCode = 1;

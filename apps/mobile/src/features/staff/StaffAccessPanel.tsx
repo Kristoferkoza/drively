@@ -119,7 +119,7 @@ export function StaffAccessPanel({
 
             {isSelf ? (
                 <Text className="text-xs text-muted-foreground">
-                    Własnych uprawnień nie zmienia się samemu — o zmianę poproś
+                    Własnych uprawnień nie zmienia się samemu, o zmianę poproś
                     inną osobę z dostępem do kadry.
                 </Text>
             ) : null}

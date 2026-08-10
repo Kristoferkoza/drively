@@ -40,7 +40,6 @@ def catalogue():
             name=f"OSK Limit {index}",
             city="Warszawa",
             email=f"limit{index}@example.com",
-            rating=4.5,
             latitude=52.2297,
             longitude=21.0122,
         )

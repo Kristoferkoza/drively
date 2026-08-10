@@ -177,7 +177,7 @@ def build_pass_rate_breakdown(membership):
     rates per school and category, so a school that keeps its own numbers can
     compare like with like instead of guessing. The breakdown counts state
     practical exams with a result, which is the same population the school-wide
-    number already uses — one definition, two views.
+    number already uses, one definition, two views.
 
     A row with no results reports zero attempts rather than a 0% pass rate: an
     instructor whose students have not sat the exam yet has no pass rate, and

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { EmptyState } from '@/components/EmptyState';
 
 import { schoolRoutes } from '@/lib/routes';
+import { formatDaysPl } from '@/utils/pluralizePl';
 
 import type { StudentPipeline } from './analytics-schemas';
 
@@ -17,10 +18,7 @@ import type { StudentPipeline } from './analytics-schemas';
  * backend filters it with the very expression it counted with - so a stage
  * reading 7 opens a list of 7.
  */
-const dayLabel = (days: number) => {
-    if (days === 1) return '1 dzień';
-    return `${days} dni`;
-};
+const dayLabel = (days: number) => formatDaysPl(days);
 
 export const StudentPipelineSection = ({
     pipeline,

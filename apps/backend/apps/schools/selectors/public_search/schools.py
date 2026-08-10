@@ -16,6 +16,7 @@ from ..pass_rate import (
     annotate_practical_exam_pass_rate,
     get_school_practical_exam_pass_rate,
 )
+from ..review_stats import annotate_public_review_stats
 from .availability import get_nearest_availability_by_school
 from .filters import (
     PUBLIC_SCHOOL_SORT_VALUES,
@@ -119,8 +120,8 @@ def sort_public_school_items(items, sort):
 
 
 def get_public_driving_school_detail_queryset():
-    return annotate_practical_exam_pass_rate(
-        DrivingSchool.objects.filter(is_active=True)
+    return annotate_public_review_stats(
+        annotate_practical_exam_pass_rate(DrivingSchool.objects.filter(is_active=True))
     ).prefetch_related(
         Prefetch(
             "services",
@@ -149,11 +150,13 @@ def get_public_school_search_page(*, query_params, user, offset, limit):
         offers_queryset = offers_queryset.filter(category__code=filters.category)
     offers_queryset = apply_course_offer_filters(offers_queryset, filters.course)
 
-    schools = annotate_practical_exam_pass_rate(
-        DrivingSchool.objects.filter(
-            is_active=True,
-            course_offers__in=offers_queryset,
-        ).distinct()
+    schools = annotate_public_review_stats(
+        annotate_practical_exam_pass_rate(
+            DrivingSchool.objects.filter(
+                is_active=True,
+                course_offers__in=offers_queryset,
+            ).distinct()
+        )
     )
     schools = apply_school_filters(schools, filters.school)
 

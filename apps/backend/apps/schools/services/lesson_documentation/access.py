@@ -1,11 +1,11 @@
 """Lesson-documentation access helpers (ABAC-01 layer 1 x object-scope).
 
 Each helper decomposes into: the ``lessons:manage`` capability (full, unscoped
-access), then object-scope — a teaching member reaches only their own lessons
-(``_is_own_lesson``) — then a named documentation *action* capability or the raw
+access), then object-scope, a teaching member reaches only their own lessons
+(``_is_own_lesson``), then a named documentation *action* capability or the raw
 office key for the remaining office path. The manage/teach branches are peeled
 first, so a trailing action capability (a group that folds in ``canManageLessons``
-/ ``canTeachLessons``) reduces to exactly the office key it replaces — the
+/ ``canTeachLessons``) reduces to exactly the office key it replaces, the
 migration widens or narrows no gate. ``_is_own_lesson`` is the reference
 object-scope primitive that ABAC-02 generalizes across modules.
 """
@@ -42,7 +42,7 @@ def apply_outstanding_documentation_scope(queryset, membership):
     ``can_view_lesson_documentation`` scopes a single lesson (SEC-08).
 
     A teaching member (``canTeachLessons`` without ``canManageLessons``) sees
-    only entries of their own lessons — not the whole school's students' PII;
+    only entries of their own lessons, not the whole school's students' PII;
     ``canManageLessons`` and office documentation-view roles see everything. The
     queryset must expose a ``lesson`` relation to a ``DrivingLesson``.
 
@@ -51,10 +51,10 @@ def apply_outstanding_documentation_scope(queryset, membership):
     accepted rather than accidental:
 
     * a member holding only ``canViewLessonDocumentation`` no longer reaches the
-      whole school — reading everyone's documentation is office standing, and
+      whole school, reading everyone's documentation is office standing, and
       that key alone does not confer it;
     * a member holding ``canTeachLessons`` *and* office standing now reaches the
-      school rather than only their own lessons — most-permissive means the
+      school rather than only their own lessons, most-permissive means the
       office half is not cancelled by the teaching half.
 
     A subject with neither now reaches nothing, where the old trailing
@@ -83,7 +83,7 @@ def can_view_enrollment_documentation(membership, enrollment) -> bool:
 
     This is deliberately a whole-card access gate, not per-lesson content scoping
     (owner decision 2026-07-20): teaching at least one of the enrollment's lessons
-    grants the FULL aggregate — including co-instructors' entries — because the
+    grants the FULL aggregate, including co-instructors' entries, because the
     card is a whole-course export-readiness view whose totals and completeness are
     meaningless if narrowed to one instructor's subset of lessons.
     """

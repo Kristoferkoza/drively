@@ -3,7 +3,11 @@ import type { SearchParams } from 'nuqs/server';
 import { loadPaginationParams } from '@/lib/pagination';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StudentsAreaShell } from '../components/StudentsAreaShell';
 import { WaitingInstructorQueuePagination } from '../components/WaitingInstructorQueuePagination';
 import { TheorySessionForm } from './components/TheorySessionForm';
@@ -25,9 +29,17 @@ const SchoolTheoryPage = async ({
     const { slug } = await params;
     const { limit, offset } = await loadPaginationParams(searchParams);
 
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
     const sessions = await getSchoolTheorySessions(slug, { limit, offset });
 
     return (

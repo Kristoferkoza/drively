@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drively — mockup: kalendarz szkoły (partia 1)</title>
+<title>Drively, mockup: kalendarz szkoły (partia 1)</title>
 <style>
 @font-face {
     font-family: 'Archivo'; font-style: normal; font-weight: 400 700; font-display: swap;
@@ -206,7 +206,7 @@ h1, h2, h3 { margin: 0; }
 .day-col .hour-line:first-child { border-top: none; }
 .day-col--today { background: oklch(0.5351 0.1661 254.4 / 0.03); }
 
-/* Linia „teraz” — motyw L: kwadrat na osi, w dark świeci */
+/* Linia „teraz”, motyw L: kwadrat na osi, w dark świeci */
 .now-line {
     position: absolute; left: 0; right: 0; z-index: 4;
     height: 0; border-top: 2px solid var(--primary-text);
@@ -224,7 +224,7 @@ h1, h2, h3 { margin: 0; }
     background: var(--surface); padding: 0 4px; border-radius: var(--radius-sm);
 }
 
-/* Karta zdarzenia — bez hover-lift i blur; ikona + etykieta typu zawsze widoczne */
+/* Karta zdarzenia, bez hover-lift i blur; ikona + etykieta typu zawsze widoczne */
 .event {
     position: absolute; left: 4px; right: 4px; z-index: 3;
     border-radius: var(--radius-md);
@@ -298,7 +298,7 @@ h1, h2, h3 { margin: 0; }
 
 .hint { font-size: 12px; color: var(--muted-foreground); }
 
-/* ===== Szkielet aplikacji — globalny sidebar produktu (Sidebar.tsx) ===== */
+/* ===== Szkielet aplikacji, globalny sidebar produktu (Sidebar.tsx) ===== */
 .app { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: calc(100vh - 37px); }
 .main-col { display: flex; flex-direction: column; min-width: 0; }
 .app-topbar {
@@ -362,7 +362,7 @@ h1, h2, h3 { margin: 0; }
 
 <div class="mockup-bar">
     <strong>MOCKUP · PARTIA 1</strong>
-    <span>Kalendarz panelu szkoły — widok tygodnia</span>
+    <span>Kalendarz panelu szkoły, widok tygodnia</span>
     <span class="spacer"></span>
     <a href="01-dashboard-szkoly.html">← dashboard</a>
     <a href="system.html">system wizualny</a>
@@ -440,7 +440,7 @@ h1, h2, h3 { margin: 0; }
         <button class="filter-chip" type="button">Instruktor: wszyscy ▾</button>
         <button class="filter-chip filter-chip--active" type="button">Kategoria: B <span class="x">✕</span></button>
     </div>
-    <p class="hint">Filtr „Kategoria: B" jest aktywny — ukryto 3 zdarzenia kat. A2. Typ zdarzenia zawsze niesie ikona + etykieta, nie sam kolor. Klawiatura: strzałki poruszają się po zdarzeniach, Enter otwiera szczegóły.</p>
+    <p class="hint">Filtr „Kategoria: B" jest aktywny, ukryto 3 zdarzenia kat. A2. Typ zdarzenia zawsze niesie ikona + etykieta, nie sam kolor. Klawiatura: strzałki poruszają się po zdarzeniach, Enter otwiera szczegóły.</p>
 
     <div class="cal-card">
         <div class="cal-scroll">
@@ -493,7 +493,7 @@ h1, h2, h3 { margin: 0; }
                     </div>
                 </div>
 
-                <!-- WTOREK — realna gęstość -->
+                <!-- WTOREK, realna gęstość -->
                 <div class="day-col">
                     <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
                     <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
@@ -535,7 +535,7 @@ h1, h2, h3 { margin: 0; }
                     </div>
                 </div>
 
-                <!-- ŚRODA — urlop -->
+                <!-- ŚRODA, urlop -->
                 <div class="day-col">
                     <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
                     <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
@@ -555,7 +555,7 @@ h1, h2, h3 { margin: 0; }
                     </div>
                 </div>
 
-                <!-- CZWARTEK — stan zapisywania -->
+                <!-- CZWARTEK, stan zapisywania -->
                 <div class="day-col">
                     <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
                     <div class="hour-line"></div><div class="hour-line"></div><div class="hour-line"></div>
@@ -617,16 +617,16 @@ h1, h2, h3 { margin: 0; }
             <div class="agenda-day">
                 <h3>wtorek 22.07</h3>
                 <div class="agenda-row"><span class="etime">07:30–09:00</span><span class="who">Katarzyna Dąbrowska · PK</span><span class="kind"><span class="marker" style="background:var(--primary)"></span>Jazda</span></div>
-                <div class="agenda-row"><span class="etime">13:00–14:30</span><span class="who" style="color:var(--danger-text); font-weight:700">2 zdarzenia — konflikt</span><span class="kind"><span class="marker" style="background:var(--danger-text)"></span>Konflikt</span></div>
+                <div class="agenda-row"><span class="etime">13:00–14:30</span><span class="who" style="color:var(--danger-text); font-weight:700">2 zdarzenia, konflikt</span><span class="kind"><span class="marker" style="background:var(--danger-text)"></span>Konflikt</span></div>
                 <div class="agenda-row"><span class="etime">17:00–18:00</span><span class="who">Marek Zając</span><span class="kind"><span class="marker" style="background:var(--muted-foreground)"></span>Nieobecność</span></div>
             </div>
         </div>
     </div>
 
-    <p class="hint">Oś czasu: cyfry tabelaryczne, stała skala. Linia „teraz" (10:30) tylko w kolumnie dzisiejszej —
+    <p class="hint">Oś czasu: cyfry tabelaryczne, stała skala. Linia „teraz" (10:30) tylko w kolumnie dzisiejszej,
     kwadratowy punkt na krawędzi to motyw „L"; w ciemnym motywie świeci. Karty zdarzeń: bez hover-lift i blur,
     typ niesie ikona + etykieta widoczna w każdej gęstości. Konflikt: dwie karty obok siebie, czerwona ramka + ikona.
-    Przeciągnięcie zdarzenia pokazuje stan „Zapisywanie…" (czwartek), a błąd zapisu — toast z przywróceniem (prawy dolny róg).</p>
+    Przeciągnięcie zdarzenia pokazuje stan „Zapisywanie…" (czwartek), a błąd zapisu, toast z przywróceniem (prawy dolny róg).</p>
 </main>
     </div>
 </div>

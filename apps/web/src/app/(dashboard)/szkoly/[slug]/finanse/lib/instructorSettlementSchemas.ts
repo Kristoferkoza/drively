@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
 
 // L26-FIN-03: hours per instructor for a period. Amounts arrive only when the
-// reader may see money — the backend decides, the panel renders.
+// reader may see money, the backend decides, the panel renders.
 const instructorSettlementsSchema = z.object({
     dateFrom: dateSchema,
     dateTo: dateSchema,

@@ -35,9 +35,9 @@ export const RejectPendingRequestDialog = ({
                     variant="destructive-outline"
                     size="sm"
                     type="button"
+                    icon={X}
                     disabled={disabled}
                 >
-                    <X className="size-4 shrink-0" aria-hidden="true" />
                     Odrzuć
                 </Button>
             </AlertDialogTrigger>

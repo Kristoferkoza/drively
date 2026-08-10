@@ -17,13 +17,11 @@ export const metadata: Metadata = {
 };
 
 const DriverZonePreferencesPage = async () => {
-    const [preferences, categories, materialOptions, jobOptions] =
-        await Promise.all([
-            getDriverZoneUserPreferences(),
-            getLicenseCategories(),
-            getDriverZonePostFilterOptions('EDUCATIONAL_MATERIAL'),
-            getDriverZonePostFilterOptions('JOB_OFFER'),
-        ]);
+    const [preferences, categories, materialOptions] = await Promise.all([
+        getDriverZoneUserPreferences(),
+        getLicenseCategories(),
+        getDriverZonePostFilterOptions('EDUCATIONAL_MATERIAL'),
+    ]);
 
     return (
         <div className="space-y-6">
@@ -45,7 +43,6 @@ const DriverZonePreferencesPage = async () => {
                     <DriverZonePreferencesForm
                         categories={categories}
                         courseStageOptions={materialOptions.courseStages}
-                        jobOfferTypeOptions={jobOptions.jobOfferTypes}
                         learningCategoryOptions={
                             materialOptions.learningCategories
                         }

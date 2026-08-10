@@ -26,7 +26,7 @@ import {
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
- * "Co teraz?" — the screen the learner opens to find out what is on them.
+ * "Co teraz?", the screen the learner opens to find out what is on them.
  *
  * It replaced a wall of four metric tiles. Tiles told the learner how they were
  * doing; nobody opens an app to read a scoreboard about their own driving

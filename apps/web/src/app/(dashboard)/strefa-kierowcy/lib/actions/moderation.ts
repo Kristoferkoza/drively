@@ -1,7 +1,6 @@
 import { createMutationAction } from '@/lib/actions';
 
 import {
-    resolveDriverZoneReportsService,
     resolveDriverZoneSubmissionService,
     reviseDriverZoneDraftService,
 } from '../api';
@@ -9,33 +8,20 @@ import type {
     DraftRevisionFormData,
     DraftRevisionFormField,
     DraftRevisionFormState,
-    DriverZoneModerationResolveResponse,
     DriverZoneModerationSubmission,
     DriverZoneSubmissionModerationResponse,
-    ReportModerationFormData,
-    ReportModerationFormField,
-    ReportModerationFormState,
     SubmissionModerationFormData,
     SubmissionModerationFormField,
     SubmissionModerationFormState,
 } from '../schemas';
 import { getDriverZoneErrorFormState } from './errorState';
-import {
-    getDraftRevisionInput,
-    getReportModerationInput,
-    getSubmissionModerationInput,
-} from './parsers';
-import {
-    getReportModerationRevalidationPaths,
-    getSubmissionModerationRevalidationPaths,
-} from './revalidationPaths';
+import { getDraftRevisionInput, getSubmissionModerationInput } from './parsers';
+import { getSubmissionModerationRevalidationPaths } from './revalidationPaths';
 
 const INVALID_MODERATION_DATA_MESSAGE =
     'Nieprawidłowe dane decyzji moderacyjnej.';
 const UNEXPECTED_SUBMISSION_MODERATION_ERROR_MESSAGE =
     'Nie udało się zapisać decyzji moderacyjnej.';
-const UNEXPECTED_REPORT_MODERATION_ERROR_MESSAGE =
-    'Nie udało się zamknąć zgłoszeń treści.';
 
 const SUBMISSION_MODERATION_FIELD_MAP: Partial<
     Record<string, SubmissionModerationFormField>
@@ -44,27 +30,13 @@ const SUBMISSION_MODERATION_FIELD_MAP: Partial<
     note: 'note',
 };
 
-const REPORT_MODERATION_FIELD_MAP: Partial<
-    Record<string, ReportModerationFormField>
-> = {
-    note: 'note',
-};
-
 const SUBMISSION_MODERATION_SUCCESS_MESSAGES: Record<
     SubmissionModerationFormData['action'],
     string
 > = {
     PUBLISH: 'Wpis został opublikowany.',
-    REQUEST_CHANGES: 'Zgłoszenie wróciło do autora z prośbą o poprawki.',
-    REJECT: 'Zgłoszenie zostało odrzucone.',
-};
-
-const REPORT_MODERATION_SUCCESS_MESSAGES: Record<
-    ReportModerationFormData['action'],
-    string
-> = {
-    RESTORE: 'Wpis został przywrócony, a zgłoszenia zamknięte.',
-    ARCHIVE: 'Wpis został zarchiwizowany, a zgłoszenia zamknięte.',
+    REQUEST_CHANGES: 'Szkic wrócił do poprawy.',
+    REJECT: 'Szkic został odrzucony.',
 };
 
 const getResolveSubmissionMutation = (postUuid: string) =>
@@ -96,34 +68,6 @@ const getResolveSubmissionMutation = (postUuid: string) =>
         logLabel: 'resolveDriverZoneSubmission',
     });
 
-const getResolveReportsMutation = (postUuid: string) =>
-    createMutationAction<
-        ReportModerationFormData,
-        DriverZoneModerationResolveResponse,
-        ReportModerationFormState
-    >({
-        parse: getReportModerationInput,
-        mutate: (input) =>
-            resolveDriverZoneReportsService(postUuid, {
-                action: input.action,
-                note: input.note,
-            }),
-        revalidate: () => getReportModerationRevalidationPaths(),
-        success: ({ input }) => ({
-            success: true,
-            message: REPORT_MODERATION_SUCCESS_MESSAGES[input.action],
-        }),
-        catchError: ({ error }) =>
-            getDriverZoneErrorFormState(
-                error,
-                UNEXPECTED_REPORT_MODERATION_ERROR_MESSAGE,
-                REPORT_MODERATION_FIELD_MAP,
-            ),
-        invalidMessage: INVALID_MODERATION_DATA_MESSAGE,
-        errorMessage: UNEXPECTED_REPORT_MODERATION_ERROR_MESSAGE,
-        logLabel: 'resolveDriverZoneReports',
-    });
-
 export const resolveDriverZoneSubmission = async (
     postUuid: string,
     previousState: SubmissionModerationFormState,
@@ -133,14 +77,6 @@ export const resolveDriverZoneSubmission = async (
         previousState,
         formData,
     );
-};
-
-export const resolveDriverZoneReports = async (
-    postUuid: string,
-    previousState: ReportModerationFormState,
-    formData: FormData,
-): Promise<ReportModerationFormState> => {
-    return await getResolveReportsMutation(postUuid)(previousState, formData);
 };
 
 const DRAFT_REVISION_FIELD_MAP: Partial<

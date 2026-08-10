@@ -69,7 +69,7 @@ export function getCheckoutView(payment: Payment): CheckoutView {
                 stage: 'pending',
                 title: 'Czekamy na potwierdzenie',
                 description:
-                    'Powrót ze strony płatności nie jest jeszcze potwierdzeniem — czekamy, aż operator potwierdzi transakcję. Zwykle trwa to chwilę.',
+                    'Powrót ze strony płatności nie jest jeszcze potwierdzeniem, czekamy, aż operator potwierdzi transakcję. Zwykle trwa to chwilę.',
                 keepChecking: true,
                 canReopen: true,
             };

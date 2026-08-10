@@ -1,4 +1,4 @@
-"""ABAC-01 slice 1 — role attributes (is_*) derived from the permission preset.
+"""ABAC-01 slice 1, role attributes (is_*) derived from the permission preset.
 
 `resolve_role_attributes` mirrors the web role heuristic exactly, so the 0066
 backfill reproduces today's role tiers without granting any new permission. In
@@ -65,7 +65,7 @@ def test_owner_requires_every_full_access_key():
 
 
 def test_resolve_role_attributes_grants_no_permission_expansion():
-    # The resolver never invents permission keys — it only reads them.
+    # The resolver never invents permission keys, it only reads them.
     perms = {**EMPTY_WORK_PERMISSIONS, "canTeachLessons": True}
     attrs = resolve_role_attributes(perms)
     assert attrs == {**_NONE, "is_instructor": True}
@@ -76,7 +76,7 @@ def test_role_attributes_follow_a_membership_permissions():
 
     Those columns are gone (ABAC-02). They stayed ``False`` forever because
     nothing recomputed them, which broke an instructor lookup and a
-    classification rule that trusted them — so a role is now read from
+    classification rule that trusted them, so a role is now read from
     ``permissions`` and cannot lag behind it.
     """
     membership = SchoolStaffMembership.objects.create(

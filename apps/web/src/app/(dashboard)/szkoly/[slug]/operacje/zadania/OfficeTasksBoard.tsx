@@ -12,7 +12,6 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -81,7 +80,7 @@ export const OfficeTasksBoard = ({
                         Zadania biura
                     </h2>
                     <p className="text-muted-foreground text-sm">
-                        Sprawy, których skrzynka nie policzy sama — bo istnieją
+                        Sprawy, których skrzynka nie policzy sama, bo istnieją
                         tylko dlatego, że ktoś się na nie umówił.
                     </p>
                 </div>
@@ -124,6 +123,7 @@ export const OfficeTasksBoard = ({
 
             <Form {...form}>
                 <form
+                    method="post"
                     ref={formRef}
                     onSubmit={handleSubmit}
                     noValidate
@@ -148,12 +148,12 @@ export const OfficeTasksBoard = ({
                         label="Termin (opcjonalnie)"
                         placeholder="Bez terminu"
                     />
-                    <Button type="submit" size="sm" disabled={pending}>
-                        {pending ? (
-                            <Spinner />
-                        ) : (
-                            <Plus className="size-4" aria-hidden="true" />
-                        )}
+                    <Button
+                        type="submit"
+                        size="sm"
+                        icon={Plus}
+                        loading={pending}
+                    >
                         Dodaj zadanie
                     </Button>
                 </form>

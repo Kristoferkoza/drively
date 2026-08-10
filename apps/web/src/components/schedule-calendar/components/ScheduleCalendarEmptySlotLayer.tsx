@@ -89,6 +89,7 @@ export const ScheduleCalendarEmptySlotTrigger = ({
         type="button"
         variant="secondary"
         size="circle"
+        icon={Plus}
         className={cn(
             'border-primary/40 bg-background/95 text-primary-text hover:bg-primary hover:text-primary-foreground pointer-events-auto absolute top-1/2 left-1/2 size-8 -translate-x-1/2 -translate-y-1/2 border border-dashed opacity-0 backdrop-blur transition group-hover/empty-slot:scale-105 group-hover/empty-slot:opacity-100',
             className,
@@ -97,9 +98,7 @@ export const ScheduleCalendarEmptySlotTrigger = ({
         data-schedule-calendar-create-shortcut-target="true"
         tabIndex={tabIndex}
         {...props}
-    >
-        <Plus className="size-4" aria-hidden="true" />
-    </Button>
+    ></Button>
 );
 
 /**

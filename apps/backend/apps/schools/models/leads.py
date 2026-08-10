@@ -1,12 +1,12 @@
 """B2B lead: a driving school asking to join Drively (L26-SUPPLY-01).
 
-Not to be confused with a student lead to a school (MKT-01) — the direction is
+Not to be confused with a student lead to a school (MKT-01), the direction is
 the opposite one. This row is the cheapest possible test of whether schools
 will enter the marketplace at all, so it holds exactly what a phone
 conversation needs and nothing that would slow the form down: no account, no
 tax id, no price list.
 
-``source`` is attribution, so it does arrive from the entry link (§ 2) — but an
+``source`` is attribution, so it does arrive from the entry link (§ 2), but an
 unrecognised value falls back to ``ORGANIC`` instead of being stored, because a
 funnel that can be filled with arbitrary strings measures nothing. The funnel
 timestamps (``status_changed_at``/``status_changed_by``) exist for the same
@@ -38,8 +38,8 @@ class SchoolLead(models.Model):
     phone = models.CharField(max_length=32)
     email = models.EmailField()
     instructor_count = models.CharField(max_length=16, choices=SchoolLeadInstructorCount.choices)
-    # A list of SchoolLeadInterest values. Nothing branches on it — it is read
-    # by a human preparing for the call — so a checkbox column per answer would
+    # A list of SchoolLeadInterest values. Nothing branches on it, it is read
+    # by a human preparing for the call, so a checkbox column per answer would
     # buy a migration for every future answer and pay nothing back.
     interests = models.JSONField(default=list, blank=True)
 
@@ -114,7 +114,7 @@ class SchoolLead(models.Model):
 
     @property
     def city_label(self) -> str:
-        """City as a human reads it — the typed-in one wins over ``OTHER``."""
+        """City as a human reads it, the typed-in one wins over ``OTHER``."""
         if self.city == SchoolLeadCity.OTHER and self.city_other:
             return self.city_other
         return self.get_city_display()

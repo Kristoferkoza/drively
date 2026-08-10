@@ -89,7 +89,12 @@ export const PaymentComplaintAdminActions = ({
     };
 
     return (
-        <form className="space-y-3" onSubmit={handleSubmit} noValidate>
+        <form
+            method="post"
+            className="space-y-3"
+            onSubmit={handleSubmit}
+            noValidate
+        >
             <div className="grid gap-3 md:grid-cols-2">
                 <PaymentComplaintDecisionFields
                     complaintUuid={complaint.uuid}

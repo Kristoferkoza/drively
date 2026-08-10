@@ -63,14 +63,12 @@ export const PaymentOperationsSectionCard = ({
                     <Button
                         asChild
                         variant="outline"
+                        icon={ExternalLink}
+                        iconPosition="end"
                         className="w-full sm:w-fit"
                     >
                         <Link href={section.actionUrl}>
                             {section.actionLabel}
-                            <ExternalLink
-                                className="size-4"
-                                aria-hidden="true"
-                            />
                         </Link>
                     </Button>
                 ) : (

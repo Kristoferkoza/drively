@@ -306,8 +306,8 @@ Zmiany tam wprowadzone od razu odswiezaja karte kursanta.
 
 ## Karta kursanta w aplikacji mobilnej
 
-Pracownik otwiera kursanta z listy. Ekran **zaczyna od tego, co nie gra** —
-ryzyk operacyjnych — a nie od nazwiska i liczb. Kto sięga po telefon, zwykle
+Pracownik otwiera kursanta z listy. Ekran **zaczyna od tego, co nie gra**,
+ryzyk operacyjnych, a nie od nazwiska i liczb. Kto sięga po telefon, zwykle
 pyta „co jest z tym kursantem nie tak"; imię i postęp są kontekstem dla tej
 odpowiedzi, nie samą odpowiedzią. Panel na biurku może sobie pozwolić na oś
 czasu; ekran w ręku musi zacząć od problemu.
@@ -315,7 +315,7 @@ czasu; ekran w ręku musi zacząć od problemu.
 **Ryzyka są tylko malowane, nie liczone.** Backend je układa i nazywa, a
 aplikacja dobiera kolor. Przeliczanie ich po stronie klienta byłoby drugą
 opinią o tym, co pilne, i rozjechałoby się przy pierwszej zmianie reguł szkoły.
-Waga, której aplikacja nie zna, czyta się jako **spokojna** — krzyczenie o
+Waga, której aplikacja nie zna, czyta się jako **spokojna**, krzyczenie o
 czymś, czego się nie rozumie, jest gorsze niż pokazanie tego zwyczajnie.
 
 Telefon i e-mail są **przyciskami**, z tego samego powodu, co przy jeździe
@@ -323,7 +323,7 @@ instruktora: pracownik otwiera kartę, żeby się z kursantem skontaktować, a n
 żeby przeczytać książkę adresową.
 
 Część kursu, której ten kurs **nie wymaga** (`required: 0`), w ogóle nie jest
-rysowana. Pusty pasek mówiłby „zaległość" — a to nie jest zaległość, tylko
+rysowana. Pusty pasek mówiłby „zaległość", a to nie jest zaległość, tylko
 część, o którą nikt nie prosił.
 
 Ładunek z backendu jest znacznie większy (dokumenty, płatności, egzaminy,
@@ -337,7 +337,7 @@ Rozmowy są ułożone według tego, **czyj jest ruch**: najpierw te, na które
 szkoła jest winna odpowiedź, potem odpowiedziane.
 
 Do pierwszej grupy trafia rozmowa nieprzeczytana, ale też taka, którą ktoś
-otworzył i **nie odpisał** — przeczytanie nie jest odpowiedzią. Kolejka
+otworzył i **nie odpisał**, przeczytanie nie jest odpowiedzią. Kolejka
 ułożona po samym czasie zakopałaby jedno niezałatwione pytanie pod dziesięcioma
 skończonymi rozmowami.
 
@@ -357,7 +357,7 @@ Backend nosił tę liczbę od początku (`chatUnreadCount` na zapisie i
 
 Odznaka jest teraz w dwóch miejscach: na karcie kursu (pod statusem, bo oba są
 prawdziwe naraz) i na wierszu „Wiadomości" w karcie kursu. Brak liczby czyta się
-jako zero, a nie jako zepsuty kurs — starsze odpowiedzi i cache mają tę samą
+jako zero, a nie jako zepsuty kurs, starsze odpowiedzi i cache mają tę samą
 ścieżkę, a karta kursu nie może zniknąć przez jedną brakującą liczbę.
 
 Otwarcie wątku odświeża listę kursów i sam kurs. **Licznik, który przeżywa

@@ -45,11 +45,11 @@ export const LogoutCard = () => {
             <CardContent>
                 <Button
                     variant="outline"
+                    icon={LogOut}
                     onClick={handleLogout}
                     className="gap-2"
                     disabled={pending}
                 >
-                    <LogOut className="size-4" aria-hidden="true" />
                     {pending ? 'Wylogowywanie...' : 'Wyloguj się'}
                 </Button>
             </CardContent>

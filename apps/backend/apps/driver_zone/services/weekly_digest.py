@@ -56,7 +56,6 @@ MATERIAL_TOPIC_VALUES = {
     DriverZonePreferenceTopic.DRIVER_CAREER.value,
 }
 JOB_TOPIC_VALUES = {
-    DriverZonePreferenceTopic.JOB_OFFERS.value,
     DriverZonePreferenceTopic.DRIVER_CAREER.value,
 }
 LEGAL_TOPIC_VALUES = {DriverZonePreferenceTopic.LEGAL_UPDATES.value}
@@ -115,31 +114,6 @@ def _digest_materials(
     )
 
 
-def _digest_job_offers(
-    *,
-    preference: DriverZoneUserPreference,
-    since,
-    now,
-) -> tuple[DriverZonePost, ...]:
-    if not _has_matching_topic(preference, JOB_TOPIC_VALUES):
-        return ()
-
-    queryset = _base_digest_queryset(since=since, now=now).filter(
-        kind=DriverZonePostKind.JOB_OFFER,
-    )
-    queryset = _apply_license_filter(queryset, preference.license_categories)
-    if preference.city:
-        queryset = queryset.filter(city__iexact=preference.city)
-    if preference.job_offer_types:
-        queryset = queryset.filter(job_offer_type__in=preference.job_offer_types)
-
-    return tuple(
-        queryset.order_by("-is_featured", "-published_at", "-id")[
-            :DRIVER_ZONE_WEEKLY_DIGEST_PREVIEW_LIMIT
-        ]
-    )
-
-
 def _digest_legal_updates(
     *,
     preference: DriverZoneUserPreference,
@@ -183,15 +157,6 @@ def build_driver_zone_weekly_digest(
             kind=DriverZonePostKind.LEGAL_UPDATE,
             label="aktualności prawne",
             items=_digest_legal_updates(
-                preference=preference,
-                since=period_start,
-                now=now,
-            ),
-        ),
-        DriverZoneDigestSection(
-            kind=DriverZonePostKind.JOB_OFFER,
-            label="oferty pracy",
-            items=_digest_job_offers(
                 preference=preference,
                 since=period_start,
                 now=now,

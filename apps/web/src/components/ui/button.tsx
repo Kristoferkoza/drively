@@ -103,6 +103,14 @@ interface ButtonGlyphProps {
  *
  * Under reduced motion the spinner stops turning but stays visible, so the
  * pending state never lives in movement alone (DESIGN.md, motion language).
+ *
+ * The spinner is announced, not hidden. Every call site that used to hand-roll
+ * `{pending ? <Spinner /> : <Icon />}` was passing the `Spinner` component, which
+ * carries `role="status"` and the Polish name "Ładowanie", so a screen reader
+ * heard the pending state. `aria-busy` on the button does not replace it: the
+ * button is disabled while loading, so its name and state are never read.
+ * Hiding the spinner here would have deleted that announcement from 43 buttons
+ * at once, which is what the review of 2026-08-08 caught.
  */
 const ButtonGlyph = ({ loading, icon: Icon, className }: ButtonGlyphProps) => {
     const glyphClassName = cn('size-4 shrink-0 text-current', className);
@@ -110,7 +118,8 @@ const ButtonGlyph = ({ loading, icon: Icon, className }: ButtonGlyphProps) => {
     if (loading) {
         return (
             <Loader2
-                aria-hidden="true"
+                role="status"
+                aria-label="Ładowanie"
                 className={cn(
                     glyphClassName,
                     'animate-spin motion-reduce:animate-none',

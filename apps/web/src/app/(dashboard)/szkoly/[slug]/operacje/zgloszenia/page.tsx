@@ -10,8 +10,12 @@ import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { formatDaysPl } from '@/utils/pluralizePl';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { canAccessOperationsHub } from '../../shared/lib/schoolAreaNavigation';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
+import { canAccessStudentOperations } from '../../shared/lib/schoolAreaNavigation';
 import { AuthorityReportPrintButton } from './AuthorityReportPrintButton';
 import { AUTHORITY_REPORT_PRINT_STYLES } from './authority-report-print-styles';
 import {
@@ -32,10 +36,31 @@ const SchoolAuthorityReportsPage = async ({
     params: Promise<{ slug: string }>;
 }) => {
     const { slug } = await params;
-    const { schoolDetails } = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
-    if (!canAccessOperationsHub(schoolDetails)) notFound();
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+
+    // The four endpoints below gate at `students:manage`, not at the
+    // `students:view` this page requires, because art. 27 obliges the manager
+    // and the reports carry the whole roster. Asking the same question here is
+    // what turns their 403 into a sentence: the fetch layer nulls a 403, and the
+    // page then answered "Nie znaleziono strony" for a report that exists.
+    if (!canAccessStudentOperations(access.schoolDetails)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="tab:operations:authority-reports"
+            />
+        );
+    }
 
     const [participants, exams, completed, annual] = await Promise.all([
         query(
@@ -83,7 +108,7 @@ const SchoolAuthorityReportsPage = async ({
                     </h2>
                     <p className="text-muted-foreground text-sm">
                         Dokumenty do samodzielnego złożenia. Produkt ich nie
-                        wysyła — przygotowuje treść wymaganą art. 27 ustawy.
+                        wysyła, przygotowuje treść wymaganą art. 27 ustawy.
                     </p>
                 </div>
                 <AuthorityReportPrintButton />
@@ -281,8 +306,8 @@ const SchoolAuthorityReportsPage = async ({
                     </h3>
                     <p className="text-muted-foreground text-xs">
                         {completed.legalBasis} · zgłoszenie składa się w{' '}
-                        {completed.reportingWindowDays} dni od zakończenia lub
-                        przerwania szkolenia
+                        {formatDaysPl(completed.reportingWindowDays)} od
+                        zakończenia lub przerwania szkolenia
                     </p>
                 </header>
 

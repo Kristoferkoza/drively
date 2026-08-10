@@ -22,7 +22,7 @@ const getStaffRequestPaths = (schoolSlug: string) => [
     schoolRoutes.staffRequests.format({ schoolSlug }),
 ];
 
-// A refused grant has a reason worth reading — "nie możesz nadać uprawnień,
+// A refused grant has a reason worth reading, "nie możesz nadać uprawnień,
 // których sam nie masz: Finanse" tells the admin what to do next, while a
 // generic failure sends them to support.
 const readDeniedReason = async (response: Response): Promise<string | null> => {

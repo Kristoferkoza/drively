@@ -63,20 +63,15 @@ export const SchoolCodeDisplay = ({
                     variant="outline"
                     size="circle"
                     className="shrink-0"
+                    icon={isCopied ? Check : Copy}
+                    iconClassName={
+                        isCopied ? 'text-success-text size-5' : 'size-5'
+                    }
                     onClick={handleCopy}
                     aria-label={copyButtonLabel}
                     title={copyButtonLabel}
                     type="button"
-                >
-                    {isCopied ? (
-                        <Check
-                            className="text-success-text size-5 shrink-0"
-                            aria-hidden="true"
-                        />
-                    ) : (
-                        <Copy className="size-5 shrink-0" aria-hidden="true" />
-                    )}
-                </Button>
+                />
             </div>
 
             <p className="text-muted-foreground text-xs">{description}</p>

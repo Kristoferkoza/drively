@@ -152,6 +152,8 @@ export default function SchoolInboxScreen() {
                 ) : null}
 
                 <QueryState
+                    skeleton="list"
+                    loadingLabel="Wczytuję skrzynkę spraw"
                     isLoading={inbox.isLoading}
                     isError={!!inbox.error}
                     onRetry={inbox.refetch}

@@ -2,7 +2,7 @@
 
 Panel gates enforce capabilities (ABAC-01) rather than raw permission-key
 groups. Each capability resolves to the same ``*_PERMISSION_KEYS`` group the
-panel used before, so this is exact parity — no gate widens or narrows.
+panel used before, so this is exact parity, no gate widens or narrows.
 """
 
 from django.shortcuts import get_object_or_404

@@ -3,8 +3,8 @@
 L26-KUR-01 narrowed the roster to the students a membership actually reaches,
 but four readers kept taking a school: the starosta reports, the instalment
 schedule, the document list and the exam list. Each of them carries the same
-data the roster stopped serving — full names, categories, document numbers,
-amounts — so an instructor could page around the narrowing.
+data the roster stopped serving, full names, categories, document numbers,
+amounts, so an instructor could page around the narrowing.
 """
 
 from datetime import date, timedelta

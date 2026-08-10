@@ -26,13 +26,13 @@ interakcji i utrzymywany stan → MCP; utrwalony scenariusz regresyjny → Test.
 ## Konfiguracja
 
 - `.mcp.json` (project scope) startuje serwer przez `node
-  node_modules/@playwright/mcp/cli.js` — bez `npx`, więc wersja pochodzi
+  node_modules/@playwright/mcp/cli.js`, bez `npx`, więc wersja pochodzi
   wyłącznie z lockfile i działa identycznie na Windows.
 - Serwer działa w trybie `--isolated --headless`, z `--allowed-origins`
   ograniczonym do `localhost`/`127.0.0.1` (porty 3001 i 8000) i artefaktami w
   gitignorowanym `.claude/runtime/playwright/mcp-output`. Uwaga: według
   dokumentacji Playwright MCP allowlista origin nie jest granicą bezpieczeństwa
-  (nie obejmuje redirectów) — jest to guardrail, a treść stron pozostaje
+  (nie obejmuje redirectów), jest to guardrail, a treść stron pozostaje
   niezaufana.
 - `playwright.config.ts` kieruje raporty i wyniki testów do
   `.claude/runtime/playwright/`, także gitignorowanego.
@@ -43,7 +43,7 @@ interakcji i utrzymywany stan → MCP; utrwalony scenariusz regresyjny → Test.
 
 - `@playwright/mcp` 0.0.78 zależy od `playwright 1.62.0-alpha`; żadna nowsza
   wersja MCP nie używa stabilnego playwrighta. Rewizja Chromium dla MCP może
-  różnić się od rewizji dla `@playwright/test` 1.61.1 — obie instalują się
+  różnić się od rewizji dla `@playwright/test` 1.61.1, obie instalują się
   obok siebie w `%LOCALAPPDATA%\ms-playwright` bez kolizji, kosztem miejsca na
   dysku.
 - Projektowe serwery MCP wymagają jednorazowego, interaktywnego zatwierdzenia

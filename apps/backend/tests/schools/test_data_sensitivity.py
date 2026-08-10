@@ -2,7 +2,7 @@
 
 Every test here is about the *policy*, not about a screen. The point of
 separating the tag from the check is that these rules hold identically wherever
-a tagged resource is serialized — so this is where they are pinned.
+a tagged resource is serialized, so this is where they are pinned.
 """
 
 from itertools import count
@@ -65,13 +65,13 @@ def test_personal_is_open_to_office_and_owner():
     """Standing is derived from permissions, not from the ``is_*`` columns.
 
     Those columns are filled once by a migration and never maintained, so a
-    membership created today carries ``False`` in all four — a policy reading
+    membership created today carries ``False`` in all four, a policy reading
     them would never fire (ABAC-02).
     """
     office = _membership({**EMPTY_WORK_PERMISSIONS, "canManageStudents": True})
     owner = _membership(MANAGER_WORK_PERMISSIONS)
 
-    assert not hasattr(office, "is_office"), "kolumna usunięta — rola liczy się z uprawnień"
+    assert not hasattr(office, "is_office"), "kolumna usunięta, rola liczy się z uprawnień"
     assert can_read_sensitivity(office, DataSensitivity.PERSONAL)
     assert can_read_sensitivity(owner, DataSensitivity.PERSONAL)
 
@@ -96,7 +96,7 @@ def test_the_instructor_preset_does_reach_document_personal_data():
     """Pins an existing product decision, not a new grant.
 
     ``INSTRUCTOR_WORK_PERMISSIONS`` already carries ``canViewDocuments``, so an
-    instructor reads the personal data of the documents module — classification
+    instructor reads the personal data of the documents module, classification
     inherits that, it does not widen it. Written down because it is the one
     place where "personal" is open to someone who is neither office nor owner.
     """
@@ -106,7 +106,7 @@ def test_the_instructor_preset_does_reach_document_personal_data():
 
 
 def test_personal_without_a_named_module_falls_back_to_standing_alone():
-    """No module means no module capability to lean on — not a free pass."""
+    """No module means no module capability to lean on, not a free pass."""
     instructor = _membership(INSTRUCTOR_WORK_PERMISSIONS)
 
     assert not can_read_sensitivity(instructor, DataSensitivity.PERSONAL, module=None)

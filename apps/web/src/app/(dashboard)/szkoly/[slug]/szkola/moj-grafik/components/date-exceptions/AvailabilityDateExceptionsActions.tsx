@@ -2,7 +2,6 @@ import { Plus, Save } from 'lucide-react';
 import type { UseFieldArrayAppend } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/availability-schemas';
 import { createDateExceptionByPreset } from './dateExceptionHelpers';
@@ -36,23 +35,23 @@ export const AvailabilityDateExceptionsActions = ({
                     key={preset.label}
                     type="button"
                     variant="outline"
+                    icon={Plus}
                     className="w-full sm:w-auto"
                     onClick={() =>
                         onAppend(createDateExceptionByPreset(preset.preset))
                     }
                 >
-                    <Plus className="size-4" aria-hidden="true" />
                     {preset.label}
                 </Button>
             ))}
         </div>
 
-        <Button type="submit" className="w-full sm:w-auto" disabled={pending}>
-            {pending ? (
-                <Spinner />
-            ) : (
-                <Save className="size-4 shrink-0" aria-hidden="true" />
-            )}
+        <Button
+            type="submit"
+            className="w-full sm:w-auto"
+            icon={Save}
+            loading={pending}
+        >
             {saveButtonLabel}
         </Button>
     </div>

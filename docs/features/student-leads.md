@@ -84,7 +84,7 @@ jedną odpowiedź na pytanie „jak długo trzymamy coś o człowieku", a nie in
 liczbę przy każdej tabeli.
 
 **Kasujemy, nie anonimizujemy.** Zapytanie pozbawione kanału kontaktu to wiersz,
-na który nie da się odpowiedzieć i którego nie da się policzyć jako człowieka —
+na który nie da się odpowiedzieć i którego nie da się policzyć jako człowieka,
 zostałby po nim tylko śmieć wyglądający jak dane.
 
 **Zegar liczy się od wpłynięcia, nie od obsłużenia.** Zapytanie, którego nikt

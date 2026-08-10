@@ -62,7 +62,12 @@ export const TheoryExamTopicsSection = () => (
                         </p>
                     </div>
                 </div>
-                <Button asChild className="w-full sm:w-fit">
+                <Button
+                    asChild
+                    icon={LockKeyhole}
+                    iconPosition="end"
+                    className="w-full sm:w-fit"
+                >
                     <Link
                         href={createNextPathHref(
                             '/rejestracja',
@@ -70,7 +75,6 @@ export const TheoryExamTopicsSection = () => (
                         )}
                     >
                         Odblokuj pełną naukę teorii
-                        <LockKeyhole className="size-4" aria-hidden="true" />
                     </Link>
                 </Button>
             </CardContent>

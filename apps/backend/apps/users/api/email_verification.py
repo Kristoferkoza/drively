@@ -3,9 +3,9 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.common.throttling import AtomicScopedRateThrottle
 from apps.users.emails import EMAIL_UNAVAILABLE_DETAIL, send_email_verification_message
 from apps.users.serializers.api_responses import DetailResponseSerializer
 from apps.users.serializers.auth import (
@@ -21,7 +21,7 @@ from apps.users.services.email_delivery import EmailDeliveryError
 )
 class EmailVerificationRequestView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "email_verify"
 
     def post(self, request):
@@ -64,7 +64,7 @@ class EmailVerificationRequestView(APIView):
 @extend_schema(request=EmailVerificationConfirmSerializer, responses={204: None})
 class EmailVerificationConfirmView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "email_verify_confirm"
 
     def post(self, request):

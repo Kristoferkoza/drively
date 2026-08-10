@@ -38,9 +38,14 @@ export const RouteError = ({
             </>
         }
         action={
-            <Button type="button" onClick={reset}>
+            <Button
+                type="button"
+                icon={RefreshCcw}
+                iconPosition="end"
+                iconClassName="size-5 shrink-0"
+                onClick={reset}
+            >
                 Spróbuj ponownie
-                <RefreshCcw className="size-5 shrink-0" aria-hidden="true" />
             </Button>
         }
     />

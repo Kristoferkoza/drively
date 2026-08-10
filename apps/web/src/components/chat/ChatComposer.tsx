@@ -6,7 +6,6 @@ import { Send } from 'lucide-react';
 
 import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
 interface ChatComposerProps {
@@ -56,12 +55,12 @@ export const ChatComposer = ({
             />
 
             <div className="flex items-center gap-3">
-                <Button type="submit" disabled={disabled || pending}>
-                    {pending ? (
-                        <Spinner />
-                    ) : (
-                        <Send className="size-4" aria-hidden="true" />
-                    )}
+                <Button
+                    type="submit"
+                    icon={Send}
+                    loading={pending}
+                    disabled={disabled}
+                >
                     Wyślij
                 </Button>
             </div>

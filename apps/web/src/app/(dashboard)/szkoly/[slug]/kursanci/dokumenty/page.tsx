@@ -3,7 +3,11 @@ import type { SearchParams } from 'nuqs/server';
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StudentsAreaShell } from '../components/StudentsAreaShell';
 import { DocumentsSection } from './components/DocumentsSection';
 import { DocumentsSummaryCards } from './components/DocumentsSummaryCards';
@@ -25,9 +29,17 @@ const DocumentsPage = async ({
     const { szukaj, kategoria, typ, status, limit, offset } =
         await loadSchoolDocumentsSearchParams(searchParams);
 
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['documents:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     const [documents, categories] = await Promise.all([
         getSchoolCourseDocuments(slug, {

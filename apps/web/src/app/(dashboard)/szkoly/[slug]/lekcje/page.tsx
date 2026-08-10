@@ -1,7 +1,8 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../lib/access';
+import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { getSchoolLessons } from '../lib/api';
+import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { canAccessLessonSettlements } from '../shared/lib/schoolAreaNavigation';
 import { LessonsOverview } from './components/LessonsOverview';
 
@@ -15,9 +16,18 @@ interface LessonsPageProps {
 
 const LessonsPage = async ({ params }: LessonsPageProps) => {
     const { slug } = await params;
-    const { schoolDetails } = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['lessons:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+    const { schoolDetails } = access;
     const showSettlements = canAccessLessonSettlements(schoolDetails);
 
     const [upcomingLessons, todayLessons, tomorrowLessons, historyLessons] =

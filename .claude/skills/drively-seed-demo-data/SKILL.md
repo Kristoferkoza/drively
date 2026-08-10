@@ -11,7 +11,7 @@ needs care.
 
 1. Inspect the management command and relevant builders before proposing changes.
 2. Describe exactly which users, schools, courses, offers and related records are created, updated or reset.
-3. Verify the database target before running — without reading secret files. The
+3. Verify the database target before running, without reading secret files. The
    local compose database is fair game; anything else is not.
 4. Prefer adding deterministic tests around builders before changing data generation.
 5. When preparing data for a Playwright session, run the seed and then verify

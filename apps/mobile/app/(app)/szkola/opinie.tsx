@@ -54,7 +54,7 @@ export default function SchoolReviewsScreen() {
                         onRefresh={reviews.refetch}
                         refreshing={reviews.isRefetching}
                         ListHeaderComponent={
-                            // Hide the "0.0" summary when there are no reviews —
+                            // Hide the "0.0" summary when there are no reviews,
                             // the empty state already says it all.
                             reviews.data &&
                             reviews.data.summary.allCount > 0 ? (

@@ -7,7 +7,7 @@ import {
 } from '@/lib/schemas/transforms';
 
 // L26-LEX-04: what the school has to file with the starosta (art. 27 ust. 1).
-// The product generates the document; the school files it — the same decision
+// The product generates the document; the school files it, the same decision
 // as PKK, and for the same reason: no integration exists to pretend about.
 const authorityParticipantsReportSchema = z.object({
     schoolName: z.string(),

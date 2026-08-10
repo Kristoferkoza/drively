@@ -34,5 +34,4 @@ export const getDriverZoneFilterVisibility = (
 ): DriverZoneFilterVisibility => ({
     showMaterialFilters: kind === 'EDUCATIONAL_MATERIAL',
     showLegalUpdateFilters: kind === 'LEGAL_UPDATE',
-    showJobOfferFilters: kind === 'JOB_OFFER',
 });

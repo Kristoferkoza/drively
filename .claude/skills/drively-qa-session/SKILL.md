@@ -34,8 +34,8 @@ Sesja nie startuje, dopóki wszystkie nie są spełnione:
 
 Są dwa rejestry i sesja pracuje na jednym z nich:
 
-- `docs/qa/pokrycie.md` — web, obszary `S1` do `S12`, sterowane Playwrightem;
-- `docs/qa/pokrycie-mobile.md` — aplikacja mobilna, obszary `M1` do `M11`,
+- `docs/qa/pokrycie.md`: web, obszary `S1` do `S12`, sterowane Playwrightem;
+- `docs/qa/pokrycie-mobile.md`: aplikacja mobilna, obszary `M1` do `M11`,
   sterowane `scripts/claude/android-drive.mjs` na emulatorze.
 
 Platformę wskazuje człowiek albo zadanie. Bez wskazania bierz **mobilny**: dwa z

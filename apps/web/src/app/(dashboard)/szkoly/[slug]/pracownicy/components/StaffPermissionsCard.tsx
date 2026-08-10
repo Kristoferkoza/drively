@@ -15,7 +15,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 
 import {
@@ -92,7 +91,7 @@ export const StaffPermissionsCard = ({
                     <CardTitle>Role i uprawnienia</CardTitle>
                     {isSelf ? (
                         <CardDescription>
-                            Własnych uprawnień nie zmienia się tutaj — zrobi to
+                            Własnych uprawnień nie zmienia się tutaj, zrobi to
                             inna osoba zarządzająca kadrą.
                         </CardDescription>
                     ) : null}
@@ -161,14 +160,11 @@ export const StaffPermissionsCard = ({
                 <Button
                     type="button"
                     className="w-full"
-                    disabled={!dirty || saving}
+                    icon={Save}
+                    loading={saving}
+                    disabled={!dirty}
                     onClick={handleSave}
                 >
-                    {saving ? (
-                        <Spinner />
-                    ) : (
-                        <Save className="size-4" aria-hidden="true" />
-                    )}
                     Zapisz uprawnienia
                 </Button>
             </CardContent>

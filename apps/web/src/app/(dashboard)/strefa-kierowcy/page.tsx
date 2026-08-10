@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { ClipboardList, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { SlidersHorizontal, Sparkles } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
@@ -62,31 +62,19 @@ const DriverZonePage = async () => {
                 description="Wybierz obszar, który chcesz przeglądać: materiały, aktualności prawne albo oferty pracy."
             >
                 <div className="flex flex-wrap gap-2">
-                    <Button asChild size="sm" variant="outline">
+                    <Button asChild size="sm" variant="outline" icon={Sparkles}>
                         <Link href={driverZoneRoutes.forMe.format()}>
-                            <Sparkles
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                             Dla mnie
                         </Link>
                     </Button>
-                    <Button asChild size="sm" variant="outline">
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        icon={SlidersHorizontal}
+                    >
                         <Link href={driverZoneRoutes.preferences.format()}>
-                            <SlidersHorizontal
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                             Preferencje
-                        </Link>
-                    </Button>
-                    <Button asChild size="sm" variant="outline">
-                        <Link href={driverZoneRoutes.mySubmissions.format()}>
-                            <ClipboardList
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            Moje zgłoszenia
                         </Link>
                     </Button>
                 </div>

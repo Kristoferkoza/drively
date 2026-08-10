@@ -67,7 +67,7 @@ const canAccessTab = <TKey extends string>(
 // SHELL-01: the backend registry decides which modules exist, in what order and
 // who reaches them; the web adds the icon and the route. A module the payload
 // carries but this build has no presentation for is skipped rather than drawn
-// broken — the backend↔web↔mobile parity test is what makes that loud.
+// broken, the backend↔web↔mobile parity test is what makes that loud.
 export const getAccessibleSchoolAreas = (
     policy: SchoolPolicy,
 ): SchoolAreaDefinition[] =>

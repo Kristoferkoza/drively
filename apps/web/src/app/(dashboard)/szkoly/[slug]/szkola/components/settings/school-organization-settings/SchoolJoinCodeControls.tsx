@@ -21,7 +21,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 
 import { rotateSchoolJoinCodeAction } from '../../../lib/settings/actions';
 import type { SchoolSettingsOrganizationUpdateInput } from '../../../lib/settings/schemas';
@@ -75,17 +74,11 @@ export const SchoolJoinCodeControls = ({
                             <Button
                                 type="button"
                                 variant="outline"
-                                disabled={!canEdit || rotating}
+                                icon={RefreshCw}
+                                loading={rotating}
+                                disabled={!canEdit}
                                 className="sm:w-auto"
                             >
-                                {rotating ? (
-                                    <Spinner />
-                                ) : (
-                                    <RefreshCw
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                )}
                                 Wygeneruj nowy kod
                             </Button>
                         </AlertDialogTrigger>
@@ -96,7 +89,7 @@ export const SchoolJoinCodeControls = ({
                                     Unieważnić obecny kod?
                                 </AlertDialogTitle>
                                 <AlertDialogDescription>
-                                    Stary kod przestanie działać natychmiast —
+                                    Stary kod przestanie działać natychmiast,
                                     każdy, kto go ma, straci możliwość wysłania
                                     zgłoszenia. Nowy kod trzeba przekazać
                                     zespołowi od nowa.
@@ -121,7 +114,7 @@ export const SchoolJoinCodeControls = ({
                 control={control}
                 name="joinCodeEnabled"
                 label="Dołączanie przez kod"
-                description="Po wyłączeniu nikt nie wyśle zgłoszenia tym kodem. Sam kod się nie zmienia — jeśli wyciekł, wygeneruj nowy."
+                description="Po wyłączeniu nikt nie wyśle zgłoszenia tym kodem. Sam kod się nie zmienia, jeśli wyciekł, wygeneruj nowy."
                 disabled={disabled}
             />
         </div>

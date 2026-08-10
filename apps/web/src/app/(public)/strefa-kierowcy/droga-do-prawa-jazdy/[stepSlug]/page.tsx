@@ -114,13 +114,15 @@ const StepGuidePage = async ({ params }: StepGuidePageProps) => {
                         ))}
                     </ul>
 
-                    <Button asChild size="sm" variant="outline">
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        icon={ArrowRight}
+                        iconPosition="end"
+                    >
                         <Link href={driverZoneRoutes.learnerJourney.format()}>
                             Wróć do planu
-                            <ArrowRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                         </Link>
                     </Button>
                 </CardContent>

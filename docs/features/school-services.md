@@ -86,7 +86,7 @@ zostaja przy statusie "oczekuje", zeby szkola mogla sie nimi zajac.
 ## Usługi i saldo godzin w aplikacji mobilnej
 
 Kursant znajduje je w profilu, pod pozycją **Usługi i godziny**. Na górze
-stoją pakiety, w których **zostały godziny do umówienia** — bo to jedyna
+stoją pakiety, w których **zostały godziny do umówienia**, bo to jedyna
 rzecz na tym ekranie, z którą da się coś zrobić; reszta jest paragonem.
 
 Saldo opisują **cztery różne liczby i żadna nie zastępuje pozostałych**:
@@ -98,7 +98,7 @@ wyjaśnieniem.
 
 Pakiety **wykorzystane i wygasłe zostają widoczne** niżej. „Gdzie się podział
 mój pakiet" to realne pytanie, a pusty ekran nie jest na nie odpowiedzią.
-Wykorzystany i wygasły czytają się przy tym różnie — to dwie różne skargi.
+Wykorzystany i wygasły czytają się przy tym różnie: to dwie różne skargi.
 
 ## Weryfikacja oferty kursu
 
@@ -109,7 +109,7 @@ w cenie** i **kiedy startuje najbliższy kurs**.
 ### Weryfikuje Drively, nie szkoła
 
 Odznaka jest oświadczeniem Drively. Gdyby szkoła mogła ją sobie przyznać,
-znaczyłaby tylko „ktoś kliknął" — a to nie jest informacja, na której kursant
+znaczyłaby tylko „ktoś kliknął", a to nie jest informacja, na której kursant
 może się oprzeć. Panel szkoły w ogóle nie ma takiego pola; ustawia je osobny
 endpoint dostępny wyłącznie dla zespołu Drively.
 
@@ -123,7 +123,7 @@ przemianowanie kursu nie czyni sprawdzonej ceny nieprawdziwą, a karanie za
 porządkowanie własnych opisów uczyłoby szkoły ich nie tykać.
 
 Weryfikację da się też **wycofać ręcznie**, bo sprawdzenie może okazać się
-błędne — inaczej jedyną drogą powrotu byłoby sztuczne edytowanie oferty, żeby
+błędne, inaczej jedyną drogą powrotu byłoby sztuczne edytowanie oferty, żeby
 zadziałało automatyczne zerowanie.
 
 ### Zakres: zamknięta lista, bez pola tekstowego
@@ -134,7 +134,7 @@ egzaminacyjnych, podstawianie auta. Wolny tekst byłby wygodniejszy do
 wpisania i **niemożliwy do porównania**.
 
 **Brak odpowiedzi to nie „nie".** Pozycja, o której szkoła nic nie
-powiedziała, po prostu nie istnieje w danych — nie jest zapisana jako
+powiedziała, po prostu nie istnieje w danych, nie jest zapisana jako
 wykluczona. Specyfikacja discovery zabrania traktować pustego pola jak
 równoważnego z wypełnionym, a jedyny sposób, żeby tego dopilnować, to nie
 mieć wiersza. W panelu odpowiada temu osobny przełącznik „Odpowiadam",
@@ -148,6 +148,6 @@ pokazanie jej zwyczajnie.
 
 Nie wchodzi natomiast do **porównywarki**. Do tego trzeba trzech rzeczy razem:
 weryfikacji, podanego źródła ceny i choć jednej odpowiedzi o zakres.
-Zweryfikowana cena, której nikt nie opisał, to liczba bez kontekstu — a
+Zweryfikowana cena, której nikt nie opisał, to liczba bez kontekstu, a
 postawiona obok opisanej sugeruje, że różnica wynika z wartości, nie z braku
 danych.

@@ -4,9 +4,9 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.common.throttling import AtomicScopedRateThrottle
 from apps.users.emails import EMAIL_UNAVAILABLE_DETAIL, send_password_reset_message
 from apps.users.serializers.api_responses import DetailResponseSerializer
 from apps.users.serializers.auth import (
@@ -28,7 +28,7 @@ from apps.users.throttling import (
 )
 class PasswordResetRequestView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle, PasswordResetEmailRateThrottle)
+    throttle_classes = (AtomicScopedRateThrottle, PasswordResetEmailRateThrottle)
     throttle_scope = "password_reset"
 
     def post(self, request):
@@ -67,7 +67,7 @@ class PasswordResetRequestView(APIView):
 @extend_schema(request=PasswordResetConfirmSerializer, responses={204: None})
 class PasswordResetConfirmView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle, PasswordResetConfirmUidRateThrottle)
+    throttle_classes = (AtomicScopedRateThrottle, PasswordResetConfirmUidRateThrottle)
     throttle_scope = "password_reset_confirm"
 
     def post(self, request):

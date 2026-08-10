@@ -340,7 +340,7 @@ export const getSchoolStudentCompletionCertificate = async (
 /**
  * Issue the certificate (L26-DOC-07). The backend refuses with the list of
  * unmet statutory conditions, so the error body reaches the form instead of
- * being replaced by a generic message — the manager has to know what is
+ * being replaced by a generic message, the manager has to know what is
  * missing.
  */
 export const issueSchoolStudentCompletionCertificate = async (

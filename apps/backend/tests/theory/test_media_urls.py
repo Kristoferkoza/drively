@@ -15,9 +15,7 @@ class TestBuildQuestionMediaUrl:
     def test_builds_a_root_relative_path_when_no_base_is_configured(self):
         # It used to return "" here, so 1711 imported questions declared an
         # image and carried no address for it.
-        assert (
-            build_question_media_url("sign.jpg") == "/media/theory/questions/sign.jpg"
-        )
+        assert build_question_media_url("sign.jpg") == "/media/theory/questions/sign.jpg"
 
     @override_settings(THEORY_MEDIA_BASE_URL="")
     def test_never_starts_with_a_double_slash(self):
@@ -31,16 +29,11 @@ class TestBuildQuestionMediaUrl:
 
     @override_settings(THEORY_MEDIA_BASE_URL="https://cdn.example.com/theory/")
     def test_prefers_an_explicit_base_and_drops_its_trailing_slash(self):
-        assert (
-            build_question_media_url("clip.mp4")
-            == "https://cdn.example.com/theory/clip.mp4"
-        )
+        assert build_question_media_url("clip.mp4") == "https://cdn.example.com/theory/clip.mp4"
 
     @override_settings(THEORY_MEDIA_BASE_URL="")
     def test_quotes_a_filename_with_spaces(self):
-        assert build_question_media_url("znak ostrzegawczy.jpg").endswith(
-            "znak%20ostrzegawczy.jpg"
-        )
+        assert build_question_media_url("znak ostrzegawczy.jpg").endswith("znak%20ostrzegawczy.jpg")
 
     @override_settings(THEORY_MEDIA_BASE_URL="https://cdn.example.com/theory")
     def test_an_argument_wins_over_the_setting(self):

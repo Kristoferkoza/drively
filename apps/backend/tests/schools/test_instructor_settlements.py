@@ -1,4 +1,4 @@
-"""L26-FIN-03 — what the school owes its instructors for a period.
+"""L26-FIN-03, what the school owes its instructors for a period.
 
 Hours come from lessons that actually happened. Money is gated: whoever runs
 lessons sees the hours, only finance roles see what a colleague earns.

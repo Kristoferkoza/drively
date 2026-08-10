@@ -10,7 +10,6 @@ import {
 } from '@/components/schedule-calendar';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -102,6 +101,7 @@ export const CalendarLessonProposalForm = ({
     return (
         <Form {...form}>
             <form
+                method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="space-y-5"
@@ -117,14 +117,11 @@ export const CalendarLessonProposalForm = ({
                     {({ canSubmit }) => (
                         <Button
                             type="submit"
-                            disabled={pending || !canSubmit}
+                            icon={Send}
+                            loading={pending}
+                            disabled={!canSubmit}
                             className="w-full sm:w-auto"
                         >
-                            {pending ? (
-                                <Spinner />
-                            ) : (
-                                <Send className="size-4" aria-hidden="true" />
-                            )}
                             Wyślij propozycję
                         </Button>
                     )}

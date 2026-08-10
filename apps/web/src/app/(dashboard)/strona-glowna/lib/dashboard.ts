@@ -5,7 +5,7 @@ import { formatDateTime } from '@/lib/formatters/date';
 import { calculatePercent, formatNumber } from '@/lib/formatters/number';
 import { myCourseRoutes, searchRoutes, theoryRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl, pluralizePl } from '@/utils/pluralizePl';
 
 import type { MyCourse } from '../../moje-kursy/lib/schemas';
 import {
@@ -126,7 +126,14 @@ const getProgressSummary = (
     }
 
     if (theorySummary.answeredQuestions > 0) {
-        return `Masz ${formatNumber(theorySummary.answeredQuestions)} rozwiązanych pytań teorii.`;
+        return `Masz ${formatNumber(theorySummary.answeredQuestions)} ${pluralizePl(
+            theorySummary.answeredQuestions,
+            {
+                one: 'rozwiązane pytanie',
+                few: 'rozwiązane pytania',
+                many: 'rozwiązanych pytań',
+            },
+        )} teorii.`;
     }
 
     return 'Zacznij od wyboru kursu albo pierwszej sesji teorii.';

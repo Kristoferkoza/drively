@@ -74,13 +74,13 @@ Panel and work routes are written `memberships/<slug:school_uuid>/…`. The
 segment accepts **either** `DrivingSchool.slug` (what web routes carry, so the
 address bar stays readable) or `DrivingSchool.uuid` (what mobile stores);
 `resolve_active_membership` picks the lookup by the shape of the value. The
-kwarg keeps the name `school_uuid` across ~90 views — renaming it buys nothing
+kwarg keeps the name `school_uuid` across ~90 views, renaming it buys nothing
 and touches every one of them.
 
 Which identifier was used never affects access: resolution filters the caller's
 active memberships **first**, so a guessed slug for a school the user does not
 belong to is a 404, exactly like a guessed uuid. Nested identifiers (student,
-lesson, checkout session) stay uuid — a student slug would put a named person
+lesson, checkout session) stay uuid, a student slug would put a named person
 in the address bar.
 
 ### Pagination
@@ -131,8 +131,8 @@ environment variables (`docs/development/environment.md`):
 
 ### Provider webhooks
 
-A payment webhook is the only trustworthy word that money moved — a redirect
-back from a gateway is not — so the endpoint has to prove three things about
+A payment webhook is the only trustworthy word that money moved, a redirect
+back from a gateway is not, so the endpoint has to prove three things about
 every delivery, and `apps/payments/demo_provider.py` is the shape to copy when
 a real provider is added:
 
@@ -147,7 +147,7 @@ a real provider is added:
 
 Read `request.body` before `request.data`: a signature over a re-serialised
 payload signs our own formatting, and Django refuses the body once the stream
-has been parsed. Every failure returns the same 403 — naming which check
+has been parsed. Every failure returns the same 403, naming which check
 refused only helps whoever is probing.
 
 ### Describing an operation in the schema
@@ -250,6 +250,30 @@ Pick `queryOrForbidden()` when a `403` is reachable on a screen the product
 already offered the user, because a missing permission is not an empty state
 (`DESIGN.md`). Everywhere else the older `[401, 403, 404]` shape is still the
 default and still dominant.
+
+#### A page asks the same question its endpoint asks
+
+`nullableStatuses: [401, 403, 404]` folds "you may not" and "it is not there"
+into one `null`, so the page has nothing left to build "nie masz uprawnienia"
+from and says "nie znaleziono strony" instead. That is wrong on a screen the
+product offered, and it hides itself, because such a page still answers HTTP
+200.
+
+Owner's decision, 2026-08-09: the fetch shape stays as it is, and the rule is
+carried by the page. **Before narrowing an endpoint's permission, put the same
+check on the page that opens it**, the way the four `operacje/*` pages do with
+`getSchoolAccessOrForbidden`. A page that gates itself never reaches the
+ambiguous branch, and the gate is then visible in the file you are reading
+rather than implied by a status code three layers down.
+
+Reach for `queryOrForbidden()` with `nullableStatuses: [401, 404]` when the page
+cannot ask the question itself, for instance when the refusal depends on the
+object rather than on the membership.
+
+One shape needs no change either way: a route for a single object
+(`/kursanci/{kurs}/umowa` and its siblings). There "nie znaleziono" is the
+correct answer for an object outside the role's scope, and saying "you may not
+see this contract" would confirm that the contract exists.
 
 Do not catch Zod errors locally to return empty data. A validation error
 means the backend contract changed; `query()` logs it with the endpoint

@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 
 import type { DriverZonePost } from '../../lib/schemas';
 import { CompletedMaterialButton } from '../CompletedMaterialButton';
-import { SavedJobOfferButton } from '../SavedJobOfferButton';
 import { SavedMaterialButton } from '../SavedMaterialButton';
 
 interface DriverZonePostCardActionsProps {
@@ -32,12 +31,11 @@ export const DriverZonePostCardActions = ({
             asChild
             variant="outline"
             size="sm"
+            icon={ArrowRight}
+            iconPosition="end"
             className="w-full sm:w-auto"
         >
-            <Link href={detailsHref}>
-                Czytaj więcej
-                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-            </Link>
+            <Link href={detailsHref}>Czytaj więcej</Link>
         </Button>
 
         {showPersonalActions && post.kind === 'EDUCATIONAL_MATERIAL' && (
@@ -53,14 +51,6 @@ export const DriverZonePostCardActions = ({
                     className="w-full sm:w-auto"
                 />
             </>
-        )}
-
-        {showPersonalActions && post.kind === 'JOB_OFFER' && (
-            <SavedJobOfferButton
-                postUuid={post.uuid}
-                isSaved={post.isSaved}
-                className="w-full sm:w-auto"
-            />
         )}
     </div>
 );

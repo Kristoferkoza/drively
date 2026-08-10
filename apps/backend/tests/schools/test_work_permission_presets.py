@@ -9,7 +9,7 @@ from apps.schools.permissions import (
 )
 
 # The set of permissions a freshly approved instructor receives. This is mirrored
-# in the frontend preset (src/lib/work-permissions/presets.ts) — the matching
+# in the frontend preset (src/lib/work-permissions/presets.ts), the matching
 # frontend test pins the same set, so the two repos cannot drift silently.
 INSTRUCTOR_ENABLED_PERMISSIONS = {
     "canTeachLessons",
@@ -62,7 +62,7 @@ def test_office_preset_stops_at_the_money_and_at_staff_administration():
     """Least-privilege is the whole point of having a third preset.
 
     A secretary who can grant permissions can grant themselves finances, so
-    both are withheld — the front desk runs the day, it does not run the books.
+    both are withheld, the front desk runs the day, it does not run the books.
     """
     for withheld in (
         "canViewFinances",

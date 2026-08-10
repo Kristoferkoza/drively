@@ -4,15 +4,10 @@ import { api } from '@/server';
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
-    contentReportResponseSchema,
-    driverZoneJobAlertSchema,
     driverZoneLegalUpdateSubscriptionSchema,
     driverZonePostSchema,
     driverZoneReminderSchema,
     driverZoneUserPreferencesSchema,
-    type ContentReportFormData,
-    type ContentReportResponse,
-    type DriverZoneJobAlert,
     type DriverZoneLegalUpdateSubscription,
     type DriverZonePost,
     type DriverZoneReminder,
@@ -89,102 +84,6 @@ export const removeMaterialRatingService = async (
     await ensureDriverZoneMutationResponse(response);
 
     return driverZonePostSchema.parse(await response.json());
-};
-
-export const saveJobOfferService = async (
-    postUuid: string,
-): Promise<DriverZonePost> => {
-    const response = await api.post(
-        driverZoneApiPaths.savedJobOffer.format({ postUuid }),
-    );
-
-    await ensureDriverZoneMutationResponse(response);
-
-    return driverZonePostSchema.parse(await response.json());
-};
-
-export const removeSavedJobOfferService = async (
-    postUuid: string,
-): Promise<void> => {
-    const response = await api.del(
-        driverZoneApiPaths.savedJobOffer.format({ postUuid }),
-    );
-
-    await ensureDriverZoneMutationResponse(response);
-};
-
-export const reportDriverZoneContentService = async (
-    postUuid: string,
-    input: ContentReportFormData,
-): Promise<ContentReportResponse> => {
-    const response = await api.post(
-        driverZoneApiPaths.contentReport.format({ postUuid }),
-        input,
-    );
-
-    await ensureDriverZoneMutationResponse(
-        response,
-        'Nie udało się zgłosić treści.',
-    );
-
-    return contentReportResponseSchema.parse(await response.json());
-};
-
-export interface DriverZoneJobAlertInput {
-    name: string;
-    city?: string;
-    licenseCategory?: string;
-    jobOfferType?: string;
-    jobContractType?: string;
-    jobWorkMode?: string;
-    jobExperienceLevel?: string;
-    isActive?: boolean;
-}
-
-export const createJobAlertService = async (
-    input: DriverZoneJobAlertInput,
-): Promise<DriverZoneJobAlert> => {
-    const response = await api.post(
-        driverZoneApiPaths.jobAlerts.format(),
-        input,
-    );
-
-    await ensureDriverZoneMutationResponse(
-        response,
-        'Nie udało się zapisać alertu ofert pracy.',
-    );
-
-    return driverZoneJobAlertSchema.parse(await response.json());
-};
-
-export const updateJobAlertService = async (
-    alertUuid: string,
-    input: Partial<DriverZoneJobAlertInput>,
-): Promise<DriverZoneJobAlert> => {
-    const response = await api.patch(
-        driverZoneApiPaths.jobAlertDetail.format({ alertUuid }),
-        input,
-    );
-
-    await ensureDriverZoneMutationResponse(
-        response,
-        'Nie udało się zapisać alertu ofert pracy.',
-    );
-
-    return driverZoneJobAlertSchema.parse(await response.json());
-};
-
-export const deleteJobAlertService = async (
-    alertUuid: string,
-): Promise<void> => {
-    const response = await api.del(
-        driverZoneApiPaths.jobAlertDetail.format({ alertUuid }),
-    );
-
-    await ensureDriverZoneMutationResponse(
-        response,
-        'Nie udało się usunąć alertu ofert pracy.',
-    );
 };
 
 export interface DriverZoneLegalUpdateSubscriptionInput {
@@ -310,8 +209,6 @@ export interface DriverZoneUserPreferencesInput {
     licenseCategories?: string[];
     topics?: string[];
     learningCategories?: string[];
-    jobOfferTypes?: string[];
-    interestedInJobOffers?: boolean;
     notifyAboutRecommendations?: boolean;
 }
 

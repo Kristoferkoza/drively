@@ -45,7 +45,7 @@ const ActiveSchoolContext = createContext<ActiveSchoolValue | null>(null);
 
 // A revoked or suspended membership drops out of the memberships list (the
 // backend returns active ones only), but nothing asks for that list again on
-// its own — a long-lived mobile token would keep rendering the old school until
+// its own, a long-lived mobile token would keep rendering the old school until
 // the app restarts. Any school-scoped 403/404 is the signal that the client may
 // be acting on a policy that no longer holds, so it re-reads the memberships
 // and lets the list decide. It is not treated as proof of a revoke: a genuinely

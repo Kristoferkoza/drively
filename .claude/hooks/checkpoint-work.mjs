@@ -48,7 +48,7 @@ try {
   // Jeden checkpoint na serię edycji, nie jeden na edycję. Bez tego godzina
   // pracy zostawia kilkadziesiąt commitów "wip", które i tak trzeba złożyć
   // przed PR-em. Amend tylko własnego checkpointu i tylko dopóki nie został
-  // wypchnięty — inaczej przepisalibyśmy historię, którą ktoś już widzi.
+  // wypchnięty, inaczej przepisalibyśmy historię, którą ktoś już widzi.
   if (isAmendableCheckpoint()) git(["commit", "--amend", "--no-edit", "-q"]);
   else git(["commit", "-q", "-m", CHECKPOINT_MESSAGE]);
   process.stdout.write(JSON.stringify({
@@ -58,7 +58,7 @@ try {
     },
   }));
 } catch {
-  // Brak gita, konflikt indeksu, cokolwiek — checkpoint jest siatką bezpieczeństwa,
+  // Brak gita, konflikt indeksu, cokolwiek, checkpoint jest siatką bezpieczeństwa,
   // nie bramką. Runner i tak ratuje brudne worktree przed cleanupem.
 }
 process.exit(0);

@@ -216,12 +216,13 @@ export const PaymentCheckoutButton = ({
                 type="button"
                 size={size}
                 variant={variant}
+                icon={CreditCard}
+                iconPosition="end"
                 className={className}
                 disabled={isCheckoutDisabled}
                 onClick={startCheckout}
             >
                 {children}
-                <CreditCard className="size-4 shrink-0" aria-hidden="true" />
             </Button>
             {error && (
                 <p className="text-danger-text text-sm font-bold">{error}</p>

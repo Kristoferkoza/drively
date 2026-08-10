@@ -1,14 +1,14 @@
 """The end-of-course document package (L26-DOC-06).
 
 One place to answer "what do we hand this student, and what is still missing".
-The package does not generate anything new — every document in it already exists
+The package does not generate anything new, every document in it already exists
 (L26-DOC-03, L26-DOC-07, L26-TEO-03, L26-EGZ-02). What was missing was the
 single point where the office sees them together at the moment a course ends.
 
 Two rules the spec is explicit about, and they are the reason this lives in the
 domain rather than in the panel:
 
-* every document carries its own permission — the package must not reveal
+* every document carries its own permission, the package must not reveal
   financial data to someone whose access is limited to lesson records,
 * every document carries its own inclusion rule, and a document that cannot be
   issued yet says *why* rather than silently disappearing. "Nothing here" and
@@ -65,7 +65,7 @@ def build_completion_package(enrollment, membership) -> dict:
     )
 
     # L26-FRM-02: the profile has to go back to the starostwo once training
-    # ends. It is not a document the product prints — it is a thing the office
+    # ends. It is not a document the product prints, it is a thing the office
     # physically returns, and the package is where that is remembered.
     requirements = getattr(enrollment, "requirement_status", None)
     returned_at = getattr(requirements, "pkk_returned_at", None)

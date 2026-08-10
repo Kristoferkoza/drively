@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.common.panel_urls import school_upcoming_lessons_url
 from apps.licensing.models import LicenseCategory
 from apps.users.models import (
     UserNotificationPriority,
@@ -275,7 +276,7 @@ def create_staff_lesson_notification(lesson, notification_type, title, message):
         status=UserNotificationStatus.INFO,
         priority=UserNotificationPriority.MEDIUM,
         school_name=lesson.school.name,
-        action_url=f"/szkoly/{lesson.school.uuid}/lekcje/nadchodzace",
+        action_url=school_upcoming_lessons_url(lesson.school),
         action_label="Zobacz plan",
     )
 
@@ -371,7 +372,7 @@ def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_u
         )
         assert_enrollment_open(enrollment)
         if enrollment.status != CourseEnrollmentStatus.ACTIVE:
-            raise ValidationError({"detail": "Kurs nie jest aktywny — nie można zaplanować jazdy."})
+            raise ValidationError({"detail": "Kurs nie jest aktywny, nie można zaplanować jazdy."})
         return enrollment, None, enrollment.user
 
     balance = get_object_or_404(

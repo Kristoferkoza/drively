@@ -111,6 +111,7 @@ from .utils import (
     generate_school_join_code,
     generate_unique_school_slug,
     polish_slugify,
+    private_document_storage,
 )
 from .vehicles import SchoolVehicle
 
@@ -214,6 +215,7 @@ __all__ = [
     "VehicleTransmission",
     "course_document_attachment_upload_path",
     "generate_school_join_code",
+    "private_document_storage",
     "generate_unique_school_slug",
     "polish_slugify",
 ]

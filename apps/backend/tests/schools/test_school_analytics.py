@@ -1,7 +1,7 @@
-"""L26-AN-05 — the handful of numbers a school owner asks about.
+"""L26-AN-05, the handful of numbers a school owner asks about.
 
 Narrowed deliberately by the owner: a few charts now. These tests pin the two
-things that matter — the series are scoped to the school, and money is gated.
+things that matter, the series are scoped to the school, and money is gated.
 """
 
 from datetime import timedelta

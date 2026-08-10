@@ -1,6 +1,5 @@
 import type { DriverZonePostFilterOptions } from '../../lib/schemas';
 import { DriverZoneFilterSelect } from './DriverZoneFilterSelect';
-import { JobOfferSheetFilters } from './sheet-filters/JobOfferSheetFilters';
 import { LegalUpdateSheetFilters } from './sheet-filters/LegalUpdateSheetFilters';
 import { MaterialSheetFilters } from './sheet-filters/MaterialSheetFilters';
 import type {
@@ -42,14 +41,6 @@ export const DriverZoneSheetFilters = ({
 
             {visibility.showLegalUpdateFilters && (
                 <LegalUpdateSheetFilters
-                    filterOptions={filterOptions}
-                    values={values}
-                    actions={actions}
-                />
-            )}
-
-            {visibility.showJobOfferFilters && (
-                <JobOfferSheetFilters
                     filterOptions={filterOptions}
                     values={values}
                     actions={actions}

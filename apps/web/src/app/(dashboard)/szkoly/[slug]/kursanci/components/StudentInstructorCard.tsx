@@ -123,7 +123,12 @@ export const StudentInstructorCard = ({
                         )}
                     </div>
                     {instructor.preferred.uuid && !instructor.assigned && (
-                        <Button variant="outline" size="sm" asChild>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            asChild
+                            icon={Clock}
+                        >
                             <Link
                                 href={schoolRoutes.preferredInstructorQueue.format(
                                     {
@@ -133,10 +138,6 @@ export const StudentInstructorCard = ({
                                     },
                                 )}
                             >
-                                <Clock
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
                                 Zobacz kolejkę instruktora
                             </Link>
                         </Button>
@@ -144,12 +145,13 @@ export const StudentInstructorCard = ({
                 </div>
 
                 {instructor.phone && (
-                    <Button variant="outline" className="w-full" asChild>
+                    <Button
+                        variant="outline"
+                        className="w-full"
+                        asChild
+                        icon={Phone}
+                    >
                         <a href={`tel:${instructor.phone.replace(/\s/g, '')}`}>
-                            <Phone
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                             Zadzwoń do instruktora
                         </a>
                     </Button>

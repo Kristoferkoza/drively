@@ -2,7 +2,11 @@ import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StudentsAreaShell } from '../components/StudentsAreaShell';
 import { getSchoolDocumentBulkExport } from '../lib/api';
 import { DocumentExportSection } from './components/DocumentExportSection';
@@ -28,9 +32,17 @@ const DocumentExportPage = async ({
         pelny,
     } = await loadDocumentExportSearchParams(searchParams);
 
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     // The full list is opt-in: the office sees the count first and asks for the
     // documents second, which is the whole point of the preview.

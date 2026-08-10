@@ -1,4 +1,4 @@
-"""L26-TEO-02 — the student's theory practice as a signal for the school.
+"""L26-TEO-02, the student's theory practice as a signal for the school.
 
 The theory account is global and the practice is the student's own. The school
 sees it because it trains them, never because the account exists, and nothing it

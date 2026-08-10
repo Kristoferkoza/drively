@@ -66,9 +66,9 @@ export const CompleteLessonButton = ({
                     type="button"
                     variant="success"
                     size="xs"
+                    icon={Check}
                     className={triggerClassName}
                 >
-                    <Check className="size-4" />
                     Zakończ
                 </Button>
             </DialogTrigger>
@@ -112,10 +112,10 @@ export const CompleteLessonButton = ({
                     <Button
                         type="button"
                         variant="success"
+                        icon={Check}
                         disabled={pending}
                         onClick={handleComplete}
                     >
-                        <Check className="size-4" />
                         {pending ? 'Kończenie...' : 'Zakończ jazdę'}
                     </Button>
                 </DialogFooter>

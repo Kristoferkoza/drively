@@ -109,6 +109,7 @@ export const AnnouncementEditDialog = ({
 
                 <Form {...form}>
                     <form
+                        method="post"
                         onSubmit={handleSave}
                         className="space-y-4 py-2"
                         aria-label="Formularz edycji ogłoszenia"

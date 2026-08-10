@@ -29,10 +29,6 @@ describe('api path builders', () => {
             '/api/v1/driver-zone/post-filters/',
         );
         assert.equal(
-            driverZoneApiPaths.educationalMaterialSubmissions.format(),
-            '/api/v1/driver-zone/educational-material-submissions/',
-        );
-        assert.equal(
             driverZoneApiPaths.postDetail.format({ postUuid: 'post-uuid' }),
             '/api/v1/driver-zone/posts/post-uuid/',
         );

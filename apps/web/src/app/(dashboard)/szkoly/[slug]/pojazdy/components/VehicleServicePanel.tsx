@@ -61,7 +61,7 @@ const getDateStatus = (dateValue: string | null): DateStatus => {
 const getServicePriority = (vehicle: SchoolVehicle) => {
     const inspectionDays = getDaysUntil(vehicle.inspectionValidUntil);
     const insuranceDays = getDaysUntil(vehicle.insuranceValidUntil);
-    // Autocasco is optional, so a missing AC never flags the vehicle — but an
+    // Autocasco is optional, so a missing AC never flags the vehicle, but an
     // AC that IS set and lapsing should surface it like any other deadline.
     const autocascoDays = getDaysUntil(vehicle.autocascoValidUntil);
     const relevantDays = [inspectionDays, insuranceDays, autocascoDays].filter(

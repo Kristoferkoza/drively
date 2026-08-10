@@ -40,19 +40,19 @@ _MODULE_KEYS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "finances": (perms.FINANCE_VIEW_PERMISSION_KEYS, ("canManageFinances",)),
     "settings": (perms.SCHOOL_SETTINGS_VIEW_PERMISSION_KEYS, ("canEditSchoolSettings",)),
     # NOTE (parity): the live announcement *view* gate is membership-only (every
-    # active member — get_school_announcement_membership), not permission-gated.
+    # active member, get_school_announcement_membership), not permission-gated.
     # Modeled here as manage-gated, so this capability's view is STRICTER than the
     # live system. Reconcile at enforcement (later slice): broaden to all members
     # or keep the membership-level view outside the capability model.
     "announcements": (("canManageAnnouncements",), ("canManageAnnouncements",)),
     # availability has TWO distinct live management gates (instructor-own vs
-    # school-wide), so it has no single module-level manage — the two contexts
+    # school-wide), so it has no single module-level manage, the two contexts
     # are actions below, each matching its live gate group exactly.
     "availability": (perms.AVAILABILITY_VIEW_PERMISSION_KEYS, ()),
     "chat": (perms.CHAT_PERMISSION_KEYS, ()),
 }
 
-# Irreducible actions (object x verb) — the places silent over-grants hide.
+# Irreducible actions (object x verb), the places silent over-grants hide.
 # Documentation export and report export are deliberately distinct.
 _ACTION_KEYS: dict[str, tuple[str, ...]] = {
     "view_lesson_documentation": perms.LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,

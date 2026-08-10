@@ -1,7 +1,7 @@
 """School analytics: a dozen numbers a school owner actually asks about (L26-AN-05).
 
 The owner narrowed this deliberately (2026-07-26, question 14): a handful of
-charts now, the rest later. That is the right call — a dashboard of twenty
+charts now, the rest later. That is the right call, a dashboard of twenty
 panels nobody reads is worse than four that answer real questions.
 
 The four questions this answers:
@@ -14,7 +14,7 @@ The four questions this answers:
 Every series is scoped to the school and computed from live rows. There is no
 cache: at this data size caching would add a staleness bug in exchange for
 milliseconds nobody notices. When a school has years of history and the query
-starts to hurt, caching is a real task with a real reason — not now.
+starts to hurt, caching is a real task with a real reason, not now.
 """
 
 from datetime import date

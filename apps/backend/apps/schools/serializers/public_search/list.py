@@ -189,6 +189,9 @@ class PublicDrivingSchoolSearchSerializer(serializers.ModelSerializer):
     isRegistryVerified = serializers.BooleanField(source="is_registry_verified")
     citySlug = serializers.SerializerMethodField()
     nearestAvailability = serializers.SerializerMethodField()
+    # `rating` above and `reviewCount` here are annotations now
+    # (selectors/review_stats.py), so both have to stay declared: there is no
+    # model field left for ModelSerializer to infer them from.
     reviewCount = serializers.IntegerField(source="review_count")
     passRateSampleSize = serializers.SerializerMethodField()
 

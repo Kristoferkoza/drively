@@ -103,10 +103,6 @@ export const SchoolHeaderCard = ({
                     value={formatPassRate(school.passRate)}
                     valueClassName="text-success-text"
                 />
-                <Metric
-                    label="Instruktorów"
-                    value={`${school.instructors.length}`}
-                />
                 <Metric label="Pojazdów" value={`${school.vehicles.length}`} />
             </div>
 

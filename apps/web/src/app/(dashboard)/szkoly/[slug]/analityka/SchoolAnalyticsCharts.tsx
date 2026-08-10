@@ -49,8 +49,16 @@ const MonthlyChart = ({
             <p className="text-muted-foreground text-sm">{emptyLabel}</p>
         ) : (
             <>
+                {/* `tabIndex={-1}` is the fix, and it is not optional. Recharts
+                    puts `tabindex="0"` and `role="application"` on the svg by
+                    default, the container hides the outline the browser would draw
+                    on it, and `ChartContainer` marks the picture `aria-hidden`. A
+                    focusable node inside an aria-hidden subtree is a stop a
+                    keyboard reaches and a screen reader cannot name, which is
+                    exactly what the review of 2026-08-08 found three times here.
+                    The numbers are in the table below. */}
                 <ChartContainer config={config} className="h-56 w-full">
-                    <BarChart accessibilityLayer data={data}>
+                    <BarChart data={data} tabIndex={-1}>
                         <CartesianGrid vertical={false} />
                         <XAxis
                             dataKey="month"
@@ -137,7 +145,7 @@ export const SchoolAnalyticsCharts = ({
 
         <MonthlyChart
             title="Nowe zapisy w miesiącach"
-            description="Ilu kursantów rozpoczęło kurs — ostatnie 12 miesięcy."
+            description="Ilu kursantów rozpoczęło kurs, ostatnie 12 miesięcy."
             data={analytics.enrollmentsByMonth}
             config={enrollmentConfig}
             emptyLabel="Brak zapisów w tym okresie."
@@ -145,7 +153,7 @@ export const SchoolAnalyticsCharts = ({
 
         <MonthlyChart
             title="Zrealizowane jazdy w miesiącach"
-            description="Ile jazd faktycznie się odbyło — obłożenie instruktorów i aut."
+            description="Ile jazd faktycznie się odbyło, obłożenie instruktorów i aut."
             data={analytics.lessonsByMonth}
             config={lessonConfig}
             emptyLabel="Brak zrealizowanych jazd w tym okresie."
@@ -161,8 +169,10 @@ export const SchoolAnalyticsCharts = ({
                     stoi w miejscu, więc go tu nie ma.
                 </p>
             </div>
+            {/* Same opt-out as the charts above, and this one never had
+                `accessibilityLayer`: the focusable svg is the Recharts default. */}
             <ChartContainer config={progressConfig} className="h-56 w-full">
-                <BarChart data={analytics.progressBands}>
+                <BarChart data={analytics.progressBands} tabIndex={-1}>
                     <CartesianGrid vertical={false} />
                     <XAxis dataKey="label" tickLine={false} axisLine={false} />
                     <YAxis

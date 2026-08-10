@@ -12,6 +12,7 @@ export { ListTruncationNotice } from './ListTruncationNotice';
 export { MetricTile } from './MetricTile';
 export { NavRow } from './NavRow';
 export { QueryState } from './QueryState';
+export { Skeleton, SkeletonDetail, SkeletonList } from './Skeleton';
 export { Screen } from './Screen';
 export { SessionLoading, SessionStorageNotice } from './SessionStatus';
 export { SignTile } from './SignTile';

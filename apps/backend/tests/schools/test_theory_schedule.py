@@ -1,4 +1,4 @@
-"""L26-TEO-03 — the per-course theory schedule as a document.
+"""L26-TEO-03, the per-course theory schedule as a document.
 
 Art. 27 ust. 1 pkt 2a: for each course the school keeps a schedule of theory
 classes with their dates, place and start/end hours. It is derived from the

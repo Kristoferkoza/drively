@@ -33,6 +33,8 @@ export default function VehicleDetailScreen() {
                 deniedDescription="Nie masz uprawnień do pojazdów."
             >
                 <QueryState
+                    skeleton="detail"
+                    loadingLabel="Wczytuję dane pojazdu"
                     isLoading={vehicle.isLoading}
                     isError={!!vehicle.error}
                     onRetry={vehicle.refetch}

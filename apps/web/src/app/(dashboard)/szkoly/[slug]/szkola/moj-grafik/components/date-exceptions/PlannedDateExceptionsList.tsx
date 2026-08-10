@@ -36,7 +36,7 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import type { AvailabilityChangePreview } from '@/lib/availability';
 import { formatDate } from '@/lib/formatters/date';
 import type { FormState } from '@/types/formState';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl, formatDaysPl } from '@/utils/pluralizePl';
 
 import type { EditableAvailabilityDateException } from './dateExceptionHelpers';
 import {
@@ -44,6 +44,14 @@ import {
     removeDateExceptionsByUuid,
     type PlannedDateExceptionSummary,
 } from './dateExceptionPlanning';
+
+/** "2 dni kalendarzowe", "5 dni kalendarzowych" - the adjective inflects too. */
+const formatCalendarDays = (daysCount: number): string =>
+    formatCountPl(daysCount, {
+        one: 'dzień kalendarzowy',
+        few: 'dni kalendarzowe',
+        many: 'dni kalendarzowych',
+    });
 
 type AvailabilityPreviewAction = (
     formData: FormData,
@@ -111,7 +119,7 @@ const getDeleteLabel = ({
     if (exception.daysCount > 1) {
         return rangeDeleteLabel
             ? rangeDeleteLabel(exception.daysCount)
-            : `Usuń ${exception.daysCount} dni`;
+            : `Usuń ${formatDaysPl(exception.daysCount)}`;
     }
 
     return singleDeleteLabel ?? 'Usuń wpis';
@@ -302,8 +310,10 @@ export const PlannedDateExceptionsList = ({
                                                 )}
                                                 {exception.daysCount > 1 && (
                                                     <span>
-                                                        · {exception.daysCount}{' '}
-                                                        dni kalendarzowych
+                                                        ·{' '}
+                                                        {formatCalendarDays(
+                                                            exception.daysCount,
+                                                        )}
                                                     </span>
                                                 )}
                                             </p>
@@ -322,6 +332,8 @@ export const PlannedDateExceptionsList = ({
                                                     variant="outline"
                                                     size="sm"
                                                     className="w-full shrink-0 sm:w-auto"
+                                                    icon={Trash2}
+                                                    loading={deletePending}
                                                     disabled={deleteDisabled}
                                                     onClick={() => {
                                                         void prepareDelete(
@@ -330,14 +342,6 @@ export const PlannedDateExceptionsList = ({
                                                         );
                                                     }}
                                                 >
-                                                    {deletePending ? (
-                                                        <Spinner />
-                                                    ) : (
-                                                        <Trash2
-                                                            className="size-4 shrink-0"
-                                                            aria-hidden="true"
-                                                        />
-                                                    )}
                                                     {deleteLabel}
                                                 </Button>
                                             ) : (
@@ -365,16 +369,9 @@ export const PlannedDateExceptionsList = ({
                                                         variant="outline"
                                                         size="sm"
                                                         className="w-full sm:w-auto"
-                                                        disabled={pending}
+                                                        icon={Trash2}
+                                                        loading={pending}
                                                     >
-                                                        {pending ? (
-                                                            <Spinner />
-                                                        ) : (
-                                                            <Trash2
-                                                                className="size-4 shrink-0"
-                                                                aria-hidden="true"
-                                                            />
-                                                        )}
                                                         {deleteLabel}
                                                     </Button>
                                                 </form>
@@ -415,15 +412,10 @@ export const PlannedDateExceptionsList = ({
                                                 )}
                                                 {deleteConfirmation.exception
                                                     .daysCount > 1 &&
-                                                    ` · ${formatCountPl(
+                                                    ` · ${formatCalendarDays(
                                                         deleteConfirmation
                                                             .exception
                                                             .daysCount,
-                                                        {
-                                                            one: 'dzień kalendarzowy',
-                                                            few: 'dni kalendarzowe',
-                                                            many: 'dni kalendarzowych',
-                                                        },
                                                     )}`}
                                             </p>
                                         </div>

@@ -1,8 +1,8 @@
-"""ONB-03 — the join code is revocable.
+"""ONB-03, the join code is revocable.
 
 Before this the code was generated once and never rotated: a leak was permanent,
 because the only way to stop someone knocking was to hope they stopped. Two
-independent controls replace that, and these tests pin both — rotation kills the
+independent controls replace that, and these tests pin both, rotation kills the
 old code, and the switch closes the door without changing the code behind it.
 """
 
@@ -43,7 +43,7 @@ _joiners = count()
 
 
 def _join(code):
-    """A fresh candidate each time — the same person joining twice would hit the
+    """A fresh candidate each time, the same person joining twice would hit the
     duplicate-request path and hide whether the code itself was accepted."""
     client = APIClient()
     client.force_authenticate(user=create_user(f"joiner-{next(_joiners)}@example.com"))

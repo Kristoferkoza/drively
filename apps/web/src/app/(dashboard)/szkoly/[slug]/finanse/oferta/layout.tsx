@@ -1,9 +1,10 @@
-import { notFound } from 'next/navigation';
-
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { canAccessFinanceTab } from '../../shared/lib/schoolAreaNavigationAccess';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { FinanceOfferTabs } from './components/FinanceOfferTabs';
 
@@ -15,12 +16,22 @@ const FinanceOfferLayout = async ({
     params: Promise<{ slug: string }>;
 }) => {
     const { slug } = await params;
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['finances:view', 'pricing:view'],
     });
 
-    if (!canAccessFinanceTab(access.schoolDetails, 'offer')) {
-        notFound();
+    // A layout denial answers for the whole subtree, so it stands on its own:
+    // every tab the module shell would draw leads back to this same gate.
+    // `canAccessFinanceTab(policy, 'offer')` used to be re-checked here and is
+    // gone, because it is this very pair of capabilities - the second check
+    // could not fail once the first had passed.
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
     }
 
     return (

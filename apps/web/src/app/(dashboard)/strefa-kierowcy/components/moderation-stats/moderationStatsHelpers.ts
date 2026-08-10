@@ -1,10 +1,4 @@
-import {
-    Clock3,
-    FileWarning,
-    Inbox,
-    MessageSquareWarning,
-    type LucideIcon,
-} from 'lucide-react';
+import { Clock3, FileWarning, Inbox, type LucideIcon } from 'lucide-react';
 
 import { formatDate } from '@/lib/formatters/date';
 import { formatCountPl } from '@/utils/pluralizePl';
@@ -51,19 +45,13 @@ export const getModerationPrimaryStats = (
     {
         label: 'Do publikacji',
         value: formatModerationCount(stats.pendingSubmissionsCount),
-        description: 'Nowe zgłoszenia autorów',
+        description: 'Szkice czekające na przejrzenie',
         icon: Inbox,
-    },
-    {
-        label: 'Zgłoszone treści',
-        value: formatModerationCount(stats.reportedPostsCount),
-        description: `${formatModerationCount(stats.openReportsCount)} otwartych zgłoszeń`,
-        icon: MessageSquareWarning,
     },
     {
         label: 'Wymaga poprawek',
         value: formatModerationCount(stats.changesRequestedCount),
-        description: 'Zgłoszenia oddane autorom',
+        description: 'Szkice oddane do poprawy',
         icon: FileWarning,
     },
     {

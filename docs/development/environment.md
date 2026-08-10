@@ -189,14 +189,14 @@ Consequences of a missing `NEXT_PUBLIC_API_URL` in development: media URLs
 stay relative (`/media/...`), the Next dev server has no route for them, and
 every school cover / avatar 404s. On Windows the failed `next/image`
 optimization of those 404 responses has crashed the dev server with
-`STATUS_HEAP_CORRUPTION` (observed 2026-07-15 on Next 16.2.10) — set the
+`STATUS_HEAP_CORRUPTION` (observed 2026-07-15 on Next 16.2.10), set the
 variable before browser QA.
 
 Note for local QA: Next 16 blocks image optimization from private IPs
 (SSRF protection), so covers served from `127.0.0.1` return 400 from
 `/_next/image` even with the variable set. Enabling
 `images.dangerouslyAllowLocalIP` weakens a security control and is a human
-decision — do not enable it in an autonomous session.
+decision, do not enable it in an autonomous session.
 
 ### Production build requirements
 
@@ -226,7 +226,7 @@ mechanism. Every flag defaults to enabled when unset.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | enabled (unset) | When `false`/`0`/`off`, scopes the Strefa kierowcy module to the learner journey ("Droga do prawa jazdy") and approved materials; the rest (hub, aktualności, kariera kierowcy, oferty pracy, moderation, crowdsourcing) is hidden in the nav and via direct URL (`src/proxy.ts`). |
+| `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | enabled (unset) | When `false`/`0`/`off`, scopes the Strefa kierowcy module to the learner journey ("Droga do prawa jazdy") and approved materials; the rest (hub, aktualności, kariera kierowcy, the editorial queue) is hidden in the nav and via direct URL (`src/proxy.ts`). |
 | `NEXT_PUBLIC_FEATURE_PREMIUM` | enabled (unset) | When `false`/`0`/`off`, hides the Drively Premium purchase surfaces (cennik section + the "Zobacz Drively Premium" CTA). Existing subscriptions and payment history stay visible; backend catalog and checkout are unchanged. |
 
 ## Environment file rules
@@ -392,7 +392,7 @@ a browser can play them.
 **Django admin styling.** The backend image collects static files but serves
 none: with `DEBUG` off Django refuses to, so `/static/...` answers 404. Serving
 `/app/staticfiles` belongs to whatever proxy the hosting choice brings, and that
-choice is still open (decision C3). Nothing in the product depends on it — the
+choice is still open (decision C3). Nothing in the product depends on it, the
 JSON API, the admin's HTML and every user-facing page work without it.
 
 **The first hour after a fresh build.** Public pages with `revalidate`
@@ -451,9 +451,9 @@ The web forwards the same id on its server-side calls, so a click and the
 backend work behind it share one name.
 
 **Domain events are log lines, not a metrics client.** `drively.events` carries
-countable names — `checkout.created`, `provider_event.processed`,
+countable names, `checkout.created`, `provider_event.processed`,
 `provider_event.verified`, `provider_event.unconfirmed`,
-`provider_event.signature_rejected` — because choosing a metrics backend is part
+`provider_event.signature_rejected`, because choosing a metrics backend is part
 of the hosting decision that is still open (C3), and a stable event name is
 countable by every pipeline that exists, including `grep`.
 
@@ -482,5 +482,5 @@ podman exec drively-backend-backend-1 python manage.py showmigrations users
 
 Migracja z `[ ]` zamiast `[X]` jest odpowiedzią. Uruchomienie jej wymaga zgody
 człowieka i jest niedostępne w sesji bez niego, więc sesja autonomiczna po takim
-merge'u **nie zrobi już żadnego QA w przeglądarce** — ani na trasach za
+merge'u **nie zrobi już żadnego QA w przeglądarce**, ani na trasach za
 logowaniem, ani na publicznych.

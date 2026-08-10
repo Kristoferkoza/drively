@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState, useTransition } from 'react';
+import { useCallback, useMemo, useOptimistic, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
@@ -12,48 +12,42 @@ import {
     markNotificationAsReadAction,
 } from '../../lib/actions';
 import type { Notification, NotificationSection } from '../../lib/schemas';
+import { applyPendingMark, type NotificationsView } from './optimistic-mark';
 
 interface UseNotificationsListStateParams {
     sections: NotificationSection[];
     unreadCount: number;
 }
 
-interface LocalNotificationsState {
-    sourceKey: string;
-    sections: NotificationSection[];
-    unreadCount: number;
-}
-
-const buildNotificationsSourceKey = (
-    sections: NotificationSection[],
-    unreadCount: number,
-) => JSON.stringify({ sections, unreadCount });
-
-const setNotificationReadInSections = (
-    sections: NotificationSection[],
-    uuid: string,
-    read: boolean,
-): NotificationSection[] =>
-    sections.map((section) => ({
-        ...section,
-        items: section.items.map((notification) =>
-            notification.uuid === uuid
-                ? { ...notification, read }
-                : notification,
-        ),
-    }));
-
-const markAllSectionsAsRead = (
-    sections: NotificationSection[],
-): NotificationSection[] =>
-    sections.map((section) => ({
-        ...section,
-        items: section.items.map((notification) => ({
-            ...notification,
-            read: true,
-        })),
-    }));
-
+/**
+ * The inbox, showing a mark as done before the server has agreed to it.
+ *
+ * This used to keep its own copy of the server's sections, flip a tile locally,
+ * and put the copy back by hand when the action reported a failure. Three things
+ * were wrong with that, all found on 2026-08-09:
+ *
+ * 1. The undo ran only when the action *returned* `{success: false}`. A rejected
+ *    promise (offline, a 502 from the Next server, a redeploy invalidating the
+ *    action id) skipped it, so the tile stayed marked read while `read_at` in the
+ *    database was still null. The button that would let the reader try again
+ *    renders only for an unread tile, so it had unmounted, and the sidebar badge
+ *    still showed the old number: two contradictory statements about one fact, on
+ *    one screen, with no error text saying which to believe.
+ * 2. The backend writes `read_at` before it builds its response
+ *    (`users/api/notifications.py`). A failure after that write made the
+ *    hand-written undo claim "still unread" about a notification that had just
+ *    been read. The undo was the inverse of the display, not of the write.
+ * 3. Two quick taps each wrote an absolute `unreadCount`; the earlier response
+ *    landing last set the badge to a stale, higher number.
+ *
+ * `useOptimistic` answers 1 and 3 by construction: the layer is derived from the
+ * server value and React drops it when the transition settles, whatever the
+ * outcome, so there is no undo to forget and no local number to race. 2 is
+ * answered by refusing to guess: every path ends in `router.refresh()`, so the
+ * screen shows what the server actually did. The refresh runs inside the
+ * transition, which holds the optimistic layer until the fresh data arrives
+ * instead of flickering through the stale value on the way.
+ */
 export const useNotificationsListState = ({
     sections,
     unreadCount,
@@ -61,40 +55,13 @@ export const useNotificationsListState = ({
     const router = useRouter();
     const { setNavState } = useDashboardNavState();
     const [pending, startTransition] = useTransition();
-    const sourceKey = useMemo(
-        () => buildNotificationsSourceKey(sections, unreadCount),
+
+    const serverView = useMemo<NotificationsView>(
+        () => ({ sections, unreadCount }),
         [sections, unreadCount],
     );
-    const [localState, setLocalState] = useState<LocalNotificationsState>(
-        () => ({
-            sourceKey,
-            sections,
-            unreadCount,
-        }),
-    );
-    const resolvedLocalState =
-        localState.sourceKey === sourceKey
-            ? localState
-            : { sourceKey, sections, unreadCount };
-    const localSections = resolvedLocalState.sections;
-    const localUnreadCount = resolvedLocalState.unreadCount;
 
-    const updateLocalState = useCallback(
-        (
-            updater: (
-                state: LocalNotificationsState,
-            ) => LocalNotificationsState,
-        ) => {
-            setLocalState((prev) =>
-                updater(
-                    prev.sourceKey === sourceKey
-                        ? prev
-                        : { sourceKey, sections, unreadCount },
-                ),
-            );
-        },
-        [sections, sourceKey, unreadCount],
-    );
+    const [view, applyMark] = useOptimistic(serverView, applyPendingMark);
 
     const updateUnreadBadge = useCallback(
         (nextUnreadCount: number) => {
@@ -106,26 +73,12 @@ export const useNotificationsListState = ({
         [setNavState],
     );
 
-    const setNotificationRead = useCallback(
-        (uuid: string, read: boolean) => {
-            updateLocalState((prev) => ({
-                ...prev,
-                sections: setNotificationReadInSections(
-                    prev.sections,
-                    uuid,
-                    read,
-                ),
-            }));
-        },
-        [updateLocalState],
-    );
-
     const findNotification = useCallback(
         (uuid: string): Notification | undefined =>
-            localSections
+            view.sections
                 .flatMap((section) => section.items)
                 .find((notification) => notification.uuid === uuid),
-        [localSections],
+        [view.sections],
     );
 
     const markAsRead = useCallback(
@@ -133,93 +86,73 @@ export const useNotificationsListState = ({
             const notification = findNotification(uuid);
             if (!notification || notification.read) return;
 
-            setNotificationRead(uuid, true);
-            updateLocalState((prev) => ({
-                ...prev,
-                unreadCount: Math.max(prev.unreadCount - 1, 0),
-            }));
-
             startTransition(async () => {
-                const result = await markNotificationAsReadAction(uuid);
+                applyMark({ kind: 'one', uuid });
 
-                if (result.success && typeof result.unreadCount === 'number') {
-                    const nextUnreadCount = result.unreadCount;
+                try {
+                    const result = await markNotificationAsReadAction(uuid);
 
-                    updateLocalState((prev) => ({
-                        ...prev,
-                        unreadCount: nextUnreadCount,
-                    }));
-                    updateUnreadBadge(nextUnreadCount);
+                    if (!result.success) {
+                        toast.error(
+                            result.message ??
+                                'Nie udało się oznaczyć powiadomienia jako przeczytanego.',
+                        );
+                    } else if (typeof result.unreadCount === 'number') {
+                        updateUnreadBadge(result.unreadCount);
+                    }
+                } catch {
+                    // A rejected promise means the request never got an answer,
+                    // so the write may or may not have happened. Claiming either
+                    // would be a guess; the refresh below asks instead.
+                    toast.error(
+                        'Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.',
+                    );
+                } finally {
                     router.refresh();
-                    return;
                 }
-
-                setNotificationRead(uuid, false);
-                updateLocalState((prev) => ({
-                    ...prev,
-                    unreadCount: prev.unreadCount + 1,
-                }));
-                toast.error(
-                    result.message ??
-                        'Nie udało się oznaczyć powiadomienia jako przeczytanego.',
-                );
             });
         },
-        [
-            findNotification,
-            router,
-            setNotificationRead,
-            updateLocalState,
-            updateUnreadBadge,
-        ],
+        [applyMark, findNotification, router, updateUnreadBadge],
     );
 
     const markAllAsRead = useCallback(() => {
-        updateLocalState((prev) => ({
-            ...prev,
-            sections: markAllSectionsAsRead(prev.sections),
-            unreadCount: 0,
-        }));
-
         startTransition(async () => {
-            const result = await markAllNotificationsAsReadAction();
+            applyMark({ kind: 'all' });
 
-            if (result.success && typeof result.unreadCount === 'number') {
-                updateUnreadBadge(result.unreadCount);
-                toast.success(
-                    result.message ??
-                        'Powiadomienia oznaczone jako przeczytane.',
+            try {
+                const result = await markAllNotificationsAsReadAction();
+
+                if (!result.success) {
+                    toast.error(
+                        result.message ??
+                            'Nie udało się oznaczyć wszystkich powiadomień jako przeczytanych.',
+                    );
+                } else {
+                    if (typeof result.unreadCount === 'number') {
+                        updateUnreadBadge(result.unreadCount);
+                    }
+                    toast.success(
+                        result.message ??
+                            'Powiadomienia oznaczone jako przeczytane.',
+                    );
+                }
+            } catch {
+                toast.error(
+                    'Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.',
                 );
+            } finally {
                 router.refresh();
-                return;
             }
-
-            updateLocalState(() => ({
-                sourceKey,
-                sections,
-                unreadCount,
-            }));
-            toast.error(
-                result.message ??
-                    'Nie udało się oznaczyć wszystkich powiadomień jako przeczytanych.',
-            );
         });
-    }, [
-        router,
-        sections,
-        sourceKey,
-        unreadCount,
-        updateLocalState,
-        updateUnreadBadge,
-    ]);
+    }, [applyMark, router, updateUnreadBadge]);
 
     const nonEmptySections = useMemo(
-        () => localSections.filter((section) => section.items.length > 0),
-        [localSections],
+        () => view.sections.filter((section) => section.items.length > 0),
+        [view.sections],
     );
 
     return {
-        localUnreadCount,
+        localUnreadCount: view.unreadCount,
         markAllAsRead,
         markAsRead,
         nonEmptySections,

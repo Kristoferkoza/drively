@@ -33,6 +33,8 @@ import hashlib
 import json
 from dataclasses import dataclass
 
+from .print_templates import legal_review_label, working_layout_label
+
 COMPLETION_CERTIFICATE = "completionCertificate"
 STUDENT_CONTRACT = "studentContract"
 THEORY_SCHEDULE = "theorySchedule"
@@ -71,10 +73,7 @@ TEMPLATES: dict[str, tuple[DocumentTemplate, ...]] = {
         DocumentTemplate(
             key=COMPLETION_CERTIFICATE,
             version=1,
-            label=(
-                "zaświadczenie o ukończeniu szkolenia · układ roboczy v1 (2026-07) — "
-                "oczekuje na potwierdzenie praktyków OSK"
-            ),
+            label=working_layout_label("zaświadczenie o ukończeniu szkolenia"),
             required_fields=("number", "issuedAt", "school.name", "student.fullName"),
             sections=(
                 TemplateSection("header", "Nagłówek i numer zaświadczenia"),
@@ -89,10 +88,7 @@ TEMPLATES: dict[str, tuple[DocumentTemplate, ...]] = {
         DocumentTemplate(
             key=STUDENT_CONTRACT,
             version=1,
-            label=(
-                "umowa o szkolenie · wzór roboczy v1 (2026-07) — "
-                "projekt do weryfikacji prawnej, nieoznaczony jako zgodny"
-            ),
+            label=legal_review_label("umowa o szkolenie"),
             required_fields=("school.name", "student.fullName", "course.category"),
             sections=(
                 TemplateSection("parties", "Strony umowy"),
@@ -108,10 +104,7 @@ TEMPLATES: dict[str, tuple[DocumentTemplate, ...]] = {
         DocumentTemplate(
             key=THEORY_SCHEDULE,
             version=1,
-            label=(
-                "harmonogram zajęć teoretycznych · układ roboczy v1 (2026-07) — "
-                "oczekuje na potwierdzenie praktyków OSK"
-            ),
+            label=working_layout_label("harmonogram zajęć teoretycznych"),
             required_fields=("studentName", "schoolName"),
             sections=(
                 TemplateSection("header", "Kursant i ośrodek"),

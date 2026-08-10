@@ -116,7 +116,7 @@ export const MANAGER_WORK_PERMISSIONS: WorkPermissions = {
 };
 
 // The presets an admin can hand out (ONB-01 grant, UST-01 edit). Keys mirror the
-// backend registry `WORK_PERMISSION_PRESETS` (apps/schools/permissions.py) — the
+// backend registry `WORK_PERMISSION_PRESETS` (apps/schools/permissions.py), the
 // API takes the key, so a drifting key is a 400, not a silent wrong grant; the
 // enabled sets themselves are pinned by tests on both sides.
 //

@@ -1,5 +1,4 @@
 import uuid
-from datetime import timedelta
 
 from django.conf import settings
 from django.db import models
@@ -10,11 +9,6 @@ from ..choices import (
     DriverZoneCommercialLabel,
     DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
-    DriverZoneEmployerVerificationStatus,
-    DriverZoneJobContractType,
-    DriverZoneJobExperienceLevel,
-    DriverZoneJobOfferType,
-    DriverZoneJobWorkMode,
     DriverZoneLearningCategory,
     DriverZoneLegalImpactLevel,
     DriverZoneLegalUpdateScope,
@@ -25,7 +19,6 @@ from ..choices import (
     DriverZonePostStatus,
     DriverZoneSubmissionRejectionReason,
 )
-from ..constants import DRIVER_ZONE_JOB_OFFER_DEFAULT_EXPIRY_DAYS
 from .tags import DriverZoneTag
 
 
@@ -52,13 +45,6 @@ class DriverZonePost(models.Model):
     )
     author_name = models.CharField(max_length=150, blank=True)
     organization_name = models.CharField(max_length=150, blank=True)
-    employer_verification_status = models.CharField(
-        max_length=40,
-        choices=DriverZoneEmployerVerificationStatus.choices,
-        blank=True,
-    )
-    employer_description = models.CharField(max_length=500, blank=True)
-    employer_website_url = models.URLField(blank=True)
     source_label = models.CharField(max_length=120, blank=True)
     source_url = models.URLField(blank=True)
     content_freshness_status = models.CharField(
@@ -90,7 +76,6 @@ class DriverZonePost(models.Model):
     legal_alert_title = models.CharField(max_length=150, blank=True)
     legal_alert_summary = models.CharField(max_length=300, blank=True)
     legal_alert_expires_at = models.DateTimeField(null=True, blank=True)
-    external_url = models.URLField(blank=True)
     contact_email = models.EmailField(blank=True)
     contact_phone = models.CharField(max_length=40, blank=True)
     city = models.CharField(max_length=120, blank=True)
@@ -134,7 +119,6 @@ class DriverZonePost(models.Model):
         blank=True,
     )
     price_currency = models.CharField(max_length=3, blank=True)
-    purchase_url = models.URLField(blank=True)
     is_drively_intermediated = models.BooleanField(default=False)
     is_premium_included = models.BooleanField(default=False)
     commercial_label = models.CharField(
@@ -145,40 +129,10 @@ class DriverZonePost(models.Model):
     author_role = models.CharField(max_length=120, blank=True)
     author_city = models.CharField(max_length=120, blank=True)
     author_school_name = models.CharField(max_length=150, blank=True)
-    author_url = models.URLField(blank=True)
     author_bio = models.CharField(max_length=500, blank=True)
     author_verification_status = models.CharField(
         max_length=40,
         choices=DriverZoneAuthorVerificationStatus.choices,
-        blank=True,
-    )
-    job_offer_type = models.CharField(
-        max_length=40,
-        choices=DriverZoneJobOfferType.choices,
-        blank=True,
-    )
-    job_contract_type = models.CharField(
-        max_length=40,
-        choices=DriverZoneJobContractType.choices,
-        blank=True,
-    )
-    job_requirements = models.TextField(blank=True)
-    job_responsibilities = models.TextField(blank=True)
-    job_work_mode = models.CharField(
-        max_length=32,
-        choices=DriverZoneJobWorkMode.choices,
-        blank=True,
-    )
-    job_work_system = models.CharField(max_length=120, blank=True)
-    job_salary = models.CharField(max_length=120, blank=True)
-    job_salary_min = models.PositiveIntegerField(null=True, blank=True)
-    job_salary_max = models.PositiveIntegerField(null=True, blank=True)
-    job_benefits = models.TextField(blank=True)
-    job_application_deadline = models.DateField(null=True, blank=True)
-    is_remote_recruitment = models.BooleanField(default=False)
-    job_experience_level = models.CharField(
-        max_length=40,
-        choices=DriverZoneJobExperienceLevel.choices,
         blank=True,
     )
     tags = models.ManyToManyField(
@@ -187,8 +141,6 @@ class DriverZonePost(models.Model):
         blank=True,
     )
     published_at = models.DateTimeField(null=True, blank=True)
-    expires_at = models.DateTimeField(null=True, blank=True)
-    job_offer_expiry_notified_at = models.DateTimeField(null=True, blank=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
     reviewed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -206,7 +158,6 @@ class DriverZonePost(models.Model):
     rating_average = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     rating_count = models.PositiveIntegerField(default=0)
     view_count = models.PositiveIntegerField(default=0)
-    cta_click_count = models.PositiveIntegerField(default=0)
     report_count = models.PositiveIntegerField(default=0)
     is_featured = models.BooleanField(default=False)
 
@@ -284,56 +235,12 @@ class DriverZonePost(models.Model):
                 name="dz_post_alert_exp_idx",
             ),
             models.Index(
-                fields=("status", "kind", "employer_verification_status"),
-                name="dz_post_emp_status_idx",
-            ),
-            models.Index(
-                fields=("status", "kind", "job_offer_type"),
-                name="dz_post_job_type_idx",
-            ),
-            models.Index(
-                fields=("status", "kind", "job_contract_type"),
-                name="dz_post_job_contract_idx",
-            ),
-            models.Index(
-                fields=("status", "kind", "job_work_mode"),
-                name="dz_post_work_mode_idx",
-            ),
-            models.Index(
-                fields=("status", "kind", "job_experience_level"),
-                name="dz_post_exp_level_idx",
-            ),
-            models.Index(
-                fields=("status", "kind", "job_salary_min"),
-                name="dz_post_salary_min_idx",
-            ),
-            models.Index(
-                fields=("status", "kind", "job_salary_max"),
-                name="dz_post_salary_max_idx",
-            ),
-            models.Index(
-                fields=("status", "kind", "job_application_deadline"),
-                name="dz_post_job_deadline_idx",
-            ),
-            models.Index(
-                fields=("status", "kind", "expires_at"),
-                name="dz_post_expiry_idx",
-            ),
-            models.Index(
-                fields=("kind", "status", "job_offer_expiry_notified_at"),
-                name="dz_post_job_exp_notif_idx",
-            ),
-            models.Index(
                 fields=("status", "kind", "rating_average"),
                 name="dz_post_rating_avg_idx",
             ),
             models.Index(
                 fields=("status", "kind", "view_count"),
                 name="dz_post_view_count_idx",
-            ),
-            models.Index(
-                fields=("status", "kind", "cta_click_count"),
-                name="dz_post_cta_click_idx",
             ),
             models.Index(
                 fields=("status", "kind", "is_featured"),
@@ -359,7 +266,3 @@ class DriverZonePost(models.Model):
         self.reviewed_by = reviewer
         self.reviewed_at = now
         self.published_at = published_at or now
-        if self.kind == DriverZonePostKind.JOB_OFFER and not self.expires_at:
-            self.expires_at = self.published_at + timedelta(
-                days=DRIVER_ZONE_JOB_OFFER_DEFAULT_EXPIRY_DAYS,
-            )

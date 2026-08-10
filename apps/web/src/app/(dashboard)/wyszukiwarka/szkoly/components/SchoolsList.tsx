@@ -126,8 +126,8 @@ export const SchoolsList = ({
                             className="border-warning bg-card text-foreground rounded-md border border-l-4 p-3 text-sm"
                         >
                             {radiusKm
-                                ? `W promieniu ${radiusKm} km nie ma żadnej szkoły, więc pokazujemy najbliższe poza nim — od najbliższej.`
-                                : 'W wybranym promieniu nie ma żadnej szkoły, więc pokazujemy najbliższe poza nim — od najbliższej.'}
+                                ? `W promieniu ${radiusKm} km nie ma żadnej szkoły, więc pokazujemy najbliższe poza nim, od najbliższej.`
+                                : 'W wybranym promieniu nie ma żadnej szkoły, więc pokazujemy najbliższe poza nim, od najbliższej.'}
                         </p>
                     ) : null}
 

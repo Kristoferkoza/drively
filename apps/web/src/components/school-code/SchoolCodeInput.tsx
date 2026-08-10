@@ -54,6 +54,7 @@ export const SchoolCodeInput = () => {
     return (
         <Form {...form}>
             <form
+                method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="bg-card border-border space-y-4 rounded-lg border p-5"
@@ -114,10 +115,10 @@ export const SchoolCodeInput = () => {
 
                 <Button
                     type="submit"
+                    icon={Send}
                     disabled={pending || !form.formState.isValid}
                     className="w-full sm:w-auto"
                 >
-                    <Send className="size-4 shrink-0" />
                     {pending ? 'Wysyłanie...' : 'Wyślij'}
                 </Button>
             </form>

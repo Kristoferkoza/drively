@@ -4,15 +4,11 @@ import pytest
 from django.utils import timezone
 
 from apps.driver_zone.choices import (
-    DriverZoneContentReportReason,
     DriverZonePostKind,
     DriverZonePostStatus,
     DriverZoneSubmissionRejectionReason,
 )
-from apps.driver_zone.models import (
-    DriverZoneContentReport,
-    DriverZonePost,
-)
+from apps.driver_zone.models import DriverZonePost
 from tests.driver_zone.helpers import (
     authenticated_client,
     create_post,
@@ -38,8 +34,8 @@ def test_staff_user_can_read_driver_zone_moderation_stats():
         published_at=None,
     )
     create_post(
-        kind=DriverZonePostKind.JOB_OFFER,
-        title="Oferta czekająca w statystykach",
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        title="Aktualność czekająca w statystykach",
         status=DriverZonePostStatus.PENDING,
         published_at=None,
     )
@@ -67,20 +63,6 @@ def test_staff_user_can_read_driver_zone_moderation_stats():
         status=DriverZonePostStatus.ARCHIVED,
         reviewed_at=now - timedelta(hours=6),
     )
-    reported_post = create_post(
-        title="Materiał z największą liczbą zgłoszeń",
-        report_count=2,
-    )
-    DriverZoneContentReport.objects.create(
-        user=create_user(email="stats-reporter-one@example.com"),
-        post=reported_post,
-        reason=DriverZoneContentReportReason.SPAM,
-    )
-    DriverZoneContentReport.objects.create(
-        user=create_user(email="stats-reporter-two@example.com"),
-        post=reported_post,
-        reason=DriverZoneContentReportReason.OUTDATED,
-    )
     DriverZonePost.objects.filter(pk=published_post.pk).update(
         created_at=now - timedelta(hours=6),
     )
@@ -97,23 +79,14 @@ def test_staff_user_can_read_driver_zone_moderation_stats():
     assert response.status_code == 200
     assert response.data["pendingSubmissionsCount"] == 2
     assert response.data["changesRequestedCount"] == 1
-    assert response.data["reportedPostsCount"] == 1
-    assert response.data["openReportsCount"] == 2
-    assert response.data["publishedLast7DaysCount"] == 2
+    assert response.data["publishedLast7DaysCount"] == 1
     assert response.data["rejectedLast7DaysCount"] == 1
     assert response.data["archivedLast7DaysCount"] == 1
     assert response.data["averageReviewHours"] == 4.0
     assert response.data["oldestPendingSubmissionCreatedAt"] is not None
-    assert response.data["mostReportedPost"] == {
-        "uuid": str(reported_post.uuid),
-        "title": "Materiał z największą liczbą zgłoszeń",
-        "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-        "kindLabel": "Materiał edukacyjny",
-        "reportCount": 2,
-    }
     pending_by_kind = {item["value"]: item["count"] for item in response.data["pendingByKind"]}
     assert pending_by_kind[DriverZonePostKind.EDUCATIONAL_MATERIAL] == 1
-    assert pending_by_kind[DriverZonePostKind.JOB_OFFER] == 1
+    assert pending_by_kind[DriverZonePostKind.LEGAL_UPDATE] == 1
     assert response.data["rejectionReasons"] == [
         {
             "value": DriverZoneSubmissionRejectionReason.WRONG_CATEGORY,

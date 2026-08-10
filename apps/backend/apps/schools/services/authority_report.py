@@ -3,11 +3,11 @@
 Art. 27 ust. 1 ustawy o kierujących pojazdami obliges the head of a driving
 school to notify the starosta:
 
-* pkt 1 — the list of course participants and the date of the first class, no
+* pkt 1, the list of course participants and the date of the first class, no
   later than the next working day after the course starts,
-* pkt 3 — the date of the internal exam, three days ahead,
-* pkt 4 — participants' data within 14 days of the course ending,
-* pkt 6 — an annual report on the courses run, by 31 January.
+* pkt 3, the date of the internal exam, three days ahead,
+* pkt 4, participants' data within 14 days of the course ending,
+* pkt 6, an annual report on the courses run, by 31 January.
 
 The product generates the document; the school files it. That mirrors the
 existing decision on PKK: we do not pretend to have an integration that does
@@ -33,6 +33,7 @@ from ..models import (
     TheorySession,
 )
 from ..presenters.users import get_user_display_name
+from .print_templates import working_layout_label
 
 REPORTING_WINDOW_DAYS = 14
 # How far back the pkt 4 report looks. The obligation itself lasts 14 days; the
@@ -41,10 +42,7 @@ REPORTING_WINDOW_DAYS = 14
 # forever would soon be mostly filed cases and nobody would read it.
 REPORTING_LOOKBACK_DAYS = 30
 
-REPORT_VERSION = (
-    "zgłoszenie do starosty · układ roboczy v1 (2026-07) — "
-    "oczekuje na potwierdzenie praktyków OSK"
-)
+REPORT_VERSION = working_layout_label("zgłoszenie do starosty")
 
 
 def _person_row(enrollment):
@@ -183,7 +181,7 @@ def build_annual_report(membership, *, year):
     it would only be a second place to get it wrong.
 
     A course still running at the turn of the year appears as started and not
-    yet finished — that is the truth about it, and the report says so instead of
+    yet finished, that is the truth about it, and the report says so instead of
     forcing every row into a closed/completed shape.
     """
     started = CourseEnrollment.objects.filter(

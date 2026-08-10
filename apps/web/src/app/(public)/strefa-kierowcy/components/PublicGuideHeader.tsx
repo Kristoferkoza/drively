@@ -33,14 +33,14 @@ export const PublicGuideHeader = ({
         </div>
 
         {action && (
-            <Button asChild size="sm" variant="outline">
-                <Link href={action.href}>
-                    {action.label}
-                    <ArrowRight
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
-                </Link>
+            <Button
+                asChild
+                size="sm"
+                variant="outline"
+                icon={ArrowRight}
+                iconPosition="end"
+            >
+                <Link href={action.href}>{action.label}</Link>
             </Button>
         )}
     </header>

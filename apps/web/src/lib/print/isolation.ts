@@ -4,7 +4,7 @@
  * The `(dashboard)` layout is an `h-screen` flex with an inner `overflow-auto`
  * container. Without isolation the browser prints the sidebar and bottom
  * navigation onto the document and clips it to roughly one viewport, because
- * the scroll container — not the page — bounds the printable box. Hiding
+ * the scroll container, not the page, bounds the printable box. Hiding
  * everything but the document root and lifting that root out of the scroll
  * container is what keeps a multi-page document whole.
  *

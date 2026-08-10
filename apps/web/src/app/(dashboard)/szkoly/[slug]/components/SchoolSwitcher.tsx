@@ -24,7 +24,7 @@ interface SchoolSwitcherProps {
 // IDENT-03: someone who works at two schools should not have to walk back out of
 // the panel to reach the other one. Which school a page shows is still decided
 // by the slug in its URL and re-checked against the membership on every request
-// — this only saves the walk, it does not carry any authority of its own.
+//, this only saves the walk, it does not carry any authority of its own.
 //
 // One membership means nothing to switch between, so the control stays out of
 // the way entirely rather than rendering a menu with a single entry.
@@ -43,15 +43,13 @@ export const SchoolSwitcher = ({
             <DropdownMenuTrigger asChild>
                 <Button
                     variant="outline"
+                    icon={ChevronsUpDown}
+                    iconPosition="end"
                     className="w-full justify-between sm:w-auto"
                 >
                     <span className="truncate">
                         {active?.schoolName ?? 'Wybierz szkołę'}
                     </span>
-                    <ChevronsUpDown
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
                 </Button>
             </DropdownMenuTrigger>
 

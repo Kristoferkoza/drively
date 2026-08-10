@@ -6,7 +6,8 @@ import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { formatCountPl, pluralizePl } from '@/utils/pluralizePl';
 
-import { getSchoolAccessOrNotFound } from '../lib/access';
+import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
+import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { StaffAreaShell } from './components/StaffAreaShell';
 import { StaffList } from './components/StaffList';
 import { getSchoolStaff } from './lib/api';
@@ -26,10 +27,18 @@ const StaffPage = async ({
     const { slug } = await params;
     const { szukaj, rola, sortowanie, status, dostep, limit, offset } =
         await loadStaffListSearchParams(searchParams);
-    const { canManageStaff, canManageStaffPermissions, schoolDetails } =
-        await getSchoolAccessOrNotFound(slug, {
-            requireCapabilitiesAny: ['staff:view'],
-        });
+    const access = await getSchoolAccessOrForbidden(slug, {
+        requireCapabilitiesAny: ['staff:view'],
+    });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+    const { canManageStaff, canManageStaffPermissions, schoolDetails } = access;
 
     const staff = await getSchoolStaff(slug, {
         search: szukaj,

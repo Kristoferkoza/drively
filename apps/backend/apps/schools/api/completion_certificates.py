@@ -107,7 +107,7 @@ class SchoolStudentCompletionCertificateDocumentView(APIView):
 
     Art. 27 allows electronic course records except the certificate itself, so
     this sheet is the only form the law recognises. Reading it needs no more
-    than reading the student's paperwork — but there is nothing to read until
+    than reading the student's paperwork, but there is nothing to read until
     the manager has issued the certificate, and the service says so with a 404
     rather than rendering an unsigned lookalike.
     """

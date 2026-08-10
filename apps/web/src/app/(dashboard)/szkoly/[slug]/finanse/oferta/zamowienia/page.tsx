@@ -10,7 +10,11 @@ import {
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../../lib/access';
+import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
 import { ServiceOrdersSection } from './components/ServiceOrdersSection';
 import { getSchoolServiceOrders } from './lib/api';
 import { loadSchoolServiceOrdersSearchParams } from './lib/searchParams';
@@ -32,9 +36,17 @@ const SchoolServiceOrdersPage = async ({
     const { szukaj, status, realizacja, typ, sposob, limit, offset } =
         parsedSearchParams;
 
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['finances:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
     const ordersResponse = await getSchoolServiceOrders(slug, {
         search: szukaj,
         status,

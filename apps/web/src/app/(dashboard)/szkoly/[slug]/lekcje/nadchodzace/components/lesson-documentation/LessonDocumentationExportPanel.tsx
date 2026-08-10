@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Download, ExternalLink, FileText, Printer } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 import { formatDateTime } from '@/lib/formatters/date';
 import type { LessonDocumentationExportPayload } from '@/lib/lesson/documentation-schemas';
@@ -205,33 +204,28 @@ export const LessonDocumentationExportPanel = ({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={!canExport || pending}
+                            icon={Download}
+                            loading={pending}
+                            disabled={!canExport}
                             onClick={onPrepare}
                         >
-                            {pending ? (
-                                <Spinner />
-                            ) : (
-                                <Download
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
-                            )}
                             Przygotuj wydruk
                         </Button>
                         <Button
                             type="button"
                             variant="outline"
                             size="sm"
+                            icon={Printer}
                             disabled={!exportPayload || pending}
                             onClick={printPreparedPayload}
                         >
-                            <Printer className="size-4" aria-hidden="true" />
                             Drukuj z dialogu
                         </Button>
                         <Button
                             asChild
                             variant="outline"
                             size="sm"
+                            icon={ExternalLink}
                             className={
                                 canExport && !pending
                                     ? undefined
@@ -244,10 +238,6 @@ export const LessonDocumentationExportPanel = ({
                                 target="_blank"
                                 rel="noreferrer"
                             >
-                                <ExternalLink
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
                                 Otwórz widok wydruku
                             </Link>
                         </Button>

@@ -17,7 +17,7 @@ import { useThemeColors } from '@/theme/useThemeColors';
 const CONSEQUENCES = [
     'Stracisz dostęp do kursów, jazd i dokumentów.',
     'Szkoła zachowa dane wymagane przepisami o prowadzeniu kursu.',
-    'Tej operacji nie cofniemy — nowe konto zaczyna od zera.',
+    'Tej operacji nie cofniemy, nowe konto zaczyna od zera.',
 ];
 
 /**
@@ -111,7 +111,7 @@ export default function DeleteAccountScreen() {
                     />
                 </Field>
                 <Text className="text-sm text-muted-foreground">
-                    Konto założone przez Google albo Facebooka nie ma hasła —
+                    Konto założone przez Google albo Facebooka nie ma hasła,
                     zostaw to pole puste.
                 </Text>
 

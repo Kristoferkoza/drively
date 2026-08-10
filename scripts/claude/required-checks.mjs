@@ -29,12 +29,15 @@ const GATES = {
     "node scripts/claude/validate-token-parity.test.mjs",
     "node scripts/claude/validate-notification-parity.test.mjs",
     "node scripts/claude/validate-notification-channel-parity.test.mjs",
+    "node scripts/claude/validate-print-template-parity.test.mjs",
+    "node scripts/claude/validate-no-em-dash.test.mjs",
     "node scripts/claude/preflight.test.mjs",
     "node scripts/claude/sanitize-secrets.test.mjs",
     "node scripts/claude/lan-proxy.test.mjs",
     "node scripts/claude/measure-path-budgets.test.mjs",
     "node scripts/claude/android-drive.test.mjs",
     "node scripts/claude/faza7-sweep.test.mjs",
+    "node scripts/claude/faza7-api-probe.test.mjs",
     "node .claude/hooks/checkpoint-work.test.mjs",
     "node .claude/hooks/language-guard.test.mjs",
     "node .claude/hooks/pr-policy-guard.test.mjs",
@@ -45,6 +48,8 @@ const GATES = {
     "node scripts/claude/validate-token-parity.mjs",
     "node scripts/claude/validate-notification-parity.mjs",
     "node scripts/claude/validate-notification-channel-parity.mjs",
+    "node scripts/claude/validate-print-template-parity.mjs",
+    "node scripts/claude/validate-no-em-dash.mjs",
     "node scripts/claude/validate-commission-rate.mjs",
   ],
   backendFast: ["scripts/claude/backend-worktree-check.ps1 test-fast <dotknięte testy>", "scripts/claude/backend-worktree-check.ps1 check"],
@@ -129,7 +134,7 @@ export function requiredChecksForFiles(files) {
   // stated in PRODUCT.md and charged in code, so editing the prose alone still
   // has something to check.
   if (!areas.size && !gates.size) {
-    notes.push("Zmiany wyłącznie w dokumentacji/innych plikach — brak obowiązkowych bramek poza spójnością PR-a.");
+    notes.push("Zmiany wyłącznie w dokumentacji/innych plikach, brak obowiązkowych bramek poza spójnością PR-a.");
   }
 
   return {

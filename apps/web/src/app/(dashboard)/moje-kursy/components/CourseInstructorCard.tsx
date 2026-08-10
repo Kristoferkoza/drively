@@ -23,9 +23,13 @@ export const CourseInstructorCard = ({
             <p className="font-bold">{instructor.name}</p>
 
             {instructor.phone && (
-                <Button variant="outline" className="w-full" asChild>
+                <Button
+                    variant="outline"
+                    className="w-full"
+                    asChild
+                    icon={Phone}
+                >
                     <a href={`tel:${instructor.phone.replace(/\s/g, '')}`}>
-                        <Phone className="size-4 shrink-0" aria-hidden="true" />
                         Zadzwoń do instruktora
                     </a>
                 </Button>

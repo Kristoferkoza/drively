@@ -6,7 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
 import {
     getMyInstructorAvailability,
     getSchoolCalendarInstructorPreferences,
@@ -19,6 +22,7 @@ import {
     previewMyAvailabilityDateExceptionsAction,
     updateMyAvailabilityAction,
 } from '../../lib/availability-actions';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { ExtraAvailabilityEditor } from '../dodatkowa-dostepnosc/components/ExtraAvailabilityEditor';
 import { VacationLeaveEditor } from '../urlopy/components/VacationLeaveEditor';
@@ -36,9 +40,17 @@ const MySchedulePage = async ({
 }) => {
     const { slug } = await params;
 
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['action:manage_own_availability'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
     const [
         availability,
         instructorPreferences,

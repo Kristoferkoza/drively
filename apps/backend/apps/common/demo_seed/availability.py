@@ -277,7 +277,7 @@ def create_demo_availability(*, school, memberships, now, scenario_key: str = ""
             school=membership.school,
             instructor=membership,
             weekly_slots=weekly_slots,
-            note="Stała dostępność instruktora w seedzie demo.",
+            note="Stała dostępność w godzinach pracy szkoły.",
         )
 
     for membership_key, weekly_slots in SECONDARY_SCHOOL_WEEKLY_SLOTS.items():

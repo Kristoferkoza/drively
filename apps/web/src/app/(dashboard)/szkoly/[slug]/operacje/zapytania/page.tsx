@@ -4,7 +4,10 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { canAccessStudentOperations } from '../../shared/lib/schoolAreaNavigation';
 import { StudentLeadsBoard } from './StudentLeadsBoard';
@@ -25,15 +28,23 @@ const SchoolStudentLeadsPage = async ({
     const { slug } = await params;
     const { zamkniete } = await searchParams;
     const showClosed = zamkniete === '1';
-    const { schoolDetails } = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+    const { schoolDetails } = access;
     if (!canAccessStudentOperations(schoolDetails)) {
         return (
             <SchoolAreaForbidden
                 schoolSlug={slug}
-                title="Zapytania kursantów są poza Twoim zakresem"
-                description="To kolejka prowadzona przez sekretariat. Poproś właściciela o uprawnienie „Kursanci: zarządzanie”, jeśli masz odpowiadać na zapytania."
+                denied="tab:operations:inquiries"
             />
         );
     }

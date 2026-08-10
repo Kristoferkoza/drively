@@ -23,10 +23,10 @@ file named in the item's `Spec` column.
 
 A queue row carries its own gates: `N3` says whether an agent may start without a
 human, `Depends-on` lists full IDs, `Slice` gives the exact slice count, and
-`Dowód` holds the merged PR number (e.g. `#238`) — never a branch name, never a
+`Dowód` holds the merged PR number (e.g. `#238`), never a branch name, never a
 raw SHA. The PR number is known the moment `gh pr create` returns, so a slice
 records its evidence and flips its row to ✅ in that same PR (create the PR, write
-`(#N)` into `Dowód`, push, merge) — no separate SHA-carrying follow-up PR. `Dowód`
+`(#N)` into `Dowód`, push, merge), no separate SHA-carrying follow-up PR. `Dowód`
 never carries a dependency: a cell naming a precondition is not evidence of
 progress.
 
@@ -105,9 +105,9 @@ not keep.
   a pre-commit hook) is a false positive and belongs in `apps/web/knip.json`
   under `ignoreDependencies`, not in the bin.
 - **Un-exporting is the cheap half of the job.** Once a symbol is local, ESLint
-  reports it if nothing uses it at all — that is the list worth deleting.
+  reports it if nothing uses it at all, that is the list worth deleting.
 
-## Language split (PL/EN) — check before every commit
+## Language split (PL/EN), check before every commit
 
 Full rules: `docs/development/language-convention.md`. The table is here so the
 rule cannot be missed by not opening that file.
@@ -134,14 +134,14 @@ Three traps that have already cost a correction:
    and is English. The same line can legitimately hold both: an English comment
    quoting a Polish label is correct.
 2. **Test names follow the code, not the product.** `it('sets 12px text')`, not
-   `it('ma tekst 12 px')` — even when every assertion is about Polish copy.
+   `it('ma tekst 12 px')`: even when every assertion is about Polish copy.
 3. **The boundary is `git log` in English, GitHub in Polish.** The same change
    is described twice, in two languages, on purpose.
 
 The convention is forward-only: it does not ask you to sweep existing
 non-conforming code (that is `L26-STD-02`), but everything **you** add or
 rewrite conforms. Before finishing a change, re-read your own diff for comments
-and test names — that is where this rule gets broken, not in identifiers.
+and test names, that is where this rule gets broken, not in identifiers.
 
 ## Mandatory routing
 
@@ -175,11 +175,11 @@ Claude may create commits, push only `claude/*`, and create/update PR metadata.
 `git pull` is allowed for keeping a branch current. Prefer `--ff-only`: a pull
 that cannot fast-forward means the history diverged, and resolving that is a
 decision to surface, not to merge away silently. Never pull straight into `main`
-to publish someone else's work — updating a local `main` is fine, landing
+to publish someone else's work, updating a local `main` is fine, landing
 changes is not.
 
 Merging is allowed only on an explicit human instruction in the current
-conversation, and only through `gh pr merge` — never a local merge into `main`
+conversation, and only through `gh pr merge`: never a local merge into `main`
 followed by a push. Approval covers the PR it was given for and does not carry
 over to the next one. `main` has no branch protection on this repository, so this
 instruction is the only gate that exists.
@@ -202,18 +202,18 @@ only: nothing else on the "may never" list is relaxed by running unattended, and
 a decision the row needs is a stop, not a judgment call the session may make for
 the owner.
 
-There is no GitHub CI — the Actions workflow was removed on the owner's
+There is no GitHub CI, the Actions workflow was removed on the owner's
 instruction because billing left it permanently red without ever gating a merge.
 Local gates are authoritative: the relevant `pnpm nx check` / `pnpm nx test`
 targets and the `scripts/claude/*` validators. Before merging, report those local
 results; a PR whose local gates pass may be merged. Do not wait for, or re-raise,
-any GitHub check state — there is none.
+any GitHub check state, there is none.
 
 ## Secrets and data
 
 Secrets, credentials, tenant isolation, dependency installation and the seed
 rule live in `.claude/rules/security.md`. That file has no `paths` frontmatter,
-so it is already in context — repeating it here is exactly the duplication this
+so it is already in context, repeating it here is exactly the duplication this
 document forbids.
 
 ## Agent discipline
@@ -226,7 +226,7 @@ document forbids.
 - A PR is one coherent, reviewable change that delivers real working behavior:
   the feature plus its tests and documentation, complete enough that merging it
   leaves the product in a working state. Size is not a gate. Never split a change
-  into a PR that does not stand on its own — a slice that only compiles, or that
+  into a PR that does not stand on its own, a slice that only compiles, or that
   needs its successor to be useful, costs more review than the large PR it was
   meant to avoid.
 - Split when the change genuinely contains separate concerns (a schema migration
@@ -235,6 +235,6 @@ document forbids.
   contains; let the human decide whether to split it.
 - Do not add a `Co-Authored-By` trailer or other AI authorship attribution to
   commits or PRs. Write commit messages in English and PR descriptions with
-  their narrative headings in Polish — `git log` is English, GitHub is Polish
+  their narrative headings in Polish, `git log` is English, GitHub is Polish
   (`docs/development/language-convention.md`). Keep only required
   machine-readable metadata keys and values unchanged.

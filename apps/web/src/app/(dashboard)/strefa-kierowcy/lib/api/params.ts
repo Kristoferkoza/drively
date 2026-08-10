@@ -28,12 +28,6 @@ export interface DriverZonePostsParams extends DriverZonePaginationParams {
     legalScope?: string;
     legalImpactLevel?: string;
     legalAlertOnly?: boolean;
-    employerVerificationStatus?: string;
-    jobOfferType?: string;
-    jobContractType?: string;
-    jobWorkMode?: string;
-    jobExperienceLevel?: string;
-    jobSalaryRange?: string;
     sort?: DriverZonePostSort | string;
 }
 
@@ -66,12 +60,6 @@ export const buildDriverZonePostsParams = ({
     legalScope,
     legalImpactLevel,
     legalAlertOnly,
-    employerVerificationStatus,
-    jobOfferType,
-    jobContractType,
-    jobWorkMode,
-    jobExperienceLevel,
-    jobSalaryRange,
     sort,
     limit,
     offset,
@@ -97,11 +85,5 @@ export const buildDriverZonePostsParams = ({
     legalScope,
     legalImpactLevel,
     legalAlertOnly,
-    employerVerificationStatus,
-    jobOfferType,
-    jobContractType,
-    jobWorkMode,
-    jobExperienceLevel,
-    jobSalaryRange,
     sort,
 });

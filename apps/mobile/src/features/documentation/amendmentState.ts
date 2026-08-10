@@ -21,7 +21,7 @@ export function validateAmendment(draft: AmendmentDraft): string | null {
     if (!draft.fieldName) return 'Wybierz pole, które ma być poprawione.';
     if (!draft.newValue.trim()) return 'Podaj nową wartość.';
     if (draft.reason.trim().length < MIN_REASON_LENGTH) {
-        return 'Opisz powód korekty pełnym zdaniem — ktoś będzie to czytał, oceniając, czy zmiana była zasadna.';
+        return 'Opisz powód korekty pełnym zdaniem, ktoś będzie to czytał, oceniając, czy zmiana była zasadna.';
     }
     return null;
 }

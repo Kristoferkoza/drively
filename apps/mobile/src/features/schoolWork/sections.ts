@@ -19,7 +19,7 @@ import { type SchoolModule } from '@/lib/permissions/workPermissions';
 // lucide identifier, and the route segment under /szkola/. Screens land in the
 // D-G stacks; until then a slug routes to the shared "w przygotowaniu" screen.
 //
-// The registry marks `operations` as web-only — the operations hub is a desk
+// The registry marks `operations` as web-only, the operations hub is a desk
 // workflow, and mobile reaches the same items from the lesson and student
 // screens. That difference is stated there, not discovered here.
 type SchoolWorkPresentation = {

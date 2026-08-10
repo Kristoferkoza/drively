@@ -101,29 +101,27 @@ export const AvailabilityDateExceptionRow = ({
                     type="button"
                     variant="ghost"
                     size="sm"
+                    icon={ChevronDown}
+                    iconPosition="end"
+                    iconClassName={cn(
+                        'transition-transform',
+                        isOpen && 'rotate-180',
+                    )}
                     onClick={onToggleOpen}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                 >
                     {isOpen ? 'Zwiń' : 'Zmień'}
-                    <ChevronDown
-                        className={cn(
-                            'size-4 transition-transform',
-                            isOpen && 'rotate-180',
-                        )}
-                        aria-hidden="true"
-                    />
                 </Button>
 
                 <Button
                     type="button"
                     variant="outline"
                     size="circle"
+                    icon={Trash2}
                     onClick={() => onRemove(index)}
                     aria-label={labels.removeAriaLabel}
-                >
-                    <Trash2 className="size-4 shrink-0" aria-hidden="true" />
-                </Button>
+                ></Button>
             </div>
 
             {/* Hidden, never unmounted: the action reads the submitted FormData
@@ -174,10 +172,10 @@ export const AvailabilityDateExceptionRow = ({
                     <Button
                         type="button"
                         variant="ghost"
+                        icon={Clock3}
                         className="w-full justify-start sm:w-auto"
                         onClick={setFullDayLeave}
                     >
-                        <Clock3 className="size-4" aria-hidden="true" />
                         {labels.fullDayShortcut}
                     </Button>
                 )}

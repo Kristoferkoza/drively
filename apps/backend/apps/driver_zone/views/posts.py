@@ -1,30 +1,20 @@
-from urllib.parse import urlparse
-
-from django.shortcuts import redirect
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.throttling import AtomicScopedRateThrottle
 from apps.driver_zone.constants import PUBLIC_CONTENT_THROTTLE_SCOPE
 from apps.driver_zone.selectors.posts import (
     DriverZonePostFilters,
     get_driver_zone_post_page,
     get_published_driver_zone_post_by_uuid,
 )
-from apps.driver_zone.services.analytics import (
-    increment_driver_zone_post_cta_click,
-    increment_driver_zone_post_view,
-)
+from apps.driver_zone.services.analytics import increment_driver_zone_post_view
 
 from ..serializers import DriverZonePostListResponseSerializer, DriverZonePostSerializer
-from .helpers import (
-    get_driver_zone_post_cta_url,
-    serialize_driver_zone_post,
-    serialize_driver_zone_posts,
-)
+from .helpers import serialize_driver_zone_post, serialize_driver_zone_posts
 
 
 @extend_schema(responses=DriverZonePostListResponseSerializer)
@@ -39,7 +29,7 @@ class DriverZonePostListView(APIView):
     # `public_discovery` rather than the shared `anon` bucket: that budget was
     # sized for a whole site's reading through one server-rendering address
     # (SEC-10), which is exactly the traffic a public guide page produces.
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request):
@@ -84,18 +74,6 @@ class DriverZonePostListView(APIView):
                 legal_scope=request.query_params.get("legalScope", ""),
                 legal_impact_level=request.query_params.get("legalImpactLevel", ""),
                 legal_alert_only=request.query_params.get("legalAlertOnly") == "true",
-                employer_verification_status=request.query_params.get(
-                    "employerVerificationStatus",
-                    "",
-                ),
-                job_offer_type=request.query_params.get("jobOfferType", ""),
-                job_contract_type=request.query_params.get("jobContractType", ""),
-                job_work_mode=request.query_params.get("jobWorkMode", ""),
-                job_experience_level=request.query_params.get(
-                    "jobExperienceLevel",
-                    "",
-                ),
-                job_salary_range=request.query_params.get("jobSalaryRange", ""),
                 sort=request.query_params.get("sort", ""),
                 featured_only=request.query_params.get("featuredOnly") == "true",
             ),
@@ -112,7 +90,7 @@ class DriverZonePostListView(APIView):
 @extend_schema(responses=DriverZonePostSerializer)
 class DriverZonePostDetailView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request, post_uuid):
@@ -124,33 +102,3 @@ class DriverZonePostDetailView(APIView):
         increment_driver_zone_post_view(post)
 
         return serialize_driver_zone_post(request=request, post=post)
-
-
-@extend_schema(responses={302: None})
-class DriverZonePostCtaRedirectView(APIView):
-    # Public since L26-DZ-04 slice 2/3. The target is a public address the post
-    # already names, and the click is counted the same way for everyone: a
-    # source link that answers 401 turns a readable article into a dead end.
-    permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
-    throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
-
-    def get(self, request, post_uuid):
-        post = get_published_driver_zone_post_by_uuid(post_uuid)
-        if not post:
-            raise NotFound()
-
-        target_url = get_driver_zone_post_cta_url(
-            post,
-            request.query_params.get("target", ""),
-        )
-        if not target_url:
-            raise NotFound()
-
-        parsed = urlparse(target_url)
-        if parsed.scheme not in ("http", "https"):
-            raise NotFound()
-
-        increment_driver_zone_post_cta_click(post)
-
-        return redirect(target_url)

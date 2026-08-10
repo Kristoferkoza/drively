@@ -6,7 +6,7 @@ import { useSession } from '@/lib/auth/session';
 import { saveTokens } from '@/lib/auth/storage';
 import { fireEvent, renderWithProviders, screen } from '@/test';
 
-// Reads the session context, so it only renders inside the provider stack —
+// Reads the session context, so it only renders inside the provider stack,
 // exercises SessionProvider + the mocked SecureStore together.
 function SessionProbe() {
     const { status, storageFailed, retryStorage } = useSession();

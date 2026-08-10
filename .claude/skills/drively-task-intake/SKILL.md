@@ -9,23 +9,23 @@ Wykonaj przed pierwszym commitem nowego zadania:
 
 1. Przeczytaj wiersz zadania w `docs/backlog/launch-2026.md` oraz wyłącznie
    dokument wskazany w jego kolumnie `Spec`.
-2. **Bramka autonomii — kolumna `N3`.** `nie` = zadanie wymaga decyzji człowieka
+2. **Bramka autonomii, kolumna `N3`.** `nie` = zadanie wymaga decyzji człowieka
    przed startem (ADR, wybór technologii, wybór providera): **nie zaczynaj**,
    zapisz powód i wybierz następne. `częściowo` = zacznij wyłącznie tę część,
    która nie czeka na decyzję, i nazwij granicę w `Next-slice`. `tak` = wolno
    zacząć samodzielnie.
 3. Zależności: każdy ID w kolumnie `Depends-on` musi mieć stan ✅ (albo jego
-   slice'y muszą być zmergowane — sprawdź `Slice` i numer PR w `Dowód`).
+   slice'y muszą być zmergowane, sprawdź `Slice` i numer PR w `Dowód`).
    Niezaspokojona zależność = pomiń zadanie i zapisz powód. `none` znaczy brak
    zależności, nie „nie wiadomo".
 4. **`Dowód` nie jest zależnością i odwrotnie.** Komórka `Dowód` opisuje, co jest
    na `main`; jeśli nazywa warunek wstępny („istniejący silnik slotów"), to nie
-   jest dowód postępu — traktuj zadanie jako niezaczęte.
+   jest dowód postępu, traktuj zadanie jako niezaczęte.
 5. Capability: `node scripts/claude/required-checks.mjs --task <ID>`.
    Zadanie web wymagające browser QA wybieraj tylko, gdy Playwright działa
    (`node scripts/claude/diagnose-playwright-mcp.mjs` → `status: ok`); brak
    capability = pomiń zadanie, zapisz powód, wybierz następne.
-   Komenda kończy się `exit 1`, gdy ID nie ma wiersza — to literówka, nie
+   Komenda kończy się `exit 1`, gdy ID nie ma wiersza: to literówka, nie
    zielone światło.
 6. Zakres: wypisz co wchodzi w slice i co jest jawnie poza zakresem
    (oportunistyczne poprawki, refaktory, sąsiednie ekrany). Poza zakresem
@@ -39,7 +39,7 @@ Wykonaj przed pierwszym commitem nowego zadania:
    realnego zakresu; jeśli się nie zgadza, **popraw kolejkę w pierwszym PR-ze**,
    zamiast pozwolić totalowi dryfować w locie (`L26-DOC-03` dryfnął z `3/3` na
    `3/4`). Nigdy `n/?`.
-10. Każdy slice **zapisuje swój stan w `docs/backlog/launch-2026.md`** — `Stan`,
+10. Każdy slice **zapisuje swój stan w `docs/backlog/launch-2026.md`**: `Stan`,
     `Slice` i `Dowód` (numer zmergowanego PR-a, np. `#238`, nie SHA ani nazwa
     brancha). Numer PR jest znany od `gh pr create`, więc zamykaj wiersz na ✅ w
     tym samym PR-ze (utwórz PR → wpisz `(#N)` w `Dowód` → push → merge), bez

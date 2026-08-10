@@ -8,7 +8,7 @@ def build_school_media_throttle_ident(user_pk, school_pk):
 
     Both sides key on the school's primary key rather than on the URL segment:
     the segment accepts the uuid and the slug alike (L26-STD-03), and two
-    spellings of one school must never mean two budgets — or, worse, a limit
+    spellings of one school must never mean two budgets, or, worse, a limit
     that counts under one spelling and reports "available" under the other.
     """
 

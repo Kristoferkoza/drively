@@ -84,7 +84,7 @@ export function SignaturePanel({
                     onPress={() =>
                         confirm(
                             'Potwierdzenie kursanta',
-                            'Ten podpis składa KURSANT, nie instruktor. Jeśli trzymasz telefon jako instruktor — oddaj go kursantowi.',
+                            'Ten podpis składa KURSANT, nie instruktor. Jeśli trzymasz telefon jako instruktor, oddaj go kursantowi.',
                             'Potwierdzam jako kursant',
                             onSignStudent,
                         )

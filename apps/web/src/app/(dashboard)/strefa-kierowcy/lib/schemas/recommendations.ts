@@ -4,7 +4,6 @@ import { driverZonePostSchema } from './posts';
 
 const driverZoneRecommendationSectionIdSchema = z.enum([
     'MATERIALS',
-    'JOB_OFFERS',
     'LEGAL_UPDATES',
 ]);
 
@@ -15,8 +14,6 @@ const driverZoneRecommendationPreferenceSummarySchema = z.object({
     licenseCategories: z.array(z.string()),
     topics: z.array(z.string()),
     learningCategories: z.array(z.string()),
-    jobOfferTypes: z.array(z.string()),
-    interestedInJobOffers: z.boolean().default(true),
     hasPreferences: z.boolean(),
 });
 

@@ -106,7 +106,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
     def _can_read_money(self) -> bool:
         """ABAC-03: money needs the finance capability, not merely students:view.
 
-        Fails closed when the view forgot to pass a membership — a serializer
+        Fails closed when the view forgot to pass a membership, a serializer
         that cannot tell who is asking must not answer with amounts.
         """
         return can_read_sensitivity(self.context.get("membership"), DataSensitivity.FINANCIAL)
@@ -162,7 +162,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
     def get_payment(self, enrollment):
         """Payment state stays; the amount is what classification withholds.
 
-        Whether a course is paid for is operational — the office schedules
+        Whether a course is paid for is operational, the office schedules
         around it. How much it costs is financial, so it is dropped rather than
         the whole object: hiding the status too would break the roster for
         everyone without adding any protection.
@@ -395,8 +395,8 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     def get_payments(self, enrollment):
         """The payment ledger is financial end to end, so it is withheld whole.
 
-        Unlike the roster's payment object — where the status is operational and
-        worth keeping — a ledger entry exists to state an amount. Handing back a
+        Unlike the roster's payment object, where the status is operational and
+        worth keeping, a ledger entry exists to state an amount. Handing back a
         row with the amount stripped would be noise pretending to be data.
         """
         payment = getattr(enrollment, "payment", None)

@@ -4,10 +4,10 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.throttling import AtomicScopedRateThrottle
 
 from ..models import DrivingSchool, SchoolService
 from ..selectors.course_offers import active_course_offers
@@ -39,7 +39,7 @@ class PublicDiscoveryThrottleMixin:
     in visitor reads the same catalogue and belongs in the same budget.
     """
 
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "public_discovery"
 
 

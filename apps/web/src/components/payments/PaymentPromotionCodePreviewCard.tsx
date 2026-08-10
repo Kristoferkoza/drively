@@ -1,5 +1,6 @@
 import { formatMoney } from '@/lib/formatters/money';
 import type { PaymentPromotionCodePreview } from '@/lib/payments/schemas';
+import { formatDaysPl } from '@/utils/pluralizePl';
 
 import { buildPromotionRestrictionLabels } from './promotion-code-labels';
 
@@ -45,7 +46,7 @@ export const PaymentPromotionCodePreviewCard = ({
                 <p>
                     Bonus: {preview.bonusEntitlementLabel}
                     {preview.bonusDurationDays
-                        ? ` na ${preview.bonusDurationDays} dni`
+                        ? ` na ${formatDaysPl(preview.bonusDurationDays)}`
                         : ' bez daty końca'}
                     .
                 </p>

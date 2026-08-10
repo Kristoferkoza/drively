@@ -69,13 +69,17 @@ export const ChangePasswordCard = () => {
 
             <CardContent>
                 {!open ? (
-                    <Button variant="outline" onClick={() => setOpen(true)}>
-                        <Lock className="size-4 shrink-0" aria-hidden="true" />
+                    <Button
+                        variant="outline"
+                        icon={Lock}
+                        onClick={() => setOpen(true)}
+                    >
                         Zmień hasło
                     </Button>
                 ) : (
                     <Form {...form}>
                         <form
+                            method="post"
                             onSubmit={submit}
                             className="space-y-4"
                             aria-label="Formularz zmiany hasła"

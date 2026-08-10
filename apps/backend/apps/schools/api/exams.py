@@ -56,7 +56,7 @@ class SchoolPracticalExamAttemptListView(APIView):
         school_queryset = get_practical_exam_attempt_queryset(membership.school)
         # The rate and its breakdown stay school-wide on purpose: that number is
         # published by the starosta and this product already shows it in public
-        # search. The individual attempts are not — each row names a student —
+        # search. The individual attempts are not, each row names a student,
         # so the list follows the roster scope (L26-KUR-01) while the aggregate
         # keeps answering the question the module exists for.
         listed_queryset = school_queryset.filter(

@@ -84,7 +84,7 @@ kolorze tła nad paskiem i zabierał wysokość treści.
 ## Mój kalendarz
 
 Jeden widok na wszystko, co czeka tę osobę, **we wszystkich szkołach naraz**:
-jazdy kursanta, wolne terminy do rezerwacji, a gdy ta sama osoba również uczy —
+jazdy kursanta, wolne terminy do rezerwacji, a gdy ta sama osoba również uczy,
 jej grafik instruktora. Łączy je backend, bo tylko on zna wszystkie
 przynależności; telefon pytałby każdą szkołę osobno i i tak nie wiedziałby, kiedy
 przestać.

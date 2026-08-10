@@ -3,17 +3,14 @@ from django.contrib import admin
 from .models import (
     DriverZoneCareerGoal,
     DriverZoneCompletedEducationalMaterial,
-    DriverZoneContentReport,
     DriverZoneEducationalMaterialRating,
     DriverZoneExamMistake,
     DriverZoneGlossaryTerm,
-    DriverZoneJobAlert,
     DriverZoneLegalUpdateSubscription,
     DriverZonePost,
     DriverZonePostStatusHistory,
     DriverZoneReminder,
     DriverZoneSavedEducationalMaterial,
-    DriverZoneSavedJobOffer,
     DriverZoneTag,
     DriverZoneUserPreference,
 )
@@ -25,12 +22,11 @@ class DriverZoneCareerGoalAdmin(admin.ModelAdmin):
         "title",
         "slug",
         "cost_level",
-        "job_offer_type",
         "is_active",
         "order",
         "updated_at",
     )
-    list_filter = ("is_active", "cost_level", "job_offer_type", "updated_at")
+    list_filter = ("is_active", "cost_level", "updated_at")
     search_fields = (
         "title",
         "slug",
@@ -73,34 +69,6 @@ class DriverZoneGlossaryTermAdmin(admin.ModelAdmin):
     search_fields = ("term", "slug", "short_description", "description")
     prepopulated_fields = {"slug": ("term",)}
     readonly_fields = ("uuid", "created_at", "updated_at")
-
-
-@admin.register(DriverZoneJobAlert)
-class DriverZoneJobAlertAdmin(admin.ModelAdmin):
-    list_display = (
-        "name",
-        "user",
-        "is_active",
-        "city",
-        "license_category",
-        "job_offer_type",
-        "job_work_mode",
-        "job_experience_level",
-        "last_notified_at",
-        "updated_at",
-    )
-    list_filter = (
-        "is_active",
-        "license_category",
-        "job_offer_type",
-        "job_contract_type",
-        "job_work_mode",
-        "job_experience_level",
-        "last_notified_at",
-        "updated_at",
-    )
-    search_fields = ("name", "city", "user__email")
-    readonly_fields = ("uuid", "created_at", "updated_at", "last_notified_at")
 
 
 @admin.register(DriverZoneLegalUpdateSubscription)
@@ -174,27 +142,15 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "is_premium_included",
         "commercial_label",
         "author_verification_status",
-        "employer_verification_status",
-        "job_offer_type",
-        "job_contract_type",
-        "job_work_mode",
-        "job_experience_level",
-        "job_salary",
-        "job_salary_min",
-        "job_salary_max",
-        "job_application_deadline",
-        "is_remote_recruitment",
         "rating_average",
         "rating_count",
         "view_count",
-        "cta_click_count",
         "report_count",
         "rejection_reason",
         "is_featured",
         "organization_name",
         "author",
         "published_at",
-        "expires_at",
     )
     list_filter = (
         "kind",
@@ -213,16 +169,9 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "is_premium_included",
         "commercial_label",
         "author_verification_status",
-        "employer_verification_status",
-        "job_offer_type",
-        "job_contract_type",
-        "job_work_mode",
-        "job_experience_level",
-        "is_remote_recruitment",
         "is_featured",
         "rejection_reason",
         "published_at",
-        "expires_at",
     )
     search_fields = (
         "title",
@@ -230,20 +179,12 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "content",
         "content_freshness_note",
         "organization_name",
-        "employer_description",
-        "employer_website_url",
         "legal_alert_title",
         "legal_alert_summary",
         "author_role",
         "author_city",
         "author_school_name",
         "author_bio",
-        "job_requirements",
-        "job_responsibilities",
-        "job_salary",
-        "job_benefits",
-        "job_contract_type",
-        "job_experience_level",
         "contact_email",
         "contact_phone",
         "author__email",
@@ -256,7 +197,6 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "rating_average",
         "rating_count",
         "view_count",
-        "cta_click_count",
         "report_count",
     )
     filter_horizontal = ("tags",)
@@ -267,11 +207,6 @@ class DriverZoneSavedPostAdmin(admin.ModelAdmin):
     list_filter = ("created_at",)
     search_fields = ("user__email", "post__title", "post__organization_name")
     readonly_fields = ("created_at",)
-
-
-@admin.register(DriverZoneSavedJobOffer)
-class DriverZoneSavedJobOfferAdmin(DriverZoneSavedPostAdmin):
-    pass
 
 
 @admin.register(DriverZoneSavedEducationalMaterial)
@@ -295,27 +230,17 @@ class DriverZoneEducationalMaterialRatingAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at", "updated_at")
 
 
-@admin.register(DriverZoneContentReport)
-class DriverZoneContentReportAdmin(admin.ModelAdmin):
-    list_display = ("post", "reason", "status", "user", "resolved_by", "updated_at")
-    list_filter = ("status", "reason", "updated_at", "resolved_at")
-    search_fields = ("post__title", "post__organization_name", "user__email", "note")
-    readonly_fields = ("created_at", "updated_at", "resolved_at")
-
-
 @admin.register(DriverZoneUserPreference)
 class DriverZoneUserPreferenceAdmin(admin.ModelAdmin):
     list_display = (
         "user",
         "city",
         "course_stage",
-        "interested_in_job_offers",
         "notify_about_recommendations",
         "updated_at",
     )
     list_filter = (
         "course_stage",
-        "interested_in_job_offers",
         "notify_about_recommendations",
         "updated_at",
     )

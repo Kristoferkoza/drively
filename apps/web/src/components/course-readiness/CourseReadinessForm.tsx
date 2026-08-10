@@ -21,7 +21,6 @@ import {
     InputOTPGroup,
     InputOTPSlot,
 } from '@/components/ui/input-otp';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -91,6 +90,7 @@ export const CourseReadinessForm = ({
     return (
         <Form {...form}>
             <form
+                method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="space-y-4 rounded-md border p-4"
@@ -228,12 +228,7 @@ export const CourseReadinessForm = ({
                     placeholder="Dodaj informację dla pracowników szkoły..."
                 />
 
-                <Button type="submit" disabled={pending}>
-                    {pending ? (
-                        <Spinner className="size-4" />
-                    ) : (
-                        <Save className="size-4" aria-hidden="true" />
-                    )}
+                <Button type="submit" icon={Save} loading={pending}>
                     Zapisz checklistę
                 </Button>
             </form>

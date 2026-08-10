@@ -1,5 +1,3 @@
-import { notFound } from 'next/navigation';
-
 import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -9,6 +7,7 @@ import {
     getSchoolLessonSchedulingOptions,
     getSchoolLessons,
 } from '../../lib/api';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { canAccessLessonTab } from '../../shared/lib/schoolAreaNavigation';
 import { loadSchoolLessonsSearchParams } from '../lib/searchParams';
 import { UpcomingLessons } from '../nadchodzace/components/UpcomingLessons';
@@ -34,7 +33,12 @@ const LessonSettlementsPage = async ({
     const { schoolDetails } = await getSchoolAccessOrNotFound(slug);
 
     if (!canAccessLessonTab(schoolDetails, 'settlements')) {
-        notFound();
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="tab:operations:lesson-settlements"
+            />
+        );
     }
 
     const [lessons, schedulingOptions] = await Promise.all([

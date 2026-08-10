@@ -7,14 +7,6 @@ class DriverZoneModerationStatsBreakdownItemSerializer(serializers.Serializer):
     count = serializers.IntegerField(min_value=0)
 
 
-class DriverZoneModerationStatsMostReportedPostSerializer(serializers.Serializer):
-    uuid = serializers.UUIDField()
-    title = serializers.CharField()
-    kind = serializers.CharField()
-    kindLabel = serializers.CharField(source="kind_label")
-    reportCount = serializers.IntegerField(source="report_count", min_value=0)
-
-
 class DriverZoneModerationStatsSerializer(serializers.Serializer):
     pendingSubmissionsCount = serializers.IntegerField(
         source="pending_submissions_count",
@@ -22,14 +14,6 @@ class DriverZoneModerationStatsSerializer(serializers.Serializer):
     )
     changesRequestedCount = serializers.IntegerField(
         source="changes_requested_count",
-        min_value=0,
-    )
-    reportedPostsCount = serializers.IntegerField(
-        source="reported_posts_count",
-        min_value=0,
-    )
-    openReportsCount = serializers.IntegerField(
-        source="open_reports_count",
         min_value=0,
     )
     publishedLast7DaysCount = serializers.IntegerField(
@@ -52,7 +36,6 @@ class DriverZoneModerationStatsSerializer(serializers.Serializer):
         source="oldest_pending_submission_created_at",
         allow_null=True,
     )
-    mostReportedPost = serializers.SerializerMethodField()
     pendingByKind = DriverZoneModerationStatsBreakdownItemSerializer(
         source="pending_by_kind",
         many=True,
@@ -61,11 +44,3 @@ class DriverZoneModerationStatsSerializer(serializers.Serializer):
         source="rejection_reasons",
         many=True,
     )
-
-    def get_mostReportedPost(self, stats):
-        if not stats.most_reported_post:
-            return None
-
-        return DriverZoneModerationStatsMostReportedPostSerializer(
-            stats.most_reported_post,
-        ).data

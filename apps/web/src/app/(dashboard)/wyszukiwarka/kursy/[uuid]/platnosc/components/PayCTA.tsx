@@ -1,7 +1,6 @@
 import { CheckCircle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 import { formatMoney } from '@/lib/formatters/money';
 
@@ -20,22 +19,13 @@ export const PayCTA = ({
         <Button
             type="submit"
             className="w-full"
-            disabled={!canProceed || isProcessing}
+            icon={CheckCircle}
+            loading={isProcessing}
+            disabled={!canProceed}
         >
-            {isProcessing ? (
-                <>
-                    <Spinner />
-                    Przetwarzanie płatności...
-                </>
-            ) : (
-                <>
-                    <CheckCircle
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
-                    Opłać i zapisz się za {formatMoney(totalPrice)}
-                </>
-            )}
+            {isProcessing
+                ? 'Przetwarzanie płatności...'
+                : `Opłać i zapisz się za ${formatMoney(totalPrice)}`}
         </Button>
 
         {!canProceed && (

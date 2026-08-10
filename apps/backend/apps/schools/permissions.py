@@ -64,14 +64,14 @@ INSTRUCTOR_WORK_PERMISSIONS = {
     "canViewSchoolSettings": True,
 }
 # NOTE: this preset is mirrored in the frontend
-# (src/lib/work-permissions/presets.ts). Keep the two in sync — the parity test
+# (src/lib/work-permissions/presets.ts). Keep the two in sync, the parity test
 # tests/schools/test_work_permission_presets.py pins the enabled keys here.
 
 OFFICE_WORK_PERMISSIONS = {
     **EMPTY_WORK_PERMISSIONS,
     # The front desk runs the day: enrolments, paperwork, exam bookings and the
     # timetable. It deliberately stops at the money and at staff administration
-    # — a secretary who can grant permissions can grant themselves finances.
+    # , a secretary who can grant permissions can grant themselves finances.
     "canViewLessons": True,
     "canManageLessons": True,
     "canViewLessonDocumentation": True,
@@ -92,7 +92,7 @@ OFFICE_WORK_PERMISSIONS = {
 
 # Spelled out rather than ``dict.fromkeys(WORK_PERMISSION_KEYS, True)``.
 # The generated form quietly handed the owner every key added afterwards,
-# which is the opposite of "the owner is not an automatic superuser" — a new
+# which is the opposite of "the owner is not an automatic superuser", a new
 # capability now has to be granted here on purpose (ABAC-05).
 OWNER_WORK_PERMISSIONS = {
     **EMPTY_WORK_PERMISSIONS,
@@ -141,7 +141,7 @@ MANAGER_WORK_PERMISSIONS = OWNER_WORK_PERMISSIONS
 
 # Presets are application-layer sugar: applying one writes permissions, and
 # those stay editable key by key afterwards. A preset is never stored as a
-# "role" — nothing reads back which preset was used, because the permissions
+# "role", nothing reads back which preset was used, because the permissions
 # are the truth (ABAC-05).
 WORK_PERMISSION_PRESETS = {
     "OWNER": OWNER_WORK_PERMISSIONS,
@@ -164,7 +164,7 @@ LESSON_MANAGE_PERMISSION_KEYS = ("canManageLessons",)
 # Who may see the WHOLE team's lessons (and PII-search across them). A member
 # who only teaches (canTeachLessons, and the instructor preset's canViewLessons)
 # is deliberately excluded: they are scoped to their own lessons. Mirrors the
-# calendar's own-instructor scoping but drops canManageAvailability — the lesson
+# calendar's own-instructor scoping but drops canManageAvailability, the lesson
 # list carries student PII, so it is gated tighter than the calendar.
 LESSON_LIST_ALL_INSTRUCTORS_PERMISSION_KEYS = (
     "canManageLessons",
@@ -212,7 +212,7 @@ STUDENT_MANAGE_PERMISSION_KEYS = ("canManageStudents",)
 CHAT_PERMISSION_KEYS = ("canManageStudents", "canTeachLessons")
 # L26-ABAC-07: reading a student's documents needs a document permission.
 # `canViewStudents` is a read-only list permission and used to sit here, so a
-# hand-composed role meant to see who the students are — a receptionist, say —
+# hand-composed role meant to see who the students are, a receptionist, say,
 # silently also opened their PKK scans, medical certificates and guardian
 # consents. `canManageStudents` stays: editing a student's record without their
 # formalities is not a role anyone composes, and the three built-in presets all
@@ -348,7 +348,7 @@ def get_role_attributes(membership: Any) -> dict[str, bool]:
     """Role attributes of a membership, derived from its permissions.
 
     Deliberately **not** the ``is_*`` columns on the model. Those were filled
-    once by the introducing migration and nothing has updated them since — no
+    once by the introducing migration and nothing has updated them since, no
     write path recomputes them and the editor that was meant to own them
     (``UST-01``) does not exist yet, so every membership created after that
     migration carries ``False`` in all four. Authorization that trusted them

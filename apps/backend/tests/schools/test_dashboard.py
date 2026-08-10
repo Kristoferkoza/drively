@@ -389,7 +389,7 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
 def test_dashboard_waiting_count_is_the_real_total_not_the_capped_preview():
     # AN-02: the queue KPI must be the true population size; the preview list
     # is capped at 6, so a school with more waiting students must still see the
-    # real number — the count stalling at 6 hides exactly the backlog that
+    # real number, the count stalling at 6 hides exactly the backlog that
     # needs attention.
     manager = create_user("waiting-count-manager@example.com")
     school = create_school("OSK Kolejka Licznik")

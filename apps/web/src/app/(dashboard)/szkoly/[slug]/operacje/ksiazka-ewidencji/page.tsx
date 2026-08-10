@@ -14,13 +14,20 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { canAccessStudentOperations } from '../../shared/lib/schoolAreaNavigation';
 import { AuthorityReportPrintButton } from '../zgloszenia/AuthorityReportPrintButton';
 import { AUTHORITY_REPORT_PRINT_STYLES } from '../zgloszenia/authority-report-print-styles';
 import type { TrainingRegister } from './training-register-schemas';
 import { rawTrainingRegisterSchema } from './training-register-schemas';
+import {
+    formatRegisterYearHeading,
+    groupEntriesByRegisterYear,
+} from './training-register-years';
 
 export const metadata = privatePageMetadata(
     'Książka ewidencji osób szkolonych',
@@ -130,15 +137,23 @@ const SchoolTrainingRegisterPage = async ({
 }) => {
     const { slug } = await params;
     const { rok } = await searchParams;
-    const { schoolDetails } = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+    const { schoolDetails } = access;
     if (!canAccessStudentOperations(schoolDetails)) {
         return (
             <SchoolAreaForbidden
                 schoolSlug={slug}
-                title="Książka ewidencji jest poza Twoim zakresem"
-                description="Rejestr obejmuje wszystkie osoby szkolone w szkole, więc prowadzi go biuro. Poproś właściciela o uprawnienie „Kursanci: zarządzanie”, jeśli masz go prowadzić."
+                denied="tab:operations:register"
             />
         );
     }
@@ -154,6 +169,7 @@ const SchoolTrainingRegisterPage = async ({
     if (!register) notFound();
 
     const basePath = `/szkoly/${slug}/operacje/ksiazka-ewidencji`;
+    const yearGroups = groupEntriesByRegisterYear(register.entries);
 
     return (
         <div className="space-y-6" data-authority-report-document>
@@ -169,7 +185,7 @@ const SchoolTrainingRegisterPage = async ({
                     </h2>
                     <p className="text-muted-foreground text-sm">
                         Rejestr prowadzony przez szkołę. Wpis uzupełnia się sam,
-                        gdy zamkniesz kurs kursanta — godziny i data pochodzą z
+                        gdy zamkniesz kurs kursanta, godziny i data pochodzą z
                         chwili zamknięcia.
                     </p>
                 </div>
@@ -245,14 +261,28 @@ const SchoolTrainingRegisterPage = async ({
                         variant="inline"
                     />
                 ) : (
-                    <StaticTable
-                        data={register.entries}
-                        columns={registerColumns}
-                        caption={`Osoby szkolone w szkole ${register.schoolName}`}
-                        getRowKey={(entry) => entry.enrollmentUuid}
-                        emptyMessage="Brak wpisów w wybranym roczniku."
-                        classNames={{ table: 'tabular-nums' }}
-                    />
+                    yearGroups.map((group) => (
+                        <section
+                            key={group.year ?? 'bez-daty'}
+                            className="space-y-2"
+                        >
+                            {yearGroups.length > 1 && (
+                                <h4 className="font-heading text-sm font-bold">
+                                    {formatRegisterYearHeading(group.year)}
+                                </h4>
+                            )}
+                            <StaticTable
+                                data={group.entries}
+                                columns={registerColumns}
+                                caption={`Osoby szkolone w szkole ${register.schoolName}${
+                                    group.year ? `, rocznik ${group.year}` : ''
+                                }`}
+                                getRowKey={(entry) => entry.enrollmentUuid}
+                                emptyMessage="Brak wpisów w wybranym roczniku."
+                                classNames={{ table: 'tabular-nums' }}
+                            />
+                        </section>
+                    ))
                 )}
 
                 <p className="text-muted-foreground text-xs">

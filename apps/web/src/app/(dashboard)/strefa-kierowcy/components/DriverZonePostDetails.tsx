@@ -8,7 +8,6 @@ import { DriverZonePostBadges } from './post-details/DriverZonePostBadges';
 import { DriverZonePostMetaGrid } from './post-details/DriverZonePostMetaGrid';
 import { DriverZonePostResourceBox } from './post-details/DriverZonePostResourceBox';
 import { EducationalMaterialStructuredDetails } from './post-details/EducationalMaterialStructuredDetails';
-import { JobOfferStructuredDetails } from './post-details/JobOfferStructuredDetails';
 import { LegalUpdateStructuredDetails } from './post-details/LegalUpdateStructuredDetails';
 import { getTextParagraphs } from './post-details/helpers';
 
@@ -47,8 +46,6 @@ export const DriverZonePostDetails = ({
                 </div>
 
                 <EducationalMaterialStructuredDetails post={post} />
-
-                <JobOfferStructuredDetails post={post} />
 
                 <LegalUpdateStructuredDetails post={post} />
 

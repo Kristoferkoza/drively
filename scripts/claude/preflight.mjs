@@ -43,15 +43,15 @@ function versionCheck({ id, level, capability, command, args, minimum, pattern =
 }
 
 // Sprawdzaj zdolność, nie deklarację. `gh auth status` potrafi zwrócić błąd
-// ("The token in keyring is invalid") przy w pełni działającym API — i blokował
+// ("The token in keyring is invalid") przy w pełni działającym API, i blokował
 // globalnie całą sesję bez żadnego powodu, mimo że `gh pr list` i `gh pr view`
 // zwracały realne dane. Agent potrzebuje odczytu i tworzenia PR-ów, więc testem
 // jest realne zapytanie o PR-y, a nie opinia gh o swoim keyringu.
-// Rozbieżność nadal raportujemy — token bywa naprawdę bliski wygaśnięcia.
+// Rozbieżność nadal raportujemy, token bywa naprawdę bliski wygaśnięcia.
 export function classifyGithubAuth({ probe, status }) {
   if (probe.status !== 0) {
     const reason = (probe.stderr || "gh pr list != 0").slice(0, 200);
-    return { id: "github-auth", level: "global", ok: false, detail: `${reason} — napraw: gh auth refresh -h github.com` };
+    return { id: "github-auth", level: "global", ok: false, detail: `${reason}, napraw: gh auth refresh -h github.com` };
   }
   return {
     id: "github-auth",
@@ -71,7 +71,7 @@ export const checks = {
     id: "anthropic-api-key",
     level: "global",
     ok: !process.env.ANTHROPIC_API_KEY,
-    detail: process.env.ANTHROPIC_API_KEY ? "ANTHROPIC_API_KEY jest ustawiony — sesje mają używać subskrypcji" : "brak (subskrypcja)",
+    detail: process.env.ANTHROPIC_API_KEY ? "ANTHROPIC_API_KEY jest ustawiony, sesje mają używać subskrypcji" : "brak (subskrypcja)",
   }),
   githubAuth: () => {
     const probe = runCmd("gh", ["pr", "list", "--limit", "1", "--json", "number"]);
@@ -137,7 +137,7 @@ export const checks = {
       const { chromium } = require("@playwright/test");
       const executable = chromium.executablePath();
       const ok = Boolean(executable) && fs.existsSync(executable);
-      return { id: "playwright-browser", level: "capability", capability: "playwright", ok, detail: ok ? `Chromium: ${executable}` : "Chromium nie jest zainstalowany — pnpm exec playwright install chromium" };
+      return { id: "playwright-browser", level: "capability", capability: "playwright", ok, detail: ok ? `Chromium: ${executable}` : "Chromium nie jest zainstalowany, pnpm exec playwright install chromium" };
     } catch (error) {
       return { id: "playwright-browser", level: "capability", capability: "playwright", ok: false, detail: `@playwright/test niedostępny: ${error.message.slice(0, 160)}` };
     }
@@ -154,11 +154,11 @@ export const checks = {
   },
   webPort: async () => {
     const open = await checkPort(3001);
-    return { id: "port-3001", level: "info", ok: true, detail: open ? "zajęty (web już działa albo konflikt — dev-env diagnose)" : "wolny" };
+    return { id: "port-3001", level: "info", ok: true, detail: open ? "zajęty (web już działa albo konflikt, dev-env diagnose)" : "wolny" };
   },
   backendPort: async () => {
     const open = await checkPort(8000);
-    return { id: "port-8000", level: "info", ok: true, detail: open ? "zajęty (backend, stary kontener albo martwy portproxy — dev-env diagnose)" : "wolny" };
+    return { id: "port-8000", level: "info", ok: true, detail: open ? "zajęty (backend, stary kontener albo martwy portproxy, dev-env diagnose)" : "wolny" };
   },
 };
 
@@ -186,7 +186,7 @@ export function formatReport(summary) {
   lines.push("");
   lines.push(summary.ok ? "PREFLIGHT: OK (brak globalnych blokerów)" : `PREFLIGHT: ZABLOKOWANY globalnie (${summary.globalBlockers.map((r) => r.id).join(", ")})`);
   if (summary.blockedCapabilities.length) {
-    lines.push(`Niedostępne capability: ${summary.blockedCapabilities.join(", ")} — zadania ich wymagające będą pomijane.`);
+    lines.push(`Niedostępne capability: ${summary.blockedCapabilities.join(", ")}, zadania ich wymagające będą pomijane.`);
   } else {
     lines.push("Wszystkie capability dostępne.");
   }

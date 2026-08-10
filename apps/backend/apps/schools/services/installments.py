@@ -2,7 +2,7 @@
 
 Money arrives by transfer or in cash and the office records it. The domain
 question this answers is not "has the gateway confirmed" but "is this student
-behind on what they agreed to pay" — and the answer never blocks a lesson, it
+behind on what they agreed to pay", and the answer never blocks a lesson, it
 warns whoever is about to schedule one (owner's decision, 2026-07-26).
 """
 
@@ -69,7 +69,7 @@ def add_installment(enrollment, *, amount, due_on, note="", created_by=None):
 @transaction.atomic
 def mark_installment_paid(installment, *, paid_at=None):
     """Record that the money arrived. Recording it twice is not an error worth
-    raising — the office confirming a payment it already confirmed means the
+    raising, the office confirming a payment it already confirmed means the
     same thing, and refusing would only make them wonder what went wrong."""
     if installment.paid_at is None:
         installment.paid_at = paid_at or timezone.now()

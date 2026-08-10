@@ -38,14 +38,6 @@ export const SubmissionModerationBadges = ({
         {post.commercialLabelLabel && (
             <Badge variant="pending">{post.commercialLabelLabel}</Badge>
         )}
-        {post.employerVerificationStatusLabel && (
-            <Badge variant="pending">
-                {post.employerVerificationStatusLabel}
-            </Badge>
-        )}
-        {post.jobContractTypeLabel && (
-            <Badge variant="secondary">{post.jobContractTypeLabel}</Badge>
-        )}
         {post.city && <Badge>{post.city}</Badge>}
         {post.tags.map((tag) => (
             <Badge key={tag.value}>{tag.label}</Badge>

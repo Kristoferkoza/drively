@@ -17,7 +17,7 @@ def apply_branch_scope(queryset, membership):
     ``all_branches=True`` → the whole school (no-op). Otherwise only rows whose
     ``branch`` is one of the membership's assigned branches. A membership with
     ``all_branches=False`` and no branches therefore matches nothing
-    (fail-closed) — exactly what the explicit ``all_branches`` marker means:
+    (fail-closed), exactly what the explicit ``all_branches`` marker means:
     an empty branch set is "none", never "all".
     """
     if membership.all_branches:

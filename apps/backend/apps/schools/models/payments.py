@@ -7,7 +7,7 @@ from .choices import CoursePaymentProvider, CoursePaymentStatus, DataSensitivity
 
 
 class CoursePayment(models.Model):
-    # ABAC-03: money, uniformly. Not a column — the value is a property of the
+    # ABAC-03: money, uniformly. Not a column, the value is a property of the
     # type, so storing it per row would only invite editing it per row.
     data_sensitivity = DataSensitivity.FINANCIAL
 

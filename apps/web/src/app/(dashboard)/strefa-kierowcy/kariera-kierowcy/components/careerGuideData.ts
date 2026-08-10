@@ -25,7 +25,7 @@ export interface CareerPath {
     title: string;
     description: string;
     examples: string[];
-    href: string;
+    href?: string;
     color: BgIconColor;
 }
 
@@ -47,12 +47,6 @@ export interface CareerComparisonRow {
 const createCareerMaterialHref = (params: Record<string, string>) =>
     appendQueryString(
         driverZoneRoutes.educationalMaterials.format(),
-        new URLSearchParams(params),
-    );
-
-const createCareerJobOfferHref = (params: Record<string, string>) =>
-    appendQueryString(
-        driverZoneRoutes.jobOffers.format(),
         new URLSearchParams(params),
     );
 
@@ -87,7 +81,6 @@ export const careerPaths: CareerPath[] = [
         description:
             'Najkrótsza ścieżka wejścia w zawodową jazdę: dostawy lokalne, auta dostawcze i praca zmianowa.',
         examples: ['Kurier', 'Dostawca', 'Przedstawiciel mobilny'],
-        href: createCareerJobOfferHref({ typPracy: 'DELIVERY_DRIVER' }),
         color: 'blue',
     },
     {
@@ -96,7 +89,6 @@ export const careerPaths: CareerPath[] = [
         description:
             'Przejście do pojazdów ciężarowych, tras lokalnych i regionalnych oraz pracy z dokumentami przewozowymi.',
         examples: ['Dystrybucja', 'Zaopatrzenie', 'Transport regionalny'],
-        href: createCareerJobOfferHref({ typPracy: 'DRIVER_CATEGORY_C' }),
         color: 'green',
     },
     {
@@ -105,7 +97,6 @@ export const careerPaths: CareerPath[] = [
         description:
             'Najbardziej rozbudowana ścieżka zawodowa: zestawy, trasy międzynarodowe, tachograf i planowanie odpoczynku.',
         examples: ['Zestawy', 'Transport UE', 'Spedycja kontraktowa'],
-        href: createCareerJobOfferHref({ typPracy: 'DRIVER_CATEGORY_CE' }),
         color: 'navy',
     },
     {
@@ -114,7 +105,6 @@ export const careerPaths: CareerPath[] = [
         description:
             'Autobusy miejskie, linie regularne i przewozy specjalne z naciskiem na bezpieczeństwo pasażerów.',
         examples: ['Komunikacja miejska', 'Linie lokalne', 'Przewozy szkolne'],
-        href: createCareerJobOfferHref({ typPracy: 'BUS_DRIVER' }),
         color: 'yellow',
     },
     {
@@ -195,31 +185,13 @@ export const careerComparisonRows: CareerComparisonRow[] = [
 ];
 
 export const careerGuideJobFilterHrefs = {
-    allOffers: driverZoneRoutes.jobOffers.format(),
     qualifications: createCareerMaterialHref({ tag: 'kwalifikacje' }),
-    internationalOffers: createCareerJobOfferHref({
-        trybPracy: 'INTERNATIONAL',
-    }),
 };
 
 export const careerGuidePostQueries = {
     careerMaterials: {
         kind: 'EDUCATIONAL_MATERIAL',
         tag: 'kariera',
-        sort: 'FEATURED',
-        limit: 3,
-        offset: 0,
-    },
-    professionalJobOffers: {
-        kind: 'JOB_OFFER',
-        jobWorkMode: 'INTERNATIONAL',
-        sort: 'FEATURED',
-        limit: 3,
-        offset: 0,
-    },
-    entryJobOffers: {
-        kind: 'JOB_OFFER',
-        jobExperienceLevel: 'NO_EXPERIENCE',
         sort: 'FEATURED',
         limit: 3,
         offset: 0,

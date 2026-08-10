@@ -29,7 +29,7 @@ const OFFICE_ENABLED_PERMISSIONS = new Set([
 ]);
 
 // Mirrors tests/schools/test_work_permission_presets.py in the backend. Keep the
-// two in sync — the backend preset is the one persisted on instructor approval.
+// two in sync, the backend preset is the one persisted on instructor approval.
 const INSTRUCTOR_ENABLED_PERMISSIONS = new Set([
     'canTeachLessons',
     'canViewLessons',

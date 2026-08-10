@@ -137,27 +137,6 @@ class DriverZonePostLabelMixinBase:
 
         return post.get_author_verification_status_display()
 
-    def get_employerVerificationStatusLabel(self, post):
-        if not post.employer_verification_status:
-            return ""
-
-        return post.get_employer_verification_status_display()
-
-    def get_jobOfferTypeLabel(self, post):
-        return post.get_job_offer_type_display() if post.job_offer_type else ""
-
-    def get_jobContractTypeLabel(self, post):
-        return post.get_job_contract_type_display() if post.job_contract_type else ""
-
-    def get_jobWorkModeLabel(self, post):
-        return post.get_job_work_mode_display() if post.job_work_mode else ""
-
-    def get_jobExperienceLevelLabel(self, post):
-        if not post.job_experience_level:
-            return ""
-
-        return post.get_job_experience_level_display()
-
     def get_rejectionReasonLabel(self, post):
         return post.get_rejection_reason_display() if post.rejection_reason else ""
 

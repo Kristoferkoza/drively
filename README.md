@@ -4,9 +4,9 @@ Nx + pnpm workspace for the Drively driving-school platform.
 
 ## Layout
 
-- `apps/web` — Next.js 16 / React 19 / TypeScript frontend ([CLAUDE.md](apps/web/CLAUDE.md))
-- `apps/backend` — Django 5.2 + DRF API, run with Podman Compose ([README](apps/backend/README.md))
-- `apps/mobile` — Expo SDK 54 / React Native client, Expo Router + NativeWind
+- `apps/web`: Next.js 16 / React 19 / TypeScript frontend ([CLAUDE.md](apps/web/CLAUDE.md))
+- `apps/backend`: Django 5.2 + DRF API, run with Podman Compose ([README](apps/backend/README.md))
+- `apps/mobile`: Expo SDK 54 / React Native client, Expo Router + NativeWind
 
 ## Documentation
 
@@ -100,7 +100,7 @@ staging host, or the Android emulator, which reaches this machine through
 
 There is no GitHub CI. Local gates are authoritative: run `pnpm nx check` /
 `pnpm nx test` for the affected apps and the `scripts/claude/*` validators before
-opening a PR, and merge once those pass. (GitHub Actions were removed — they only
+opening a PR, and merge once those pass. (GitHub Actions were removed, they only
 produced billing-blocked red runs that never gated anything.)
 
 Backend containers reuse the pre-monorepo compose project name `drively-backend`, so existing local database volumes keep working.

@@ -153,15 +153,13 @@ const CoursePricingSectionContent = ({
 
                 <Button
                     type="button"
+                    icon={ChevronRight}
+                    iconPosition="end"
                     className="w-full"
                     disabled={!selectedCourse}
                     onClick={goToCourseDetails}
                 >
                     Przejdź do szczegółów kursu
-                    <ChevronRight
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
                 </Button>
             </CardContent>
         </Card>

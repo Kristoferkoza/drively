@@ -81,7 +81,7 @@ def get_school_dashboard_lessons(membership):
         status=DrivingLessonStatus.SCHEDULED,
         ends_at__gte=timezone.now(),
     )
-    # Object-scope narrowing (teach-only sees own lessons): stays on raw keys —
+    # Object-scope narrowing (teach-only sees own lessons): stays on raw keys,
     # this is own/assigned scope, migrated with the object-scope engine in ABAC-02.
     if has_work_permission(permissions, "canTeachLessons") and not has_any_work_permission(
         permissions,

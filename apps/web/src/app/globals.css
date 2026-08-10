@@ -41,10 +41,10 @@
     /* ========= Typography =========
        Skala ról (parytet nazw z apps/mobile/src/theme/tokens.json fontFamily):
        - heading (Archivo, krój tablicy): tytuły stron/kart/dialogów oraz
-         etykiety wersalikami (text-label). Używany oszczędnie — DESIGN.md §5
+         etykiety wersalikami (text-label). Używany oszczędnie. DESIGN.md §5
          zakazuje nadmiaru wielkich nagłówków i wag na jednym ekranie.
        - body (Manrope): cała reszta interfejsu; wagi wyłącznie 400/700.
-       - roboto: WYŁĄCZNIE przyciski brandowane social (Google/Facebook) —
+       - roboto: WYŁĄCZNIE przyciski brandowane social (Google/Facebook),
          wymóg brandbooków; ładowana jest tylko waga 500.
        Liczby porównywane w kolumnie (kwoty, godziny, liczniki): tabular-nums. */
     --font-manrope: var(--font-manrope);
@@ -67,7 +67,7 @@
     /* Etykieta wersalikami (ADR „Tablica", pkt 3): Archivo ~10 px, rozstrzelona,
        zwykle --muted-foreground. Użycie: `font-heading text-label uppercase`.
        Nazwa obiektu (imię kursanta, tytuł sekcji) zostaje bohaterem i
-       wersalików nie dostaje — wersaliki są dla etykiet, nie dla treści. */
+       wersalików nie dostaje, wersaliki są dla etykiet, nie dla treści. */
     --text-label: 0.625rem; /* 10px */
     --text-label--line-height: 1.5;
     --text-label--letter-spacing: 0.11em;
@@ -411,7 +411,7 @@
     --table-row-selected: oklch(0.265 0.03 253);
 
     /* ========= Charts dark (L26-DS-06) =========
-       Wypełnienia podniesione jak statusowe teksty — seria na ciemnej
+       Wypełnienia podniesione jak statusowe teksty, seria na ciemnej
        powierzchni ma czytać się bez wysiłku, a nie przygasać. */
     --chart-1: oklch(0.68 0.145 254.4); /* lifted brand blue (#549AEF) */
     --chart-2: oklch(0.62 0.11 256); /* lifted navy */
@@ -515,12 +515,12 @@
 /* ======= Język ruchu (L26-DS-05) =======
    Role ruchu: wejście (fade/slide przy montowaniu warstw), zmiana stanu
    (transition-colors na interakcjach), potwierdzenie (toast), błąd (kolor i
-   tekst — nigdy sama animacja). Żadna informacja nie istnieje wyłącznie w
+   tekst, nigdy sama animacja). Żadna informacja nie istnieje wyłącznie w
    ruchu i ruch nie opóźnia akcji. Przy prefers-reduced-motion ruch jest
    WYŁĄCZANY W CAŁOŚCI (nie skracany): reguła niżej zeruje animacje i
-   przejścia globalnie — także te z tw-animate-css (dialogi, sheety,
+   przejścia globalnie, także te z tw-animate-css (dialogi, sheety,
    dropdowny), których klasy same z siebie preferencji nie respektują.
-   Spinner pozostaje widoczny jako statyczny glif — informację o ładowaniu
+   Spinner pozostaje widoczny jako statyczny glif, informację o ładowaniu
    niesie ikona i tekst, nie obrót. */
 @media (prefers-reduced-motion: reduce) {
     *,

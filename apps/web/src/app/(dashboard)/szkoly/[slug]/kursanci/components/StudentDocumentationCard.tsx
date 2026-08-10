@@ -101,18 +101,17 @@ export const StudentDocumentationCard = ({
                     ))}
                     {moreIssues > 0 && (
                         <li className="font-bold">
-                            +{moreIssues} kolejnych braków — pełna lista na
+                            +{moreIssues} kolejnych braków, pełna lista na
                             podglądzie wydruku
                         </li>
                     )}
                 </ul>
             )}
 
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="outline" size="sm" icon={Printer}>
                 <Link
                     href={`${schoolRoutes.student.format({ schoolSlug, courseUuid })}/dokumentacja/wydruk`}
                 >
-                    <Printer className="size-4 shrink-0" aria-hidden="true" />
                     Podgląd i wydruk karty
                 </Link>
             </Button>

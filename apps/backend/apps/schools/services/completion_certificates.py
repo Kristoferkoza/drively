@@ -8,7 +8,7 @@ a school may hand the certificate only to a person who
 3. passed the internal exam (both parts),
 
 and the school manager signs it. All three are checked here, against the
-enrollment's own numbers, and a refused attempt is written down — the criterion
+enrollment's own numbers, and a refused attempt is written down, the criterion
 is a refusal gate, not a hidden button, so "we never issued it" has to leave a
 record of why.
 
@@ -71,7 +71,7 @@ def evaluate_completion_eligibility(enrollment) -> dict:
         # that were actually held for this student.
         theory_ratio = Decimal(theory_present) / Decimal(theory_total)
     else:
-        # No register for this student — online theory, or a school still
+        # No register for this student, online theory, or a school still
         # keeping the declared count. Fall back to what it declares.
         theory_ratio = _ratio(enrollment.theory_done, enrollment.theory_required)
     practice_ratio = _ratio(enrollment.practice_done, enrollment.practice_required)
@@ -156,8 +156,8 @@ def _issue_when_eligible(enrollment, *, issued_by):
 def issue_training_completion_certificate(enrollment, *, issued_by):
     """Issue the certificate, or refuse and record the attempt.
 
-    Raises ``ValidationError`` when the statutory conditions are unmet — after
-    writing the refusal, outside the issuing transaction so the trace survives —
+    Raises ``ValidationError`` when the statutory conditions are unmet, after
+    writing the refusal, outside the issuing transaction so the trace survives,
     or when a certificate already exists, because re-issuing would quietly give
     one course a second document under a different number.
     """
@@ -179,7 +179,7 @@ def issue_training_completion_certificate(enrollment, *, issued_by):
     )
     raise DRFValidationError(
         {
-            "detail": "Nie można wydać zaświadczenia — kurs nie spełnia wymagań ustawowych.",
+            "detail": "Nie można wydać zaświadczenia, kurs nie spełnia wymagań ustawowych.",
             "missing": [REQUIREMENT_LABELS[key] for key in evaluation["missing"]],
         }
     )

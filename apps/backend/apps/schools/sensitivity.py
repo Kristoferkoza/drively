@@ -1,7 +1,7 @@
 """Data classification and the single policy that reads it (L26-ABAC-03).
 
 **The tag is not the check.** A resource declares how sensitive it is; one
-policy — :func:`can_read_sensitivity` — decides whether a subject may see it.
+policy, :func:`can_read_sensitivity`, decides whether a subject may see it.
 Splitting the two is the whole point: adding a sensitive field later means
 tagging it, not editing a dozen permission gates and hoping none was missed.
 
@@ -13,13 +13,13 @@ depth, not a replacement for either.
 
 The rules come from the ABAC-03 decision of 2026-07-16:
 
-* ``FINANCIAL`` — amounts, settlements, payroll — needs the finances view
+* ``FINANCIAL``, amounts, settlements, payroll, needs the finances view
   capability. Operational access to a school never implies access to its money.
-* ``PERSONAL`` — PKK, medical certificates, document numbers — needs office or
+* ``PERSONAL``. PKK, medical certificates, document numbers, needs office or
   owner standing, or the view capability of the module the data belongs to.
   There is deliberately no separate ``can_view_personal`` attribute: one more
   flag nobody sets correctly is worse than reusing the ones that already work.
-* ``OPERATIONAL`` and ``PUBLIC`` — lesson progress, public profile — add no
+* ``OPERATIONAL`` and ``PUBLIC``, lesson progress, public profile, add no
   second gate. They are readable to anyone the module gate already let in,
   which is exactly what makes the two sensitive levels meaningful.
 """
@@ -47,7 +47,7 @@ def can_read_sensitivity(membership, sensitivity, *, module: str | None = None) 
     is neither office nor owner can still read the personal data of a module
     they legitimately administer.
 
-    Fails closed. An unknown level, or a missing membership, reads as nothing —
+    Fails closed. An unknown level, or a missing membership, reads as nothing,
     a classification typo must not silently open data up.
     """
     if membership is None:
@@ -78,7 +78,7 @@ def get_model_sensitivity(model_or_instance) -> str:
     Whole-entity tags live as a plain class attribute rather than a column: the
     value is a property of the *type*, identical in every row, so a database
     field would store the same constant a million times and invite it being
-    edited per row — which is precisely how a classification stops meaning
+    edited per row, which is precisely how a classification stops meaning
     anything.
     """
     return getattr(model_or_instance, "data_sensitivity", DataSensitivity.OPERATIONAL)
@@ -88,7 +88,7 @@ def can_export_data(membership, sensitivity, *, module: str | None = None) -> bo
     """Whether `membership` may export data classified at `sensitivity`.
 
     Deliberately the same decision as reading it. An export is not a weaker
-    right than a screen — it is a stronger one, because the data leaves the
+    right than a screen, it is a stronger one, because the data leaves the
     system and stops being revocable. So the ceiling is exactly the read
     boundary: never export a field the subject could not read on screen.
 

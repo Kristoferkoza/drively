@@ -31,7 +31,7 @@ export default function ExamScreen() {
 
     const exam = useExamSession(code);
 
-    // Starting/finishing an exam shifts the free limit, progress, and history —
+    // Starting/finishing an exam shifts the free limit, progress, and history,
     // refresh the hub queries on leave.
     useEffect(
         () => () => {
@@ -92,7 +92,7 @@ export default function ExamScreen() {
             );
         }
 
-        // idle — the start screen
+        // idle, the start screen
         return (
             <View className="gap-4">
                 <Card className="gap-2">

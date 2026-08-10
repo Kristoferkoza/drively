@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-// L26-DOC-05 s1: karta „Dokumentacja szkolenia" na karcie kursanta — trzy
+// L26-DOC-05 s1: karta „Dokumentacja szkolenia" na karcie kursanta, trzy
 // uczciwe gałęzie (brak dostępu / brak zapisu / dane) i wejście do wydruku.
 // Ścieżka literalna względem cwd runnera (`apps/web`).
 const cardSource = readFileSync(

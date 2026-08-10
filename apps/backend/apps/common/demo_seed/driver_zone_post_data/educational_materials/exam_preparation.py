@@ -420,7 +420,6 @@ def build_exam_preparation_material_posts(
             "rating_average": "4.90",
             "rating_count": 42,
             "view_count": 180,
-            "cta_click_count": 37,
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
@@ -461,7 +460,6 @@ def build_exam_preparation_material_posts(
             "rating_average": "4.70",
             "rating_count": 28,
             "view_count": 126,
-            "cta_click_count": 19,
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
@@ -503,6 +501,5 @@ def build_exam_preparation_material_posts(
             "rating_average": "4.50",
             "rating_count": 21,
             "view_count": 98,
-            "cta_click_count": 14,
         },
     ]

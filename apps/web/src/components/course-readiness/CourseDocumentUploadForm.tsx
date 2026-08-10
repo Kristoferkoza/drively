@@ -7,7 +7,6 @@ import { Upload } from 'lucide-react';
 import { FileFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -51,6 +50,7 @@ export const CourseDocumentUploadForm = ({
     return (
         <Form {...form}>
             <form
+                method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className={compact ? 'space-y-2' : 'space-y-3'}
@@ -82,13 +82,10 @@ export const CourseDocumentUploadForm = ({
                     <Button
                         type="submit"
                         size="sm"
-                        disabled={disabled || pending}
+                        icon={Upload}
+                        loading={pending}
+                        disabled={disabled}
                     >
-                        {pending ? (
-                            <Spinner />
-                        ) : (
-                            <Upload className="size-4" aria-hidden="true" />
-                        )}
                         Prześlij
                     </Button>
                 </div>

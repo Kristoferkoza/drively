@@ -43,6 +43,8 @@ export default function SchoolStaffScreen() {
                 deniedDescription="Nie masz uprawnień do listy kadry."
             >
                 <QueryState
+                    skeleton="list"
+                    loadingLabel="Wczytuję zespół szkoły"
                     isLoading={staff.isLoading}
                     isError={!!staff.error}
                     onRetry={staff.refetch}

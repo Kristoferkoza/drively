@@ -36,11 +36,6 @@ export const driverZoneModerationSubmissionSchema = z.object({
     contentFreshnessStatusLabel: z.string(),
     contentFreshnessNote: z.string(),
     contentLastReviewedAt: dateTimeSchema.nullable(),
-    employerVerificationStatus: z.string(),
-    employerVerificationStatusLabel: z.string(),
-    employerDescription: z.string(),
-    employerWebsiteUrl: z.string(),
-    externalUrl: z.string(),
     legalScope: z.string(),
     legalScopeLabel: z.string(),
     legalImpactLevel: z.string(),
@@ -78,7 +73,6 @@ export const driverZoneModerationSubmissionSchema = z.object({
     recommendedAfterProblem: z.string(),
     priceAmount: z.number().nonnegative().nullable(),
     priceCurrency: z.string(),
-    purchaseUrl: z.string(),
     isDrivelyIntermediated: z.boolean(),
     requiresPayment: z.boolean().default(false),
     hasAccess: z.boolean().default(true),
@@ -88,46 +82,21 @@ export const driverZoneModerationSubmissionSchema = z.object({
     authorRole: z.string(),
     authorCity: z.string(),
     authorSchoolName: z.string(),
-    authorUrl: z.string(),
     authorBio: z.string(),
     authorVerificationStatus: z.string(),
     authorVerificationStatusLabel: z.string(),
     authorPublishedMaterialsCount: z.number().int().min(0),
-    jobOfferType: z.string(),
-    jobOfferTypeLabel: z.string(),
-    jobContractType: z.string(),
-    jobContractTypeLabel: z.string(),
-    jobRequirements: z.string(),
-    jobResponsibilities: z.string(),
-    jobWorkMode: z.string(),
-    jobWorkModeLabel: z.string(),
-    jobWorkSystem: z.string(),
-    jobSalary: z.string(),
-    jobSalaryMin: z.number().int().nonnegative().nullable(),
-    jobSalaryMax: z.number().int().nonnegative().nullable(),
-    jobBenefits: z.string(),
-    jobApplicationDeadline: dateSchema.nullable(),
-    isRemoteRecruitment: z.boolean(),
-    jobExperienceLevel: z.string(),
-    jobExperienceLevelLabel: z.string(),
     moderationNote: z.string(),
     rejectionReason: z.string(),
     rejectionReasonLabel: z.string(),
     viewCount: z.number().int().min(0),
-    ctaClickCount: z.number().int().min(0),
     tags: z.array(driverZoneFilterOptionSchema),
     statusHistory: z.array(driverZoneSubmissionStatusHistorySchema),
-    expiresAt: dateTimeSchema.nullable(),
     createdAt: dateTimeSchema,
     updatedAt: dateTimeSchema,
 });
 
 export const driverZoneModerationSubmissionQueueResponseSchema = z.object({
-    items: z.array(driverZoneModerationSubmissionSchema),
-    totalCount: z.number().int().min(0),
-});
-
-export const driverZoneMySubmissionQueueResponseSchema = z.object({
     items: z.array(driverZoneModerationSubmissionSchema),
     totalCount: z.number().int().min(0),
 });
@@ -148,9 +117,6 @@ export type DriverZoneModerationSubmission = z.infer<
 >;
 export type DriverZoneModerationSubmissionQueueResponse = z.infer<
     typeof driverZoneModerationSubmissionQueueResponseSchema
->;
-export type DriverZoneMySubmissionQueueResponse = z.infer<
-    typeof driverZoneMySubmissionQueueResponseSchema
 >;
 export type DriverZoneSubmissionModerationResponse = z.infer<
     typeof driverZoneSubmissionModerationResponseSchema

@@ -1,16 +1,5 @@
 import { z } from 'zod';
 
-export const driverZoneMaterialTypeSchema = z.enum([
-    'VIDEO',
-    'PDF',
-    'ARTICLE',
-    'ONLINE_COURSE',
-    'CHECKLIST',
-    'EBOOK',
-    'EXAM_ROUTE',
-    'EXERCISES',
-]);
-
 export const driverZoneLearningCategorySchema = z.enum([
     'THEORY',
     'MANEUVERING_AREA',
@@ -33,22 +22,4 @@ export const driverZoneCourseStageSchema = z.enum([
     'BEFORE_STATE_EXAM',
     'AFTER_FAILED_EXAM',
     'AFTER_PASSED_EXAM',
-]);
-
-export const driverZoneMaterialPriceTypeSchema = z.enum([
-    'FREE',
-    'PAID',
-    'FREEMIUM',
-]);
-
-export const driverZoneMaterialDifficultyLevelSchema = z.enum([
-    'BASIC',
-    'INTERMEDIATE',
-    'ADVANCED',
-]);
-
-export const driverZoneCommercialLabelSchema = z.enum([
-    'PARTNER_MATERIAL',
-    'EXTERNAL_OFFER',
-    'PROMOTED',
 ]);

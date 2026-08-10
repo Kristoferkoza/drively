@@ -18,7 +18,7 @@ Dzielnica albo punkt odniesienia **porządkuje wyniki, a nie kasuje szkół**.
 Z tego wynikają dwie rzeczy, których wcześniej nie było.
 
 **Szkoła bez współrzędnych zostaje na liście.** Wcześniej sam punkt
-odniesienia — bez żadnego promienia — wycinał każdą szkołę, której właściciel
+odniesienia, bez żadnego promienia, wycinał każdą szkołę, której właściciel
 nie podał lokalizacji. Ukrywało to realną szkołę z powodu brakujących
 metadanych, których kursant nie widzi i o które nie pytał. Teraz taka szkoła
 jest na końcu listy, z **jawnie nieznaną odległością** zamiast udawanej.
@@ -26,7 +26,7 @@ jest na końcu listy, z **jawnie nieznaną odległością** zamiast udawanej.
 **Promień, w którym nic nie ma, jest ignorowany.** Jeśli w zadanym promieniu
 nie ma żadnej szkoły, a poza nim są, wyszukiwarka pokazuje najbliższe spoza
 promienia i **mówi o tym wprost**. Pusta lista w mieście, które
-demonstracyjnie ma szkoły, czyta się jak „tu nie ma szkół" — a to jedyne
+demonstracyjnie ma szkoły, czyta się jak „tu nie ma szkół", a to jedyne
 zdanie, którego wyszukiwarka nie może powiedzieć nieprawdziwie. Promień jest
 wskazówką kursanta o wygodzie, nie twierdzeniem o podaży.
 
@@ -35,7 +35,7 @@ komunikat jest obowiązkowy: wyniki po cichu spoza promienia, który kursant
 sam ustawił, to inny rodzaj wprowadzania w błąd.
 
 Rozszerzenia **nie ogłaszamy**, gdy dalszy filtr (np. minimalna zdawalność) i
-tak opróżnił listę — komunikat „poszerzyliśmy wyszukiwanie" nad pustką jest
+tak opróżnił listę, komunikat „poszerzyliśmy wyszukiwanie" nad pustką jest
 szumem.
 - **cena kursu** (od-do) i **raty**,
 - **minimalna ocena** szkoly,

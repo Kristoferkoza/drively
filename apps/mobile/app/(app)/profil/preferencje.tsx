@@ -163,8 +163,8 @@ export default function PreferencesScreen() {
 
                         <Text className="text-sm text-muted-foreground">
                             Powiadomienia o zmianach w umówionej jeździe
-                            docierają zawsze — od nich zależy, czy stawisz się
-                            na miejscu.
+                            docierają zawsze, od nich zależy, czy stawisz się na
+                            miejscu.
                         </Text>
                     </View>
                 ) : null}

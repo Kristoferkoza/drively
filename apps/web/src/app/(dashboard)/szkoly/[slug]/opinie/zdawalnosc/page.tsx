@@ -1,12 +1,13 @@
-import { notFound } from 'next/navigation';
-
 import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { canAccessQualityTab } from '../../shared/lib/schoolAreaNavigation';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { ReviewsAreaShell } from '../components/ReviewsAreaShell';
 import { PassRateBreakdownSection } from './components/PassRateBreakdownSection';
 import { PassRateSummaryCards } from './components/PassRateSummaryCards';
@@ -28,12 +29,16 @@ const PassRatePage = async ({
     const { slug } = await params;
     const { limit, offset } =
         await loadSchoolPassRateSearchParams(searchParams);
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['reviews:view'],
     });
-
-    if (!canAccessQualityTab(access.schoolDetails, 'passRate')) {
-        notFound();
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
     }
 
     const practicalExamAttempts = await getSchoolPracticalExamAttempts(slug, {

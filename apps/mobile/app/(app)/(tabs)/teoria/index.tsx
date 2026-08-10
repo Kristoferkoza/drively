@@ -25,6 +25,7 @@ import {
     fetchTheorySummary,
     resolveLicenseCategory,
 } from '@/features/theory/api';
+import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -139,7 +140,7 @@ export default function TheoryHubScreen() {
                         <TheoryEntryCard
                             icon={RotateCcw}
                             title="Twoje błędy"
-                            subtitle={`${mistakesCount} pytań do poprawy`}
+                            subtitle={`${mistakesCount} ${plural(mistakesCount, 'pytanie', 'pytania', 'pytań')} do poprawy`}
                             disabled={!hasAccess || mistakesCount === 0}
                             disabledHint={
                                 hasAccess

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-    jobAlertFormSchema,
     legalUpdateSubscriptionFormSchema,
     reminderFormSchema,
 } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
@@ -82,49 +81,6 @@ describe('reminderFormSchema', () => {
 
         assert.equal(tooMany.success, false);
         assert.equal(zero.success, true);
-    });
-});
-
-describe('jobAlertFormSchema', () => {
-    const validInput = {
-        name: 'Kat. B w Warszawie',
-        city: 'Warszawa',
-        licenseCategory: '',
-        jobOfferType: '',
-        jobContractType: '',
-        jobWorkMode: '',
-        jobExperienceLevel: '',
-    };
-
-    it('parses an alert with a name and at least one condition', () => {
-        const result = jobAlertFormSchema.safeParse(validInput);
-
-        assert.equal(result.success, true);
-        assert.equal(result.data?.city, 'Warszawa');
-    });
-
-    it('rejects an alert without any condition (like the backend)', () => {
-        const result = jobAlertFormSchema.safeParse({
-            ...validInput,
-            city: '',
-        });
-
-        assert.equal(result.success, false);
-        assert.ok(getIssuePaths(result.error).includes('city'));
-    });
-
-    it('requires a name and rejects an unknown job type', () => {
-        const noName = jobAlertFormSchema.safeParse({
-            ...validInput,
-            name: '',
-        });
-        const badType = jobAlertFormSchema.safeParse({
-            ...validInput,
-            jobOfferType: 'NOT_A_TYPE',
-        });
-
-        assert.equal(noName.success, false);
-        assert.equal(badType.success, false);
     });
 });
 

@@ -43,11 +43,13 @@ const fetchApi = async (
     const response = await fetch(url, request);
     if (response.status !== 401) return response;
 
-    // Persist the rotated tokens where cookies are settable (server actions /
-    // route handlers) so the backend's refresh-token rotation does not leave the
-    // stored refresh token blacklisted. In a render context this is a no-op write
-    // (swallowed) and the shortened access-cookie TTL keeps us out of that path.
-    const refreshedAccess = await refreshAuthTokens({ persist: true });
+    // Shared per request: several fetches can land here at the same moment, and
+    // each one starting its own refresh used to mean each one blacklisting the
+    // token the others were about to use. The rotated pair is written back
+    // wherever cookies are settable (server actions, route handlers); in a
+    // render that write is swallowed and the shortened access-cookie TTL keeps
+    // us out of this path in the first place.
+    const refreshedAccess = await refreshAuthTokens();
     if (!refreshedAccess) return response;
 
     return fetch(url, {

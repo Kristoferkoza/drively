@@ -1,9 +1,4 @@
-import {
-    BriefcaseBusiness,
-    FileText,
-    GraduationCap,
-    type LucideIcon,
-} from 'lucide-react';
+import { FileText, GraduationCap, type LucideIcon } from 'lucide-react';
 
 import type { BadgeVariant } from '@/components/ui/badge';
 
@@ -17,8 +12,6 @@ export const getDriverZoneKindBadgeVariant = (
             return 'secondary';
         case 'LEGAL_UPDATE':
             return 'pending';
-        case 'JOB_OFFER':
-            return 'success';
         default: {
             const _exhaustive: never = kind;
             return _exhaustive;
@@ -32,8 +25,6 @@ export const getDriverZoneKindIcon = (kind: DriverZonePostKind): LucideIcon => {
             return GraduationCap;
         case 'LEGAL_UPDATE':
             return FileText;
-        case 'JOB_OFFER':
-            return BriefcaseBusiness;
         default: {
             const _exhaustive: never = kind;
             return _exhaustive;

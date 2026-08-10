@@ -5,7 +5,7 @@
 - **Commit SHA:** `4a9ca879f24a361f4dca4174fe2da0f67b5ddee3` (branch `main`)
 - **Upstream skill path:** `skills/design-motion-principles/`
 - **Date added:** 2026-07-12
-- **License:** MIT — preserved verbatim as `LICENSE.upstream`.
+- **License:** MIT, preserved verbatim as `LICENSE.upstream`.
 
 ## Scope restriction
 

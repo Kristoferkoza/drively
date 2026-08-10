@@ -8,6 +8,7 @@ from apps.schools.models import (
     SchoolCourseOffer,
 )
 from tests.helpers.school_search import create_practical_exam_results
+from tests.helpers.schools import give_public_reviews
 
 pytestmark = pytest.mark.django_db
 
@@ -21,7 +22,6 @@ def test_public_school_search_returns_only_active_offers_for_requested_category(
         street="ul. Testowa 1",
         email="kontakt@example.com",
         phone="+48 123 123 123",
-        rating=4.8,
         pass_rate=72,
         registry_number="OSK/123/2026",
         registry_authority="Prezydent m.st. Warszawy",
@@ -58,7 +58,6 @@ def test_public_school_search_supports_advanced_course_filters():
         street="ul. Dobra 1",
         email="dopasowane@example.com",
         phone="+48 123 123 123",
-        rating=4.7,
         pass_rate=76,
         is_registry_verified=True,
     )
@@ -68,7 +67,6 @@ def test_public_school_search_supports_advanced_course_filters():
         street="ul. Droga 1",
         email="drogo@example.com",
         phone="+48 123 123 123",
-        rating=4.9,
         pass_rate=90,
         is_registry_verified=True,
     )
@@ -78,7 +76,6 @@ def test_public_school_search_supports_advanced_course_filters():
         street="ul. Robocza 1",
         email="niezweryfikowane@example.com",
         phone="+48 123 123 123",
-        rating=4.8,
         pass_rate=88,
         is_registry_verified=False,
     )
@@ -90,6 +87,9 @@ def test_public_school_search_supports_advanced_course_filters():
         installments_available=True,
     )
     create_practical_exam_results(matching_school, passed=8, failed=2)
+    # The query below asks for minRating 4.5, and the rating comes from reviews
+    # now, so the school that is meant to match has to have them.
+    give_public_reviews(matching_school, 4, 5)
     SchoolCourseOffer.objects.create(
         school=too_expensive_school,
         category=category_b,

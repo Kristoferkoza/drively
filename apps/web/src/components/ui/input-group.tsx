@@ -49,10 +49,24 @@ const inputGroupAddonVariants = cva(
     {
         variants: {
             align: {
+                /*
+                 * No vertical padding on the inline addons.
+                 *
+                 * An addon stretches to the row, and a button inside it stretches
+                 * with it, so the base `py-1.5` was adding its 12px on top of a
+                 * control that already filled the height. The password field came
+                 * out 62px tall next to a 50px e-mail field, which is the same
+                 * form asking the same question twice at two different sizes.
+                 *
+                 * The button keeps its full-height hit area; only the padding
+                 * that grew the row is gone. `items-center` still centres a small
+                 * icon, and the block variants below set their own padding, so
+                 * they are untouched.
+                 */
                 'inline-start':
-                    'order-first pl-3 has-[>button]:ml-[-0.45rem] has-[>kbd]:ml-[-0.35rem]',
+                    'order-first py-0 pl-3 has-[>button]:ml-[-0.45rem] has-[>kbd]:ml-[-0.35rem]',
                 'inline-end':
-                    'order-last pr-3 has-[>button]:mr-[-0.45rem] has-[>kbd]:mr-[-0.35rem]',
+                    'order-last py-0 pr-3 has-[>button]:mr-[-0.45rem] has-[>kbd]:mr-[-0.35rem]',
                 'block-start':
                     'order-first w-full justify-start px-3 pt-3 [.border-b]:pb-3 group-has-[>input]/input-group:pt-2.5',
                 'block-end':
@@ -154,7 +168,18 @@ const InputGroupInput = ({
             {...props}
             data-slot="input-group-control"
             className={cn(
-                'flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:border-transparent focus-visible:ring-0 dark:bg-transparent',
+                'flex-1 rounded-none border-0 bg-transparent shadow-none dark:bg-transparent',
+                /*
+                 * The group shows focus, the control inside it shows nothing.
+                 *
+                 * `ring-0` alone was not enough: the shared `focus-ring` recipe
+                 * is `ring-2 ring-offset-2`, and zeroing the ring width leaves the
+                 * offset, which paints a 2px band in the background colour around
+                 * the control. The control starts where the leading icon ends, so
+                 * that band landed on the icon and read as the focus ring eating
+                 * it. The offset has to go too.
+                 */
+                'focus-visible:border-transparent focus-visible:ring-0 focus-visible:ring-offset-0',
                 className,
             )}
         />

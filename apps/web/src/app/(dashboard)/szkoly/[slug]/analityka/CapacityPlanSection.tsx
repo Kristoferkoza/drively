@@ -1,5 +1,7 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { formatDaysPl } from '@/utils/pluralizePl';
+
 import type { CapacityPlan } from './analytics-schemas';
 
 /**
@@ -76,7 +78,7 @@ export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {
                                     ? 'brak wolnych godzin'
                                     : plan.estimatedDaysToFirstLesson === 0
                                       ? 'w tym tygodniu'
-                                      : `ok. ${plan.estimatedDaysToFirstLesson} dni`}
+                                      : `ok. ${formatDaysPl(plan.estimatedDaysToFirstLesson)}`}
                             </p>
                         </div>
                     </div>

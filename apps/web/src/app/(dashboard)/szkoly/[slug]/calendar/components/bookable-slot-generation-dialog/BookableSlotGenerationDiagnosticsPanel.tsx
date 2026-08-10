@@ -7,7 +7,7 @@ import { Info } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 
 import { cn } from '@/lib/cn';
-import { formatCountPl } from '@/utils/pluralizePl';
+import { formatCountPl, formatDaysPl } from '@/utils/pluralizePl';
 
 import {
     getBookableSlotGenerationBlockedRangeGroups,
@@ -575,7 +575,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                         </span>
                         <span className="text-muted-foreground leading-snug font-normal">
                             {formatAttentionDayCount(attentionDays.length)} z{' '}
-                            {preview.days.length} dni w podglądzie.
+                            {formatDaysPl(preview.days.length)} w podglądzie.
                         </span>
                     </span>
                 </label>

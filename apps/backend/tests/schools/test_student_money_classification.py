@@ -6,7 +6,7 @@ operational, the *amount* is financial.
 
 The instructor here is assigned to the student on purpose. L26-KUR-01 later
 narrowed the roster to an instructor's own students, so an unassigned one now
-sees an empty list — which would make this test pass by accident, asserting
+sees an empty list, which would make this test pass by accident, asserting
 nothing about amounts. Being the student's instructor is the case that has to
 hold: reaching the row and still not reaching the money.
 """

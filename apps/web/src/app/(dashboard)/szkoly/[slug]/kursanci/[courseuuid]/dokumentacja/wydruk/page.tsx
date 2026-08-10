@@ -63,7 +63,7 @@ const EnrollmentDocumentationCardPrintPage = async ({
                             aria-hidden="true"
                         />
                         <p>
-                            Nie udało się przygotować podglądu dokumentacji —
+                            Nie udało się przygotować podglądu dokumentacji,
                             zapis dokumentacji dla tego kursu nie istnieje.
                         </p>
                     </div>

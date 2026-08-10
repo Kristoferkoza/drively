@@ -10,7 +10,7 @@ import {
 } from './api';
 
 // Shape the backend SchoolMembershipSerializer returns (permissions is a
-// partial map — only the enabled keys come down).
+// partial map, only the enabled keys come down).
 const RAW_MEMBERSHIP = {
     uuid: 'school-1',
     schoolName: 'OSK Przykład',

@@ -7,7 +7,6 @@ import { Clock, Save } from 'lucide-react';
 import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import {
@@ -91,14 +90,11 @@ const PreferredLessonDurationCardForm = ({
 
                         <Button
                             type="submit"
-                            disabled={pending || !hasChanged}
+                            icon={Save}
+                            loading={pending}
+                            disabled={!hasChanged}
                             className="w-full md:w-auto"
                         >
-                            {pending ? (
-                                <Spinner />
-                            ) : (
-                                <Save className="size-4" aria-hidden="true" />
-                            )}
                             Zapisz ustawienie
                         </Button>
                     </div>

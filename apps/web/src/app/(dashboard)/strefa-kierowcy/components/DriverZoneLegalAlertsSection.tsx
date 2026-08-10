@@ -79,13 +79,15 @@ export const DriverZoneLegalAlertsSection = ({
                                 </IconText>
                             )}
 
-                            <Button asChild size="sm" variant="outline">
+                            <Button
+                                asChild
+                                size="sm"
+                                variant="outline"
+                                icon={ArrowRight}
+                                iconPosition="end"
+                            >
                                 <Link href={getDriverZonePostDetailsHref(post)}>
                                     Zobacz szczegóły
-                                    <ArrowRight
-                                        className="size-4 shrink-0"
-                                        aria-hidden="true"
-                                    />
                                 </Link>
                             </Button>
                         </CardContent>
@@ -93,15 +95,17 @@ export const DriverZoneLegalAlertsSection = ({
                 ))}
             </div>
 
-            <Button asChild variant="link" className="px-0">
+            <Button
+                asChild
+                variant="link"
+                icon={ArrowRight}
+                iconPosition="end"
+                className="px-0"
+            >
                 <Link
                     href={`${driverZoneRoutes.legalUpdates.format()}?alerty=true`}
                 >
                     Pokaż wszystkie alerty prawne
-                    <ArrowRight
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
                 </Link>
             </Button>
         </section>

@@ -5,7 +5,6 @@ import { isForbidden } from '@/server';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { getSchoolDashboard, getSchoolOperationsInbox } from '../lib/api';
-import { canAccessOperationsHub } from '../shared/lib/schoolAreaNavigation';
 import { OperationsOverview } from './components/OperationsOverview';
 
 export const metadata = privatePageMetadata(
@@ -29,7 +28,6 @@ const SchoolOperationsPage = async ({
         getSchoolOperationsInbox(slug, { limit: INBOX_PREVIEW_LIMIT }),
     ]);
 
-    if (!canAccessOperationsHub(schoolDetails)) notFound();
     if (!dashboard) notFound();
 
     const inboxForbidden = isForbidden(inbox);

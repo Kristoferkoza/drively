@@ -1,3 +1,9 @@
+import {
+    TOO_MANY_REQUESTS_STATUS,
+    describeWait,
+    parseWaitSeconds,
+} from './rate-limit-copy';
+
 export interface ParsedApiErrorResponse {
     status: number;
     message: string;
@@ -73,6 +79,19 @@ export const parseApiErrorResponse = async (
     fallback: string,
 ): Promise<ParsedApiErrorResponse> => {
     const raw = await readJsonSafely(response);
+
+    // A throttled write is the one status whose own wording must not reach the
+    // user: DRF answers "Żądanie zostało zdławione. Expected available in 83109
+    // seconds." - half Polish, half English, and counted in seconds nobody wants
+    // to divide by 3600. The wait comes from Retry-After, which DRF always sets
+    // alongside the 429.
+    if (response.status === TOO_MANY_REQUESTS_STATUS) {
+        const message = `Za dużo zapytań w krótkim czasie. ${describeWait(
+            parseWaitSeconds(response.headers.get('retry-after') ?? undefined),
+        )}`;
+        return { status: response.status, message, messages: [message], raw };
+    }
+
     const messages = collectStringMessages(getPrimaryErrorSource(raw));
 
     return {
@@ -96,7 +115,7 @@ export const parseApiErrorMessage = async (
  *
  * Mutation clients report `message?: string` and let the action supply the
  * Polish fallback, so "no message" has to stay undefined. Reading `body.detail`
- * by hand instead — as several clients did — drops every field-keyed DRF
+ * by hand instead, as several clients did, drops every field-keyed DRF
  * validation error (`{"endsAt": ["..."]}`), which is exactly where the backend
  * puts its most specific messages.
  */

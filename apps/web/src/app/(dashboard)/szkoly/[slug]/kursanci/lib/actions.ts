@@ -250,7 +250,7 @@ export const cancelStudentInstructorProposal = async (
  * Issue the certificate of completed training (L26-DOC-07).
  *
  * The statutory gate (art. 27 ust. 4-5) lives in the backend, so this action
- * does not evaluate the conditions itself — it passes the refusal through with
+ * does not evaluate the conditions itself, it passes the refusal through with
  * its list of unmet ones. Hiding the button is not a safeguard, so the manager
  * may press it even when the panel shows gaps; the answer is explicit and the
  * attempt is recorded.
@@ -301,7 +301,7 @@ export const issueStudentCompletionCertificate = async (
  * Agree a new instalment with the student (L26-FIN-02).
  *
  * The office records what was agreed; the money itself arrives by transfer or
- * in cash. An overdue instalment warns whoever schedules a lesson — it never
+ * in cash. An overdue instalment warns whoever schedules a lesson, it never
  * refuses to teach.
  */
 export const addStudentInstallment = async (

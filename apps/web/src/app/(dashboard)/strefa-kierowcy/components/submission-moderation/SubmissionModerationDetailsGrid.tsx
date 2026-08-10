@@ -3,7 +3,6 @@ import { formatDate } from '@/lib/formatters/date';
 import type { DriverZoneModerationSubmission } from '../../lib/schemas';
 import { getDriverZoneMaterialPriceSummary } from '../../lib/utils';
 import { SubmissionModerationField } from './SubmissionModerationField';
-import { getBooleanLabel, getSubmissionSalaryRangeLabel } from './helpers';
 
 interface SubmissionModerationDetailsGridProps {
     post: DriverZoneModerationSubmission;
@@ -12,23 +11,11 @@ interface SubmissionModerationDetailsGridProps {
 export const SubmissionModerationDetailsGrid = ({
     post,
 }: SubmissionModerationDetailsGridProps) => {
-    const applicationDeadline = post.jobApplicationDeadline
-        ? formatDate(post.jobApplicationDeadline)
-        : null;
-
     return (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             <SubmissionModerationField
                 label="Organizacja"
                 value={post.organizationName}
-            />
-            <SubmissionModerationField
-                label="Status firmy"
-                value={post.employerVerificationStatusLabel}
-            />
-            <SubmissionModerationField
-                label="Strona firmy"
-                value={post.employerWebsiteUrl}
             />
             <SubmissionModerationField label="Miasto" value={post.city} />
             <SubmissionModerationField
@@ -106,46 +93,6 @@ export const SubmissionModerationDetailsGrid = ({
             <SubmissionModerationField
                 label="Weryfikacja autora"
                 value={post.authorVerificationStatusLabel}
-            />
-            <SubmissionModerationField
-                label="Typ pracy"
-                value={post.jobOfferTypeLabel}
-            />
-            <SubmissionModerationField
-                label="Typ umowy"
-                value={post.jobContractTypeLabel}
-            />
-            <SubmissionModerationField
-                label="Tryb pracy"
-                value={post.jobWorkModeLabel}
-            />
-            <SubmissionModerationField
-                label="System pracy"
-                value={post.jobWorkSystem}
-            />
-            <SubmissionModerationField
-                label="Doświadczenie"
-                value={post.jobExperienceLevelLabel}
-            />
-            <SubmissionModerationField
-                label="Wynagrodzenie"
-                value={post.jobSalary}
-            />
-            <SubmissionModerationField
-                label="Zakres wynagrodzenia"
-                value={getSubmissionSalaryRangeLabel(post)}
-            />
-            <SubmissionModerationField
-                label="Termin aplikowania"
-                value={applicationDeadline}
-            />
-            <SubmissionModerationField
-                label="Zdalna rekrutacja"
-                value={
-                    post.kind === 'JOB_OFFER'
-                        ? getBooleanLabel(post.isRemoteRecruitment)
-                        : null
-                }
             />
             <SubmissionModerationField
                 label="E-mail kontaktowy"

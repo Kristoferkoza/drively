@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-// L26-DS-06: wykresy — paleta z tokenów w OBU motywach, tekstowy odpowiednik
+// L26-DS-06: wykresy, paleta z tokenów w OBU motywach, tekstowy odpowiednik
 // danych i rozdzielenie zmierzonego zera od braku danych. Ścieżki literalne
 // względem cwd runnera (`apps/web`).
 const globalsCss = readFileSync('src/app/globals.css', 'utf8');

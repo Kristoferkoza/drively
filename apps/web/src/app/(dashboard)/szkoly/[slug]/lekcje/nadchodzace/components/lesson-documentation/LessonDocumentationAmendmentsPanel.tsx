@@ -11,6 +11,7 @@ import type {
     LessonEntryAmendmentResolutionPayload,
     LessonOfficialEntry,
 } from '@/lib/lesson/documentation-schemas';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import { LessonDocumentationAmendmentForm } from './LessonDocumentationAmendmentForm';
 import { LessonDocumentationAmendmentList } from './LessonDocumentationAmendmentList';
@@ -63,21 +64,22 @@ export const LessonDocumentationAmendmentsPanel = ({
                     <div className="flex items-center gap-2 text-sm font-bold">
                         <FilePenLine className="size-4" aria-hidden="true" />
                         {amendments
-                            ? `${amendments.totalCount} korekt w dokumentacji`
+                            ? `${formatCountPl(amendments.totalCount, {
+                                  one: 'korekta',
+                                  few: 'korekty',
+                                  many: 'korekt',
+                              })} w dokumentacji`
                             : 'Korekty dokumentacji'}
                     </div>
                     <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        disabled={pending || submitting}
+                        icon={RefreshCcw}
+                        loading={pending}
+                        disabled={submitting}
                         onClick={onRefresh}
                     >
-                        {pending ? (
-                            <Spinner />
-                        ) : (
-                            <RefreshCcw className="size-4" aria-hidden="true" />
-                        )}
                         Odśwież korekty
                     </Button>
                 </div>

@@ -1,4 +1,4 @@
-"""SHELL-01: the school panel's module registry — one list for web and mobile.
+"""SHELL-01: the school panel's module registry, one list for web and mobile.
 
 Adding a module to the panel is one entry here. Web and mobile used to keep two
 independent lists (``schoolAreaNavigationDefinitions.ts`` and
@@ -8,7 +8,7 @@ the other with nothing failing.
 
 What lives here is what must not diverge: **which modules exist, in what order,
 who can reach each one, and what it is called**. What stays per platform is
-presentation and routing — the icon *identifier* is shared, the component is
+presentation and routing, the icon *identifier* is shared, the component is
 resolved by each client from its own lucide package, and the route is each
 platform's own (web tab hrefs, mobile route slugs).
 
@@ -91,7 +91,7 @@ SCHOOL_MODULES: tuple[SchoolModule, ...] = (
         label="Operacje",
         description="Sprawy wymagające reakcji biura lub instruktora",
         icon="ClipboardList",
-        # Deliberately web-only: the operations hub is a desk workflow — three
+        # Deliberately web-only: the operations hub is a desk workflow, three
         # queues worked through side by side. Mobile reaches the same items
         # from the lesson and student screens instead of mirroring the hub.
         platforms=(WEB,),
@@ -170,7 +170,7 @@ SCHOOL_MODULES: tuple[SchoolModule, ...] = (
         # guessing it here would put a tile on a phone with nothing behind it.
         platforms=(WEB,),
         # Reporting sits on top of the modules it summarises, so reaching any of
-        # them is what opens it. ANA-01 narrows this per metric — an instructor
+        # them is what opens it. ANA-01 narrows this per metric, an instructor
         # seeing only their own numbers is scope inside the module, not a
         # different door.
         is_accessible=lambda permissions: (

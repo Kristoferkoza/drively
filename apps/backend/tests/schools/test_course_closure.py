@@ -1,8 +1,8 @@
-"""L26-KUR-03 — closing a course as completed or interrupted.
+"""L26-KUR-03, closing a course as completed or interrupted.
 
 A course used to run forever. § 17 of the training regulation requires a
 register entry after training ends *or is interrupted*, and art. 27 ust. 1 pkt 4
-gives the school 14 days from the end to report to the starosta — both clocks
+gives the school 14 days from the end to report to the starosta, both clocks
 start at a moment the product could not name.
 """
 

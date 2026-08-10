@@ -28,12 +28,43 @@ class CourseDocumentAttachmentSerializer(serializers.ModelSerializer):
         )
 
     def get_url(self, attachment):
+        """The authorised address of this file, never the storage path.
+
+        Until 2026-08-08 this returned ``attachment.file.url``, a ``/media/...``
+        path that Django served to anybody holding the string. The file now lives
+        outside MEDIA_ROOT, so ``.url`` would raise; what a caller gets instead is
+        the endpoint that checks their permission before streaming.
+
+        Returned relative: this is the API naming its own address, and each client
+        resolves it the way it already resolves every other path - mobile against its
+        API base, the web through its own proxy route, which is the only way a
+        browser can add the bearer token it keeps in an httpOnly cookie.
+
+        Which of the two endpoints depends on who is asking, and the audience is
+        always the requester: a student reads their own document through the
+        course, an employee reads it through the school. The document arrives in
+        the context from the parent serializer, so this costs no extra query.
+        """
+
         if not attachment.file:
             return ""
         request = self.context.get("request")
-        if request is not None:
-            return request.build_absolute_uri(attachment.file.url)
-        return attachment.file.url
+        document = self.context.get("document")
+        if request is None or document is None:
+            return ""
+
+        enrollment = document.enrollment
+        if enrollment.user_id == request.user.id:
+            path = (
+                f"/api/v1/schools/my-courses/{enrollment.uuid}"
+                f"/documents/{document.uuid}/attachments/{attachment.uuid}/"
+            )
+        else:
+            path = (
+                f"/api/v1/schools/memberships/{enrollment.school.slug}"
+                f"/documents/{document.uuid}/attachments/{attachment.uuid}/"
+            )
+        return path
 
     def get_uploadedByName(self, attachment):
         if attachment.uploaded_by_id is None:
@@ -98,7 +129,7 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
         return CourseDocumentAttachmentSerializer(
             attachments,
             many=True,
-            context=self.context,
+            context={**self.context, "document": document},
         ).data
 
     def get_latestAttachment(self, document):
@@ -111,7 +142,7 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
             return None
         return CourseDocumentAttachmentSerializer(
             latest_attachment,
-            context=self.context,
+            context={**self.context, "document": document},
         ).data
 
 

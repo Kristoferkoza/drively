@@ -105,7 +105,7 @@ task is logged and skipped, so it cannot stop the clock for the others.
 
 **Every command belongs to exactly one of two lists** (`L26-RUN-03`):
 `SCHEDULED_TASKS`, or `MANUAL_COMMANDS` for the ones deliberately driven by a
-human — the ticker itself, the demo seeds, and the theory catalog import and its
+human, the ticker itself, the demo seeds, and the theory catalog import and its
 media. `tests/test_scheduled_commands.py` compares both lists against the
 commands that actually exist and fails on anything in neither.
 
@@ -113,8 +113,8 @@ That test exists because seven `notify_*` commands once sat outside both:
 deadline reminders, job alerts, legal updates, a weekly digest, expiring
 offers, lesson documentation and subscriptions ending. Each was a promise the
 interface makes to a user, and none of them ever ran. They are day-granular by
-their own vocabulary — "za 7 dni", a seven-day expiry warning, a days-left
-counter — so they are on a daily pass, and each is idempotent through a
+their own vocabulary, "za 7 dni", a seven-day expiry warning, a days-left
+counter, so they are on a daily pass, and each is idempotent through a
 `last_notified_at` watermark, a uniqueness constraint or a period guard.
 
 The scheduler also leaves a heartbeat after each completed pass; see
@@ -122,8 +122,8 @@ The scheduler also leaves a heartbeat after each completed pass; see
 
 The ceiling is deliberate and worth knowing before leaning on it: one process,
 no per-task retry, no distributed lock, and a slow task delays the ones behind
-it. Work that needs any of those — a delivery worker with retries and backoff is
-the obvious case — is the point at which to introduce a real queue.
+it. Work that needs any of those, a delivery worker with retries and backoff is
+the obvious case, is the point at which to introduce a real queue.
 
 ## Frontend
 
@@ -159,15 +159,32 @@ module/
 Pages resolve access once with the shared helper instead of repeating
 permission logic, then pass `school`, `membership` and `permissions` down:
 
-```ts
-const access = await getSchoolAccessOrNotFound(slug, {
-    requireAny: ['canViewStudents', 'canManageStudents'],
+```tsx
+const access = await getSchoolAccessOrForbidden(slug, {
+    requireCapabilitiesAny: ['students:view'],
 });
+if (isSchoolAreaDenied(access)) {
+    return <SchoolAreaForbidden schoolSlug={slug} denied={access.requirement} />;
+}
 ```
+
+`getSchoolAccessOrForbidden()` is the helper to reach for whenever a permission
+is required. It reports the unmet requirement instead of throwing, and
+`SchoolAreaForbidden` turns that into a sentence naming the switch the owner sees
+on the staff screen: the copy lives in `shared/lib/areaDenial.ts` and reads its
+labels from `PERMISSION_META`, so it cannot drift from the rule that produced it.
+A page must not write that wording itself.
+
+`getSchoolAccessOrNotFound()` remains for the two cases where "there is nothing
+at this address" is the truth: a school this account has no membership in, and
+the uuid spelling of a panel address. Answering a missing permission with
+`notFound()` is the mistake the review of 2026-08-07 measured 42 times, and a
+denial deep inside a page (a check over the resolved policy rather than a
+capability) renders the same component with a named key, `denied="tab:..."`.
 
 Typical page flow:
 
-1. Resolve access with `getSchoolAccessOrNotFound()`.
+1. Resolve access with `getSchoolAccessOrForbidden()`.
 2. Load module data through `lib/api.ts`.
 3. Render module components.
 4. Mutate through server actions in `lib/actions.ts`.
@@ -231,13 +248,13 @@ defaults to enabled (visible).
 Per the owner decision (2026-07-17, `L26-DZ-01`), turning the `driverZone`
 flag off scopes the module down to the learner journey ("Droga do prawa
 jazdy") and approved contextual materials; the rest of `/strefa-kierowcy`
-(hub, aktualności, kariera kierowcy, oferty pracy, moderation, crowdsourcing)
+(hub, aktualności, kariera kierowcy, kolejka redakcyjna)
 is hidden. Both enforcement points read `isModuleEnabled('driverZone')`:
 
-- navigation — the `driverZone` entry in
+- navigation, the `driverZone` entry in
   `src/app/(dashboard)/lib/constants.ts` stays visible but points at the
   learner journey while the flag is off;
-- direct URL — the `proxy` in `src/proxy.ts` (Next.js middleware) redirects
+- direct URL, the `proxy` in `src/proxy.ts` (Next.js middleware) redirects
   hidden Driver Zone routes to the learner journey, so a typed or shared link
   cannot reach a hidden route. The
   visible/hidden split is the pure `isDriverZoneRouteHidden` allowlist in
@@ -248,7 +265,7 @@ untouched (`PRODUCT.md:157-158`).
 
 `premium` is the second registered module: setting `NEXT_PUBLIC_FEATURE_PREMIUM`
 off hides the Drively Premium purchase surfaces (the cennik section and the
-theory-access CTA), web-only — the backend catalog and checkout stay unchanged.
+theory-access CTA), web-only, the backend catalog and checkout stay unchanged.
 
 The registry in `src/lib/feature-flags/constants.ts` (`MODULE_FLAGS`), together
 with the env-var table in `docs/development/environment.md`, is the source of

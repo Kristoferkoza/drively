@@ -119,13 +119,15 @@ export const LearnerJourneyChecklistPanel = ({
                                     </p>
                                 </div>
                             </IconText>
-                            <Button asChild size="sm" variant="outline">
+                            <Button
+                                asChild
+                                size="sm"
+                                variant="outline"
+                                icon={ArrowRight}
+                                iconPosition="end"
+                            >
                                 <Link href={item.action.href}>
                                     {item.action.label}
-                                    <ArrowRight
-                                        className="size-4 shrink-0"
-                                        aria-hidden="true"
-                                    />
                                 </Link>
                             </Button>
                         </div>

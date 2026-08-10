@@ -1,7 +1,4 @@
-import Link from 'next/link';
-
 import {
-    ArrowUpRight,
     BadgeCheck,
     BookOpenCheck,
     CircleDollarSign,
@@ -13,12 +10,9 @@ import {
     TimerReset,
 } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
-
 import type { DriverZonePost } from '../../lib/schemas';
 import { getDriverZoneMaterialPriceSummary } from '../../lib/utils';
 import { DriverZoneDetailInfoItem } from './DriverZoneDetailInfoItem';
-import { getDriverZoneCtaRedirectHref } from './helpers';
 
 interface EducationalMaterialStructuredDetailsProps {
     post: DriverZonePost;
@@ -44,7 +38,6 @@ export const EducationalMaterialStructuredDetails = ({
     ].filter(Boolean);
     const hasAuthorProfile = Boolean(
         authorDetails.length > 0 ||
-        post.authorUrl ||
         post.authorBio ||
         post.authorVerificationStatusLabel ||
         post.authorPublishedMaterialsCount > 0,
@@ -161,32 +154,6 @@ export const EducationalMaterialStructuredDetails = ({
 
                         {post.authorBio && (
                             <p className="wrap-break-word">{post.authorBio}</p>
-                        )}
-
-                        {post.authorUrl && (
-                            <Button
-                                asChild
-                                size="sm"
-                                variant="outline"
-                                className="h-auto min-h-9 w-full justify-start text-left whitespace-normal sm:w-auto"
-                            >
-                                <Link
-                                    href={getDriverZoneCtaRedirectHref(
-                                        post.uuid,
-                                        'author',
-                                    )}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    <span className="min-w-0 wrap-break-word">
-                                        Profil autora
-                                    </span>
-                                    <ArrowUpRight
-                                        className="size-4 shrink-0"
-                                        aria-hidden="true"
-                                    />
-                                </Link>
-                            </Button>
                         )}
                     </div>
                 </div>

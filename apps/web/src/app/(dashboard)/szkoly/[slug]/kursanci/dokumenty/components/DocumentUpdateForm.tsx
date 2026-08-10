@@ -11,7 +11,6 @@ import {
 } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -55,6 +54,7 @@ export const DocumentUpdateForm = ({
     return (
         <Form {...form}>
             <form
+                method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="grid gap-2 xl:grid-cols-[10rem_10rem_1fr_auto]"
@@ -93,12 +93,7 @@ export const DocumentUpdateForm = ({
                     placeholder="Notatka dla szkoły"
                     textareaClassName="min-h-10 resize-y xl:min-h-10"
                 />
-                <Button type="submit" size="sm" disabled={pending}>
-                    {pending ? (
-                        <Spinner />
-                    ) : (
-                        <Save className="size-4" aria-hidden="true" />
-                    )}
+                <Button type="submit" size="sm" icon={Save} loading={pending}>
                     Zapisz
                 </Button>
             </form>

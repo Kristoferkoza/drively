@@ -121,6 +121,7 @@ export const SubmissionModerationActionForm = ({
     return (
         <Form {...form}>
             <form
+                method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
                 className="space-y-3 rounded-lg border p-4"

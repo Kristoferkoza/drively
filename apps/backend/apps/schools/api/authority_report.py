@@ -20,8 +20,8 @@ from .memberships import get_school_student_management_membership
 
 # Every report here lists the whole school: art. 27 obliges the manager, not the
 # instructor standing in the car. `students:view` would let an instructor preset
-# read the full roster with names, categories and closure dates — exactly the
-# data L26-KUR-01 stopped serving them one endpoint over — so these gate at
+# read the full roster with names, categories and closure dates, exactly the
+# data L26-KUR-01 stopped serving them one endpoint over, so these gate at
 # `students:manage`, the same way the training register does.
 
 

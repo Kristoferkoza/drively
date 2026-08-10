@@ -336,7 +336,7 @@ export function submitCategoryAnswer(
 // subscription-gated. Timestamps stay ISO here; useExamSession parses to ms.
 
 const examQuestionSchema = z.object({
-    id: z.string(), // ExamSessionQuestion UUID — the questionId when submitting
+    id: z.string(), // ExamSessionQuestion UUID, the questionId when submitting
     sourceQuestionId: z.string(),
     scope: z.enum(['basic', 'specialist']),
     points: z.number(),

@@ -48,10 +48,10 @@ export const SchoolImage = ({ schoolName, imageUrl }: SchoolImageProps) => {
                 className="bg-background/80 hover:bg-background absolute top-4 left-4 backdrop-blur-sm"
                 aria-label="Wróć"
                 asChild
+                icon={ArrowLeft}
+                iconClassName="size-5 shrink-0"
             >
-                <Link href={searchRoutes.schools.format()}>
-                    <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
-                </Link>
+                <Link href={searchRoutes.schools.format()}></Link>
             </Button>
         </div>
     );

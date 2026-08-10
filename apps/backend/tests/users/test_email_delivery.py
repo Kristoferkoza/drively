@@ -1,4 +1,4 @@
-"""L26-KOM-02 — draining the e-mail notification queue.
+"""L26-KOM-02, draining the e-mail notification queue.
 
 Every e-mail delivery used to stay pending forever: the panel showed a promise
 the product never kept. These tests pin the three outcomes and, above all, that
@@ -74,7 +74,7 @@ def test_a_delivered_message_records_the_provider_id():
 
 
 def test_without_a_provider_key_delivery_is_skipped_with_the_reason():
-    """Nothing is broken — the school simply has not configured e-mail yet."""
+    """Nothing is broken, the school simply has not configured e-mail yet."""
     delivery = _pending_delivery("noconfig@example.com")
 
     counts = process_pending_email_deliveries(

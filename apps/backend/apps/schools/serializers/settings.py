@@ -167,7 +167,7 @@ class SchoolSettingsDataWriteSerializer(serializers.Serializer):
 
 class SchoolSettingsOrganizationWriteSerializer(serializers.Serializer):
     # Closing the door does not change the code, so a leaked code stays leaked
-    # until it is rotated — the two controls are deliberately independent.
+    # until it is rotated, the two controls are deliberately independent.
     joinCodeEnabled = serializers.BooleanField(required=False)
     registryNumber = serializers.CharField(
         required=False,

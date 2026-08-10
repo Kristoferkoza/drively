@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { formatMoney } from '@/lib/formatters/money';
 import { schoolRoutes } from '@/lib/routes';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { ReceivablesAging } from './analytics-schemas';
 
@@ -47,7 +48,12 @@ export const ReceivablesAgingSection = ({
                     </span>
                 </span>
                 <span className="text-muted-foreground text-xs">
-                    u {aging.overdueStudentCount} kursantów
+                    u{' '}
+                    {formatCountPl(aging.overdueStudentCount, {
+                        one: 'kursanta',
+                        few: 'kursantów',
+                        many: 'kursantów',
+                    })}
                 </span>
                 <span className="text-muted-foreground text-xs">
                     razem z niewymagalnymi {formatMoney(aging.totalAmount)}

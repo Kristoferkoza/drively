@@ -38,15 +38,6 @@ export const getActiveSheetFiltersCount = (
         ].filter(Boolean).length;
     }
 
-    return [
-        values.kategoria,
-        ...commonFilters,
-        values.miasto,
-        values.typPracy,
-        values.statusFirmy,
-        values.typUmowy,
-        values.trybPracy,
-        values.doswiadczenie,
-        values.wynagrodzenie,
-    ].filter(Boolean).length;
+    return [values.kategoria, ...commonFilters, values.miasto].filter(Boolean)
+        .length;
 };

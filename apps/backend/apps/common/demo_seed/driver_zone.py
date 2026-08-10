@@ -2,11 +2,8 @@ from datetime import timedelta
 
 from apps.driver_zone.choices import (
     DriverZoneAuthorVerificationStatus,
-    DriverZoneCommercialLabel,
     DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
-    DriverZoneEmployerVerificationStatus,
-    DriverZoneJobContractType,
     DriverZoneLearningCategory,
     DriverZoneLegalImpactLevel,
     DriverZoneLegalUpdateScope,
@@ -20,30 +17,17 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import (
     DriverZoneCompletedEducationalMaterial,
-    DriverZoneJobAlert,
     DriverZoneLegalUpdateSubscription,
     DriverZonePost,
     DriverZonePostStatusHistory,
     DriverZoneReminder,
     DriverZoneSavedEducationalMaterial,
-    DriverZoneSavedJobOffer,
     DriverZoneUserPreference,
 )
 from apps.driver_zone.services.material_ratings import rate_educational_material_for_user
 
 from .driver_zone_posts import build_demo_driver_zone_posts
 from .driver_zone_tags import get_demo_driver_zone_tags, remove_legacy_license_category_tags
-
-
-def get_demo_driver_zone_post_expires_at(item):
-    if item["kind"] != DriverZonePostKind.JOB_OFFER:
-        return item.get("expires_at")
-
-    published_at = item.get("published_at")
-    if not published_at:
-        return item.get("expires_at")
-
-    return item.get("expires_at", published_at + timedelta(days=30))
 
 
 def get_demo_content_freshness_metadata(item, now):
@@ -145,36 +129,6 @@ def get_demo_material_metadata(item):
     }
 
 
-def get_demo_job_offer_metadata(item, now):
-    if item["kind"] != DriverZonePostKind.JOB_OFFER:
-        return {}
-
-    return {
-        "employer_verification_status": item.get(
-            "employer_verification_status",
-            DriverZoneEmployerVerificationStatus.UNVERIFIED,
-        ),
-        "employer_description": item.get(
-            "employer_description",
-            "Pracodawca demonstracyjny używany w seedzie Drively do testowania ofert pracy i prezentacji filtrów w Strefie kierowcy.",
-        ),
-        "employer_website_url": item.get("employer_website_url", ""),
-        "job_contract_type": item.get(
-            "job_contract_type",
-            DriverZoneJobContractType.EMPLOYMENT_CONTRACT,
-        ),
-        "job_benefits": item.get(
-            "job_benefits",
-            "Wdrożenie stanowiskowe, podstawowe narzędzia pracy i jasne zasady rozliczania tras.",
-        ),
-        "job_application_deadline": item.get(
-            "job_application_deadline",
-            (now + timedelta(days=21)).date(),
-        ),
-        "is_remote_recruitment": item.get("is_remote_recruitment", False),
-    }
-
-
 def create_demo_driver_zone_status_histories(*, posts, moderator, now):
     DriverZonePostStatusHistory.objects.filter(post__in=posts).delete()
 
@@ -184,7 +138,7 @@ def create_demo_driver_zone_status_histories(*, posts, moderator, now):
             post=post,
             new_status=DriverZonePostStatus.PENDING,
             actor=post.author,
-            note="Zgłoszenie trafiło do kolejki moderacji w seedzie demo.",
+            note="Zgłoszenie trafiło do kolejki moderacji.",
             created_at=created_at,
         )
 
@@ -196,7 +150,7 @@ def create_demo_driver_zone_status_histories(*, posts, moderator, now):
             old_status=DriverZonePostStatus.PENDING,
             new_status=post.status,
             actor=moderator,
-            note=post.moderation_note or "Decyzja redakcyjna zapisana w seedzie demo.",
+            note=post.moderation_note or "Decyzja redakcyjna zespołu redakcyjnego.",
             rejection_reason=post.rejection_reason,
             created_at=post.reviewed_at or now,
         )
@@ -223,7 +177,6 @@ def create_demo_driver_zone_preferences(*, users):
                     DriverZoneLearningCategory.PARKING,
                     DriverZoneLearningCategory.PRACTICAL_EXAM,
                 ],
-                "job_offer_types": [],
             },
         ),
         (
@@ -233,12 +186,9 @@ def create_demo_driver_zone_preferences(*, users):
                 "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
                 "license_categories": ["B"],
                 "topics": [
-                    DriverZonePreferenceTopic.JOB_OFFERS,
                     DriverZonePreferenceTopic.AFTER_PASSING,
                 ],
                 "learning_categories": [DriverZoneLearningCategory.CITY_DRIVING],
-                "job_offer_types": ["DELIVERY_DRIVER", "COURIER"],
-                "interested_in_job_offers": True,
             },
         ),
         (
@@ -249,12 +199,9 @@ def create_demo_driver_zone_preferences(*, users):
                 "license_categories": ["C", "C+E"],
                 "topics": [
                     DriverZonePreferenceTopic.DRIVER_CAREER,
-                    DriverZonePreferenceTopic.JOB_OFFERS,
                     DriverZonePreferenceTopic.LEGAL_UPDATES,
                 ],
                 "learning_categories": [],
-                "job_offer_types": ["DRIVER_CATEGORY_C", "DRIVER_CATEGORY_CE"],
-                "interested_in_job_offers": True,
             },
         ),
     )
@@ -262,46 +209,6 @@ def create_demo_driver_zone_preferences(*, users):
     for user, defaults in preference_payloads:
         DriverZoneUserPreference.objects.update_or_create(
             user=user,
-            defaults=defaults,
-        )
-
-
-def create_demo_driver_zone_job_alerts(*, users):
-    demo_users = tuple(users)
-    if len(demo_users) < 3:
-        return
-
-    alert_payloads = (
-        (
-            demo_users[0],
-            {
-                "name": "Kat. B w Warszawie",
-                "city": "Warszawa",
-                "license_category": "B",
-            },
-        ),
-        (
-            demo_users[1],
-            {
-                "name": "Dostawy lokalne",
-                "job_offer_type": "DELIVERY_DRIVER",
-                "job_work_mode": "LOCAL",
-            },
-        ),
-        (
-            demo_users[2],
-            {
-                "name": "Praca C+E",
-                "license_category": "C+E",
-                "job_work_mode": "INTERNATIONAL",
-            },
-        ),
-    )
-
-    for user, defaults in alert_payloads:
-        DriverZoneJobAlert.objects.update_or_create(
-            user=user,
-            name=defaults["name"],
             defaults=defaults,
         )
 
@@ -408,20 +315,14 @@ def create_demo_driver_zone_user_state(*, posts, users):
         if post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
         and post.status == DriverZonePostStatus.PUBLISHED
     ]
-    published_job_offers = [
-        post
-        for post in posts
-        if post.kind == DriverZonePostKind.JOB_OFFER
-        and post.status == DriverZonePostStatus.PUBLISHED
-    ]
-    if not published_materials and not published_job_offers:
+    if not published_materials:
         return
 
-    for user, material_indexes, completed_indexes, ratings, job_indexes in (
-        (demo_users[0], (0, 1, 2, 3), (0, 1), ((0, 5), (1, 4), (2, 4)), (0, 1)),
-        (demo_users[1], (1, 4), (1,), ((4, 3),), (1,)),
-        (demo_users[2], (2, 5, 6), (2, 5), ((2, 5), (5, 5), (6, 4)), (2, 3)),
-        (demo_users[3], (0, 6), (), ((0, 4),), (0, 4)),
+    for user, material_indexes, completed_indexes, ratings in (
+        (demo_users[0], (0, 1, 2, 3), (0, 1), ((0, 5), (1, 4), (2, 4))),
+        (demo_users[1], (1, 4), (1,), ((4, 3),)),
+        (demo_users[2], (2, 5, 6), (2, 5), ((2, 5), (5, 5), (6, 4))),
+        (demo_users[3], (0, 6), (), ((0, 4),)),
     ):
         for material_index in material_indexes:
             if material_index < len(published_materials):
@@ -442,19 +343,12 @@ def create_demo_driver_zone_user_state(*, posts, users):
                     post=published_materials[material_index],
                     value=value,
                 )
-        for job_index in job_indexes:
-            if job_index < len(published_job_offers):
-                DriverZoneSavedJobOffer.objects.get_or_create(
-                    user=user,
-                    post=published_job_offers[job_index],
-                )
 
 
 def create_demo_driver_zone_posts(
     *,
     editorial_author,
     material_author,
-    job_author,
     now,
     user_state_users=(),
 ):
@@ -463,7 +357,6 @@ def create_demo_driver_zone_posts(
     demo_posts = build_demo_driver_zone_posts(
         editorial_author=editorial_author,
         material_author=material_author,
-        job_author=job_author,
         now=now,
     )
     created_posts = []
@@ -473,16 +366,7 @@ def create_demo_driver_zone_posts(
         material_metadata = get_demo_material_metadata(item)
         legal_metadata = get_demo_legal_update_metadata(item, now)
         content_freshness_metadata = get_demo_content_freshness_metadata(item, now)
-        job_metadata = get_demo_job_offer_metadata(item, now)
-        has_external_cta = bool(
-            item.get("external_url")
-            or item.get("source_url")
-            or material_metadata.get("purchase_url")
-            or material_metadata.get("author_url")
-            or job_metadata.get("employer_website_url")
-        )
         default_view_count = max(0, 240 - index * 9)
-        default_cta_click_count = max(0, 48 - index * 3) if has_external_cta else 0
 
         post, _ = DriverZonePost.objects.update_or_create(
             title=item["title"],
@@ -494,11 +378,6 @@ def create_demo_driver_zone_posts(
                 "author": item["author"],
                 "author_name": item["author_name"],
                 "organization_name": item.get("organization_name", ""),
-                "employer_verification_status": job_metadata.get(
-                    "employer_verification_status", ""
-                ),
-                "employer_description": job_metadata.get("employer_description", ""),
-                "employer_website_url": job_metadata.get("employer_website_url", ""),
                 "source_label": item.get("source_label", ""),
                 "source_url": item.get("source_url", ""),
                 "content_freshness_status": content_freshness_metadata.get(
@@ -526,7 +405,6 @@ def create_demo_driver_zone_posts(
                 "legal_alert_title": legal_metadata.get("legal_alert_title", ""),
                 "legal_alert_summary": legal_metadata.get("legal_alert_summary", ""),
                 "legal_alert_expires_at": legal_metadata.get("legal_alert_expires_at"),
-                "external_url": item.get("external_url", ""),
                 "contact_email": item.get("contact_email", ""),
                 "contact_phone": item.get("contact_phone", ""),
                 "city": item.get("city", ""),
@@ -542,48 +420,26 @@ def create_demo_driver_zone_posts(
                 "recommended_after_problem": material_metadata.get("recommended_after_problem", ""),
                 "price_amount": material_metadata.get("price_amount"),
                 "price_currency": material_metadata.get("price_currency", ""),
-                "purchase_url": material_metadata.get("purchase_url", ""),
                 "is_drively_intermediated": material_metadata.get(
                     "is_drively_intermediated", False
                 ),
                 "is_premium_included": material_metadata.get("is_premium_included", False),
                 "commercial_label": item.get(
                     "commercial_label",
-                    (
-                        DriverZoneCommercialLabel.EXTERNAL_OFFER
-                        if item["kind"] == DriverZonePostKind.JOB_OFFER
-                        else material_metadata.get("commercial_label", "")
-                    ),
+                    material_metadata.get("commercial_label", ""),
                 ),
                 "author_role": material_metadata.get("author_role", ""),
                 "author_city": material_metadata.get("author_city", ""),
                 "author_school_name": material_metadata.get("author_school_name", ""),
-                "author_url": material_metadata.get("author_url", ""),
                 "author_bio": material_metadata.get("author_bio", ""),
                 "author_verification_status": material_metadata.get(
                     "author_verification_status", ""
                 ),
-                "job_offer_type": item.get("job_offer_type", ""),
-                "job_contract_type": job_metadata.get("job_contract_type", ""),
-                "job_requirements": item.get("job_requirements", ""),
-                "job_responsibilities": item.get("job_responsibilities", ""),
-                "job_work_mode": item.get("job_work_mode", ""),
-                "job_work_system": item.get("job_work_system", ""),
-                "job_salary": item.get("job_salary", ""),
-                "job_salary_min": item.get("job_salary_min"),
-                "job_salary_max": item.get("job_salary_max"),
-                "job_benefits": job_metadata.get("job_benefits", ""),
-                "job_application_deadline": job_metadata.get("job_application_deadline"),
-                "is_remote_recruitment": job_metadata.get("is_remote_recruitment", False),
-                "job_experience_level": item.get("job_experience_level", ""),
                 "rating_average": item.get("rating_average", 0),
                 "rating_count": item.get("rating_count", 0),
                 "view_count": item.get("view_count", default_view_count),
-                "cta_click_count": item.get("cta_click_count", default_cta_click_count),
                 "is_featured": item.get("is_featured", False),
                 "published_at": item.get("published_at"),
-                "expires_at": get_demo_driver_zone_post_expires_at(item),
-                "job_offer_expiry_notified_at": item.get("job_offer_expiry_notified_at"),
                 "reviewed_by": None if status == DriverZonePostStatus.PENDING else editorial_author,
                 "reviewed_at": None if status == DriverZonePostStatus.PENDING else now,
                 "rejection_reason": item.get("rejection_reason", ""),
@@ -605,7 +461,6 @@ def create_demo_driver_zone_posts(
             users=tuple(user_state_users),
         )
         create_demo_driver_zone_preferences(users=tuple(user_state_users))
-        create_demo_driver_zone_job_alerts(users=tuple(user_state_users))
         create_demo_driver_zone_legal_update_subscriptions(
             users=tuple(user_state_users),
         )

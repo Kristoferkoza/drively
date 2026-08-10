@@ -39,6 +39,7 @@ export const BookableSlotGenerationSettingsForm = ({
     onPreviewSubmit,
 }: BookableSlotGenerationSettingsFormProps) => (
     <form
+        method="post"
         action={previewAction}
         className="grid gap-4"
         onSubmit={onPreviewSubmit}

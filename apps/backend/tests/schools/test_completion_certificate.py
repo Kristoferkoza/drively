@@ -1,9 +1,9 @@
-"""L26-DOC-07 — the statutory gate on the certificate of completed training.
+"""L26-DOC-07, the statutory gate on the certificate of completed training.
 
 Art. 27 ust. 4-5 ustawy o kierujących pojazdami: the certificate may go only to
 someone who attended at least 80% of the theory classes, completed the practical
 training in full and passed the internal exam; the school manager signs it. The
-acceptance criterion is a **refusal gate** — the system must not issue one when
+acceptance criterion is a **refusal gate**, the system must not issue one when
 the conditions are unmet, and the attempt must leave a trace.
 """
 

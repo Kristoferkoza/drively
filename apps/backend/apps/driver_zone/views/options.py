@@ -1,9 +1,9 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.common.throttling import AtomicScopedRateThrottle
 from apps.driver_zone.constants import PUBLIC_CONTENT_THROTTLE_SCOPE
 from apps.driver_zone.selectors.career_goals import (
     get_active_driver_zone_career_goals,
@@ -19,10 +19,8 @@ from apps.driver_zone.serializers import (
     DriverZoneGlossaryTermListSerializer,
     DriverZonePostFilterOptionsSerializer,
     DriverZonePostKindListSerializer,
-    DriverZoneSubmissionLimitStatusListSerializer,
     get_driver_zone_kind_payload,
 )
-from apps.driver_zone.services.publication import get_submission_limit_statuses
 
 
 @extend_schema(responses=DriverZoneCareerGoalListSerializer)
@@ -41,7 +39,7 @@ class DriverZoneExamMistakeListView(APIView):
     # Public since L26-DZ-04: these are the mistakes examiners record most often,
     # editorial content rather than anything about the reader.
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request):
@@ -55,7 +53,7 @@ class DriverZoneExamMistakeListView(APIView):
 class DriverZoneGlossaryTermListView(APIView):
     # Public since L26-DZ-04: a definition reads the same for everyone.
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request):
@@ -80,22 +78,11 @@ class DriverZonePostFilterOptionsView(APIView):
     # part of the listing. Behind a login they would render as controls that
     # cannot be applied.
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = PUBLIC_CONTENT_THROTTLE_SCOPE
 
     def get(self, request):
         serializer = DriverZonePostFilterOptionsSerializer(
             get_driver_zone_filter_options(kind=request.query_params.get("kind"))
-        )
-        return Response(serializer.data)
-
-
-@extend_schema(responses=DriverZoneSubmissionLimitStatusListSerializer)
-class DriverZoneSubmissionLimitStatusView(APIView):
-    permission_classes = (IsAuthenticated,)
-
-    def get(self, request):
-        serializer = DriverZoneSubmissionLimitStatusListSerializer(
-            {"items": get_submission_limit_statuses(author=request.user)},
         )
         return Response(serializer.data)

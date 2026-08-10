@@ -6,7 +6,11 @@ import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUser } from '@/server';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { getSchoolBranches } from '../../szkola/lib/branches/api';
 import { StaffMemberDetails } from '../components/StaffMemberDetails';
 import { getSchoolStaffMember } from '../lib/api';
@@ -22,9 +26,17 @@ const StaffMemberDetailsPage = async ({
 }) => {
     const { slug, staffuuid } = await params;
 
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['staff:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
     const [staff, currentUser, branches] = await Promise.all([
         getSchoolStaffMember(slug, staffuuid),
         getCurrentUser(),

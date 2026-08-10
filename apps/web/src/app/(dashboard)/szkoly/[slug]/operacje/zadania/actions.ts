@@ -58,7 +58,7 @@ export const createOfficeTask = async (
     return mutation(_prev, formData);
 };
 
-/** Close or reopen a task — the same action with a different argument. */
+/** Close or reopen a task, the same action with a different argument. */
 export const toggleOfficeTask = async (
     _prev: FormState,
     formData: FormData,

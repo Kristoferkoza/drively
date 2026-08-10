@@ -55,6 +55,8 @@ export default function SchoolThreadsScreen() {
                 deniedDescription="Nie masz uprawnień do wiadomości szkoły."
             >
                 <QueryState
+                    skeleton="list"
+                    loadingLabel="Wczytuję wiadomości"
                     isLoading={threads.isLoading}
                     isError={!!threads.error}
                     onRetry={threads.refetch}

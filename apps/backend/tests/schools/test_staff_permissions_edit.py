@@ -1,4 +1,4 @@
-"""UST-01 — an admin can edit an existing membership's permissions.
+"""UST-01, an admin can edit an existing membership's permissions.
 
 Until now ``canManageStaffPermissions`` guarded nothing: permissions were
 written once at approval and no endpoint could change them, so the key hid a

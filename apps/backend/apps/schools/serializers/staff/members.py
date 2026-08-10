@@ -97,7 +97,7 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
         )
 
     def get_branchUuids(self, membership):
-        # The assignment only means something while all_branches is off — a
+        # The assignment only means something while all_branches is off, a
         # school-wide member reaches every branch regardless of this list, so
         # the write path clears it. Mirror that here rather than surfacing a
         # stale set the marker overrides.

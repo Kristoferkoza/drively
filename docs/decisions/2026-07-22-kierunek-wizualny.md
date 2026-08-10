@@ -1,4 +1,4 @@
-# ADR: Kierunek wizualny Drively — „Tablica”
+# ADR: Kierunek wizualny Drively, „Tablica”
 
 Data: 2026-07-22. Status: przyjęte, **częściowo nadpisane 2026-07-27**.
 Backlog: `L26-DS-01`.
@@ -13,21 +13,21 @@ Backlog: `L26-DS-01`.
 
 Właściciel zgłosił, że style komponentów są **bardzo generyczne**, przy dwóch
 twardych ograniczeniach (2026-07-16, potwierdzone 2026-07-22): niebieski zostaje
-kolorem głównym, oba motywy zostają, **to nie jest redesign** — strona „nie
+kolorem głównym, oba motywy zostają, **to nie jest redesign**, strona „nie
 wygląda źle”.
 
 Rozpoznanie w `docs/backlog/design/00-spec-tozsamosc-wizualna.md` wyklucza
 najbardziej naturalną hipotezę. System tokenów istnieje i jest dobry: Tailwind v4,
 pełna paleta OKLCH, kompletne light i dark, trzy kroje, 37 prymitywów, parytet
 hexów z mobile. Generyczność bierze się stąd, że `DESIGN.md` §5 składał się
-niemal wyłącznie z zakazów — definiował jakość, nie tożsamość.
+niemal wyłącznie z zakazów, definiował jakość, nie tożsamość.
 
 Audyt ekranu referencyjnego (karta kursanta,
 `/szkoly/[uuid]/kursanci/[courseuuid]`) pokazał konkretny mechanizm, przez który
 ta luka staje się widoczna:
 
 **ten sam kontener `rounded-xl border shadow-sm` jest powtórzony na trzech
-poziomach zagnieżdżenia** — karta sekcji, kafel pola wewnątrz niej i karta
+poziomach zagnieżdżenia**, karta sekcji, kafel pola wewnątrz niej i karta
 wewnątrz karty wyglądają identycznie. Skoro każdy poziom wygląda tak samo, żaden
 nie jest ważniejszy od pozostałych, a hierarchię trzeba odtwarzać z treści.
 To jest źródło wrażenia „dowolny panel SaaS”, nie paleta i nie brak ozdobników.
@@ -39,12 +39,12 @@ Trzy warianty na jednym ekranie referencyjnym, te same dane, ten sam
 jako warstwa `data-voice` nad istniejącymi tokenami, żeby porównać je w jednym
 buildzie; nie były kodem produkcyjnym i zostały usunięte po decyzji.
 
-### A — „Tablica” (wybrany)
+### A, „Tablica” (wybrany)
 
 Znaczenie niosą **krawędź i kształt**, nie wypełnienie i cień. Pudełko jest
 jedno na poziom; wewnątrz pracują linie, wersaliki i kwadratowy marker.
 
-### B — „Kokpit” (odrzucony)
+### B, „Kokpit” (odrzucony)
 
 Liczba jest bohaterem; hierarchię niesie wyłącznie skala typografii i stopień
 powierzchni, ramki wewnętrzne znikają całkiem. Wartość rośnie do 26 px Archivo,
@@ -52,17 +52,17 @@ podpis schodzi do 10 px wersalików.
 
 **Powód odrzucenia:** czytelny i spokojny, ale „duża wartość + mały podpis nad
 nią” to najczęstszy domyślny wygląd dashboardu. Wariant rozwiązywał problem
-hierarchii, nie rozwiązując problemu rozpoznawalności — generyczność wracała inną
+hierarchii, nie rozwiązując problemu rozpoznawalności, generyczność wracała inną
 drogą.
 
-### C — „Trasa” (odrzucony)
+### C, „Trasa” (odrzucony)
 
 Kurs jest sekwencją etapów i to sekwencja organizuje ekran: pionowa oś z
 kwadratowymi markerami-przystankami. Najmocniej trafiał w domenę, bo postęp kursu
 jest centralnym przeżyciem kursanta.
 
 **Powód odrzucenia:** oś wymaga przebudowy struktury ekranów, a nie tylko
-warstwy stylów — prototyp oddał ten kierunek najwyżej w połowie i nie dało się go
+warstwy stylów, prototyp oddał ten kierunek najwyżej w połowie i nie dało się go
 uczciwie ocenić bez kosztu, którego to zadanie nie miało ponieść. Teza pozostaje
 wartościowa i wraca w `L26-DS-03` jako traktowanie postępu kursu.
 
@@ -92,7 +92,7 @@ Konsekwencje dla warstwy wizualnej:
    (wycofana 2026-07-27).
 3. **Etykieta pola mówi wersalikami.** Archivo, ~10 px, `letter-spacing: 0.11em`,
    kolor `--muted-foreground`. Nazwa obiektu (imię kursanta, tytuł sekcji)
-   **zostaje bohaterem** i wersalików nie dostaje — wersaliki są dla etykiet, nie
+   **zostaje bohaterem** i wersalików nie dostaje, wersaliki są dla etykiet, nie
    dla treści.
 4. **Cyfry są tabelaryczne.** Kwoty, godziny i liczniki skanuje się w kolumnie.
 5. **Cień nie buduje hierarchii.** Robi to krawędź, marker i odstęp.
@@ -100,7 +100,7 @@ Konsekwencje dla warstwy wizualnej:
 ## Skutki
 
 - Zmiana wchodzi przez **prymitywy** (`components/ui/card.tsx`, `badge.tsx`) i
-  tokeny, nie przez przemalowanie ekranów — inaczej panel budowany później jej
+  tokeny, nie przez przemalowanie ekranów, inaczej panel budowany później jej
   nie odziedziczy.
 - `DESIGN.md` §5 dostaje **regułę pozytywną** („Drively wygląda tak: …”) w
   miejsce świadomej luki. Zakazy zostają.

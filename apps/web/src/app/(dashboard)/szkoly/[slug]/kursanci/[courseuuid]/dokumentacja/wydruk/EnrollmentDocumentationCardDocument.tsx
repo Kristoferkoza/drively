@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/documentation-schemas';
+import { printTemplateLine } from '@/lib/print/template-version';
 
 import {
     formatEnrollmentDocumentationCompletenessIssueSeverityLabel,
@@ -12,10 +13,6 @@ import {
     isEnrollmentDocumentationCardDraft,
     sortEnrollmentDocumentationCompletenessIssues,
 } from './enrollment-documentation-card-helpers';
-import {
-    ENROLLMENT_CARD_TEMPLATE,
-    ENROLLMENT_CARD_TEMPLATE_VERSION,
-} from './template-version';
 
 type Row = { label: string; value: string | number };
 
@@ -114,8 +111,7 @@ export const EnrollmentDocumentationCardDocument = ({
                 <h1>Zbiorcza dokumentacja jazd kursanta</h1>
                 <p>Wygenerowano: {formatDateTime(new Date())}</p>
                 <p data-enrollment-documentation-card-template>
-                    Wzór: {ENROLLMENT_CARD_TEMPLATE} ·{' '}
-                    {ENROLLMENT_CARD_TEMPLATE_VERSION}
+                    {printTemplateLine('enrollmentDocumentationCard')}
                 </p>
                 {isDraft ? (
                     <p

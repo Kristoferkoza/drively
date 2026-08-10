@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
+import { attachmentHref } from '@/lib/documents/attachment-href';
 import {
     getDocumentStatusLabel,
     getDocumentStatusVariant,
@@ -55,7 +56,11 @@ export const CourseReadinessDocuments = ({
                                 <p className="text-muted-foreground text-xs">
                                     Ostatni plik:{' '}
                                     <a
-                                        href={document.latestAttachment.url}
+                                        href={
+                                            attachmentHref(
+                                                document.latestAttachment.url,
+                                            ) ?? undefined
+                                        }
                                         target="_blank"
                                         rel="noreferrer"
                                         className="font-bold underline-offset-4 hover:underline"

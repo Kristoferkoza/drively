@@ -72,7 +72,7 @@ export const getOutstandingDocsColumns = ({
                     drawn from the hour balance have no course enrollment, so
                     the link is sometimes absent. */}
                 {item.enrollmentUuid && (
-                    <Button asChild size="xs" variant="ghost">
+                    <Button asChild size="xs" variant="ghost" icon={UserRound}>
                         <Link
                             href={schoolRoutes.studentTab.format({
                                 schoolSlug,
@@ -81,10 +81,6 @@ export const getOutstandingDocsColumns = ({
                             })}
                             aria-label={`Karta kursanta: ${item.studentName}`}
                         >
-                            <UserRound
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                             Karta
                         </Link>
                     </Button>

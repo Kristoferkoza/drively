@@ -1,9 +1,9 @@
-"""RT-01 — the recurring commands finally have a clock.
+"""RT-01, the recurring commands finally have a clock.
 
 Fifteen management commands existed and nothing called them: a checkout sat
 ``PENDING`` forever despite its 30-minute TTL, and attachments outlived their
 retention window. These tests pin the two properties that make the ticker worth
-having — every task really is dispatched, and one broken task does not stop the
+having, every task really is dispatched, and one broken task does not stop the
 clock for the rest.
 """
 
@@ -42,7 +42,7 @@ def test_every_scheduled_task_is_dispatched_on_the_first_tick():
 def test_one_failing_task_does_not_stop_the_others(failing):
     """A broken retention pass must not keep checkout sessions alive.
 
-    Without this the first exception would end the tick — and, in the loop,
+    Without this the first exception would end the tick, and, in the loop,
     kill the process that is the only clock the system has.
     """
 

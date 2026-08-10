@@ -9,6 +9,8 @@ services:
     command: python manage.py runserver 0.0.0.0:8000
     env_file:
       - .env
+    environment:
+      DJANGO_THROTTLE_REDIS_URL: redis://redis:6379/0
     volumes:
       - ${BACKEND_HOST_PATH:-.}:/app
     ports:
@@ -16,20 +18,44 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
 
   # RT-01: the clock the expiry and retention commands never had. A ticker, not
-  # a task queue — see apps/common/management/commands/run_scheduled_tasks.py
+  # a task queue, see apps/common/management/commands/run_scheduled_tasks.py
   # for what that buys and what it rules out.
   scheduler:
     build: .
     command: python manage.py run_scheduled_tasks
     env_file:
       - .env
+    environment:
+      DJANGO_THROTTLE_REDIS_URL: redis://redis:6379/0
     volumes:
       - ${BACKEND_HOST_PATH:-.}:/app
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # SEC-11: the rate limits are only limits when the counter increments in one
+  # step. Deliberately unpublished: nothing outside the compose network needs to
+  # reach it, and port 6379 on this machine already belongs to another project.
+  # Nothing here is worth persisting, so there is no volume: losing the counters
+  # on a restart forgives one window, which is cheaper than a disk.
+  # `allkeys-lru` rather than `noeviction`: at 128 MB of small integer counters
+  # eviction is unreachable in practice, and if something ever does reach it,
+  # forgiving a few counters beats refusing writes and turning the limiter into
+  # an outage for everyone.
+  redis:
+    image: redis:8-alpine
+    command: redis-server --save "" --appendonly no --maxmemory 128mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   db:
     image: postgres:16-alpine

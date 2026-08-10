@@ -36,12 +36,10 @@ export const FinancePaymentsPanel = ({
                 asChild
                 variant="outline"
                 size="sm"
+                icon={Download}
                 className="w-full sm:w-fit"
             >
-                <Link href={exportHref}>
-                    <Download className="size-4 shrink-0" aria-hidden="true" />
-                    Eksport CSV
-                </Link>
+                <Link href={exportHref}>Eksport CSV</Link>
             </Button>
         </div>
 

@@ -27,7 +27,7 @@ test("wyszukiwarka szkół jazdy odpowiada i ma treść", async ({ page }) => {
 for (const viewport of [
   { name: "mobile-390", width: 390, height: 844 },
   { name: "tablet-768", width: 768, height: 1024 },
-  // 1024 to próg, przy którym nawigacja landingu wraca do nagłówka (lg) —
+  // 1024 to próg, przy którym nawigacja landingu wraca do nagłówka (lg),
   // najciaśniejszy punkt po naprawie overflow, więc pilnujemy go osobno.
   { name: "laptop-1024", width: 1024, height: 768 },
   { name: "desktop-1440", width: 1440, height: 900 },

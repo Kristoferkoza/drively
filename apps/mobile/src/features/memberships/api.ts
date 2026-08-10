@@ -11,7 +11,7 @@ import {
 // One school the current user works at, as staff. Mirrors the web
 // schoolMembershipSchema (apps/web .../szkoly/lib/schemas.ts) and the backend
 // SchoolMembershipSerializer. `uuid` is the SCHOOL uuid (source="school.uuid")
-// — it keys every downstream /api/v1/schools/memberships/{uuid}/... call.
+//, it keys every downstream /api/v1/schools/memberships/{uuid}/... call.
 //
 // The backend list endpoint returns ACTIVE memberships only
 // (get_active_staff_memberships), so removed/inactive memberships simply drop

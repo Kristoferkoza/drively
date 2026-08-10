@@ -1,6 +1,6 @@
 """The training contract between a school and a student (L26-LEX-02).
 
-The act does not require a written contract — this is consumer value, not a
+The act does not require a written contract, this is consumer value, not a
 statutory duty, which is why the task sat at P2. What it buys is that both sides
 have the same piece of paper: scope, price, what the school owes and what the
 student owes.
@@ -19,7 +19,7 @@ exists, so the contract and the panel cannot disagree about what was agreed.
 The document also carries the privacy notice (L26-LEX-01). The research behind
 that task overturned its original framing: a driving school does not process a
 student's data **on consent**. It processes it because the law obliges it to
-(art. 6 ust. 1 lit. c RODO — the training register, the reports to the starosta)
+(art. 6 ust. 1 lit. c RODO, the training register, the reports to the starosta)
 and because it is performing a contract (lit. b). Asking for consent would be
 worse than useless: it would suggest the student can withdraw it and have the
 data erased, when art. 17 ust. 3 lit. b explicitly rules that out for records the
@@ -37,7 +37,7 @@ from .document_templates import (
 )
 
 PRIVACY_NOTICE_VERSION = (
-    "informacja o przetwarzaniu danych · wersja robocza v1 (2026-07) — "
+    "informacja o przetwarzaniu danych · wersja robocza v1 (2026-07), "
     "projekt do weryfikacji prawnej"
 )
 
@@ -45,12 +45,12 @@ PRIVACY_NOTICE_VERSION = (
 PRIVACY_NOTICE_POINTS = (
     "Administratorem danych jest ośrodek szkolenia kierowców wskazany w § 1.",
     "Dane przetwarzamy, aby wykonać umowę szkolenia (art. 6 ust. 1 lit. b RODO) "
-    "oraz wypełnić obowiązki ciążące na ośrodku — prowadzenie książki ewidencji "
+    "oraz wypełnić obowiązki ciążące na ośrodku, prowadzenie książki ewidencji "
     "osób szkolonych i zgłoszenia do starosty (art. 6 ust. 1 lit. c RODO).",
     "Podanie danych jest warunkiem zawarcia umowy i rozpoczęcia szkolenia; bez "
     "nich ośrodek nie może zgłosić uczestnika ani wydać zaświadczenia.",
     "Dane z dokumentacji szkolenia przechowujemy przez okres wymagany przepisami "
-    "(książka ewidencji osób szkolonych — 10 lat).",
+    "(książka ewidencji osób szkolonych, 10 lat).",
     "Przysługuje prawo dostępu do danych, ich sprostowania, ograniczenia "
     "przetwarzania oraz wniesienia skargi do Prezesa Urzędu Ochrony Danych "
     "Osobowych.",

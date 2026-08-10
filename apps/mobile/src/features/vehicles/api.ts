@@ -38,7 +38,7 @@ export function fetchSchoolVehicles(schoolUuid: string): Promise<Vehicle[]> {
     );
 }
 
-// Single vehicle detail — same SchoolVehicleSerializer as the list item, so it
+// Single vehicle detail, same SchoolVehicleSerializer as the list item, so it
 // reuses vehicleSchema. The detail screen renders the extra fields the list card
 // omits (service notes, lesson counts).
 export function fetchSchoolVehicle(

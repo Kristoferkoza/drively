@@ -250,11 +250,8 @@ export const WaitingInstructorQueue = ({
                             {description}
                         </p>
                     </div>
-                    <Button variant="outline" size="sm" asChild>
-                        <Link href={backLinkHref}>
-                            <Clock className="size-4" aria-hidden="true" />
-                            {backLinkLabel}
-                        </Link>
+                    <Button variant="outline" size="sm" asChild icon={Clock}>
+                        <Link href={backLinkHref}>{backLinkLabel}</Link>
                     </Button>
                 </CardHeader>
                 <CardContent>

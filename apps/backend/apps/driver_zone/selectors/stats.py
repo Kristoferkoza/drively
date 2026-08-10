@@ -6,12 +6,11 @@ from django.db.models import Count
 from django.utils import timezone
 
 from apps.driver_zone.choices import (
-    DriverZoneContentReportStatus,
     DriverZonePostKind,
     DriverZonePostStatus,
     DriverZoneSubmissionRejectionReason,
 )
-from apps.driver_zone.models import DriverZoneContentReport, DriverZonePost
+from apps.driver_zone.models import DriverZonePost
 
 
 @dataclass(frozen=True)
@@ -34,14 +33,11 @@ class DriverZoneMostReportedPost:
 class DriverZoneModerationStats:
     pending_submissions_count: int
     changes_requested_count: int
-    reported_posts_count: int
-    open_reports_count: int
     published_last_7_days_count: int
     rejected_last_7_days_count: int
     archived_last_7_days_count: int
     average_review_hours: float | None
     oldest_pending_submission_created_at: object | None
-    most_reported_post: DriverZoneMostReportedPost | None
     pending_by_kind: list[DriverZoneModerationBreakdownItem]
     rejection_reasons: list[DriverZoneModerationBreakdownItem]
 
@@ -109,27 +105,6 @@ def get_driver_zone_rejection_reason_breakdown(
     ]
 
 
-def get_driver_zone_most_reported_post() -> DriverZoneMostReportedPost | None:
-    post = (
-        DriverZonePost.objects.filter(
-            content_reports__status=DriverZoneContentReportStatus.OPEN,
-        )
-        .exclude(status=DriverZonePostStatus.ARCHIVED)
-        .order_by("-report_count", "-updated_at")
-        .first()
-    )
-    if not post:
-        return None
-
-    return DriverZoneMostReportedPost(
-        uuid=post.uuid,
-        title=post.title,
-        kind=post.kind,
-        kind_label=post.get_kind_display(),
-        report_count=post.report_count,
-    )
-
-
 def get_driver_zone_moderation_stats() -> DriverZoneModerationStats:
     now = timezone.now()
     last_7_days = now - timedelta(days=7)
@@ -152,15 +127,6 @@ def get_driver_zone_moderation_stats() -> DriverZoneModerationStats:
         changes_requested_count=DriverZonePost.objects.filter(
             status=DriverZonePostStatus.CHANGES_REQUESTED,
         ).count(),
-        reported_posts_count=DriverZonePost.objects.filter(
-            content_reports__status=DriverZoneContentReportStatus.OPEN,
-        )
-        .exclude(status=DriverZonePostStatus.ARCHIVED)
-        .distinct()
-        .count(),
-        open_reports_count=DriverZoneContentReport.objects.filter(
-            status=DriverZoneContentReportStatus.OPEN,
-        ).count(),
         published_last_7_days_count=DriverZonePost.objects.filter(
             status=DriverZonePostStatus.PUBLISHED,
             published_at__gte=last_7_days,
@@ -177,7 +143,6 @@ def get_driver_zone_moderation_stats() -> DriverZoneModerationStats:
             since=last_30_days,
         ),
         oldest_pending_submission_created_at=oldest_pending,
-        most_reported_post=get_driver_zone_most_reported_post(),
         pending_by_kind=get_driver_zone_pending_by_kind(),
         rejection_reasons=get_driver_zone_rejection_reason_breakdown(
             since=last_30_days,

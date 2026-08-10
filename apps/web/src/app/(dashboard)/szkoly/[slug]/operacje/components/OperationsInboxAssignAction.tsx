@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { CalendarPlus, UserRoundPlus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { schoolRoutes } from '@/lib/routes';
@@ -23,8 +22,8 @@ const INITIAL_STATE: FormState = { success: false };
  *
  * The quick action is one click, not a picker: the row already names the
  * preferred instructor, and re-asking the front desk to choose someone the
- * student has chosen is the step worth removing. Anything else — a different
- * instructor, a proposal, a note — is a decision, and decisions belong on the
+ * student has chosen is the step worth removing. Anything else, a different
+ * instructor, a proposal, a note, is a decision, and decisions belong on the
  * student's card, which the second button opens.
  */
 export const OperationsInboxAssignAction = ({
@@ -48,12 +47,12 @@ export const OperationsInboxAssignAction = ({
         tab: 'instruktor',
     });
 
-    // Scheduling a lesson is a date, a vehicle and an instructor — not a
+    // Scheduling a lesson is a date, a vehicle and an instructor, not a
     // single click. The quick action opens the planning dialog directly
     // instead of pretending the decision can be made for the office.
     if (item.eventType === 'STUDENT_WITHOUT_FIRST_LESSON') {
         return (
-            <Button asChild size="sm">
+            <Button asChild size="sm" icon={CalendarPlus}>
                 <Link
                     href={`${schoolRoutes.studentTab.format({
                         schoolSlug,
@@ -61,7 +60,6 @@ export const OperationsInboxAssignAction = ({
                         tab: 'lekcje',
                     })}?planuj=1`}
                 >
-                    <CalendarPlus className="size-4" aria-hidden="true" />
                     Zaplanuj pierwszą jazdę
                 </Link>
             </Button>
@@ -90,12 +88,12 @@ export const OperationsInboxAssignAction = ({
                     name="instructorUuid"
                     value={item.instructor.uuid}
                 />
-                <Button type="submit" size="sm" disabled={pending}>
-                    {pending ? (
-                        <Spinner />
-                    ) : (
-                        <UserRoundPlus className="size-4" aria-hidden="true" />
-                    )}
+                <Button
+                    type="submit"
+                    size="sm"
+                    icon={UserRoundPlus}
+                    loading={pending}
+                >
                     Przypisz {item.instructor.name}
                 </Button>
             </form>

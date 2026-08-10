@@ -20,12 +20,6 @@ export interface DriverZoneListSearchParams {
     zakres: string;
     poziomWplywu: string;
     alerty: string;
-    statusFirmy: string;
-    typPracy: string;
-    typUmowy: string;
-    trybPracy: string;
-    doswiadczenie: string;
-    wynagrodzenie: string;
     sortowanie: string;
     limit: number;
     offset: number;
@@ -50,12 +44,6 @@ export const hasActiveDriverZoneListFilters = ({
     zakres,
     poziomWplywu,
     alerty,
-    statusFirmy,
-    typPracy,
-    typUmowy,
-    trybPracy,
-    doswiadczenie,
-    wynagrodzenie,
     sortowanie,
 }: DriverZoneListSearchParams) => {
     return Boolean(
@@ -77,12 +65,6 @@ export const hasActiveDriverZoneListFilters = ({
         zakres ||
         poziomWplywu ||
         alerty ||
-        statusFirmy ||
-        typPracy ||
-        typUmowy ||
-        trybPracy ||
-        doswiadczenie ||
-        wynagrodzenie ||
         sortowanie !== 'NEWEST',
     );
 };
@@ -108,12 +90,6 @@ export const buildDriverZoneListRequestParams = (
         zakres,
         poziomWplywu,
         alerty,
-        statusFirmy,
-        typPracy,
-        typUmowy,
-        trybPracy,
-        doswiadczenie,
-        wynagrodzenie,
         sortowanie,
         limit,
         offset,
@@ -138,12 +114,6 @@ export const buildDriverZoneListRequestParams = (
     legalScope: zakres,
     legalImpactLevel: poziomWplywu,
     legalAlertOnly: alerty === 'true',
-    employerVerificationStatus: statusFirmy,
-    jobOfferType: typPracy,
-    jobContractType: typUmowy,
-    jobWorkMode: trybPracy,
-    jobExperienceLevel: doswiadczenie,
-    jobSalaryRange: wynagrodzenie,
     sort: sortowanie,
     limit,
     offset,

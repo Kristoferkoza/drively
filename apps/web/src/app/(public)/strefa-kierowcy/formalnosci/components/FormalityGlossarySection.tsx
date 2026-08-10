@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import type { DriverZoneGlossaryTerm } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 interface FormalityGlossaryCardProps {
     item: DriverZoneGlossaryTerm;
@@ -67,7 +68,11 @@ export const FormalityGlossarySection = ({
                 </p>
             </div>
             <Badge variant="secondary" className="w-fit">
-                {items.length} pojęć
+                {formatCountPl(items.length, {
+                    one: 'pojęcie',
+                    few: 'pojęcia',
+                    many: 'pojęć',
+                })}
             </Badge>
         </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

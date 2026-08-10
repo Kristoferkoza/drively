@@ -127,13 +127,13 @@ def set_membership_permissions(
 def reject_permission_escalation(actor_membership, granted):
     """Nobody hands out access they do not hold themselves.
 
-    Both doors into a permission set are gated on managing staff, which a
-    membership can hold without holding finances or settings. Without this check
-    the holder could register a second account, join with the school code,
-    approve it as the owner preset, and walk in through the door it just built
-    — or simply edit an existing colleague up and use their account. The owner
-    exception from the ABAC decisions needs no special case: an owner already
-    holds everything, so nothing is ever above them.
+        Both doors into a permission set are gated on managing staff, which a
+        membership can hold without holding finances or settings. Without this check
+        the holder could register a second account, join with the school code,
+        approve it as the owner preset, and walk in through the door it just built
+    , or simply edit an existing colleague up and use their account. The owner
+        exception from the ABAC decisions needs no special case: an owner already
+        holds everything, so nothing is ever above them.
     """
     actor_permissions = actor_membership.permissions or {}
     exceeded = [key for key, value in granted.items() if value and not actor_permissions.get(key)]

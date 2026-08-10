@@ -3,8 +3,6 @@ import { routePath } from './path';
 export const driverZoneRoutes = {
     hub: routePath('/strefa-kierowcy'),
     moderationSubmissions: routePath('/strefa-kierowcy/moderacja/oczekujace'),
-    moderationReports: routePath('/strefa-kierowcy/moderacja/zgloszenia'),
-    mySubmissions: routePath('/strefa-kierowcy/moje-zgloszenia'),
     preferences: routePath('/strefa-kierowcy/preferencje'),
     forMe: routePath('/strefa-kierowcy/dla-mnie'),
     learnerJourney: routePath('/strefa-kierowcy/droga-do-prawa-jazdy'),
@@ -30,9 +28,6 @@ export const driverZoneRoutes = {
     completedEducationalMaterials: routePath(
         '/strefa-kierowcy/materialy/przerobione',
     ),
-    educationalMaterialSubmission: routePath(
-        '/strefa-kierowcy/materialy/zglos',
-    ),
     educationalMaterialDetails: routePath(
         '/strefa-kierowcy/materialy/{postUuid}',
     ),
@@ -41,9 +36,4 @@ export const driverZoneRoutes = {
         '/strefa-kierowcy/aktualnosci/powiadomienia',
     ),
     legalUpdateDetails: routePath('/strefa-kierowcy/aktualnosci/{postUuid}'),
-    jobOffers: routePath('/strefa-kierowcy/praca'),
-    savedJobOffers: routePath('/strefa-kierowcy/praca/zapisane'),
-    jobAlerts: routePath('/strefa-kierowcy/praca/alerty'),
-    jobOfferSubmission: routePath('/strefa-kierowcy/praca/zglos'),
-    jobOfferDetails: routePath('/strefa-kierowcy/praca/{postUuid}'),
 } as const;

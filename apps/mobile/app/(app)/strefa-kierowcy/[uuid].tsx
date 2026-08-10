@@ -127,31 +127,7 @@ export default function DriverZonePostScreen() {
                                     otworzysz po wykupieniu dostępu w panelu na
                                     komputerze.
                                 </Text>
-                                {data.purchaseUrl ? (
-                                    <Button
-                                        variant="outline"
-                                        onPress={() =>
-                                            void Linking.openURL(
-                                                data.purchaseUrl,
-                                            )
-                                        }
-                                    >
-                                        Zobacz ofertę
-                                    </Button>
-                                ) : null}
                             </Card>
-                        ) : null}
-
-                        {/* A free material that lives somewhere else. */}
-                        {!isLockedMaterial(data) && data.externalUrl ? (
-                            <Button
-                                variant="outline"
-                                onPress={() =>
-                                    void Linking.openURL(data.externalUrl)
-                                }
-                            >
-                                Otwórz materiał
-                            </Button>
                         ) : null}
 
                         {isSavable(data) ? (

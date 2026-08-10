@@ -1,6 +1,6 @@
 ---
 name: drively-ship-slice
-description: Ship one independent Drively slice as a single self-merged PR — branch, verify, close the queue row with the PR number, merge when authorized, and clean up. Use for a standalone slice, not a dependent PR stack (that is drively-stacked-pr).
+description: Ship one independent Drively slice as a single self-merged PR, branch, verify, close the queue row with the PR number, merge when authorized, and clean up. Use for a standalone slice, not a dependent PR stack (that is drively-stacked-pr).
 allowed-tools: Read, Grep, Glob, Bash, PowerShell
 ---
 # Drively ship slice
@@ -13,7 +13,7 @@ that closes its own queue row and self-merges. A dependent PR train uses
 ## The single-PR model
 
 `Dowód` records the **PR number** (e.g. `#238`), which is known the moment
-`gh pr create` returns — so a slice closes its own row in the same PR. There is
+`gh pr create` returns, so a slice closes its own row in the same PR. There is
 **no** separate SHA-carrying follow-up PR, and there is **no GitHub CI**: local
 gates are authoritative.
 
@@ -22,7 +22,7 @@ gates are authoritative.
 1. **Branch** off current `main`: `git checkout -b claude/<slug>` (short kebab
    slug; for a backlog slice `claude/<task-id>/<slug>` is fine too).
 2. **Implement + verify** one coherent slice via `drively-test-and-verify`. The
-   `PostToolUse` checkpoint hook auto-commits `wip:` snapshots as you edit — do
+   `PostToolUse` checkpoint hook auto-commits `wip:` snapshots as you edit, do
    not commit by hand mid-work, and never rely on those `wip` commits as the
    final history.
 3. **Squash to one clean commit**: `git reset --soft main` then a single
@@ -35,21 +35,21 @@ gates are authoritative.
    `## Zakres zmian`, `## Testy`, `## Dowody weryfikacji`, `## Ryzyka i
    ograniczenia`) and the metadata block (`Slice: n/total`, `Stack-ID`,
    `Base-branch`, `Depends-on`, `Backlog-status`, `Next-slice`, `Verification`,
-   `Subagents-used`). An infra/config PR needs neither — `check-pr-content.mjs`
+   `Subagents-used`). An infra/config PR needs neither, `check-pr-content.mjs`
    accepts it on the no-attribution rule alone.
 6. **Close the row in this PR** (`docs/backlog/launch-2026.md`): set `Stan` to
-   `✅`, and write `(#N)` into the row's evidence — the **long last column**, not
+   `✅`, and write `(#N)` into the row's evidence, the **long last column**, not
    `Cap` (column 9 is `—`/`cap:…`; a `#N` there fails `validate-backlog`). Set
    `Backlog-status: complete`, `Verification: passed`, `Next-slice: none`. No
    pipe `|` characters in cell text (they break the table). Commit and push this
-   update to the same branch (a second commit is fine — the squash-merge
+   update to the same branch (a second commit is fine, the squash-merge
    collapses it).
 7. **Validate**: `node scripts/claude/validate-backlog.mjs` (0 errors) and
    `node scripts/claude/check-pr-content.mjs --base main --body-file <path>`.
 8. **Merge only when authorized.** Merging needs a human instruction in the
    current conversation (or a standing session mandate). When authorized:
    `gh pr merge <N> --squash` (never `--delete-branch`). There is no CI to wait
-   on — report the local gate results instead. If not authorized, stop at the
+   on, report the local gate results instead. If not authorized, stop at the
    open PR and hand it to the human.
 9. **Clean up** after the merge: `git checkout main`, `git pull --ff-only origin
    main`, `git branch -D claude/<slug>`, `git push origin --delete claude/<slug>`.
@@ -57,7 +57,7 @@ gates are authoritative.
 ## Guardrails
 
 - Never rebase, cherry-pick, amend, force-push, or push to `main`.
-- One PR is one coherent, reviewable change that leaves the product working — its
+- One PR is one coherent, reviewable change that leaves the product working, its
   behavior plus tests plus docs. Size is not a gate; split only on separate
   concerns.
 - A model change ships with its migration; a user-facing web change ships with

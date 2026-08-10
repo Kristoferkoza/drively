@@ -79,6 +79,7 @@ const VacationConflictActions = ({
                     asChild
                     size="sm"
                     variant="outline"
+                    icon={ArrowRight}
                     className="w-full justify-start sm:w-auto"
                 >
                     <Link
@@ -87,10 +88,6 @@ const VacationConflictActions = ({
                             previewLesson.studentName,
                         )}
                     >
-                        <ArrowRight
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
                         Otwórz lekcje
                     </Link>
                 </Button>

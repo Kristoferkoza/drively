@@ -8,7 +8,7 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 // Identity header for the school-work home: school name, address, registry-
 // verification badge, rating, and taught license categories. A lean subset of
-// the membership detail — contact/hours/join-code live on their own screens.
+// the membership detail, contact/hours/join-code live on their own screens.
 export function SchoolHomeHeader({
     school,
 }: {

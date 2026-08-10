@@ -2,7 +2,7 @@
 
 Research put this among the basics: competitors have it even in cheap plans, and
 an owner can treat its absence as disqualifying. The school already records
-every completed lesson — what it could not do was turn those hours into "how
+every completed lesson, what it could not do was turn those hours into "how
 much do I pay Jan this month".
 
 Two rules the module keeps, and both are the owner's decision (2026-07-26,
@@ -17,7 +17,7 @@ question 13):
   has no business seeing what a colleague earns.
 
 Hours come from lessons that actually happened. A cancelled lesson is not work,
-and a no-show is settled by whatever the school agreed with the student — not
+and a no-show is settled by whatever the school agreed with the student, not
 silently by this report.
 """
 
@@ -98,7 +98,7 @@ def set_instructor_hourly_rate(instructor_uuid, *, school, hourly_rate):
     """Agree (or clear) the hourly rate for one instructor.
 
     Identified by the user's uuid, the way every other instructor reference in
-    the panel works — a membership has no public id of its own.
+    the panel works, a membership has no public id of its own.
     """
     instructor = SchoolStaffMembership.objects.filter(
         user__uuid=instructor_uuid, school=school

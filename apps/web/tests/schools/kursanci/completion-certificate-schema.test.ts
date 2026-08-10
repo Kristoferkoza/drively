@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { rawCompletionCertificateStateSchema } from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/completionCertificateSchemas';
 
 // L26-DOC-07: the panel reads the state of the statutory conditions and
-// whether THIS member may sign — both answers come from the backend.
+// whether THIS member may sign, both answers come from the backend.
 const buildRawState = (overrides: Record<string, unknown> = {}) => ({
     can_issue: true,
     eligible: false,

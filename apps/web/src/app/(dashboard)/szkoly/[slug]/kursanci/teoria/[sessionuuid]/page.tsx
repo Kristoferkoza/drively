@@ -9,7 +9,11 @@ import { DateTime } from '@/components/time/DateTime';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../../lib/access';
+import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
 import { TheoryAttendanceSheet } from '../components/TheoryAttendanceSheet';
 import { getSchoolTheorySession } from '../lib/api';
 
@@ -24,9 +28,17 @@ const SchoolTheorySessionPage = async ({
     params: Promise<{ slug: string; sessionuuid: string }>;
 }) => {
     const { slug, sessionuuid } = await params;
-    await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     const detail = await getSchoolTheorySession(slug, sessionuuid);
     if (!detail) notFound();

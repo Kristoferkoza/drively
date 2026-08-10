@@ -28,6 +28,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from apps.common.panel_urls import school_analytics_url
 from apps.users.models.notifications import (
     UserNotification,
     UserNotificationPriority,
@@ -144,7 +145,7 @@ def notify_school_weekly_reports(*, now=None) -> int:
             status=UserNotificationStatus.INFO,
             priority=UserNotificationPriority.LOW,
             school_name=membership.school.name,
-            action_url=f"/szkoly/{membership.school.slug}/analityka",
+            action_url=school_analytics_url(membership.school),
             action_label=REPORT_ACTION_LABEL,
         )
         sent += 1

@@ -1,4 +1,4 @@
-"""L26-DOC-08 — the training register (książka ewidencji osób szkolonych).
+"""L26-DOC-08, the training register (książka ewidencji osób szkolonych).
 
 § 6 of the training regulation has the school keep a register of the people it
 trains; § 17 requires the realised hours and the closing date once training ends

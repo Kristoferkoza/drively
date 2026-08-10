@@ -3,7 +3,7 @@
 The rule under test is that effective access is the **maximum** of what a
 subject holds, never a subtraction. The spec's own sketch chains ``if/elif``,
 which would take an instructor's own lessons away the moment they were also
-assigned to a branch — the case pinned by
+assigned to a branch, the case pinned by
 ``test_instructor_in_a_branch_keeps_own_lessons_outside_it``.
 """
 
@@ -131,7 +131,7 @@ def test_instructor_in_a_branch_keeps_own_lessons_outside_it(school):
 
 
 def test_office_without_any_branch_reaches_nothing(school):
-    """An empty branch set means none — ``all_branches`` is what says all."""
+    """An empty branch set means none, ``all_branches`` is what says all."""
     instructor = _membership(school, INSTRUCTOR_WORK_PERMISSIONS, email="scope-i6@example.com")
     _lesson(school, instructor)
     clerk = _membership(school, OFFICE_ONLY, email="scope-nobranch@example.com", all_branches=False)
@@ -152,7 +152,7 @@ def test_role_is_derived_from_permissions_not_stored(school):
     """There is no role column left to drift.
 
     The four ``is_*`` columns were dropped in this slice precisely because
-    nothing kept them in step with the permissions they named — a membership
+    nothing kept them in step with the permissions they named, a membership
     created after the introducing migration carried ``False`` in all four, so an
     engine reading them would have handed the whole school to nobody.
     """

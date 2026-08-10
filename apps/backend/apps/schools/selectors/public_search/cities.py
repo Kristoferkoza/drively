@@ -3,6 +3,7 @@ from collections import defaultdict
 from django.db.models import Avg, Count, Q
 
 from ...models import DrivingSchool, polish_slugify
+from ..review_stats import annotate_public_review_stats
 
 CITY_FEATURED_SCHOOLS_LIMIT = 5
 
@@ -19,10 +20,11 @@ def _serialize_featured_school(school: DrivingSchool) -> dict:
 
 def _get_featured_schools_by_city() -> dict[str, list[dict]]:
     featured_by_city: dict[str, list[dict]] = defaultdict(list)
-    schools = (
-        DrivingSchool.objects.filter(is_active=True)
-        .only("city", "name", "slug", "rating", "review_count", "is_registry_verified")
-        .order_by("city", "-rating", "name")
+    # `.only()` is gone with the stored columns: `rating` and `review_count` are
+    # annotations now, and deferring the rest of the row to save two columns was
+    # never what made this query cheap.
+    schools = annotate_public_review_stats(DrivingSchool.objects.filter(is_active=True)).order_by(
+        "city", "-rating", "name"
     )
 
     for school in schools:

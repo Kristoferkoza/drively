@@ -1,8 +1,8 @@
 """L26-SEC-07: the database refuses rows the request never proved it may read.
 
 Two halves, and the second is the one that earns its keep. Row level security
-fails silently by nature — a policy that is too tight returns an empty list, not
-an error — so every test that proves the floor holds is paired with one proving
+fails silently by nature, a policy that is too tight returns an empty list, not
+an error, so every test that proves the floor holds is paired with one proving
 a path that must still work still works.
 
 The fast lane is SQLite, which has no policies at all. These only run against
@@ -196,7 +196,7 @@ def test_raw_sql_cannot_step_around_the_floor(world, restricted):
     """The point of a floor below the ORM: leaving the ORM does not lift it.
 
     L26-SEC-01 asks for this explicitly. The backend has no `raw()` today, so
-    the query here is written by hand — the claim being pinned is that adding
+    the query here is written by hand, the claim being pinned is that adding
     one later would not open a way out.
     """
     set_current_school(world.school_a.id)
@@ -209,7 +209,7 @@ def test_raw_sql_cannot_step_around_the_floor(world, restricted):
 
 
 def test_an_attachment_follows_the_scope_of_its_document(world, restricted):
-    """Attachments carry no enrollment of their own — the scan is two hops out."""
+    """Attachments carry no enrollment of their own, the scan is two hops out."""
     set_current_school(world.school_b.id)
 
     assert CourseDocumentAttachment.objects.count() == 0
@@ -311,7 +311,7 @@ def test_retention_still_purges_across_every_school(world, settings, tmp_path):
     """The audit's loudest silent failure: a purge that quietly deletes nothing.
 
     Retention runs as a management command, which never enters the restricted
-    role — so it still reads every school, and the scans still expire.
+    role, so it still reads every school, and the scans still expire.
     """
     settings.MEDIA_ROOT = tmp_path
     attachment_b = World._attachment(world.document_b)

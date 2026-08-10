@@ -32,7 +32,7 @@ class SchoolStudentInstallmentsView(APIView):
     row is an amount, and ``CourseInstallment`` is classified ``FINANCIAL``. The
     student card already hides ``totalPrice`` from anyone without the finance
     capability, and the training contract gates at ``students:manage`` for the
-    same reason — the price is not part of an instructor's job. With
+    same reason, the price is not part of an instructor's job. With
     ``students:view`` here, the instructor preset could not see the course price
     on the card but could read the whole payment schedule one endpoint over.
 

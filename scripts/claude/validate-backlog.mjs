@@ -3,8 +3,8 @@
 //
 // The queue is the only thing standing between an agent session and doing the wrong
 // work: it decides what is next, whether it is blocked, and whether it is
-// already on main. Nothing else in the repository checks it — a docs-only diff
-// clears `required-checks.mjs --files` with no gate at all — so a broken Spec
+// already on main. Nothing else in the repository checks it, a docs-only diff
+// clears `required-checks.mjs --files` with no gate at all, so a broken Spec
 // path, a dependency on an ID that does not exist, or a status typo reaches the
 // agent unchallenged.
 //
@@ -57,7 +57,7 @@ export const EXECUTION_ORDER = [
   "Faza 14",
 ];
 
-// "## 12. Faza 8 — mobile gotowy do demo" → "Faza 8". Matching on the phase
+// "## 12. Faza 8, mobile gotowy do demo" → "Faza 8". Matching on the phase
 // number rather than the heading string keeps the order stable when a title is
 // reworded, and keeps "Faza 1" from prefix-matching "Faza 12".
 export function sectionKey(heading) {
@@ -154,7 +154,7 @@ export function validateQueue(text, { specExists, archiveText = "" }) {
     // An unknown prefix resolves to `podman` in required-checks.mjs, so a web
     // task would run in an environment with no browser and skip browser QA.
     if (!hasKnownPrefix(id)) {
-      add(line, `prefiks "${id}" nie jest znany PREFIX_CAPABILITIES — dopisz go, inaczej zadanie cicho dostanie podman`);
+      add(line, `prefiks "${id}" nie jest znany PREFIX_CAPABILITIES, dopisz go, inaczej zadanie cicho dostanie podman`);
     }
     if (!PRIORITIES.includes(priority)) add(line, `priorytet "${priority}" spoza ${PRIORITIES.join("/")}`);
     if (!STATUSES.includes(status)) add(line, `stan "${status}" spoza ${STATUSES.join(" ")}`);
@@ -179,9 +179,9 @@ export function validateQueue(text, { specExists, archiveText = "" }) {
         // the queue, where the selector would hand it out forever; `n=0` calls an
         // untouched row started.
         } else if (status === "🟡" && merged === total) {
-          add(line, `Stan 🟡 with Slice "${slice}": every slice is merged, so the row is closed — set Stan to ✅`);
+          add(line, `Stan 🟡 with Slice "${slice}": every slice is merged, so the row is closed, set Stan to ✅`);
         } else if (status === "🟡" && merged === 0) {
-          add(line, `Stan 🟡 with Slice "${slice}": no slice is merged, so the row is untouched — set Stan to ⬜ or Slice to n/${total}`);
+          add(line, `Stan 🟡 with Slice "${slice}": no slice is merged, so the row is untouched, set Stan to ⬜ or Slice to n/${total}`);
         }
       }
     }
@@ -205,7 +205,7 @@ export function validateQueue(text, { specExists, archiveText = "" }) {
       const parsed = cap.match(/^cap:(.+)$/);
       if (!parsed) add(line, `Cap "${cap}" musi być tagiem cap:a,b albo "—"`);
       else {
-        if (/,\s/.test(cap)) add(line, `Cap "${cap}" nie może mieć spacji po przecinku — parser urwie listę`);
+        if (/,\s/.test(cap)) add(line, `Cap "${cap}" nie może mieć spacji po przecinku, parser urwie listę`);
         for (const item of parsed[1].split(",").map((entry) => entry.trim())) {
           if (!KNOWN_CAPABILITIES.includes(item)) add(line, `Cap "${item}" spoza ${KNOWN_CAPABILITIES.join("/")}`);
         }
@@ -227,7 +227,7 @@ export function validateQueue(text, { specExists, archiveText = "" }) {
   for (const section of new Set(rows.map((row) => row.section))) {
     if (!Number.isFinite(sectionRank(section))) {
       const first = rows.find((row) => row.section === section);
-      add(first.line, `sekcja "${section}" nie ma miejsca w EXECUTION_ORDER — dopisz ją, inaczej --next ustawi jej wiersze na końcu bez decyzji`);
+      add(first.line, `sekcja "${section}" nie ma miejsca w EXECUTION_ORDER, dopisz ją, inaczej --next ustawi jej wiersze na końcu bez decyzji`);
     }
   }
 
@@ -247,7 +247,7 @@ export function validateQueue(text, { specExists, archiveText = "" }) {
       // happened. It is usually provenance written into the wrong column, and the
       // selector reads that column literally.
       } else if (status === "✅" && statusOf.get(dependency) !== "✅") {
-        add(line, `Stan ✅ depending on "${dependency}" in state ${statusOf.get(dependency)}: a closed row cannot stand on an unclosed one — move provenance to Dowód`);
+        add(line, `Stan ✅ depending on "${dependency}" in state ${statusOf.get(dependency)}: a closed row cannot stand on an unclosed one, move provenance to Dowód`);
       }
     }
   }
@@ -293,7 +293,7 @@ export function selectNext(text, { n3 = false } = {}) {
     // paper. Selecting it would hand the loop the same ID forever.
     const parsed = slice.match(/^(\d+)\/(\d+)$/);
     if (state === "🟡" && parsed && parsed[1] === parsed[2]) {
-      warnings.push(`launch-2026.md:${line}: ${id} ma Stan 🟡 ze Slice ${slice} — pominięty przy wyborze, popraw Stan na ✅`);
+      warnings.push(`launch-2026.md:${line}: ${id} ma Stan 🟡 ze Slice ${slice}, pominięty przy wyborze, popraw Stan na ✅`);
       return false;
     }
 
@@ -345,12 +345,12 @@ function main() {
   });
 
   // Selection reads the same columns validation checks, so a structurally
-  // broken queue cannot be allowed to answer "what is next" — it fails closed
+  // broken queue cannot be allowed to answer "what is next", it fails closed
   // and the loop stops instead of picking a row from a misparsed table.
   if (args.includes("--next")) {
     if (result.errors.length) {
       for (const error of result.errors) console.error(`ERROR: ${error}`);
-      console.error("Kolejka ma błędy strukturalne — wybór wstrzymany.");
+      console.error("Kolejka ma błędy strukturalne, wybór wstrzymany.");
       process.exitCode = 1;
       return;
     }

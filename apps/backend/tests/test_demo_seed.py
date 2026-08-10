@@ -125,6 +125,7 @@ from apps.schools.models import (
     SchoolVehicleStatus,
 )
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
+from apps.schools.selectors.review_stats import get_public_review_stats
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
 from apps.theory.services import get_theory_summary
@@ -471,8 +472,7 @@ def test_demo_school_data_assigns_student_to_one_real_school():
         instructor__isnull=False,
     ).exists()
 
-    assert school.rating == 0
-    assert school.review_count == 0
+    assert get_public_review_stats(school) == (0.0, 0)
     assert school.pass_rate == 0
 
 
@@ -883,7 +883,7 @@ def test_demo_school_data_seeds_course_payment_scenarios():
     assert pending_refund.checkout_session.user.email == EXAM_READY_USER_EMAIL
 
     # FIN-01: a fully refunded course payment on the schools side, mirrored from
-    # the refund ledger — gives the panel a REFUNDED (not "paid") example.
+    # the refund ledger, gives the panel a REFUNDED (not "paid") example.
     full_refund = PaymentRefund.objects.get(
         provider_reference__endswith="REFUND-FULL",
     )

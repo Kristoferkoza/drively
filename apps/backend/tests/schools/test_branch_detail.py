@@ -1,4 +1,4 @@
-"""AUD-03 — one branch, and the lists that can be narrowed to it.
+"""AUD-03, one branch, and the lists that can be narrowed to it.
 
 A branch used to be readable only as a row in the full list, and no list could
 be asked "what belongs to this branch". These tests pin the missing GET and the

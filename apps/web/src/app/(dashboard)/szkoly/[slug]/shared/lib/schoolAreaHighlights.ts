@@ -1,3 +1,5 @@
+import { formatDaysPl } from '@/utils/pluralizePl';
+
 import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
 import { getOperationCount } from './schoolAreaMetrics';
 import type { SchoolAreaDefinition } from './schoolAreaNavigation';
@@ -33,7 +35,7 @@ const TASK_PREVIEW_LIMIT = 4;
 
 const dayLabel = (days: number) => {
     if (days === 0) return 'dziś';
-    return days === 1 ? '1 dzień' : `${days} dni`;
+    return formatDaysPl(days);
 };
 
 // Deadlines first: a proposal that expires makes the decision for the school if

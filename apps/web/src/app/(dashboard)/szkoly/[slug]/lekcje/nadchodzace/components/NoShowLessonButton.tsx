@@ -64,9 +64,9 @@ export const NoShowLessonButton = ({
                     type="button"
                     variant="outline"
                     size="xs"
+                    icon={UserX}
                     className={triggerClassName}
                 >
-                    <UserX className="size-4" />
                     Nieobecność
                 </Button>
             </DialogTrigger>
@@ -109,10 +109,10 @@ export const NoShowLessonButton = ({
                     <Button
                         type="button"
                         variant="destructive"
+                        icon={UserX}
                         disabled={pending}
                         onClick={handleNoShow}
                     >
-                        <UserX className="size-4" />
                         {pending ? 'Oznaczanie...' : 'Oznacz nieobecność'}
                     </Button>
                 </DialogFooter>

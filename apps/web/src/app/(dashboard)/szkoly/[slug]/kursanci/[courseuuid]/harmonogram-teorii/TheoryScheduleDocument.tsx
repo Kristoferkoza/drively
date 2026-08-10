@@ -17,7 +17,7 @@ const formatDuration = (minutes: number) => {
  *
  * Art. 27 ust. 1 pkt 2a wants the date, the place and the start/end hours of
  * every class. The document says what happened and never claims to match an
- * official template — the template version is printed on it, unresolved.
+ * official template, the template version is printed on it, unresolved.
  */
 export const TheoryScheduleDocument = ({
     schedule,

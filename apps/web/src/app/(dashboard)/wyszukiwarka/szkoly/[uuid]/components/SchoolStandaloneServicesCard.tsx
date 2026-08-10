@@ -11,6 +11,8 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { formatCountPl } from '@/utils/pluralizePl';
+
 import type { PublicSchoolService } from '../lib/schemas';
 import { StandaloneServiceRow } from './standalone-services/StandaloneServiceRow';
 import { StandaloneServicesSummary } from './standalone-services/StandaloneServicesSummary';
@@ -98,7 +100,11 @@ export const SchoolStandaloneServicesCard = ({
                     >
                         {selectedServices.length > 0
                             ? `${selectedServices.length} z ${services.length} usług`
-                            : `${services.length} usług`}
+                            : formatCountPl(services.length, {
+                                  one: 'usługa',
+                                  few: 'usługi',
+                                  many: 'usług',
+                              })}
                     </Badge>
                 </div>
             </CardHeader>

@@ -1,5 +1,3 @@
-import { notFound } from 'next/navigation';
-
 import {
     Card,
     CardContent,
@@ -9,10 +7,17 @@ import {
 } from '@/components/ui/card';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import {
+    getPaymentProviderLabel,
+    getSellerOnboardingLabel,
+} from '@/lib/status/payments';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { canAccessFinanceTab } from '../../shared/lib/schoolAreaNavigationAccess';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { SettlementPayoutsList } from '../components/settlements/SettlementPayoutsList';
 import { SettlementSummaryCards } from '../components/settlements/SettlementSummaryCards';
@@ -30,16 +35,19 @@ const FinanceSettlementsPage = async ({
 }) => {
     const { slug } = await params;
 
-    const [access, settlement] = await Promise.all([
-        getSchoolAccessOrNotFound(slug, {
-            requireCapabilitiesAny: ['finances:view'],
-        }),
-        getSchoolFinanceSettlement(slug),
-    ]);
-
-    if (!canAccessFinanceTab(access.schoolDetails, 'settlements')) {
-        notFound();
+    const access = await getSchoolAccessOrForbidden(slug, {
+        requireCapabilitiesAny: ['finances:view'],
+    });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
     }
+
+    const settlement = await getSchoolFinanceSettlement(slug);
 
     return (
         <FinancesAreaShell
@@ -64,17 +72,31 @@ const FinanceSettlementsPage = async ({
                             pokazuje statusy, kwoty i wypłaty przypisane do
                             konta rozliczeniowego szkoły.
                         </p>
-                        <p>
-                            Konto rozliczeniowe:{' '}
-                            <span className="text-foreground font-bold">
-                                {settlement.summary.providerAccountId || 'demo'}
-                            </span>{' '}
-                            · onboarding:{' '}
-                            <span className="text-foreground font-bold">
-                                {settlement.summary.onboardingStatus ||
-                                    'ACTIVE'}
-                            </span>
-                        </p>
+                        {settlement.summary.sellerAccountUuid ? (
+                            <p>
+                                Konto rozliczeniowe:{' '}
+                                <span className="text-foreground font-bold">
+                                    {settlement.summary.sellerName}
+                                </span>{' '}
+                                ·{' '}
+                                {getPaymentProviderLabel(
+                                    settlement.summary.provider,
+                                )}{' '}
+                                · weryfikacja konta:{' '}
+                                <span className="text-foreground font-bold">
+                                    {getSellerOnboardingLabel(
+                                        settlement.summary.onboardingStatus,
+                                    )}
+                                </span>
+                            </p>
+                        ) : (
+                            <p>
+                                Konto rozliczeniowe szkoły nie zostało jeszcze
+                                utworzone, więc nie ma dokąd wypłacać pieniędzy.
+                                Skontaktuj się z nami, zanim uruchomisz
+                                sprzedaż.
+                            </p>
+                        )}
                     </CardContent>
                 </Card>
 

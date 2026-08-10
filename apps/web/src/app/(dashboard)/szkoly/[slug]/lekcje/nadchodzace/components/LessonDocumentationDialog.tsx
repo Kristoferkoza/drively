@@ -440,9 +440,9 @@ export const LessonDocumentationDialog = ({
                     type="button"
                     variant="outline"
                     size="xs"
+                    icon={FileText}
                     className={triggerClassName}
                 >
-                    <FileText className="size-4" aria-hidden="true" />
                     Dokumentacja
                 </Button>
             </DialogTrigger>
@@ -607,25 +607,19 @@ export const LessonDocumentationDialog = ({
                             <Button
                                 type="button"
                                 variant="outline"
+                                icon={X}
                                 disabled={saving || actionPending}
                                 onClick={cancelEditing}
                             >
-                                <X className="size-4" aria-hidden="true" />
                                 Anuluj
                             </Button>
                             <Button
                                 type="button"
-                                disabled={saving || actionPending}
+                                icon={Save}
+                                loading={saving}
+                                disabled={actionPending}
                                 onClick={saveDocumentation}
                             >
-                                {saving ? (
-                                    <Spinner />
-                                ) : (
-                                    <Save
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                )}
                                 Zapisz dokumentację
                             </Button>
                         </>
@@ -646,15 +640,12 @@ export const LessonDocumentationDialog = ({
                             {canEdit ? (
                                 <Button
                                     type="button"
+                                    icon={Pencil}
                                     disabled={
                                         pending || saving || actionPending
                                     }
                                     onClick={startEditing}
                                 >
-                                    <Pencil
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
                                     Edytuj
                                 </Button>
                             ) : null}

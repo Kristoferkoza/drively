@@ -1,5 +1,7 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { formatCountPl, formatDaysPl, pluralizePl } from '@/utils/pluralizePl';
+
 import type { SchoolSla } from './analytics-schemas';
 
 /**
@@ -13,7 +15,7 @@ import type { SchoolSla } from './analytics-schemas';
  */
 const formatHours = (hours: number) => {
     if (hours < 48) return `${Math.round(hours)} h`;
-    return `${Math.round(hours / 24)} dni`;
+    return formatDaysPl(Math.round(hours / 24));
 };
 
 export const ServiceSlaSection = ({ sla }: { sla: SchoolSla }) => {
@@ -76,8 +78,12 @@ export const ServiceSlaSection = ({ sla }: { sla: SchoolSla }) => {
                                         </p>
                                     ) : (
                                         <p className="text-muted-foreground text-xs">
-                                            {metric.closedCount} domkniętych,
-                                            cel{' '}
+                                            {formatCountPl(metric.closedCount, {
+                                                one: 'domknięta',
+                                                few: 'domknięte',
+                                                many: 'domkniętych',
+                                            })}
+                                            , cel{' '}
                                             {formatHours(
                                                 metric.targetHours ?? 0,
                                             )}
@@ -95,7 +101,13 @@ export const ServiceSlaSection = ({ sla }: { sla: SchoolSla }) => {
                                                     : 'text-muted-foreground text-xs'
                                             }
                                         >
-                                            Wciąż czeka {metric.openCount}
+                                            Wciąż{' '}
+                                            {pluralizePl(metric.openCount, {
+                                                one: 'czeka',
+                                                few: 'czekają',
+                                                many: 'czeka',
+                                            })}{' '}
+                                            {metric.openCount}
                                             {metric.openOverdueCount > 0 &&
                                                 `, w tym ${metric.openOverdueCount} po terminie`}
                                             .

@@ -12,7 +12,6 @@ import { InputFormField } from '@/components/form-fields';
 import { PasswordInput } from '@/components/inputs/PasswordInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { resetPassword } from '../../../lib/actions';
 import {
@@ -99,6 +98,7 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
 
             <Form {...form}>
                 <form
+                    method="post"
                     onSubmit={handleSubmit}
                     className="space-y-4"
                     aria-label="Formularz ustawienia nowego hasła"
@@ -127,22 +127,11 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
                     <Button
                         type="submit"
                         className="w-full"
-                        disabled={isPending}
+                        icon={LockKeyhole}
+                        iconClassName="size-5"
+                        loading={isPending}
                     >
-                        {isPending ? (
-                            <>
-                                <Spinner />
-                                Zapisywanie...
-                            </>
-                        ) : (
-                            <>
-                                <LockKeyhole
-                                    className="size-5 shrink-0"
-                                    aria-hidden="true"
-                                />
-                                Zmień hasło
-                            </>
-                        )}
+                        {isPending ? 'Zapisywanie...' : 'Zmień hasło'}
                     </Button>
                 </form>
             </Form>

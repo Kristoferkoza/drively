@@ -67,13 +67,14 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                         </div>
 
                         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                            <Button asChild className="w-full sm:w-auto">
+                            <Button
+                                asChild
+                                icon={ArrowRight}
+                                iconPosition="end"
+                                className="w-full sm:w-auto"
+                            >
                                 <Link href={getPaymentPricingPath('theory')}>
                                     Odblokuj teorię
-                                    <ArrowRight
-                                        className="size-4 shrink-0"
-                                        aria-hidden="true"
-                                    />
                                 </Link>
                             </Button>
                             {premiumEnabled && (

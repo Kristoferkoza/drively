@@ -10,7 +10,7 @@ import {
 
 // Builds the policy payload the backend emits, stated in the vocabulary mobile
 // now speaks (ABAC-04). Tests grant capabilities directly instead of guessing
-// which permission keys resolve to them — that mapping lives only in
+// which permission keys resolve to them, that mapping lives only in
 // apps/backend/apps/schools/capabilities.py and is tested there.
 export function buildSchoolPolicy(
     granted: readonly CapabilityName[] = [],

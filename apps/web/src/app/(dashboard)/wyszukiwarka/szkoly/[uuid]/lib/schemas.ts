@@ -70,15 +70,6 @@ const publicSchoolServiceSchema = z.object({
     availableStandalone: z.boolean().optional().default(true),
 });
 
-const instructorSchema = z.object({
-    uuid: z.uuid(),
-    name: z.string(),
-    avatarUrl: z.string().nullable(),
-    rating: z.number().min(0).max(5),
-    experience: z.number().int(),
-    categories: z.array(licenseCategoryCodeSchema),
-});
-
 const vehicleSchema = z.object({
     uuid: z.uuid(),
     brand: z.string(),
@@ -153,7 +144,6 @@ export const drivingSchoolDetailsSchema = z.object({
     website: z.string().nullable(),
     openingHours: z.string(),
     location: schoolLocationSchema.nullable(),
-    instructors: z.array(instructorSchema),
     vehicles: z.array(vehicleSchema),
     reviews: z.array(reviewSchema),
     courses: z.array(courseSchema),
@@ -178,4 +168,3 @@ export type Vehicle = z.infer<typeof vehicleSchema>;
 export type Review = z.infer<typeof reviewSchema>;
 export type PublicReviewsSummary = z.infer<typeof publicReviewsSummarySchema>;
 export type PublicReviewsResponse = z.infer<typeof publicReviewsResponseSchema>;
-export type Instructor = z.infer<typeof instructorSchema>;

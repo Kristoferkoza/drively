@@ -145,18 +145,18 @@ zaułkiem.
 
 Ekran układa jazdę w kolejności, w jakiej instruktor jej potrzebuje:
 
-- **Kiedy** — godziny i długość jazdy dużym drukiem, ze statusem, bo po to
+- **Kiedy**, godziny i długość jazdy dużym drukiem, ze statusem, bo po to
   najczęściej się tu wchodzi.
-- **Z kim** — kursant, a pod nim **telefon i e-mail jako przyciski**. To jest
+- **Z kim**, kursant, a pod nim **telefon i e-mail jako przyciski**. To jest
   powód, dla którego jazdę otwiera się na telefonie, a nie w panelu: kursanta
   spóźnionego dziesięć minut wybiera się jednym dotknięciem. Numer jest
   wypisany na przycisku, więc pozostaje czytelny nawet wtedy, gdy telefon nie
   potrafi otworzyć dzwonienia.
-- **Co i czym** — temat, kategoria, instruktor, pojazd i miejsce zbiórki.
-- **Jak się skończyła** — zakończenie, nieobecność, odwołanie albo wygaśnięcie
+- **Co i czym**, temat, kategoria, instruktor, pojazd i miejsce zbiórki.
+- **Jak się skończyła**, zakończenie, nieobecność, odwołanie albo wygaśnięcie
   propozycji, wraz z notatką i osobą, która zamknęła jazdę. Sekcja pojawia się
   dopiero wtedy, gdy jazda nie jest już otwarta.
-- **Zamknij jazdę** — notatka po jeździe oraz dwa przyciski: *Zakończ jazdę*
+- **Zamknij jazdę**, notatka po jeździe oraz dwa przyciski: *Zakończ jazdę*
   i *Kursant się nie stawił*. Sekcja pokazuje się tylko wtedy, gdy backend
   pozwala na to dla tej konkretnej jazdy; klient nazywa uprawnienie, nie
   wylicza go samodzielnie.
@@ -172,13 +172,13 @@ komunikat o błędzie.
 ### Lista jazd i kolejka do rozliczenia
 
 Agenda tygodnia odpowiada na pytanie „co mam w czwartek". Osobne pytanie
-brzmi „co jeszcze mnie czeka" — i to jest lista jazd, otwierana filtrem **Do
+brzmi „co jeszcze mnie czeka", i to jest lista jazd, otwierana filtrem **Do
 rozliczenia**. Jazda, która już się odbyła, a nadal jest zaplanowana, to
 niedokończona robota i nic innego w telefonie o tym nie mówi.
 
 Filtry: **Do rozliczenia**, **Nadchodzące**, **Zakończone** i **Zamknięte
 inaczej** (odwołane, nieobecności, wygasłe propozycje). Razem pokrywają
-wszystkie statusy backendu i żaden nie występuje w dwóch filtrach naraz —
+wszystkie statusy backendu i żaden nie występuje w dwóch filtrach naraz,
 status, o który nikt nie pyta, to jazda nie do znalezienia, a status w dwóch
 miejscach to jazda policzona dwa razy.
 
@@ -186,12 +186,12 @@ miejscach to jazda policzona dwa razy.
 w panelu (`status=SCHEDULED` i zakres przeszły), więc oba miejsca nie mogą
 się rozjechać w definicji zaległości.
 
-Lista pobiera 50 pozycji. Jeśli jest ich więcej, **mówi o tym wprost** —
+Lista pobiera 50 pozycji. Jeśli jest ich więcej, **mówi o tym wprost**,
 pokazanie pięćdziesięciu ze stu dwudziestu bez słowa czytałoby się jak
 „masz pięćdziesiąt".
 
 Zakres widzenia jest ten sam, co na liście lekcji: pracownik, który wyłącznie
-uczy, czyta swoje jazdy, a jazda kolegi kończy się dla niego brakiem wyniku —
+uczy, czyta swoje jazdy, a jazda kolegi kończy się dla niego brakiem wyniku,
 nie komunikatem o braku uprawnień. Ładunek niesie dane kontaktowe kursanta, więc
 potwierdzenie, że taka jazda w ogóle istnieje, samo w sobie byłoby wyciekiem.
 
@@ -204,7 +204,7 @@ drugiej i nie wiedział, ile kart zostało.
 
 Ekran filtruje po poziomie zaległości: **wszystkie**, **po terminie** (minął
 próg przypomnienia szkoły) i **eskalacja** (minął próg powiadomienia
-kierownika). Odznaka pojawia się dopiero wtedy, gdy próg naprawdę minął —
+kierownika). Odznaka pojawia się dopiero wtedy, gdy próg naprawdę minął,
 oznaczanie wpisu sprzed godziny nauczyłoby ignorowania koloru w tydzień.
 
 Wiersz otwiera dokumentację tej jazdy, czyli miejsce, w którym podpisuje się
@@ -217,10 +217,10 @@ To scenariusz, dla którego ten moduł w ogóle powstał: instruktor zamyka jazd
 przy krawężniku, podpisuje kartę, oddaje telefon kursantowi, a ten podpisuje
 tę samą kartę. Rozporządzenie wymaga podpisu **obu stron po każdych zajęciach**
 (§ 8 ust. 1) i dopuszcza jako podpis **identyfikator i hasło nadane w tym
-systemie** (§ 6 ust. 7) — więc nie ma tu nic do rysowania, jest zalogowana
+systemie** (§ 6 ust. 7), więc nie ma tu nic do rysowania, jest zalogowana
 osoba, która potwierdza.
 
-**Ekran pokazuje zawsze tylko jeden przycisk** — następny krok w kolejności:
+**Ekran pokazuje zawsze tylko jeden przycisk**, następny krok w kolejności:
 podpis instruktora, potem kursanta, potem zamknięcie karty. Wyłożenie
 wszystkich trzech naraz zapraszałoby do podpisania za kogoś, kto stoi obok, a
 temu właśnie ma zapobiegać podpis dwustronny.
@@ -239,12 +239,12 @@ sprawdza te same pola, których wymaga backend, więc instruktor dowiaduje się 
 brakach zanim odda telefon kursantowi.
 
 Zamknięcie karty **blokuje wpis**. Od tego momentu poprawka wymaga korekty z
-uzasadnieniem, zatwierdzanej przez szkołę — i potwierdzenie mówi to przed
+uzasadnieniem, zatwierdzanej przez szkołę, i potwierdzenie mówi to przed
 kliknięciem.
 
 ### Korekta zamkniętej karty i dziennik dostępów
 
-Po zamknięciu wpisu nic go już nie zmienia wprost — **zgłasza się korektę**,
+Po zamknięciu wpisu nic go już nie zmienia wprost, **zgłasza się korektę**,
 którą zatwierdza szkoła. Formularz pyta o pole, nową wartość i **powód**,
 i to powód jest tą połową, na której recenzent naprawdę podejmuje decyzję.
 
@@ -262,7 +262,7 @@ oczekujące zostawiałyby szkole wybór, którą zatwierdzić, a przegrana i tak
 zostawałaby w rejestrze jako odrzucona zmiana, której nikt nie chciał.
 
 Pod korektami stoi **dziennik dostępów**: kto czytał, edytował, podpisał i
-zamknął kartę. Jest wyłącznie do odczytu — dziennik, do którego klient mógłby
+zamknął kartę. Jest wyłącznie do odczytu, dziennik, do którego klient mógłby
 pisać, nie byłby dziennikiem. Ma znaczenie także dlatego, że **przeżywa
 zniszczenie samej karty** po okresie retencji i zostaje jako datowany dowód,
 że podpis albo korekta w ogóle miały miejsce.

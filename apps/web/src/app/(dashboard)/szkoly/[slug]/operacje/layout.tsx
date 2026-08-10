@@ -1,11 +1,10 @@
-import { notFound } from 'next/navigation';
-
 import { DashboardHeader } from '@/components/DashboardHeader';
 
 import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
+import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { SchoolOperationsTabs } from '../shared/components/SchoolAreaTabs';
 import { canAccessOperationsHub } from '../shared/lib/schoolAreaNavigation';
 
@@ -19,7 +18,14 @@ const SchoolOperationsLayout = async ({
     const { slug } = await params;
     const { schoolDetails } = await getSchoolAccessOrNotFound(slug);
 
-    if (!canAccessOperationsHub(schoolDetails)) notFound();
+    if (!canAccessOperationsHub(schoolDetails)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="section:operations"
+            />
+        );
+    }
 
     return (
         <div className="space-y-6">

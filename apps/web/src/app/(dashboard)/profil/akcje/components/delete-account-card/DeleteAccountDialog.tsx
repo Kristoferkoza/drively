@@ -41,8 +41,11 @@ export const DeleteAccountDialog = ({
 }: DeleteAccountDialogProps) => (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
         <AlertDialogTrigger asChild>
-            <Button variant="destructive" className="w-full gap-2 sm:w-auto">
-                <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+            <Button
+                variant="destructive"
+                icon={Trash2}
+                className="w-full gap-2 sm:w-auto"
+            >
                 Usuń konto
             </Button>
         </AlertDialogTrigger>
@@ -52,6 +55,7 @@ export const DeleteAccountDialog = ({
 
             <Form {...form}>
                 <form
+                    method="post"
                     onSubmit={onSubmit}
                     className="space-y-4 py-4"
                     aria-label="Formularz dezaktywacji konta"

@@ -1,4 +1,4 @@
-"""L26-KUR-01 — instructor scope on the school student roster.
+"""L26-KUR-01, instructor scope on the school student roster.
 
 A member who only teaches sees the courses assigned to them, not the whole
 school's roster with its contact data. Managers and the office keep the school
@@ -158,7 +158,7 @@ def test_office_scoped_to_a_branch_sees_only_that_branch():
 
 
 def test_instructor_standing_in_for_a_colleague_sees_that_student():
-    """Standing in: I drive their lesson, so I reach their card — otherwise the
+    """Standing in: I drive their lesson, so I reach their card, otherwise the
     "Karta" link in the documentation queue (DOC-05) would lead to a 404."""
     school = create_school("OSK Zastepstwo")
     instructor_a = _instructor(school, "a")
@@ -193,7 +193,7 @@ def test_instructor_standing_in_for_a_colleague_sees_that_student():
 
 def test_custom_view_only_membership_keeps_the_whole_roster():
     """A hand-granted "Kursanci: podglad" without any ABAC role still means
-    what it always meant — otherwise the permission would quietly stop working."""
+    what it always meant, otherwise the permission would quietly stop working."""
     school = create_school("OSK Podglad Kursanci")
     instructor_a = _instructor(school, "a")
     _enrollment(school, "a", "Kowalski", instructor=instructor_a)
@@ -208,7 +208,7 @@ def test_custom_view_only_membership_keeps_the_whole_roster():
 
 def test_instructor_does_not_see_the_unassigned_queue():
     """A course waiting for an instructor belongs to nobody yet, so it stays
-    with the office that assigns it — the instructor queue is not a roster
+    with the office that assigns it, the instructor queue is not a roster
     back door."""
     school = create_school("OSK Kolejka Kursanci")
     instructor_a = _instructor(school, "a")

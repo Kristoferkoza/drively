@@ -35,7 +35,7 @@ interface ApprovePendingRequestDialogProps {
     disabled?: boolean;
 }
 
-// ONB-01: approving grants what is picked here. Nothing is preselected — the
+// ONB-01: approving grants what is picked here. Nothing is preselected, the
 // old one-click approval handed out the full instructor preset by default, and
 // a default nobody chose is exactly what least-privilege has to rule out.
 export const ApprovePendingRequestDialog = ({
@@ -54,8 +54,12 @@ export const ApprovePendingRequestDialog = ({
     return (
         <AlertDialog open={open} onOpenChange={handleOpenChange}>
             <AlertDialogTrigger asChild>
-                <Button size="sm" type="button" disabled={disabled}>
-                    <Check className="size-4 shrink-0" aria-hidden="true" />
+                <Button
+                    size="sm"
+                    type="button"
+                    icon={Check}
+                    disabled={disabled}
+                >
                     Zatwierdź
                 </Button>
             </AlertDialogTrigger>

@@ -64,8 +64,12 @@ const LessonActionsPopover = ({
     return (
         <Popover>
             <PopoverTrigger asChild>
-                <Button size="xs" variant="outline" aria-label="Akcje lekcji">
-                    <MoreHorizontal className="size-4" aria-hidden="true" />
+                <Button
+                    size="xs"
+                    variant="outline"
+                    icon={MoreHorizontal}
+                    aria-label="Akcje lekcji"
+                >
                     Akcje
                 </Button>
             </PopoverTrigger>

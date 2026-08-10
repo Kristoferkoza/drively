@@ -1,4 +1,4 @@
-# Drively — zasady produktu i interfejsu
+# Drively, zasady produktu i interfejsu
 
 **Stan:** obowiązujący kontekst projektowy
 
@@ -13,12 +13,12 @@ Ten dokument prowadzi audyty i implementację UI na webie i mobile. Uzupełnia
 Drively ma redukować niepewność i liczbę telefonów pomiędzy kursantem, szkołą i
 instruktorem. Interfejs powinien być:
 
-- zadaniowy — zaczyna od „co użytkownik ma zrobić”, nie od listy modułów;
-- spokojny i czytelny — wysoka gęstość informacji bez wizualnego chaosu;
-- wiarygodny — źródło, data aktualizacji, status i odpowiedzialność są jawne;
-- mobilny w częstych czynnościach — kursant i instruktor nie potrzebują laptopa;
-- bezpieczny — destrukcyjne, finansowe i formalne akcje są jednoznaczne;
-- dostępny — klawiatura, screen reader, powiększenie i reduced motion są częścią
+- zadaniowy, zaczyna od „co użytkownik ma zrobić”, nie od listy modułów;
+- spokojny i czytelny, wysoka gęstość informacji bez wizualnego chaosu;
+- wiarygodny, źródło, data aktualizacji, status i odpowiedzialność są jawne;
+- mobilny w częstych czynnościach, kursant i instruktor nie potrzebują laptopa;
+- bezpieczny, destrukcyjne, finansowe i formalne akcje są jednoznaczne;
+- dostępny, klawiatura, screen reader, powiększenie i reduced motion są częścią
   definicji gotowości.
 
 ## 2. Hierarchia informacji
@@ -83,54 +83,54 @@ definicję, zakres dat, porównanie i tabelaryczny odpowiednik lub drill-down.
 
 ## 5. System wizualny
 
-### Tożsamość — „Tablica”
+### Tożsamość, „Tablica”
 
 **Drively wygląda tak: znaczenie niosą krawędź i kształt, nie wypełnienie i
-cień.** Przesłanką jest tablica „L" — niebieski kwadrat z białą literą, montowany
+cień.** Przesłanką jest tablica „L", niebieski kwadrat z białą literą, montowany
 na dachu auta szkoleniowego i podświetlany po zmroku. To oznakowanie branży, nie
 wybór estetyczny, więc interfejs bierze z niego cztery rzeczy:
 
-1. **Jeden kontener na poziom.** Karta w karcie przestaje być kartą — zostaje
+1. **Jeden kontener na poziom.** Karta w karcie przestaje być kartą, zostaje
    linia i oddech. Powtórzenie tego samego `rounded-xl border shadow` na kolejnym
    poziomie zagnieżdżenia jest defektem, nie wariantem stylu: skoro każdy poziom
    wygląda tak samo, żaden nie jest ważniejszy.
 2. **Marker sekcji.** Pionowy pasek `--primary` na lewej krawędzi karty
-   najwyższego poziomu — stałe miejsce, jak znak na dachu. **W motywie ciemnym
+   najwyższego poziomu, stałe miejsce, jak znak na dachu. **W motywie ciemnym
    marker jaśnieje, ale nie świeci**: poświata wokół akcentu została usunięta
    decyzją właściciela z 2026-07-27, bo czytała się jako efekt dla efektu i
    psuła spokój narzędzia pracy. Ciemne tło wymaga wyższej jasności, nie blasku.
    W kodzie: prop `marker` prymitywu `Card` (token `--marker`), jedna karta na
-   widok — ta, która nazywa obiekt ekranu.
+   widok, ta, która nazywa obiekt ekranu.
 3. **Etykieta mówi wersalikami, treść nie.** Etykieta pola: Archivo, ~10 px,
-   rozstrzelona, `--muted-foreground`. Nazwa obiektu — imię kursanta, tytuł
-   sekcji — zostaje bohaterem i wersalików nie dostaje.
+   rozstrzelona, `--muted-foreground`. Nazwa obiektu, imię kursanta, tytuł
+   sekcji, zostaje bohaterem i wersalików nie dostaje.
 4. **Cyfry są tabelaryczne.** Kwoty, godziny i liczniki skanuje się w kolumnie,
    a nie czyta.
 
 Kierunek wchodzi przez prymitywy i tokeny, nigdy przez przemalowanie pojedynczego
-ekranu — inaczej nie odziedziczy go widok dopisany jutro. Uzasadnienie, odrzucone
+ekranu, inaczej nie odziedziczy go widok dopisany jutro. Uzasadnienie, odrzucone
 warianty i dowód: [`docs/decisions/2026-07-22-kierunek-wizualny.md`](docs/decisions/2026-07-22-kierunek-wizualny.md).
 
-Reguły poniżej są niemal wyłącznie **zakazami** i mają zostać — chronią przed
+Reguły poniżej są niemal wyłącznie **zakazami** i mają zostać, chronią przed
 slopem. Powyższe zdanie pozytywne ich nie znosi: żaden punkt tożsamości nie jest
 licencją na hover lift, blur ani gradient jako sposób budowania hierarchii.
 
 ### Język ruchu
 
 Ruch ma cztery jawne role i żadnych innych: **wejście** (pojawienie się
-warstwy — dialog, sheet, sekcja landingu), **zmiana stanu** (przejścia koloru
+warstwy, dialog, sheet, sekcja landingu), **zmiana stanu** (przejścia koloru
 i obrysu na interakcjach), **potwierdzenie** (toast po akcji), **błąd**
-(nośnikiem jest kolor i tekst — nigdy sama animacja). Zasady:
+(nośnikiem jest kolor i tekst, nigdy sama animacja). Zasady:
 
 - Żadna informacja nie istnieje wyłącznie w ruchu; usunięcie animacji nie
   odbiera znaczenia (spinner pod reduced-motion zostaje statycznym glifem,
   a stan ładowania nazywa tekst).
-- Ruch nie opóźnia akcji użytkownika — animacja nie blokuje kliknięcia ani
+- Ruch nie opóźnia akcji użytkownika, animacja nie blokuje kliknięcia ani
   nawigacji.
 - `prefers-reduced-motion` oznacza **pełne wyłączenie** ruchu, nie jego
   skrócenie. Na web egzekwuje to globalna reguła w `globals.css` (zeruje
   animacje i przejścia, również te z tw-animate-css); na mobile jedyny ruch
-  to natywne przejścia nawigatora, które respektują ustawienie systemowe —
+  to natywne przejścia nawigatora, które respektują ustawienie systemowe,
   każda przyszła animacja Reanimated przechodzi przez skill
   `drively-mobile-animation` z obowiązkiem reduced-motion.
 
@@ -152,13 +152,13 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
 
 - Role krojów (te same nazwy w `apps/web/src/app/globals.css` i
   `apps/mobile/src/theme/tokens.json`): `heading` (Archivo) niesie tytuły
-  stron, kart i dialogów oraz etykiety wersalikami — rola `text-label`
+  stron, kart i dialogów oraz etykiety wersalikami, rola `text-label`
   (~10 px, rozstrzelenie 0.11em, wersaliki, zwykle `--muted-foreground`);
   `body` (Manrope, wagi wyłącznie 400/700) niesie całą resztę. Roboto istnieje
   tylko na przyciskach brandowanych social.
 - Nagłówek opisuje rezultat lub obiekt, nie nazwę techniczną modułu.
 - Tekst pomocniczy nie może zastępować widocznej etykiety pola.
-- Liczby finansowe, godziny i statusy muszą być łatwe do skanowania — kwoty,
+- Liczby finansowe, godziny i statusy muszą być łatwe do skanowania, kwoty,
   godziny i liczniki porównywane w kolumnie renderujemy z `tabular-nums`
   (TableCell i MetricTile mają to w prymitywie).
 - Unikamy nadmiaru wielkich nagłówków i wielu wag fontu na jednym ekranie.
@@ -170,7 +170,7 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
   ton→glif żyje w `Badge` obu platform (web `BADGE_VARIANT_ICON`, mobile
   `VARIANTS`): success = ✓ w kółku, warning = trójkąt ostrzegawczy,
   danger = ✗ w kółku, pending = zegar; jedna rodzina ikon (lucide) na obu
-  platformach. Etykiety domenowe bierze się z web `lib/status/*` — mobile
+  platformach. Etykiety domenowe bierze się z web `lib/status/*`: mobile
   ich nie wymyśla po swojemu.
 - Status domenowy nie może być zgadywany przez frontend na podstawie daty, jeśli
   backend może dostarczyć prawdziwy stan.
@@ -188,7 +188,7 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
   znaczenie: `md` 8 px dla wszystkiego wewnątrz powierzchni (kontrolki, pola,
   wewnętrzne ramki) i `lg` 16 px dla samej powierzchni (karty, dialogi,
   popovery, sheety). Ramka, która czyta się jak wiersz albo komórka swojej
-  karty, nie dostaje promienia wcale — brak zaokrąglenia jest pełnoprawnym
+  karty, nie dostaje promienia wcale, brak zaokrąglenia jest pełnoprawnym
   wyborem i daje kontrast wobec karty. Stopień `sm` 4 px zostaje wyłącznie dla
   kształtów mniejszych niż promień, który by dostały (checkbox 16 px, próbka
   legendy 8 px, strzałka dymka); nie jest stopniem dla powierzchni. `xl` 24 px
@@ -199,7 +199,7 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
   w `apps/mobile` (`src/theme/tokens.json`).
 - **Elewacja ma dwa poziomy**: brak cienia dla wszystkiego, co stoi w potoku
   strony (powierzchnie oddziela krawędź), i jeden cień dla warstw unoszonych nad
-  treścią — popover, dialog, sheet, toast. Cień nie jest sposobem na hierarchię
+  treścią, popover, dialog, sheet, toast. Cień nie jest sposobem na hierarchię
   w płaskim układzie i w ciemnym motywie i tak jej nie niesie.
 - **Kolor jest sygnałem, nie dekoracją.** Moduł, kafel ani nagłówek nie dostają
   własnej barwy „dla urozmaicenia": kolorowana jest liczba, która oznacza
@@ -235,6 +235,29 @@ Każdy ekran i każda niezależna sekcja obsługuje cztery stany:
 - data z uwzględnieniem długich nazw, dużej liczby rekordów i braków danych.
 
 Brak uprawnienia nie jest empty state. Brak danych nie jest wartością zero.
+
+#### Czym jest ekran ładowania (decyzja właściciela, 2026-08-09)
+
+Produkt ma **dwa** ekrany ładowania i jest to podział celowy, nie niedokończona
+migracja. Nie ujednolicaj go bez nowej decyzji.
+
+- **Panel szkoły, 10 modułów** (`kursanci`, `lekcje`, `finanse`, `operacje`,
+  `opinie`, `pojazdy`, `pracownicy`, `szkola`, `analityka`, `wiadomosci`):
+  **szkielet w kształcie swojej treści**, przez `loading.tsx` modułu i prymitywy
+  z `components/ui/skeleton.tsx`. Osiem z dziesięciu rysuje nagłówek i zakładki
+  wewnątrz strony, więc szkielet rezerwuje ich wysokość. Zmierzone CLS przy
+  nawigacji: 0 dla analityki, 0,016 dla listy kursantów.
+- **Pozostałe obszary panelu** (wejście do panelu, strona główna kursanta, moje
+  kursy, teoria, Strefa Kierowcy, profil, płatności, wyszukiwarka, kalendarz):
+  **ilustracja auta** z `(dashboard)/loading.tsx`. Ich układy różnią się na tyle,
+  że jeden szkielet i tak by nie pasował, a ilustracja niesie charakter marki.
+
+Trzy wymagania obowiązują oba: czekanie **nazywa tekst** (`role="status"` plus
+zdanie), same bloki są ukryte przed czytnikiem ekranu, a puls gaśnie pod
+`prefers-reduced-motion`, bo informacja nigdy nie żyje w samym ruchu (§5).
+
+Pilnuje tego `apps/web/tests/components/panel-loading.test.ts`: moduł panelu bez
+własnego `loading.tsx` wraca do ilustracji, a wtedy test pada.
 
 ## 7. Kalendarz
 
@@ -281,7 +304,7 @@ Minimum dla każdej zmiany UI:
 
 - poprawna struktura nagłówków i landmarks na webie;
 - widoczny focus i logiczna kolejność klawiatury; pierścień jest nieprzezroczysty
-  i pochodzi z jednej receptury (`.focus-ring`) — wariant z alfą gubił się na
+  i pochodzi z jednej receptury (`.focus-ring`), wariant z alfą gubił się na
   kartach i w ciemnym motywie schodził poniżej progu 3:1 (WCAG 1.4.11);
 - tytuł karty jest prawdziwym nagłówkiem (`CardTitle` renderuje `h2`), więc
   konspekt strony nie zmienia się razem z danymi;

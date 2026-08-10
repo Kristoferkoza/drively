@@ -18,7 +18,9 @@ test("the training register lists trainees with the columns the regulation asks 
     page.getByRole("heading", { name: "Książka ewidencji osób szkolonych" }),
   ).toBeVisible();
 
-  const table = page.getByRole("table");
+  // One table per year: the numbering restarts every year, so the page groups
+  // the entries rather than running one list across year boundaries.
+  const table = page.getByRole("table").first();
   await expect(table).toBeVisible();
   for (const column of [
     "Lp.",

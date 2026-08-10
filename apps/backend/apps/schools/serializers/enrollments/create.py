@@ -326,7 +326,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         # single unit: if enrollment creation (or document sync) fails after a
         # successful payment, the charge has to roll back too, so a student is
         # never billed for a course they did not receive. A *failed* payment is
-        # the opposite case — its record is committed for audit and we raise
+        # the opposite case, its record is committed for audit and we raise
         # outside the transaction so the rollback does not erase it.
         with transaction.atomic():
             # The seat is claimed inside the same transaction as the charge and

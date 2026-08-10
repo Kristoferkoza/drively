@@ -47,7 +47,7 @@ const getSessionInput = (
  *
  * The form collects a day plus two clock times because that is how a timetable
  * is written; they are combined into the timestamps the API stores. The local
- * time zone is the school's own — the panel has no other.
+ * time zone is the school's own, the panel has no other.
  */
 export const createTheorySession = async (
     _prev: FormState,

@@ -18,14 +18,12 @@ import type { FormState } from '@/types/formState';
 
 import { updateDriverZoneUserPreferences } from '../lib/actions';
 import type { DriverZoneUserPreferences } from '../lib/schemas';
-import { JobOfferPreferencesSection } from './JobOfferPreferencesSection';
 
 const INITIAL_STATE: FormState = { success: false };
 
 const topicOptions: SelectOption[] = [
     { value: 'EDUCATIONAL_MATERIALS', label: 'Materiały edukacyjne' },
     { value: 'LEGAL_UPDATES', label: 'Zmiany prawne' },
-    { value: 'JOB_OFFERS', label: 'Oferty pracy' },
     { value: 'EXAM_PREPARATION', label: 'Egzamin' },
     { value: 'FORMALITIES', label: 'Formalności' },
     { value: 'AFTER_PASSING', label: 'Po zdaniu' },
@@ -34,7 +32,6 @@ const topicOptions: SelectOption[] = [
 
 interface DriverZonePreferencesFormProps {
     categories: LicenseCategory[];
-    jobOfferTypeOptions: SelectOption[];
     learningCategoryOptions: SelectOption[];
     preferences: DriverZoneUserPreferences;
     courseStageOptions: SelectOption[];
@@ -93,7 +90,6 @@ const PreferenceCheckboxGrid = ({
 export const DriverZonePreferencesForm = ({
     categories,
     courseStageOptions,
-    jobOfferTypeOptions,
     learningCategoryOptions,
     preferences,
 }: DriverZonePreferencesFormProps) => {
@@ -166,12 +162,6 @@ export const DriverZonePreferencesForm = ({
                 name="learningCategories"
                 options={learningCategoryOptions}
                 selectedValues={preferences.learningCategories}
-            />
-
-            <JobOfferPreferencesSection
-                options={jobOfferTypeOptions}
-                selectedValues={preferences.jobOfferTypes}
-                interestedInJobOffers={preferences.interestedInJobOffers}
             />
 
             <input

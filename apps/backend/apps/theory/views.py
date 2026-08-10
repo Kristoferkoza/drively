@@ -9,9 +9,9 @@ from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.common.throttling import AtomicScopedRateThrottle
 from apps.payments.entitlements import get_theory_access_status, user_has_theory_access
 
 from .constants import (
@@ -457,7 +457,7 @@ class ExamAttemptListView(APIView):
 )
 class GuestExamSessionCreateView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "guest_exam_create"
 
     def post(self, request):
@@ -494,7 +494,7 @@ class GuestExamSessionCreateView(APIView):
 @extend_schema(request=None, responses=GuestExamClaimResultSerializer)
 class GuestExamSessionClaimView(APIView):
     permission_classes = (IsAuthenticated,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "guest_exam_claim"
 
     def post(self, request):
@@ -513,7 +513,7 @@ class GuestExamSessionClaimView(APIView):
 @extend_schema(responses=ExamSessionSerializer)
 class GuestExamSessionDetailView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "guest_exam_read"
 
     def get(self, request, session_id):
@@ -532,7 +532,7 @@ class GuestExamSessionDetailView(APIView):
 @extend_schema(request=SubmitAnswerSerializer, responses=ExamSessionSerializer)
 class GuestExamSessionAnswerView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "guest_exam_answer"
 
     def post(self, request, session_id):
@@ -567,7 +567,7 @@ class GuestExamSessionAnswerView(APIView):
 @extend_schema(request=None, responses=ExamSessionSerializer)
 class GuestExamSessionFinishView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "guest_exam_answer"
 
     def post(self, request, session_id):

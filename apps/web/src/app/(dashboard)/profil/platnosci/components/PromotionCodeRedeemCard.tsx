@@ -81,7 +81,7 @@ export const PromotionCodeRedeemCard = () => {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form className="space-y-3" onSubmit={redeemCode}>
+                <form method="post" className="space-y-3" onSubmit={redeemCode}>
                     <div className="space-y-1">
                         <Label htmlFor="profile-promotion-code">
                             Kod promocyjny lub bonusowy

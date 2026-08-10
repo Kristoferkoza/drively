@@ -6,7 +6,6 @@ import { ImageIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 import { isApiResponseError } from '@/lib/api-errors';
 import { cn } from '@/lib/cn';
@@ -141,14 +140,11 @@ export const ImageUploadControl = ({
                             type="button"
                             variant="outline"
                             size="sm"
-                            disabled={disabled || pending}
+                            icon={Trash2}
+                            loading={pending}
+                            disabled={disabled}
                             onClick={handleDelete}
                         >
-                            {pending ? (
-                                <Spinner />
-                            ) : (
-                                <Trash2 className="size-4" aria-hidden="true" />
-                            )}
                             {labels.deleteButton ?? 'Usuń zdjęcie'}
                         </Button>
                     )}

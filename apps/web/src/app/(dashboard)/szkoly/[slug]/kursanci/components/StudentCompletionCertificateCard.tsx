@@ -10,7 +10,6 @@ import { EmptyState } from '@/components/EmptyState';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { schoolRoutes } from '@/lib/routes';
@@ -27,7 +26,7 @@ const INITIAL_STATE: FormState = { success: false };
  * Art. 27 ust. 4-5 of the driver licensing act: the certificate goes only to
  * someone who attended at least 80% of the theory classes, completed the
  * practical training in full and passed the internal exam; the school manager
- * signs it. The panel names the state of those conditions but is not the gate —
+ * signs it. The panel names the state of those conditions but is not the gate,
  * the refusal happens in the backend and leaves a record.
  */
 export const StudentCompletionCertificateCard = ({
@@ -115,16 +114,17 @@ export const StudentCompletionCertificateCard = ({
                         </dd>
                     </div>
                     <div className="sm:col-span-3">
-                        <Button asChild variant="outline" size="sm">
+                        <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            icon={Printer}
+                        >
                             <Link
                                 href={schoolRoutes.studentCompletionCertificate.format(
                                     { schoolSlug, courseUuid },
                                 )}
                             >
-                                <Printer
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
                                 Otwórz wydruk zaświadczenia
                             </Link>
                         </Button>
@@ -152,8 +152,8 @@ export const StudentCompletionCertificateCard = ({
                                 {requirement.label}
                                 <span className="sr-only">
                                     {requirement.met
-                                        ? ' — spełnione'
-                                        : ' — niespełnione'}
+                                        ? ', spełnione'
+                                        : ', niespełnione'}
                                 </span>
                             </span>
                         </li>
@@ -190,15 +190,12 @@ export const StudentCompletionCertificateCard = ({
                             name="courseUuid"
                             value={courseUuid}
                         />
-                        <Button type="submit" size="sm" disabled={pending}>
-                            {pending ? (
-                                <Spinner />
-                            ) : (
-                                <BadgeCheck
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
-                            )}
+                        <Button
+                            type="submit"
+                            size="sm"
+                            icon={BadgeCheck}
+                            loading={pending}
+                        >
                             Wydaj zaświadczenie
                         </Button>
                     </form>

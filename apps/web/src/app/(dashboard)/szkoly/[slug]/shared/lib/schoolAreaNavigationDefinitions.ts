@@ -77,7 +77,7 @@ import type {
 
 // Web presentation for the modules the backend registry emits (SHELL-01): the
 // icon component and where the tile points. Label, description, order and who
-// reaches the module all come from the payload — adding a module is an entry in
+// reaches the module all come from the payload, adding a module is an entry in
 // apps/schools/modules.py plus one line here for the route.
 export const schoolAreaPresentation: Record<
     SchoolAreaKey,

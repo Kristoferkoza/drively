@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drively — mockup: dashboard szkoły (partia 1)</title>
+<title>Drively, mockup: dashboard szkoły (partia 1)</title>
 <style>
 @font-face {
     font-family: 'Archivo'; font-style: normal; font-weight: 400 700; font-display: swap;
@@ -121,7 +121,7 @@ body {
 }
 .mockup-bar button:hover { background: oklch(0.95 0.01 240 / 0.12); }
 
-/* ===== Szkielet aplikacji — globalny sidebar produktu (Sidebar.tsx) ===== */
+/* ===== Szkielet aplikacji, globalny sidebar produktu (Sidebar.tsx) ===== */
 .app { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: calc(100vh - 37px); }
 .sidebar {
     position: sticky; top: 37px; height: calc(100vh - 37px);
@@ -235,7 +235,7 @@ body {
 .todo-title { margin: 0; font-weight: 700; font-size: 14px; }
 .todo-meta { margin: 0; font-size: 13px; color: var(--muted-foreground); }
 
-/* Dzisiaj — pas lekcji */
+/* Dzisiaj, pas lekcji */
 .today-strip { display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 8px; }
 .lesson-chip {
     flex: none; width: 180px; padding: 12px;
@@ -303,7 +303,7 @@ h1, h2, h3 { margin: 0; }
 
 <div class="mockup-bar">
     <strong>MOCKUP · PARTIA 1</strong>
-    <span>Dashboard szkoły — widok właściciela</span>
+    <span>Dashboard szkoły, widok właściciela</span>
     <span class="spacer"></span>
     <a href="system.html">← system wizualny</a>
     <button type="button" id="theme-toggle" aria-pressed="false">Motyw: jasny</button>
@@ -356,7 +356,7 @@ h1, h2, h3 { margin: 0; }
                 <p class="type-support" style="margin:4px 0 0">Szkoła Jazdy Start · Oddział Mokotów · poniedziałek, 21 lipca 2026, dane na 09:12</p>
             </div>
 
-            <!-- Alert operacyjny — wyprzedza statystyki (DESIGN.md §2) -->
+            <!-- Alert operacyjny, wyprzedza statystyki (DESIGN.md §2) -->
             <section class="card card--summary card-pad" aria-labelledby="todo-title">
                 <h2 id="todo-title" class="type-section" style="margin-bottom:8px">Do zrobienia teraz <span class="tabular">(3)</span></h2>
                 <div class="todo-row">
@@ -460,7 +460,7 @@ h1, h2, h3 { margin: 0; }
                 <!-- Wykres -->
                 <section class="card" aria-labelledby="chart-title">
                     <div class="card-head">
-                        <h2 id="chart-title" class="type-section">Godziny jazd — ostatnie 7 dni</h2>
+                        <h2 id="chart-title" class="type-section">Godziny jazd, ostatnie 7 dni</h2>
                         <span class="spacer"></span>
                         <a class="card-link" href="#" onclick="return false">Pobierz dane (CSV)</a>
                     </div>
@@ -474,7 +474,7 @@ h1, h2, h3 { margin: 0; }
                             <div class="col"><span class="val">2</span><div class="bar" style="height:30px"></div><span class="day">nd</span></div>
                             <div class="col"><span class="val">6</span><div class="bar bar--today" style="height:90px"></div><span class="day" style="font-weight:700">dziś</span></div>
                         </div>
-                        <p class="type-support" style="margin:12px 0 0">Razem <span class="tabular">38 h</span> — o <span class="tabular">4 h</span> więcej niż tydzień wcześniej. Najwięcej jazd w piątek.</p>
+                        <p class="type-support" style="margin:12px 0 0">Razem <span class="tabular">38 h</span>, o <span class="tabular">4 h</span> więcej niż tydzień wcześniej. Najwięcej jazd w piątek.</p>
                     </div>
                 </section>
 
@@ -498,7 +498,7 @@ h1, h2, h3 { margin: 0; }
                         <div class="inbox-row">
                             <span class="marker" style="background:var(--danger-text)" aria-hidden="true"></span>
                             <div class="inbox-main">
-                                <p class="inbox-title">Płatność zaległa 14 dni — <span class="tabular">620,00 zł</span></p>
+                                <p class="inbox-title">Płatność zaległa 14 dni, <span class="tabular">620,00 zł</span></p>
                                 <p class="inbox-meta">Po terminie · Konstancja Przybysławska-Wojciech…</p>
                             </div>
                             <a class="btn btn--outline btn-sm-link" href="#" onclick="return false">Wyślij przypomnienie</a>

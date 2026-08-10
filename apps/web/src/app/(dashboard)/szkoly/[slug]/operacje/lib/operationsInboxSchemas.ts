@@ -35,7 +35,7 @@ export const operationsInboxItemSchema = z.object({
 const operationsInboxResponseSchema = z.object({
     items: z.array(operationsInboxItemSchema),
     // counts are computed before the filters (they label the filter controls),
-    // totalCount after them (the size of the paged list) — L26-OPS-02.
+    // totalCount after them (the size of the paged list). L26-OPS-02.
     // They are a list rather than a dictionary: the client camel-cases every
     // response key, so a dictionary keyed by `OVERDUE` would arrive as
     // `overdue` and every lookup by the enum value would silently read zero.
@@ -59,7 +59,7 @@ export type OperationsInboxResponse = z.infer<
 
 // Every event type the backend emits needs a row here. A missing entry used to
 // fall through to the raw enum, so a Polish inbox showed badges reading
-// STAFF_CERTIFICATE_EXPIRING — the label has to be added with the event, and an
+// STAFF_CERTIFICATE_EXPIRING, the label has to be added with the event, and an
 // unknown one is named generically rather than echoed.
 export const OPERATIONS_INBOX_EVENT_TYPE_LABELS: Record<string, string> = {
     LESSON_DOCUMENTATION_MISSING: 'Brak dokumentacji jazdy',

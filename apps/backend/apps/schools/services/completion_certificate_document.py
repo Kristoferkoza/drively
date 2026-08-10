@@ -3,14 +3,14 @@
 Slice 1/2 built the statutory gate and the issuing record. This is the sheet the
 school actually hands over. Art. 27 allows the course records to be kept
 electronically **except** the certificate, so the printed document is not a
-convenience here — it is the only form the law recognises.
+convenience here, it is the only form the law recognises.
 
 The layout is derived from what the statute and the training regulation require
 the certificate to state, not from a scanned template: the copy the owner
 obtained is an image without a text layer, and inventing column positions from a
 guess is exactly what the backlog note warned against. The document therefore
 carries an explicit working-layout version and **never claims compliance with an
-official template** — the same stance as L26-DOC-03 and L26-TEO-03.
+official template**, the same stance as L26-DOC-03 and L26-TEO-03.
 
 Only an issued certificate produces a document. A sheet printed before the
 school signed anything would be a certificate in every way that matters to

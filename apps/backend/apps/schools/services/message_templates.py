@@ -1,7 +1,7 @@
 """Message templates a school can edit (L26-KOM-03).
 
 The reminder text used to be a Polish sentence hard-coded in the generator. That
-works until a school wants to say it its own way — and every school does, because
+works until a school wants to say it its own way, and every school does, because
 the message goes out under its name, not ours.
 
 The safety rule the spec is explicit about: **no free interpolation**. A template

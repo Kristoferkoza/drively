@@ -1,11 +1,7 @@
-from datetime import timedelta
-
 import pytest
-from django.utils import timezone
 
 from apps.driver_zone.choices import (
     DriverZoneCourseStage,
-    DriverZoneJobOfferType,
     DriverZoneLearningCategory,
     DriverZonePostKind,
     DriverZonePreferenceTopic,
@@ -25,7 +21,6 @@ def test_driver_zone_recommendations_use_user_preferences():
         license_categories=["B"],
         topics=[DriverZonePreferenceTopic.LEGAL_UPDATES],
         learning_categories=[DriverZoneLearningCategory.PARKING],
-        job_offer_types=[DriverZoneJobOfferType.DELIVERY_DRIVER],
     )
     matching_material = create_post(
         title="Parkowanie przed egzaminem",
@@ -38,21 +33,6 @@ def test_driver_zone_recommendations_use_user_preferences():
         license_category="C",
         learning_category=DriverZoneLearningCategory.FIRST_AID,
         course_stage=DriverZoneCourseStage.BEFORE_COURSE,
-    )
-    matching_job = create_post(
-        kind=DriverZonePostKind.JOB_OFFER,
-        title="Dostawca kat. B w Warszawie",
-        city="Warszawa",
-        license_category="B",
-        job_offer_type=DriverZoneJobOfferType.DELIVERY_DRIVER,
-        expires_at=timezone.now() + timedelta(days=20),
-    )
-    create_post(
-        kind=DriverZonePostKind.JOB_OFFER,
-        title="Kierowca C+E w Poznaniu",
-        city="Poznań",
-        license_category="C+E",
-        expires_at=timezone.now() + timedelta(days=20),
     )
     matching_legal_update = create_post(
         kind=DriverZonePostKind.LEGAL_UPDATE,
@@ -72,9 +52,6 @@ def test_driver_zone_recommendations_use_user_preferences():
     assert [item["uuid"] for item in sections["MATERIALS"]["items"]][:1] == [
         str(matching_material.uuid),
     ]
-    assert [item["uuid"] for item in sections["JOB_OFFERS"]["items"]][:1] == [
-        str(matching_job.uuid),
-    ]
     assert [item["uuid"] for item in sections["LEGAL_UPDATES"]["items"]][:1] == [
         str(matching_legal_update.uuid),
     ]
@@ -90,7 +67,7 @@ def test_driver_zone_recommendations_create_default_preferences():
     assert response.status_code == 200
     assert response.data["preferenceSummary"]["hasPreferences"] is False
     assert DriverZoneUserPreference.objects.filter(user=user).exists()
-    assert len(response.data["sections"]) == 3
+    assert len(response.data["sections"]) == 2
 
 
 def test_driver_zone_recommendations_require_authentication():
@@ -100,26 +77,3 @@ def test_driver_zone_recommendations_require_authentication():
     response = client.get("/api/v1/driver-zone/recommendations/")
 
     assert response.status_code == 401
-
-
-def test_recommendations_skip_job_offers_when_user_is_not_interested():
-    user = create_user(email="recommendations-no-jobs@example.com")
-    client = authenticated_client(user)
-    DriverZoneUserPreference.objects.create(
-        user=user,
-        city="Warszawa",
-        license_categories=["B"],
-        interested_in_job_offers=False,
-    )
-
-    response = client.get("/api/v1/driver-zone/recommendations/")
-
-    assert response.status_code == 200
-    summary = response.data["preferenceSummary"]
-    assert summary["interestedInJobOffers"] is False
-
-    job_section = next(
-        section for section in response.data["sections"] if section["id"] == "JOB_OFFERS"
-    )
-    assert job_section["items"] == []
-    assert job_section["totalCount"] == 0

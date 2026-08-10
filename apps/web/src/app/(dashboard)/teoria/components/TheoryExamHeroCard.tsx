@@ -39,14 +39,13 @@ export const TheoryExamHeroCard = ({
 
         <div className="mt-auto">
             {canStart ? (
-                <Button asChild className="w-full sm:w-auto">
-                    <Link href={href}>
-                        Rozpocznij egzamin
-                        <ArrowRight
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                    </Link>
+                <Button
+                    asChild
+                    icon={ArrowRight}
+                    iconPosition="end"
+                    className="w-full sm:w-auto"
+                >
+                    <Link href={href}>Rozpocznij egzamin</Link>
                 </Button>
             ) : (
                 <Button disabled className="w-full sm:w-auto">

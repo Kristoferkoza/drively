@@ -6,9 +6,9 @@ decision (Playwright Test vs CLI vs MCP) is documented in
 
 ## One-time setup (human)
 
-1. `pnpm install` — restores the pinned `@playwright/test`, `@playwright/mcp`,
+1. `pnpm install`, restores the pinned `@playwright/test`, `@playwright/mcp`,
    and `@axe-core/playwright` from the lockfile.
-2. `pnpm exec playwright install chromium` — installs the stable Chromium
+2. `pnpm exec playwright install chromium`, installs the stable Chromium
    revision. The MCP server uses an alpha Playwright build with its own
    revision; install it once with:
    `node node_modules/.pnpm/playwright@<alpha-version>/node_modules/playwright/cli.js install chromium`
@@ -59,7 +59,7 @@ failure looks like a broken build and is a stale process; it cost four PRs in a
 row their browser QA before anyone read the PID.
 
 `web-e2e.mjs` now stops the server it owns before building, so the QA path heals
-itself. A bare `pnpm nx build web` does not — if it reports `EBUSY`, run
+itself. A bare `pnpm nx build web` does not, if it reports `EBUSY`, run
 `node scripts/claude/dev-env.mjs stop` and build again.
 
 Known Windows quirk: an exited `drively-backend-backend-1` container can leave a
@@ -90,24 +90,24 @@ Session workaround (verified 2026-07-15):
    a missing `NEXT_PUBLIC_API_URL` can crash the Windows dev server).
 
 `dev-env.mjs` itself only knows port 8000, so `start`/`stop` do not manage
-this manual setup — stop the compose project and the web process yourself at
+this manual setup, stop the compose project and the web process yourself at
 the end of the session.
 
 ## Clean-setup startup (baseline times)
 
 Real, machine-specific cold-start numbers measured 2026-07-17 on the reference
 Windows dev machine (Windows 11, podman machine, warm images) from a
-`pnpm install`ed tree — order-of-magnitude, not a guarantee (`L26-FND-03`).
+`pnpm install`ed tree, order-of-magnitude, not a guarantee (`L26-FND-03`).
 
 | App | Command | Cold time to ready | Notes |
 |---|---|---|---|
-| Backend | `podman compose … up -d` + `GET /api/schema/` | ~28 s (3 s compose-up + ~25 s Django boot) | Measured on the **8010 workaround port** (see the netsh section above); on `:8000` HTTP stays unresponsive well past `dev-env.mjs`'s 120 s readiness wait (observed 218 s and still hanging) — the documented dead-netsh-portproxy defect still reproduces (container healthy, request hangs). |
+| Backend | `podman compose … up -d` + `GET /api/schema/` | ~28 s (3 s compose-up + ~25 s Django boot) | Measured on the **8010 workaround port** (see the netsh section above); on `:8000` HTTP stays unresponsive well past `dev-env.mjs`'s 120 s readiness wait (observed 218 s and still hanging), the documented dead-netsh-portproxy defect still reproduces (container healthy, request hangs). |
 | Web | `pnpm nx serve web` + `GET :3001/` | ~24 s | Next.js dev "Ready" in <1 s; the number is Nx spin-up + first-request compile (first `GET /` ~5 s, then ~0.4 s). |
 | Mobile | `pnpm --dir apps/mobile exec expo export --platform android` | ~61 s | Headless Metro bundle (the §6 done-gate in `mobile-buildout.md`), exit 0, 7.24 MB Hermes bundle. Native device/emulator UI is **not** available in-session and was not run; interactive `expo start` not timed. |
 
 Backend + web are the `dev-env.mjs start` path; mobile is a separate Expo/Metro
 toolchain that `dev-env.mjs` does not manage. The backend `:8000` failure is the
-pre-existing baseline error above, reproduced here to confirm it — the
+pre-existing baseline error above, reproduced here to confirm it, the
 admin-level `netsh` fix is still a human step, and the 8010 override is the
 sanctioned session workaround used for the measurement.
 
@@ -125,17 +125,17 @@ diagnosing a specific area.
 
 ## Smoke suites
 
-- `pnpm exec playwright test e2e/public-smoke.spec.ts` — landing and school
+- `pnpm exec playwright test e2e/public-smoke.spec.ts`, landing and school
   search: console errors, failed requests, horizontal overflow at
   390/768/1024/1440, critical axe violations.
-- `pnpm exec playwright test e2e/logged-in-smoke.spec.ts` — demo student login
+- `pnpm exec playwright test e2e/logged-in-smoke.spec.ts`, demo student login
   (`student@drively.com`, committed seed credentials) through `/logowanie` to
   `/strona-glowna`. Requires a seeded backend.
-- `pnpm exec playwright test e2e/a11y-keyboard-semantics.spec.ts` — a11y
+- `pnpm exec playwright test e2e/a11y-keyboard-semantics.spec.ts`, a11y
   regressions from the 2026-07-15 audit wave: skip link, calendar timeline
   semantics, `aria-invalid` on switches, scrollable-table focusability.
   Requires a seeded backend (student, instructor and owner demo accounts).
-- `pnpm exec playwright test e2e/theme-contrast.spec.ts` — axe
+- `pnpm exec playwright test e2e/theme-contrast.spec.ts`, axe
   `color-contrast` regressions on `/logowanie` (light + dark) and the school
   owner dashboard (dark). Requires a seeded backend.
 
@@ -146,7 +146,7 @@ Artifacts (traces, screenshots, HTML report) land in the gitignored
 
 `node scripts/claude/diagnose-playwright-mcp.mjs` performs a real stdio
 handshake and classifies failures: `no-config`, `no-dependency`, `no-browser`,
-`stdio-error`, `start-error`, `no-tools`, `ok` — each with a remediation hint.
+`stdio-error`, `start-error`, `no-tools`, `ok`, each with a remediation hint.
 
 ## Agent usage
 

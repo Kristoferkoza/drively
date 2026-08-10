@@ -4,11 +4,11 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from apps.common.throttling import AtomicScopedRateThrottle
 from apps.users.emails import EMAIL_UNAVAILABLE_DETAIL, send_email_verification_message
 from apps.users.serializers.auth import (
     EmailTokenObtainPairSerializer,
@@ -24,7 +24,7 @@ from apps.users.throttling import LoginEmailRateThrottle
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = (AllowAny,)
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "register"
 
     def create(self, request, *args, **kwargs):
@@ -53,13 +53,13 @@ class RegisterView(generics.CreateAPIView):
 
 class EmailTokenObtainPairView(TokenObtainPairView):
     serializer_class = EmailTokenObtainPairSerializer
-    throttle_classes = (ScopedRateThrottle, LoginEmailRateThrottle)
+    throttle_classes = (AtomicScopedRateThrottle, LoginEmailRateThrottle)
     throttle_scope = "login"
 
 
 class EmailVerifiedTokenRefreshView(TokenRefreshView):
     serializer_class = EmailVerifiedTokenRefreshSerializer
-    throttle_classes = (ScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "token_refresh"
 
 

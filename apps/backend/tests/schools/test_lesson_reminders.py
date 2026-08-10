@@ -1,4 +1,4 @@
-"""L26-KOM-01 — reminders before a scheduled driving lesson.
+"""L26-KOM-01, reminders before a scheduled driving lesson.
 
 A missed lesson costs an hour of a car and an instructor. The generator runs on
 a schedule, so what these tests really pin is that it produces one reminder per

@@ -40,7 +40,7 @@ def get_school_dashboard_students(school, permissions):
 
 
 # Dashboard tiles show a preview list capped at DASHBOARD_PREVIEW_LIMIT plus a
-# KPI that must be the *true* size of the same population — counting len() of the
+# KPI that must be the *true* size of the same population, counting len() of the
 # capped list stalls the number exactly when it matters (AN-02). Preview and
 # count therefore share one gated base queryset so they can never drift.
 DASHBOARD_PREVIEW_LIMIT = 6

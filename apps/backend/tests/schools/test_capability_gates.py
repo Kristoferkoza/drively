@@ -1,4 +1,4 @@
-"""ABAC-01 slice 3 (migrate) — panel gates enforce capabilities, exact parity.
+"""ABAC-01 slice 3 (migrate), panel gates enforce capabilities, exact parity.
 
 The gates in ``api/memberships.py`` (and the reviews/settings/exams gates that
 share the helper) now check named capabilities instead of raw permission-key
@@ -54,7 +54,7 @@ class _Membership:
 
 def test_gate_capabilities_resolve_to_original_permission_groups():
     """Each gate capability backs onto exactly the permission-key group it
-    replaced — no widening, no narrowing."""
+    replaced, no widening, no narrowing."""
     for capability, expected_keys in _GATE_PARITY.items():
         assert set(_capability_keys(capability)) == set(expected_keys), capability
 

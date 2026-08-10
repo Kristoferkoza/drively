@@ -20,11 +20,12 @@ export const TheoryPracticeResultActions = ({
     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button
             variant="outline"
+            icon={RotateCcw}
+            iconPosition="end"
             onClick={onRestart}
             className="w-full sm:w-auto"
         >
             {restartLabel}
-            <RotateCcw className="size-4 shrink-0" />
         </Button>
         <Button asChild className="w-full sm:w-auto">
             <Link href={backHref}>{backLabel}</Link>

@@ -12,8 +12,8 @@ const HEADER = [
   "|---|---|---|---|---|---|---|---|---|---|",
 ];
 const row = (id, stan, proof) =>
-  `| ${id} | P0 | ${stan} | — | tak | Wynik | none | — | — | ${proof} |`;
-const queue = (...rows) => ["## 4. Faza 0 — baseline", ...HEADER, ...rows].join("\n");
+  `| ${id} | P0 | ${stan} |, | tak | Wynik | none |, |, | ${proof} |`;
+const queue = (...rows) => ["## 4. Faza 0, baseline", ...HEADER, ...rows].join("\n");
 const archive = (...entries) => entries.join("\n");
 const entry = (id, proof) => [`## ${id}`, "", "**Dowód:** " + proof, ""].join("\n");
 
@@ -37,7 +37,7 @@ const graph = (overrides = {}) => ({
 // Reading the archive only, or the queue cell only, each misses half the rows:
 // archived tasks keep their proof under the heading, live ones keep it inline.
 const both = collectEvidence(
-  queue(row("L26-ONE-01", "✅", "Zrealizowane — [archiwum](zrealizowane-2026.md#l26-one-01)"), row("L26-TWO-01", "✅", "Slice 1/1 (#10)")),
+  queue(row("L26-ONE-01", "✅", "Zrealizowane, [archiwum](zrealizowane-2026.md#l26-one-01)"), row("L26-TWO-01", "✅", "Slice 1/1 (#10)")),
   archive(entry("L26-ONE-01", "Dostarczone w #10.")),
 );
 check("evidence is read from the archive entry", both[0].refs.join() === "10");
@@ -51,13 +51,13 @@ check("rows that are not closed are out of scope", open.length === 0);
 // has to name the dead one it replaced. A criterion is not evidence: reading it
 // as evidence failed the audit on a number the entry was written to disown.
 const quoting = collectEvidence(
-  queue(row("L26-ONE-01", "✅", "Zrealizowane — [archiwum](zrealizowane-2026.md#l26-one-01)")),
+  queue(row("L26-ONE-01", "✅", "Zrealizowane, [archiwum](zrealizowane-2026.md#l26-one-01)")),
   ["## L26-ONE-01", "", "**Wynik:** `#12` ustąpiło `#10`", "", "**Dowód:** Slice 1/1 (#10)", ""].join("\n"),
 );
 check("a pull request quoted in the criterion is not read as evidence", quoting[0].refs.join() === "10");
 
 const headless = collectEvidence(
-  queue(row("L26-ONE-01", "✅", "Zrealizowane — [archiwum](zrealizowane-2026.md#l26-one-01)")),
+  queue(row("L26-ONE-01", "✅", "Zrealizowane, [archiwum](zrealizowane-2026.md#l26-one-01)")),
   ["## L26-ONE-01", "", "Dostarczone w #10.", ""].join("\n"),
 );
 check("an entry without the proof heading is still read whole", headless[0].refs.join() === "10");

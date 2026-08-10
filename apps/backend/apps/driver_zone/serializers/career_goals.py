@@ -28,7 +28,6 @@ class DriverZoneCareerGoalSerializer(serializers.Serializer):
     )
     estimatedTimeline = serializers.CharField(source="estimated_timeline")
     costLevel = serializers.CharField(source="cost_level")
-    jobOfferType = serializers.CharField(source="job_offer_type")
     materialSearchTag = serializers.CharField(source="material_search_tag")
     updatedAt = serializers.DateTimeField(source="updated_at")
 

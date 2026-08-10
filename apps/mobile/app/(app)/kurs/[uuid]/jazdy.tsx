@@ -74,6 +74,8 @@ export default function CourseLessonsScreen() {
             ) : null}
 
             <QueryState
+                skeleton="list"
+                loadingLabel="Wczytuję jazdy kursu"
                 isLoading={isLoading}
                 isError={!!error}
                 onRetry={refetch}

@@ -3,7 +3,7 @@
 // commit is an ancestor of `main`.
 //
 // `validate-backlog.mjs` is the offline structural gate preflight runs, and it
-// can only see that a `Dowód` cell is non-empty — not whether the number inside
+// can only see that a `Dowód` cell is non-empty, not whether the number inside
 // it ever reached `main`. Closing that gap needs exactly what a gate must not
 // depend on: the network (`gh`) and the full history of `main`. So this stays an
 // on-demand audit: run it when the archive changes, or before trusting the count
@@ -55,7 +55,7 @@ export function collectEvidence(queueText, archiveText) {
 }
 
 // A stacked pull request is merged into the branch below it, so its merge commit
-// is legitimately absent from `main` — the work arrives through the bottom of the
+// is legitimately absent from `main`, the work arrives through the bottom of the
 // stack. Refusing those would flag nine honest slices of `L26-STD-02`, so the
 // chain is walked instead of assumed.
 export function landedOnMain(number, graph, seen = new Set()) {

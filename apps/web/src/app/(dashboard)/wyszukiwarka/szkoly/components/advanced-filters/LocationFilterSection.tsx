@@ -2,7 +2,6 @@ import { LocateFixed, MapPinOff } from 'lucide-react';
 
 import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 import { LOCATION_RADIUS_OPTIONS } from '../../lib/filterOptions';
 import type {
@@ -34,15 +33,11 @@ export const LocationFilterSection = ({
         <Button
             type="button"
             variant="outline"
+            icon={LocateFixed}
             className="w-full"
+            loading={flags.isLocating}
             onClick={actions.requestLocation}
-            disabled={flags.isLocating}
         >
-            {flags.isLocating ? (
-                <Spinner />
-            ) : (
-                <LocateFixed className="size-4" aria-hidden="true" />
-            )}
             Użyj mojej lokalizacji
         </Button>
 
@@ -60,10 +55,10 @@ export const LocationFilterSection = ({
                     type="button"
                     variant="ghost"
                     size="sm"
+                    icon={MapPinOff}
                     className="w-full"
                     onClick={actions.clearLocationFilter}
                 >
-                    <MapPinOff className="size-4" aria-hidden="true" />
                     Wyczyść lokalizację
                 </Button>
             </div>

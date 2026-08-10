@@ -17,7 +17,7 @@ def apply_instructor_lesson_scope(queryset, membership):
     """Narrow a school-scoped lesson queryset to the membership's own lessons
     unless it may see the whole team.
 
-    A member who only teaches (canTeachLessons) never sees — nor PII-searches —
+    A member who only teaches (canTeachLessons) never sees, nor PII-searches,
     lessons of students they do not teach; a member with team-wide lesson/staff
     oversight sees everything. Apply this *before* the search filter so search
     stays inside scope.

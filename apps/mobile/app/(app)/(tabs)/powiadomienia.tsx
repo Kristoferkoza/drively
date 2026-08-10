@@ -56,7 +56,7 @@ export default function NotificationsScreen() {
     });
 
     // Any mark-read changes both the list and the unread count, so refetch every
-    // filter variant. ponytail: invalidate-then-refetch, not optimistic — the
+    // filter variant. ponytail: invalidate-then-refetch, not optimistic, the
     // round trip is quick and keeps the count authoritative.
     const invalidate = () =>
         queryClient.invalidateQueries({ queryKey: ['notifications'] });
@@ -108,6 +108,8 @@ export default function NotificationsScreen() {
             ) : null}
 
             <QueryState
+                skeleton="list"
+                loadingLabel="Wczytuję powiadomienia"
                 isLoading={isLoading}
                 isError={!!error}
                 onRetry={refetch}

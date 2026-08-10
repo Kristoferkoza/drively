@@ -10,7 +10,7 @@ from ..common import (
 
 
 class SchoolStaffJoinRequestApproveSerializer(serializers.Serializer):
-    """The grant an approval hands out — never a default (ONB-01).
+    """The grant an approval hands out, never a default (ONB-01).
 
     Approving used to write ``INSTRUCTOR_WORK_PERMISSIONS`` unconditionally, so a
     single click handed out thirteen permissions nobody chose, among them the

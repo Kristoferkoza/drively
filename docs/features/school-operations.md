@@ -237,15 +237,15 @@ kierownica, to inny problem niz ktos, kto odpuscil w polowie.
 ## Skrzynka operacyjna w aplikacji mobilnej
 
 Pracownik otwiera **Do zrobienia w szkole** z ekranu startowego szkoły.
-Sprawy są pogrupowane w kubełki backendu — przeterminowane, pilne, dziś, w
-tym tygodniu, później — i **w tej kolejności**.
+Sprawy są pogrupowane w kubełki backendu, przeterminowane, pilne, dziś, w
+tym tygodniu, później, i **w tej kolejności**.
 
 Kolejność jest decyzją, nie sortowaniem po dacie. Sprawa przeterminowana i
 sprawa „na później" to dwie różne ilości kłopotu; ułożenie ich po dacie
 zakopałoby pierwszą pod drugą.
 
 **Kubełek pusty w ogóle nie ma nagłówka.** Widoczne, ale puste
-„Przeterminowane" czyta się jak sekcja, która się zepsuła — brak nagłówka
+„Przeterminowane" czyta się jak sekcja, która się zepsuła, brak nagłówka
 jest dobrą wiadomością.
 
 Wiersz prowadzi tam, gdzie sprawę da się załatwić, **jeśli ten build ma taki
@@ -256,7 +256,7 @@ lepszy niż wiersz prowadzący na pusty ekran.
 
 Kubełki odpowiadają na pytanie „jak bardzo się spóźniło". **Kolejki**
 odpowiadają na „jaki to rodzaj pracy": przypisania, dokumenty, jazdy. Jedno nie
-zastępuje drugiego — pracownik porządkujący papiery nie chce mieszać w to
+zastępuje drugiego, pracownik porządkujący papiery nie chce mieszać w to
 przypisań, choćby były najbardziej przeterminowane.
 
 Filtr, którego aplikacja nie zna, pokazuje **wszystko**, nie nic. Filtr, który
@@ -265,22 +265,22 @@ powiedzieć nieprawdziwie.
 
 **Jedna szybka akcja: wycofanie wiszącej propozycji instruktora.** Kwalifikuje
 się, bo wiersz niesie całą decyzję (czyja propozycja, jak długo wisi), a
-wycofanie jest odwracalne — szkoła proponuje ponownie.
+wycofanie jest odwracalne, szkoła proponuje ponownie.
 
 Świadomie **nie ma** akceptacji dokumentu ani przypisania instruktora jednym
 dotknięciem. Pierwsze byłoby oceną pliku, którego z tego ekranu nikt nie
 otworzył; drugie wymaga wyboru osoby z listy. Oba zostają tam, gdzie jest
-kontekst — wiersz do nich prowadzi.
+kontekst, wiersz do nich prowadzi.
 
 Akcja jest oferowana tylko wtedy, gdy pozycja ma `enrollmentUuid`. Każdy zapis
 w tej domenie adresuje się przez zapis na kurs, więc bez niego przycisk
-kończyłby się 404 — a przycisk, który nie działa, jest gorszy od jego braku.
+kończyłby się 404, a przycisk, który nie działa, jest gorszy od jego braku.
 
 ### Zadania biura na telefonie
 
 Skrzynka mówi, **co produkt widzi** w danych; zadania mówią, **na co się
 umówiliśmy**. Żadne nie generuje drugiego, więc zadania mają na telefonie
-własne wejście — ze skrzynki, i tylko dla kogoś, kto może zarządzać kursantami
+własne wejście, ze skrzynki, i tylko dla kogoś, kto może zarządzać kursantami
 (to lista, z której pracuje biuro, a jej wiersze nazywają kursantów).
 
 Ekran pokazuje dwa liczniki z backendu (otwarte, po terminie), listę zadań i
@@ -310,7 +310,7 @@ czekające na miejsce w konkretnej ofercie jest odróżnione od zwykłego pytani
 bo tylko jedno z nich kończy się oddzwonieniem.
 
 Nagłówek pokazuje dwa liczniki z backendu, a każda zmiana statusu odsyła całą
-listę razem z nimi — ekran nigdy nie trzyma liczby, której serwer nie ma.
+listę razem z nimi, ekran nigdy nie trzyma liczby, której serwer nie ma.
 
 ### Kubełki, kolejki i „Inne"
 

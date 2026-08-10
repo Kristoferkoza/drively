@@ -10,7 +10,7 @@ import type { TheoryPracticeSignal } from '../lib/theoryPracticeSchemas';
  * The student's practice in the Drively question bank (L26-TEO-02).
  *
  * Informational on purpose. Passing the question bank is not passing the exam
- * the act means, so nothing here touches the readiness checklist — the card
+ * the act means, so nothing here touches the readiness checklist, the card
  * says so rather than leaving the office to assume otherwise.
  */
 export const StudentTheoryPracticeCard = ({
@@ -28,8 +28,8 @@ export const StudentTheoryPracticeCard = ({
                         Nauka teorii w aplikacji
                     </h2>
                     <p className="text-muted-foreground text-xs">
-                        Podgląd informacyjny — nie wpływa na checklistę
-                        gotowości ani na zaświadczenie.
+                        Podgląd informacyjny, nie wpływa na checklistę gotowości
+                        ani na zaświadczenie.
                     </p>
                 </div>
                 {signal.attemptCount > 0 && (

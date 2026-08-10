@@ -55,7 +55,7 @@ export function ExceptionRow({
                         Alert.alert(
                             'Usunąć wpis?',
                             exception.isAvailable
-                                ? 'Ten dodatkowy termin zniknie z grafiku. Jeśli ktoś zdążył się na niego umówić, jazda zostaje — usuwasz tylko wolne okienko.'
+                                ? 'Ten dodatkowy termin zniknie z grafiku. Jeśli ktoś zdążył się na niego umówić, jazda zostaje, usuwasz tylko wolne okienko.'
                                 : 'Ten dzień wróci do Twojej zwykłej dostępności i znowu będzie można się na niego umawiać.',
                             [
                                 { text: 'Wróć', style: 'cancel' },

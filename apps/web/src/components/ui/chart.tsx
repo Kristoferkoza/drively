@@ -57,6 +57,23 @@ const ChartContainer = ({
             <div
                 data-slot="chart"
                 data-chart={chartId}
+                /*
+                 * The chart is the picture; the numbers live in the table beside
+                 * it (DESIGN.md §8, L26-DS-06). So it is hidden from assistive
+                 * technology rather than exposed twice.
+                 *
+                 * Without this, the accessible name of the svg was every axis tick
+                 * glued together: "2026-052026-062026-072026-08050100150200". The
+                 * review of 2026-08-08 found three such stops on `/analityka`, and
+                 * none of them showed a focus ring, because the class list below
+                 * sets `outline-hidden` on `.recharts-surface`, which is that very
+                 * svg. Recharts made it focusable through `accessibilityLayer` and
+                 * this container took the ring away.
+                 *
+                 * Every call site has to keep a text equivalent;
+                 * `chart-text-equivalent.test.ts` fails if one does not.
+                 */
+                aria-hidden="true"
                 className={cn(
                     "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border flex aspect-video justify-center text-xs [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
                     className,

@@ -73,9 +73,11 @@ def build_course_start_material_posts(
                 "dokumenty, strój, pytania i podstawowe nastawienie."
             ),
             "content": (
-                "Materiał pomaga kursantowi wejść w pierwszą jazdę spokojniej. "
-                "Checklistę można docelowo rozwinąć w interaktywną listę odhaczania, "
-                "ale już w seedzie pokazuje typ praktycznych treści w tym module."
+                "Pierwsza jazda idzie spokojniej, kiedy nie zaczyna się od szukania "
+                "rzeczy. Weź dokument tożsamości, wygodne buty na płaskiej podeszwie i "
+                "okulary, jeśli ich używasz. Godzinę i miejsce zbiórki potwierdź z "
+                "instruktorem dzień wcześniej, bo pierwsze spotkanie rzadko wypada pod "
+                "samą siedzibą szkoły."
             ),
             "author": material_author,
             "author_name": "Adam Instruktor",
@@ -182,9 +184,11 @@ def build_course_start_material_posts(
                 "sprzęgło i spokojna praca gazem."
             ),
             "content": (
-                "Seed pokazuje, że Strefa kierowcy nie musi ograniczać się tylko do "
-                "kategorii B. Kategorie prawa jazdy są filtrem, a tagi opisują temat "
-                "materiału, np. motocykle albo manewry."
+                "Na motocyklu sylwetka prowadzi maszynę wcześniej niż ręce. Patrz "
+                "tam, gdzie chcesz dojechać, a nie na przednie koło, trzymaj łokcie "
+                "luźno i wypuszczaj sprzęgło wolniej, niż podpowiada odruch z "
+                "samochodu. Gaz dodawaj płynnie, bo szarpnięcie na małej prędkości "
+                "kosztuje równowagę."
             ),
             "author": material_author,
             "author_name": "Adam Instruktor",

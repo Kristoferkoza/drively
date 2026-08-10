@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 // Mirror of the backend source of truth: apps/backend/apps/schools/permissions.py
 // (WORK_PERMISSION_LABELS). The backend resolves each staff membership's preset
-// + overrides into a `permissions` map and sends it down; mobile only reads it —
+// + overrides into a `permissions` map and sends it down; mobile only reads it,
 // it never recomputes presets (the backend stays authoritative). Keep this list
 // in sync with the backend; the pass-through order matches the Python dict.
 export const WORK_PERMISSION_KEYS = [
@@ -52,7 +52,7 @@ export const EMPTY_WORK_PERMISSIONS: WorkPermissions = Object.fromEntries(
 ) as WorkPermissions;
 
 // Validates the backend `permissions` map and normalizes it to a full map with
-// every key present (unknown keys dropped, missing keys default to false) —
+// every key present (unknown keys dropped, missing keys default to false),
 // mirrors the backend's normalize_work_permissions so callers can index any key
 // safely. Input may be partial or null.
 export const workPermissionsSchema = z
@@ -68,7 +68,7 @@ export const workPermissionsSchema = z
 
 // ABAC-01 slice 6 (expand): authorization the backend now resolves server-side,
 // emitted alongside the raw `permissions` map on the session membership
-// endpoints. Mobile only validates the shape for now — it keeps reading
+// endpoints. Mobile only validates the shape for now, it keeps reading
 // `permissions` until the contract slice switches consumers over. Mirrors the
 // web schemas in apps/web/src/lib/work-permissions/schemas.ts.
 export const roleAttributesSchema = z.object({
@@ -88,7 +88,7 @@ export const capabilitiesSchema = z.object({
 
 // SHELL-01: the panel's module registry, resolved and ordered by the backend
 // (apps/schools/modules.py). Only the modules this membership reaches arrive,
-// so mobile never re-decides who sees a section — it decides how to draw one.
+// so mobile never re-decides who sees a section, it decides how to draw one.
 const schoolModuleSchema = z.object({
     key: z.string(),
     label: z.string(),

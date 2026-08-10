@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 
 import { cn } from '@/lib/cn';
+import { pluralizePl } from '@/utils/pluralizePl';
 
 export const BottomNavItem = ({
     label,
@@ -39,7 +40,14 @@ export const BottomNavItem = ({
                     className="absolute -top-2 -right-2 min-w-4 px-1 text-center tabular-nums"
                 >
                     {badge > 99 ? '99+' : badge}
-                    <span className="sr-only"> nieprzeczytanych</span>
+                    <span className="sr-only">
+                        {' '}
+                        {pluralizePl(badge, {
+                            one: 'nieprzeczytane',
+                            few: 'nieprzeczytane',
+                            many: 'nieprzeczytanych',
+                        })}
+                    </span>
                 </Badge>
             )}
         </div>

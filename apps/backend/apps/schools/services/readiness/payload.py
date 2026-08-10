@@ -53,7 +53,7 @@ def build_document_requirement_item(document_type, document, *, required=True):
 
 # Art. 27 ust. 4: the certificate needs attendance at at least 80% of the
 # theory classes. The checklist reports what the register says; it does not
-# grade the course — the statutory gate itself lives with the certificate
+# grade the course, the statutory gate itself lives with the certificate
 # (L26-DOC-07). "Not required" here means the school has not recorded any
 # theory classes for this student, which is a different statement from "0%".
 THEORY_ATTENDANCE_THRESHOLD = Decimal("0.8")

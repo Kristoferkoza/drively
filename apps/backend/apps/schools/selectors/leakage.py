@@ -6,14 +6,14 @@ but cannot see the ones **lost** to the direct channel. These selectors turn the
 server-set ``CourseEnrollment.source`` (slice 1) into the three leakage signals
 that are computable on today's schema.
 
-Two more metrics from the spec — lead-to-direct and contact-without-checkout —
+Two more metrics from the spec, lead-to-direct and contact-without-checkout,
 wait on ``L26-MKT-01`` and ``L26-FUNNEL-01`` and are reported here as waiting,
 not faked into a false total.
 
 Only REAL data is counted: anything registered as synthetic in ``DemoSeedRecord``
 (the DATA-01 provenance mechanism) is excluded, so seed rows never pollute a
 leakage figure. On a pre-launch, all-seed database the report is legitimately
-near-empty — that is the honest state, not a bug.
+near-empty, that is the honest state, not a bug.
 """
 
 from datetime import timedelta

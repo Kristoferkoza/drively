@@ -131,7 +131,7 @@ def test_user_can_remove_educational_material_rating():
 
 
 def test_user_cannot_rate_non_educational_material_post():
-    post = create_post(kind=DriverZonePostKind.JOB_OFFER)
+    post = create_post(kind=DriverZonePostKind.LEGAL_UPDATE)
     client = authenticated_client()
 
     response = client.post(

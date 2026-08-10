@@ -3,7 +3,7 @@
 // When the `driverZone` module flag is off (see `resolve.ts`) the module is
 // scoped down to the learner journey ("Droga do prawa jazdy") and approved
 // contextual materials; everything else (hub, aktualności, kariera kierowcy,
-// oferty pracy, moderation, crowdsourcing) is hidden — both in navigation and
+// oferty pracy, moderation, crowdsourcing) is hidden, both in navigation and
 // via direct URL (`src/proxy.ts`). Owner decision 2026-07-17 (L26-DZ-01).
 
 const DRIVER_ZONE_PREFIX = '/strefa-kierowcy';

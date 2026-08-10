@@ -26,12 +26,6 @@ class DriverZonePostFilters:
     legal_scope: str = ""
     legal_impact_level: str = ""
     legal_alert_only: bool = False
-    employer_verification_status: str = ""
-    job_offer_type: str = ""
-    job_contract_type: str = ""
-    job_work_mode: str = ""
-    job_experience_level: str = ""
-    job_salary_range: str = ""
     sort: str = DriverZonePostSort.NEWEST
     featured_only: bool = False
 
@@ -71,10 +65,4 @@ class DriverZoneFilterOptions:
     legal_scopes: Iterable[DriverZoneFilterOption]
     legal_impact_levels: Iterable[DriverZoneFilterOption]
     content_freshness_statuses: Iterable[DriverZoneFilterOption]
-    employer_verification_statuses: Iterable[DriverZoneFilterOption]
-    job_offer_types: Iterable[DriverZoneFilterOption]
-    job_contract_types: Iterable[DriverZoneFilterOption]
-    job_work_modes: Iterable[DriverZoneFilterOption]
-    job_experience_levels: Iterable[DriverZoneFilterOption]
-    job_salary_ranges: Iterable[DriverZoneFilterOption]
     tags: Iterable[DriverZoneFilterOption]

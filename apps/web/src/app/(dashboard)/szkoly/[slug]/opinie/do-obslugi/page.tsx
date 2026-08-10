@@ -1,12 +1,13 @@
-import { notFound } from 'next/navigation';
-
 import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
-import { canAccessQualityTab } from '../../shared/lib/schoolAreaNavigation';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { PendingReviewsPanel } from '../components/PendingReviewsPanel';
 import { ReviewsAreaShell } from '../components/ReviewsAreaShell';
 import { ReviewsSummaryCards } from '../components/ReviewsSummaryCards';
@@ -26,12 +27,16 @@ const PendingReviewsPage = async ({
 }) => {
     const { slug } = await params;
     const { limit, offset } = await loadReviewListSearchParams(searchParams);
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['reviews:view'],
     });
-
-    if (!canAccessQualityTab(access.schoolDetails, 'pending')) {
-        notFound();
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
     }
 
     const reviews = await getSchoolReviews(slug, {

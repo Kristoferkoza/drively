@@ -1,6 +1,6 @@
 """Lead workflow lives here and nowhere else (L26-SUPPLY-01 § 5).
 
-No CRM panel, no outbound e-mail — the delivery worker (KOM-02) does not exist
+No CRM panel, no outbound e-mail, the delivery worker (KOM-02) does not exist
 and building one is a human decision. At the scale this test runs (dozens of
 leads), the admin list with filters *is* the workflow, and anything more would
 be tooling built before the thing it tools is known to work.

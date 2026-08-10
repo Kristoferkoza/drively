@@ -47,7 +47,7 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 ### Nauka
 
 - [Nauka teorii](features/theory.md) - nauka wg kategorii, egzaminy probne na czas, szybkie powtorki, praca nad bledami i postep.
-- [Strefa kierowcy](features/driver-zone.md) - materialy, aktualnosci prawne, oferty pracy, droga do prawa jazdy i narzedzia dla kierowcy.
+- [Strefa kierowcy](features/driver-zone.md) - materialy, aktualnosci prawne, droga do prawa jazdy i narzedzia dla kierowcy.
 
 ### Panel szkoly
 

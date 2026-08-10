@@ -1,4 +1,4 @@
-"""L26-TEO-01 — group theory classes and attendance.
+"""L26-TEO-01, group theory classes and attendance.
 
 The school side of theory used to be a number somebody typed into
 ``theory_done``. These tests pin the record that replaces it: a class with a
@@ -249,7 +249,7 @@ def test_a_school_outsider_reaches_nothing():
 
 def test_attendance_feeds_the_course_readiness_checklist():
     """L26-TEO-01 slice 2/2: the checklist reports what the register says. It
-    does not grade the course — the statutory gate lives with the certificate."""
+    does not grade the course, the statutory gate lives with the certificate."""
     school = create_school("OSK Teoria Gotowosc")
     manager = _staff(school, "readiness-manager", MANAGER_WORK_PERMISSIONS)
     student = _enrollment(school, "readiness")

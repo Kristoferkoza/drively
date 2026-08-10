@@ -117,13 +117,14 @@ export const LearnerJourneyStepCard = ({
                 </ul>
 
                 <div className="mt-auto flex flex-wrap gap-2">
-                    <Button asChild size="sm">
+                    <Button
+                        asChild
+                        size="sm"
+                        icon={ArrowRight}
+                        iconPosition="end"
+                    >
                         <Link href={step.primaryAction.href}>
                             {step.primaryAction.label}
-                            <ArrowRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                         </Link>
                     </Button>
                     {guide && (

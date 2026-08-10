@@ -34,8 +34,8 @@ import { theorySessionFormSchema } from '../lib/schemas';
 /**
  * Schedule a theory class (L26-TEO-01).
  *
- * The dialog asks for exactly what the act expects of the schedule — topic,
- * place, day and the two hours — and nothing else; anything further is a note.
+ * The dialog asks for exactly what the act expects of the schedule, topic,
+ * place, day and the two hours, and nothing else; anything further is a note.
  */
 export const TheorySessionForm = ({ schoolSlug }: { schoolSlug: string }) => {
     const [open, setOpen] = useState(false);
@@ -67,8 +67,7 @@ export const TheorySessionForm = ({ schoolSlug }: { schoolSlug: string }) => {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="sm">
-                    <CalendarPlus className="size-4" aria-hidden="true" />
+                <Button size="sm" icon={CalendarPlus}>
                     Zaplanuj zajęcia
                 </Button>
             </DialogTrigger>
@@ -83,6 +82,7 @@ export const TheorySessionForm = ({ schoolSlug }: { schoolSlug: string }) => {
 
                 <Form {...form}>
                     <form
+                        method="post"
                         ref={formRef}
                         onSubmit={handleSubmit}
                         className="space-y-4"

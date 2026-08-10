@@ -8,7 +8,7 @@ import { workPermissionsSchema } from '@/lib/permissions/workPermissions';
 // SchoolStaffMemberSerializer (GET .../staff/ items). firstName/lastName are
 // allow_blank (a member may have only an email); `status` is exactly
 // ACTIVE/INACTIVE. The richer detail (phone, students, lessons, availability)
-// is the staff-profile serializer — a later PR (G02).
+// is the staff-profile serializer, a later PR (G02).
 export const staffMemberSchema = z.object({
     uuid: z.string(), // user uuid
     firstName: z.string(),

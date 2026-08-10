@@ -1,4 +1,3 @@
-from apps.driver_zone.choices import DriverZoneJobOfferType
 from apps.driver_zone.models import DriverZoneCareerGoal, DriverZoneCareerGoalCostLevel
 
 DEMO_DRIVER_ZONE_CAREER_GOALS = [
@@ -30,7 +29,6 @@ DEMO_DRIVER_ZONE_CAREER_GOALS = [
         ],
         "estimated_timeline": "Możliwy start po uzyskaniu prawa jazdy i spełnieniu wymagań pracodawcy.",
         "cost_level": DriverZoneCareerGoalCostLevel.LOW,
-        "job_offer_type": DriverZoneJobOfferType.DELIVERY_DRIVER,
         "material_search_tag": "pierwsza-praca-kierowcy",
         "order": 10,
     },
@@ -63,7 +61,6 @@ DEMO_DRIVER_ZONE_CAREER_GOALS = [
         ],
         "estimated_timeline": "Zwykle wymaga dodatkowego kursu, badań i kwalifikacji zawodowej.",
         "cost_level": DriverZoneCareerGoalCostLevel.MEDIUM,
-        "job_offer_type": DriverZoneJobOfferType.DRIVER_CATEGORY_C,
         "material_search_tag": "kwalifikacje",
         "order": 20,
     },
@@ -96,7 +93,6 @@ DEMO_DRIVER_ZONE_CAREER_GOALS = [
         ],
         "estimated_timeline": "Najdłuższa ścieżka wejścia, ale daje najszerszy rynek ofert zawodowych.",
         "cost_level": DriverZoneCareerGoalCostLevel.HIGH,
-        "job_offer_type": DriverZoneJobOfferType.DRIVER_CATEGORY_CE,
         "material_search_tag": "tachograf",
         "order": 30,
     },
@@ -129,7 +125,6 @@ DEMO_DRIVER_ZONE_CAREER_GOALS = [
         ],
         "estimated_timeline": "Wymaga dodatkowej kategorii, badań i kwalifikacji dla przewozu osób.",
         "cost_level": DriverZoneCareerGoalCostLevel.HIGH,
-        "job_offer_type": DriverZoneJobOfferType.BUS_DRIVER,
         "material_search_tag": "kwalifikacje",
         "order": 40,
     },

@@ -21,7 +21,7 @@ export const AnnouncementsList = ({
                 description={
                     canManage
                         ? 'Ogłoszenia trafiają do kursantów i zespołu szkoły. Pierwsze dodasz przyciskiem „Dodaj ogłoszenie" powyżej.'
-                        : 'Ogłoszenia publikuje biuro lub właściciel szkoły — gdy się pojawią, zobaczysz je tutaj.'
+                        : 'Ogłoszenia publikuje biuro lub właściciel szkoły, gdy się pojawią, zobaczysz je tutaj.'
                 }
                 variant="inline"
             />

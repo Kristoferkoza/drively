@@ -42,14 +42,6 @@ const createGoalHref = (slug: string) =>
         new URLSearchParams({ cel: slug }),
     );
 
-const createGoalJobHref = (goal: DriverZoneCareerGoal) =>
-    goal.jobOfferType
-        ? appendQueryString(
-              driverZoneRoutes.jobOffers.format(),
-              new URLSearchParams({ typPracy: goal.jobOfferType }),
-          )
-        : driverZoneRoutes.jobOffers.format();
-
 const createGoalMaterialHref = (goal: DriverZoneCareerGoal) =>
     goal.materialSearchTag
         ? appendQueryString(
@@ -228,16 +220,7 @@ const CareerGoalResult = ({ goal }: { goal: DriverZoneCareerGoal }) => (
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-                    <Button asChild>
-                        <Link href={createGoalJobHref(goal)}>
-                            Zobacz pasujące oferty
-                            <ArrowRight
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </Link>
-                    </Button>
-                    <Button asChild variant="outline">
+                    <Button asChild icon={ArrowRight} iconPosition="end">
                         <Link href={createGoalMaterialHref(goal)}>
                             Materiały do tej ścieżki
                         </Link>

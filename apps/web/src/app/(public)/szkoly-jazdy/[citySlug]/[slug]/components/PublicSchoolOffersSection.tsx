@@ -68,7 +68,12 @@ export const PublicSchoolOffersSection = ({
                                 {formatMoney(course.basePrice)}
                             </span>
                         </div>
-                        <Button asChild variant="outline">
+                        <Button
+                            asChild
+                            variant="outline"
+                            icon={ArrowRightIcon}
+                            iconPosition="end"
+                        >
                             <Link
                                 href={publicRoutes.courseOffer.format({
                                     citySlug: school.citySlug,
@@ -77,10 +82,6 @@ export const PublicSchoolOffersSection = ({
                                 })}
                             >
                                 Szczegóły
-                                <ArrowRightIcon
-                                    className="size-4 shrink-0"
-                                    aria-hidden="true"
-                                />
                             </Link>
                         </Button>
                     </div>

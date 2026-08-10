@@ -3,7 +3,11 @@ import type { SearchParams } from 'nuqs/server';
 import { loadPaginationParams } from '@/lib/pagination';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StudentsAreaShell } from '../components/StudentsAreaShell';
 import { WaitingInstructorQueue } from '../components/WaitingInstructorQueue';
 import { getSchoolStudentsWaitingInstructor } from '../lib/api';
@@ -22,9 +26,18 @@ const WaitingInstructorStudentsPage = async ({
     const { slug } = await params;
     const { limit, offset } = await loadPaginationParams(searchParams);
 
-    const { schoolDetails } = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:manage'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+    const { schoolDetails } = access;
 
     const queue = await getSchoolStudentsWaitingInstructor(slug, {
         limit,

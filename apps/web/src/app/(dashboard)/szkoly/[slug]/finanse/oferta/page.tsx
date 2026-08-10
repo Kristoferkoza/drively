@@ -1,7 +1,11 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { FinanceOfferPanel } from '../components/FinanceOfferPanel';
 
 export const metadata = privatePageMetadata(
@@ -14,9 +18,17 @@ const FinanceOfferPage = async ({
     params: Promise<{ slug: string }>;
 }) => {
     const { slug } = await params;
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['finances:view', 'pricing:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     return (
         <FinanceOfferPanel

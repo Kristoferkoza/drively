@@ -130,7 +130,7 @@ class UserNotification(models.Model):
             # A lesson reminder is about one lesson, and the generator dedupes
             # by looking for an existing row first. Two overlapping runs (a cron
             # overrun, a manual run during the scheduled one) both look, both
-            # find nothing and both create — so the student gets two messages.
+            # find nothing and both create, so the student gets two messages.
             # The database is the only place that can decide this race.
             models.UniqueConstraint(
                 fields=("user", "type", "action_url"),

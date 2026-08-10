@@ -20,7 +20,6 @@ def test_public_school_search_filters_and_sorts_by_distance():
         phone="+48 123 123 123",
         latitude="52.229700",
         longitude="21.013200",
-        rating=4.6,
         pass_rate=72,
         is_registry_verified=True,
     )
@@ -32,7 +31,6 @@ def test_public_school_search_filters_and_sorts_by_distance():
         phone="+48 123 123 123",
         latitude="52.400600",
         longitude="20.926200",
-        rating=4.9,
         pass_rate=80,
         is_registry_verified=True,
     )
@@ -42,7 +40,6 @@ def test_public_school_search_filters_and_sorts_by_distance():
         street="ul. Nieznana 1",
         email="bez-lokalizacji@example.com",
         phone="+48 123 123 123",
-        rating=5.0,
         pass_rate=90,
         is_registry_verified=True,
     )
@@ -85,7 +82,6 @@ def test_public_school_search_paginates_results_without_losing_total_count():
             city="Warszawa",
             email=f"{name.lower().replace(' ', '.')}@example.com",
             phone="+48 123 123 123",
-            rating=4.8,
             pass_rate=70,
             is_registry_verified=True,
         )

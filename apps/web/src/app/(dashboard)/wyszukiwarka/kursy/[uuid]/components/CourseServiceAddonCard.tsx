@@ -177,12 +177,12 @@ export const CourseServiceAddonCard = ({
                         type="button"
                         variant="outline"
                         size="circle"
+                        icon={Minus}
+                        iconClassName="size-3.5"
                         className="size-8"
                         onClick={decrease}
                         aria-label="Zmniejsz liczbę usług"
-                    >
-                        <Minus className="size-3.5" aria-hidden="true" />
-                    </Button>
+                    ></Button>
 
                     <Input
                         type="number"
@@ -206,13 +206,13 @@ export const CourseServiceAddonCard = ({
                         type="button"
                         variant="outline"
                         size="circle"
+                        icon={Plus}
+                        iconClassName="size-3.5"
                         className="size-8"
                         onClick={increase}
                         disabled={!canIncrease}
                         aria-label="Zwiększ liczbę usług"
-                    >
-                        <Plus className="size-3.5" aria-hidden="true" />
-                    </Button>
+                    ></Button>
                 </div>
             )}
         </div>

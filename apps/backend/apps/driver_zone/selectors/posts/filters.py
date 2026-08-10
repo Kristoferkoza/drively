@@ -7,12 +7,6 @@ from apps.driver_zone.choices import (
     DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
     DriverZoneDateRange,
-    DriverZoneEmployerVerificationStatus,
-    DriverZoneJobContractType,
-    DriverZoneJobExperienceLevel,
-    DriverZoneJobOfferType,
-    DriverZoneJobSalaryRange,
-    DriverZoneJobWorkMode,
     DriverZoneLearningCategory,
     DriverZoneLegalImpactLevel,
     DriverZoneLegalUpdateScope,
@@ -31,7 +25,6 @@ from apps.driver_zone.selectors.posts.querysets import (
 from apps.driver_zone.selectors.posts.ranges import (
     filter_date_range,
     filter_datetime_range,
-    filter_job_salary_range,
     filter_material_duration_range,
 )
 from apps.driver_zone.selectors.posts.types import (
@@ -57,9 +50,6 @@ def filter_driver_zone_posts(
             | Q(organization_name__icontains=search)
             | Q(content_freshness_status__icontains=search)
             | Q(content_freshness_note__icontains=search)
-            | Q(employer_description__icontains=search)
-            | Q(employer_website_url__icontains=search)
-            | Q(employer_verification_status__icontains=search)
             | Q(city__icontains=search)
             | Q(material_type__icontains=search)
             | Q(learning_category__icontains=search)
@@ -84,14 +74,6 @@ def filter_driver_zone_posts(
             | Q(author_school_name__icontains=search)
             | Q(author_bio__icontains=search)
             | Q(author_verification_status__icontains=search)
-            | Q(job_offer_type__icontains=search)
-            | Q(job_contract_type__icontains=search)
-            | Q(job_requirements__icontains=search)
-            | Q(job_responsibilities__icontains=search)
-            | Q(job_work_system__icontains=search)
-            | Q(job_salary__icontains=search)
-            | Q(job_benefits__icontains=search)
-            | Q(job_experience_level__icontains=search)
             | Q(tags__label__icontains=search)
             | Q(tags__slug__icontains=search)
         ).distinct()
@@ -162,26 +144,6 @@ def filter_driver_zone_posts(
     if filters.legal_alert_only:
         queryset = active_legal_alert_posts(queryset)
 
-    if filters.employer_verification_status in DriverZoneEmployerVerificationStatus.values:
-        queryset = queryset.filter(
-            employer_verification_status=filters.employer_verification_status
-        )
-
-    if filters.job_offer_type in DriverZoneJobOfferType.values:
-        queryset = queryset.filter(job_offer_type=filters.job_offer_type)
-
-    if filters.job_contract_type in DriverZoneJobContractType.values:
-        queryset = queryset.filter(job_contract_type=filters.job_contract_type)
-
-    if filters.job_work_mode in DriverZoneJobWorkMode.values:
-        queryset = queryset.filter(job_work_mode=filters.job_work_mode)
-
-    if filters.job_experience_level in DriverZoneJobExperienceLevel.values:
-        queryset = queryset.filter(job_experience_level=filters.job_experience_level)
-
-    if filters.job_salary_range in DriverZoneJobSalaryRange.values:
-        queryset = filter_job_salary_range(queryset, filters.job_salary_range)
-
     if filters.tag:
         queryset = queryset.filter(tags__slug=filters.tag)
 
@@ -209,7 +171,6 @@ def sort_driver_zone_posts(
     if filters.sort == DriverZonePostSort.POPULAR:
         return queryset.order_by(
             "-view_count",
-            "-cta_click_count",
             "-published_at",
             "-created_at",
         )

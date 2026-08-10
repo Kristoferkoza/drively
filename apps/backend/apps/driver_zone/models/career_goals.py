@@ -2,8 +2,6 @@ import uuid
 
 from django.db import models
 
-from apps.driver_zone.choices import DriverZoneJobOfferType
-
 
 class DriverZoneCareerGoalCostLevel(models.TextChoices):
     LOW = "LOW", "Niski"
@@ -27,11 +25,6 @@ class DriverZoneCareerGoal(models.Model):
         choices=DriverZoneCareerGoalCostLevel.choices,
         default=DriverZoneCareerGoalCostLevel.MEDIUM,
     )
-    job_offer_type = models.CharField(
-        max_length=40,
-        choices=DriverZoneJobOfferType.choices,
-        blank=True,
-    )
     material_search_tag = models.CharField(max_length=80, blank=True)
     is_active = models.BooleanField(default=True)
     order = models.PositiveSmallIntegerField(default=100)
@@ -46,10 +39,6 @@ class DriverZoneCareerGoal(models.Model):
                 name="dz_career_goal_active_idx",
             ),
             models.Index(fields=("slug",), name="dz_career_goal_slug_idx"),
-            models.Index(
-                fields=("job_offer_type",),
-                name="dz_career_goal_job_type_idx",
-            ),
         ]
 
     def __str__(self) -> str:

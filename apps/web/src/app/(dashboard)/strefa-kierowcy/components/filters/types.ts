@@ -20,12 +20,6 @@ export interface DriverZoneFilterValues {
     zakres: string;
     poziomWplywu: string;
     alerty: string;
-    statusFirmy: string;
-    typPracy: string;
-    typUmowy: string;
-    trybPracy: string;
-    doswiadczenie: string;
-    wynagrodzenie: string;
     sortowanie: string;
 }
 
@@ -47,19 +41,12 @@ export interface DriverZoneFilterActions {
     onLegalScopeChange: DriverZoneFilterSetter;
     onLegalImpactLevelChange: DriverZoneFilterSetter;
     onLegalAlertOnlyChange: DriverZoneFilterSetter;
-    onEmployerVerificationStatusChange: DriverZoneFilterSetter;
-    onJobOfferTypeChange: DriverZoneFilterSetter;
-    onJobContractTypeChange: DriverZoneFilterSetter;
-    onJobWorkModeChange: DriverZoneFilterSetter;
-    onJobExperienceLevelChange: DriverZoneFilterSetter;
-    onJobSalaryRangeChange: DriverZoneFilterSetter;
     onSortChange: DriverZoneFilterSetter;
 }
 
 export interface DriverZoneFilterVisibility {
     showMaterialFilters: boolean;
     showLegalUpdateFilters: boolean;
-    showJobOfferFilters: boolean;
 }
 
 export type DriverZoneSortOptions = readonly DriverZoneFilterOption[];

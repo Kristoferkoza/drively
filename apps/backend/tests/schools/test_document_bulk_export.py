@@ -1,4 +1,4 @@
-"""L26-DOC-09 — the mass document export.
+"""L26-DOC-09, the mass document export.
 
 Asking the end-of-course question about a hundred courses at once. The point of
 these tests is the three things a bulk path usually loses: the scope it selects

@@ -6,6 +6,7 @@ from django.db.models import Count, F, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce
 from rest_framework.exceptions import ValidationError
 
+from apps.common.panel_urls import school_course_chat_url, student_course_chat_url
 from apps.users.models import UserNotification, UserNotificationType
 from apps.users.services.notifications import create_user_notification
 
@@ -25,11 +26,11 @@ _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 def _student_chat_url(enrollment):
-    return f"/moje-kursy/{enrollment.uuid}/wiadomosci"
+    return student_course_chat_url(enrollment)
 
 
 def _staff_chat_url(enrollment):
-    return f"/szkoly/{enrollment.school.uuid}/wiadomosci/{enrollment.uuid}"
+    return school_course_chat_url(enrollment)
 
 
 def _notify_chat_recipient(*, user, enrollment, action_url, message):

@@ -175,7 +175,7 @@ def test_outstanding_endpoint_instructor_filter_returns_only_matching_entries():
 
 
 def test_outstanding_endpoint_invalid_instructor_uuid_returns_400():
-    """?instructor=not-a-uuid must return HTTP 400 (Fix 1 — UUID validation)."""
+    """?instructor=not-a-uuid must return HTTP 400 (Fix 1, UUID validation)."""
     school = create_school("OSK Outstanding Bad UUID Test")
     create_weekly_availability(school)
 
@@ -221,7 +221,7 @@ def test_outstanding_endpoint_denies_staff_without_documentation_permission():
 
 def test_outstanding_list_scoped_to_instructors_own_lessons():
     """SEC-08: a teach-only member sees only their own lessons' outstanding
-    entries — not the whole school's student PII."""
+    entries, not the whole school's student PII."""
     school = create_school("OSK Outstanding Scope")
     create_weekly_availability(school)
 

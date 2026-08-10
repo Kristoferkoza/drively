@@ -7,7 +7,7 @@ import {
 } from '@/lib/schemas/transforms';
 
 // L26-FIN-02: the instalment schedule the school agreed with the student.
-// Money that arrives by transfer or in cash is recorded by the office — this is
+// Money that arrives by transfer or in cash is recorded by the office, this is
 // not a payment gateway, it is what was agreed and what is still owed.
 const courseInstallmentSummarySchema = z.object({
     installments: z.array(
@@ -39,7 +39,7 @@ export type CourseInstallmentSummary = z.infer<
 >;
 
 // What the dialog collects. Amount arrives as text because that is what an
-// input gives us, and stays in whole złote all the way to the database — the
+// input gives us, and stays in whole złote all the way to the database, the
 // same unit every other amount in the product uses. Groszy are rejected here
 // rather than rounded away: a schedule silently 50 gr off what the school
 // agreed with the student is worse than a message asking for a round number.

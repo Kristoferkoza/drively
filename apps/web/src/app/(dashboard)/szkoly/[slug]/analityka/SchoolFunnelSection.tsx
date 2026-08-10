@@ -1,5 +1,7 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { formatDaysPl, pluralizePl } from '@/utils/pluralizePl';
+
 import type { SchoolFunnel } from './analytics-schemas';
 
 /**
@@ -23,7 +25,12 @@ export const SchoolFunnelSection = ({ funnel }: { funnel: SchoolFunnel }) => {
                     Skąd biorą się kursanci
                 </h2>
                 <p className="text-muted-foreground text-xs">
-                    Ostatnie {funnel.windowDays} dni. Liczymy osoby, nie
+                    {pluralizePl(funnel.windowDays, {
+                        one: 'Ostatni',
+                        few: 'Ostatnie',
+                        many: 'Ostatnie',
+                    })}{' '}
+                    {formatDaysPl(funnel.windowDays)}. Liczymy osoby, nie
                     odsłony. Ostatni krok pochodzi z opłaconych zapisów, nie z
                     pomiaru w przeglądarce.
                 </p>

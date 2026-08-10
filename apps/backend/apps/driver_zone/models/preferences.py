@@ -22,8 +22,6 @@ class DriverZoneUserPreference(models.Model):
     license_categories = models.JSONField(default=list, blank=True)
     topics = models.JSONField(default=list, blank=True)
     learning_categories = models.JSONField(default=list, blank=True)
-    job_offer_types = models.JSONField(default=list, blank=True)
-    interested_in_job_offers = models.BooleanField(default=True)
     notify_about_recommendations = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

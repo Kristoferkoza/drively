@@ -51,10 +51,10 @@ export const BookableSlotGenerationDialog = ({
             <Button
                 type="button"
                 variant="outline"
+                icon={CalendarPlus}
                 onClick={() => dialog.setOpen(true)}
                 disabled={!dialog.hasInstructorContext}
             >
-                <CalendarPlus className="size-4" aria-hidden="true" />
                 Wygeneruj sloty
             </Button>
 

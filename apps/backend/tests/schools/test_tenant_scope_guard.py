@@ -2,7 +2,7 @@
 
 Row level security is the floor, but only where a request enters the restricted
 role. Commands, scripts and future background jobs run as the owner, where no
-floor exists — so the models refuse instead. The failure mode flips: forgetting
+floor exists, so the models refuse instead. The failure mode flips: forgetting
 the scope yields an exception at the first query rather than every school's rows.
 
 `conftest.py` declares a scope for the whole suite, because a test *is* the scope
@@ -106,8 +106,8 @@ def test_deleting_an_enrollment_still_cascades_without_a_scope():
     """Cascades run on the base manager, and must not start needing a declaration.
 
     Django collects related rows through `_base_manager`, so the guard does not
-    reach them. Pinning that here because the opposite — every `delete()` in the
-    codebase suddenly raising — is the way this change could go badly wrong.
+    reach them. Pinning that here because the opposite, every `delete()` in the
+    codebase suddenly raising, is the way this change could go badly wrong.
     """
     enrollment = _enrollment("guard-cascade@example.com", "OSK Kaskada")
     document = CourseDocument.objects.create(
@@ -127,7 +127,7 @@ def test_deleting_an_enrollment_still_cascades_without_a_scope():
 def test_retention_still_purges_when_run_the_way_a_command_runs_it(settings, tmp_path):
     """The declaration inside retention is load-bearing, so it gets a real test.
 
-    Without it the purge would raise in production the first time cron ran it —
+    Without it the purge would raise in production the first time cron ran it,
     and the audit's worry was the quieter version of the same bug, a purge that
     finds nothing and deletes nothing.
     """
@@ -152,7 +152,7 @@ def test_the_retention_command_runs_the_way_the_scheduler_runs_it(settings, tmp_
     Nothing else covers that path end to end: the scheduler's own tests patch
     `call_command` out, and the retention tests run under the suite-wide scope
     declaration, so both would stay green while the nightly container crashed on
-    the first tick. Both entry points are exercised, the purge and the dry run —
+    the first tick. Both entry points are exercised, the purge and the dry run,
     the dry run counts through a queryset that outlives the block declaring it,
     which is exactly the shape that would break quietly.
     """
@@ -182,7 +182,7 @@ def test_the_retention_command_runs_the_way_the_scheduler_runs_it(settings, tmp_
 def test_the_demo_seed_declares_its_own_scope(seeded_questions):
     """The seed builds several schools at once, which is what the guard forbids.
 
-    Run the way a person runs it — from a command, with no request anywhere — so
+    Run the way a person runs it, from a command, with no request anywhere, so
     that removing the declaration fails here instead of on someone's machine.
     """
     with outside_a_request():

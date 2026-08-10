@@ -79,7 +79,7 @@ export const OperationsInboxCard = ({
                         className="focus-visible:focus-ring text-primary-text mt-1 block rounded-md text-center text-sm font-bold"
                     >
                         {moreCount > 0
-                            ? `+${moreCount} więcej spraw — otwórz skrzynkę`
+                            ? `+${moreCount} więcej spraw, otwórz skrzynkę`
                             : 'Otwórz skrzynkę spraw'}
                     </Link>
                 </div>

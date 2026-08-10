@@ -1,4 +1,4 @@
-"""L26-DISC-01 — a district is a point of reference, not a filter.
+"""L26-DISC-01, a district is a point of reference, not a filter.
 
 The G3 decision (2026-07-21) says the learner's district orders the results and
 does not shrink the supply. Two things follow, and neither held before:
@@ -24,7 +24,7 @@ SEARCH_URL = "/api/v1/schools/search/"
 CENTRE = {"latitude": "52.229700", "longitude": "21.013200"}
 
 
-def _school(name, *, latitude=None, longitude=None, rating=4.5):
+def _school(name, *, latitude=None, longitude=None):
     school = DrivingSchool.objects.create(
         name=name,
         city="Warszawa",
@@ -33,7 +33,6 @@ def _school(name, *, latitude=None, longitude=None, rating=4.5):
         phone="+48 123 123 123",
         latitude=latitude,
         longitude=longitude,
-        rating=rating,
         pass_rate=70,
         is_registry_verified=True,
     )

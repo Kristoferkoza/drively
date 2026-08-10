@@ -9,21 +9,6 @@ import {
     type DriverZoneUserPreferencesInput,
 } from '../api';
 
-const getBooleanValue = (
-    formData: FormData,
-    key: string,
-    defaultValue: boolean,
-): boolean => {
-    const values = formData
-        .getAll(key)
-        .filter((value): value is string => typeof value === 'string')
-        .map((value) => value.trim())
-        .filter(Boolean);
-    const lastValue = values.pop();
-    if (!lastValue) return defaultValue;
-    return lastValue === 'true';
-};
-
 const getPreferencesInput = (
     formData: FormData,
 ): DriverZoneUserPreferencesInput => ({
@@ -32,12 +17,6 @@ const getPreferencesInput = (
     licenseCategories: getStringArrayValue(formData, 'licenseCategories'),
     topics: getStringArrayValue(formData, 'topics'),
     learningCategories: getStringArrayValue(formData, 'learningCategories'),
-    jobOfferTypes: getStringArrayValue(formData, 'jobOfferTypes'),
-    interestedInJobOffers: getBooleanValue(
-        formData,
-        'interestedInJobOffers',
-        true,
-    ),
     notifyAboutRecommendations: formData
         .getAll('notifyAboutRecommendations')
         .includes('true'),
@@ -48,15 +27,6 @@ export const updateDriverZoneUserPreferences = async (
     formData: FormData,
 ): Promise<FormState> => {
     const input = getPreferencesInput(formData);
-
-    if (!input.interestedInJobOffers && input.jobOfferTypes?.length) {
-        return {
-            success: false,
-            message: 'Nie udało się zapisać preferencji',
-            description:
-                'Nie można jednocześnie wybrać typów ofert pracy i oznaczyć, że oferty pracy Cię nie interesują.',
-        };
-    }
 
     try {
         await updateDriverZoneUserPreferencesService(input);

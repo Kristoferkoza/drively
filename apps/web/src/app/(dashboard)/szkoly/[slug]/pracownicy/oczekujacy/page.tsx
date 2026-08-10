@@ -2,7 +2,11 @@ import { SchoolCodeDisplay } from '@/components/school-code/SchoolCodeDisplay';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { StaffAreaShell } from '../components/StaffAreaShell';
 import { PendingStaffList } from './components/PendingStaffList';
 import { getPendingStaffRequests } from './lib/api';
@@ -17,9 +21,18 @@ const PendingStaffPage = async ({
     params: Promise<{ slug: string }>;
 }) => {
     const { slug } = await params;
-    const { schoolDetails } = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['staff:manage'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
+    const { schoolDetails } = access;
 
     const pendingStaff = await getPendingStaffRequests(slug);
 

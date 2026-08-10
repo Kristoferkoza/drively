@@ -10,10 +10,10 @@ Procedura implementacji zmiany backendu:
 1. Zlokalizuj właściwą warstwę: widok DRF (`apps/backend/apps/<domain>/api`),
    serializer, serwis/selektor, model. Logika domenowa trafia do serwisu,
    nie do widoku ani serializera.
-2. Jeśli zmiana dotyka endpointu, serializera, statusu lub uprawnienia —
-   najpierw wykonaj `drively-api-contract`; jeśli dotyka danych szkoły —
+2. Jeśli zmiana dotyka endpointu, serializera, statusu lub uprawnienia,
+   najpierw wykonaj `drively-api-contract`; jeśli dotyka danych szkoły,
    `drively-school-permissions`.
-3. Jeśli zmieniasz model — wykonaj `drively-migrations` przed commitem.
+3. Jeśli zmieniasz model, wykonaj `drively-migrations` przed commitem.
 4. Napisz test razem z zachowaniem, w `apps/backend/tests/<area>/`, używając
    helperów z `tests/helpers/`.
 5. Weryfikacja iteracyjna: pojedynczy plik pytest, potem pełna szybka linia.

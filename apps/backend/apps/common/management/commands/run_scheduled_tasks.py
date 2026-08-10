@@ -9,13 +9,13 @@ This is a ticker, not a task queue. It runs the due commands in one process on a
 fixed interval, in the order listed. That is enough for expiry and retention
 work, which is idempotent, has no fan-out and does not care whether it runs at
 12:00:00 or 12:04:00. It deliberately does not add a broker, a result backend or
-a dependency — reaching for Celery to delete stale rows would cost a Redis in
+a dependency, reaching for Celery to delete stale rows would cost a Redis in
 every environment to solve a problem a loop solves.
 
 The ceiling is real and worth naming before someone leans on it: one process, no
 per-task retry, no distributed lock, and a slow task delays the ones behind it.
-When work appears that needs any of those — a delivery worker with retries and
-backoff (``L26-KOM-02``) is the obvious candidate — that is the moment to bring
+When work appears that needs any of those, a delivery worker with retries and
+backoff (``L26-KOM-02``) is the obvious candidate, that is the moment to bring
 in a real queue, not now.
 """
 
@@ -74,8 +74,6 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     ScheduledTask("notify_driver_zone_reminders", 24 * 60 * 60),
     ScheduledTask("notify_lesson_documentation_reminders", 24 * 60 * 60),
     ScheduledTask("notify_payment_subscriptions", 24 * 60 * 60),
-    ScheduledTask("notify_expiring_driver_zone_job_offers", 24 * 60 * 60),
-    ScheduledTask("notify_driver_zone_job_alerts", 24 * 60 * 60),
     ScheduledTask("notify_driver_zone_legal_updates", 24 * 60 * 60),
     # Its own period guard keeps it weekly; running it daily only means it goes
     # out on the first day of a period instead of up to six days into one.

@@ -16,7 +16,6 @@ import {
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 
 import type { SchoolBranches } from '../../szkola/lib/branches/schemas';
@@ -37,8 +36,8 @@ const sameSet = (a: string[], b: string[]) =>
 
 // Narrowing someone's branches narrows their access, so this shares the gate
 // with the permission editor (UST-02). A member without a pinned branch and
-// without the school-wide marker reaches nothing — the fail-closed reading the
-// backend documents — so the summary says so plainly.
+// without the school-wide marker reaches nothing, the fail-closed reading the
+// backend documents, so the summary says so plainly.
 export const StaffBranchesCard = ({
     schoolSlug,
     staffUuid,
@@ -188,14 +187,11 @@ export const StaffBranchesCard = ({
                 <Button
                     type="button"
                     className="w-full"
-                    disabled={!dirty || saving}
+                    icon={Save}
+                    loading={saving}
+                    disabled={!dirty}
                     onClick={handleSave}
                 >
-                    {saving ? (
-                        <Spinner />
-                    ) : (
-                        <Save className="size-4" aria-hidden="true" />
-                    )}
                     Zapisz oddziały
                 </Button>
             </CardContent>

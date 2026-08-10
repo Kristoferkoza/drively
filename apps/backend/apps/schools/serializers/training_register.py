@@ -3,6 +3,7 @@ from .common import serializers
 
 class TrainingRegisterEntrySerializer(serializers.Serializer):
     ordinal = serializers.IntegerField(min_value=1)
+    registerYear = serializers.IntegerField(allow_null=True)
     enrollmentUuid = serializers.UUIDField()
     fullName = serializers.CharField()
     birthDate = serializers.DateField(allow_null=True)

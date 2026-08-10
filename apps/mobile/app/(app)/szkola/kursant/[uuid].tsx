@@ -32,6 +32,8 @@ export default function SchoolStudentDetailScreen() {
                 deniedDescription="Nie masz uprawnień do kart kursantów."
             >
                 <QueryState
+                    skeleton="detail"
+                    loadingLabel="Wczytuję kartę kursanta"
                     isLoading={student.isLoading}
                     isError={!!student.error}
                     onRetry={student.refetch}

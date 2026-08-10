@@ -1,4 +1,4 @@
-"""ABAC-01 slice 6 (expand) — session serializer emits resolved authorization.
+"""ABAC-01 slice 6 (expand), session serializer emits resolved authorization.
 
 ``SchoolMembershipSerializer`` / ``SchoolMembershipDetailSerializer`` now emit
 ``roleAttributes``, ``roleLabel`` and ``capabilities`` alongside the raw
@@ -64,7 +64,7 @@ def test_membership_serializer_emits_resolved_authorization():
         "isOffice": True,
         "isInstructor": True,
     }
-    # capabilities is exactly the resolver output — parity with the schema.
+    # capabilities is exactly the resolver output, parity with the schema.
     assert data["capabilities"] == resolve_capabilities(MANAGER_WORK_PERMISSIONS)
     assert data["capabilities"]["modules"]["lessons"]["view"] is True
 
@@ -77,7 +77,7 @@ def test_membership_serializer_instructor_scoped_capabilities():
     assert data["roleLabel"] == "Instruktor"
     assert data["roleAttributes"]["isInstructor"] is True
     assert data["roleAttributes"]["isManager"] is False
-    # An instructor can view lessons but not manage staff — resolved server-side.
+    # An instructor can view lessons but not manage staff, resolved server-side.
     assert data["capabilities"]["modules"]["lessons"]["view"] is True
     assert data["capabilities"]["modules"]["staff"]["manage"] is False
 
@@ -86,8 +86,8 @@ def test_membership_serializer_instructor_scoped_capabilities():
 def test_membership_serializer_emits_the_module_registry():
     """SHELL-01: the panel's tiles ride the same payload as the capabilities.
 
-    The clients keep no module list of their own, so this is the whole contract
-    — order included, because the tile order is the registry's answer.
+        The clients keep no module list of their own, so this is the whole contract
+    , order included, because the tile order is the registry's answer.
     """
     manager = SchoolMembershipSerializer(_membership(MANAGER_WORK_PERMISSIONS)).data
 

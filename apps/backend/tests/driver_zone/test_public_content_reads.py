@@ -71,19 +71,23 @@ def test_a_guest_gets_the_filters_that_stand_above_the_listing():
 
 
 def test_a_guest_can_follow_an_article_to_its_source():
-    # L26-DZ-04 slice 2/3. An article whose source link answers 401 is a
-    # published article that dead-ends, which is worse than not linking at all.
+    # L26-DZ-04 slice 2/3. An article whose source link dead-ends is worse than
+    # one that does not link at all.
+    #
+    # The promise is the same, the mechanism is not. The source used to be
+    # reached through a counting redirect at posts/{uuid}/cta-redirect/, which
+    # answered 404 to a browser because the web app serves no /api/v1/ path. The
+    # address now travels in the payload and the page links straight to it, so
+    # what has to hold is that a guest is given it.
     article = create_post(
         kind="LEGAL_UPDATE",
         source_url="https://isap.sejm.gov.pl/example",
     )
 
-    response = APIClient().get(
-        f"{POSTS_URL}{article.uuid}/cta-redirect/?target=source",
-    )
+    response = APIClient().get(f"{POSTS_URL}{article.uuid}/")
 
-    assert response.status_code == 302
-    assert response.headers["Location"] == "https://isap.sejm.gov.pl/example"
+    assert response.status_code == 200
+    assert response.data["sourceUrl"] == "https://isap.sejm.gov.pl/example"
 
 
 def test_a_guest_gets_the_content_and_none_of_the_state(article):
@@ -94,7 +98,6 @@ def test_a_guest_gets_the_content_and_none_of_the_state(article):
     # both halves of the funnel and the shape must not fork.
     assert item["isSaved"] is False
     assert item["isCompleted"] is False
-    assert item["isReportedByMe"] is False
 
 
 def test_reading_did_not_open_the_personal_endpoints():

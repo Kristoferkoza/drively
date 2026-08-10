@@ -143,7 +143,7 @@ aktualnie przyznane dostepy, dzieki czemu szkola wie, kto czym moze zarzadzac.
 Lista kadry prowadzi do profilu pracownika. Profil pokazuje trzy rzeczy w
 kolejności, w jakiej bywają powodem jego otwarcia: kto to jest i jak się z nim
 skontaktować, **czy jego dokumenty wciąż pozwalają uczyć** (badanie lekarskie,
-badanie psychologiczne, legitymacja instruktora — data po terminie jest
+badanie psychologiczne, legitymacja instruktora, data po terminie jest
 wyróżniona), oraz co ta osoba może robić w szkole.
 
 Dostęp jest przedstawiony **obszarami, nie kluczami**. Mapa uprawnień ma 35
@@ -164,5 +164,5 @@ dlaczego) i **nikt nie nadaje więcej, niż sam ma**. Druga jest nadal
 egzekwowana po stronie serwera, bo ukryty przycisk nie jest zabezpieczeniem.
 
 Rola nie jest zapisywana jako rola. Prawdą są uprawnienia (ABAC-05), więc
-profil nie twierdzi, że ktoś "jest instruktorem" — pokazuje, co ta osoba
+profil nie twierdzi, że ktoś "jest instruktorem", pokazuje, co ta osoba
 faktycznie może.

@@ -102,7 +102,7 @@ try {
   );
 
   // An infra / config PR carries no slice metadata, so it owes only the
-  // no-attribution rule — not a launch-2026 row (still on claude/test-no-queue,
+  // no-attribution rule, not a launch-2026 row (still on claude/test-no-queue,
   // which changes source.txt and never touches the queue).
   const infraBody = "## Zmiana konfiguracji\nUsunięto martwy target formatu.\n";
   fs.writeFileSync(bodyPath, infraBody);

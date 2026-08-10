@@ -13,7 +13,10 @@ import { formatCountPl } from '@/utils/pluralizePl';
 
 import { InstructorCalendarToolbar } from '../../calendar/components/InstructorCalendarToolbar';
 import { InstructorScheduleCalendar } from '../../calendar/components/InstructorScheduleCalendar';
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
 import {
     getMyInstructorAvailability,
     getSchoolCalendarRange,
@@ -21,6 +24,7 @@ import {
 } from '../../lib/api';
 import type { SchoolCalendarEvent } from '../../lib/calendar-schemas';
 import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 
 export const metadata = privatePageMetadata(
     'Kalendarz jazd',
@@ -92,9 +96,17 @@ const LessonCalendarPage = async ({
 }: LessonCalendarPageProps) => {
     const { slug } = await params;
     const resolvedSearchParams = await searchParams;
-    const access = await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['lessons:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     const requestedInstructorUuid = getSearchParam(
         resolvedSearchParams.instruktor,

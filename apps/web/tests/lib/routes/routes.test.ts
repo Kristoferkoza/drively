@@ -182,10 +182,6 @@ describe('application route builders', () => {
             '/strefa-kierowcy/narzedzia/porownywarka-materialow',
         );
         assert.equal(
-            driverZoneRoutes.mySubmissions.format(),
-            '/strefa-kierowcy/moje-zgloszenia',
-        );
-        assert.equal(
             driverZoneRoutes.forMe.format(),
             '/strefa-kierowcy/dla-mnie',
         );
@@ -198,10 +194,6 @@ describe('application route builders', () => {
             '/strefa-kierowcy/kariera-kierowcy/kalkulator',
         );
         assert.equal(
-            driverZoneRoutes.educationalMaterialSubmission.format(),
-            '/strefa-kierowcy/materialy/zglos',
-        );
-        assert.equal(
             driverZoneRoutes.educationalMaterialDetails.format({
                 postUuid: 'post uuid',
             }),
@@ -212,16 +204,6 @@ describe('application route builders', () => {
                 postUuid: 'post-uuid',
             }),
             '/strefa-kierowcy/aktualnosci/post-uuid',
-        );
-        assert.equal(
-            driverZoneRoutes.jobOffers.format(),
-            '/strefa-kierowcy/praca',
-        );
-        assert.equal(
-            driverZoneRoutes.jobOfferDetails.format({
-                postUuid: 'post-uuid',
-            }),
-            '/strefa-kierowcy/praca/post-uuid',
         );
     });
 

@@ -1,4 +1,5 @@
 import { formatMoney } from '@/lib/formatters/money';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { ManagerialFinance } from '../lib/managerial-schemas';
 
@@ -65,12 +66,23 @@ export const ManagerialFinancePanel = ({
                             ? 'brak danych'
                             : `${economics.installmentShare}%`
                     }
-                    hint={`${economics.installmentEnrollmentCount} kursów z harmonogramem`}
+                    hint={`${formatCountPl(
+                        economics.installmentEnrollmentCount,
+                        {
+                            one: 'kurs',
+                            few: 'kursy',
+                            many: 'kursów',
+                        },
+                    )} z harmonogramem`}
                 />
                 <Figure
                     label="Zwroty"
                     value={formatMoney(refunds.amount)}
-                    hint={`${refunds.count} płatności`}
+                    hint={formatCountPl(refunds.count, {
+                        one: 'płatność',
+                        few: 'płatności',
+                        many: 'płatności',
+                    })}
                 />
                 <Figure
                     label="Reklamacje"
@@ -80,22 +92,38 @@ export const ManagerialFinancePanel = ({
                 <Figure
                     label="Jazdy dodatkowe"
                     value={formatMoney(services.extraLessonsAmount)}
-                    hint={`${services.extraLessonsCount} zamówień`}
+                    hint={formatCountPl(services.extraLessonsCount, {
+                        one: 'zamówienie',
+                        few: 'zamówienia',
+                        many: 'zamówień',
+                    })}
                 />
                 <Figure
                     label="Pozostałe usługi"
                     value={formatMoney(services.otherServicesAmount)}
-                    hint={`${services.otherServicesCount} zamówień`}
+                    hint={formatCountPl(services.otherServicesCount, {
+                        one: 'zamówienie',
+                        few: 'zamówienia',
+                        many: 'zamówień',
+                    })}
                 />
                 <Figure
                     label="Rozliczenia oczekujące"
                     value={formatMoney(settlements.pendingAmount)}
-                    hint={`${settlements.pendingCount} wypłat`}
+                    hint={formatCountPl(settlements.pendingCount, {
+                        one: 'wypłata',
+                        few: 'wypłaty',
+                        many: 'wypłat',
+                    })}
                 />
                 <Figure
                     label="Rozliczenia wypłacone"
                     value={formatMoney(settlements.paidAmount)}
-                    hint={`${settlements.paidCount} wypłat`}
+                    hint={formatCountPl(settlements.paidCount, {
+                        one: 'wypłata',
+                        few: 'wypłaty',
+                        many: 'wypłat',
+                    })}
                 />
             </div>
 

@@ -139,19 +139,18 @@ export const ScheduleCalendarNavigation = ({
                     type="button"
                     variant="outline"
                     size="circle"
+                    icon={ChevronLeft}
                     onClick={() => moveSelectedDate(-stepDays)}
                     aria-label={`Poprzedni ${navigationUnitLabel}`}
-                >
-                    <ChevronLeft className="size-4" aria-hidden="true" />
-                </Button>
+                ></Button>
 
                 <Button
                     type="button"
                     variant="outline"
                     size="sm"
+                    icon={RotateCcw}
                     onClick={() => updateSelectedDate(new Date())}
                 >
-                    <RotateCcw className="size-4" aria-hidden="true" />
                     Dzisiaj
                 </Button>
 
@@ -159,11 +158,10 @@ export const ScheduleCalendarNavigation = ({
                     type="button"
                     variant="outline"
                     size="circle"
+                    icon={ChevronRight}
                     onClick={() => moveSelectedDate(stepDays)}
                     aria-label={`Następny ${navigationUnitLabel}`}
-                >
-                    <ChevronRight className="size-4" aria-hidden="true" />
-                </Button>
+                ></Button>
 
                 <Popover open={open} onOpenChange={setOpen}>
                     <PopoverTrigger asChild>
@@ -171,13 +169,9 @@ export const ScheduleCalendarNavigation = ({
                             type="button"
                             variant="outline"
                             size="circle"
+                            icon={CalendarDays}
                             aria-label="Wybierz dzień z kalendarza"
-                        >
-                            <CalendarDays
-                                className="size-4"
-                                aria-hidden="true"
-                            />
-                        </Button>
+                        ></Button>
                     </PopoverTrigger>
                     <PopoverContent
                         align="end"

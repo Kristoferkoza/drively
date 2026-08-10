@@ -191,6 +191,33 @@ CACHES = {
 # happens to be culled.
 CACHES["default"].setdefault("OPTIONS", {}).setdefault("MAX_ENTRIES", 20_000)
 
+# Rate-limit counters live apart from everything else that is cached.
+#
+# Two reasons, and the first one is correctness: the limit is only a limit when
+# the counter increments atomically, which needs Redis. `docker-compose.yml`
+# points this at the redis service; without it the alias falls back to the
+# default cache, the counting logic is unchanged, and the guarantee drops to
+# "correct within one process", which is what tests and a bare local run get.
+#
+# The second reason is that eviction is not neutral here. Culling a throttle key
+# forgives whoever it belonged to, so these counters must not compete for space
+# with page fragments that are free to disappear.
+#
+# Configured directly rather than through `env.cache_url`, which maps `redis://`
+# onto `django_redis.cache.RedisCache` and would pull in a package we do not
+# need: Django ships a Redis backend, and it is the one that keeps integers
+# unpickled so `incr` can be a native `INCRBY`.
+DJANGO_THROTTLE_REDIS_URL = env("DJANGO_THROTTLE_REDIS_URL", default="")
+CACHES["throttle"] = (
+    {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": DJANGO_THROTTLE_REDIS_URL,
+        "KEY_PREFIX": "throttle",
+    }
+    if DJANGO_THROTTLE_REDIS_URL
+    else CACHES["default"]
+)
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {
@@ -210,6 +237,14 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Files nobody may read without a permission check, kept outside MEDIA_ROOT so
+# that no static handler and no misconfigured web server can serve them by path.
+# Student document scans live here: the audit of 2026-08-07 downloaded a named
+# student's medical certificate with no Authorization header and no session
+# cookie, because the only thing serving files was Django's DEBUG static handler
+# and the API handed out the path itself. Reachable now only through
+# CourseDocumentAttachmentDownloadView, which resolves the membership first.
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private-media"
 THEORY_MEDIA_BASE_URL = env("THEORY_MEDIA_BASE_URL")
 THEORY_MEDIA_STORAGE_PREFIX = env("THEORY_MEDIA_STORAGE_PREFIX").strip("/")
 THEORY_GUEST_EXAM_COOKIE_NAME = env("THEORY_GUEST_EXAM_COOKIE_NAME")
@@ -331,7 +366,7 @@ if not DEBUG:
 
 if EMAIL_DEBUG_LINKS and not DEBUG:
     raise ImproperlyConfigured(
-        "EMAIL_DEBUG_LINKS must not be enabled outside DEBUG mode — "
+        "EMAIL_DEBUG_LINKS must not be enabled outside DEBUG mode, "
         "it exposes one-time account tokens (password reset, email verification) in API responses."
     )
 
@@ -362,7 +397,7 @@ PRZELEWY24_HTTP_TIMEOUT_SECONDS = env("PRZELEWY24_HTTP_TIMEOUT_SECONDS")
 
 if PAYMENTS_PROVIDER.strip().upper() == "PRZELEWY24" and PRZELEWY24_SANDBOX and not DEBUG:
     raise ImproperlyConfigured(
-        "PAYMENTS_PROVIDER=PRZELEWY24 with PRZELEWY24_SANDBOX enabled outside DEBUG — "
+        "PAYMENTS_PROVIDER=PRZELEWY24 with PRZELEWY24_SANDBOX enabled outside DEBUG, "
         "the sandbox takes no real money, so a production stack configured this way "
         "would report paid orders nobody paid for."
     )
@@ -469,9 +504,11 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("apps.users.authentication.EmailVerifiedJWTAuthentication",),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Not DRF's own classes: theirs rewrite a list of timestamps and lose most
+    # of a burst. See apps/common/throttling.py and docs/development/rate-limiting.md.
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
-        "rest_framework.throttling.UserRateThrottle",
+        "apps.common.throttling.AtomicAnonRateThrottle",
+        "apps.common.throttling.AtomicUserRateThrottle",
     ],
     # SEC-10: with NUM_PROXIES unset, DRF identifies a client by the whole
     # X-Forwarded-For header, which the client writes. Rotating it turned every
@@ -483,7 +520,32 @@ REST_FRAMEWORK = {
     "NUM_PROXIES": env("DJANGO_NUM_PROXIES"),
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/day",
-        "user": "1000/day",
+        # A burst ceiling, not a daily quota. The daily version (1000/day) was the
+        # one rate here nobody had costed, and the audit of 2026-08-07 measured
+        # what it actually bought: a panel view spends 6 to 15 requests (median 9),
+        # so the budget ran out after roughly 110 page views and then answered 429
+        # to every route for the rest of the day. A secretary reaches that before
+        # lunch, and the screen said "unexpected error", so the product looked
+        # broken rather than limited.
+        #
+        # A quota is also the wrong shape for the thing this rate defends against.
+        # Credential stuffing, scraping and storage exhaustion are already covered
+        # by the tight per-action scopes below; what is left for the global bucket
+        # is a runaway client - a loop, a stuck retry, a held-down refresh - and
+        # that is a question about pace, not about a daily sum. A loop exhausts
+        # 1000 in seconds either way.
+        #
+        # 300/min is out of human reach: a panel view is 5 to 8 requests, so this is
+        # about 40 page views a minute.
+        #
+        # This rate does stop a burst, which it did not until 2026-08-10. The old
+        # throttle read a list of timestamps and wrote the whole list back, so
+        # parallel requests overwrote each other's entries: 360 of them left 26
+        # entries in the counter and were refused zero times. Counting is a single
+        # atomic increment now (apps/common/throttling.py), measured at 60 concurrent
+        # logins against a 5/min scope: 5 through, 55 refused, counter exactly 60.
+        # See docs/development/rate-limiting.md.
+        "user": "300/min",
         # SEC-10: public catalogue reads carry their own budget. Under the shared
         # `anon` bucket, 100 requests a day covered roughly two visits and then
         # answered 429 to everyone for the rest of the day - a public site the

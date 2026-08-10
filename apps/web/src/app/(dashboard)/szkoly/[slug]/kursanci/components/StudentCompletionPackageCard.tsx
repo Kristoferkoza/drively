@@ -13,7 +13,7 @@ import type { CompletionPackage } from '../lib/completionPackageSchemas';
  *
  * Nothing here is new: every document already exists somewhere in the panel.
  * What was missing was the one place the office looks at the moment a course
- * ends. A document that cannot be issued yet says why — "nothing here" and
+ * ends. A document that cannot be issued yet says why, "nothing here" and
  * "not yet earned" are different answers.
  */
 export const StudentCompletionPackageCard = ({
@@ -45,7 +45,7 @@ export const StudentCompletionPackageCard = ({
                                 .
                             </>
                         ) : (
-                            'Kurs jeszcze trwa — pakiet pokazuje, co już jest gotowe.'
+                            'Kurs jeszcze trwa, pakiet pokazuje, co już jest gotowe.'
                         )}
                     </p>
                 </div>
@@ -88,14 +88,15 @@ export const StudentCompletionPackageCard = ({
                             </div>
                         </div>
                         {document.available && document.route && (
-                            <Button asChild variant="outline" size="sm">
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                icon={FileText}
+                            >
                                 <Link
                                     href={`/szkoly/${schoolSlug}/kursanci/${courseUuid}/${document.route}`}
                                 >
-                                    <FileText
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
                                     Otwórz
                                 </Link>
                             </Button>

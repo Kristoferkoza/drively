@@ -37,25 +37,22 @@ const DriverZoneToolsPage = async () => {
                 backLinkText="Wróć do Strefy kierowcy"
             >
                 <div className="flex flex-wrap gap-2">
-                    <Button asChild size="sm" variant="outline">
+                    <Button asChild size="sm" variant="outline" icon={Scale}>
                         <Link
                             href={driverZoneRoutes.materialComparison.format()}
                         >
-                            <Scale
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                             Porównaj materiały
                         </Link>
                     </Button>
-                    <Button asChild size="sm" variant="outline">
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        icon={ClipboardList}
+                    >
                         <Link
                             href={driverZoneRoutes.educationalMaterials.format()}
                         >
-                            <ClipboardList
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
                             Materiały edukacyjne
                         </Link>
                     </Button>

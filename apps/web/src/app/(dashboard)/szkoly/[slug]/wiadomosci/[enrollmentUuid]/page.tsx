@@ -2,7 +2,11 @@ import { notFound } from 'next/navigation';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getSchoolAccessOrNotFound } from '../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../lib/access';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { getSchoolStudentChat } from '../lib/api';
 import { SchoolChatThreadPanel } from './SchoolChatThreadPanel';
 
@@ -16,9 +20,17 @@ const SchoolMessageThreadPage = async ({
     params: Promise<{ slug: string; enrollmentUuid: string }>;
 }) => {
     const { slug, enrollmentUuid } = await params;
-    await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['chat:view'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     const chat = await getSchoolStudentChat(slug, enrollmentUuid);
     if (!chat) notFound();

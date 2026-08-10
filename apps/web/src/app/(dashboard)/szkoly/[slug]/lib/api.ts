@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { cache } from 'react';
+
 import { throwApiErrorResponse } from '@/lib/api-errors';
 import {
     rawInstructorAvailabilityProfileSchema,
@@ -71,15 +73,24 @@ const EMPTY_LESSONS_RESPONSE: DrivingLessonListResponse = {
     totalCount: 0,
 };
 
-export const getWorkSchoolDetails = async (
-    uuid: string,
-): Promise<SchoolDetails | null> => {
-    return query(
-        schoolsApiPaths.membership.format({ schoolSlug: uuid }),
-        schoolDetails,
-        { nullableStatuses: [401, 403, 404] },
-    );
-};
+/**
+ * The school behind the current route, fetched once per render.
+ *
+ * Wrapped in `cache` because the layout and the page both need it, and both run
+ * in the same pass: the audit of 2026-08-07 measured this as the only request
+ * Drively still made twice for one view. Next's own fetch memoisation does not
+ * catch it, because `api.get` stamps each call with a fresh correlation id and
+ * that makes the two requests non-identical.
+ */
+export const getWorkSchoolDetails = cache(
+    async (uuid: string): Promise<SchoolDetails | null> => {
+        return query(
+            schoolsApiPaths.membership.format({ schoolSlug: uuid }),
+            schoolDetails,
+            { nullableStatuses: [401, 403, 404] },
+        );
+    },
+);
 
 export const getSchoolDashboard = async (
     uuid: string,
@@ -279,7 +290,7 @@ export const getSchoolLessonDocumentationExportPayload = async (
     );
 };
 
-// The print page has no capability gate — the API's 403 is the only barrier
+// The print page has no capability gate, the API's 403 is the only barrier
 // here, so it must come back as FORBIDDEN rather than blend into "does not
 // exist" (L26-DS-04 s2).
 export const getSchoolEnrollmentDocumentationCard = async (

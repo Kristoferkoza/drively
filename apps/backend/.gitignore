@@ -10,6 +10,9 @@ __pycache__/
 htmlcov/
 staticfiles/
 media/
+# Document scans, served only through an endpoint that checks the caller. Real
+# uploads and seeded ones look alike, so nothing from here belongs in the repo.
+private-media/
 .idea/
 .vscode/
 .DS_Store

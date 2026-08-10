@@ -1,5 +1,7 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { formatCountPl, formatDaysPl } from '@/utils/pluralizePl';
+
 import type { FleetReport } from './analytics-schemas';
 
 /**
@@ -100,8 +102,8 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
                                             }
                                         >
                                             {doc.daysLeft < 0
-                                                ? `po terminie od ${-doc.daysLeft} dni`
-                                                : `zostało ${doc.daysLeft} dni`}
+                                                ? `${formatDaysPl(-doc.daysLeft)} po terminie`
+                                                : `zostało ${formatDaysPl(doc.daysLeft)}`}
                                         </span>
                                     </li>
                                 ))}
@@ -130,7 +132,14 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
                                                     {row.hours} godz.
                                                 </span>
                                                 <span className="text-muted-foreground text-xs tabular-nums">
-                                                    {row.lessonCount} jazd
+                                                    {formatCountPl(
+                                                        row.lessonCount,
+                                                        {
+                                                            one: 'jazda',
+                                                            few: 'jazdy',
+                                                            many: 'jazd',
+                                                        },
+                                                    )}
                                                 </span>
                                             </span>
                                         </div>

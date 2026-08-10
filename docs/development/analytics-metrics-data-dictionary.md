@@ -335,7 +335,7 @@ and no invented deadline.
 - **Filters:** none. The report always covers the whole school.
 - **Exclusions:** paid instalments. There is no time window: debt does not stop being owed because it is old, and the oldest bucket is where the worst of it sits.
 - **Timezone:** `due_on` is a `DateField` and `today` is `timezone.localdate()`, i.e. Warsaw local like every other metric here.
-- **School scoping and permission:** the queryset is filtered through `enrollment__school`, and the endpoint resolves the caller with `get_school_finance_membership`, i.e. **`finances:view`** — not the wider student gate the rest of the analytics module uses. Every number in this payload is money, and serving it through the analytics gate would hand every outstanding balance to anybody who may read the roster. The web page renders `ForbiddenState` for a reader without it rather than an empty section.
+- **School scoping and permission:** the queryset is filtered through `enrollment__school`, and the endpoint resolves the caller with `get_school_finance_membership`, i.e. **`finances:view`**, not the wider student gate the rest of the analytics module uses. Every number in this payload is money, and serving it through the analytics gate would hand every outstanding balance to anybody who may read the roster. The web page renders `ForbiddenState` for a reader without it rather than an empty section.
 - **Zero vs no data:** all five buckets are always present, in order, with `amount: 0` where empty.
 - **Reference test:** `apps/backend/tests/schools/test_receivables_aging.py` (24 tests; every bucket edge is asserted from both sides, and the finance gate has its own)
 

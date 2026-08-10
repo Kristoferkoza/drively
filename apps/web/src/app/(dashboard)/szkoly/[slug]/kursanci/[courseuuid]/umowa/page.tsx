@@ -5,7 +5,11 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
-import { getSchoolAccessOrNotFound } from '../../../lib/access';
+import {
+    getSchoolAccessOrForbidden,
+    isSchoolAreaDenied,
+} from '../../../lib/access';
+import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
 import { ContractDocument } from './ContractDocument';
 import { ContractPageActions } from './ContractPageActions';
 import { CONTRACT_PRINT_STYLES } from './contract-print-styles';
@@ -22,9 +26,17 @@ const SchoolStudentContractPage = async ({
     params: Promise<{ slug: string; courseuuid: string }>;
 }) => {
     const { slug, courseuuid } = await params;
-    await getSchoolAccessOrNotFound(slug, {
+    const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:manage'],
     });
+    if (isSchoolAreaDenied(access)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied={access.requirement}
+            />
+        );
+    }
 
     const contract = await query(
         schoolsApiPaths.membershipStudentContract.format({

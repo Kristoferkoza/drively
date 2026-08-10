@@ -5,7 +5,7 @@
 - **Commit SHA:** `3da52ff1cab1be91848072ec1be5f493d730fd5f` (branch `main`)
 - **Upstream skill path:** `.claude/skills/ui-ux-pro-max/`
 - **Date added:** 2026-07-12
-- **License:** MIT — preserved verbatim as `LICENSE.upstream`.
+- **License:** MIT, preserved verbatim as `LICENSE.upstream`.
 
 ## Scope restriction
 
@@ -19,11 +19,11 @@ The single `ui-ux-pro-max` skill directory only:
 
 - `SKILL.md`
 - `data/` (CSV databases, including `data/stacks/`)
-- `scripts/` (`core.py`, `search.py`, `design_system.py` — Python 3 standard library only)
+- `scripts/` (`core.py`, `search.py`, `design_system.py`: Python 3 standard library only)
 
 Not copied: the sibling skills in the upstream `.claude/skills/` folder
 (`design`, `design-system`, `brand`, `banner-design`, `slides`, `ui-styling`),
-the `cli/`, `src/`, `docs/`, `preview/`, `screenshots/`, `.git`, and CI — none are
+the `cli/`, `src/`, `docs/`, `preview/`, `screenshots/`, `.git`, and CI, none are
 required by this skill's `SKILL.md`.
 
 ## Local changes
@@ -32,7 +32,7 @@ Whitespace and line-ending normalization only; no semantic changes.
 
 Notes for maintainers:
 
-- The scripts require **Python 3** (standard library only — no npm/pip dependencies).
+- The scripts require **Python 3** (standard library only, no npm/pip dependencies).
   `SKILL.md` explicitly instructs the agent never to install Python itself.
 - `SKILL.md` invokes scripts with the upstream-relative form
   `python3 skills/ui-ux-pro-max/scripts/search.py ...`. These invocation strings were

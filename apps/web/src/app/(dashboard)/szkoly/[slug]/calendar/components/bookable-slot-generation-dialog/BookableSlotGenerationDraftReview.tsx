@@ -99,9 +99,9 @@ export const BookableSlotGenerationDraftReview = ({
                         type="button"
                         variant="outline"
                         size="sm"
+                        icon={Plus}
                         onClick={onAddDraftSlot}
                     >
-                        <Plus className="size-4" aria-hidden="true" />
                         Dodaj slot
                     </Button>
                 </div>

@@ -32,6 +32,8 @@ export default function CourseDetailScreen() {
             <Stack.Screen options={{ headerShown: true, title }} />
 
             <QueryState
+                skeleton="detail"
+                loadingLabel="Wczytuję kurs"
                 isLoading={isLoading}
                 isError={!!error}
                 onRetry={refetch}

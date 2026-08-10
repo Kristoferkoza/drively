@@ -116,7 +116,7 @@ osobno, więc pracownik, który może tylko patrzeć, nie widzi przycisku, któr
 backend by mu odrzucił.
 
 Blok organizacyjny (numer w rejestrze, organ, potwierdzenie wpisu) jest
-nieedytowalny, bo **nie należy do szkoły** — to fakty o niej, nie jej
+nieedytowalny, bo **nie należy do szkoły**: to fakty o niej, nie jej
 preferencje. Zasada odwołania jazdy też zostaje do odczytu: dotyczy wszystkich
 już umówionych jazd, więc zmiana jednym suwakiem z telefonu jest złym
 miejscem na tę decyzję.

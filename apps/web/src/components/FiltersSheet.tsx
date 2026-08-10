@@ -33,11 +33,10 @@ export const FiltersSheet = ({
             <Button
                 variant="outline"
                 size="circle"
+                icon={SlidersHorizontal}
                 className="relative shrink-0"
                 aria-label={title}
             >
-                <SlidersHorizontal className="size-4 shrink-0" />
-
                 {activeFiltersCount > 0 && (
                     <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full text-xs">
                         {activeFiltersCount}

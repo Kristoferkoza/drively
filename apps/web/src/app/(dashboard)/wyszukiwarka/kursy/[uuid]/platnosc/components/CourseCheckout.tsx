@@ -205,6 +205,7 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
     return (
         <Form {...form}>
             <form
+                method="post"
                 className="mx-auto w-full space-y-6 px-4"
                 noValidate
                 onSubmit={form.handleSubmit(handleEnrollment)}

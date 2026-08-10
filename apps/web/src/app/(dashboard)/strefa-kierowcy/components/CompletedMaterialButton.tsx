@@ -29,6 +29,7 @@ const CompletedMaterialSubmitButton = ({
             type="submit"
             variant={isCompleted ? 'success' : 'outline'}
             size="sm"
+            icon={CheckCircle2}
             disabled={pending}
             className={className}
             aria-label={
@@ -37,7 +38,6 @@ const CompletedMaterialSubmitButton = ({
                     : 'Oznacz materiał jako przerobiony'
             }
         >
-            <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
             {pending
                 ? 'Zapisywanie...'
                 : isCompleted

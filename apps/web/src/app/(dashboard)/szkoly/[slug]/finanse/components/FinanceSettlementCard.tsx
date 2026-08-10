@@ -27,6 +27,7 @@ export const FinanceSettlementCard = ({
                 asChild
                 variant="outline"
                 size="sm"
+                icon={Landmark}
                 className="w-full sm:w-fit"
             >
                 <Link
@@ -35,7 +36,6 @@ export const FinanceSettlementCard = ({
                         tab: 'rozliczenia',
                     })}
                 >
-                    <Landmark className="size-4" aria-hidden="true" />
                     Szczegóły rozliczeń
                 </Link>
             </Button>

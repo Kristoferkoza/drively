@@ -401,7 +401,7 @@ def _membership_client(school, *, permissions, email):
 
 def test_card_allows_instructor_who_teaches_the_enrollment():
     # SEC-04: a teach-only instructor may open the aggregate card for a student
-    # whose lesson they teach — the enrollment lift of the own-lessons scope.
+    # whose lesson they teach, the enrollment lift of the own-lessons scope.
     _student, instructor_user, school, enrollment, _instructor, _lesson = create_lesson_fixture()
     client = APIClient()
     client.force_authenticate(user=instructor_user)
@@ -414,7 +414,7 @@ def test_card_allows_instructor_who_teaches_the_enrollment():
 
 def test_card_denies_instructor_who_does_not_teach_the_enrollment():
     # SEC-04: a teach-only instructor with no lesson in this enrollment is denied
-    # (403) — not handed another student's whole documentation, matching the
+    # (403), not handed another student's whole documentation, matching the
     # per-lesson own-lessons scope of can_view_lesson_documentation.
     _student, _instructor_user, school, enrollment, _instructor, _lesson = create_lesson_fixture()
     client, _membership = _membership_client(
@@ -483,7 +483,7 @@ def test_card_shows_whole_course_to_instructor_who_teaches_any_lesson():
     response = client.get(_card_url(school, enrollment))
 
     assert response.status_code == 200
-    # Sees BOTH entries, including the co-instructor's — the whole-course aggregate.
+    # Sees BOTH entries, including the co-instructor's, the whole-course aggregate.
     assert response.data["totals"]["entryCount"] == 2
 
 

@@ -24,7 +24,7 @@ const SessionRow = ({
             sessionUuid: session.uuid,
         })}
         className="focus-visible:focus-ring bg-card hover:bg-muted/50 block rounded-lg border p-4 transition-colors"
-        aria-label={`Zajęcia: ${session.topic} — otwórz listę obecności`}
+        aria-label={`Zajęcia: ${session.topic}, otwórz listę obecności`}
     >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 space-y-2">

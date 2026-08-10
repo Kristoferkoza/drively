@@ -12,7 +12,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -63,6 +62,7 @@ export const SchoolPreferencesSettingsForm = ({
             <CardContent>
                 <Form {...form}>
                     <form
+                        method="post"
                         ref={formRef}
                         onSubmit={handleSubmit}
                         className="space-y-6"
@@ -115,16 +115,10 @@ export const SchoolPreferencesSettingsForm = ({
                         <div className="flex justify-end">
                             <Button
                                 type="submit"
-                                disabled={!canEdit || pending}
+                                icon={Save}
+                                loading={pending}
+                                disabled={!canEdit}
                             >
-                                {pending ? (
-                                    <Spinner />
-                                ) : (
-                                    <Save
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                )}
                                 Zapisz preferencje
                             </Button>
                         </div>

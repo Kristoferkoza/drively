@@ -17,6 +17,9 @@ import { Label } from '@/components/ui/label';
 
 import { cn } from '@/lib/cn';
 
+// Polish validation messages for every schema (client: kazdy formularz w produkcie).
+import '@/lib/zod-pl';
+
 const Form = FormProvider;
 
 type FormFieldContextValue<

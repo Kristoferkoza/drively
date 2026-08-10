@@ -85,7 +85,7 @@ def get_theory_attendance_summary(enrollment):
     so a student present at every class still measured 0%.
 
     ``total`` of zero means the school keeps no register for this student
-    (online theory, or a school that has not adopted it) — a different statement
+    (online theory, or a school that has not adopted it), a different statement
     from "attended nothing", and the callers treat it as such.
     """
     records = list(

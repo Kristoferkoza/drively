@@ -69,7 +69,7 @@ class CourseEnrollment(models.Model):
         default=CourseEnrollmentStatus.ACTIVE,
     )
     # AN-08: where this student came from. Server-set at creation, never
-    # writable by the school — an attribution the measured party can edit
+    # writable by the school, an attribution the measured party can edit
     # measures nothing. Defaults to the school's own channel, so a path that
     # forgets to say otherwise is counted as leakage rather than as a sale the
     # platform can claim.
@@ -135,7 +135,7 @@ class CourseEnrollment(models.Model):
     # § 18 ust. 3, which is why they only ever grow.
     record_book_practice_minutes = models.PositiveIntegerField(default=0)
     hours_carried_over_at = models.DateTimeField(null=True, blank=True)
-    # L26-KUR-03: a course used to run forever — nothing in the product ever
+    # L26-KUR-03: a course used to run forever, nothing in the product ever
     # ended one. § 17 requires an entry in the training register after training
     # ends *or is interrupted*, and art. 27 ust. 1 pkt 4 puts a 14-day clock on
     # reporting to the starosta; both start at a moment the product could not
@@ -205,7 +205,7 @@ class CourseRequirementStatus(models.Model):
     )
     pkk_number = models.CharField(max_length=32, blank=True)
     pkk_completed = models.BooleanField(default=False)
-    # L26-FRM-02: the profile physically travels — the office collects it from
+    # L26-FRM-02: the profile physically travels, the office collects it from
     # the starostwo before training and hands it back after. Two booleans could
     # not say where it is now, and "where is this student PKK" is the question
     # the front desk actually asks.

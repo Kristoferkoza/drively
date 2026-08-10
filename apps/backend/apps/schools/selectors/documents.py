@@ -11,7 +11,7 @@ def get_school_course_document_queryset(membership):
     Takes a membership, not a school, for the reason L26-KUR-01 gave the
     roster: ``documents:view`` sits in the instructor preset, so the school-only
     signature let an instructor page through every student's name, document
-    number and status — the same data the roster had just stopped serving them.
+    number and status, the same data the roster had just stopped serving them.
     """
     ensure_school_course_documents(membership.school)
     return (

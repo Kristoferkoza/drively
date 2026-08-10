@@ -6,7 +6,7 @@ import { getAccessibleSchoolWorkSections } from './sections';
 // WHICH permission keys grant each capability, and which modules a membership
 // reaches, is backend-owned (ABAC-04 / SHELL-01): apps/schools/capabilities.py
 // and apps/schools/modules.py, pinned by tests/schools/test_capabilities.py and
-// test_school_modules.py. These tests cover what mobile actually owns — turning
+// test_school_modules.py. These tests cover what mobile actually owns, turning
 // the emitted registry into routed, drawable sections.
 const instructor = buildSchoolPolicy(
     [
