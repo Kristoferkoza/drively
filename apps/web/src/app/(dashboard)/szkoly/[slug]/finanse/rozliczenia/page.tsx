@@ -19,10 +19,11 @@ import {
 } from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { FinancesAreaShell } from '../components/FinancesAreaShell';
+import { SellerAccountCard } from '../components/settlements/SellerAccountCard';
 import { SettlementPayoutsList } from '../components/settlements/SettlementPayoutsList';
 import { SettlementSummaryCards } from '../components/settlements/SettlementSummaryCards';
 import { SettlementTransactionsList } from '../components/settlements/SettlementTransactionsList';
-import { getSchoolFinanceSettlement } from '../lib/api';
+import { getSchoolFinanceSettlement, getSchoolSellerAccount } from '../lib/api';
 
 export const metadata = privatePageMetadata(
     'Wypłaty z Drively',
@@ -47,7 +48,10 @@ const FinanceSettlementsPage = async ({
         );
     }
 
-    const settlement = await getSchoolFinanceSettlement(slug);
+    const [settlement, sellerAccount] = await Promise.all([
+        getSchoolFinanceSettlement(slug),
+        getSchoolSellerAccount(slug),
+    ]);
 
     return (
         <FinancesAreaShell
@@ -56,6 +60,14 @@ const FinanceSettlementsPage = async ({
         >
             <div className="space-y-6">
                 <SettlementSummaryCards settlement={settlement.summary} />
+
+                {sellerAccount ? (
+                    <SellerAccountCard
+                        account={sellerAccount}
+                        canManage={access.canManageFinances}
+                        schoolSlug={slug}
+                    />
+                ) : null}
 
                 <Card>
                     <CardHeader>
@@ -89,14 +101,7 @@ const FinanceSettlementsPage = async ({
                                     )}
                                 </span>
                             </p>
-                        ) : (
-                            <p>
-                                Konto rozliczeniowe szkoły nie zostało jeszcze
-                                utworzone, więc nie ma dokąd wypłacać pieniędzy.
-                                Skontaktuj się z nami, zanim uruchomisz
-                                sprzedaż.
-                            </p>
-                        )}
+                        ) : null}
                     </CardContent>
                 </Card>
 

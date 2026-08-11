@@ -17,6 +17,10 @@ import {
     type FinanceOverview,
     type FinanceSettlementDetail,
 } from './schemas';
+import {
+    rawSellerAccountSchema,
+    type SellerAccount,
+} from './seller-account-schemas';
 import type { SchoolFinanceParams } from './types';
 
 const buildSchoolFinanceParams = ({
@@ -80,6 +84,19 @@ export const getSchoolInstructorSettlements = async (
     return query(
         schoolsApiPaths.membershipInstructorSettlements.format({ schoolSlug }),
         rawInstructorSettlementsSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+export const getSchoolSellerAccount = async (
+    schoolSlug: string,
+): Promise<SellerAccount | null> => {
+    // Null when the caller may read finances but the backend refuses this
+    // endpoint: the card then simply does not appear, instead of the page dying
+    // over a panel somebody has no business seeing.
+    return query(
+        schoolsApiPaths.membershipSellerAccount.format({ schoolSlug }),
+        rawSellerAccountSchema,
         { nullableStatuses: [401, 403, 404] },
     );
 };

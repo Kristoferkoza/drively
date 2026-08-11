@@ -144,6 +144,9 @@ export const schoolsApiPaths = {
     membershipFinanceSettlement: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/finances/settlement/',
     ),
+    membershipSellerAccount: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/finances/seller-account/',
+    ),
     membershipStudents: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/students/',
     ),
