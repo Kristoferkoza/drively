@@ -11,6 +11,7 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
+from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
@@ -37,7 +38,15 @@ def create_user(email="driver@example.com", **extra_fields):
 
 
 def create_school(name="OSK AutoStart"):
-    """Create a driving school with stable default contact data."""
+    """Create a driving school with stable default contact data.
+
+    Deliberately not approved to take money. A school reaches that state through
+    onboarding and a human (`L26-PAY-02`), and one test asserts that merely
+    reading a school's finances does not bring its billing account into
+    existence, which approving here would defeat. A test that sells calls
+    `approve_school_seller_account` itself, which also says out loud that
+    selling is what the test is about.
+    """
     return DrivingSchool.objects.create(
         name=name,
         city="Kraków",
@@ -46,6 +55,18 @@ def create_school(name="OSK AutoStart"):
         phone="+48 12 345 67 89",
         email="kontakt@example.com",
     )
+
+
+def create_selling_school(name="OSK AutoStart"):
+    """A school that has finished onboarding and may take money.
+
+    For tests whose subject is a purchase. Without the approval the checkout
+    refuses the sale (`L26-PAY-02`) and the test would be asserting the
+    onboarding rule instead of its own subject.
+    """
+    school = create_school(name)
+    approve_school_seller_account(school)
+    return school
 
 
 def give_public_reviews(school, *ratings: int, category_code: str = "B"):

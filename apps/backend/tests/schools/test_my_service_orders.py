@@ -8,7 +8,7 @@ from apps.schools.models import (
     SchoolServiceOrderFulfillmentStatus,
     SchoolServiceType,
 )
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import create_selling_school, create_user
 from tests.payments.helpers import authenticated_client, school_service_checkout_payload
 
 pytestmark = pytest.mark.django_db
@@ -51,7 +51,7 @@ def test_user_can_list_own_school_service_orders():
         last_name="Kowalska",
     )
     other_customer = create_user("my-service-order-other@example.com")
-    school = create_school("OSK Moje Uslugi")
+    school = create_selling_school("OSK Moje Uslugi")
     service, order = create_paid_service_order(customer, school)
     create_paid_service_order(other_customer, school, name="Podstawienie auta")
 
@@ -82,7 +82,7 @@ def test_user_can_list_own_school_service_orders():
 def test_user_can_read_own_school_service_order_detail_only():
     customer = create_user("my-service-order-detail@example.com")
     other_customer = create_user("my-service-order-detail-other@example.com")
-    school = create_school("OSK Moje Szczegoly Uslug")
+    school = create_selling_school("OSK Moje Szczegoly Uslug")
     _service, order = create_paid_service_order(customer, school)
     _other_service, other_order = create_paid_service_order(
         other_customer,
@@ -102,7 +102,7 @@ def test_user_can_read_own_school_service_order_detail_only():
 
 def test_user_service_order_list_filters_by_fulfillment_and_query():
     customer = create_user("my-service-order-filters@example.com")
-    school = create_school("OSK Filtry Moich Uslug")
+    school = create_selling_school("OSK Filtry Moich Uslug")
     matching_service, matching_order = create_paid_service_order(
         customer,
         school,

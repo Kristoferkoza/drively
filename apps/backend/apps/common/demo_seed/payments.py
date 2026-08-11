@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 from apps.payments.billing_documents import issue_demo_billing_document_for_session
 from apps.payments.choices import (
@@ -14,6 +15,7 @@ from apps.payments.choices import (
     PaymentProviderEventType,
     PaymentRefundStatus,
     PaymentScenario,
+    PaymentSellerAccountStatus,
     PaymentTransactionStatus,
 )
 from apps.payments.constants import (
@@ -33,7 +35,10 @@ from apps.payments.models import (
 from apps.payments.money import calculate_proportional_amount
 from apps.payments.orders import ensure_order_for_session
 from apps.payments.refunds import update_order_status_after_refund
-from apps.payments.seller_accounts import ensure_school_seller_account
+from apps.payments.seller_accounts import (
+    approve_school_seller_account,
+    ensure_school_seller_account,
+)
 from apps.schools.models import CoursePayment, CoursePaymentStatus
 from apps.schools.services.payments import sync_course_payment_refund_state
 
@@ -186,13 +191,66 @@ def record_checkout_seed_events(*, checkout_session, payment_transaction=None):
     )
 
 
+# Company data for demo schools. The numbers carry real checksums, because the
+# panel refuses anything else and a demo that cannot pass its own validation is
+# a demo that hides a bug.
+def _checksum_digit(digits: str, weights: tuple[int, ...], *, modulo_ten: bool) -> str:
+    total = sum(weight * int(digit) for weight, digit in zip(weights, digits, strict=False))
+    remainder = total % 11
+    return str(remainder % 10 if modulo_ten else remainder)
+
+
+def _demo_tax_id(seed: int) -> str:
+    base = f"52725595{seed % 10}"
+    checksum = _checksum_digit(base, (6, 5, 7, 2, 3, 4, 5, 6, 7), modulo_ten=False)
+    if checksum == "10":
+        # There is no such check digit, so this base cannot become a NIP. Falls
+        # back to one known to be valid rather than storing a broken number: a
+        # school with no data is a truthful state, one with a wrong NIP is not.
+        return "5272559528"
+    return base + checksum
+
+
+def _demo_registry_id(seed: int) -> str:
+    base = f"1234567{seed % 10}"
+    return base + _checksum_digit(base, (8, 9, 2, 3, 4, 5, 6, 7), modulo_ten=True)
+
+
+def _demo_bank_account(seed: int) -> str:
+    bban = f"105014451000000098765{seed % 10:03d}"
+    check = 98 - int(f"{bban}252100") % 97
+    return f"PL{check:02d}{bban}"
+
+
+def ensure_approved_demo_seller_account(school):
+    """The school's billing account, with company data and an approval on it.
+
+    Real schools reach this state through the panel and a human (L26-PAY-02).
+    The seed puts them there directly, because the story it tells starts after
+    onboarding, not during it.
+    """
+    seed = school.id or 1
+    seller_account = ensure_school_seller_account(school)
+    if seller_account.status == PaymentSellerAccountStatus.ACTIVE:
+        return seller_account
+
+    seller_account.tax_id = _demo_tax_id(seed)
+    seller_account.registry_id = _demo_registry_id(seed)
+    seller_account.bank_account = _demo_bank_account(seed)
+    seller_account.company_data_submitted_at = timezone.now()
+    seller_account.save(
+        update_fields=["tax_id", "registry_id", "bank_account", "company_data_submitted_at"]
+    )
+    return approve_school_seller_account(school)
+
+
 def create_demo_course_checkout_session(*, enrollment, payment, now, config, scenario_key=""):
     product = get_course_enrollment_product()
     if product is None:
         return None
 
     amount = config.amount if config.amount is not None else payment.amount
-    seller_account = ensure_school_seller_account(enrollment.school)
+    seller_account = ensure_approved_demo_seller_account(enrollment.school)
     commission, provider_fee = build_checkout_financials(
         amount=amount,
         enrollment=enrollment,
@@ -654,7 +712,7 @@ def create_demo_course_refund_and_complaint_states(*, sessions_by_email, now):
 
 def create_demo_provider_payouts(*, enrollments, now, scenario_key=""):
     seller_accounts = {
-        ensure_school_seller_account(enrollment.school)
+        ensure_approved_demo_seller_account(enrollment.school)
         for enrollment in enrollments
         if enrollment.payment.status == CoursePaymentStatus.SUCCEEDED
     }

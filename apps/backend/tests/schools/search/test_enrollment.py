@@ -6,6 +6,7 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.payments.models import PaymentCheckoutSession, PaymentOrder
+from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentSource,
@@ -29,6 +30,17 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 pytestmark = pytest.mark.django_db
 
 
+def _selling_school(**fields):
+    """A school approved to take money, because these tests buy a course.
+
+    A school in onboarding cannot sell (L26-PAY-02), and the subject here is
+    the enrollment checkout, not the gate in front of it.
+    """
+    school = DrivingSchool.objects.create(**fields)
+    approve_school_seller_account(school)
+    return school
+
+
 def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     django_user_model,
 ):
@@ -38,7 +50,7 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     category_b = LicenseCategory.objects.get(code="B")
-    school = DrivingSchool.objects.create(
+    school = _selling_school(
         name="OSK Checkout",
         city="Warszawa",
         email="checkout@example.com",
@@ -111,7 +123,7 @@ def test_course_offer_enrollment_uses_selected_theory_mode(django_user_model):
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     category_b = LicenseCategory.objects.get(code="B")
-    school = DrivingSchool.objects.create(
+    school = _selling_school(
         name="OSK Teoria",
         city="Warszawa",
     )
@@ -177,7 +189,7 @@ def test_course_offer_enrollment_rejects_no_theory_for_theory_variant(
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     category_b = LicenseCategory.objects.get(code="B")
-    school = DrivingSchool.objects.create(name="OSK Bez Teorii", city="Warszawa")
+    school = _selling_school(name="OSK Bez Teorii", city="Warszawa")
     offer = SchoolCourseOffer.objects.create(
         school=school,
         category=category_b,
@@ -211,7 +223,7 @@ def test_course_offer_enrollment_forces_no_theory_for_practice_only_variant(
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     category_be = LicenseCategory.objects.get(code="B+E")
-    school = DrivingSchool.objects.create(name="OSK Praktyka", city="Warszawa")
+    school = _selling_school(name="OSK Praktyka", city="Warszawa")
     offer = SchoolCourseOffer.objects.create(
         school=school,
         category=category_be,
@@ -245,7 +257,7 @@ def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_
     )
     category_b = LicenseCategory.objects.get(code="B")
     category_am = LicenseCategory.objects.get(code="AM")
-    school = DrivingSchool.objects.create(
+    school = _selling_school(
         name="OSK Wiele Kursow",
         city="Warszawa",
     )
@@ -291,7 +303,7 @@ def test_course_offer_enrollment_requires_eligible_user(django_user_model):
         birth_date=timezone.localdate(),
     )
     category_b = LicenseCategory.objects.get(code="B")
-    school = DrivingSchool.objects.create(
+    school = _selling_school(
         name="OSK Wiek",
         city="Warszawa",
     )
@@ -324,7 +336,7 @@ def test_course_offer_enrollment_rejects_failed_demo_payment(django_user_model):
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     category_b = LicenseCategory.objects.get(code="B")
-    school = DrivingSchool.objects.create(
+    school = _selling_school(
         name="OSK Demo Payment",
         city="Warszawa",
     )
@@ -364,7 +376,7 @@ def test_course_offer_enrollment_rolls_back_charge_when_enrollment_fails(
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     category_b = LicenseCategory.objects.get(code="B")
-    school = DrivingSchool.objects.create(name="OSK Rollback", city="Warszawa")
+    school = _selling_school(name="OSK Rollback", city="Warszawa")
     offer = SchoolCourseOffer.objects.create(
         school=school,
         category=category_b,
@@ -401,7 +413,7 @@ def test_course_offer_enrollment_uses_selected_course_variant(django_user_model)
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     category_b = LicenseCategory.objects.get(code="B")
-    school = DrivingSchool.objects.create(
+    school = _selling_school(
         name="OSK Wariant",
         city="Warszawa",
     )
@@ -455,7 +467,7 @@ def test_course_offer_enrollment_allows_be_course_without_existing_b_license(
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     category_be = LicenseCategory.objects.get(code="B+E")
-    school = DrivingSchool.objects.create(
+    school = _selling_school(
         name="OSK Przyczepa",
         city="Warszawa",
     )
@@ -492,7 +504,7 @@ def test_course_offer_enrollment_accepts_catalog_service_addons(django_user_mode
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     category_b = LicenseCategory.objects.get(code="B")
-    school = DrivingSchool.objects.create(
+    school = _selling_school(
         name="OSK Dodatki Katalogowe",
         city="Warszawa",
     )
@@ -599,7 +611,7 @@ def test_course_offer_enrollment_creates_multiple_service_orders_for_addons(
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     category_b = LicenseCategory.objects.get(code="B")
-    school = DrivingSchool.objects.create(name="OSK Kilka Uslug", city="Warszawa")
+    school = _selling_school(name="OSK Kilka Uslug", city="Warszawa")
     offer = SchoolCourseOffer.objects.create(
         school=school,
         category=category_b,
@@ -680,7 +692,7 @@ def test_course_offer_enrollment_rejects_unmatched_service_addon_category(
     )
     category_b = LicenseCategory.objects.get(code="B")
     category_a = LicenseCategory.objects.get(code="A")
-    school = DrivingSchool.objects.create(
+    school = _selling_school(
         name="OSK Kategorie Dodatkow",
         city="Warszawa",
     )

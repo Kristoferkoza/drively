@@ -11,6 +11,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
+from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -21,12 +22,24 @@ from apps.schools.models import (
 
 pytestmark = pytest.mark.django_db
 
+
+def _selling_school(**fields):
+    """A school approved to take money, because these tests buy a course.
+
+    A school in onboarding cannot sell (L26-PAY-02), and the subject here is
+    the enrollment checkout, not the gate in front of it.
+    """
+    school = DrivingSchool.objects.create(**fields)
+    approve_school_seller_account(school)
+    return school
+
+
 ENROLL_URL = "/api/v1/schools/course-offers/{uuid}/enroll/"
 PAYLOAD = {"acceptedTerms": True, "acceptedPolicy": True}
 
 
 def _offer():
-    school = DrivingSchool.objects.create(
+    school = _selling_school(
         name="OSK Podwojny Zapis",
         city="Warszawa",
         email="dup@example.com",

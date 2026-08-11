@@ -9,7 +9,7 @@ from apps.schools.models import (
     SchoolServiceType,
     SchoolStaffMembership,
 )
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import create_selling_school, create_user
 from tests.payments.helpers import authenticated_client, school_service_checkout_payload
 
 pytestmark = pytest.mark.django_db
@@ -46,7 +46,7 @@ def test_school_service_orders_can_be_listed_by_finance_staff():
         last_name="Nowak",
     )
     manager = create_user("service-order-manager@example.com")
-    school = create_school("OSK Zamowienia Uslug")
+    school = create_selling_school("OSK Zamowienia Uslug")
     SchoolStaffMembership.objects.create(
         user=manager,
         school=school,
@@ -81,7 +81,7 @@ def test_school_service_order_fulfillment_can_be_updated_by_finance_manager():
     customer = create_user("service-order-fulfillment-customer@example.com")
     manager = create_user("service-order-fulfillment-manager@example.com")
     viewer = create_user("service-order-fulfillment-viewer@example.com")
-    school = create_school("OSK Realizacja Uslug")
+    school = create_selling_school("OSK Realizacja Uslug")
     SchoolStaffMembership.objects.create(
         user=manager,
         school=school,
@@ -127,7 +127,7 @@ def test_school_service_order_list_filters_by_status_and_search_query():
     matching_customer = create_user("matching-service-order@example.com")
     other_customer = create_user("other-service-order@example.com")
     manager = create_user("service-order-filter-manager@example.com")
-    school = create_school("OSK Filtry Uslug")
+    school = create_selling_school("OSK Filtry Uslug")
     SchoolStaffMembership.objects.create(
         user=manager,
         school=school,

@@ -1,4 +1,11 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+
+from apps.payments.company_data import (
+    validate_bank_account,
+    validate_registry_id,
+    validate_tax_id,
+)
 
 
 class SchoolFinancePaymentSerializer(serializers.Serializer):
@@ -120,3 +127,50 @@ class SchoolFinanceSettlementDetailSerializer(serializers.Serializer):
     providerPayoutsTotalCount = serializers.IntegerField(min_value=0)
     transactions = SchoolFinanceSettlementTransactionSerializer(many=True)
     transactionsTotalCount = serializers.IntegerField(min_value=0)
+
+
+def run_field_validator(validator, value: str) -> str:
+    """Turns a Django ValidationError into the DRF one a field expects.
+
+    The validators are Django's kind because the model uses them too, and a
+    serializer field that let that exception through would answer 500 to a typo.
+    """
+    try:
+        return validator(value)
+    except DjangoValidationError as error:
+        raise serializers.ValidationError(error.messages[0]) from error
+
+
+class SchoolSellerAccountSerializer(serializers.Serializer):
+    """What the school sees about its own ability to take money."""
+
+    status = serializers.CharField()
+    statusLabel = serializers.CharField()
+    onboardingStatus = serializers.CharField()
+    onboardingLabel = serializers.CharField()
+    canSell = serializers.BooleanField()
+    taxId = serializers.CharField(allow_blank=True)
+    registryId = serializers.CharField(allow_blank=True)
+    bankAccount = serializers.CharField(allow_blank=True)
+    companyDataSubmittedAt = serializers.DateTimeField(allow_null=True)
+
+
+class SchoolSellerAccountSubmissionSerializer(serializers.Serializer):
+    """The three numbers, validated by their own checksums.
+
+    The validators live in `apps.payments.company_data`, next to the model they
+    describe, so the panel and any other caller refuse the same numbers.
+    """
+
+    taxId = serializers.CharField(max_length=32)
+    registryId = serializers.CharField(max_length=32)
+    bankAccount = serializers.CharField(max_length=40)
+
+    def validate_taxId(self, value: str) -> str:
+        return run_field_validator(validate_tax_id, value)
+
+    def validate_registryId(self, value: str) -> str:
+        return run_field_validator(validate_registry_id, value)
+
+    def validate_bankAccount(self, value: str) -> str:
+        return run_field_validator(validate_bank_account, value)

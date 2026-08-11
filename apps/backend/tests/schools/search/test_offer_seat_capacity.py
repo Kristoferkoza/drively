@@ -17,7 +17,7 @@ from apps.schools.models import (
     CourseEnrollmentStatus,
     SchoolCourseOffer,
 )
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import create_selling_school, create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -61,7 +61,7 @@ class TestVisibleSeats:
     def test_an_offer_without_a_stated_capacity_says_nothing(self):
         # None is "the school never answered", not "unlimited" - the client has
         # to be able to tell those apart, so it must not arrive as a number.
-        offer = _offer(create_school("OSK Miejsca Brak Deklaracji"))
+        offer = _offer(create_selling_school("OSK Miejsca Brak Deklaracji"))
 
         response = APIClient().get(OFFER_URL.format(uuid=offer.uuid))
 
@@ -69,7 +69,7 @@ class TestVisibleSeats:
         assert response.data["seatsLeft"] is None
 
     def test_seats_left_counts_down_with_enrollments(self):
-        offer = _offer(create_school("OSK Miejsca Liczenie"), seat_capacity=3)
+        offer = _offer(create_selling_school("OSK Miejsca Liczenie"), seat_capacity=3)
         _enroll_someone(offer, "kursant-1@example.com")
 
         response = APIClient().get(OFFER_URL.format(uuid=offer.uuid))
@@ -79,7 +79,7 @@ class TestVisibleSeats:
     def test_a_suspended_learner_still_holds_a_seat(self):
         # A suspended course has somewhere to come back to; reselling that place
         # would mean the school promised it twice.
-        offer = _offer(create_school("OSK Miejsca Zawieszony"), seat_capacity=2)
+        offer = _offer(create_selling_school("OSK Miejsca Zawieszony"), seat_capacity=2)
         _enroll_someone(
             offer,
             "kursant-zawieszony@example.com",
@@ -91,7 +91,7 @@ class TestVisibleSeats:
         assert response.data["seatsLeft"] == 1
 
     def test_a_finished_course_frees_its_seat(self):
-        offer = _offer(create_school("OSK Miejsca Zakonczony"), seat_capacity=2)
+        offer = _offer(create_selling_school("OSK Miejsca Zakonczony"), seat_capacity=2)
         _enroll_someone(
             offer,
             "kursant-zakonczony@example.com",
@@ -105,7 +105,7 @@ class TestVisibleSeats:
     def test_seats_never_go_below_zero(self):
         # A school may lower the capacity below what it already sold - that is
         # how it stops selling - and nobody is thrown out for it.
-        offer = _offer(create_school("OSK Miejsca Obnizone"), seat_capacity=1)
+        offer = _offer(create_selling_school("OSK Miejsca Obnizone"), seat_capacity=1)
         _enroll_someone(offer, "kursant-a@example.com")
         _enroll_someone(offer, "kursant-b@example.com")
 
@@ -116,7 +116,7 @@ class TestVisibleSeats:
 
 class TestFullOffer:
     def test_a_full_offer_refuses_the_checkout_without_charging(self):
-        offer = _offer(create_school("OSK Miejsca Komplet"), seat_capacity=1)
+        offer = _offer(create_selling_school("OSK Miejsca Komplet"), seat_capacity=1)
         _enroll_someone(offer, "kursant-pierwszy@example.com")
 
         response = _buyer().post(
@@ -129,7 +129,7 @@ class TestFullOffer:
         assert CourseEnrollment.objects.filter(course_offer=offer).count() == 1
 
     def test_the_last_seat_is_still_sold(self):
-        offer = _offer(create_school("OSK Miejsca Ostatnie"), seat_capacity=2)
+        offer = _offer(create_selling_school("OSK Miejsca Ostatnie"), seat_capacity=2)
         _enroll_someone(offer, "kursant-jedyny@example.com")
 
         response = _buyer().post(
@@ -140,7 +140,7 @@ class TestFullOffer:
         assert CourseEnrollment.objects.filter(course_offer=offer).count() == 2
 
     def test_an_offer_without_a_capacity_sells_as_before(self):
-        offer = _offer(create_school("OSK Miejsca Bez Limitu"))
+        offer = _offer(create_selling_school("OSK Miejsca Bez Limitu"))
         _enroll_someone(offer, "kursant-inny@example.com")
 
         response = _buyer().post(

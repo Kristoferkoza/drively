@@ -11,7 +11,9 @@ The one field that legitimately keeps following its source is the display name:
 a school that renames itself should not keep settling under the old name.
 """
 
+from django.utils import timezone
 from django.utils.text import slugify
+from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from .choices import (
     PaymentProvider,
@@ -19,6 +21,11 @@ from .choices import (
     PaymentSellerAccountType,
     PaymentSellerOnboardingStatus,
     PaymentSettlementModel,
+)
+from .company_data import (
+    validate_bank_account,
+    validate_registry_id,
+    validate_tax_id,
 )
 from .models import PaymentSellerAccount
 
@@ -42,10 +49,16 @@ def ensure_school_seller_account(school) -> PaymentSellerAccount:
         display_name=school.name,
         defaults={
             "account_type": PaymentSellerAccountType.SCHOOL,
-            "status": PaymentSellerAccountStatus.ACTIVE,
+            # A school starts unable to sell (L26-PAY-02). The row appears the
+            # first time anything asks for it, which is not the same as somebody
+            # having checked who the school is: until a human approves it, the
+            # account exists and does not take money.
+            "status": PaymentSellerAccountStatus.NEEDS_VERIFICATION,
             "provider": PaymentProvider.DEMO,
             "provider_account_id": f"demo_school_{school.uuid}",
-            "onboarding_status": PaymentSellerOnboardingStatus.ACTIVE,
+            # NOT_STARTED rather than PENDING: nothing has been submitted yet,
+            # and "in progress" would describe a queue nobody joined.
+            "onboarding_status": PaymentSellerOnboardingStatus.NOT_STARTED,
             "settlement_model": PaymentSettlementModel.PROVIDER_SPLIT,
             "payouts_managed_by_provider": True,
             "currency": "PLN",
@@ -81,3 +94,70 @@ def ensure_driver_zone_material_seller_account(post) -> PaymentSellerAccount:
             },
         },
     )
+
+
+def submit_school_company_data(
+    *,
+    school,
+    tax_id: str,
+    registry_id: str,
+    bank_account: str,
+) -> PaymentSellerAccount:
+    """Records the numbers a school gives, and puts it in the queue to approve.
+
+    Submitting is not approving. The account moves to PENDING, which says a
+    human has something to look at, and stays unable to sell until that human
+    says otherwise. Re-submitting after an approval takes the approval away on
+    purpose: what was approved was the previous set of numbers, and a bank
+    account that changes without anybody noticing is how money goes to the wrong
+    place.
+    """
+    seller_account = ensure_school_seller_account(school)
+    seller_account.tax_id = validate_tax_id(tax_id)
+    seller_account.registry_id = validate_registry_id(registry_id)
+    seller_account.bank_account = validate_bank_account(bank_account)
+    seller_account.company_data_submitted_at = timezone.now()
+    seller_account.status = PaymentSellerAccountStatus.NEEDS_VERIFICATION
+    seller_account.onboarding_status = PaymentSellerOnboardingStatus.PENDING
+    seller_account.save(
+        update_fields=[
+            "tax_id",
+            "registry_id",
+            "bank_account",
+            "company_data_submitted_at",
+            "status",
+            "onboarding_status",
+            "updated_at",
+        ],
+    )
+    return seller_account
+
+
+def approve_school_seller_account(school) -> PaymentSellerAccount:
+    """Lets a school sell. The one step a human takes in this flow."""
+    seller_account = ensure_school_seller_account(school)
+    seller_account.status = PaymentSellerAccountStatus.ACTIVE
+    seller_account.onboarding_status = PaymentSellerOnboardingStatus.ACTIVE
+    seller_account.save(update_fields=["status", "onboarding_status", "updated_at"])
+    return seller_account
+
+
+def get_school_seller_account_for_sale(school) -> PaymentSellerAccount:
+    """The school's billing account, refusing the sale when it is not approved.
+
+    The check lives here rather than in each checkout, because "may this school
+    take money" is one question and every path that takes money asks it. The
+    message is the school's problem to fix, not the buyer's, so it says who has
+    to act rather than blaming the person holding the card.
+    """
+    seller_account = ensure_school_seller_account(school)
+    if seller_account.status != PaymentSellerAccountStatus.ACTIVE:
+        raise DRFValidationError(
+            {
+                "detail": (
+                    "Ta szkoła nie może jeszcze przyjmować płatności, bo jej konto "
+                    "rozliczeniowe czeka na weryfikację. Skontaktuj się ze szkołą."
+                )
+            }
+        )
+    return seller_account

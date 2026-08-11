@@ -8,7 +8,7 @@ from ..constants import (
 from ..exceptions import PaymentCheckoutError
 from ..seller_accounts import (
     ensure_driver_zone_material_seller_account,
-    ensure_school_seller_account,
+    get_school_seller_account_for_sale,
 )
 from .creation import create_dynamic_checkout_session
 from .types import CheckoutResult
@@ -61,7 +61,7 @@ def create_course_enrollment_checkout(
         source_type="course_enrollment",
         source_id=str(course_offer.uuid),
         source_label=source_label or course_offer.display_name,
-        seller_account=ensure_school_seller_account(course_offer.school),
+        seller_account=get_school_seller_account_for_sale(course_offer.school),
         metadata=metadata,
         idempotency_key=idempotency_key,
         promotion_code=promotion_code,

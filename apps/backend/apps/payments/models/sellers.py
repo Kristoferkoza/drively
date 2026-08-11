@@ -29,6 +29,15 @@ class PaymentSellerAccount(models.Model):
         default=PaymentProvider.DEMO,
     )
     provider_account_id = models.CharField(max_length=120, blank=True)
+    # The three numbers a school gives before it may sell (L26-PAY-02). Stored
+    # normalised, so a NIP is ten digits and a bank account is a bare IBAN,
+    # whatever grouping was typed into the panel.
+    tax_id = models.CharField(max_length=10, blank=True)
+    registry_id = models.CharField(max_length=14, blank=True)
+    bank_account = models.CharField(max_length=28, blank=True)
+    # When the seller last submitted that data. A new submission is a new thing
+    # to approve, so this moves and the approval goes away with it.
+    company_data_submitted_at = models.DateTimeField(null=True, blank=True)
     onboarding_status = models.CharField(
         max_length=24,
         choices=PaymentSellerOnboardingStatus.choices,

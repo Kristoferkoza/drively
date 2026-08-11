@@ -13,6 +13,7 @@ from apps.payments.models import (
     PaymentPromotionCode,
     PaymentPromotionRedemption,
 )
+from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import CoursePayment, DrivingSchool, SchoolCourseOffer
 from tests.helpers.schools import get_category
 from tests.payments.helpers import authenticated_client
@@ -28,6 +29,7 @@ def test_course_checkout_promotion_can_grant_theory_bonus(django_user_model):
     )
     theory_product = PaymentProduct.objects.get(code="theory-access")
     school = DrivingSchool.objects.create(name="OSK Bonus Teoria", city="Warszawa")
+    approve_school_seller_account(school)
     offer = SchoolCourseOffer.objects.create(
         school=school,
         category=get_category("B"),

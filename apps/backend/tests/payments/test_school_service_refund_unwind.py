@@ -18,7 +18,7 @@ from apps.schools.models import (
     SchoolServiceOrder,
     SchoolServiceOrderStatus,
 )
-from tests.helpers.schools import create_school
+from tests.helpers.schools import create_selling_school
 from tests.payments.helpers import authenticated_client, school_service_checkout_payload
 from tests.payments.test_school_service_checkout import create_standalone_driving_service
 
@@ -26,7 +26,7 @@ pytestmark = pytest.mark.django_db
 
 
 def _buy_ten_hours(user):
-    school = create_school("OSK Zwrot Pakietu")
+    school = create_selling_school("OSK Zwrot Pakietu")
     service = create_standalone_driving_service(school)
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",

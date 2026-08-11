@@ -20,7 +20,7 @@ from apps.schools.models import (
     SchoolServiceOrder,
     SchoolServiceType,
 )
-from tests.helpers.schools import create_school, get_category
+from tests.helpers.schools import create_selling_school, get_category
 from tests.payments.helpers import (
     authenticated_client,
     school_service_bundle_checkout_payload,
@@ -51,7 +51,7 @@ def create_standalone_driving_service(school):
 
 
 def test_school_service_checkout_uses_standalone_quantity_discount(user):
-    school = create_school("OSK Checkout Uslug")
+    school = create_selling_school("OSK Checkout Uslug")
     service = create_standalone_driving_service(school)
 
     response = authenticated_client(user).post(
@@ -109,7 +109,7 @@ def test_school_service_checkout_uses_standalone_quantity_discount(user):
 
 
 def test_school_service_bundle_checkout_creates_single_payment_for_multiple_services(user):
-    school = create_school("OSK Koszyk Uslug")
+    school = create_selling_school("OSK Koszyk Uslug")
     driving_service = create_standalone_driving_service(school)
     exam_car_service = SchoolService.objects.create(
         school=school,
@@ -175,7 +175,7 @@ def test_school_service_bundle_checkout_creates_single_payment_for_multiple_serv
 
 
 def test_school_service_bundle_promotion_preview_and_checkout_allocates_discount(user):
-    school = create_school("OSK Koszyk Promocja")
+    school = create_selling_school("OSK Koszyk Promocja")
     driving_service = create_standalone_driving_service(school)
     exam_car_service = SchoolService.objects.create(
         school=school,
@@ -262,8 +262,8 @@ def test_school_service_bundle_promotion_preview_and_checkout_allocates_discount
 
 
 def test_school_service_bundle_checkout_rejects_mixed_school_services(user):
-    first_service = create_standalone_driving_service(create_school("OSK Pierwszy Koszyk"))
-    second_service = create_standalone_driving_service(create_school("OSK Drugi Koszyk"))
+    first_service = create_standalone_driving_service(create_selling_school("OSK Pierwszy Koszyk"))
+    second_service = create_standalone_driving_service(create_selling_school("OSK Drugi Koszyk"))
 
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
@@ -282,7 +282,7 @@ def test_school_service_bundle_checkout_rejects_mixed_school_services(user):
 
 def test_school_service_checkout_uses_course_price_for_existing_school_student(user):
     category = get_category("B")
-    school = create_school("OSK Kursant Uslugi")
+    school = create_selling_school("OSK Kursant Uslugi")
     offer = SchoolCourseOffer.objects.create(
         school=school,
         category=category,
@@ -316,7 +316,7 @@ def test_school_service_checkout_uses_course_price_for_existing_school_student(u
 
 def test_school_service_checkout_keeps_standalone_price_for_free_course_addon(user):
     category = get_category("B")
-    school = create_school("OSK Bezplatny Dodatek")
+    school = create_selling_school("OSK Bezplatny Dodatek")
     offer = SchoolCourseOffer.objects.create(
         school=school,
         category=category,
@@ -357,7 +357,7 @@ def test_school_service_checkout_keeps_standalone_price_for_free_course_addon(us
 
 
 def test_school_service_checkout_rejects_inactive_course_only_or_invalid_quantity(user):
-    school = create_school("OSK Niedostepne Uslugi")
+    school = create_selling_school("OSK Niedostepne Uslugi")
     course_only_service = SchoolService.objects.create(
         school=school,
         name="Pakiet materialow do kursu",
@@ -411,7 +411,7 @@ def test_school_service_checkout_rejects_inactive_course_only_or_invalid_quantit
 
 
 def test_school_service_promotion_preview_and_checkout(user):
-    school = create_school("OSK Promocja Uslug")
+    school = create_selling_school("OSK Promocja Uslug")
     service = create_standalone_driving_service(school)
     product = PaymentProduct.objects.get(code="school-service")
     PaymentPromotionCode.objects.create(

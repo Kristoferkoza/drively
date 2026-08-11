@@ -39,6 +39,27 @@ biezacej stronie.
 Zakladka pokazuje rozliczenia szkoly z platforma: wyplaty od operatora platnosci
 i pojedyncze transakcje rozliczeniowe.
 
+## Konto rozliczeniowe szkoły
+
+Szkoła nie sprzedaje, dopóki ktoś nie sprawdzi, kim jest. Konto rozliczeniowe
+powstaje razem ze szkołą, ale startuje jako **wymagające weryfikacji**: checkout
+odmawia wtedy zakupu i mówi kursantowi, że to szkoła ma coś do zrobienia, a nie
+on.
+
+Szkoła podaje trzy numery: **NIP**, **REGON** i **numer rachunku**. Każdy z nich
+ma w sobie sumę kontrolną i produkt ją sprawdza, bo NIP pomylony o jedną cyfrę
+wygląda jak prawdziwy, a dowiedziałby się o tym dopiero przelew, który nie
+dotarł, tygodnie później i po pobraniu pieniędzy od kursanta.
+
+Po wysłaniu danych konto jest **w toku**: człowiek ma co obejrzeć, a szkoła
+nadal nie sprzedaje. Sprzedaż włącza dopiero akceptacja. **Ponowne wysłanie
+danych zabiera akceptację**, bo zaakceptowany był poprzedni zestaw numerów, a
+rachunek, który zmienia się bez niczyjej wiedzy, to droga do przelewu w złe
+miejsce.
+
+Dane firmy widzi każdy z dostępem do finansów, ale wysłać je może tylko ktoś z
+prawem zarządzania finansami.
+
 ## Oferta
 
 Miejsce, w ktorym szkola zarzadza tym, co i za ile sprzedaje:

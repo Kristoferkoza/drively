@@ -9,7 +9,7 @@ from ..constants import (
     SCHOOL_SERVICE_PRODUCT_CODE,
 )
 from ..exceptions import PaymentCheckoutError
-from ..seller_accounts import ensure_school_seller_account
+from ..seller_accounts import get_school_seller_account_for_sale
 from .creation import create_dynamic_checkout_session
 from .types import CheckoutResult
 
@@ -280,7 +280,7 @@ def create_school_service_checkout(
         source_type="school_service",
         source_id=source_id,
         source_label=details.source_label,
-        seller_account=ensure_school_seller_account(details.school),
+        seller_account=get_school_seller_account_for_sale(details.school),
         metadata=metadata,
         idempotency_key=idempotency_key,
         promotion_code=promotion_code,

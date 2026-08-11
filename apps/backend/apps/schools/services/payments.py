@@ -5,7 +5,7 @@ from django.http import HttpResponse
 from django.utils import timezone
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
-from apps.payments.choices import PaymentRefundStatus
+from apps.payments.choices import PaymentRefundStatus, PaymentSellerAccountStatus
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
 from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.payments.settlements import (
@@ -470,3 +470,25 @@ def build_school_finance_csv_response(school, request, *, membership=None):
             ]
         )
     return response
+
+
+def build_school_seller_account_payload(school) -> dict:
+    """The billing state in the words the school reads, not the enum values.
+
+    `canSell` is the one thing the panel acts on, and it is computed here rather
+    than in the client: whether an account may take money is a rule, and a rule
+    the client reimplements is a rule with two answers.
+    """
+    seller_account = ensure_school_seller_account(school)
+
+    return {
+        "status": seller_account.status,
+        "statusLabel": seller_account.get_status_display(),
+        "onboardingStatus": seller_account.onboarding_status,
+        "onboardingLabel": seller_account.get_onboarding_status_display(),
+        "canSell": seller_account.status == PaymentSellerAccountStatus.ACTIVE,
+        "taxId": seller_account.tax_id,
+        "registryId": seller_account.registry_id,
+        "bankAccount": seller_account.bank_account,
+        "companyDataSubmittedAt": seller_account.company_data_submitted_at,
+    }

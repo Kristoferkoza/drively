@@ -18,7 +18,6 @@ from apps.payments.choices import (
     PaymentComplaintStatus,
     PaymentPayoutStatus,
     PaymentProductType,
-    PaymentSellerAccountType,
 )
 from apps.payments.models import (
     PaymentCheckoutSession,
@@ -27,6 +26,7 @@ from apps.payments.models import (
     PaymentProduct,
     PaymentSellerAccount,
 )
+from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.schools.models import (
     CourseEnrollment,
     CourseInstallment,
@@ -79,12 +79,10 @@ def _pay(enrollment, *, amount, refunded=0, status=CoursePaymentStatus.SUCCEEDED
 
 
 def _seller_account(school):
-    return PaymentSellerAccount.objects.create(
-        account_type=PaymentSellerAccountType.SCHOOL,
-        source_type="school",
-        source_id=str(school.uuid),
-        display_name=school.name,
-    )
+    # The school's one billing account, not a second one alongside it: there is a
+    # unique constraint on (source_type, source_id), and the factory only ever
+    # worked because nothing had created the first row yet (L26-PAY-02).
+    return ensure_school_seller_account(school)
 
 
 def _checkout_session(user, *, amount, seller_account=None):

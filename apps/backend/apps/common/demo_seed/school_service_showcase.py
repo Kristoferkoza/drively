@@ -4,6 +4,8 @@ from apps.payments.checkouts import create_school_service_checkout
 from apps.payments.choices import PaymentScenario
 from apps.schools.models import DrivingSchool, SchoolService
 
+from .payments import ensure_approved_demo_seller_account
+
 DEMO_STANDALONE_SERVICE_SCHOOL_NAME = "AUTOWERA"
 DEMO_STANDALONE_SERVICE_CITY = "Warszawa"
 DEMO_DRIVING_HOURS_SERVICE_NAME = "Jazda doszkalająca B"
@@ -44,6 +46,10 @@ def create_demo_standalone_school_service_purchase(*, user, now):
     """Create a paid standalone school-service cart for a user without a course."""
 
     school = get_demo_standalone_service_school()
+    # A school in onboarding cannot sell (L26-PAY-02), and this showcase is a
+    # purchase: the demo starts after onboarding, so the school is approved here
+    # for the same reason the course checkout approves the one it buys from.
+    ensure_approved_demo_seller_account(school)
     driving_hours = get_demo_standalone_service(
         school=school,
         name=DEMO_DRIVING_HOURS_SERVICE_NAME,
