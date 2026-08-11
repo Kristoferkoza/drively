@@ -1,16 +1,35 @@
 import { Redirect, Stack } from 'expo-router';
 
+import { useQuery } from '@tanstack/react-query';
+
 import { SessionLoading } from '@/components/ui';
+import { fetchMe } from '@/features/account/api';
 import { ActiveSchoolProvider } from '@/features/memberships/ActiveSchoolProvider';
 import { useSession } from '@/lib/auth/session';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 export default function AppLayout() {
     const { status } = useSession();
+    // Enabled only once signed in: an anonymous request would answer 401 and the
+    // gate would read that as 'nothing owed' at the exact moment it matters least.
+    const meQuery = useQuery({
+        queryKey: ['me'],
+        queryFn: fetchMe,
+        enabled: status === 'authenticated',
+    });
     const colors = useThemeColors();
 
     if (status === 'loading') return <SessionLoading />;
     if (status === 'guest') return <Redirect href="/login" />;
+
+    // A legal document that changed has to be accepted again before the app is
+    // usable, exactly as the web panel does it (L26-MOB-A04). The query is not
+    // awaited with a spinner: the app stays usable while the answer travels, and
+    // the redirect happens when it arrives. Somebody who owes a document for the
+    // few hundred milliseconds before that is not a problem the gate exists for.
+    if ((meQuery.data?.pendingLegalDocuments?.length ?? 0) > 0) {
+        return <Redirect href="/zgody" />;
+    }
 
     // Behind the auth gate: the active-school context (memberships + selection)
     // is available to every authenticated screen. Learner-only users resolve to

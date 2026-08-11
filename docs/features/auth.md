@@ -175,9 +175,13 @@ Bramka będzie wtedy kierować na ten ekran dalej, dopóki nie dojdzie nowszy
 pakiet, i to jest bezpieczniejsza połowa: lepiej nie pytać, niż zebrać zgodę na
 dokument, którego nikt nie zobaczył.
 
-**Aplikacja mobilna nie ma jeszcze tej bramki** (`L26-MOB-A04`). Wymaga ona
-zmiany kontraktu, bo mobile otwiera dokumenty prawne w przeglądarce i nie zna
-numeru wersji, którą pokazał.
+**Aplikacja mobilna ma tę samą bramkę** (`L26-MOB-A04`), tylko inaczej pokazuje
+dokument: otwiera go w przeglądarce, bo tam mieszka. Dlatego nie zna numeru
+wersji, którą wyświetlił, i dostaje go z backendu: `/api/v1/auth/me/` niesie
+`currentLegalVersions` obok `pendingLegalDocuments`. Wpisanie numeru na sztywno w
+aplikacji byłoby dokładnie tym błędem, przed którym broni kontrola po stronie
+serwera. Ekran zgody stoi poza grupą tras aplikacji, bo bramka do niego kieruje: w
+środku kierowałby sam na siebie.
 
 ### Raport zgód
 

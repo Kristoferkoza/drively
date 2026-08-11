@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from apps.common.throttling import get_throttle_status
-from apps.users.legal import get_pending_legal_documents
+from apps.users.legal import CURRENT_VERSIONS, get_pending_legal_documents
 from apps.users.models import UserLoginEvent
 
 from .birth_date import validate_birth_date
@@ -22,6 +22,7 @@ class UserSerializer(serializers.ModelSerializer):
         source="privacy_accepted_version", read_only=True
     )
     pendingLegalDocuments = serializers.SerializerMethodField()
+    currentLegalVersions = serializers.SerializerMethodField()
     emailVerifiedAt = serializers.DateTimeField(source="email_verified_at", read_only=True)
     mediaLimits = serializers.SerializerMethodField()
 
@@ -42,6 +43,7 @@ class UserSerializer(serializers.ModelSerializer):
             "termsAcceptedVersion",
             "privacyAcceptedVersion",
             "pendingLegalDocuments",
+            "currentLegalVersions",
             "emailVerifiedAt",
             "mediaLimits",
             "date_joined",
@@ -56,6 +58,7 @@ class UserSerializer(serializers.ModelSerializer):
             "termsAcceptedVersion",
             "privacyAcceptedVersion",
             "pendingLegalDocuments",
+            "currentLegalVersions",
             "emailVerifiedAt",
             "mediaLimits",
             "date_joined",
@@ -63,6 +66,15 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_pendingLegalDocuments(self, user):
         return get_pending_legal_documents(user)
+
+    def get_currentLegalVersions(self, user):
+        """The version each document is at right now.
+
+        A client that does not render the documents itself cannot otherwise know
+        what to send when accepting, and hardcoding the number is the mistake
+        the acceptance check exists to catch (L26-MOB-A04).
+        """
+        return dict(CURRENT_VERSIONS)
 
     def get_mediaLimits(self, user):
         return {

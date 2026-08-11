@@ -14,6 +14,14 @@ const userSchema = z.object({
     phone: z.string().nullish(),
     avatarUrl: z.string().nullish(),
     emailVerifiedAt: z.string().nullish(),
+    // Which documents this account still owes, and what version each document is
+    // at right now. Optional so an older backend does not turn the app into an
+    // error screen (L26-MOB-A04).
+    pendingLegalDocuments: z.array(z.string()).optional().default([]),
+    currentLegalVersions: z
+        .record(z.string(), z.string())
+        .optional()
+        .default({}),
 });
 
 export type User = z.infer<typeof userSchema>;
@@ -80,6 +88,31 @@ export async function updateNotificationPreferences(
         await apiFetch<unknown>('/api/v1/auth/preferences/', {
             method: 'PATCH',
             body: patch,
+        }),
+    );
+}
+
+/**
+ * Records the acceptance of documents read in the browser.
+ *
+ * `versions` carries what the backend said was current when the screen was
+ * built, and the server refuses the call when that no longer matches. The app
+ * never invents the number: it does not render the documents, so it has no way
+ * to know it (L26-MOB-A04).
+ */
+export async function acceptLegalDocuments(
+    documents: readonly string[],
+    versions: Readonly<Record<string, string>>,
+): Promise<User> {
+    return userSchema.parse(
+        await apiFetch<unknown>('/api/v1/auth/legal/accept/', {
+            method: 'POST',
+            body: {
+                documents,
+                versions: Object.fromEntries(
+                    documents.map((document) => [document, versions[document]]),
+                ),
+            },
         }),
     );
 }

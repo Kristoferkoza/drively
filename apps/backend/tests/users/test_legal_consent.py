@@ -188,3 +188,23 @@ def test_the_report_is_not_a_learner_surface():
 
 def test_the_report_refuses_an_anonymous_caller():
     assert APIClient().get("/api/v1/auth/legal/report/").status_code == 401
+
+
+def test_the_profile_says_which_version_each_document_is_at():
+    """A client that does not render the documents needs the number stated.
+
+    Mobile opens the legal documents in the browser, so it cannot know which
+    text it displayed, and the acceptance endpoint refuses a version that
+    differs from the current one. Without this field the app would have to
+    hardcode the number, which is the mistake that check exists to catch
+    (L26-MOB-A04).
+    """
+    user = create_accepted_user(email="wersje@example.com")
+
+    response = authenticated_client(user).get("/api/v1/auth/me/")
+
+    assert response.status_code == 200
+    assert response.data["currentLegalVersions"] == {
+        legal.TERMS_DOCUMENT: legal.CURRENT_TERMS_VERSION,
+        legal.PRIVACY_DOCUMENT: legal.CURRENT_PRIVACY_VERSION,
+    }
