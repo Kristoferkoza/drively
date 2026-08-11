@@ -46,8 +46,12 @@ def _entry(enrollment, ordinal, entry_year):
         # book ends and the next begins instead of printing two rows numbered 1.
         "registerYear": entry_year,
         "enrollmentUuid": enrollment.uuid,
-        "fullName": get_user_display_name(user),
-        "birthDate": user.birth_date,
+        # An anonymised account no longer describes the trainee, so the copy
+        # taken at erasure carries the entry the regulation asks for.
+        "fullName": (
+            enrollment.student_name if user.anonymized_at else get_user_display_name(user)
+        ),
+        "birthDate": (enrollment.student_birth_date if user.anonymized_at else user.birth_date),
         "pkkNumber": getattr(getattr(enrollment, "requirement_status", None), "pkk_number", ""),
         "category": enrollment.category,
         "courseLabel": enrollment.course_label,

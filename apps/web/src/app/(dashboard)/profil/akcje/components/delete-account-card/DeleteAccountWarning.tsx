@@ -13,9 +13,10 @@ export const DeleteAccountWarning = () => (
             Czy na pewno chcesz usunąć konto?
         </AlertDialogTitle>
         <AlertDialogDescription>
-            Konto zostanie dezaktywowane i nie będzie można używać go do
-            logowania. Dane pozostają w systemie do czasu wdrożenia osobnego
-            procesu trwałego usuwania.
+            Usuwamy z konta Twoje dane osobowe i nie będzie można się nim
+            zalogować. Adres e-mail wraca do obiegu, więc później możesz założyć
+            konto od nowa. Szkoła zachowa dokumentację szkolenia, do której
+            zobowiązuje ją prawo.
         </AlertDialogDescription>
     </AlertDialogHeader>
 );

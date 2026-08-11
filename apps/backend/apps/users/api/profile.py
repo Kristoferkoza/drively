@@ -24,6 +24,7 @@ from apps.users.serializers.profile import (
     UserLoginEventSerializer,
     UserSerializer,
 )
+from apps.users.services.anonymization import anonymize_user
 
 
 class MeView(generics.RetrieveUpdateAPIView):
@@ -113,8 +114,7 @@ class AccountOverviewView(generics.RetrieveAPIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-        request.user.is_active = False
-        request.user.save(update_fields=["is_active"])
+        anonymize_user(request.user)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 

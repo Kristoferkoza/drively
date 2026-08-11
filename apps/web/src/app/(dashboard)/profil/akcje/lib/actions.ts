@@ -33,7 +33,7 @@ const getFirstValidationMessage = async (
         // Ignore parsing errors and use the generic message below.
     }
 
-    return 'Nie udało się dezaktywować konta. Sprawdź dane i spróbuj ponownie.';
+    return 'Nie udało się usunąć konta. Sprawdź dane i spróbuj ponownie.';
 };
 
 export const deleteAccountAction = async (
@@ -58,6 +58,6 @@ export const deleteAccountAction = async (
     }
 
     throw new DeleteAccountError(
-        'Nie udało się dezaktywować konta. Spróbuj ponownie później.',
+        'Nie udało się usunąć konta. Spróbuj ponownie później.',
     );
 };

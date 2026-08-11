@@ -56,7 +56,7 @@ export interface DeleteAccountInput {
     refresh: string;
 }
 
-/** The phrase the backend requires before it deactivates an account. */
+/** The phrase the backend requires before it erases an account. */
 export const DELETE_ACCOUNT_CONFIRM_PHRASE = 'USUŃ KONTO';
 
 export async function deleteAccount(input: DeleteAccountInput): Promise<void> {

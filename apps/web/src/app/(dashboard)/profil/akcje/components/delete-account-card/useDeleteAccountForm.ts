@@ -37,7 +37,7 @@ export const useDeleteAccountForm = (onDeleted: () => void) => {
 
             await deleteAccountAction(payload);
 
-            toast.success('Konto zostało dezaktywowane');
+            toast.success('Konto zostało usunięte');
             onDeleted();
             reset();
 
@@ -47,7 +47,7 @@ export const useDeleteAccountForm = (onDeleted: () => void) => {
             if (error instanceof Error) {
                 toast.error(error.message);
             } else {
-                toast.error('Nie udało się dezaktywować konta');
+                toast.error('Nie udało się usunąć konta');
             }
         } finally {
             setPending(false);

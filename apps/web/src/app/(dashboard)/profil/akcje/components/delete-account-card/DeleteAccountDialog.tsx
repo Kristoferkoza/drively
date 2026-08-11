@@ -58,7 +58,7 @@ export const DeleteAccountDialog = ({
                     method="post"
                     onSubmit={onSubmit}
                     className="space-y-4 py-4"
-                    aria-label="Formularz dezaktywacji konta"
+                    aria-label="Formularz usunięcia konta"
                     noValidate
                 >
                     <InputFormField
@@ -104,7 +104,7 @@ export const DeleteAccountDialog = ({
                                 confirmation !== DELETE_ACCOUNT_CONFIRM_PHRASE
                             }
                         >
-                            {pending ? 'Dezaktywowanie...' : 'Dezaktywuj konto'}
+                            {pending ? 'Usuwanie...' : 'Usuń konto'}
                         </Button>
                     </AlertDialogFooter>
                 </form>

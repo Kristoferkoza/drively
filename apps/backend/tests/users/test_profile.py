@@ -113,7 +113,7 @@ def test_authenticated_user_can_read_account_overview():
     assert response.data["lastPasswordChangeAt"] is None
 
 
-def test_authenticated_user_can_deactivate_account():
+def test_authenticated_user_can_erase_account():
     user = create_user(
         email="driver@example.com",
         password="StrongPass123!",
@@ -131,6 +131,10 @@ def test_authenticated_user_can_deactivate_account():
 
     user.refresh_from_db()
     assert user.is_active is False
+    # The request erases rather than deactivates, so the address goes back into
+    # circulation and the same person can sign up again.
+    assert user.anonymized_at is not None
+    assert user.email != "driver@example.com"
 
 
 def test_account_deactivation_requires_current_password_for_password_users():

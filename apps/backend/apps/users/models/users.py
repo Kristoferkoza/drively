@@ -66,6 +66,9 @@ class User(AbstractUser):
     avatar_url = models.URLField(blank=True)
     last_password_change_at = models.DateTimeField(null=True, blank=True)
     email_verified_at = models.DateTimeField(null=True, blank=True)
+    # Set when the person asked to be deleted. The row survives because the
+    # school's documentation refers to it, but it no longer describes anybody.
+    anonymized_at = models.DateTimeField(null=True, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: list[str] = []

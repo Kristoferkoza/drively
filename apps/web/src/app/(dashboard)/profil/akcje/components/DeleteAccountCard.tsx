@@ -33,7 +33,7 @@ export const DeleteAccountCard = () => {
                     Usunięcie konta
                 </CardTitle>
                 <CardDescription>
-                    Dezaktywuj konto i zablokuj dostęp do aplikacji
+                    Usuń swoje dane i zablokuj dostęp do aplikacji
                 </CardDescription>
             </CardHeader>
 
@@ -48,7 +48,7 @@ export const DeleteAccountCard = () => {
                 />
 
                 <p className="text-muted-foreground mt-2 text-xs">
-                    Po dezaktywacji nastąpi automatyczne wylogowanie.
+                    Po usunięciu nastąpi automatyczne wylogowanie.
                 </p>
             </CardContent>
         </Card>

@@ -61,8 +61,24 @@ Ustawienia powiadomien i wygladu panelu maja osobna zakladke - opisano je w
 
 ## Akcje konta
 
-Uzytkownik moze sie wylogowac oraz usunac konto. Usuniecie konta wymaga
-wpisania frazy potwierdzajacej, zeby nie zrobic tego przez pomylke.
+Użytkownik może się wylogować oraz usunąć konto. Usunięcie konta wymaga
+wpisania frazy potwierdzającej i obecnego hasła, żeby nie zrobić tego przez
+pomyłkę.
+
+**Usunięcie jest usunięciem danych, nie dezaktywacją.** Produkt kasuje z konta
+imię, nazwisko, telefon, datę urodzenia i zdjęcie, a hasła nie da się już użyć.
+Adres e-mail zostaje odczepiony od konta i wraca do obiegu, więc ta sama osoba
+może zarejestrować się nim ponownie i zaczyna od pustego konta. Wcześniej
+usunięcie było dezaktywacją, a rejestracja tym samym adresem była odrzucana,
+czyli odejście było drogą w jedną stronę.
+
+Zostaje to, czego szkoła nie może usunąć: **księga ewidencji szkolonych** jest
+dokumentem wymaganym przepisami, a czyta imię, nazwisko i datę urodzenia z
+konta. Dlatego w chwili usunięcia produkt przepisuje te dane na kurs
+(`student_name`, `student_birth_date`) i księga bierze je stamtąd, tak samo jak
+już bierze nazwisko instruktora. Konto zostaje w bazie jako wpis bez danych
+osobowych, oznaczony datą usunięcia, i w listach szkoły widać przy nim „Konto
+usunięte".
 
 ## Profil w aplikacji mobilnej
 

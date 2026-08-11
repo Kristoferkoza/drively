@@ -21,7 +21,7 @@ const CONSEQUENCES = [
 ];
 
 /**
- * Account deactivation.
+ * Account erasure.
  *
  * Deliberately not a dialog: the web puts it behind a modal, but on a phone a
  * modal that asks for a password and an exact phrase is a cramped form on top

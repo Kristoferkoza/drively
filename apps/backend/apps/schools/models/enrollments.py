@@ -97,6 +97,13 @@ class CourseEnrollment(models.Model):
     assigned_instructor_at = models.DateTimeField(null=True, blank=True)
     instructor_assignment_note = models.CharField(max_length=255, blank=True)
     instructor_name = models.CharField(max_length=255, blank=True)
+    # Filled when the trainee's account is anonymised. The training register is a
+    # document the regulation makes the school keep, and it reads the name and
+    # the birth date off the account, so without a copy here the erasure would
+    # empty a book that may not lose its entries. Same reason as the instructor
+    # snapshot above.
+    student_name = models.CharField(max_length=255, blank=True)
+    student_birth_date = models.DateField(null=True, blank=True)
     instructor_phone = models.CharField(max_length=32, blank=True)
     selected_service_addons = models.JSONField(default=list, blank=True)
     theory_mode = models.CharField(
