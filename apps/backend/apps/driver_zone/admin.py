@@ -1,9 +1,7 @@
 from django.contrib import admin
 
 from .models import (
-    DriverZoneCareerGoal,
     DriverZoneCompletedEducationalMaterial,
-    DriverZoneEducationalMaterialRating,
     DriverZoneExamMistake,
     DriverZoneGlossaryTerm,
     DriverZoneLegalUpdateSubscription,
@@ -12,29 +10,7 @@ from .models import (
     DriverZoneReminder,
     DriverZoneSavedEducationalMaterial,
     DriverZoneTag,
-    DriverZoneUserPreference,
 )
-
-
-@admin.register(DriverZoneCareerGoal)
-class DriverZoneCareerGoalAdmin(admin.ModelAdmin):
-    list_display = (
-        "title",
-        "slug",
-        "cost_level",
-        "is_active",
-        "order",
-        "updated_at",
-    )
-    list_filter = ("is_active", "cost_level", "updated_at")
-    search_fields = (
-        "title",
-        "slug",
-        "description",
-        "material_search_tag",
-    )
-    prepopulated_fields = {"slug": ("title",)}
-    readonly_fields = ("uuid", "created_at", "updated_at")
 
 
 @admin.register(DriverZoneTag)
@@ -142,8 +118,6 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "is_premium_included",
         "commercial_label",
         "author_verification_status",
-        "rating_average",
-        "rating_count",
         "view_count",
         "report_count",
         "rejection_reason",
@@ -194,8 +168,6 @@ class DriverZonePostAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
         "reviewed_at",
-        "rating_average",
-        "rating_count",
         "view_count",
         "report_count",
     )
@@ -220,32 +192,6 @@ class DriverZoneCompletedEducationalMaterialAdmin(admin.ModelAdmin):
     list_filter = ("completed_at",)
     search_fields = ("user__email", "post__title", "post__organization_name")
     readonly_fields = ("completed_at",)
-
-
-@admin.register(DriverZoneEducationalMaterialRating)
-class DriverZoneEducationalMaterialRatingAdmin(admin.ModelAdmin):
-    list_display = ("user", "post", "value", "updated_at")
-    list_filter = ("value", "updated_at")
-    search_fields = ("user__email", "post__title", "post__organization_name")
-    readonly_fields = ("created_at", "updated_at")
-
-
-@admin.register(DriverZoneUserPreference)
-class DriverZoneUserPreferenceAdmin(admin.ModelAdmin):
-    list_display = (
-        "user",
-        "city",
-        "course_stage",
-        "notify_about_recommendations",
-        "updated_at",
-    )
-    list_filter = (
-        "course_stage",
-        "notify_about_recommendations",
-        "updated_at",
-    )
-    search_fields = ("user__email", "city")
-    readonly_fields = ("uuid", "created_at", "updated_at")
 
 
 @admin.register(DriverZonePostStatusHistory)

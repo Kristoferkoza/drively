@@ -133,7 +133,6 @@ class DriverZoneReminderType(models.TextChoices):
 class DriverZonePostSort(models.TextChoices):
     NEWEST = "NEWEST", "Najnowsze"
     FEATURED = "FEATURED", "Polecane"
-    HIGHEST_RATED = "HIGHEST_RATED", "Najwyżej oceniane"
     POPULAR = "POPULAR", "Najpopularniejsze"
 
 

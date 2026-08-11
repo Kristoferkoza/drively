@@ -226,7 +226,7 @@ mechanism. Every flag defaults to enabled when unset.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | enabled (unset) | When `false`/`0`/`off`, scopes the Strefa kierowcy module to the learner journey ("Droga do prawa jazdy") and approved materials; the rest (hub, aktualności, kariera kierowcy, the editorial queue) is hidden in the nav and via direct URL (`src/proxy.ts`). |
+| `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | enabled (unset) | When `false`/`0`/`off`, scopes the Strefa kierowcy module to the learner journey ("Droga do prawa jazdy") and approved materials; the rest (hub, aktualności, the editorial queue) is hidden in the nav and via direct URL (`src/proxy.ts`). |
 | `NEXT_PUBLIC_FEATURE_PREMIUM` | enabled (unset) | When `false`/`0`/`off`, hides the Drively Premium purchase surfaces (cennik section + the "Zobacz Drively Premium" CTA). Existing subscriptions and payment history stay visible; backend catalog and checkout are unchanged. |
 
 ## Environment file rules

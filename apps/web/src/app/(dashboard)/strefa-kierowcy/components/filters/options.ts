@@ -10,22 +10,13 @@ const driverZoneDefaultSortOptions: DriverZoneFilterOption[] = [
     { value: 'POPULAR', label: 'Najpopularniejsze' },
 ];
 
-const driverZoneEducationalMaterialSortOptions: DriverZoneFilterOption[] = [
-    ...driverZoneDefaultSortOptions,
-    { value: 'HIGHEST_RATED', label: 'Najwyżej oceniane' },
-];
-
 export const legalAlertFilterOptions: DriverZoneFilterOption[] = [
     { value: 'true', label: 'Tylko alerty' },
 ];
 
 export const getDriverZoneSortOptions = (
-    kind: DriverZonePostKind,
+    _kind: DriverZonePostKind,
 ): DriverZoneFilterOption[] => {
-    if (kind === 'EDUCATIONAL_MATERIAL') {
-        return driverZoneEducationalMaterialSortOptions;
-    }
-
     return driverZoneDefaultSortOptions;
 };
 

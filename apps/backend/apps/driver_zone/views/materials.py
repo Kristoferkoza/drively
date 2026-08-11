@@ -9,14 +9,9 @@ from apps.driver_zone.selectors.posts import (
     get_completed_educational_material_page,
     get_saved_educational_material_page,
 )
-from apps.driver_zone.serializers import DriverZoneEducationalMaterialRatingSerializer
 from apps.driver_zone.services.completed_materials import (
     complete_educational_material_for_user,
     remove_completed_educational_material_for_user,
-)
-from apps.driver_zone.services.material_ratings import (
-    rate_educational_material_for_user,
-    remove_educational_material_rating_for_user,
 )
 from apps.driver_zone.services.saved_materials import (
     remove_saved_educational_material_for_user,
@@ -97,27 +92,3 @@ class DriverZoneCompletedEducationalMaterialView(APIView):
         post = get_published_educational_material_or_404(post_uuid)
         remove_completed_educational_material_for_user(user=request.user, post=post)
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-@extend_schema(
-    request=DriverZoneEducationalMaterialRatingSerializer,
-    responses={200: DriverZonePostSerializer, 204: None},
-)
-class DriverZoneEducationalMaterialRatingView(APIView):
-    permission_classes = (IsAuthenticated,)
-
-    def post(self, request, post_uuid):
-        post = get_published_educational_material_or_404(post_uuid)
-        serializer = DriverZoneEducationalMaterialRatingSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        rate_educational_material_for_user(
-            user=request.user,
-            post=post,
-            value=serializer.validated_data["value"],
-        )
-        return serialize_driver_zone_post(request=request, post=post)
-
-    def delete(self, request, post_uuid):
-        post = get_published_educational_material_or_404(post_uuid)
-        remove_educational_material_rating_for_user(user=request.user, post=post)
-        return serialize_driver_zone_post(request=request, post=post)

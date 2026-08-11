@@ -4,12 +4,10 @@ import { getBooleanValue, getStringValue } from '@/lib/forms/formData';
 import {
     draftRevisionFormSchema,
     legalUpdateSubscriptionFormSchema,
-    materialRatingFormSchema,
     reminderFormSchema,
     submissionModerationFormSchema,
     type DraftRevisionFormData,
     type LegalUpdateSubscriptionFormData,
-    type MaterialRatingFormData,
     type ReminderFormData,
     type SubmissionModerationFormData,
 } from '../schemas';
@@ -71,18 +69,6 @@ export const getSubmissionModerationInput = (
         action: getStringValue(formData, 'action'),
         rejectionReason: getStringValue(formData, 'rejectionReason'),
         note: getStringValue(formData, 'note'),
-    });
-
-    if (!parsed.success) return { success: false };
-
-    return { success: true, data: parsed.data };
-};
-
-export const getMaterialRatingInput = (
-    formData: FormData,
-): ValidationResult<MaterialRatingFormData> => {
-    const parsed = materialRatingFormSchema.safeParse({
-        value: getStringValue(formData, 'value'),
     });
 
     if (!parsed.success) return { success: false };

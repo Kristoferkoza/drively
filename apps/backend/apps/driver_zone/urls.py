@@ -1,11 +1,9 @@
 from django.urls import path
 
 from apps.driver_zone.views import (
-    DriverZoneCareerGoalListView,
     DriverZoneCompletedEducationalMaterialListView,
     DriverZoneCompletedEducationalMaterialView,
     DriverZoneEditorialDraftView,
-    DriverZoneEducationalMaterialRatingView,
     DriverZoneExamMistakeListView,
     DriverZoneGlossaryTermListView,
     DriverZoneLegalUpdateSubscriptionDetailView,
@@ -18,12 +16,10 @@ from apps.driver_zone.views import (
     DriverZonePostFilterOptionsView,
     DriverZonePostKindListView,
     DriverZonePostListView,
-    DriverZoneRecommendationListView,
     DriverZoneReminderDetailView,
     DriverZoneReminderListCreateView,
     DriverZoneSavedEducationalMaterialListView,
     DriverZoneSavedEducationalMaterialView,
-    DriverZoneUserPreferenceView,
 )
 
 urlpatterns = [
@@ -32,21 +28,6 @@ urlpatterns = [
         "editorial/legal-updates/",
         DriverZoneEditorialDraftView.as_view(),
         name="driver-zone-editorial-draft",
-    ),
-    path(
-        "preferences/",
-        DriverZoneUserPreferenceView.as_view(),
-        name="driver-zone-preferences",
-    ),
-    path(
-        "recommendations/",
-        DriverZoneRecommendationListView.as_view(),
-        name="driver-zone-recommendations",
-    ),
-    path(
-        "career-goals/",
-        DriverZoneCareerGoalListView.as_view(),
-        name="driver-zone-career-goal-list",
     ),
     path(
         "exam-mistakes/",
@@ -77,11 +58,6 @@ urlpatterns = [
         "completed-materials/",
         DriverZoneCompletedEducationalMaterialListView.as_view(),
         name="driver-zone-completed-material-list",
-    ),
-    path(
-        "posts/<uuid:post_uuid>/material-rating/",
-        DriverZoneEducationalMaterialRatingView.as_view(),
-        name="driver-zone-material-rating",
     ),
     path(
         "posts/<uuid:post_uuid>/completed-material/",

@@ -1,6 +1,5 @@
 import { driverZoneRoutes, myCourseRoutes, searchRoutes } from '@/lib/routes';
 
-import type { DriverZoneUserPreferences } from '../../lib/schemas';
 import { getRecommendedActions } from './learnerJourneyRecommendations';
 import { learnerJourneySteps } from './learnerJourneyStaticData';
 import type {
@@ -11,49 +10,35 @@ import type {
     LearnerJourneyStepStatus,
 } from './learnerJourneyTypes';
 
-const getPreferredLicenseCategory = (
-    preferences: DriverZoneUserPreferences,
-): string => {
-    const [firstCategory] = preferences.licenseCategories;
-    return firstCategory ?? 'B';
-};
+/**
+ * Where the learner actually is, read from their course rather than a form.
+ *
+ * This used to run on Driver Zone preferences: the learner declared a stage and
+ * the plan believed them. Two things were wrong with that. A declaration goes
+ * stale the moment somebody passes an exam and does not go back to edit a
+ * settings page, and it made the plan claim knowledge it did not have, since an
+ * empty form and a learner between two lessons produced the same answer.
+ *
+ * The facts are already here: an enrolment exists or it does not, theory has a
+ * done and a required count, practice has hours, and an exam has a status. So
+ * the step is derived, and the page says which fact put the learner there.
+ */
+export interface LearnerJourneyCourseFacts {
+    /** The license category the learner is enrolled for, empty without a course. */
+    category: string;
+    /** The city of the school running the course, empty without a course. */
+    city: string;
+    theory: { done: number; required: number };
+    practice: { done: number; required: number };
+    exams: {
+        examKind: 'INTERNAL' | 'STATE';
+        examType: 'THEORY' | 'PRACTICAL';
+        status: 'SCHEDULED' | 'PASSED' | 'FAILED' | 'CANCELLED';
+    }[];
+}
 
-const hasLearnerJourneyPreferences = (
-    preferences: DriverZoneUserPreferences,
-): boolean => {
-    return Boolean(
-        preferences.city ||
-        preferences.courseStage ||
-        preferences.licenseCategories.length > 0 ||
-        preferences.topics.length > 0 ||
-        preferences.learningCategories.length > 0,
-    );
-};
-
-const getCourseStageLabel = (
-    courseStage: DriverZoneUserPreferences['courseStage'],
-): string => {
-    switch (courseStage) {
-        case 'BEFORE_COURSE':
-            return 'Przed kursem';
-        case 'THEORY_IN_PROGRESS':
-            return 'W trakcie teorii';
-        case 'FIRST_DRIVES':
-            return 'Pierwsze jazdy';
-        case 'BEFORE_INTERNAL_EXAM':
-            return 'Przed egzaminem wewnętrznym';
-        case 'BEFORE_STATE_EXAM':
-            return 'Przed egzaminem państwowym';
-        case 'AFTER_FAILED_EXAM':
-            return 'Po niezdanym egzaminie';
-        case 'AFTER_PASSED_EXAM':
-            return 'Po zdanym egzaminie';
-        case '':
-            return 'Nie ustawiono';
-        default:
-            return 'Nie ustawiono';
-    }
-};
+const isComplete = (part: { done: number; required: number }): boolean =>
+    part.required > 0 && part.done >= part.required;
 
 const getStepTitle = (stepId: string): string => {
     const step = learnerJourneySteps.find((item) => item.id === stepId);
@@ -77,30 +62,65 @@ const getPkkStatusLabel = (activeStepId: string): string => {
     }
 };
 
+/**
+ * Read from the end of the plan backwards: the furthest fact wins.
+ *
+ * A passed state practical exam is the end of this road, so it outranks a
+ * practice counter that nobody closed. A scheduled or failed state exam means
+ * the learner is at the exam whatever the hours say, because that is the thing
+ * standing in front of them.
+ */
 const getLearnerJourneyActiveStepId = (
-    preferences: DriverZoneUserPreferences,
+    facts: LearnerJourneyCourseFacts | null,
 ): string => {
-    const hasCorePreferences = Boolean(
-        preferences.city || preferences.licenseCategories.length > 0,
-    );
+    if (!facts) return 'goal';
 
-    switch (preferences.courseStage) {
-        case 'BEFORE_COURSE':
-            return hasCorePreferences ? 'formalities' : 'goal';
-        case 'THEORY_IN_PROGRESS':
-            return 'theory';
-        case 'FIRST_DRIVES':
-        case 'BEFORE_INTERNAL_EXAM':
-            return 'practice';
-        case 'BEFORE_STATE_EXAM':
-        case 'AFTER_FAILED_EXAM':
-            return 'exam';
-        case 'AFTER_PASSED_EXAM':
-            return 'after-passing';
-        case '':
-            return hasCorePreferences ? 'school' : 'goal';
+    const stateExams = facts.exams.filter((exam) => exam.examKind === 'STATE');
+
+    if (
+        stateExams.some(
+            (exam) => exam.examType === 'PRACTICAL' && exam.status === 'PASSED',
+        )
+    ) {
+        return 'after-passing';
+    }
+
+    if (
+        stateExams.some(
+            (exam) => exam.status === 'SCHEDULED' || exam.status === 'FAILED',
+        )
+    ) {
+        return 'exam';
+    }
+
+    if (isComplete(facts.theory) && isComplete(facts.practice)) {
+        return 'exam';
+    }
+
+    if (facts.practice.done > 0 || isComplete(facts.theory)) {
+        return 'practice';
+    }
+
+    return 'theory';
+};
+
+const getStageDescription = (
+    activeStepId: string,
+    facts: LearnerJourneyCourseFacts | null,
+): string => {
+    if (!facts) return 'zapisz się na kurs, żeby ścieżka ruszyła';
+
+    switch (activeStepId) {
+        case 'theory':
+            return `teoria: ${facts.theory.done} z ${facts.theory.required} godzin`;
+        case 'practice':
+            return `jazdy: ${facts.practice.done} z ${facts.practice.required} godzin`;
+        case 'exam':
+            return 'egzamin państwowy przed Tobą';
+        case 'after-passing':
+            return 'egzamin praktyczny zdany';
         default:
-            return hasCorePreferences ? 'school' : 'goal';
+            return 'na podstawie Twojego kursu';
     }
 };
 
@@ -117,42 +137,34 @@ const getLearnerJourneyProgressPercent = (activeStepId: string): number => {
 };
 
 export const getLearnerJourneyProfile = (
-    preferences: DriverZoneUserPreferences,
+    facts: LearnerJourneyCourseFacts | null,
 ): LearnerJourneyProfile => {
-    const hasPreferences = hasLearnerJourneyPreferences(preferences);
-    const activeStepId = getLearnerJourneyActiveStepId(preferences);
-    const preferredCategory = getPreferredLicenseCategory(preferences);
-    const city = preferences.city || 'Nie ustawiono';
-    const courseStageLabel = getCourseStageLabel(preferences.courseStage);
+    const activeStepId = getLearnerJourneyActiveStepId(facts);
     const activeStepTitle = getStepTitle(activeStepId);
+    const hasCourse = facts !== null;
 
     return {
-        title: hasPreferences
+        title: hasCourse
             ? `Twoja ścieżka: ${activeStepTitle}`
             : 'Start ścieżki kursanta',
-        description: hasPreferences
-            ? 'Ten status korzysta z zapisanych preferencji Strefy kierowcy. Zmienisz go przez aktualizację miasta, kategorii i etapu kursu.'
-            : 'Uzupełnij preferencje, żeby Drively mogło dopasować aktywny krok, region, kategorię prawa jazdy i rekomendowane akcje.',
-        sourceBadge: hasPreferences
-            ? 'Na podstawie preferencji'
-            : 'Uzupełnij preferencje',
+        description: hasCourse
+            ? 'Ten status wynika z Twojego kursu: postępu teorii, godzin jazd i statusu egzaminów. Zmienia się sam, kiedy zmienia się kurs.'
+            : 'Plan jest ten sam dla każdego. Po zapisie na kurs Drively pokaże także, na którym kroku jesteś.',
+        sourceBadge: hasCourse ? 'Na podstawie kursu' : 'Plan bez konta',
         activeStepId,
         progressPercent: getLearnerJourneyProgressPercent(activeStepId),
         statusItems: [
             {
                 label: 'Cel',
-                value: `Prawo jazdy kat. ${preferredCategory}`,
-                description:
-                    preferences.licenseCategories.length > 0
-                        ? 'kategoria zapisana w preferencjach'
-                        : 'domyślny scenariusz startowy Drively',
+                value: `Prawo jazdy kat. ${facts?.category || 'B'}`,
+                description: hasCourse
+                    ? 'kategoria z Twojego kursu'
+                    : 'domyślny scenariusz startowy Drively',
             },
             {
                 label: 'Etap',
-                value: courseStageLabel,
-                description: preferences.courseStage
-                    ? 'etap zapisany w preferencjach'
-                    : 'uzupełnij go, żeby lepiej dopasować ścieżkę',
+                value: activeStepTitle,
+                description: getStageDescription(activeStepId, facts),
             },
             {
                 label: 'PKK',
@@ -161,10 +173,10 @@ export const getLearnerJourneyProfile = (
             },
             {
                 label: 'Region',
-                value: city,
-                description: preferences.city
-                    ? 'miasto zapisane w preferencjach'
-                    : 'uzupełnij miasto w preferencjach',
+                value: facts?.city || 'Nie ustawiono',
+                description: hasCourse
+                    ? 'miasto szkoły prowadzącej kurs'
+                    : 'pojawi się po zapisie na kurs',
             },
         ],
         recommendedActions: getRecommendedActions(activeStepId),
@@ -202,39 +214,11 @@ export const getLearnerJourneyStepStatus = (
     return 'upcoming';
 };
 
-const hasBasicLearnerPreferences = (
-    preferences: DriverZoneUserPreferences,
-): boolean => {
-    return Boolean(
-        preferences.city &&
-        preferences.courseStage &&
-        preferences.licenseCategories.length > 0,
-    );
-};
-
-const getPreferencesChecklistStatus = (
-    preferences: DriverZoneUserPreferences,
-): LearnerJourneyChecklistItemStatus => {
-    return hasBasicLearnerPreferences(preferences) ? 'completed' : 'active';
-};
-
 const getStepChecklistStatus = (
     stepId: string,
     activeStepId: string,
-    preferencesCompleted: boolean,
-): LearnerJourneyChecklistItemStatus => {
-    const stepStatus = getLearnerJourneyStepStatus(stepId, activeStepId);
-
-    if (stepStatus === 'completed') {
-        return 'completed';
-    }
-
-    if (stepStatus === 'active') {
-        return preferencesCompleted ? 'active' : 'upcoming';
-    }
-
-    return 'upcoming';
-};
+): LearnerJourneyChecklistItemStatus =>
+    getLearnerJourneyStepStatus(stepId, activeStepId);
 
 const getFirstActiveChecklistItemTitle = (
     items: LearnerJourneyChecklistItem[],
@@ -245,115 +229,75 @@ const getFirstActiveChecklistItemTitle = (
 };
 
 export const getLearnerJourneyChecklist = (
-    preferences: DriverZoneUserPreferences,
     activeStepId: string,
-): LearnerJourneyChecklistItem[] => {
-    const preferencesCompleted = hasBasicLearnerPreferences(preferences);
-
-    return [
-        {
-            id: 'preferences',
-            title: 'Ustaw preferencje ścieżki',
-            description:
-                'Wybierz kategorię, miasto oraz etap kursu, żeby kolejne sekcje Strefy Kierowcy działały na wspólnym kontekście.',
-            status: getPreferencesChecklistStatus(preferences),
-            action: {
-                label: 'Przejdź do preferencji',
-                href: driverZoneRoutes.preferences.format(),
-            },
+): LearnerJourneyChecklistItem[] => [
+    {
+        id: 'formalities',
+        title: 'Przejdź przez formalności i PKK',
+        description:
+            'Sprawdź dokumenty, badanie lekarskie, zdjęcie oraz profil kandydata na kierowcę przed zapisem do szkoły.',
+        status: getStepChecklistStatus('formalities', activeStepId),
+        action: {
+            label: 'Otwórz formalności',
+            href: driverZoneRoutes.formalities.format(),
         },
-        {
-            id: 'formalities',
-            title: 'Przejdź przez formalności i PKK',
-            description:
-                'Sprawdź dokumenty, badanie lekarskie, zdjęcie oraz profil kandydata na kierowcę przed zapisem do szkoły.',
-            status: getStepChecklistStatus(
-                'formalities',
-                activeStepId,
-                preferencesCompleted,
-            ),
-            action: {
-                label: 'Otwórz formalności',
-                href: driverZoneRoutes.formalities.format(),
-            },
+    },
+    {
+        id: 'school',
+        title: 'Porównaj i wybierz szkołę jazdy',
+        description:
+            'Porównaj szkoły w Twojej okolicy pod kątem lokalizacji, opinii, oferty, cen oraz dostępności.',
+        status: getStepChecklistStatus('school', activeStepId),
+        action: {
+            label: 'Szukaj szkół',
+            href: searchRoutes.schools.format(),
         },
-        {
-            id: 'school',
-            title: 'Porównaj i wybierz szkołę jazdy',
-            description:
-                'Porównaj szkoły w Twojej okolicy pod kątem lokalizacji, opinii, oferty, cen oraz dostępności.',
-            status: getStepChecklistStatus(
-                'school',
-                activeStepId,
-                preferencesCompleted,
-            ),
-            action: {
-                label: 'Szukaj szkół',
-                href: searchRoutes.schools.format(),
-            },
+    },
+    {
+        id: 'theory',
+        title: 'Ułóż plan nauki teorii',
+        description:
+            'Połącz materiały edukacyjne, powtórki i codzienny czas nauki, żeby nie zostawiać testów na ostatni tydzień.',
+        status: getStepChecklistStatus('theory', activeStepId),
+        action: {
+            label: 'Otwórz materiały',
+            href: driverZoneRoutes.educationalMaterials.format(),
         },
-        {
-            id: 'theory',
-            title: 'Ułóż plan nauki teorii',
-            description:
-                'Połącz materiały edukacyjne, powtórki i codzienny czas nauki, żeby nie zostawiać testów na ostatni tydzień.',
-            status: getStepChecklistStatus(
-                'theory',
-                activeStepId,
-                preferencesCompleted,
-            ),
-            action: {
-                label: 'Otwórz narzędzia',
-                href: driverZoneRoutes.tools.format(),
-            },
+    },
+    {
+        id: 'practice',
+        title: 'Kontroluj postęp jazd',
+        description:
+            'Zapisuj tematy do powtórki, pytania do instruktora i obszary, które trzeba przećwiczyć przed egzaminem.',
+        status: getStepChecklistStatus('practice', activeStepId),
+        action: {
+            label: 'Przejdź do kursów',
+            href: myCourseRoutes.list.format(),
         },
-        {
-            id: 'practice',
-            title: 'Kontroluj postęp jazd',
-            description:
-                'Zapisuj tematy do powtórki, pytania do instruktora i obszary, które trzeba przećwiczyć przed egzaminem.',
-            status: getStepChecklistStatus(
-                'practice',
-                activeStepId,
-                preferencesCompleted,
-            ),
-            action: {
-                label: 'Przejdź do kursów',
-                href: myCourseRoutes.list.format(),
-            },
+    },
+    {
+        id: 'exam',
+        title: 'Sprawdź gotowość do WORD',
+        description:
+            'Przejdź przez najczęstsze błędy, rzeczy do zabrania, stres i ostatnią jazdę kontrolną.',
+        status: getStepChecklistStatus('exam', activeStepId),
+        action: {
+            label: 'Przygotuj egzamin',
+            href: driverZoneRoutes.exam.format(),
         },
-        {
-            id: 'exam',
-            title: 'Sprawdź gotowość do WORD',
-            description:
-                'Przejdź przez najczęstsze błędy, rzeczy do zabrania, stres i ostatnią jazdę kontrolną.',
-            status: getStepChecklistStatus(
-                'exam',
-                activeStepId,
-                preferencesCompleted,
-            ),
-            action: {
-                label: 'Przygotuj egzamin',
-                href: driverZoneRoutes.exam.format(),
-            },
+    },
+    {
+        id: 'after-passing',
+        title: 'Zadbaj o etap po zdaniu',
+        description:
+            'Sprawdź odbiór dokumentu, pierwsze samodzielne jazdy, przypomnienia i podstawowe koszty świeżego kierowcy.',
+        status: getStepChecklistStatus('after-passing', activeStepId),
+        action: {
+            label: 'Zobacz etap po zdaniu',
+            href: driverZoneRoutes.afterPassing.format(),
         },
-        {
-            id: 'after-passing',
-            title: 'Zadbaj o etap po zdaniu',
-            description:
-                'Sprawdź odbiór dokumentu, pierwsze samodzielne jazdy, przypomnienia i podstawowe koszty świeżego kierowcy.',
-            status: getStepChecklistStatus(
-                'after-passing',
-                activeStepId,
-                preferencesCompleted,
-            ),
-            action: {
-                label: 'Zobacz etap po zdaniu',
-                href: driverZoneRoutes.afterPassing.format(),
-            },
-        },
-    ];
-};
+    },
+];
 
 export const getLearnerJourneyChecklistSummary = (
     items: LearnerJourneyChecklistItem[],

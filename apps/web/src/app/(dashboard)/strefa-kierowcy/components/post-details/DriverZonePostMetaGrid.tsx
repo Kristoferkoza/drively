@@ -8,7 +8,6 @@ import {
     Gauge,
     Globe2,
     MapPin,
-    Star,
     TimerReset,
     UserRound,
 } from 'lucide-react';
@@ -28,10 +27,6 @@ export const DriverZonePostMetaGrid = ({
     post,
 }: DriverZonePostMetaGridProps) => {
     const displayAuthor = post.organizationName || post.authorName;
-    const ratingSummary =
-        post.ratingCount > 0
-            ? `Ocena ${post.ratingAverage.toFixed(1)} (${post.ratingCount})`
-            : 'Brak ocen';
     const priceSummary = getDriverZoneMaterialPriceSummary(post);
 
     return (
@@ -86,12 +81,6 @@ export const DriverZonePostMetaGrid = ({
             {post.kind === 'LEGAL_UPDATE' && (
                 <DriverZoneDetailInfoItem icon={FileCheck2}>
                     Aktualizacja {formatDate(post.updatedAt)}
-                </DriverZoneDetailInfoItem>
-            )}
-
-            {post.kind === 'EDUCATIONAL_MATERIAL' && (
-                <DriverZoneDetailInfoItem icon={Star}>
-                    {ratingSummary}
                 </DriverZoneDetailInfoItem>
             )}
 

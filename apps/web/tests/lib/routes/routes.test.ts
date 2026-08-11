@@ -178,20 +178,8 @@ describe('application route builders', () => {
             '/strefa-kierowcy/materialy',
         );
         assert.equal(
-            driverZoneRoutes.materialComparison.format(),
-            '/strefa-kierowcy/narzedzia/porownywarka-materialow',
-        );
-        assert.equal(
-            driverZoneRoutes.forMe.format(),
-            '/strefa-kierowcy/dla-mnie',
-        );
-        assert.equal(
             driverZoneRoutes.legalUpdates.format(),
             '/strefa-kierowcy/aktualnosci',
-        );
-        assert.equal(
-            driverZoneRoutes.careerRequirementCalculator.format(),
-            '/strefa-kierowcy/kariera-kierowcy/kalkulator',
         );
         assert.equal(
             driverZoneRoutes.educationalMaterialDetails.format({

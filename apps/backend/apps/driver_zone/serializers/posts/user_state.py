@@ -28,9 +28,3 @@ class DriverZonePostUserStateMixin:
             return False
 
         return post.pk in (self.context.get("completed_post_ids") or ())
-
-    def get_myRating(self, post):
-        if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
-            return None
-
-        return (self.context.get("material_rating_values") or {}).get(post.pk)

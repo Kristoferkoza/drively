@@ -6,11 +6,6 @@ export {
     type DriverZoneSubmissionRejectionReason,
 } from './schemas/enums';
 export {
-    driverZoneCareerGoalsResponseSchema,
-    type DriverZoneCareerGoal,
-    type DriverZoneCareerGoalCostLevel,
-} from './schemas/careerGoals';
-export {
     driverZoneExamMistakesResponseSchema,
     type DriverZoneExamMistake,
 } from './schemas/examMistakes';
@@ -28,11 +23,6 @@ export {
     type LegalUpdateSubscriptionFormState,
 } from './schemas/legalUpdateSubscriptions';
 export {
-    driverZoneRecommendationsResponseSchema,
-    type DriverZoneRecommendationsResponse,
-    type DriverZoneRecommendationSection,
-} from './schemas/recommendations';
-export {
     driverZoneReminderSchema,
     driverZoneRemindersResponseSchema,
     reminderFormSchema,
@@ -41,10 +31,6 @@ export {
     type ReminderFormField,
     type ReminderFormState,
 } from './schemas/reminders';
-export {
-    driverZoneUserPreferencesSchema,
-    type DriverZoneUserPreferences,
-} from './schemas/preferences';
 export {
     driverZoneModerationStatsSchema,
     driverZoneModerationSubmissionQueueResponseSchema,
@@ -66,10 +52,8 @@ export {
 } from './schemas/posts';
 export { type DriverZoneFilterOption } from './schemas/shared';
 export {
-    materialRatingFormSchema,
     draftRevisionFormSchema,
     submissionModerationFormSchema,
-    type MaterialRatingFormData,
     type SubmissionModerationFormData,
     type SubmissionModerationFormField,
     type DraftRevisionFormData,

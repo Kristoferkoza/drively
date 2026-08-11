@@ -6,7 +6,6 @@ from .legal_update_subscriptions import (
 from .materials import (
     DriverZoneCompletedEducationalMaterialListView,
     DriverZoneCompletedEducationalMaterialView,
-    DriverZoneEducationalMaterialRatingView,
     DriverZoneSavedEducationalMaterialListView,
     DriverZoneSavedEducationalMaterialView,
 )
@@ -17,7 +16,6 @@ from .moderation import (
     DriverZoneModerationSubmissionQueueView,
 )
 from .options import (
-    DriverZoneCareerGoalListView,
     DriverZoneExamMistakeListView,
     DriverZoneGlossaryTermListView,
     DriverZonePostFilterOptionsView,
@@ -27,8 +25,6 @@ from .posts import (
     DriverZonePostDetailView,
     DriverZonePostListView,
 )
-from .preferences import DriverZoneUserPreferenceView
-from .recommendations import DriverZoneRecommendationListView
 from .reminders import (
     DriverZoneReminderDetailView,
     DriverZoneReminderListCreateView,
@@ -37,10 +33,8 @@ from .reminders import (
 __all__ = [
     "DriverZoneEditorialDraftView",
     "DriverZoneModerationReviseSubmissionView",
-    "DriverZoneCareerGoalListView",
     "DriverZoneCompletedEducationalMaterialListView",
     "DriverZoneCompletedEducationalMaterialView",
-    "DriverZoneEducationalMaterialRatingView",
     "DriverZoneExamMistakeListView",
     "DriverZoneGlossaryTermListView",
     "DriverZoneLegalUpdateSubscriptionDetailView",
@@ -52,8 +46,6 @@ __all__ = [
     "DriverZonePostFilterOptionsView",
     "DriverZonePostKindListView",
     "DriverZonePostListView",
-    "DriverZoneRecommendationListView",
-    "DriverZoneUserPreferenceView",
     "DriverZoneReminderDetailView",
     "DriverZoneReminderListCreateView",
     "DriverZoneSavedEducationalMaterialListView",

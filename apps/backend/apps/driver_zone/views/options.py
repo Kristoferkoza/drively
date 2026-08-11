@@ -5,33 +5,18 @@ from rest_framework.views import APIView
 
 from apps.common.throttling import AtomicScopedRateThrottle
 from apps.driver_zone.constants import PUBLIC_CONTENT_THROTTLE_SCOPE
-from apps.driver_zone.selectors.career_goals import (
-    get_active_driver_zone_career_goals,
-)
 from apps.driver_zone.selectors.exam_mistakes import (
     get_active_driver_zone_exam_mistakes,
 )
 from apps.driver_zone.selectors.glossary import get_active_driver_zone_glossary_terms
 from apps.driver_zone.selectors.posts import get_driver_zone_filter_options
 from apps.driver_zone.serializers import (
-    DriverZoneCareerGoalListSerializer,
     DriverZoneExamMistakeListSerializer,
     DriverZoneGlossaryTermListSerializer,
     DriverZonePostFilterOptionsSerializer,
     DriverZonePostKindListSerializer,
     get_driver_zone_kind_payload,
 )
-
-
-@extend_schema(responses=DriverZoneCareerGoalListSerializer)
-class DriverZoneCareerGoalListView(APIView):
-    permission_classes = (IsAuthenticated,)
-
-    def get(self, request):
-        serializer = DriverZoneCareerGoalListSerializer(
-            {"items": get_active_driver_zone_career_goals()},
-        )
-        return Response(serializer.data)
 
 
 @extend_schema(responses=DriverZoneExamMistakeListSerializer)

@@ -54,8 +54,8 @@ donikąd.
 Na publicznej wersji strony nie ma przycisków „Zapisz" i „Przerobione". To nie
 jest okrojona treść, tylko brak akcji, które bez konta nie mają co zapisać.
 
-Za logowaniem zostają „Dla mnie", preferencje, zapisane, przerobione, kolejka
-redakcyjna, przypomnienia okresu próbnego oraz powiadomienia o aktualnościach (subskrypcja zapisuje się na koncie, więc bez
+Za logowaniem zostają zapisane, przerobione, kolejka redakcyjna,
+przypomnienia okresu próbnego oraz powiadomienia o aktualnościach (subskrypcja zapisuje się na koncie, więc bez
 konta nie ma czego zapisać).
 
 Strona glowna to punkt startowy. Pokazuje spersonalizowany podglad Twojej drogi
@@ -70,10 +70,7 @@ Kafle na stronie glownej prowadza do:
 - **Materialy** - dodatkowe filmy, poradniki, checklisty i materialy do nauki od instruktorow i tworcow zewnetrznych.
 - **Aktualnosci** - zmiany prawne i przepisy, publikowane przez redakcje Drively.
 - **Droga do prawa jazdy** - Twoja sciezka krok po kroku, od wyboru kategorii do pierwszych dni po egzaminie.
-- **Poradniki tematyczne** - Egzamin, Formalnosci, Kariera kierowcy i Po zdaniu.
-- **Narzedzia** - kalkulatory, checklisty i generatory pomagajace w nauce i przygotowaniu.
-- **Dla mnie** - rekomendacje dopasowane do Ciebie.
-- **Preferencje** - ustawienia, ktore zasilaja rekomendacje i podglad Twojej drogi.
+- **Poradniki tematyczne** - Egzamin, Formalnosci i Po zdaniu.
 
 ## Przegladanie tresci
 
@@ -83,8 +80,7 @@ pozostale filtry chowaja sie w bocznym panelu z licznikiem aktywnych filtrow i
 opcja ich wyczyszczenia.
 
 Sortowac mozna wg **Najnowsze** (domyslnie), **Polecane** (najpierw tresci
-wyroznione przez Drively) i **Najpopularniejsze**. Materialy maja dodatkowo
-**Najwyzej oceniane**.
+wyroznione przez Drively) i **Najpopularniejsze**.
 
 Filtry zalezne od sekcji:
 
@@ -103,7 +99,6 @@ Przy materiale mozesz:
 
 - **Zapisac** go na pozniej - masz osobna liste zapisanych materialow.
 - **Oznaczyc jako przerobiony** - masz osobna liste przerobionych; zapisanie i przerobienie sa niezalezne.
-- **Ocenic** w skali 1-5; przy materiale widac srednia ocen i liczbe glosow.
 
 Materiał czyta się na miejscu. Nie ma z niego wyjścia do cudzego serwisu i nie
 ma profilu zewnętrznego autora: te dwa przyciski prowadziły do adresu, którego
@@ -112,9 +107,7 @@ materiał jest tekstem redakcji Drively.
 
 Czesc materialow jest platna lub czesciowo platna (freemium). Te sprzedawane
 przez Drively kupisz od razu w strefie. Aktywny dostep premium odblokowuje
-platne materialy premium oferowane przez Drively. W **Narzedziach** jest tez
-porownywarka materialow platnych i darmowych - po cenie, typie, autorze, ocenie
-i czasie nauki.
+platne materialy premium oferowane przez Drively.
 
 ## Aktualnosci prawne
 
@@ -137,9 +130,14 @@ kryteriow: kategoria, miasto, zakres, poziom wplywu albo tylko wazne alerty.
 Ta czesc prowadzi Cie przez cala sciezke krok po kroku: od wyboru kategorii,
 przez PKK i wybor szkoly, teorie i praktyke, az po przygotowanie do egzaminu w
 WORD i pierwsze kroki po zdaniu. Widzisz swoj aktualny etap, procent postepu,
-nastepny punkt z listy zadan i polecane akcje. Etap i postep sa liczone na
-podstawie Twoich preferencji, dlatego podglad na stronie glownej strefy jest
-spersonalizowany.
+nastepny punkt z listy zadan i polecane akcje.
+
+Etap **wynika z Twojego kursu**, nie z ustawien: z postepu teorii, godzin jazd i
+statusu egzaminow panstwowych. Zdany egzamin praktyczny konczy sciezke, a
+zaplanowany albo niezdany stawia Cie na kroku egzaminu niezaleznie od licznika
+godzin, bo to jest rzecz, ktora masz przed soba. Egzamin wewnetrzny jest
+sprawdzeniem szkoly i nie przesuwa sciezki. Bez zapisu na kurs widzisz sam plan,
+ten sam dla kazdego.
 
 ## Poradniki tematyczne
 
@@ -148,20 +146,7 @@ wokol jednego tematu:
 
 - **Egzamin** - checklisty egzaminacyjne, materialy do teorii i praktyki, najczestsze bledy, plan na ostatni tydzien i istotne zmiany prawne.
 - **Formalnosci** - kroki PKK i WORD, checklisty formalne, co robic po wyniku oraz krotki slowniczek pojec (m.in. PKK, WORD, OSK).
-- **Kariera kierowcy** - dla przyszlych kierowcow zawodowych: porownanie sciezek, dodatkowe kwalifikacje, materialy dla poczatkujacych, a takze kalkulator wymagan (kategorie, kwalifikacje, dokumenty, badania i kolejne kroki dla wybranego celu).
 - **Po zdaniu** - odbior dokumentow, pierwszy samochod, eksploatacja, bezpieczna jazda i slowniczek dla swiezego kierowcy.
-
-## Narzedzia
-
-Narzedzia dzialaja lokalnie w przegladarce i nie wymagaja zapisu na serwerze:
-
-- kalkulatory kosztow,
-- interaktywna checklista kursanta z zapamietanym postepem,
-- symulacja gotowosci do egzaminu,
-- planer nauki teorii,
-- pomocnik planu jazd przed egzaminem,
-- generator pytan do instruktora,
-- porownywarka materialow.
 
 ## Przypomnienia
 
@@ -171,16 +156,6 @@ wlasny termin. Ustawiasz, na ile dni wczesniej chcesz dostac powiadomienie.
 Przypomnienie mozna wstrzymac, oznaczyc jako wykonane albo usunac. Przypomnienia
 cykliczne po wykonaniu same przesuwaja sie na kolejny termin. Powiadomienia
 trafiaja do skrzynki.
-
-## Dla mnie i preferencje
-
-W **Preferencjach** ustawiasz miasto, etap kursu, kategorie prawa jazdy,
-preferowane tematy i kategorie nauki. Mozesz tez wlaczyc powiadomienia
-z rekomendacjami.
-
-Strona **Dla mnie** na podstawie preferencji zbiera dwie sekcje: materialy
-dopasowane do etapu i tematow nauki oraz lokalne albo tematyczne zmiany prawne.
-Raz w tygodniu mozesz dostac w skrzynce podsumowanie nowych dopasowanych tresci.
 
 ## Redakcja aktualności prawnych
 

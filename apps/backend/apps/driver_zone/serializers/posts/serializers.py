@@ -144,15 +144,7 @@ class DriverZonePostSerializer(
     authorPublishedMaterialsCount = serializers.SerializerMethodField()
     isSaved = serializers.SerializerMethodField()
     isCompleted = serializers.SerializerMethodField()
-    ratingAverage = serializers.DecimalField(
-        source="rating_average",
-        max_digits=3,
-        decimal_places=2,
-        coerce_to_string=False,
-    )
-    ratingCount = serializers.IntegerField(source="rating_count")
     viewCount = serializers.IntegerField(source="view_count")
-    myRating = serializers.SerializerMethodField()
     isFeatured = serializers.BooleanField(source="is_featured")
     tags = DriverZoneTagSerializer(many=True)
     publishedAt = serializers.DateTimeField(source="published_at", allow_null=True)
@@ -228,10 +220,7 @@ class DriverZonePostSerializer(
             "authorPublishedMaterialsCount",
             "isSaved",
             "isCompleted",
-            "ratingAverage",
-            "ratingCount",
             "viewCount",
-            "myRating",
             "isFeatured",
             "tags",
             "publishedAt",

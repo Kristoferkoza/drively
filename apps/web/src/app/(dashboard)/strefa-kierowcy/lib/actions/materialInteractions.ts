@@ -2,13 +2,10 @@ import { revalidatePaths } from '@/lib/actions';
 
 import {
     completeMaterialService,
-    rateMaterialService,
     removeCompletedMaterialService,
-    removeMaterialRatingService,
     removeSavedMaterialService,
     saveMaterialService,
 } from '../api';
-import { getMaterialRatingInput } from './parsers';
 import { getMaterialProgressRevalidationPaths } from './revalidationPaths';
 
 export const saveMaterial = async (
@@ -40,24 +37,5 @@ export const removeCompletedMaterial = async (
     _formData?: FormData,
 ): Promise<void> => {
     await removeCompletedMaterialService(postUuid);
-    revalidatePaths(getMaterialProgressRevalidationPaths(postUuid));
-};
-
-export const rateMaterial = async (
-    postUuid: string,
-    formData: FormData,
-): Promise<void> => {
-    const parsed = getMaterialRatingInput(formData);
-    if (!parsed.success) return;
-
-    await rateMaterialService(postUuid, parsed.data);
-    revalidatePaths(getMaterialProgressRevalidationPaths(postUuid));
-};
-
-export const removeMaterialRating = async (
-    postUuid: string,
-    _formData?: FormData,
-): Promise<void> => {
-    await removeMaterialRatingService(postUuid);
     revalidatePaths(getMaterialProgressRevalidationPaths(postUuid));
 };

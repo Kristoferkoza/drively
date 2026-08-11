@@ -7,12 +7,9 @@ import {
     driverZoneLegalUpdateSubscriptionSchema,
     driverZonePostSchema,
     driverZoneReminderSchema,
-    driverZoneUserPreferencesSchema,
     type DriverZoneLegalUpdateSubscription,
     type DriverZonePost,
     type DriverZoneReminder,
-    type DriverZoneUserPreferences,
-    type MaterialRatingFormData,
 } from '../schemas';
 import { ensureDriverZoneMutationResponse } from './errors';
 
@@ -58,32 +55,6 @@ export const removeCompletedMaterialService = async (
     );
 
     await ensureDriverZoneMutationResponse(response);
-};
-
-export const rateMaterialService = async (
-    postUuid: string,
-    input: MaterialRatingFormData,
-): Promise<DriverZonePost> => {
-    const response = await api.post(
-        driverZoneApiPaths.materialRating.format({ postUuid }),
-        input,
-    );
-
-    await ensureDriverZoneMutationResponse(response);
-
-    return driverZonePostSchema.parse(await response.json());
-};
-
-export const removeMaterialRatingService = async (
-    postUuid: string,
-): Promise<DriverZonePost> => {
-    const response = await api.del(
-        driverZoneApiPaths.materialRating.format({ postUuid }),
-    );
-
-    await ensureDriverZoneMutationResponse(response);
-
-    return driverZonePostSchema.parse(await response.json());
 };
 
 export interface DriverZoneLegalUpdateSubscriptionInput {
@@ -201,29 +172,4 @@ export const deleteReminderService = async (
         response,
         'Nie udało się usunąć przypomnienia.',
     );
-};
-
-export interface DriverZoneUserPreferencesInput {
-    city?: string;
-    courseStage?: string;
-    licenseCategories?: string[];
-    topics?: string[];
-    learningCategories?: string[];
-    notifyAboutRecommendations?: boolean;
-}
-
-export const updateDriverZoneUserPreferencesService = async (
-    input: DriverZoneUserPreferencesInput,
-): Promise<DriverZoneUserPreferences> => {
-    const response = await api.patch(
-        driverZoneApiPaths.preferences.format(),
-        input,
-    );
-
-    await ensureDriverZoneMutationResponse(
-        response,
-        'Nie udało się zapisać preferencji Strefy kierowcy.',
-    );
-
-    return driverZoneUserPreferencesSchema.parse(await response.json());
 };

@@ -10,6 +10,7 @@ import { LearnerJourneyChecklistPanel } from '@/app/(dashboard)/strefa-kierowcy/
 import { LearnerJourneyMetricGrid } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyMetricGrid';
 import { LearnerJourneyStatusPanel } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyStatusPanel';
 import { LearnerJourneyStepCard } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyStepCard';
+import { getLearnerJourneyCourseFacts } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyCourseFacts';
 import {
     getLearnerJourneyChecklist,
     getLearnerJourneyChecklistSummary,
@@ -19,7 +20,6 @@ import {
     learnerJourneyPrimaryActions,
     learnerJourneySteps,
 } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyData';
-import { getDriverZoneUserPreferences } from '@/app/(dashboard)/strefa-kierowcy/lib/api';
 import { driverZoneRoutes, searchRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUserOptional } from '@/server/auth/user';
@@ -42,15 +42,12 @@ const LearnerJourneyPage = async () => {
      * than ISR, which is the price of not having two copies of the same plan.
      */
     const viewer = await getCurrentUserOptional();
-    const preferences = viewer ? await getDriverZoneUserPreferences() : null;
-    const learnerJourneyProfile = preferences
-        ? getLearnerJourneyProfile(preferences)
+    const courseFacts = viewer ? await getLearnerJourneyCourseFacts() : null;
+    const learnerJourneyProfile = viewer
+        ? getLearnerJourneyProfile(courseFacts)
         : null;
-    const learnerJourneyChecklist = preferences
-        ? getLearnerJourneyChecklist(
-              preferences,
-              learnerJourneyProfile!.activeStepId,
-          )
+    const learnerJourneyChecklist = learnerJourneyProfile
+        ? getLearnerJourneyChecklist(learnerJourneyProfile.activeStepId)
         : null;
     const learnerJourneyChecklistSummary = learnerJourneyChecklist
         ? getLearnerJourneyChecklistSummary(learnerJourneyChecklist)

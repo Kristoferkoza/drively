@@ -9,7 +9,6 @@ jazdy i nowosci w Strefie kierowcy. Strona: **Powiadomienia**.
 - **Przypomnienia o jazdach** - o nadchodzacej jezdzie (np. "Twoja jazda rozpocznie sie jutro").
 - **Przypomnienia o terminach** - prywatne przypomnienia kierowcy, ktore sam sobie ustawiles.
 - **Strefa kierowcy - aktualnosci prawne** - nowe aktualnosci pasujace do zapisanych powiadomien. Wazne zmiany przychodza jako pilne, wyroznione ostrzezeniem.
-- **Strefa kierowcy - tygodniowy przeglad** - raz w tygodniu podsumowanie nowych rekomendowanych materialow i aktualnosci prawnych z ostatnich 7 dni.
 
 Kazde powiadomienie ma tytul i tresc, a jesli jest dokad przejsc - przycisk
 prowadzacy prosto do sprawy (np. do kursu, aktualnosci prawnej albo listy przypomnien).
@@ -35,7 +34,6 @@ i na dolnym pasku na telefonie. Plakietka aktualizuje sie od razu, gdy cos przec
 Czesc powiadomien zalezy od Twoich wlasnych ustawien:
 
 - **Zapisane aktualnosci prawne** - powiadomienia o zmianach przychodza z tematow, ktore obserwujesz.
-- **Tygodniowy przeglad** - dostajesz go tylko wtedy, gdy w ustawieniach Strefy kierowcy masz wlaczone powiadomienia o rekomendacjach.
 - **Prywatne przypomnienia** - sam ustawiasz, o czym i kiedy chcesz dostac przypomnienie.
 
 Sposob dostarczania (e-mail, push, SMS) i ogolne rodzaje powiadomien wlaczasz

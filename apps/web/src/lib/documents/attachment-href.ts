@@ -10,7 +10,7 @@ const ALLOWED_ATTACHMENT_PATHS = [
     /^\/api\/v1\/schools\/my-courses\/[0-9a-f-]{36}\/documents\/[0-9a-f-]{36}\/attachments\/[0-9a-f-]{36}\/$/i,
 ];
 
-export const PROXY_PREFIX = '/api/dokumenty';
+const PROXY_PREFIX = '/api/dokumenty';
 const API_PREFIX = '/api/v1/schools';
 
 export const isAllowedAttachmentPath = (path: string): boolean =>

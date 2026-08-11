@@ -5,10 +5,6 @@ from apps.driver_zone.choices import DriverZonePostKind
 from .common import DriverZoneFilterOptionSerializer
 
 
-class DriverZoneEducationalMaterialRatingSerializer(serializers.Serializer):
-    value = serializers.IntegerField(min_value=1, max_value=5)
-
-
 class DriverZonePostKindSerializer(serializers.Serializer):
     value = serializers.CharField()
     label = serializers.CharField()

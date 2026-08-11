@@ -21,7 +21,7 @@ POSTS_URL = "/api/v1/driver-zone/posts/"
 GLOSSARY_URL = "/api/v1/driver-zone/glossary/"
 EXAM_MISTAKES_URL = "/api/v1/driver-zone/exam-mistakes/"
 FILTER_OPTIONS_URL = "/api/v1/driver-zone/post-filters/"
-PREFERENCES_URL = "/api/v1/driver-zone/preferences/"
+MODERATION_QUEUE_URL = "/api/v1/driver-zone/moderation/submissions/"
 
 
 @pytest.fixture(autouse=True)
@@ -100,8 +100,8 @@ def test_a_guest_gets_the_content_and_none_of_the_state(article):
     assert item["isCompleted"] is False
 
 
-def test_reading_did_not_open_the_personal_endpoints():
-    assert APIClient().get(PREFERENCES_URL).status_code == 401
+def test_reading_did_not_open_the_staff_endpoints():
+    assert APIClient().get(MODERATION_QUEUE_URL).status_code == 401
 
 
 def test_a_guest_still_cannot_write(article):

@@ -2,7 +2,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 
 import type { DriverZonePost } from '../lib/schemas';
-import { MaterialRatingControl } from './MaterialRatingControl';
 import { ContentFreshnessNotice } from './post-details/ContentFreshnessNotice';
 import { DriverZonePostBadges } from './post-details/DriverZonePostBadges';
 import { DriverZonePostMetaGrid } from './post-details/DriverZonePostMetaGrid';
@@ -48,14 +47,6 @@ export const DriverZonePostDetails = ({
                 <EducationalMaterialStructuredDetails post={post} />
 
                 <LegalUpdateStructuredDetails post={post} />
-
-                {showPersonalActions &&
-                    post.kind === 'EDUCATIONAL_MATERIAL' && (
-                        <MaterialRatingControl
-                            postUuid={post.uuid}
-                            myRating={post.myRating}
-                        />
-                    )}
 
                 <DriverZonePostResourceBox
                     post={post}

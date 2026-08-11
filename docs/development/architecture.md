@@ -248,7 +248,7 @@ defaults to enabled (visible).
 Per the owner decision (2026-07-17, `L26-DZ-01`), turning the `driverZone`
 flag off scopes the module down to the learner journey ("Droga do prawa
 jazdy") and approved contextual materials; the rest of `/strefa-kierowcy`
-(hub, aktualności, kariera kierowcy, kolejka redakcyjna)
+(hub, aktualności, kolejka redakcyjna)
 is hidden. Both enforcement points read `isModuleEnabled('driverZone')`:
 
 - navigation, the `driverZone` entry in

@@ -19,9 +19,7 @@ import type {
     SchoolAreaKey,
     SchoolLessonTabKey,
     SchoolOperationTabKey,
-    SchoolQualityTabKey,
     SchoolTabDefinition,
-    SchoolVehicleTabKey,
 } from './schoolAreaNavigationTypes';
 
 export {
@@ -146,13 +144,3 @@ export const canAccessLessonTab = (
     policy: SchoolPolicy,
     tab: SchoolLessonTabKey,
 ): boolean => canAccessTab(policy, schoolLessonTabDefinitions, tab);
-
-export const canAccessVehicleTab = (
-    policy: SchoolPolicy,
-    tab: SchoolVehicleTabKey,
-): boolean => canAccessTab(policy, schoolVehicleTabDefinitions, tab);
-
-export const canAccessQualityTab = (
-    policy: SchoolPolicy,
-    tab: SchoolQualityTabKey,
-): boolean => canAccessTab(policy, schoolQualityTabDefinitions, tab);

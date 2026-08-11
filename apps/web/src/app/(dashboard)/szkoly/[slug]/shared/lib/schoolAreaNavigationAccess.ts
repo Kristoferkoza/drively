@@ -2,8 +2,6 @@ import { schoolRoutes } from '@/lib/routes';
 import { hasCapability, hasSchoolModule } from '@/lib/work-permissions/access';
 import type { SchoolPolicy } from '@/lib/work-permissions/access';
 
-import type { SchoolFinanceTabKey } from './schoolAreaNavigationTypes';
-
 // Navigation gating asks the backend's resolved capability set (ABAC-04); only
 // single permission keys, layer-1 primitives the backend emits verbatim, are
 // read straight off the permission map. Hiding a tile is still not a security
@@ -62,21 +60,6 @@ export const canAccessQualityArea = ({ capabilities }: SchoolPolicy) =>
 export const canAccessFinanceOffer = (policy: SchoolPolicy) =>
     canAccessFinanceArea(policy) ||
     hasCapability(policy.capabilities, 'pricing:view');
-
-export const canAccessFinanceTab = (
-    policy: SchoolPolicy,
-    tab: SchoolFinanceTabKey,
-) => {
-    switch (tab) {
-        case 'overview':
-        case 'payments':
-        case 'settlements':
-        case 'instructorPayouts':
-            return canAccessFinanceArea(policy);
-        case 'offer':
-            return canAccessFinanceOffer(policy);
-    }
-};
 
 export const getDefaultFinanceAreaHref = (
     schoolSlug: string,

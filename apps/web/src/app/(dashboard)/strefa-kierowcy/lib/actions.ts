@@ -1,7 +1,5 @@
 'use server';
 
-import type { FormState } from '@/types/formState';
-
 import {
     createLegalUpdateSubscription as createLegalUpdateSubscriptionAction,
     deleteLegalUpdateSubscription as deleteLegalUpdateSubscriptionAction,
@@ -9,9 +7,7 @@ import {
 } from './actions/legalUpdateSubscriptions';
 import {
     completeMaterial as completeMaterialAction,
-    rateMaterial as rateMaterialAction,
     removeCompletedMaterial as removeCompletedMaterialAction,
-    removeMaterialRating as removeMaterialRatingAction,
     removeSavedMaterial as removeSavedMaterialAction,
     saveMaterial as saveMaterialAction,
 } from './actions/materialInteractions';
@@ -19,7 +15,6 @@ import {
     resolveDriverZoneSubmission as resolveDriverZoneSubmissionAction,
     reviseDriverZoneDraft as reviseDriverZoneDraftAction,
 } from './actions/moderation';
-import { updateDriverZoneUserPreferences as updateDriverZoneUserPreferencesAction } from './actions/preferences';
 import {
     completeReminder as completeReminderAction,
     createReminder as createReminderAction,
@@ -59,20 +54,6 @@ export const removeCompletedMaterial = async (
     formData?: FormData,
 ): Promise<void> => {
     await removeCompletedMaterialAction(postUuid, formData);
-};
-
-export const rateMaterial = async (
-    postUuid: string,
-    formData: FormData,
-): Promise<void> => {
-    await rateMaterialAction(postUuid, formData);
-};
-
-export const removeMaterialRating = async (
-    postUuid: string,
-    formData?: FormData,
-): Promise<void> => {
-    await removeMaterialRatingAction(postUuid, formData);
 };
 
 export const createReminder = async (
@@ -128,13 +109,6 @@ export const deleteLegalUpdateSubscription = async (
     formData?: FormData,
 ): Promise<void> => {
     await deleteLegalUpdateSubscriptionAction(subscriptionUuid, formData);
-};
-
-export const updateDriverZoneUserPreferences = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => {
-    return await updateDriverZoneUserPreferencesAction(previousState, formData);
 };
 
 export const resolveDriverZoneSubmission = async (

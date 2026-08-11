@@ -77,7 +77,6 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     ScheduledTask("notify_driver_zone_legal_updates", 24 * 60 * 60),
     # Its own period guard keeps it weekly; running it daily only means it goes
     # out on the first day of a period instead of up to six days into one.
-    ScheduledTask("notify_driver_zone_weekly_digest", 24 * 60 * 60),
     # The panel stops waiting to be visited (L26-AN-09). Same shape as the
     # digest above: a weekly report on a daily pass, kept weekly by its own
     # period guard rather than by the interval.

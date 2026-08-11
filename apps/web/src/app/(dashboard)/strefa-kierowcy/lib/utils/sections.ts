@@ -1,12 +1,9 @@
 import {
     BadgeCheck,
-    Calculator,
     CarFront,
     ClipboardCheck,
     FileText,
     GraduationCap,
-    Route,
-    Sparkles,
 } from 'lucide-react';
 
 import { driverZoneRoutes } from '@/lib/routes';
@@ -49,17 +46,6 @@ const DRIVER_ZONE_LEGAL_UPDATES_SECTION: DriverZoneSectionDefinition = {
         'Nowe komunikaty pojawią się tutaj po publikacji przez administrację Drively.',
 };
 
-const DRIVER_ZONE_FOR_ME_TOPIC: DriverZoneTopicDefinition = {
-    id: 'for-me',
-    title: 'Dla mnie',
-    description:
-        'Osobisty skrót do materiałów, aktualności i ofert pracy dobranych do Twojego miasta, kategorii oraz etapu kursu.',
-    icon: Sparkles,
-    color: 'green',
-    href: driverZoneRoutes.forMe.format(),
-    actionLabel: 'Zobacz rekomendacje',
-};
-
 const DRIVER_ZONE_EXAM_TOPIC: DriverZoneTopicDefinition = {
     id: 'exam',
     title: 'Egzamin',
@@ -69,17 +55,6 @@ const DRIVER_ZONE_EXAM_TOPIC: DriverZoneTopicDefinition = {
     color: 'blue',
     href: driverZoneRoutes.exam.format(),
     actionLabel: 'Przejdź do egzaminu',
-};
-
-const DRIVER_ZONE_CAREER_TOPIC: DriverZoneTopicDefinition = {
-    id: 'career',
-    title: 'Kariera kierowcy',
-    description:
-        'Ścieżki zawodowe po kategoriach, kwalifikacje dodatkowe i pierwsze kroki w pracy kierowcy.',
-    icon: Route,
-    color: 'green',
-    href: driverZoneRoutes.careerGuide.format(),
-    actionLabel: 'Zobacz ścieżki kariery',
 };
 
 const DRIVER_ZONE_FORMALITIES_TOPIC: DriverZoneTopicDefinition = {
@@ -104,26 +79,12 @@ const DRIVER_ZONE_AFTER_PASSING_TOPIC: DriverZoneTopicDefinition = {
     actionLabel: 'Zobacz pierwsze kroki',
 };
 
-const DRIVER_ZONE_TOOLS_TOPIC: DriverZoneTopicDefinition = {
-    id: 'tools',
-    title: 'Narzędzia',
-    description:
-        'Kalkulatory kosztów, checklista kursanta, symulacja gotowości i generator tematów do instruktora.',
-    icon: Calculator,
-    color: 'navy',
-    href: driverZoneRoutes.tools.format(),
-    actionLabel: 'Otwórz narzędzia',
-};
-
 // The "Droga do prawa jazdy" tile intentionally has no counterpart in this grid
 // - on the hub it is represented by the DriverZoneLearnerJourneyPreview hero.
 export const DRIVER_ZONE_TOPICS: DriverZoneTopicDefinition[] = [
-    DRIVER_ZONE_FOR_ME_TOPIC,
     DRIVER_ZONE_EXAM_TOPIC,
     DRIVER_ZONE_FORMALITIES_TOPIC,
     DRIVER_ZONE_AFTER_PASSING_TOPIC,
-    DRIVER_ZONE_CAREER_TOPIC,
-    DRIVER_ZONE_TOOLS_TOPIC,
 ];
 
 export const DRIVER_ZONE_SECTIONS: DriverZoneSectionDefinition[] = [

@@ -22,7 +22,6 @@ from apps.driver_zone.selectors.posts.types import (
 )
 from apps.driver_zone.selectors.posts.user_state import (
     get_completed_driver_zone_material_ids,
-    get_driver_zone_material_rating_values,
     get_saved_driver_zone_post_ids,
 )
 
@@ -32,7 +31,6 @@ __all__ = [
     "get_completed_driver_zone_material_ids",
     "get_completed_educational_material_page",
     "get_driver_zone_filter_options",
-    "get_driver_zone_material_rating_values",
     "get_driver_zone_post_page",
     "get_pending_driver_zone_submission_for_moderation_by_uuid",
     "get_pending_driver_zone_submission_page_for_moderation",

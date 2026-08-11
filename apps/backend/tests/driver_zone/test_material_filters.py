@@ -1,8 +1,6 @@
-from datetime import timedelta
 from decimal import Decimal
 
 import pytest
-from django.utils import timezone
 
 from apps.driver_zone.choices import (
     DriverZoneCourseStage,
@@ -12,7 +10,6 @@ from apps.driver_zone.choices import (
     DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
-    DriverZonePostSort,
 )
 from tests.driver_zone.helpers import (
     authenticated_client,
@@ -119,41 +116,4 @@ def test_driver_zone_material_filter_options_include_quality_metadata():
     assert response.data["materialDurationRanges"] == [
         {"value": "UP_TO_15", "label": "do 15 min"},
         {"value": "FROM_30_TO_60", "label": "30-60 min"},
-    ]
-
-
-def test_driver_zone_material_list_sorts_by_highest_rated():
-    unrated_post = create_post(
-        title="Najnowszy materiał bez ocen",
-        published_at=timezone.now(),
-        rating_average=Decimal("0.00"),
-        rating_count=0,
-    )
-    lower_rated_post = create_post(
-        title="Materiał oceniony na cztery gwiazdki",
-        published_at=timezone.now() - timedelta(days=1),
-        rating_average=Decimal("4.00"),
-        rating_count=8,
-    )
-    highest_rated_post = create_post(
-        title="Najwyżej oceniony materiał",
-        published_at=timezone.now() - timedelta(days=2),
-        rating_average=Decimal("5.00"),
-        rating_count=2,
-    )
-    client = authenticated_client()
-
-    response = client.get(
-        "/api/v1/driver-zone/posts/",
-        {
-            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            "sort": DriverZonePostSort.HIGHEST_RATED,
-        },
-    )
-
-    assert response.status_code == 200
-    assert [item["uuid"] for item in response.data["items"]] == [
-        str(highest_rated_post.uuid),
-        str(lower_rated_post.uuid),
-        str(unrated_post.uuid),
     ]

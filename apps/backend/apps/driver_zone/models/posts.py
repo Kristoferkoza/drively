@@ -155,8 +155,6 @@ class DriverZonePost(models.Model):
         choices=DriverZoneSubmissionRejectionReason.choices,
         blank=True,
     )
-    rating_average = models.DecimalField(max_digits=3, decimal_places=2, default=0)
-    rating_count = models.PositiveIntegerField(default=0)
     view_count = models.PositiveIntegerField(default=0)
     report_count = models.PositiveIntegerField(default=0)
     is_featured = models.BooleanField(default=False)
@@ -233,10 +231,6 @@ class DriverZonePost(models.Model):
             models.Index(
                 fields=("status", "kind", "legal_alert_expires_at"),
                 name="dz_post_alert_exp_idx",
-            ),
-            models.Index(
-                fields=("status", "kind", "rating_average"),
-                name="dz_post_rating_avg_idx",
             ),
             models.Index(
                 fields=("status", "kind", "view_count"),

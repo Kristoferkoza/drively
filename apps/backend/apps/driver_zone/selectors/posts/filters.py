@@ -157,17 +157,6 @@ def sort_driver_zone_posts(
     if filters.sort == DriverZonePostSort.FEATURED:
         return queryset.order_by("-is_featured", "-published_at", "-created_at")
 
-    if (
-        filters.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
-        and filters.sort == DriverZonePostSort.HIGHEST_RATED
-    ):
-        return queryset.order_by(
-            "-rating_average",
-            "-rating_count",
-            "-published_at",
-            "-created_at",
-        )
-
     if filters.sort == DriverZonePostSort.POPULAR:
         return queryset.order_by(
             "-view_count",

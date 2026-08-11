@@ -58,7 +58,7 @@ const formatMessages = new Map<string, string>([
 
 const isMissing = (input: unknown) => input === undefined || input === null;
 
-export const polishZodMessage = (issue: z.core.$ZodRawIssue): string => {
+const polishZodMessage = (issue: z.core.$ZodRawIssue): string => {
     switch (issue.code) {
         case 'invalid_type': {
             if (isMissing(issue.input)) return REQUIRED;
@@ -127,7 +127,7 @@ export const polishZodMessage = (issue: z.core.$ZodRawIssue): string => {
  * Applies the map globally. Side effect on import, deliberately: a message map
  * that has to be remembered at each call site is the problem it replaces.
  */
-export const applyPolishZodMessages = () => {
+const applyPolishZodMessages = () => {
     z.config({ customError: polishZodMessage });
 };
 

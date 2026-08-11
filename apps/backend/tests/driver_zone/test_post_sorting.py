@@ -1,5 +1,4 @@
 from datetime import timedelta
-from decimal import Decimal
 
 import pytest
 from django.utils import timezone
@@ -20,14 +19,10 @@ def test_driver_zone_post_list_sorts_by_newest_by_default():
     older_post = create_post(
         title="Starszy wysoko oceniony materiał",
         published_at=timezone.now() - timedelta(days=2),
-        rating_average=Decimal("5.00"),
-        rating_count=3,
     )
     newer_post = create_post(
         title="Nowszy materiał edukacyjny",
         published_at=timezone.now() - timedelta(days=1),
-        rating_average=Decimal("2.00"),
-        rating_count=1,
     )
     client = authenticated_client()
 

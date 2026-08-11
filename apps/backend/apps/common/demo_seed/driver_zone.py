@@ -12,7 +12,6 @@ from apps.driver_zone.choices import (
     DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostStatus,
-    DriverZonePreferenceTopic,
     DriverZoneReminderType,
 )
 from apps.driver_zone.models import (
@@ -22,9 +21,7 @@ from apps.driver_zone.models import (
     DriverZonePostStatusHistory,
     DriverZoneReminder,
     DriverZoneSavedEducationalMaterial,
-    DriverZoneUserPreference,
 )
-from apps.driver_zone.services.material_ratings import rate_educational_material_for_user
 
 from .driver_zone_posts import build_demo_driver_zone_posts
 from .driver_zone_tags import get_demo_driver_zone_tags, remove_legacy_license_category_tags
@@ -156,63 +153,6 @@ def create_demo_driver_zone_status_histories(*, posts, moderator, now):
         )
 
 
-def create_demo_driver_zone_preferences(*, users):
-    demo_users = tuple(users)
-    if len(demo_users) < 3:
-        return
-
-    preference_payloads = (
-        (
-            demo_users[0],
-            {
-                "city": "Warszawa",
-                "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-                "license_categories": ["B"],
-                "topics": [
-                    DriverZonePreferenceTopic.EDUCATIONAL_MATERIALS,
-                    DriverZonePreferenceTopic.LEGAL_UPDATES,
-                    DriverZonePreferenceTopic.EXAM_PREPARATION,
-                ],
-                "learning_categories": [
-                    DriverZoneLearningCategory.PARKING,
-                    DriverZoneLearningCategory.PRACTICAL_EXAM,
-                ],
-            },
-        ),
-        (
-            demo_users[1],
-            {
-                "city": "Kraków",
-                "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
-                "license_categories": ["B"],
-                "topics": [
-                    DriverZonePreferenceTopic.AFTER_PASSING,
-                ],
-                "learning_categories": [DriverZoneLearningCategory.CITY_DRIVING],
-            },
-        ),
-        (
-            demo_users[2],
-            {
-                "city": "Poznań",
-                "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
-                "license_categories": ["C", "C+E"],
-                "topics": [
-                    DriverZonePreferenceTopic.DRIVER_CAREER,
-                    DriverZonePreferenceTopic.LEGAL_UPDATES,
-                ],
-                "learning_categories": [],
-            },
-        ),
-    )
-
-    for user, defaults in preference_payloads:
-        DriverZoneUserPreference.objects.update_or_create(
-            user=user,
-            defaults=defaults,
-        )
-
-
 def create_demo_driver_zone_legal_update_subscriptions(*, users):
     demo_users = tuple(users)
     if len(demo_users) < 3:
@@ -318,11 +258,11 @@ def create_demo_driver_zone_user_state(*, posts, users):
     if not published_materials:
         return
 
-    for user, material_indexes, completed_indexes, ratings in (
-        (demo_users[0], (0, 1, 2, 3), (0, 1), ((0, 5), (1, 4), (2, 4))),
-        (demo_users[1], (1, 4), (1,), ((4, 3),)),
-        (demo_users[2], (2, 5, 6), (2, 5), ((2, 5), (5, 5), (6, 4))),
-        (demo_users[3], (0, 6), (), ((0, 4),)),
+    for user, material_indexes, completed_indexes in (
+        (demo_users[0], (0, 1, 2, 3), (0, 1)),
+        (demo_users[1], (1, 4), (1,)),
+        (demo_users[2], (2, 5, 6), (2, 5)),
+        (demo_users[3], (0, 6), ()),
     ):
         for material_index in material_indexes:
             if material_index < len(published_materials):
@@ -335,13 +275,6 @@ def create_demo_driver_zone_user_state(*, posts, users):
                 DriverZoneCompletedEducationalMaterial.objects.get_or_create(
                     user=user,
                     post=published_materials[material_index],
-                )
-        for material_index, value in ratings:
-            if material_index < len(published_materials):
-                rate_educational_material_for_user(
-                    user=user,
-                    post=published_materials[material_index],
-                    value=value,
                 )
 
 
@@ -435,8 +368,6 @@ def create_demo_driver_zone_posts(
                 "author_verification_status": material_metadata.get(
                     "author_verification_status", ""
                 ),
-                "rating_average": item.get("rating_average", 0),
-                "rating_count": item.get("rating_count", 0),
                 "view_count": item.get("view_count", default_view_count),
                 "is_featured": item.get("is_featured", False),
                 "published_at": item.get("published_at"),
@@ -460,7 +391,6 @@ def create_demo_driver_zone_posts(
             posts=created_posts,
             users=tuple(user_state_users),
         )
-        create_demo_driver_zone_preferences(users=tuple(user_state_users))
         create_demo_driver_zone_legal_update_subscriptions(
             users=tuple(user_state_users),
         )

@@ -1,4 +1,4 @@
-import { createLoader, parseAsString } from 'nuqs/server';
+import { parseAsString } from 'nuqs/server';
 
 import { createPaginationLoader } from '@/lib/pagination';
 
@@ -36,7 +36,3 @@ export const driverZoneFilterParsers = {
 export const loadDriverZoneSearchParams = createPaginationLoader(
     driverZoneFilterParsers,
 );
-
-export const loadCareerCalculatorSearchParams = createLoader({
-    cel: parseAsString.withDefault(''),
-});

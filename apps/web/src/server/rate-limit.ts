@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { TOO_MANY_REQUESTS_STATUS } from '@/lib/rate-limit-copy';
 
 export { TOO_MANY_REQUESTS_STATUS };
-export const RATE_LIMIT_PATH = '/limit-zapytan';
+const RATE_LIMIT_PATH = '/limit-zapytan';
 
 /**
  * Seconds the caller has to wait, read from the server's own answer.

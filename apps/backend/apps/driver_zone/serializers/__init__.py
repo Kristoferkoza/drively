@@ -1,7 +1,3 @@
-from .career_goals import (
-    DriverZoneCareerGoalListSerializer,
-    DriverZoneCareerGoalSerializer,
-)
 from .common import (
     DriverZoneFilterOptionSerializer,
     DriverZoneTagSerializer,
@@ -33,7 +29,6 @@ from .moderation_submissions import (
     DriverZoneModerationSubmissionSerializer,
 )
 from .post_filters import (
-    DriverZoneEducationalMaterialRatingSerializer,
     DriverZonePostFilterOptionsSerializer,
     DriverZonePostKindListSerializer,
     DriverZonePostKindSerializer,
@@ -43,8 +38,6 @@ from .posts import (
     DriverZonePostListResponseSerializer,
     DriverZonePostSerializer,
 )
-from .preferences import DriverZoneUserPreferenceSerializer
-from .recommendations import DriverZoneRecommendationsResponseSerializer
 from .reminders import DriverZoneReminderListSerializer, DriverZoneReminderSerializer
 from .submission_moderation import (
     DriverZoneSubmissionModerationResponseSerializer,
@@ -53,9 +46,6 @@ from .submission_moderation import (
 from .submission_tags import DriverZoneSubmissionTagMixin
 
 __all__ = [
-    "DriverZoneCareerGoalListSerializer",
-    "DriverZoneCareerGoalSerializer",
-    "DriverZoneEducationalMaterialRatingSerializer",
     "DriverZoneExamMistakeListSerializer",
     "DriverZoneExamMistakeSerializer",
     "DriverZoneFilterOptionSerializer",
@@ -75,14 +65,12 @@ __all__ = [
     "DriverZonePostKindSerializer",
     "DriverZonePostListResponseSerializer",
     "DriverZonePostSerializer",
-    "DriverZoneRecommendationsResponseSerializer",
     "DriverZoneReminderListSerializer",
     "DriverZoneReminderSerializer",
     "DriverZoneSubmissionModerationResponseSerializer",
     "DriverZoneSubmissionModerationSerializer",
     "DriverZoneSubmissionTagMixin",
     "DriverZoneTagSerializer",
-    "DriverZoneUserPreferenceSerializer",
     "get_driver_zone_kind_payload",
     "get_material_duration_range_label",
 ]

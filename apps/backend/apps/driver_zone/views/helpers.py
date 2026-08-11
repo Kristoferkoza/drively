@@ -5,7 +5,6 @@ from rest_framework.response import Response
 from apps.driver_zone.choices import DriverZonePostKind
 from apps.driver_zone.selectors.posts import (
     get_completed_driver_zone_material_ids,
-    get_driver_zone_material_rating_values,
     get_published_driver_zone_post_by_uuid,
     get_saved_driver_zone_post_ids,
 )
@@ -25,10 +24,6 @@ def _build_post_serializer_context(request, posts):
         "user_entitlement_codes": get_active_entitlement_codes(request.user),
         "saved_post_ids": get_saved_driver_zone_post_ids(user=request.user, posts=items),
         "completed_post_ids": get_completed_driver_zone_material_ids(
-            user=request.user,
-            posts=items,
-        ),
-        "material_rating_values": get_driver_zone_material_rating_values(
             user=request.user,
             posts=items,
         ),

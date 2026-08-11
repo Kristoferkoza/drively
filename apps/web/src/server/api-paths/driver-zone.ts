@@ -6,10 +6,7 @@ export const driverZoneApiPaths = {
     postKinds: routePath('/api/v1/driver-zone/post-kinds/'),
     postFilters: routePath('/api/v1/driver-zone/post-filters/'),
     glossary: routePath('/api/v1/driver-zone/glossary/'),
-    careerGoals: routePath('/api/v1/driver-zone/career-goals/'),
     examMistakes: routePath('/api/v1/driver-zone/exam-mistakes/'),
-    preferences: routePath('/api/v1/driver-zone/preferences/'),
-    recommendations: routePath('/api/v1/driver-zone/recommendations/'),
     savedMaterials: routePath('/api/v1/driver-zone/saved-materials/'),
     savedMaterial: routePath(
         '/api/v1/driver-zone/posts/{postUuid}/saved-material/',

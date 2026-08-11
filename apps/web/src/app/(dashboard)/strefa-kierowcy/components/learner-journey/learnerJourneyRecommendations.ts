@@ -4,11 +4,11 @@ import type { LearnerJourneyRecommendedActions } from './learnerJourneyTypes';
 
 const getGoalRecommendedActions = (): LearnerJourneyRecommendedActions => [
     {
-        label: 'Ustaw preferencje',
+        label: 'Przejdź plan krok po kroku',
         description:
-            'Wybierz kategorię, miasto i etap kursu, żeby Drively mogło dopasować kolejne kroki.',
+            'Zobacz całą drogę do prawa jazdy: co jest do zrobienia, w jakiej kolejności i czego wymaga każdy etap.',
         tag: 'Start',
-        href: driverZoneRoutes.preferences.format(),
+        href: driverZoneRoutes.learnerJourney.format(),
     },
     {
         label: 'Sprawdź formalności PKK',
@@ -18,11 +18,11 @@ const getGoalRecommendedActions = (): LearnerJourneyRecommendedActions => [
         href: driverZoneRoutes.formalities.format(),
     },
     {
-        label: 'Poznaj rekomendacje',
+        label: 'Przejrzyj materiały do nauki',
         description:
-            'Przejdź do materiałów i aktualności dopasowanych do pierwszych preferencji.',
-        tag: 'Dla mnie',
-        href: driverZoneRoutes.forMe.format(),
+            'Filmy, poradniki i checklisty od instruktorów, filtrowane po kategorii i temacie nauki.',
+        tag: 'Materiały',
+        href: driverZoneRoutes.educationalMaterials.format(),
     },
 ];
 
@@ -47,7 +47,7 @@ const getFormalitiesRecommendedActions =
             description:
                 'Uwzględnij kurs, badanie, zdjęcie, egzaminy, dokument i ewentualne jazdy dodatkowe.',
             tag: 'Budżet',
-            href: driverZoneRoutes.tools.format(),
+            href: driverZoneRoutes.educationalMaterials.format(),
         },
     ];
 
@@ -71,7 +71,7 @@ const getSchoolRecommendedActions = (): LearnerJourneyRecommendedActions => [
         description:
             'Sprawdź materiały i lokalne aktualności dopasowane do zapisanych preferencji.',
         tag: 'Dla mnie',
-        href: driverZoneRoutes.forMe.format(),
+        href: driverZoneRoutes.educationalMaterials.format(),
     },
 ];
 
@@ -81,7 +81,7 @@ const getTheoryRecommendedActions = (): LearnerJourneyRecommendedActions => [
         description:
             'Skorzystaj z narzędzi kursanta, żeby rozłożyć naukę i powtórki przed egzaminem.',
         tag: 'Najważniejsze teraz',
-        href: driverZoneRoutes.tools.format(),
+        href: driverZoneRoutes.educationalMaterials.format(),
     },
     {
         label: 'Materiały edukacyjne',
@@ -95,7 +95,7 @@ const getTheoryRecommendedActions = (): LearnerJourneyRecommendedActions => [
         description:
             'Zobacz treści dopasowane do kategorii, miasta i etapu kursu.',
         tag: 'Dla mnie',
-        href: driverZoneRoutes.forMe.format(),
+        href: driverZoneRoutes.educationalMaterials.format(),
     },
 ];
 
@@ -105,7 +105,7 @@ const getPracticeRecommendedActions = (): LearnerJourneyRecommendedActions => [
         description:
             'Zapisuj tematy do przećwiczenia i pytania do instruktora przed kolejnymi lekcjami.',
         tag: 'Najważniejsze teraz',
-        href: driverZoneRoutes.tools.format(),
+        href: driverZoneRoutes.educationalMaterials.format(),
     },
     {
         label: 'Przejdź do kursów',
@@ -136,7 +136,7 @@ const getExamRecommendedActions = (): LearnerJourneyRecommendedActions => [
         description:
             'Oceń manewry, jazdę miejską, teorię i stres przed rezerwacją terminu.',
         tag: 'Gotowość',
-        href: driverZoneRoutes.tools.format(),
+        href: driverZoneRoutes.educationalMaterials.format(),
     },
     {
         label: 'Wróć do materiałów',
@@ -168,7 +168,7 @@ const getAfterPassingRecommendedActions =
             description:
                 'Sprawdź, czy prawo jazdy może być początkiem pracy lub kolejnych kategorii.',
             tag: 'Kariera',
-            href: driverZoneRoutes.careerGuide.format(),
+            href: driverZoneRoutes.educationalMaterials.format(),
         },
     ];
 

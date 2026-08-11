@@ -9,7 +9,6 @@ from apps.theory.constants import TOTAL_QUESTIONS
 from apps.theory.models import Question
 
 from .driver_zone import create_demo_driver_zone_posts
-from .driver_zone_career_goals import create_demo_driver_zone_career_goals
 from .driver_zone_exam_mistakes import create_demo_driver_zone_exam_mistakes
 from .driver_zone_glossary import create_demo_driver_zone_glossary_terms
 from .output import write_demo_seed_summary
@@ -118,7 +117,6 @@ def seed_demo_data(
 
     create_demo_driver_zone_glossary_terms()
     create_demo_driver_zone_exam_mistakes()
-    create_demo_driver_zone_career_goals()
     create_demo_driver_zone_posts(
         editorial_author=users["manager"],
         material_author=users["instructor"],

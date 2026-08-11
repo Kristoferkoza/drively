@@ -1,9 +1,4 @@
-import {
-    BookOpenCheck,
-    CircleDollarSign,
-    Star,
-    TimerReset,
-} from 'lucide-react';
+import { BookOpenCheck, CircleDollarSign, TimerReset } from 'lucide-react';
 
 import type { DriverZonePost } from '../../lib/schemas';
 import { getDriverZoneMaterialPriceSummary } from '../../lib/utils';
@@ -37,12 +32,6 @@ export const DriverZonePostCardMaterialMeta = ({
             {priceSummary && (
                 <DriverZonePostCardMetaItem icon={CircleDollarSign}>
                     {priceSummary}
-                </DriverZonePostCardMetaItem>
-            )}
-
-            {post.ratingCount > 0 && (
-                <DriverZonePostCardMetaItem icon={Star}>
-                    Ocena {post.ratingAverage.toFixed(1)} ({post.ratingCount})
                 </DriverZonePostCardMetaItem>
             )}
         </>

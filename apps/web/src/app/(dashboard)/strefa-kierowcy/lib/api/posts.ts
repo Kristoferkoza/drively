@@ -4,21 +4,15 @@ import { queryRequired } from '@/server';
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 
 import {
-    driverZoneCareerGoalsResponseSchema,
     driverZoneLegalUpdateSubscriptionsResponseSchema,
     driverZonePostFilterOptionsSchema,
     driverZonePostsResponseSchema,
-    driverZoneRecommendationsResponseSchema,
     driverZoneRemindersResponseSchema,
-    driverZoneUserPreferencesSchema,
-    type DriverZoneCareerGoal,
     type DriverZoneLegalUpdateSubscription,
     type DriverZonePostFilterOptions,
     type DriverZonePostKind,
     type DriverZonePostsResponse,
-    type DriverZoneRecommendationsResponse,
     type DriverZoneReminder,
-    type DriverZoneUserPreferences,
 } from '../schemas';
 import {
     buildDriverZonePaginationParams,
@@ -57,16 +51,6 @@ export const getCompletedDriverZoneMaterials = async (
     );
 };
 
-export const getDriverZoneCareerGoals = async (): Promise<
-    DriverZoneCareerGoal[]
-> => {
-    return queryRequired(
-        driverZoneApiPaths.careerGoals.format(),
-        driverZoneCareerGoalsResponseSchema,
-        { select: (response) => response.items },
-    );
-};
-
 export const getDriverZoneLegalUpdateSubscriptions = async (): Promise<
     DriverZoneLegalUpdateSubscription[]
 > => {
@@ -86,22 +70,6 @@ export const getDriverZoneReminders = async (): Promise<
         { select: (response) => response.items },
     );
 };
-
-export const getDriverZoneRecommendations =
-    async (): Promise<DriverZoneRecommendationsResponse> => {
-        return queryRequired(
-            driverZoneApiPaths.recommendations.format(),
-            driverZoneRecommendationsResponseSchema,
-        );
-    };
-
-export const getDriverZoneUserPreferences =
-    async (): Promise<DriverZoneUserPreferences> => {
-        return queryRequired(
-            driverZoneApiPaths.preferences.format(),
-            driverZoneUserPreferencesSchema,
-        );
-    };
 
 export const getDriverZonePostFilterOptions = async (
     kind: DriverZonePostKind,

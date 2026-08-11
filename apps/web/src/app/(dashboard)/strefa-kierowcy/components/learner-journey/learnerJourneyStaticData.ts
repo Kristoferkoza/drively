@@ -51,11 +51,11 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
         ],
         primaryAction: {
             label: 'Ustaw preferencje',
-            href: driverZoneRoutes.preferences.format(),
+            href: driverZoneRoutes.learnerJourney.format(),
         },
         secondaryAction: {
             label: 'Zobacz rekomendacje',
-            href: driverZoneRoutes.forMe.format(),
+            href: driverZoneRoutes.educationalMaterials.format(),
         },
         icon: MapPinned,
         color: 'green',
@@ -97,7 +97,7 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
         },
         secondaryAction: {
             label: 'Oblicz koszt kursu',
-            href: driverZoneRoutes.tools.format(),
+            href: driverZoneRoutes.educationalMaterials.format(),
         },
         icon: Search,
         color: 'navy',
@@ -116,7 +116,7 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
         ],
         primaryAction: {
             label: 'Otwórz plan teorii',
-            href: driverZoneRoutes.tools.format(),
+            href: driverZoneRoutes.educationalMaterials.format(),
         },
         secondaryAction: {
             label: 'Materiały edukacyjne',
@@ -139,7 +139,7 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
         ],
         primaryAction: {
             label: 'Otwórz narzędzia',
-            href: driverZoneRoutes.tools.format(),
+            href: driverZoneRoutes.educationalMaterials.format(),
         },
         secondaryAction: {
             label: 'Moje kursy',
@@ -195,7 +195,7 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
 export const learnerJourneyPrimaryActions: LearnerJourneyAction[] = [
     {
         label: 'Ustaw preferencje',
-        href: driverZoneRoutes.preferences.format(),
+        href: driverZoneRoutes.learnerJourney.format(),
     },
     {
         label: 'Znajdź szkołę jazdy',
@@ -203,7 +203,7 @@ export const learnerJourneyPrimaryActions: LearnerJourneyAction[] = [
     },
     {
         label: 'Sprawdź gotowość',
-        href: driverZoneRoutes.tools.format(),
+        href: driverZoneRoutes.educationalMaterials.format(),
     },
     {
         label: 'Przygotuj egzamin',
