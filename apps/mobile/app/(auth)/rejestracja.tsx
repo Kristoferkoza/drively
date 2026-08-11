@@ -19,6 +19,7 @@ import {
 import { ApiError } from '@/lib/api/client';
 import { register, requestEmailVerification } from '@/lib/auth/api';
 import { registerSchema, type RegisterValues } from '@/lib/auth/schemas';
+import { WEB_URL } from '@/lib/env';
 
 const EMPTY_FORM: RegisterValues = {
     firstName: '',
@@ -356,6 +357,10 @@ export default function RegisterScreen() {
                                     checked={value}
                                     onChange={onChange}
                                     error={errors.acceptTerms?.message}
+                                    document={{
+                                        label: 'Przeczytaj regulamin',
+                                        url: `${WEB_URL}/regulamin`,
+                                    }}
                                 />
                             )}
                         />
@@ -368,6 +373,10 @@ export default function RegisterScreen() {
                                     checked={value}
                                     onChange={onChange}
                                     error={errors.acceptPrivacy?.message}
+                                    document={{
+                                        label: 'Przeczytaj politykę prywatności',
+                                        url: `${WEB_URL}/polityka-prywatnosci`,
+                                    }}
                                 />
                             )}
                         />

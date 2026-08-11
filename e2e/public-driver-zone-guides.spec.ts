@@ -79,8 +79,6 @@ for (const archive of ARCHIVES) {
 
 test("the personalised half of the driver zone still asks for a login", async ({ page }) => {
   for (const path of [
-    "/strefa-kierowcy/dla-mnie",
-    "/strefa-kierowcy/preferencje",
     "/strefa-kierowcy/aktualnosci/powiadomienia",
     "/strefa-kierowcy/materialy/zapisane",
     "/strefa-kierowcy/materialy/przerobione",

@@ -1,8 +1,15 @@
 from django.utils import timezone
 
-from apps.payments.constants import PREMIUM_ACCESS_ENTITLEMENT
+from apps.payments.constants import (
+    PREMIUM_ACCESS_ENTITLEMENT,
+    THEORY_ACCESS_ENTITLEMENT,
+)
 
-from .queries import user_has_active_entitlement, user_has_theory_access
+from .queries import (
+    get_furthest_entitlement_expiry,
+    user_has_active_entitlement,
+    user_has_theory_access,
+)
 
 
 def get_theory_free_exam_attempts_remaining(user, *, today=None) -> int:
@@ -28,4 +35,15 @@ def get_theory_access_status(user) -> dict:
         "freeExamAttemptsPerDay": 1,
         "freeExamAttemptsRemainingToday": remaining if not has_access else 999,
         "canCreateExamSession": has_access or remaining > 0,
+        # Null covers both "no access" and "access without an end", so the
+        # client reads it together with the two booleans above.
+        "theoryAccessExpiresAt": get_furthest_entitlement_expiry(
+            user,
+            THEORY_ACCESS_ENTITLEMENT,
+            PREMIUM_ACCESS_ENTITLEMENT,
+        ),
+        "premiumAccessExpiresAt": get_furthest_entitlement_expiry(
+            user,
+            PREMIUM_ACCESS_ENTITLEMENT,
+        ),
     }

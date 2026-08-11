@@ -34,6 +34,37 @@ def ensure_related_school_service_orders(session: PaymentCheckoutSession) -> Non
         ensure_course_service_orders_for_session(session)
 
 
+def get_extended_expiry(*, user, code: str, now, duration_days):
+    """When a newly bought period ends, counted from the one already running.
+
+    A learner who renewed before their access ran out used to lose the overlap:
+    the new expiry was counted from the moment of payment, so buying thirty days
+    with twenty-five still on the clock produced thirty, not fifty-five. Nothing
+    revoked the old row, so access never dropped and nobody noticed; the learner
+    simply paid twice for the same twenty-five days.
+
+    So the clock starts at the later of now and the furthest active expiry for
+    this same code. A price without a duration is lifetime access and has no
+    expiry to compute, and a lapsed period starts today.
+    """
+    if not duration_days:
+        return None
+
+    furthest = (
+        PaymentEntitlement.objects.filter(
+            user=user,
+            code=code,
+            status=PaymentEntitlementStatus.ACTIVE,
+            expires_at__gt=now,
+        )
+        .order_by("-expires_at")
+        .values_list("expires_at", flat=True)
+        .first()
+    )
+
+    return (furthest or now) + timedelta(days=duration_days)
+
+
 def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[PaymentEntitlement]:
     from apps.payments.promotions import redeem_promotions_for_session
 
@@ -48,7 +79,6 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
     entitlements = []
     now = timezone.now()
     duration_days = session.price.duration_days if session.price_id else None
-    expires_at = now + timedelta(days=duration_days) if duration_days else None
 
     if product.product_type == PaymentProductType.THEORY_ACCESS:
         entitlements.append(
@@ -56,7 +86,12 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
                 session=session,
                 code=THEORY_ACCESS_ENTITLEMENT,
                 label="Pełny dostęp do nauki teorii",
-                expires_at=expires_at,
+                expires_at=get_extended_expiry(
+                    user=session.user,
+                    code=THEORY_ACCESS_ENTITLEMENT,
+                    now=now,
+                    duration_days=duration_days,
+                ),
             )
         )
     elif product.product_type == PaymentProductType.PREMIUM_ACCESS:
@@ -65,7 +100,12 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
                 session=session,
                 code=PREMIUM_ACCESS_ENTITLEMENT,
                 label="Drively Premium",
-                expires_at=expires_at,
+                expires_at=get_extended_expiry(
+                    user=session.user,
+                    code=PREMIUM_ACCESS_ENTITLEMENT,
+                    now=now,
+                    duration_days=duration_days,
+                ),
             )
         )
         entitlements.append(
@@ -73,7 +113,12 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
                 session=session,
                 code=THEORY_ACCESS_ENTITLEMENT,
                 label="Pełny dostęp do nauki teorii",
-                expires_at=expires_at,
+                expires_at=get_extended_expiry(
+                    user=session.user,
+                    code=THEORY_ACCESS_ENTITLEMENT,
+                    now=now,
+                    duration_days=duration_days,
+                ),
             )
         )
     elif product.product_type == PaymentProductType.DRIVER_ZONE_MATERIAL:
@@ -131,7 +176,10 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
         session.access_granted = True
         session.save(update_fields=("access_granted", "updated_at"))
 
-    create_subscription_for_session(session=session, expires_at=expires_at)
+    create_subscription_for_session(
+        session=session,
+        expires_at=now + timedelta(days=duration_days) if duration_days else None,
+    )
     entitlements.extend(redeem_promotions_for_session(session))
 
     return entitlements

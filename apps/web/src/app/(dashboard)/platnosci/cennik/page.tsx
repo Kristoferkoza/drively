@@ -46,6 +46,7 @@ const PaymentPricingPage = async () => {
                 description="Ucz się bez dziennego limitu, wracaj do błędów, korzystaj z szybkich powtórek i rób egzaminy próbne wtedy, gdy ich potrzebujesz."
                 icon={BookOpen}
                 isActive={access.theory.hasTheoryAccess}
+                activeUntil={access.theory.theoryAccessExpiresAt}
             >
                 <PlanCheckoutSelector
                     prices={theoryPrices}
@@ -61,6 +62,7 @@ const PaymentPricingPage = async () => {
                     description="Wybierz Premium, jeśli chcesz mieć teorię oraz materiały edukacyjne Drively w jednym pakiecie."
                     icon={Sparkles}
                     isActive={access.theory.hasPremiumAccess}
+                    activeUntil={access.theory.premiumAccessExpiresAt}
                 >
                     <PlanCheckoutSelector
                         prices={premiumPrices}

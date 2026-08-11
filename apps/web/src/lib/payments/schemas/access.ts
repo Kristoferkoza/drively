@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { dateTimeSchema } from '@/lib/schemas/transforms';
+
 const paymentEntitlementSchema = z.object({
     uuid: z.uuid(),
     code: z.string().min(1),
@@ -44,6 +46,10 @@ export const paymentAccessSummarySchema = z.object({
         freeExamAttemptsPerDay: z.number().int().nonnegative(),
         freeExamAttemptsRemainingToday: z.number().int().nonnegative(),
         canCreateExamSession: z.boolean(),
+        // Null means either no access or access without an end, so it is read
+        // together with the two booleans above, never on its own.
+        theoryAccessExpiresAt: dateTimeSchema.nullable(),
+        premiumAccessExpiresAt: dateTimeSchema.nullable(),
     }),
 });
 

@@ -11,7 +11,7 @@ import {
     createCheckoutIdempotencyKey,
     getCheckoutConsents,
     getCheckoutPayload,
-    getConsentDescription,
+    getConsentSegments,
 } from '@/components/payments/checkout-button/checkoutHelpers';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -122,7 +122,7 @@ export const PlanCheckoutSelector = ({
     const selectedPrice = prices.find(
         (price) => price.code === selectedPriceCode,
     );
-    const consentDescription = getConsentDescription();
+    const consentSegments = getConsentSegments();
     const promotionInputId = `${consentId}-promotion`;
     const isPromotionPreviewDisabled =
         isCheckoutPending ||
@@ -346,7 +346,7 @@ export const PlanCheckoutSelector = ({
                     <PaymentCheckoutConsent
                         id={consentId}
                         checked={hasAcceptedConsents}
-                        description={consentDescription}
+                        segments={consentSegments}
                         onCheckedChange={(checked) => {
                             setHasAcceptedConsents(checked);
                             setError('');

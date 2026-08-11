@@ -3,6 +3,8 @@ import type {
     PaymentSchoolServiceCheckoutItem,
 } from '@/components/payments/checkout-button/types';
 
+import { legalRoutes } from '@/lib/routes';
+
 const SUBSCRIPTION_CHECKOUT_CONSENTS = [
     'TERMS_AND_CONDITIONS',
     'REFUND_POLICY',
@@ -56,31 +58,55 @@ export const getCheckoutConsents = (sourceType?: PaymentCheckoutSourceType) => {
     return SUBSCRIPTION_CHECKOUT_CONSENTS;
 };
 
-export const getConsentDescription = (
+/**
+ * One piece of the consent sentence: either words, or a document to open.
+ *
+ * The sentence used to be a single string, which is why the two documents it
+ * names were unreachable from the checkout. Segments keep the copy in one place
+ * and let the component turn a named document into a link.
+ */
+export type ConsentSegment = string | { label: string; href: string };
+
+const TERMS: ConsentSegment = {
+    label: 'regulamin',
+    href: legalRoutes.terms.format(),
+};
+
+const REFUNDS: ConsentSegment = {
+    label: 'zasady płatności i zwrotów',
+    href: legalRoutes.refunds.format(),
+};
+
+export const getConsentSegments = (
     sourceType?: PaymentCheckoutSourceType,
-) => {
+): ConsentSegment[] => {
     if (sourceType === 'driver_zone_material') {
         return [
-            'Akceptuję regulamin, zasady płatności i rozpoczęcie',
-            'świadczenia dostępu cyfrowego. Wiem, że po rozpoczęciu',
-            'dostępu do materiału zwrot nie jest standardowym procesem.',
-        ].join(' ');
+            'Akceptuję ',
+            TERMS,
+            ', ',
+            REFUNDS,
+            ' i rozpoczęcie świadczenia dostępu cyfrowego. Wiem, że po rozpoczęciu dostępu do materiału zwrot nie jest standardowym procesem.',
+        ];
     }
 
     if (sourceType === 'school_service') {
         return [
-            'Akceptuję regulamin, zasady płatności i warunki realizacji',
-            'usługi przez szkołę jazdy. Wiem, że szczegóły terminu lub',
-            'realizacji mogą wymagać kontaktu ze szkołą po zakupie.',
-        ].join(' ');
+            'Akceptuję ',
+            TERMS,
+            ', ',
+            REFUNDS,
+            ' i warunki realizacji usługi przez szkołę jazdy. Wiem, że szczegóły terminu lub realizacji mogą wymagać kontaktu ze szkołą po zakupie.',
+        ];
     }
 
     return [
-        'Akceptuję regulamin, zasady płatności i rozpoczęcie',
-        'świadczenia dostępu cyfrowego. Wiem, że anulowanie',
-        'subskrypcji zatrzymuje kolejne odnowienia, ale nie',
-        'skraca bieżącego opłaconego okresu.',
-    ].join(' ');
+        'Akceptuję ',
+        TERMS,
+        ', ',
+        REFUNDS,
+        ' i rozpoczęcie świadczenia dostępu cyfrowego. Wiem, że anulowanie subskrypcji zatrzymuje kolejne odnowienia, ale nie skraca bieżącego opłaconego okresu.',
+    ];
 };
 
 export const createCheckoutIdempotencyKey = () => {

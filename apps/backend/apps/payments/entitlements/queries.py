@@ -45,6 +45,29 @@ def user_has_active_entitlement(user, *codes: str) -> bool:
     )
 
 
+def get_furthest_entitlement_expiry(user, *codes: str):
+    """When the learner's access to these codes ends, or None if it does not.
+
+    None means one of two different things and the caller must not confuse them:
+    no entitlement at all, or a lifetime one. Ask about access separately.
+    """
+    if user is None or not user.is_authenticated:
+        return None
+
+    now = timezone.now()
+    rows = PaymentEntitlement.objects.filter(
+        user=user,
+        code__in=codes,
+        status=PaymentEntitlementStatus.ACTIVE,
+    ).filter(active_entitlement_filter(now))
+
+    # A lifetime row outranks any date: access does not end.
+    if rows.filter(expires_at__isnull=True).exists():
+        return None
+
+    return rows.order_by("-expires_at").values_list("expires_at", flat=True).first()
+
+
 def user_has_theory_access(user) -> bool:
     return user_has_active_entitlement(
         user,
