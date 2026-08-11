@@ -1,10 +1,13 @@
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import type { Browser, BrowserContext, Cookie, Page } from "@playwright/test";
 import { chromium } from "@playwright/test";
 
 import { demoOwner, demoStudent } from "./helpers";
+
+// The app names this cookie; the harness must not guess it.
+const REFRESH_TOKEN_COOKIE = "drively_refresh";
 
 /**
  * One sign-in per role for the whole run, instead of one per spec (L26-HYG-19).
@@ -43,7 +46,28 @@ async function signInOnce(browser: Browser, role: DemoRole, baseURL: string) {
     timeout: 30000,
   });
 
-  await context.storageState({ path: statePath(role) });
+  // Save the access token, drop the refresh token.
+  //
+  // Every worker reuses this one file, and the backend rotates refresh tokens
+  // with blacklisting, so the first worker to refresh invalidates the token for
+  // all the others and they start answering 401 on every authenticated read.
+  // Without a refresh cookie no worker can rotate: the access token carries the
+  // whole run, and if a run ever outlives it the page renders as a signed-out
+  // reader, which is a visible failure instead of a cascade.
+  const state = await context.storageState();
+  writeFileSync(
+    statePath(role),
+    JSON.stringify(
+      {
+        ...state,
+        cookies: state.cookies.filter(
+          (cookie) => cookie.name !== REFRESH_TOKEN_COOKIE,
+        ),
+      },
+      null,
+      2,
+    ),
+  );
   await context.close();
 }
 

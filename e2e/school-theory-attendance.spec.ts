@@ -44,12 +44,22 @@ test("schedules a theory class and records attendance", async ({ page }) => {
   await expect(sessionLink).toBeVisible({ timeout: 15000 });
 
   await sessionLink.click();
-  await expect(page.getByRole("heading", { name: topic })).toBeVisible();
+  // Wait for the navigation, not for the heading: under six workers the
+  // standalone server answers slowly enough that asserting on the detail page
+  // before it arrives read as a missing heading.
+  await page.waitForURL(/\/kursanci\/teoria\/[0-9a-f-]{36}/);
+  await expect(page.getByRole("heading", { name: topic })).toBeVisible({
+    timeout: 15000,
+  });
   await expect(page.getByText("Sala e2e, ul. Testowa 1")).toBeVisible();
 
   await page.getByRole("button", { name: "Zaznacz wszystkich obecnych" }).click();
   await page.getByRole("button", { name: "Zapisz obecność" }).click();
-  await page.waitForTimeout(2000);
+  // The action posts without answering the client here, so wait for the request
+  // to land rather than for two seconds to pass.
+  await page.waitForResponse(
+    (response) => response.request().method() === "POST" && response.status() < 400,
+  );
   await page.reload();
   await expect(page.getByRole("button", { name: "Zapisz obecność" })).toBeVisible();
 
