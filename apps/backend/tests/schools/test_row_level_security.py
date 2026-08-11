@@ -23,6 +23,7 @@ from apps.common.db_scope import (
     RESTRICTED_ROLE,
     RowLevelSecurityMiddleware,
     enter_restricted_role,
+    global_scope,
     leave_restricted_role,
     set_current_school,
     set_current_user,
@@ -35,10 +36,11 @@ from apps.schools.models import (
     CourseDocumentType,
     CourseEnrollment,
     SchoolStaffMembership,
+    StudentLead,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.document_retention import purge_expired_document_attachments
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = [
     pytest.mark.django_db,
@@ -70,6 +72,8 @@ class World:
             sender=self.student,
             body="Dzień dobry, kiedy mogę odebrać PKK?",
         )
+        self.lead_a = self._lead(self.school_a, "Kandydat A")
+        self.lead_b = self._lead(self.school_b, "Kandydat B")
         self.message_b = CourseChatMessage.objects.create(
             enrollment=self.enrollment_b,
             sender=self.student,
@@ -86,6 +90,16 @@ class World:
             started_at=date(2026, 1, 10),
             practice_required=30,
         )
+
+    @staticmethod
+    def _lead(school, name):
+        with global_scope():
+            return StudentLead.objects.create(
+                school=school,
+                category=get_category("B"),
+                name=name,
+                phone="+48 500 100 200",
+            )
 
     @staticmethod
     def _document(enrollment):
@@ -323,3 +337,43 @@ def test_retention_still_purges_across_every_school(world, settings, tmp_path):
     assert not CourseDocumentAttachment.objects.filter(
         pk__in=[world.attachment_a.pk, attachment_b.pk]
     ).exists()
+
+
+# --- L26-SEC-09 slice 2/3: learner inquiries ------------------------------
+
+
+def test_a_forgotten_school_filter_cannot_leak_another_schools_inquiries(world, restricted):
+    """The finding of the 2026-08-01 audit, now with a floor under it.
+
+    The inquiry table holds a name, a phone number and free text written by
+    somebody who is not a customer of anybody yet. It was created after the
+    migration that grants the application role every future table, so it sat
+    outside the floor by existing.
+    """
+    set_current_school(world.school_a.id)
+
+    assert list(StudentLead.objects.values_list("id", flat=True)) == [world.lead_a.id]
+
+
+def test_inquiries_are_unreadable_without_a_scope(world, restricted):
+    assert StudentLead.objects.count() == 0
+
+
+def test_an_inquiry_cannot_be_written_into_another_school(world, restricted):
+    """The public form declares the school it writes to, and only that one.
+
+    Without the declaration the insert is refused, which is what makes the write
+    side of the policy a rule the endpoint satisfies rather than a wall.
+    """
+    set_current_school(world.school_a.id)
+
+    # The refused insert is wrapped, because a failed statement poisons the
+    # surrounding transaction and every later query in this test would raise for
+    # the wrong reason.
+    with pytest.raises(ProgrammingError), transaction.atomic():
+        StudentLead.objects.create(
+            school=world.school_b,
+            category=get_category("B"),
+            name="Kandydat obcej szkoły",
+            phone="+48 500 100 300",
+        )

@@ -20,11 +20,19 @@ import uuid
 from django.conf import settings
 from django.db import models
 
+from apps.common.db_scope import TenantScopedManager
+
 from .choices import StudentLeadStatus
 
 
 class StudentLead(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
+    # The floor is two things: the policy from migration 0101 inside a request,
+    # and this manager outside one, so a command that reads inquiries has to say
+    # global_scope() out loud instead of quietly reading every school
+    # (L26-SEC-09).
+    objects = TenantScopedManager()
     school = models.ForeignKey(
         "schools.DrivingSchool",
         related_name="student_leads",

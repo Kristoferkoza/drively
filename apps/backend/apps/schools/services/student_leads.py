@@ -3,6 +3,7 @@
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
+from apps.common.db_scope import set_current_school
 from apps.licensing.models import LicenseCategory
 
 from ..models import StudentLead, StudentLeadStatus
@@ -33,6 +34,13 @@ def create_student_lead(
         category = LicenseCategory.objects.filter(code__iexact=category_code).first()
         if category is None:
             raise DRFValidationError({"category": "Nie znamy takiej kategorii prawa jazdy."})
+
+    # The inquiry is written from a public page, so the request has proved
+    # nothing except which school it is writing to. Declaring that school is what
+    # lets the row level security policy on this table (migration 0101) accept the
+    # insert, and it is also the truth about the scope: this request may write one
+    # school one inquiry, and nothing else.
+    set_current_school(school.id)
 
     return StudentLead.objects.create(
         school=school,

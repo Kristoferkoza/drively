@@ -28,7 +28,8 @@ from apps.schools.models import DrivingSchool
 # Tables that pointed at a school before this gate existed (2026-08-01). Every
 # one of them is reachable today by any query that forgets its school filter,
 # which is the debt `L26-SEC-09` slice 2/2 starts paying off, beginning with the
-# personal data: leads, enrollments, learners, staff.
+# personal data: leads, enrollments, learners, staff.  left
+# the list in slice 2/3, through a policy rather than a manager.
 #
 # The list is allowed to get shorter and nothing else. Adding a name here means
 # a new table shipped without a floor, and that is the thing this file exists to
@@ -59,7 +60,6 @@ TABLES_WITHOUT_A_TENANT_FLOOR = frozenset(
         "schools_schoolstaffjoinrequest",
         "schools_schoolstaffmembership",
         "schools_schoolvehicle",
-        "schools_studentlead",
         "schools_theorysession",
     }
 )
@@ -94,7 +94,7 @@ def test_the_gate_rejects_a_table_that_is_neither_scoped_nor_listed():
     """The rule stated on an example, so it is readable without running it."""
 
     assert new_debt({"schools_newthing"}, TABLES_WITHOUT_A_TENANT_FLOOR) == ["schools_newthing"]
-    assert new_debt({"schools_studentlead"}, TABLES_WITHOUT_A_TENANT_FLOOR) == []
+    assert new_debt({"schools_schoolvehicle"}, TABLES_WITHOUT_A_TENANT_FLOOR) == []
 
 
 def test_a_new_school_scoped_table_cannot_ship_without_a_floor():
