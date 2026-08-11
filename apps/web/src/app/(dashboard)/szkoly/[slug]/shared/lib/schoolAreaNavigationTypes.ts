@@ -54,10 +54,10 @@ type SchoolStudentTabKey =
     | 'export';
 
 type SchoolStaffTabKey = 'team' | 'requests' | 'workload';
-export type SchoolVehicleTabKey = 'fleet' | 'availability' | 'service';
-export type SchoolFinanceTabKey =
+type SchoolVehicleTabKey = 'fleet' | 'availability' | 'service';
+type SchoolFinanceTabKey =
     'overview' | 'payments' | 'settlements' | 'instructorPayouts' | 'offer';
-export type SchoolQualityTabKey = 'reviews' | 'pending' | 'passRate';
+type SchoolQualityTabKey = 'reviews' | 'pending' | 'passRate';
 
 // SHELL-01: what a module IS (key, order, label, who reaches it) comes from the
 // backend registry; the web owns only how to draw and where to send it.
