@@ -39,6 +39,14 @@ const RootLayout = async ({
         redirect(`/sprawdz-email?email=${encodeURIComponent(profile.email)}`);
     }
 
+    // A document that changed has to be accepted again before the panel opens.
+    // Article 7(1) GDPR asks the controller to show what somebody agreed to, and
+    // an account holding an acceptance of a text that no longer exists cannot
+    // answer that question (L26-OPER-03).
+    if (profile.pendingLegalDocuments.length > 0) {
+        redirect('/zgody');
+    }
+
     const navState = await getDashboardNavState();
     const collapsedSidebar =
         (await cookies()).get(SIDEBAR_COLLAPSED_COOKIE)?.value === '1';

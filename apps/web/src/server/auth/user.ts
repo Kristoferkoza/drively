@@ -25,6 +25,7 @@ export const currentUserSchema = z.object({
     termsAcceptedAt: z.string().nullable().optional(),
     privacyAcceptedAt: z.string().nullable().optional(),
     emailVerifiedAt: z.string().nullable().optional(),
+    pendingLegalDocuments: z.array(z.string()).optional().default([]),
     mediaLimits: z
         .object({
             avatar: mediaUploadLimitSchema,

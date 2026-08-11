@@ -18,6 +18,7 @@ export const authApiPaths = {
     avatar: routePath('/api/v1/auth/me/avatar/'),
     account: routePath('/api/v1/auth/account/'),
     accountDataExport: routePath('/api/v1/auth/account/export/'),
+    legalAccept: routePath('/api/v1/auth/legal/accept/'),
     passwordChange: routePath('/api/v1/auth/password/change/'),
     passwordResetRequest: routePath('/api/v1/auth/password/reset/request/'),
     passwordResetConfirm: routePath('/api/v1/auth/password/reset/confirm/'),

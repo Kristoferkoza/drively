@@ -155,6 +155,30 @@ ze starszym pakietem pokazywałby jedną treść, a zapisywał zgodę na inną.
 Akceptować można jeden dokument albo oba, więc podniesienie samego regulaminu
 nie każe nikomu potwierdzać polityki prywatności.
 
+### Ekran ponownej akceptacji
+
+W panelu bramka stoi w tym samym miejscu co sprawdzenie adresu e-mail: konto,
+które jest winne dokument, nie wchodzi do panelu, tylko trafia na `/zgody`.
+Baner dałoby się przewinąć, a tu chodzi o zgodę, której nie ma.
+
+Ekran pokazuje **tylko te dokumenty, które konto jest winne**, każdy z numerem
+wersji, datą aktualizacji i odnośnikiem do przeczytania (dokument otwiera się w
+nowej karcie, więc zaznaczenia nie giną). Przycisk jest nieaktywny, dopóki nie
+zaznaczono każdego z nich, a po zapisaniu konto wraca na stronę główną.
+
+Numer wersji jest brany z wyrenderowanego dokumentu, nie z kopii trzymanej przy
+ekranie. Gdyby ekran miał własną kopię, kontrola wersji po stronie serwera
+straciłaby sens: pokazywałby jedną treść, a zgłaszał zgodę na inną.
+
+Klucz dokumentu, którego dana wersja aplikacji nie umie pokazać, jest pomijany.
+Bramka będzie wtedy kierować na ten ekran dalej, dopóki nie dojdzie nowszy
+pakiet, i to jest bezpieczniejsza połowa: lepiej nie pytać, niż zebrać zgodę na
+dokument, którego nikt nie zobaczył.
+
+**Aplikacja mobilna nie ma jeszcze tej bramki** (`L26-MOB-A04`). Wymaga ona
+zmiany kontraktu, bo mobile otwiera dokumenty prawne w przeglądarce i nie zna
+numeru wersji, którą pokazał.
+
 ### Raport zgód
 
 `GET /api/v1/auth/legal/report/` odpowiada, ilu użytkowników zaakceptowało którą
