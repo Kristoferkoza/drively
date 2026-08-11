@@ -15,6 +15,12 @@ client can check. The request list is a ratchet only. A write that genuinely
 takes no body (marking one notification as read) produces exactly the same
 schema as one nobody annotated, so those entries stay here on purpose and the
 list is not expected to empty.
+
+**Both numbers moved on 2026-08-11.** Cutting the Driver Zone down to its final
+shape (L26-DZ-11) removed job offer and moderation routes, and two of them were
+still listed here, which read as "these gained a schema" to the test that guards
+the lists. The count in the paragraph above is where the audit started and stays
+as history; the floor the test enforces lives in the test.
 """
 
 OPERATIONS_WITHOUT_RESPONSE_SCHEMA = frozenset()
@@ -24,8 +30,6 @@ OPERATIONS_WITHOUT_REQUEST_BODY = frozenset(
         "POST /api/v1/auth/notifications/read-all/",
         "POST /api/v1/auth/notifications/{notification_uuid}/read/",
         "POST /api/v1/driver-zone/posts/{post_uuid}/completed-material/",
-        "POST /api/v1/driver-zone/posts/{post_uuid}/renew-job-offer/",
-        "POST /api/v1/driver-zone/posts/{post_uuid}/saved-job-offer/",
         "POST /api/v1/driver-zone/posts/{post_uuid}/saved-material/",
         "POST /api/v1/payments/checkout-sessions/{session_uuid}/complaints/{complaint_uuid}/cancel/",
         "POST /api/v1/schools/admin/course-offers/{offer_uuid}/verification/",

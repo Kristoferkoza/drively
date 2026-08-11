@@ -576,6 +576,10 @@ REST_FRAMEWORK = {
         "email_verify": "5/min",
         "email_verify_confirm": "10/min",
         "oauth": "30/min",
+        # L26-OPER-04: the access request reads across every app, so it is
+        # rate limited per account. Two a day covers asking again after losing
+        # the first file.
+        "account_data_export": "2/day",
         "profile_avatar_upload": "1/12h",
         "profile_avatar_delete": "3/12h",
         "school_cover_upload": "1/12h",

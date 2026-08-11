@@ -114,6 +114,7 @@ traffic, takes its own scope rather than the shared `anon` bucket:
 | `public_discovery` | every read in `api/public_search.py` | one visit costs several reads, and the catalogue must stay readable while other anonymous actions are being used up |
 | `funnel_beacon` | `POST /schools/public/funnel-events/` | a beacon fires per step, so it is the chattiest anonymous endpoint; measuring the funnel must not close the catalogue |
 | `editorial_ingest` | `POST /driver-zone/editorial/legal-updates/` | an automation files these, and a loop must not fill the moderation queue faster than a human empties it |
+| `account_data_export` | `GET /auth/account/export/` | one request reads the person's rows in every app, so a held-down button would ask for that whole set again and again |
 
 The rate is counted per source address (per user id when signed in), so
 under server-side rendering every visitor shares the web server's address

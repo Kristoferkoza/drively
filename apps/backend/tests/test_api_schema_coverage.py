@@ -128,7 +128,11 @@ def test_the_schema_still_covers_the_whole_api(operations):
 
     labels = {label for label, _ in operations}
 
-    assert len(labels) >= 352, len(labels)
+    # 352 was the surface on 2026-08-01. The Driver Zone cut removed the job
+    # offer and moderation routes it never used, so the floor came down with it
+    # rather than the check being deleted: it still catches a route disappearing
+    # by accident, which is the only thing it was ever for.
+    assert len(labels) >= 346, len(labels)
     assert OPERATIONS_WITHOUT_RESPONSE_SCHEMA <= labels, sorted(
         OPERATIONS_WITHOUT_RESPONSE_SCHEMA - labels
     )

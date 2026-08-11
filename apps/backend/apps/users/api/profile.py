@@ -1,3 +1,6 @@
+from django.core.serializers.json import DjangoJSONEncoder
+from django.http import JsonResponse
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.parsers import MultiPartParser
@@ -25,6 +28,7 @@ from apps.users.serializers.profile import (
     UserSerializer,
 )
 from apps.users.services.anonymization import anonymize_user
+from apps.users.services.data_export import build_user_data_export, export_file_name
 
 
 class MeView(generics.RetrieveUpdateAPIView):
@@ -117,6 +121,33 @@ class AccountOverviewView(generics.RetrieveAPIView):
         anonymize_user(request.user)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AccountDataExportView(APIView):
+    """Hands the person one file with everything the product holds about them.
+
+    Throttled per user because it reads across every app: a held-down button
+    would ask the database for the same broad set of rows over and over.
+    """
+
+    permission_classes = (IsAuthenticated,)
+    throttle_classes = (UserScopedRateThrottle,)
+    throttle_scope = "account_data_export"
+
+    @extend_schema(
+        responses={
+            (200, "application/json"): OpenApiTypes.BINARY,
+        },
+    )
+    def get(self, request):
+        payload = build_user_data_export(request.user)
+        response = JsonResponse(
+            payload,
+            encoder=DjangoJSONEncoder,
+            json_dumps_params={"ensure_ascii": False, "indent": 2},
+        )
+        response["Content-Disposition"] = f'attachment; filename="{export_file_name(request.user)}"'
+        return response
 
 
 @extend_schema(responses=ProfileSecurityResponseSerializer)

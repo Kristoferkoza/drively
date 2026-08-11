@@ -65,6 +65,15 @@ Użytkownik może się wylogować oraz usunąć konto. Usunięcie konta wymaga
 wpisania frazy potwierdzającej i obecnego hasła, żeby nie zrobić tego przez
 pomyłkę.
 
+**Pobranie swoich danych** stoi w Akcjach nad usunięciem konta, bo w tej
+kolejności są potrzebne: najpierw zabierasz swoje dane, potem kasujesz konto.
+Przycisk oddaje jeden plik JSON z kontem, historią logowań, Strefą Kierowcy,
+teorią, kursami, jazdami, dokumentami, ratami i płatnościami. Plik nie zawiera
+haseł ani tokenów, a z danych szkoły obejmuje to, co należy do Ciebie: kursy,
+lekcje, dokumenty i płatności. Dokumentacja, którą pracownik prowadzi w imieniu
+szkoły, należy do szkoły i do pliku nie wchodzi. Limit to dwa pobrania na dobę,
+bo jedno żądanie czyta dane ze wszystkich modułów.
+
 **Usunięcie jest usunięciem danych, nie dezaktywacją.** Produkt kasuje z konta
 imię, nazwisko, telefon, datę urodzenia i zdjęcie, a hasła nie da się już użyć.
 Adres e-mail zostaje odczepiony od konta i wraca do obiegu, więc ta sama osoba

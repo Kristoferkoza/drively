@@ -23,6 +23,7 @@ from apps.users.api.password import (
     PasswordResetRequestView,
 )
 from apps.users.api.profile import (
+    AccountDataExportView,
     AccountOverviewView,
     MeView,
     ProfileAvatarView,
@@ -73,6 +74,11 @@ urlpatterns = [
     path("me/", MeView.as_view(), name="auth-me"),
     path("me/avatar/", ProfileAvatarView.as_view(), name="auth-me-avatar"),
     path("account/", AccountOverviewView.as_view(), name="auth-account"),
+    path(
+        "account/export/",
+        AccountDataExportView.as_view(),
+        name="auth-account-export",
+    ),
     path(
         "profile/security/",
         ProfileSecurityView.as_view(),
