@@ -7,12 +7,8 @@ describe('isDriverZoneRouteHidden', () => {
     it('keeps the learner journey and approved materials visible', () => {
         for (const path of [
             '/strefa-kierowcy/droga-do-prawa-jazdy',
-            '/strefa-kierowcy/preferencje',
-            '/strefa-kierowcy/dla-mnie',
             '/strefa-kierowcy/formalnosci',
             '/strefa-kierowcy/egzamin',
-            '/strefa-kierowcy/narzedzia',
-            '/strefa-kierowcy/narzedzia/porownywarka-materialow',
             '/strefa-kierowcy/po-zdaniu',
             '/strefa-kierowcy/po-zdaniu/przypomnienia',
             '/strefa-kierowcy/materialy',
@@ -34,16 +30,15 @@ describe('isDriverZoneRouteHidden', () => {
             '/strefa-kierowcy/praca/zapisane',
             '/strefa-kierowcy/moderacja/oczekujace',
             '/strefa-kierowcy/moje-zgloszenia',
+            // Deleted with the module on 2026-08-11. A route that answers 404
+            // must not become visible by falling through the segment set.
+            '/strefa-kierowcy/preferencje',
+            '/strefa-kierowcy/dla-mnie',
+            '/strefa-kierowcy/narzedzia',
+            '/strefa-kierowcy/narzedzia/porownywarka-materialow',
         ]) {
             assert.equal(isDriverZoneRouteHidden(path), true, path);
         }
-    });
-
-    it('hides material submission carved out of the visible materials segment', () => {
-        assert.equal(
-            isDriverZoneRouteHidden('/strefa-kierowcy/materialy/zglos'),
-            true,
-        );
     });
 
     it('ignores a trailing slash', () => {

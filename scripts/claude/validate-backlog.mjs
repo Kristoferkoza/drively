@@ -16,7 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { KNOWN_CAPABILITIES, hasKnownPrefix } from "./required-checks.mjs";
 
-export const STATUSES = ["⬜", "🟡", "⛔", "✅"];
+export const STATUSES = ["⬜", "🟡", "⛔", "✅", "➖"];
 export const PRIORITIES = ["P0", "P1", "P2", "P3"];
 export const N3_VALUES = ["tak", "częściowo", "nie"];
 // `L26-<PREFIKS>-<NN>`, z opcjonalną literą podrodziny przed numerem dla
