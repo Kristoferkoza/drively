@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import {
     PublicSiteFooter,
     PublicSiteNavbar,
-    landingNavItems,
+    publicNavItems,
 } from '@/components/public-site';
 
 import { publicPageMetadata } from '@/lib/seo/metadata';
@@ -34,7 +34,7 @@ const LandingPage = async () => {
     return (
         <div className="bg-background flex h-dvh w-full flex-col">
             <PublicSiteNavbar
-                items={landingNavItems}
+                items={publicNavItems}
                 variant="landing"
                 navLabel="Nawigacja landing page"
                 showThemeToggle

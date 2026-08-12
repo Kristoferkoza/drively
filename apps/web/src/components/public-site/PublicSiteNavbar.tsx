@@ -65,10 +65,9 @@ const AuthActions = ({
                 <Link href="/rejestracja">
                     {variant === 'landing' ? (
                         <>
-                            {/* Full CTA only from xl. In the md/lg range landing
-                                shows 4 navigation links, and the longer label
-                                pushed the action group out of the viewport
-                                (header overflow at ~768 px). */}
+                            {/* Full "darmowe" CTA only from xl; on mid widths the
+                                nav links plus the longer label would overflow the
+                                header, so below xl fall back to the short label. */}
                             <span className="xl:hidden">Załóż konto</span>
                             <span className="hidden xl:inline">
                                 Załóż darmowe konto
@@ -114,9 +113,9 @@ export const PublicSiteNavbar = ({
                 <nav
                     className={cn(
                         'hidden',
-                        // Landing has 4 links + CTA; the nav appears only from
-                        // lg, otherwise the action group overflows the viewport
-                        // at ~768 px. public/legal variants (fewer links) - md.
+                        // Landing's three long labels ("Egzamin teoretyczny",
+                        // "Dla szkół jazdy") plus the CTA wrap below lg, so the
+                        // nav shows from lg there; public/legal show it from md.
                         variant === 'landing' ? 'lg:block' : 'md:block',
                     )}
                     aria-label={navLabel}

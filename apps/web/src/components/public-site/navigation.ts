@@ -6,13 +6,6 @@ export interface PublicSiteNavItem {
     label: string;
 }
 
-export const landingNavItems: PublicSiteNavItem[] = [
-    { href: '#jak-to-dziala', label: 'Jak to działa' },
-    { href: '#funkcje', label: 'Funkcje' },
-    { href: '#dla-szkol', label: 'Dla szkół' },
-    { href: '#faq', label: 'FAQ' },
-];
-
 export const publicNavItems: PublicSiteNavItem[] = [
     { href: publicRoutes.theoryExam.format(), label: 'Egzamin teoretyczny' },
     { href: publicRoutes.schoolsIndex.format(), label: 'Znajdź szkołę' },
