@@ -54,15 +54,15 @@ describe('register', () => {
         expect(init.headers).not.toHaveProperty('Authorization');
     });
 
-    it('surfaces the taken address with its field, not as a generic failure', async () => {
-        mockFetchJson(
-            { email: ['Użytkownik z tym adresem e-mail już istnieje.'] },
-            400,
-        );
+    it('surfaces a backend field error rather than a generic failure', async () => {
+        // A taken address is no longer a 400: registration is enumeration-safe
+        // and answers 201 either way. Other field errors, like a rejected
+        // password, still come back keyed to their field.
+        mockFetchJson({ password: ['To hasło jest zbyt proste.'] }, 400);
 
         await expect(register(VALUES)).rejects.toMatchObject({
             status: 400,
-            data: { email: ['Użytkownik z tym adresem e-mail już istnieje.'] },
+            data: { password: ['To hasło jest zbyt proste.'] },
         });
     });
 });

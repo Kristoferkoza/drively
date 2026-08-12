@@ -16,7 +16,7 @@ REST endpoints live under `/api/v1/`. The OpenAPI schema is served from
 JWT access + refresh tokens. Core endpoints under `/api/v1/auth/`:
 
 ```text
-POST register/        create user, send email verification (503 when it fails)
+POST register/        create user + send email verification; a taken address gets the same 201 (enumeration-safe, no distinct "already exists" error); 503 when the mail channel fails
 POST token/           log in with email + password
 POST token/refresh/   refresh the access token
 POST logout/          blacklist a refresh token

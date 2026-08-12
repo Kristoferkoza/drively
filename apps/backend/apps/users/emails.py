@@ -15,6 +15,12 @@ SUPPORT_NOTE = "Jeśli to nie Ty wysłałeś tę prośbę, zignoruj tę wiadomo�
 EMAIL_UNAVAILABLE_DETAIL = (
     "Nie udało się wysłać wiadomości na podany adres. Spróbuj ponownie za kilka minut."
 )
+# The one thing registration says back, identical whether the address was new or
+# already had an account, so the endpoint never confirms who is registered here.
+REGISTRATION_PENDING_DETAIL = (
+    "Jeśli ten adres e-mail nie ma jeszcze konta, wysłaliśmy na niego wiadomość. "
+    "Sprawdź skrzynkę, aby dokończyć rejestrację."
+)
 
 
 APP_LINK_LABEL = "Masz aplikację Drively? Otwórz ten link w telefonie:"
@@ -112,6 +118,31 @@ def send_password_reset_message(user):
         app_url=app_url,
     )
     return reset_url
+
+
+def send_existing_account_notice(user):
+    # Sent when someone tries to register an address that already has an account.
+    # The real owner learns about the attempt and is pointed at logging in; an
+    # attacker probing the address gets the same 201 and never sees this message,
+    # so it cannot be used to enumerate accounts.
+    login_url = f"{settings.FRONTEND_APP_URL}/logowanie"
+    app_url = build_mobile_app_url("logowanie")
+    send_transactional_email(
+        subject="Konto Drively na tym adresie już istnieje",
+        recipient_email=user.email,
+        title="Masz już konto w Drively",
+        intro=(
+            "Ktoś (być może Ty) próbował założyć konto Drively na ten adres "
+            "e-mail. Konto już istnieje, więc nie utworzyliśmy nowego. Jeśli to "
+            "byłeś Ty, po prostu zaloguj się. Nie pamiętasz hasła? Skorzystaj z "
+            "opcji przypomnienia hasła na stronie logowania."
+        ),
+        button_label="Przejdź do logowania",
+        button_url=login_url,
+        footer_note=SUPPORT_NOTE,
+        app_url=app_url,
+    )
+    return login_url
 
 
 def send_transactional_email(

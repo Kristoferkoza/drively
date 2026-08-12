@@ -20,6 +20,11 @@ from .profile import UserSerializer
 
 
 class RegisterSerializer(serializers.ModelSerializer):
+    # Declared explicitly to drop the ModelSerializer's automatic UniqueValidator
+    # on the unique email column: a taken address must not raise a distinct 400
+    # here (that is an enumeration vector). Uniqueness stays enforced by the DB
+    # constraint and handled enumeration-safely in RegisterView.
+    email = serializers.EmailField()
     firstName = serializers.CharField(source="first_name")
     lastName = serializers.CharField(source="last_name")
     birthDate = serializers.DateField(source="birth_date")
@@ -50,10 +55,12 @@ class RegisterSerializer(serializers.ModelSerializer):
         read_only_fields = ("id",)
 
     def validate_email(self, value: str) -> str:
-        normalized = User.objects.normalize_email(value).lower()
-        if User.objects.filter(email__iexact=normalized).exists():
-            raise serializers.ValidationError("Użytkownik z tym adresem e-mail już istnieje.")
-        return normalized
+        # Uniqueness is deliberately NOT enforced here. Revealing that an address
+        # already has an account (a distinct 400 field error) lets anyone probe
+        # who is registered. The view keeps registration enumeration-safe: a
+        # taken address gets the same 201 "check your email" as a new one. The DB
+        # unique constraint is still the hard floor against a real duplicate.
+        return User.objects.normalize_email(value).lower()
 
     def validate_password(self, value: str) -> str:
         validate_password(value)

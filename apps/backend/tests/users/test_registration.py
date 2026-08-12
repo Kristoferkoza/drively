@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.users.emails import REGISTRATION_PENDING_DETAIL
 from apps.users.serializers.birth_date import MAX_BIRTH_AGE_YEARS
 from tests.helpers.email import FAILING_EMAIL_BACKEND
 
@@ -44,17 +45,12 @@ def test_user_can_register_with_required_profile_data(settings, mailoutbox):
     )
 
     assert response.status_code == 201
-    assert response.data["email"] == "new-driver@example.com"
-    assert response.data["uuid"]
-    assert response.data["firstName"] == "Anna"
-    assert response.data["lastName"] == "Nowak"
-    assert response.data["birthDate"] == "2000-01-20"
-    assert response.data["phone"] == "+48 600 700 800"
-    assert response.data["termsAcceptedAt"]
-    assert response.data["privacyAcceptedAt"]
-    assert response.data["dataConfirmedAt"]
+    # The response no longer echoes the profile: it is the same generic line for
+    # a new and a taken address, so the endpoint cannot tell them apart.
+    assert response.data["detail"] == REGISTRATION_PENDING_DETAIL
+    assert "email" not in response.data
+    assert "firstName" not in response.data
     assert "password" not in response.data
-    assert response.data["emailVerifiedAt"] is None
     assert len(mailoutbox) == 1
 
     user = get_user_model().objects.get(email="new-driver@example.com")
@@ -63,6 +59,26 @@ def test_user_can_register_with_required_profile_data(settings, mailoutbox):
     assert user.terms_accepted_at is not None
     assert user.privacy_accepted_at is not None
     assert user.data_confirmed_at is not None
+
+
+def test_registration_with_a_taken_email_is_indistinguishable_from_a_new_one(settings, mailoutbox):
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    client = APIClient()
+
+    first = client.post("/api/v1/auth/register/", REGISTRATION_PAYLOAD, format="json")
+    assert first.status_code == 201
+    mailoutbox.clear()
+
+    # The same address again: someone probing whether it is registered must get
+    # the exact same answer, and no second account may be created.
+    second = client.post("/api/v1/auth/register/", REGISTRATION_PAYLOAD, format="json")
+
+    assert second.status_code == first.status_code == 201
+    assert second.data["detail"] == first.data["detail"] == REGISTRATION_PENDING_DETAIL
+    assert get_user_model().objects.filter(email=REGISTRATION_PAYLOAD["email"]).count() == 1
+    # The real owner is told, once, that the account already exists.
+    assert len(mailoutbox) == 1
+    assert "już istnieje" in mailoutbox[0].subject
 
 
 def test_registration_requires_terms_privacy_and_data_confirmation():
