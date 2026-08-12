@@ -110,16 +110,12 @@ export const PublicSiteNavbar = ({
             <LogoLink />
 
             {items.length > 0 && (
-                <nav
-                    className={cn(
-                        'hidden',
-                        // Landing's three long labels ("Egzamin teoretyczny",
-                        // "Dla szkół jazdy") plus the CTA wrap below lg, so the
-                        // nav shows from lg there; public/legal show it from md.
-                        variant === 'landing' ? 'lg:block' : 'md:block',
-                    )}
-                    aria-label={navLabel}
-                >
+                // The three long labels ("Egzamin teoretyczny", "Dla szkół
+                // jazdy") plus the CTAs wrap below lg, so the nav shows only from
+                // lg for every variant that carries links; below that they hide
+                // (there is no hamburger). Legal passes no items, so this block
+                // never renders for it.
+                <nav className="hidden lg:block" aria-label={navLabel}>
                     <ul className="flex items-center gap-7 lg:gap-9">
                         {items.map((item) => (
                             <NavItem key={item.href} {...item} />
