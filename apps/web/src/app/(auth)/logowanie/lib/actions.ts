@@ -8,7 +8,11 @@ import { createFieldGetter } from '@/lib/form';
 import type { FormState } from '@/types/formState';
 
 import { loginSchema } from './schemas';
-import { LoginUnauthorizedError, loginService } from './service';
+import {
+    LoginRateLimitedError,
+    LoginUnauthorizedError,
+    loginService,
+} from './service';
 
 export const login = async (
     _prev: FormState,
@@ -35,6 +39,14 @@ export const login = async (
         return { success: true };
     } catch (error) {
         if (isRedirectError(error)) throw error;
+
+        if (error instanceof LoginRateLimitedError) {
+            return {
+                success: false,
+                message:
+                    'Zbyt wiele prób logowania. Odczekaj chwilę i spróbuj ponownie.',
+            };
+        }
 
         if (error instanceof LoginUnauthorizedError) {
             return {

@@ -28,9 +28,7 @@ interface PaymentResultPageProps {
 
 const PaymentResultPage = async ({ params }: PaymentResultPageProps) => {
     const { sessionUuid } = await params;
-    const session = await getPaymentCheckoutSession(sessionUuid).catch(
-        () => null,
-    );
+    const session = await getPaymentCheckoutSession(sessionUuid);
 
     if (!session) notFound();
 

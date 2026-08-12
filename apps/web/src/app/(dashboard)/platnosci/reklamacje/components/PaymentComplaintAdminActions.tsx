@@ -5,8 +5,19 @@ import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
+import { formatMoney } from '@/lib/formatters/money';
 import type { PaymentComplaint } from '@/lib/payments/schemas';
 
 import { PaymentComplaintDecisionFields } from './admin-actions/PaymentComplaintDecisionFields';
@@ -39,25 +50,12 @@ export const PaymentComplaintAdminActions = ({
         complaint.requestedAmount ? String(complaint.requestedAmount) : '',
     );
     const [error, setError] = useState('');
+    const [refundConfirmOpen, setRefundConfirmOpen] = useState(false);
     const clearError = () => setError('');
     const canCreateRefund = canCreatePaymentComplaintRefund(complaint);
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        clearError();
-
+    const submitDecision = () => {
         const parsedRefundAmount = parseRefundAmount(refundAmount);
-
-        if (
-            createRefund &&
-            isInvalidRefundAmount(
-                parsedRefundAmount,
-                complaint.refundableAmount,
-            )
-        ) {
-            setError('Podaj kwotę zwrotu w dostępnym limicie płatności.');
-            return;
-        }
 
         startTransition(async () => {
             const response = await fetch(
@@ -88,7 +86,35 @@ export const PaymentComplaintAdminActions = ({
         });
     };
 
-    return (
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        clearError();
+
+        const parsedRefundAmount = parseRefundAmount(refundAmount);
+
+        if (
+            createRefund &&
+            isInvalidRefundAmount(
+                parsedRefundAmount,
+                complaint.refundableAmount,
+            )
+        ) {
+            setError('Podaj kwotę zwrotu w dostępnym limicie płatności.');
+            return;
+        }
+
+        // A refund sends real money back to the payer and cannot be undone, so
+        // it is confirmed before the request goes out; a plain status change is
+        // not gated.
+        if (createRefund) {
+            setRefundConfirmOpen(true);
+            return;
+        }
+
+        submitDecision();
+    };
+
+    const formContent = (
         <form
             method="post"
             className="space-y-3"
@@ -138,8 +164,48 @@ export const PaymentComplaintAdminActions = ({
                 disabled={isPending}
                 className="w-full sm:w-auto"
             >
-                {isPending ? 'Zapisuję decyzję...' : 'Zapisz decyzję'}
+                {isPending
+                    ? 'Zapisuję decyzję...'
+                    : createRefund
+                      ? 'Zapisz decyzję i utwórz zwrot'
+                      : 'Zapisz decyzję'}
             </Button>
         </form>
+    );
+
+    return (
+        <>
+            {formContent}
+            <AlertDialog
+                open={refundConfirmOpen}
+                onOpenChange={setRefundConfirmOpen}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            Utworzyć zwrot środków?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Zwrot na kwotę{' '}
+                            {formatMoney(parseRefundAmount(refundAmount) ?? 0, {
+                                currency: complaint.currency,
+                            })}{' '}
+                            trafi do płatnika i nie można go cofnąć.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Wróć do decyzji</AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={() => {
+                                setRefundConfirmOpen(false);
+                                submitDecision();
+                            }}
+                        >
+                            Utwórz zwrot
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </>
     );
 };

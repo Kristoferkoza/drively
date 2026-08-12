@@ -107,7 +107,9 @@ export default function SchoolSettingsScreen() {
             setSaved(false);
             setEdit((current) => ({ ...current, [key]: value }));
         },
-        editable: !save.isPending,
+        // Without settings:manage there is no Save button, so the fields must not
+        // invite an edit the backend will reject: read-only, not falsely typeable.
+        editable: canEdit && !save.isPending,
     });
 
     return (

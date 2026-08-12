@@ -32,7 +32,7 @@ export const getTheoryLicenseCategories = async (): Promise<
     );
 };
 
-const resolveTheoryLicenseCategoryCode = (
+export const resolveTheoryLicenseCategoryCode = (
     requestedCode: string | undefined,
     licenseCategories: TheoryLicenseCategory[],
 ): string => {

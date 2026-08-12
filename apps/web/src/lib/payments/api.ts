@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { query, queryRequired } from '@/server';
+import { query } from '@/server';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
 
 import {
@@ -132,9 +132,13 @@ export const getPaymentOperationsSummary =
 
 export const getPaymentCheckoutSession = async (
     sessionUuid: string,
-): Promise<PaymentCheckoutSession> => {
-    return queryRequired(
+): Promise<PaymentCheckoutSession | null> => {
+    // 403/404 mean "no such session for this user" -> notFound() at the page.
+    // A 5xx or network failure is NOT that: it must reach the route error
+    // boundary, not be flattened into a false "nie znaleziono".
+    return query(
         paymentsApiPaths.checkoutSession.format({ sessionUuid }),
         paymentCheckoutSessionSchema,
+        { nullableStatuses: [403, 404] },
     );
 };

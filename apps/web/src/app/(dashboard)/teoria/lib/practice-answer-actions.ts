@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
+import { parseApiErrorMessageOrUndefined } from '@/lib/api-errors';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { api } from '@/server';
 
@@ -44,7 +45,14 @@ export const submitPracticeAnswer = async ({
                 licenseCategory: licenseCategoryCode,
             }),
         isSuccess: responseSucceeded,
-        failure: () => ({ success: false, message: INVALID_DATA_MESSAGE }),
+        // Surface the backend's own reason (e.g. "brak aktywnej subskrypcji")
+        // instead of the same generic line for every rejected answer.
+        failure: async (response) => ({
+            success: false,
+            message:
+                (await parseApiErrorMessageOrUndefined(response)) ??
+                INVALID_DATA_MESSAGE,
+        }),
         success: async (response) => {
             const parsed = practiceAnswerResultSchema.safeParse(
                 await response.json(),

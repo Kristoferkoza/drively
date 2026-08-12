@@ -60,7 +60,11 @@ describe('splitBalances', () => {
         const groups = splitBalances([
             balance({ uuid: 'open', availableUnits: 4 }),
             balance({ uuid: 'used-up', availableUnits: 0 }),
-            balance({ uuid: 'cancelled', status: 'cancelled', availableUnits: 3 }),
+            balance({
+                uuid: 'cancelled',
+                status: 'cancelled',
+                availableUnits: 3,
+            }),
         ]);
 
         expect(groups.active.map((item) => item.uuid)).toEqual(['open']);

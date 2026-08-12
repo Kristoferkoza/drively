@@ -25,6 +25,14 @@ class LoginUnexpectedError extends Error {
     }
 }
 
+export class LoginRateLimitedError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'LoginRateLimitedError';
+        Object.setPrototypeOf(this, LoginRateLimitedError.prototype);
+    }
+}
+
 const readJson = async (
     response: Response,
 ): Promise<Record<string, unknown>> => {
@@ -85,6 +93,12 @@ export const loginService = async (
         }
 
         throw new LoginUnauthorizedError(`${response.status}`);
+    }
+
+    // A throttled login is a known state with a known remedy (wait), not the
+    // generic "unexpected server error" the final throw would report.
+    if (response.status === 429) {
+        throw new LoginRateLimitedError(`${response.status}`);
     }
 
     throw new LoginUnexpectedError(`${response.status}`);

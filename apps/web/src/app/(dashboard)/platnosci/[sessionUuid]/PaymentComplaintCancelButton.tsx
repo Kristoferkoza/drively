@@ -5,6 +5,17 @@ import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
 
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
 interface PaymentComplaintCancelButtonProps {
@@ -46,15 +57,38 @@ export const PaymentComplaintCancelButton = ({
 
     return (
         <div className="mt-3 space-y-2">
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isPending}
-                onClick={handleCancel}
-            >
-                {isPending ? 'Anuluję zgłoszenie...' : 'Anuluj zgłoszenie'}
-            </Button>
+            <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isPending}
+                    >
+                        {isPending
+                            ? 'Anuluję zgłoszenie...'
+                            : 'Anuluj zgłoszenie'}
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            Wycofać zgłoszenie płatności?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Zgłoszenie zostanie zamknięte i przestanie czekać na
+                            decyzję szkoły. Jeśli sprawa nadal jest aktualna,
+                            trzeba będzie złożyć nowe zgłoszenie.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Zostaw zgłoszenie</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleCancel}>
+                            Anuluj zgłoszenie
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
             {error && (
                 <p className="text-danger-text text-xs font-bold">{error}</p>
             )}

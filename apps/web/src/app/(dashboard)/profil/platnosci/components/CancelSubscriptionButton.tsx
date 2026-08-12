@@ -3,6 +3,17 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
 import { cancelPaymentSubscriptionAction } from '../lib/actions';
@@ -40,15 +51,36 @@ export const CancelSubscriptionButton = ({
 
     return (
         <div className="space-y-2">
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={disabled || isPending}
-                onClick={cancelSubscription}
-            >
-                Anuluj odnowienie
-            </Button>
+            <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={disabled || isPending}
+                    >
+                        Anuluj odnowienie
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            Wyłączyć automatyczne odnawianie?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Subskrypcja zostanie z Tobą do końca opłaconego
+                            okresu, ale nie odnowi się automatycznie. Aby
+                            zachować dostęp później, trzeba ją włączyć ponownie.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Zostaw aktywną</AlertDialogCancel>
+                        <AlertDialogAction onClick={cancelSubscription}>
+                            Wyłącz odnawianie
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
             {message && <p className="text-success-text text-sm">{message}</p>}
             {error && (
                 <p className="text-danger-text text-sm font-bold">{error}</p>

@@ -5,7 +5,6 @@ import {
     CheckCircle2,
     PauseCircle,
     PlayCircle,
-    Trash2,
 } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
@@ -25,6 +24,7 @@ import {
 } from '../../lib/actions';
 import { getDriverZoneReminders } from '../../lib/api';
 import type { DriverZoneReminder } from '../../lib/schemas';
+import { DeleteReminderButton } from './components/DeleteReminderButton';
 import { ReminderCreateForm } from './components/ReminderCreateForm';
 import { getReminderTypeLabel } from './components/reminderOptions';
 
@@ -134,18 +134,7 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
                             </PendingActionButton>
                         </form>
                     ) : null}
-                    <form action={deleteAction}>
-                        <PendingActionButton
-                            variant="ghost"
-                            className="w-full sm:w-auto"
-                        >
-                            <Trash2
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            Usuń
-                        </PendingActionButton>
-                    </form>
+                    <DeleteReminderButton action={deleteAction} />
                 </div>
             </CardContent>
         </Card>

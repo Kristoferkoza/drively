@@ -4,7 +4,7 @@ import { getCurrentUser } from '@/server';
 import { getMyCourses } from '../moje-kursy/lib/api';
 import {
     getTheoryLicenseCategories,
-    resolveTheoryLicenseCategoryCodeFromSearchParams,
+    resolveTheoryLicenseCategoryCode,
 } from '../teoria/lib/license-categories';
 import { getTheorySummary } from '../teoria/lib/theory-summary';
 import { DrivingProgressCard } from './components/DrivingProgressCard';
@@ -34,8 +34,16 @@ const DashboardPage = async () => {
         getMyCourses(),
         getTheoryLicenseCategories(),
     ]);
-    const licenseCategoryCode =
-        resolveTheoryLicenseCategoryCodeFromSearchParams({}, licenseCategories);
+    // The theory widget should track the category the student is actually
+    // learning, so it follows the active course (falling back to any course,
+    // then the resolver's own default) instead of always showing category B.
+    const courseCategoryCode =
+        courses.find((course) => course.status === 'ACTIVE')?.category ??
+        courses[0]?.category;
+    const licenseCategoryCode = resolveTheoryLicenseCategoryCode(
+        courseCategoryCode,
+        licenseCategories,
+    );
     const theorySummary = await getTheorySummary(licenseCategoryCode);
     const dashboard = buildHomeDashboardData({ courses, theorySummary });
 
