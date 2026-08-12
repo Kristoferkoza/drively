@@ -22,6 +22,7 @@ import base64
 import hashlib
 import hmac
 import json
+import uuid
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -29,14 +30,20 @@ from django.conf import settings
 
 from ..choices import CheckoutSessionStatus, PaymentProvider, PaymentTransactionStatus
 from ..exceptions import PaymentCheckoutError
-from .base import CheckoutIntent, CheckoutRegistration
+from .base import CheckoutIntent, CheckoutRegistration, RefundIntent
 
 SANDBOX_HOST = "https://sandbox.przelewy24.pl"
 PRODUCTION_HOST = "https://secure.przelewy24.pl"
 
 REGISTER_PATH = "/api/v1/transaction/register"
 VERIFY_PATH = "/api/v1/transaction/verify"
+REFUND_PATH = "/api/v1/transaction/refund"
 REDIRECT_PATH = "/trnRequest"
+
+# A stable namespace so the same refund reference always yields the same
+# refundsUuid: Przelewy24 treats it as the request's idempotency key, so a retry
+# of the same refund must carry the same value rather than a fresh random one.
+REFUND_UUID_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "drively.przelewy24.refund")
 
 DEFAULT_COUNTRY = "PL"
 DEFAULT_LANGUAGE = "pl"
@@ -253,3 +260,43 @@ class Przelewy24Adapter:
             method="PUT",
         )
         return str((response.get("data") or {}).get("status") or "").lower() == "success"
+
+    def refund(self, intent: RefundIntent) -> None:
+        """Ask Przelewy24 to send money back for an order it charged.
+
+        Request shape is Przelewy24 REST API v1 (POST /transaction/refund):
+        `refunds` is a list so the operator can batch, `refundsUuid` is the
+        idempotency key, and Basic auth (posId:apiKey) authenticates the call the
+        same way as verify. Like the signature recipes above, the exact field set
+        is the one thing a wrong guess breaks silently, so it MUST be confirmed
+        against the sandbox before this runs against real money. The refund is
+        asynchronous on the operator's side: acceptance here is not settlement,
+        which arrives later on the status URL (webhook confirmation is a
+        follow-up; ponytail: optimistic accept until the refund webhook lands).
+        """
+
+        config = Przelewy24Config()
+        if not config.is_complete:
+            raise PaymentCheckoutError("Operator płatności nie jest skonfigurowany.")
+        if intent.order_id is None:
+            # The operator refunds against the order id it assigned at payment;
+            # without it there is nothing on its side to refund.
+            raise PaymentCheckoutError("Brak identyfikatora zamówienia operatora do zwrotu.")
+
+        payload = {
+            "requestId": intent.reference[:100],
+            "refundsUuid": str(uuid.uuid5(REFUND_UUID_NAMESPACE, intent.reference)),
+            "refunds": [
+                {
+                    "orderId": int(intent.order_id),
+                    "sessionId": intent.provider_reference,
+                    "amount": intent.amount,
+                }
+            ],
+        }
+        _request_json(
+            f"{config.host}{REFUND_PATH}",
+            payload=payload,
+            config=config,
+            method="POST",
+        )

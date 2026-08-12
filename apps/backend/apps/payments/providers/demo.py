@@ -11,7 +11,7 @@ from ..demo_provider import (
     get_demo_provider_status_for_scenario,
     verify_demo_webhook_signature,
 )
-from .base import CheckoutIntent, CheckoutRegistration
+from .base import CheckoutIntent, CheckoutRegistration, RefundIntent
 
 
 class DemoProviderAdapter:
@@ -25,3 +25,8 @@ class DemoProviderAdapter:
 
     def verify_webhook_signature(self, *, header: str, body: bytes) -> bool:
         return verify_demo_webhook_signature(header, body)
+
+    def refund(self, intent: RefundIntent) -> None:
+        # No remote call: the demo settles a refund the moment it is asked for,
+        # the same honest difference from a real adapter as register_checkout.
+        del intent

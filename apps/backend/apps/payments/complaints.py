@@ -15,7 +15,7 @@ from .notifications import (
     notify_payment_complaint_created,
     notify_payment_complaint_status_updated,
 )
-from .refunds import create_demo_refund_for_session
+from .refunds import create_refund_for_session
 
 PAYMENT_COMPLAINT_OPEN_STATUSES = {
     PaymentComplaintStatus.NEW,
@@ -124,7 +124,7 @@ def update_payment_complaint_status(
             raise PaymentCheckoutError("Zwrot można utworzyć tylko przy zaakceptowanej reklamacji.")
         if complaint.refund_id is not None:
             raise PaymentCheckoutError("To zgłoszenie ma już powiązany zwrot.")
-        refund = create_demo_refund_for_session(
+        refund = create_refund_for_session(
             session=complaint.checkout_session,
             amount=refund_amount,
             reason=complaint.resolution_note,

@@ -12,11 +12,60 @@ from .choices import (
 )
 from .events import build_provider_event_id, record_provider_event
 from .exceptions import PaymentCheckoutError
-from .models import PaymentCheckoutSession, PaymentOrder, PaymentRefund, PaymentSubscription
+from .models import (
+    PaymentCheckoutSession,
+    PaymentOrder,
+    PaymentProviderEvent,
+    PaymentRefund,
+    PaymentSubscription,
+)
 from .money import calculate_proportional_amount
 from .notifications import notify_payment_refund_succeeded
 from .orders import get_order_status_for_checkout_status
+from .providers import RefundIntent, get_provider_adapter
 from .signals import payment_refund_succeeded
+
+
+def _provider_order_id(session: PaymentCheckoutSession) -> int | None:
+    """The operator's order id, read back from the checkout-succeeded event.
+
+    The webhook stores it in the event payload; a refund needs it because the
+    operator refunds against its own order id, not our reference.
+    """
+    event = (
+        PaymentProviderEvent.objects.filter(
+            checkout_session=session,
+            event_type=PaymentProviderEventType.CHECKOUT_SUCCEEDED,
+        )
+        .order_by("-created_at")
+        .first()
+    )
+    order_id = (event.payload or {}).get("orderId") if event else None
+    try:
+        return int(order_id) if order_id is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _request_provider_refund(
+    *, session: PaymentCheckoutSession, amount: int, reference: str
+) -> None:
+    """Ask the operator to move the money before we record that it moved.
+
+    The demo adapter is a no-op; a real one calls its API and raises if the
+    request is rejected, so a rejected refund never reaches the SUCCEEDED record
+    below and never tells a payer money is coming that never left the operator.
+    """
+    adapter = get_provider_adapter(session.provider)
+    adapter.refund(
+        RefundIntent(
+            provider_reference=session.provider_reference,
+            order_id=_provider_order_id(session),
+            amount=amount,
+            currency=session.currency,
+            reference=reference,
+        )
+    )
 
 
 def get_refunded_amount_for_session(session: PaymentCheckoutSession) -> int:
@@ -106,7 +155,7 @@ def revoke_access_after_full_refund(session: PaymentCheckoutSession) -> None:
 
 
 @transaction.atomic
-def create_demo_refund_for_session(
+def create_refund_for_session(
     *,
     session: PaymentCheckoutSession,
     amount: int | None = None,
@@ -126,6 +175,15 @@ def create_demo_refund_for_session(
         raise PaymentCheckoutError("Kwota zwrotu musi być większa od zera.")
     if refund_amount > refundable_amount:
         raise PaymentCheckoutError("Kwota zwrotu przekracza dostępną kwotę płatności.")
+
+    # Move the money on the operator's side first. The demo no-ops; a real
+    # operator that rejects the request raises here, before any SUCCEEDED record
+    # exists, so the refund is never recorded as done when it is not.
+    _request_provider_refund(
+        session=session,
+        amount=refund_amount,
+        reference=build_refund_provider_reference(session),
+    )
 
     transaction_obj = session.transactions.filter(
         status=PaymentTransactionStatus.SUCCEEDED,

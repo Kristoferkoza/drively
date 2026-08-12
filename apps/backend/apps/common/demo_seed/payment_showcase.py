@@ -34,7 +34,7 @@ from apps.payments.models import (
     PaymentSellerAccount,
     PaymentSubscription,
 )
-from apps.payments.refunds import create_demo_refund_for_session
+from apps.payments.refunds import create_refund_for_session
 from apps.payments.subscriptions import (
     cancel_subscription_at_period_end,
     expire_payment_subscriptions,
@@ -250,7 +250,7 @@ def create_demo_refund_states(*, users):
         metadata={"demoSeed": True, "scenario": "partial-refund"},
     )
     if not material_result.session.refunds.filter(status=PaymentRefundStatus.SUCCEEDED).exists():
-        create_demo_refund_for_session(
+        create_refund_for_session(
             session=material_result.session,
             amount=20,
             reason="Demo: częściowy zwrot po korekcie ceny materiału.",

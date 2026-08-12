@@ -19,7 +19,7 @@ from apps.payments.models import (
     PaymentSubscription,
 )
 from apps.payments.notifications import notify_payment_subscriptions_ending_soon
-from apps.payments.refunds import create_demo_refund_for_session
+from apps.payments.refunds import create_refund_for_session
 from apps.payments.subscriptions import expire_payment_subscriptions
 from apps.users.models import UserNotification, UserNotificationType
 
@@ -131,7 +131,7 @@ def test_expired_checkout_notifies_user(user):
 def test_demo_refund_notifies_user(user):
     checkout = create_checkout(user)
 
-    refund = create_demo_refund_for_session(
+    refund = create_refund_for_session(
         session=checkout,
         amount=checkout.amount,
         reason="Zwrot testowy po reklamacji.",

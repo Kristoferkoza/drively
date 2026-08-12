@@ -4,7 +4,7 @@ from rest_framework.test import APIClient
 
 from apps.payments.choices import PaymentCheckoutConsentType
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
-from apps.payments.refunds import create_demo_refund_for_session
+from apps.payments.refunds import create_refund_for_session
 from tests.payments.helpers import grant_payment_admin
 
 pytestmark = pytest.mark.django_db
@@ -69,7 +69,7 @@ def test_payment_admin_operational_lists_require_staff(user, endpoint):
 def test_staff_can_read_payment_operational_lists(user):
     checkout_session = create_checkout(authenticated_client(user))
     refund_amount = max(1, checkout_session.amount // 2)
-    refund = create_demo_refund_for_session(
+    refund = create_refund_for_session(
         session=checkout_session,
         amount=refund_amount,
         reason="Zwrot testowy dla list operacyjnych.",

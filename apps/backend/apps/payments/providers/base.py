@@ -60,13 +60,30 @@ class CheckoutIntent:
     status_url: str = ""
 
 
+@dataclass(frozen=True)
+class RefundIntent:
+    """Everything an operator needs to be told to send money back.
+
+    Mirrors CheckoutIntent: the identifiers the operator gave us at charge time
+    (its session id and the order id it assigned), the amount in the operator's
+    unit, and our own reference for the request so a retry is idempotent on its
+    side. `order_id` is optional because the demo has none and refuses nothing.
+    """
+
+    provider_reference: str
+    order_id: int | None
+    amount: int
+    currency: str
+    reference: str
+
+
 class PaymentProviderAdapter(Protocol):
     """The seam a real operator plugs into.
 
-    Two methods, because a payment operator is exactly two conversations: we ask
-    it to take money, and it tells us later what happened. Everything else about
-    a provider (its HTTP client, its credentials, its error mapping) is that
-    adapter's own business and never leaks past this protocol.
+    A payment operator is a few conversations: we ask it to take money, we ask
+    it to send some back, and it tells us later what happened. Everything else
+    about a provider (its HTTP client, its credentials, its error mapping) is
+    that adapter's own business and never leaks past this protocol.
     """
 
     code: str
@@ -79,4 +96,11 @@ class PaymentProviderAdapter(Protocol):
 
         Takes the raw body on purpose: a signature checked against a re-encoded
         payload verifies our own formatting instead of what was sent.
+        """
+
+    def refund(self, intent: RefundIntent) -> None:
+        """Ask the operator to return money already taken.
+
+        Raises PaymentCheckoutError if the operator does not accept the request,
+        so a caller never records a refund the payer will not receive.
         """

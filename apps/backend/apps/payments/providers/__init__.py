@@ -1,4 +1,9 @@
-from .base import CheckoutIntent, CheckoutRegistration, PaymentProviderAdapter
+from .base import (
+    CheckoutIntent,
+    CheckoutRegistration,
+    PaymentProviderAdapter,
+    RefundIntent,
+)
 from .registry import (
     UnknownPaymentProvider,
     get_active_provider_adapter,
@@ -12,6 +17,7 @@ __all__ = (
     "CheckoutIntent",
     "CheckoutRegistration",
     "PaymentProviderAdapter",
+    "RefundIntent",
     "UnknownPaymentProvider",
     "get_active_provider_adapter",
     "get_active_provider_code",

@@ -22,7 +22,7 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentTransaction,
 )
-from apps.payments.refunds import create_demo_refund_for_session
+from apps.payments.refunds import create_refund_for_session
 from tests.payments.helpers import authenticated_client, subscription_checkout_payload
 
 pytestmark = pytest.mark.django_db
@@ -52,7 +52,7 @@ def test_full_refund_updates_order_and_revokes_access(user):
     assert response.status_code == 201
 
     session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
-    refund = create_demo_refund_for_session(
+    refund = create_refund_for_session(
         session=session,
         reason="Zwrot testowy",
     )
@@ -113,7 +113,7 @@ def test_partial_refund_keeps_access_and_marks_order_partially_refunded(user):
     assert response.status_code == 201
 
     session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
-    refund = create_demo_refund_for_session(
+    refund = create_refund_for_session(
         session=session,
         amount=25,
         reason="Częściowy zwrot testowy",

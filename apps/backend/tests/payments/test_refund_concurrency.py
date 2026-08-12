@@ -5,7 +5,7 @@ from django.db import connections
 
 from apps.payments.exceptions import PaymentCheckoutError
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
-from apps.payments.refunds import create_demo_refund_for_session
+from apps.payments.refunds import create_refund_for_session
 from tests.payments.helpers import authenticated_client, subscription_checkout_payload
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -38,7 +38,7 @@ def test_concurrent_refunds_never_exceed_session_amount(user):
         try:
             barrier.wait(timeout=5)
             session = PaymentCheckoutSession.objects.get(uuid=session_uuid)
-            create_demo_refund_for_session(
+            create_refund_for_session(
                 session=session,
                 amount=session_amount,
                 reason="Zwrot testowy - wspolbieznosc",
