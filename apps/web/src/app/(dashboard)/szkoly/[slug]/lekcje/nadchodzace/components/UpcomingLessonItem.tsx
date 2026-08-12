@@ -74,42 +74,42 @@ const LessonActionsPopover = ({
                 </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-52 space-y-2 p-2">
-                {canReschedule && schedulingOptions ? (
+                {canReschedule && schedulingOptions && (
                     <LessonScheduleDialog
                         schoolSlug={schoolSlug}
                         options={schedulingOptions}
                         lesson={lesson}
                         triggerClassName={actionTriggerClassName}
                     />
-                ) : null}
-                {canCancel ? (
+                )}
+                {canCancel && (
                     <CancelLessonDialog
                         schoolSlug={schoolSlug}
                         lessonUuid={lesson.uuid}
                         triggerClassName={actionTriggerClassName}
                     />
-                ) : null}
-                {canMarkNoShow ? (
+                )}
+                {canMarkNoShow && (
                     <NoShowLessonButton
                         schoolSlug={schoolSlug}
                         lessonUuid={lesson.uuid}
                         triggerClassName={actionTriggerClassName}
                     />
-                ) : null}
-                {canComplete ? (
+                )}
+                {canComplete && (
                     <CompleteLessonButton
                         schoolSlug={schoolSlug}
                         lessonUuid={lesson.uuid}
                         triggerClassName={actionTriggerClassName}
                     />
-                ) : null}
-                {canViewDocumentation ? (
+                )}
+                {canViewDocumentation && (
                     <LessonDocumentationDialog
                         schoolSlug={schoolSlug}
                         lessonUuid={lesson.uuid}
                         triggerClassName={actionTriggerClassName}
                     />
-                ) : null}
+                )}
             </PopoverContent>
         </Popover>
     );
@@ -171,7 +171,7 @@ export const UpcomingLessonItem = ({
                     >
                         {lesson.topicLabel}
                     </IconText>
-                    {lesson.startLocation ? (
+                    {lesson.startLocation && (
                         <IconText
                             icon={MapPin}
                             size="xs"
@@ -181,7 +181,7 @@ export const UpcomingLessonItem = ({
                         >
                             {lesson.startLocation}
                         </IconText>
-                    ) : null}
+                    )}
                     {lesson.sourceType === 'driving_hour_balance' && (
                         <IconText
                             icon={PackageCheck}
@@ -195,27 +195,27 @@ export const UpcomingLessonItem = ({
                     )}
                 </div>
 
-                {lesson.startLocationNote ? (
+                {lesson.startLocationNote && (
                     <p className="text-muted-foreground text-xs">
                         Dojazd: {lesson.startLocationNote}
                     </p>
-                ) : null}
-                {lesson.status === 'proposed' ? (
+                )}
+                {lesson.status === 'proposed' && (
                     <p className="text-muted-foreground text-xs">
                         Kursant musi potwierdzić termin najpóźniej 24 godziny
                         przed startem.
                     </p>
-                ) : null}
-                {lesson.status === 'completed' && lesson.completionNote ? (
+                )}
+                {lesson.status === 'completed' && lesson.completionNote && (
                     <p className="text-muted-foreground text-xs">
                         Notatka: {lesson.completionNote}
                     </p>
-                ) : null}
-                {lesson.status === 'no_show' && lesson.noShowNote ? (
+                )}
+                {lesson.status === 'no_show' && lesson.noShowNote && (
                     <p className="text-muted-foreground text-xs">
                         Nieobecność: {lesson.noShowNote}
                     </p>
-                ) : null}
+                )}
             </div>
 
             <div className="flex shrink-0 justify-end">

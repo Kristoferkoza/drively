@@ -52,12 +52,12 @@ const LessonsLayout = async ({
                 })}
                 backLinkText="Wróć do centrum szkoły"
             >
-                {canScheduleLessons && schedulingOptions ? (
+                {canScheduleLessons && schedulingOptions && (
                     <LessonScheduleDialog
                         schoolSlug={slug}
                         options={schedulingOptions}
                     />
-                ) : null}
+                )}
             </DashboardHeader>
 
             <SchoolLessonsTabs

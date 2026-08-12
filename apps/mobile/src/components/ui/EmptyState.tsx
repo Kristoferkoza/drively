@@ -36,11 +36,11 @@ export function EmptyState({
             <SignTile icon={Icon} variant="soft" size="lg" />
             <View className="items-center gap-2">
                 <Heading className="text-center text-xl">{title}</Heading>
-                {description ? (
+                {description && (
                     <Text className="max-w-xs text-center text-sm text-muted-foreground">
                         {description}
                     </Text>
-                ) : null}
+                )}
             </View>
             {action ? <View>{action}</View> : null}
         </View>

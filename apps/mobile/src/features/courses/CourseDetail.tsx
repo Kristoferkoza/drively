@@ -112,11 +112,11 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                      * thread, so a question from the office waited until
                      * somebody got curious.
                      */}
-                    {course.chatUnreadCount > 0 ? (
+                    {course.chatUnreadCount > 0 && (
                         <Badge variant="warning">
                             {String(course.chatUnreadCount)}
                         </Badge>
-                    ) : null}
+                    )}
                     <ChevronRight
                         size={20}
                         color={colors['muted-foreground']}
@@ -153,14 +153,14 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                 answers "when am I driving", this answers "let me book". Only an
                 assigned instructor materialises slots, so without one the
                 button would lead to a permanently empty screen. */}
-            {course.instructor.assigned ? (
+            {course.instructor.assigned && (
                 <Button
                     variant="outline"
                     onPress={() => router.push(`/kurs/${course.uuid}/umow`)}
                 >
                     Umów kolejną jazdę
                 </Button>
-            ) : null}
+            )}
 
             <Card className="gap-3">
                 <View className="flex-row items-center gap-2">
@@ -190,7 +190,7 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                         {course.instructor.assigned ? 'Przypisany' : 'Oczekuje'}
                     </Badge>
                 </View>
-                {course.instructor.phone ? (
+                {course.instructor.phone && (
                     <Button
                         variant="outline"
                         size="sm"
@@ -198,7 +198,7 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                     >
                         Zadzwoń do instruktora
                     </Button>
-                ) : null}
+                )}
             </Card>
 
             <Card className="gap-2">
@@ -208,14 +208,14 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                 </View>
                 <View className="flex-row items-center justify-between gap-2">
                     <Badge variant={payment.variant}>{payment.label}</Badge>
-                    {course.payment ? (
+                    {course.payment && (
                         <Text weight="bold">{course.payment.amount} zł</Text>
-                    ) : null}
+                    )}
                 </View>
                 {/* Parity with the web payment card: a refund is the one thing
                     a student checks after asking for one, and the amount was
                     fetched here without ever being shown. */}
-                {course.payment && course.payment.refundedAmount > 0 ? (
+                {course.payment && course.payment.refundedAmount > 0 && (
                     <View className="flex-row items-center justify-between gap-2">
                         <Text className="text-sm text-muted-foreground">
                             Zwrócono
@@ -224,12 +224,12 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                             {course.payment.refundedAmount} zł
                         </Text>
                     </View>
-                ) : null}
+                )}
             </Card>
 
             <Card className="gap-3">
                 <Heading className="text-lg">Kontakt ze szkołą</Heading>
-                {course.school.phone ? (
+                {course.school.phone && (
                     <Button
                         variant="outline"
                         size="sm"
@@ -237,8 +237,8 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                     >
                         {`Telefon: ${course.school.phone}`}
                     </Button>
-                ) : null}
-                {course.school.email ? (
+                )}
+                {course.school.email && (
                     <Button
                         variant="outline"
                         size="sm"
@@ -248,12 +248,12 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
                     >
                         {`E-mail: ${course.school.email}`}
                     </Button>
-                ) : null}
-                {!course.school.phone && !course.school.email ? (
+                )}
+                {!course.school.phone && !course.school.email && (
                     <Text className="text-sm text-muted-foreground">
                         Brak danych kontaktowych.
                     </Text>
-                ) : null}
+                )}
             </Card>
         </View>
     );

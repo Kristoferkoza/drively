@@ -42,11 +42,11 @@ export function ExceptionRow({
                 {`${exception.from}–${exception.to}`}
             </Text>
 
-            {exception.note ? (
+            {exception.note && (
                 <Text className="text-sm">{exception.note}</Text>
-            ) : null}
+            )}
 
-            {removable ? (
+            {removable && (
                 <Button
                     variant="outline"
                     size="sm"
@@ -70,7 +70,7 @@ export function ExceptionRow({
                 >
                     Usuń
                 </Button>
-            ) : null}
+            )}
         </Card>
     );
 }

@@ -117,14 +117,14 @@ export function StaffAccessPanel({
                 ))}
             </Card>
 
-            {isSelf ? (
+            {isSelf && (
                 <Text className="text-xs text-muted-foreground">
                     Własnych uprawnień nie zmienia się samemu, o zmianę poproś
                     inną osobę z dostępem do kadry.
                 </Text>
-            ) : null}
+            )}
 
-            {canManage && !isSelf ? (
+            {canManage && !isSelf && (
                 <View className="gap-3">
                     <Text className="text-sm">
                         Nadaj rolę. Zastępuje cały dotychczasowy dostęp tej
@@ -151,29 +151,29 @@ export function StaffAccessPanel({
                         </Card>
                     ))}
 
-                    {error ? (
+                    {error && (
                         <Text
                             className="text-sm text-destructive"
                             accessibilityRole="alert"
                         >
                             {error}
                         </Text>
-                    ) : null}
-                    {applied ? (
+                    )}
+                    {applied && (
                         <Text
                             className="text-sm text-success"
                             accessibilityLiveRegion="polite"
                         >
                             Rolę nadano.
                         </Text>
-                    ) : null}
+                    )}
 
                     <Text className="text-xs text-muted-foreground">
                         Pojedyncze uprawnienia poza rolą ustawia się w panelu na
                         komputerze.
                     </Text>
                 </View>
-            ) : null}
+            )}
         </View>
     );
 }

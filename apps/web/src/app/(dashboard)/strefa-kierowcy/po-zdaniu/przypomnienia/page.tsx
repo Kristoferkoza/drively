@@ -84,22 +84,22 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
                                           },
                                       )} wcześniej`}
                             </Badge>
-                            {repeatLabel ? (
+                            {repeatLabel && (
                                 <Badge variant="default">{repeatLabel}</Badge>
-                            ) : null}
+                            )}
                         </div>
                     </div>
                     <Badge variant={status.variant}>{status.label}</Badge>
                 </div>
             </CardHeader>
             <CardContent className="space-y-4">
-                {reminder.note ? (
+                {reminder.note && (
                     <p className="text-muted-foreground text-sm">
                         {reminder.note}
                     </p>
-                ) : null}
+                )}
                 <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-                    {!reminder.completedAt ? (
+                    {!reminder.completedAt && (
                         <form action={completeAction}>
                             <PendingActionButton
                                 variant="outline"
@@ -112,8 +112,8 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
                                 Oznacz jako zrobione
                             </PendingActionButton>
                         </form>
-                    ) : null}
-                    {!reminder.completedAt ? (
+                    )}
+                    {!reminder.completedAt && (
                         <form action={toggleAction}>
                             <PendingActionButton
                                 variant="outline"
@@ -133,7 +133,7 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
                                 {reminder.isActive ? 'Wstrzymaj' : 'Wznów'}
                             </PendingActionButton>
                         </form>
-                    ) : null}
+                    )}
                     <DeleteReminderButton action={deleteAction} />
                 </div>
             </CardContent>

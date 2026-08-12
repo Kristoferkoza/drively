@@ -36,17 +36,17 @@ export function PostCard({
                 <View className="flex-1 gap-1">
                     <Text weight="bold">{post.title}</Text>
 
-                    {post.excerpt ? (
+                    {post.excerpt && (
                         <Text className="text-sm text-muted-foreground">
                             {post.excerpt}
                         </Text>
-                    ) : null}
+                    )}
 
-                    {meta ? (
+                    {meta && (
                         <Text className="text-xs text-muted-foreground">
                             {meta}
                         </Text>
-                    ) : null}
+                    )}
 
                     {/*
                      * One badge slot, and the two kinds fill it with the fact
@@ -55,21 +55,21 @@ export function PostCard({
                      * mean re-opening entries they saved last week.
                      */}
                     {post.kind === 'LEGAL_UPDATE' &&
-                    post.legalImpactLevelLabel ? (
-                        <View className="flex-row">
-                            <Badge variant="secondary">
-                                {post.legalImpactLevelLabel}
-                            </Badge>
-                        </View>
-                    ) : null}
+                        post.legalImpactLevelLabel && (
+                            <View className="flex-row">
+                                <Badge variant="secondary">
+                                    {post.legalImpactLevelLabel}
+                                </Badge>
+                            </View>
+                        )}
 
                     {showSaved &&
-                    post.kind === 'EDUCATIONAL_MATERIAL' &&
-                    post.isSaved ? (
-                        <View className="flex-row">
-                            <Badge variant="secondary">Zapisane</Badge>
-                        </View>
-                    ) : null}
+                        post.kind === 'EDUCATIONAL_MATERIAL' &&
+                        post.isSaved && (
+                            <View className="flex-row">
+                                <Badge variant="secondary">Zapisane</Badge>
+                            </View>
+                        )}
                 </View>
 
                 <ChevronRight size={20} color={colors['muted-foreground']} />

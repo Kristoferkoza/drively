@@ -20,14 +20,14 @@ export function Field({
                 {label}
             </Text>
             {children}
-            {error ? (
+            {error && (
                 <Text
                     className="text-sm text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
                 </Text>
-            ) : null}
+            )}
         </View>
     );
 }

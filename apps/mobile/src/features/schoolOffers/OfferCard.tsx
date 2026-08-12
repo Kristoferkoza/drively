@@ -54,7 +54,7 @@ export function OfferCard({ offer }: { offer: SchoolOffer }) {
             {offer.isComparable ? (
                 <View className="gap-1">
                     <Badge variant="success">Porównywalna</Badge>
-                    {offer.verifiedAt ? (
+                    {offer.verifiedAt && (
                         <Text className="text-xs text-muted-foreground">
                             {`Zweryfikowana ${formatDate(offer.verifiedAt)}${
                                 offer.verifiedByName
@@ -62,7 +62,7 @@ export function OfferCard({ offer }: { offer: SchoolOffer }) {
                                     : ''
                             }`}
                         </Text>
-                    ) : null}
+                    )}
                 </View>
             ) : (
                 <View className="gap-1 border-l-4 border-warning pl-3">

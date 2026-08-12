@@ -32,11 +32,11 @@ export function MonthSwitch({
             />
             <View className="flex-1 items-center">
                 <Text weight="bold">{label}</Text>
-                {summary ? (
+                {summary && (
                     <Text className="text-xs text-muted-foreground">
                         {summary}
                     </Text>
-                ) : null}
+                )}
             </View>
             <Arrow
                 label="Następny miesiąc"

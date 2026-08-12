@@ -68,11 +68,11 @@ const AreaTasks = ({
                 </li>
             ))}
         </ul>
-        {highlight.moreCount > 0 ? (
+        {highlight.moreCount > 0 && (
             <p className="text-muted-foreground mt-2 text-xs">
                 i {highlight.moreCount} więcej
             </p>
-        ) : null}
+        )}
     </div>
 );
 
@@ -211,7 +211,7 @@ export const SchoolAreaCard = ({
                 bottom edge turned every neighbour of the tall finances tile
                 into an empty box. */}
             <CardContent className="p-5 pt-4">
-                {metrics.length > 0 ? (
+                {metrics.length > 0 && (
                     <dl className="flex flex-wrap gap-x-6 gap-y-3">
                         {metrics.map((metric) => (
                             <div
@@ -234,14 +234,14 @@ export const SchoolAreaCard = ({
                             </div>
                         ))}
                     </dl>
-                ) : null}
+                )}
 
-                {highlight?.kind === 'tasks' ? (
+                {highlight?.kind === 'tasks' && (
                     <AreaTasks highlight={highlight} />
-                ) : null}
-                {highlight?.kind === 'trend' ? (
+                )}
+                {highlight?.kind === 'trend' && (
                     <AreaTrend highlight={highlight} />
-                ) : null}
+                )}
             </CardContent>
         </Card>
     </Link>

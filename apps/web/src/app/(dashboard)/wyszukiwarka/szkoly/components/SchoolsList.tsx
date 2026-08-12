@@ -120,7 +120,7 @@ export const SchoolsList = ({
                         area has no schools. Saying so is the other half of that
                         decision: results quietly outside the radius the learner
                         set would be a different kind of wrong. */}
-                    {locationWidened ? (
+                    {locationWidened && (
                         <p
                             role="status"
                             className="border-warning bg-card text-foreground rounded-md border border-l-4 p-3 text-sm"
@@ -129,7 +129,7 @@ export const SchoolsList = ({
                                 ? `W promieniu ${radiusKm} km nie ma żadnej szkoły, więc pokazujemy najbliższe poza nim, od najbliższej.`
                                 : 'W wybranym promieniu nie ma żadnej szkoły, więc pokazujemy najbliższe poza nim, od najbliższej.'}
                         </p>
-                    ) : null}
+                    )}
 
                     {schools.map((school) => (
                         <SchoolCard

@@ -88,7 +88,7 @@ export function LessonActionRow({
     return (
         <View className="gap-2 pt-1">
             <View className="flex-row gap-2">
-                {canMove ? (
+                {canMove && (
                     <Button
                         size="sm"
                         variant="outline"
@@ -102,7 +102,7 @@ export function LessonActionRow({
                     >
                         Przełóż
                     </Button>
-                ) : null}
+                )}
                 <Button
                     size="sm"
                     variant="outline"

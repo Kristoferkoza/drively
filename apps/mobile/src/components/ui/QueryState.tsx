@@ -66,11 +66,11 @@ export function QueryState({
         return (
             <View className="gap-3">
                 <Text className="text-destructive">{errorText}</Text>
-                {onRetry ? (
+                {onRetry && (
                     <Button variant="outline" size="sm" onPress={onRetry}>
                         Spróbuj ponownie
                     </Button>
-                ) : null}
+                )}
             </View>
         );
     }

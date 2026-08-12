@@ -113,7 +113,7 @@ export const EnrollmentDocumentationCardDocument = ({
                 <p data-enrollment-documentation-card-template>
                     {printTemplateLine('enrollmentDocumentationCard')}
                 </p>
-                {isDraft ? (
+                {isDraft && (
                     <p
                         role="status"
                         data-enrollment-documentation-card-draft-badge
@@ -121,10 +121,10 @@ export const EnrollmentDocumentationCardDocument = ({
                     >
                         Wersja robocza
                     </p>
-                ) : null}
+                )}
             </header>
 
-            {isDraft && sortedIssues.length > 0 ? (
+            {isDraft && sortedIssues.length > 0 && (
                 <section
                     role="alert"
                     data-enrollment-documentation-card-warnings
@@ -152,7 +152,7 @@ export const EnrollmentDocumentationCardDocument = ({
                         ))}
                     </ul>
                 </section>
-            ) : null}
+            )}
 
             <PrintSection title="Szkoła jazdy">
                 <PrintRows rows={schoolRows} />

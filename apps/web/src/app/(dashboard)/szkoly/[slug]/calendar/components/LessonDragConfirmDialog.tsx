@@ -153,7 +153,7 @@ export const LessonDragConfirmDialog = ({
                     </p>
                 </div>
 
-                {!needsAvailability && schoolHoursWarning ? (
+                {!needsAvailability && schoolHoursWarning && (
                     <NoticeBox
                         variant="warning"
                         size="sm"
@@ -166,7 +166,7 @@ export const LessonDragConfirmDialog = ({
                                 : 'Możesz przenieść mimo to.'
                         }
                     />
-                ) : null}
+                )}
 
                 <DialogFooter>
                     <Button
@@ -178,7 +178,7 @@ export const LessonDragConfirmDialog = ({
                     </Button>
                     {needsAvailability ? (
                         <Button onClick={() => submit(true)} disabled={pending}>
-                            {pending ? <Spinner /> : null}
+                            {pending && <Spinner />}
                             Dodaj dostępność i przenieś
                         </Button>
                     ) : (
@@ -186,7 +186,7 @@ export const LessonDragConfirmDialog = ({
                             onClick={() => submit(false)}
                             disabled={pending}
                         >
-                            {pending ? <Spinner /> : null}
+                            {pending && <Spinner />}
                             Potwierdź zmianę
                         </Button>
                     )}

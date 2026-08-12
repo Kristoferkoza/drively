@@ -81,7 +81,7 @@ export default function ServicesScreen() {
                     />
                 ) : (
                     <View className="gap-6">
-                        {groups.active.length > 0 ? (
+                        {groups.active.length > 0 && (
                             <Section title="Godziny do wykorzystania">
                                 {groups.active.map((balance) => (
                                     <BalanceCard
@@ -90,17 +90,17 @@ export default function ServicesScreen() {
                                     />
                                 ))}
                             </Section>
-                        ) : null}
+                        )}
 
-                        {orderList.length > 0 ? (
+                        {orderList.length > 0 && (
                             <Section title="Zamówione usługi">
                                 {orderList.map((order) => (
                                     <OrderCard key={order.uuid} order={order} />
                                 ))}
                             </Section>
-                        ) : null}
+                        )}
 
-                        {groups.closed.length > 0 ? (
+                        {groups.closed.length > 0 && (
                             <Section title="Zamknięte pakiety">
                                 {groups.closed.map((balance) => (
                                     <BalanceCard
@@ -109,7 +109,7 @@ export default function ServicesScreen() {
                                     />
                                 ))}
                             </Section>
-                        ) : null}
+                        )}
                     </View>
                 )}
             </QueryState>

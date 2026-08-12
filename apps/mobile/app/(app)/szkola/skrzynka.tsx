@@ -142,14 +142,14 @@ export default function SchoolInboxScreen() {
                     ))}
                 </ScrollView>
 
-                {error ? (
+                {error && (
                     <Text
                         className="text-sm text-destructive"
                         accessibilityRole="alert"
                     >
                         {error}
                     </Text>
-                ) : null}
+                )}
 
                 <QueryState
                     skeleton="list"
@@ -229,22 +229,20 @@ function InboxRow({
         <Card className="flex-row items-center gap-3">
             <View className="flex-1 gap-1">
                 <Text weight="bold">{item.title}</Text>
-                {parties ? (
+                {parties && (
                     <Text className="text-sm text-muted-foreground">
                         {parties}
                     </Text>
-                ) : null}
-                {item.dueAt ? (
+                )}
+                {item.dueAt && (
                     <Text className="text-xs text-muted-foreground">
                         {`Termin: ${formatDateTime(item.dueAt)}`}
                     </Text>
-                ) : null}
-                {item.urgent ? (
-                    <Badge variant="destructive">Pilne</Badge>
-                ) : null}
+                )}
+                {item.urgent && <Badge variant="destructive">Pilne</Badge>}
                 {/* The only one-tap action the queue offers: the row already
                     carries the whole decision and withdrawing is reversible. */}
-                {quickAction === 'cancel-proposal' ? (
+                {quickAction === 'cancel-proposal' && (
                     <Button
                         variant="outline"
                         size="sm"
@@ -253,11 +251,11 @@ function InboxRow({
                     >
                         Wycofaj propozycję
                     </Button>
-                ) : null}
+                )}
             </View>
-            {href ? (
+            {href && (
                 <ChevronRight size={20} color={colors['muted-foreground']} />
-            ) : null}
+            )}
         </Card>
     );
 

@@ -54,7 +54,7 @@ export const PublicOfferPriceSummary = ({
                     </dd>
                 </div>
 
-                {cheapestTheoryOption ? (
+                {cheapestTheoryOption && (
                     <div className="flex items-baseline justify-between gap-3">
                         <dt>Teoria · {cheapestTheoryOption.name}</dt>
                         <dd className="tabular-nums">
@@ -63,7 +63,7 @@ export const PublicOfferPriceSummary = ({
                                 : 'w cenie'}
                         </dd>
                     </div>
-                ) : null}
+                )}
 
                 <div className="border-border flex items-baseline justify-between gap-3 border-t pt-2">
                     <dt className="font-bold">Razem od</dt>
@@ -73,13 +73,13 @@ export const PublicOfferPriceSummary = ({
                 </div>
             </dl>
 
-            {offer.serviceAddons.length > 0 ? (
+            {offer.serviceAddons.length > 0 && (
                 <p className="text-muted-foreground text-xs">
                     Poza tą kwotą płatne są usługi dodatkowe:{' '}
                     {offer.serviceAddons.map((addon) => addon.name).join(', ')}.
                     Wybierasz je sam, nie wchodzą do ceny kursu.
                 </p>
-            ) : null}
+            )}
         </section>
     );
 };

@@ -110,7 +110,7 @@ export const PublicSiteNavbar = ({
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:gap-4 sm:px-10 lg:px-16">
             <LogoLink />
 
-            {items.length > 0 ? (
+            {items.length > 0 && (
                 <nav
                     className={cn(
                         'hidden',
@@ -127,10 +127,10 @@ export const PublicSiteNavbar = ({
                         ))}
                     </ul>
                 </nav>
-            ) : null}
+            )}
 
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-                {showThemeToggle ? (
+                {showThemeToggle && (
                     <ThemeToggle
                         compact
                         className={
@@ -139,15 +139,15 @@ export const PublicSiteNavbar = ({
                                 : undefined
                         }
                     />
-                ) : null}
+                )}
 
-                {showHomeAction ? (
+                {showHomeAction && (
                     <Button asChild variant="ghost" size="xs">
                         <Link href="/">Strona główna</Link>
                     </Button>
-                ) : null}
+                )}
 
-                {showAuthActions ? (
+                {showAuthActions && (
                     <AuthActions
                         size={
                             variant === 'landing' || variant === 'public'
@@ -156,7 +156,7 @@ export const PublicSiteNavbar = ({
                         }
                         variant={variant}
                     />
-                ) : null}
+                )}
             </div>
         </div>
     </header>

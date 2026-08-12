@@ -57,24 +57,24 @@ const VacationConflictActions = ({
 
     return (
         <div className="flex flex-wrap gap-2">
-            {lesson?.canReschedule && schedulingOptions ? (
+            {lesson?.canReschedule && schedulingOptions && (
                 <LessonScheduleDialog
                     schoolSlug={schoolSlug}
                     options={schedulingOptions}
                     lesson={lesson}
                     triggerClassName="w-full justify-start sm:w-auto"
                 />
-            ) : null}
+            )}
 
-            {lesson?.canCancel ? (
+            {lesson?.canCancel && (
                 <CancelLessonDialog
                     schoolSlug={schoolSlug}
                     lessonUuid={lesson.uuid}
                     triggerClassName="w-full justify-start sm:w-auto"
                 />
-            ) : null}
+            )}
 
-            {showFallbackLink ? (
+            {showFallbackLink && (
                 <Button
                     asChild
                     size="sm"
@@ -91,7 +91,7 @@ const VacationConflictActions = ({
                         Otwórz lekcje
                     </Link>
                 </Button>
-            ) : null}
+            )}
         </div>
     );
 };

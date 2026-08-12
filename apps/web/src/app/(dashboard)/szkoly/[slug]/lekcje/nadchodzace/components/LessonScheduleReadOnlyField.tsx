@@ -16,10 +16,10 @@ export const LessonScheduleReadOnlyField = ({
     <div className={cn('min-w-0', className)}>
         <p className="text-sm font-bold">{label}</p>
         <p className="mt-3 truncate text-base">{value}</p>
-        {description ? (
+        {description && (
             <p className="text-muted-foreground mt-2 truncate text-sm">
                 {description}
             </p>
-        ) : null}
+        )}
     </div>
 );

@@ -28,9 +28,9 @@ export function SchoolSwitcher() {
                     {activeSchool.city}
                 </Text>
             </View>
-            {canSwitch ? (
+            {canSwitch && (
                 <ChevronsUpDown size={20} color={colors['muted-foreground']} />
-            ) : null}
+            )}
         </View>
     );
 
@@ -112,12 +112,12 @@ export function SchoolSwitcher() {
                                                     {school.city}
                                                 </Text>
                                             </View>
-                                            {isActive ? (
+                                            {isActive && (
                                                 <Check
                                                     size={20}
                                                     color={colors.primary}
                                                 />
-                                            ) : null}
+                                            )}
                                         </Pressable>
                                     );
                                 })}

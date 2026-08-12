@@ -185,7 +185,7 @@ export const StudentLeadsBoard = ({
                                     date={lead.createdAt}
                                     format="datetime"
                                 />
-                                {lead.handledAt ? (
+                                {lead.handledAt && (
                                     <>
                                         {' · obsłużone: '}
                                         <DateTime
@@ -196,7 +196,7 @@ export const StudentLeadsBoard = ({
                                             ? ` przez ${lead.handledByName}`
                                             : ''}
                                     </>
-                                ) : null}
+                                )}
                             </p>
 
                             <div className="flex flex-wrap gap-2">

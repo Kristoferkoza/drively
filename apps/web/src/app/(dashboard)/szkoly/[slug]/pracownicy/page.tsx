@@ -57,7 +57,7 @@ const StaffPage = async ({
     return (
         <StaffAreaShell schoolDetails={schoolDetails}>
             <div className="space-y-4">
-                {canReviewStaffRequests && numberOfPendingStaff > 0 ? (
+                {canReviewStaffRequests && numberOfPendingStaff > 0 && (
                     <NoticeBox
                         variant="warning"
                         title={`${formatCountPl(numberOfPendingStaff, {
@@ -75,7 +75,7 @@ const StaffPage = async ({
                             schoolSlug: slug,
                         })}
                     />
-                ) : null}
+                )}
 
                 <StaffList
                     staff={staff.items}

@@ -77,21 +77,21 @@ function VerificationPending({ email }: { email: string }) {
                 </View>
 
                 <View className="gap-3">
-                    {resent ? (
+                    {resent && (
                         <Text className="text-sm text-muted-foreground">
                             Jeśli konto z tym adresem wymaga potwierdzenia,
                             wiadomość jest już w drodze.
                         </Text>
-                    ) : null}
+                    )}
 
-                    {error ? (
+                    {error && (
                         <Text
                             className="text-sm text-destructive"
                             accessibilityRole="alert"
                         >
                             {error}
                         </Text>
-                    ) : null}
+                    )}
 
                     <Button
                         variant="outline"
@@ -383,14 +383,14 @@ export default function RegisterScreen() {
                     </View>
 
                     <View className="gap-3">
-                        {formError ? (
+                        {formError && (
                             <Text
                                 className="text-sm text-destructive"
                                 accessibilityRole="alert"
                             >
                                 {formError}
                             </Text>
-                        ) : null}
+                        )}
 
                         <Button
                             onPress={handleSubmit(onSubmit)}

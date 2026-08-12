@@ -16,14 +16,14 @@ export function ChatMessage({ message }: { message: ChatMessageData }) {
                     own ? 'bg-primary' : 'bg-muted',
                 )}
             >
-                {!own ? (
+                {!own && (
                     <Text
                         weight="bold"
                         className="text-xs text-muted-foreground"
                     >
                         {message.senderName}
                     </Text>
-                ) : null}
+                )}
                 <Text
                     className={
                         own ? 'text-primary-foreground' : 'text-foreground'

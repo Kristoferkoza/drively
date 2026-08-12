@@ -33,12 +33,12 @@ export function FeedTaskCard({ task }: { task: FeedTask }) {
             />
             <View className="flex-1 gap-1">
                 <Text weight="bold">{task.title}</Text>
-                {task.meta ? (
+                {task.meta && (
                     <Text className="text-sm text-muted-foreground">
                         {task.meta}
                     </Text>
-                ) : null}
-                {task.actions.length > 0 ? (
+                )}
+                {task.actions.length > 0 && (
                     <View className="mt-2 flex-row flex-wrap gap-2">
                         {task.actions.map((action, index) => (
                             <Button
@@ -53,7 +53,7 @@ export function FeedTaskCard({ task }: { task: FeedTask }) {
                             </Button>
                         ))}
                     </View>
-                ) : null}
+                )}
             </View>
         </Card>
     );

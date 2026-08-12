@@ -18,9 +18,9 @@ export const UserAvatar = ({
 
     return (
         <Avatar className={cn('size-10 shrink-0', className)}>
-            {resolvedAvatarUrl ? (
+            {resolvedAvatarUrl && (
                 <AvatarImage src={resolvedAvatarUrl} alt={fullName} />
-            ) : null}
+            )}
             <AvatarFallback className={fallbackClassName}>
                 {fullName
                     .split(' ')

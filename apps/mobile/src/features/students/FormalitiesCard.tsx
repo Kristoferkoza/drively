@@ -55,12 +55,12 @@ export function FormalitiesCard({ student }: { student: StudentDetail }) {
                             </Text>
                             <Badge variant={status.tone}>{status.label}</Badge>
                         </View>
-                        {document.note ? (
+                        {document.note && (
                             <Text className="text-xs text-muted-foreground">
                                 {document.note}
                             </Text>
-                        ) : null}
-                        {document.verifiedAt ? (
+                        )}
+                        {document.verifiedAt && (
                             <Text className="text-xs text-muted-foreground">
                                 {`Sprawdzony ${formatDate(document.verifiedAt)}${
                                     document.verifiedByName
@@ -68,7 +68,7 @@ export function FormalitiesCard({ student }: { student: StudentDetail }) {
                                         : ''
                                 }`}
                             </Text>
-                        ) : null}
+                        )}
                     </View>
                 );
             })}

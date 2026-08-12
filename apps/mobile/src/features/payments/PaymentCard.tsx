@@ -50,11 +50,11 @@ export function PaymentCard({
 
             <Badge variant={status.variant}>{status.label}</Badge>
 
-            {detail ? (
+            {detail && (
                 <Text className="text-sm text-muted-foreground">{detail}</Text>
-            ) : null}
+            )}
 
-            {complaint ? (
+            {complaint && (
                 <Text className="text-sm text-muted-foreground">
                     {`Reklamacja: ${getComplaintStatusLabel(complaint.status)}${
                         complaint.resolutionNote
@@ -62,23 +62,23 @@ export function PaymentCard({
                             : ''
                     }`}
                 </Text>
-            ) : null}
+            )}
 
             <View className="gap-2 pt-1">
                 {/* An unsettled payment is the one the learner came here about,
                     so it gets the way back to the provider - the others are
                     finished and only need their document. */}
-                {status.variant === 'pending' ||
-                status.variant === 'warning' ? (
+                {(status.variant === 'pending' ||
+                    status.variant === 'warning') && (
                     <Button
                         size="sm"
                         onPress={() => router.push(`/platnosc/${payment.uuid}`)}
                     >
                         Sprawdź stan płatności
                     </Button>
-                ) : null}
+                )}
 
-                {document?.downloadUrl ? (
+                {document?.downloadUrl && (
                     <Button
                         variant="outline"
                         size="sm"
@@ -88,9 +88,9 @@ export function PaymentCard({
                     >
                         {`Dokument ${document.number}`}
                     </Button>
-                ) : null}
+                )}
 
-                {canComplain(payment) ? (
+                {canComplain(payment) && (
                     <Button
                         variant="ghost"
                         size="sm"
@@ -98,7 +98,7 @@ export function PaymentCard({
                     >
                         Zgłoś reklamację
                     </Button>
-                ) : null}
+                )}
             </View>
         </Card>
     );

@@ -78,14 +78,14 @@ export default function HomeScreen() {
         <Screen scroll edges={['top']} className="gap-6 p-6">
             <View className="gap-1">
                 <Heading>Cześć, {welcomeName(meQuery.data)}</Heading>
-                {course ? (
+                {course && (
                     <Text className="text-muted-foreground">
                         Kurs kategorii {course.category} · {course.school.name}
                     </Text>
-                ) : null}
+                )}
             </View>
 
-            {course ? <PracticeProgress course={course} /> : null}
+            {course && <PracticeProgress course={course} />}
 
             <View className="gap-3">
                 <Heading className="text-lg">Co teraz?</Heading>

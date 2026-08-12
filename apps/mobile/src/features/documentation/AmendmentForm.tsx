@@ -129,14 +129,14 @@ export function AmendmentForm({
                 />
             </Field>
 
-            {error ? (
+            {error && (
                 <Text
                     className="text-sm text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
                 </Text>
-            ) : null}
+            )}
 
             <Button loading={submit.isPending} onPress={send}>
                 Zgłoś korektę
@@ -168,14 +168,14 @@ export function AmendmentList({
                                 : ''
                         }`}
                     </Text>
-                    {amendment.reason ? (
+                    {amendment.reason && (
                         <Text className="text-sm">{amendment.reason}</Text>
-                    ) : null}
-                    {amendment.resolutionNote ? (
+                    )}
+                    {amendment.resolutionNote && (
                         <Text className="text-sm text-muted-foreground">
                             {`Odpowiedź szkoły: ${amendment.resolutionNote}`}
                         </Text>
-                    ) : null}
+                    )}
                 </View>
             ))}
         </Card>

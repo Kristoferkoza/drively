@@ -53,11 +53,11 @@ export const Section = ({
                 <h3 id={headingId} className="text-sm font-bold">
                     {title}
                 </h3>
-                {description ? (
+                {description && (
                     <p className="text-muted-foreground text-xs">
                         {description}
                     </p>
-                ) : null}
+                )}
             </div>
             {children}
         </section>
@@ -117,11 +117,11 @@ export const EditTextField = ({
                     error ? errorId : description ? descriptionId : undefined
                 }
             />
-            {description ? (
+            {description && (
                 <p id={descriptionId} className="text-muted-foreground text-xs">
                     {description}
                 </p>
-            ) : null}
+            )}
             <FieldError id={errorId} message={error} />
         </div>
     );
@@ -161,11 +161,11 @@ export const EditTextareaField = ({
                     error ? errorId : description ? descriptionId : undefined
                 }
             />
-            {description ? (
+            {description && (
                 <p id={descriptionId} className="text-muted-foreground text-xs">
                     {description}
                 </p>
-            ) : null}
+            )}
             <FieldError id={errorId} message={error} />
         </div>
     );

@@ -199,7 +199,7 @@ export const StudentCourseCalendar = ({
             </CardHeader>
 
             <CardContent className="space-y-4">
-                {!hasPracticeCapacity ? (
+                {!hasPracticeCapacity && (
                     <div className="bg-muted/50 text-muted-foreground flex gap-3 rounded-md p-4 text-sm">
                         <Info
                             className="text-primary-text mt-0.5 size-4 shrink-0"
@@ -211,9 +211,9 @@ export const StudentCourseCalendar = ({
                             jazdy.
                         </p>
                     </div>
-                ) : null}
+                )}
 
-                {rescheduleTarget ? (
+                {rescheduleTarget && (
                     <div className="border-primary/40 bg-primary/5 flex flex-wrap items-center justify-between gap-3 rounded-md border p-4 text-sm">
                         <IconText icon={CalendarClock} iconTone="primary">
                             <span>
@@ -234,7 +234,7 @@ export const StudentCourseCalendar = ({
                             Zrezygnuj z przełożenia
                         </Button>
                     </div>
-                ) : null}
+                )}
 
                 <ScheduleCalendar<StudentScheduleCalendarEvent>
                     selectedDay={selectedDay}

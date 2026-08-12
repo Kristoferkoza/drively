@@ -35,14 +35,14 @@ export default function PaymentsScreen() {
         <Screen scroll edges={['bottom']} className="gap-6 p-6">
             <Stack.Screen options={{ headerShown: true, title: 'Płatności' }} />
 
-            {error ? (
+            {error && (
                 <Text
                     className="text-sm text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
                 </Text>
-            ) : null}
+            )}
 
             {/* A failed load must not vanish: a recurring charge is the one
                 thing here that takes money again, so a silent empty would hide
@@ -53,7 +53,7 @@ export default function PaymentsScreen() {
                 onRetry={subscriptions.refetch}
                 errorText="Nie udało się wczytać subskrypcji."
             >
-                {subscriptions.data && subscriptions.data.length > 0 ? (
+                {subscriptions.data && subscriptions.data.length > 0 && (
                     <View className="gap-3">
                         <Heading className="text-lg">Subskrypcje</Heading>
                         {subscriptions.data.map((subscription) => (
@@ -64,7 +64,7 @@ export default function PaymentsScreen() {
                             />
                         ))}
                     </View>
-                ) : null}
+                )}
             </QueryState>
 
             <View className="gap-3">

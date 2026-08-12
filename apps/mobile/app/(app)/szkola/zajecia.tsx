@@ -198,25 +198,25 @@ function EventRow({ event }: { event: CalendarEvent }) {
             </View>
             <View className="flex-1 gap-0.5">
                 <Text weight="bold">{event.title}</Text>
-                {event.subtitle ? (
+                {event.subtitle && (
                     <Text className="text-sm text-muted-foreground">
                         {event.subtitle}
                     </Text>
-                ) : null}
-                {event.statusLabel ? (
+                )}
+                {event.statusLabel && (
                     <Text className="text-xs" style={{ color: tone }}>
                         {event.statusLabel}
                     </Text>
-                ) : null}
+                )}
             </View>
-            {lessonUuid ? (
+            {lessonUuid && (
                 <View className="justify-center">
                     <ChevronRight
                         size={20}
                         color={colors['muted-foreground']}
                     />
                 </View>
-            ) : null}
+            )}
         </Card>
     );
 

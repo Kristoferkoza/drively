@@ -60,7 +60,7 @@ export const SchoolAreaGrid = ({
 
     return (
         <section className={cn('space-y-6', className)}>
-            {urgent.length > 0 ? (
+            {urgent.length > 0 && (
                 <div className="space-y-3">
                     <h2 className="font-heading text-xl font-bold tracking-tight">
                         Wymaga uwagi
@@ -74,7 +74,7 @@ export const SchoolAreaGrid = ({
                         )}
                     </div>
                 </div>
-            ) : null}
+            )}
 
             <div className="space-y-3">
                 <div className="space-y-1">

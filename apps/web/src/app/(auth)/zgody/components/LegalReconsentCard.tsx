@@ -111,7 +111,7 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
                     </div>
                 ))}
 
-                {error ? <ErrorBox>{error}</ErrorBox> : null}
+                {error && <ErrorBox>{error}</ErrorBox>}
 
                 <Button
                     className="w-full"

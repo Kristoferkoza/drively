@@ -50,9 +50,9 @@ const ExamMistakeCard = ({ mistake }: ExamMistakeCardProps) => (
                 <p className="text-muted-foreground text-sm">
                     {mistake.description}
                 </p>
-                {mistake.recommendedAction ? (
+                {mistake.recommendedAction && (
                     <p className="text-sm">{mistake.recommendedAction}</p>
-                ) : null}
+                )}
             </CardHeader>
         </Card>
     </Link>

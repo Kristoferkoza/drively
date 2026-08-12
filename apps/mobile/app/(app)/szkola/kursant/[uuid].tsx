@@ -39,9 +39,7 @@ export default function SchoolStudentDetailScreen() {
                     onRetry={student.refetch}
                     errorText="Nie udało się wczytać kursanta."
                 >
-                    {student.data ? (
-                        <StudentDetail student={student.data} />
-                    ) : null}
+                    {student.data && <StudentDetail student={student.data} />}
                 </QueryState>
             </SchoolGate>
         </Screen>

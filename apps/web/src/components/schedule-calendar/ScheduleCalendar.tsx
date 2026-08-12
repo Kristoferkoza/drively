@@ -245,14 +245,14 @@ export const ScheduleCalendar = <
                     onShowAll={handleShowAllLegendTypes}
                 />
             ) : null}
-            {shouldShowFilteredEmptyState ? (
+            {shouldShowFilteredEmptyState && (
                 <ScheduleCalendarFilteredEmptyState
                     hiddenCount={legendVisibilityState.hiddenCount}
                     totalCount={legendVisibilityState.totalCount}
                     onShowAll={handleShowAllLegendTypes}
                 />
-            ) : null}
-            {showMobileView ? (
+            )}
+            {showMobileView && (
                 <ScheduleCalendarMobileDayView
                     isBreakpointScoped={!isDayView}
                     selectedDay={selectedDay}
@@ -268,8 +268,8 @@ export const ScheduleCalendar = <
                     isEventEditable={isEventEditable}
                     onEventDraftChange={onEventDraftChange}
                 />
-            ) : null}
-            {showDesktopView ? (
+            )}
+            {showDesktopView && (
                 <ScheduleCalendarDesktopWeekView
                     days={weekDays}
                     groupedEvents={groupedEvents}
@@ -282,7 +282,7 @@ export const ScheduleCalendar = <
                     isEventEditable={isEventEditable}
                     onEventDraftChange={onEventDraftChange}
                 />
-            ) : null}
+            )}
         </div>
     );
 };

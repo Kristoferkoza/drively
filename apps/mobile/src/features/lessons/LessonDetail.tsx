@@ -56,11 +56,11 @@ export function LessonDetail({
                 <DetailRow label="Instruktor" value={lesson.instructorName} />
                 <DetailRow label="Pojazd" value={lesson.vehicleName} />
                 <DetailRow label="Miejsce zbiórki" value={meetingPoint} />
-                {lesson.startLocationNote ? (
+                {lesson.startLocationNote && (
                     <Text className="text-sm text-muted-foreground">
                         {lesson.startLocationNote}
                     </Text>
-                ) : null}
+                )}
             </Card>
 
             <LessonCloseCard lesson={lesson} schoolUuid={schoolUuid} />
@@ -68,7 +68,7 @@ export function LessonDetail({
             {/* The card exists only once the lesson is closed - the backend
                 creates the official entry at completion, so offering it earlier
                 would open an empty screen. */}
-            {lesson.status === 'completed' ? (
+            {lesson.status === 'completed' && (
                 <Button
                     variant="outline"
                     onPress={() =>
@@ -77,21 +77,21 @@ export function LessonDetail({
                 >
                     Karta zajęć i podpisy
                 </Button>
-            ) : null}
+            )}
 
-            {outcome ? (
+            {outcome && (
                 <Card className="gap-1">
                     <Text weight="bold">{outcome.title}</Text>
-                    {outcome.byLine ? (
+                    {outcome.byLine && (
                         <Text className="text-sm text-muted-foreground">
                             {outcome.byLine}
                         </Text>
-                    ) : null}
-                    {outcome.note ? (
+                    )}
+                    {outcome.note && (
                         <Text className="text-sm">{outcome.note}</Text>
-                    ) : null}
+                    )}
                 </Card>
-            ) : null}
+            )}
         </View>
     );
 }

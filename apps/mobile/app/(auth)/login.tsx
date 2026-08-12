@@ -115,16 +115,16 @@ export default function LoginScreen() {
                             />
                         </Field>
 
-                        {formError ? (
+                        {formError && (
                             <Text
                                 className="text-sm text-destructive"
                                 accessibilityRole="alert"
                             >
                                 {formError}
                             </Text>
-                        ) : null}
+                        )}
 
-                        {unverifiedEmail && !resent ? (
+                        {unverifiedEmail && !resent && (
                             <Button
                                 variant="outline"
                                 onPress={() => {
@@ -135,14 +135,14 @@ export default function LoginScreen() {
                             >
                                 Wyślij link potwierdzający jeszcze raz
                             </Button>
-                        ) : null}
+                        )}
 
-                        {resent ? (
+                        {resent && (
                             <Text className="text-sm text-muted-foreground">
                                 Jeśli ten adres wymaga potwierdzenia, wiadomość
                                 jest już w drodze.
                             </Text>
-                        ) : null}
+                        )}
 
                         <Button
                             onPress={handleSubmit(onSubmit)}

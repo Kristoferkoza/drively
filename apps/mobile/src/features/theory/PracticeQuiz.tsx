@@ -108,12 +108,12 @@ export function PracticeQuiz({
             </Text>
 
             <Card className="gap-3">
-                {current.topic ? (
+                {current.topic && (
                     <Text className="text-xs text-muted-foreground">
                         {current.topic}
                     </Text>
-                ) : null}
-                {current.media ? <QuestionMedia media={current.media} /> : null}
+                )}
+                {current.media && <QuestionMedia media={current.media} />}
                 <Text weight="bold" className="text-base">
                     {current.text}
                 </Text>
@@ -133,7 +133,7 @@ export function PracticeQuiz({
                 </View>
             </Card>
 
-            {reviewing && result ? (
+            {reviewing && result && (
                 <Card
                     className={
                         result.isCorrect
@@ -153,17 +153,15 @@ export function PracticeQuiz({
                             ? 'Poprawna odpowiedź'
                             : 'Błędna odpowiedź'}
                     </Text>
-                    {result.explanation ? (
+                    {result.explanation && (
                         <Text className="text-sm text-foreground">
                             {result.explanation}
                         </Text>
-                    ) : null}
+                    )}
                 </Card>
-            ) : null}
+            )}
 
-            {error ? (
-                <Text className="text-sm text-destructive">{error}</Text>
-            ) : null}
+            {error && <Text className="text-sm text-destructive">{error}</Text>}
 
             {reviewing && result ? (
                 <Button onPress={() => advance(Boolean(shouldDrop?.(result)))}>
@@ -275,11 +273,11 @@ function QuizFinished({
                                   {answer.isCorrect ? 'Dobrze' : 'Źle'}
                               </Text>
                           </View>
-                          {answer.explanation ? (
+                          {answer.explanation && (
                               <Text className="text-sm text-muted-foreground">
                                   {answer.explanation}
                               </Text>
-                          ) : null}
+                          )}
                       </Card>
                   ))
                 : null}

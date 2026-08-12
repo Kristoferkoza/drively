@@ -225,14 +225,14 @@ export default function MyAvailabilityScreen() {
                                 />
                             </Field>
 
-                            {error ? (
+                            {error && (
                                 <Text
                                     className="text-sm text-destructive"
                                     accessibilityRole="alert"
                                 >
                                     {error}
                                 </Text>
-                            ) : null}
+                            )}
 
                             <Button loading={create.isPending} onPress={submit}>
                                 Zapisz wpis
@@ -264,7 +264,7 @@ export default function MyAvailabilityScreen() {
                                     onRemove={(uuid) => remove.mutate(uuid)}
                                     emptyText="Nie masz zaplanowanych odstępstw od zwykłego grafiku."
                                 />
-                                {groups.past.length > 0 ? (
+                                {groups.past.length > 0 && (
                                     <Section
                                         title="Minione"
                                         exceptions={groups.past}
@@ -272,7 +272,7 @@ export default function MyAvailabilityScreen() {
                                         busy={busy}
                                         onRemove={() => undefined}
                                     />
-                                ) : null}
+                                )}
                             </View>
                         </QueryState>
                     </View>

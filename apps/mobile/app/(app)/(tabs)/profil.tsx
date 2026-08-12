@@ -59,7 +59,7 @@ export default function ProfileScreen() {
                 onRetry={refetch}
                 errorText="Nie udało się wczytać konta."
             >
-                {user ? (
+                {user && (
                     <Card className="gap-1">
                         <Text weight="bold" className="text-lg">
                             {fullName || user.email}
@@ -67,15 +67,15 @@ export default function ProfileScreen() {
                         <Text className="text-muted-foreground">
                             {user.email}
                         </Text>
-                        {!user.emailVerifiedAt ? (
+                        {!user.emailVerifiedAt && (
                             <View className="mt-2 self-start">
                                 <Badge variant="pending">
                                     E-mail niepotwierdzony
                                 </Badge>
                             </View>
-                        ) : null}
+                        )}
                     </Card>
-                ) : null}
+                )}
             </QueryState>
 
             <Card className="gap-0 p-0">

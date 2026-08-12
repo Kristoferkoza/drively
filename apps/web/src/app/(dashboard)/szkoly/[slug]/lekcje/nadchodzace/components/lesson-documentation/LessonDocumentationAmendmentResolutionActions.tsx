@@ -154,7 +154,7 @@ const ResolutionDialog = ({
                         Opcjonalna notatka jest widoczna przy korekcie i nie
                         powinna zawierać zbędnych danych wrażliwych.
                     </p>
-                    {errorMessage ? (
+                    {errorMessage && (
                         <p
                             id={errorId}
                             className="text-danger-text text-xs"
@@ -162,7 +162,7 @@ const ResolutionDialog = ({
                         >
                             {errorMessage}
                         </p>
-                    ) : null}
+                    )}
                 </div>
                 <AlertDialogFooter>
                     <AlertDialogCancel disabled={pending}>
@@ -175,7 +175,7 @@ const ResolutionDialog = ({
                         disabled={pending}
                         onClick={submit}
                     >
-                        {pending ? <Spinner /> : null}
+                        {pending && <Spinner />}
                         {copy.submitLabel}
                     </Button>
                 </AlertDialogFooter>

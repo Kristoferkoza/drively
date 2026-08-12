@@ -28,9 +28,9 @@ export function SchoolHomeHeader({
         <Card className="gap-3">
             <View className="gap-2">
                 <Heading>{school.schoolName}</Heading>
-                {school.isRegistryVerified ? (
+                {school.isRegistryVerified && (
                     <Badge variant="success">Zweryfikowana w rejestrze</Badge>
-                ) : null}
+                )}
             </View>
 
             <View className="flex-row items-start gap-2">
@@ -40,7 +40,7 @@ export function SchoolHomeHeader({
                 </Text>
             </View>
 
-            {school.reviewCount > 0 ? (
+            {school.reviewCount > 0 && (
                 <View
                     accessible
                     accessibilityLabel={`Ocena ${school.rating.toFixed(
@@ -56,9 +56,9 @@ export function SchoolHomeHeader({
                         {`(${school.reviewCount})`}
                     </Text>
                 </View>
-            ) : null}
+            )}
 
-            {school.categories.length > 0 ? (
+            {school.categories.length > 0 && (
                 <View
                     accessible
                     accessibilityLabel={`Kategorie: ${school.categories.join(
@@ -77,7 +77,7 @@ export function SchoolHomeHeader({
                         </View>
                     ))}
                 </View>
-            ) : null}
+            )}
         </Card>
     );
 }

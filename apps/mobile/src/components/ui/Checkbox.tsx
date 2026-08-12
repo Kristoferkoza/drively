@@ -45,19 +45,19 @@ export function Checkbox({
                             : 'size-6 items-center justify-center rounded-md border-2 border-border'
                     }
                 >
-                    {checked ? (
+                    {checked && (
                         <Check
                             size={16}
                             color="white"
                             strokeWidth={3}
                             aria-hidden
                         />
-                    ) : null}
+                    )}
                 </View>
                 <Text className="flex-1 text-sm">{label}</Text>
             </Pressable>
 
-            {document ? (
+            {document && (
                 <Pressable
                     onPress={() => void Linking.openURL(document.url)}
                     accessibilityRole="link"
@@ -69,16 +69,16 @@ export function Checkbox({
                     </Text>
                     <ExternalLink size={14} aria-hidden />
                 </Pressable>
-            ) : null}
+            )}
 
-            {error ? (
+            {error && (
                 <Text
                     className="text-sm text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
                 </Text>
-            ) : null}
+            )}
         </View>
     );
 }

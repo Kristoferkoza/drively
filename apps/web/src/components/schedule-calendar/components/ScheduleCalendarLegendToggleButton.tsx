@@ -56,8 +56,6 @@ export const ScheduleCalendarLegendToggleButton = ({
         </span>
         {/* A hidden type is an active filter, so it reads as a chip that can be
             cleared with the cross (design mockup 02-kalendarz). */}
-        {isHidden ? (
-            <XIcon className="size-3 shrink-0" aria-hidden="true" />
-        ) : null}
+        {isHidden && <XIcon className="size-3 shrink-0" aria-hidden="true" />}
     </button>
 );

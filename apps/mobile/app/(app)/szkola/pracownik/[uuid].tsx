@@ -76,7 +76,7 @@ export default function StaffMemberScreen() {
                     onRetry={member.refetch}
                     errorText="Nie udało się wczytać pracownika."
                 >
-                    {data ? (
+                    {data && (
                         <View className="gap-6">
                             <Card className="gap-2">
                                 <View className="flex-row items-start gap-2">
@@ -95,17 +95,17 @@ export default function StaffMemberScreen() {
                                             : 'Nieaktywny'}
                                     </Badge>
                                 </View>
-                                {data.position ? (
+                                {data.position && (
                                     <Text className="text-sm text-muted-foreground">
                                         {data.position}
                                     </Text>
-                                ) : null}
+                                )}
                                 <Text className="text-sm">{data.email}</Text>
-                                {data.phoneNumber ? (
+                                {data.phoneNumber && (
                                     <Text className="text-sm">
                                         {data.phoneNumber}
                                     </Text>
-                                ) : null}
+                                )}
                                 <Text className="text-xs text-muted-foreground">
                                     {`W szkole od ${formatDate(data.joinDate)}`}
                                 </Text>
@@ -156,7 +156,7 @@ export default function StaffMemberScreen() {
                                 isSelf={me.data?.uuid === data.uuid}
                             />
                         </View>
-                    ) : null}
+                    )}
                 </QueryState>
             </SchoolGate>
         </Screen>

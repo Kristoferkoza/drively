@@ -88,14 +88,14 @@ export default function SchoolOfficeTasksScreen() {
                     />
                 </View>
 
-                {error ? (
+                {error && (
                     <Text
                         className="text-sm text-destructive"
                         accessibilityRole="alert"
                     >
                         {error}
                     </Text>
-                ) : null}
+                )}
 
                 <QueryState
                     skeleton="list"
@@ -175,9 +175,7 @@ function OfficeTaskRow({
                             : 'size-6 items-center justify-center rounded-md border-2 border-border'
                     }
                 >
-                    {done ? (
-                        <Check size={16} color="white" strokeWidth={3} />
-                    ) : null}
+                    {done && <Check size={16} color="white" strokeWidth={3} />}
                 </View>
             </Pressable>
 
@@ -189,17 +187,17 @@ function OfficeTaskRow({
                     {task.title}
                 </Text>
 
-                {task.note ? (
+                {task.note && (
                     <Text className="text-sm text-muted-foreground">
                         {task.note}
                     </Text>
-                ) : null}
+                )}
 
-                {meta ? (
+                {meta && (
                     <Text className="text-xs text-muted-foreground">
                         {meta}
                     </Text>
-                ) : null}
+                )}
 
                 {/* The date only earns a line when there is one; a task with no
                     deadline is not late and must not look like it. */}

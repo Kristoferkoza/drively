@@ -30,13 +30,13 @@ export function ExamResultView({
             <Card className="gap-2">
                 <View className="flex-row items-center justify-between">
                     <Heading className="text-xl">Wynik egzaminu</Heading>
-                    {result ? (
+                    {result && (
                         <Badge
                             variant={result.passed ? 'success' : 'destructive'}
                         >
                             {result.passed ? 'Zdany' : 'Niezdany'}
                         </Badge>
-                    ) : null}
+                    )}
                 </View>
                 {result ? (
                     <>
@@ -93,11 +93,11 @@ export function ExamResultView({
                                 <Text className="text-sm text-success">
                                     Poprawna: {correctLabel}
                                 </Text>
-                                {question.explanation ? (
+                                {question.explanation && (
                                     <Text className="text-sm text-muted-foreground">
                                         {question.explanation}
                                     </Text>
-                                ) : null}
+                                )}
                             </Card>
                         );
                     })}

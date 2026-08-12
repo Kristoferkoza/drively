@@ -115,14 +115,14 @@ export default function PaymentComplaintScreen() {
                     />
                 </Field>
 
-                {error ? (
+                {error && (
                     <Text
                         className="text-sm text-destructive"
                         accessibilityRole="alert"
                     >
                         {error}
                     </Text>
-                ) : null}
+                )}
 
                 <Button
                     loading={submit.isPending}

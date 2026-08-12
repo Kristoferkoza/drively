@@ -29,12 +29,12 @@ export const SchoolLogo = ({
 
     return (
         <Avatar className={cn('size-11 shrink-0 rounded-md', className)}>
-            {resolvedLogoUrl ? (
+            {resolvedLogoUrl && (
                 <AvatarImage
                     src={resolvedLogoUrl}
                     alt={`Logo szkoły ${schoolName}`}
                 />
-            ) : null}
+            )}
             <AvatarFallback
                 className={cn(
                     'bg-primary/10 text-primary-text rounded-md text-sm font-bold',

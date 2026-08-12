@@ -71,7 +71,7 @@ export default function CourseFormalitiesScreen() {
                 onRetry={refetch}
                 errorText="Nie udało się wczytać formalności."
             >
-                {readiness ? (
+                {readiness && (
                     <View className="gap-6">
                         <Card className="gap-2">
                             <View className="flex-row items-center justify-between gap-2">
@@ -91,14 +91,14 @@ export default function CourseFormalitiesScreen() {
                                     ? `${outstanding.length} ${documentWord(outstanding.length)} czeka na Ciebie.`
                                     : 'Ze strony dokumentów nic Cię nie blokuje.'}
                             </Text>
-                            {readiness.pkkNumber ? (
+                            {readiness.pkkNumber && (
                                 <Text className="text-sm text-muted-foreground">
                                     Numer PKK: {readiness.pkkNumber}
                                 </Text>
-                            ) : null}
+                            )}
                         </Card>
 
-                        {outstanding.length > 0 ? (
+                        {outstanding.length > 0 && (
                             <Section title="Do dostarczenia">
                                 {outstanding.map((document) => (
                                     <DocumentCard
@@ -109,9 +109,9 @@ export default function CourseFormalitiesScreen() {
                                     />
                                 ))}
                             </Section>
-                        ) : null}
+                        )}
 
-                        {settled.length > 0 ? (
+                        {settled.length > 0 && (
                             <Section title="Pozostałe dokumenty">
                                 {settled.map((document) => (
                                     <DocumentCard
@@ -121,9 +121,9 @@ export default function CourseFormalitiesScreen() {
                                     />
                                 ))}
                             </Section>
-                        ) : null}
+                        )}
 
-                        {readiness.items.length > 0 ? (
+                        {readiness.items.length > 0 && (
                             <Section title="Lista gotowości">
                                 <Card className="gap-4">
                                     {readiness.items
@@ -139,14 +139,14 @@ export default function CourseFormalitiesScreen() {
                                         ))}
                                 </Card>
                             </Section>
-                        ) : null}
+                        )}
 
                         <Text className="text-sm text-muted-foreground">
                             Dokumenty przyjmuje i akceptuje szkoła. Jeśli coś
                             wymaga poprawy, znajdziesz powód przy dokumencie.
                         </Text>
                     </View>
-                ) : null}
+                )}
             </QueryState>
         </Screen>
     );
@@ -190,38 +190,38 @@ function DocumentCard({
                         </Text>
                         <Badge variant={status.variant}>{status.label}</Badge>
                     </View>
-                    {document.typeDescription ? (
+                    {document.typeDescription && (
                         <Text className="text-sm text-muted-foreground">
                             {document.typeDescription}
                         </Text>
-                    ) : null}
-                    {document.documentNumber ? (
+                    )}
+                    {document.documentNumber && (
                         <Text className="text-sm text-muted-foreground">
                             Numer: {document.documentNumber}
                         </Text>
-                    ) : null}
+                    )}
                     {/* The reason a document came back is the only thing that
                         tells the learner what to fix, so it is never truncated
                         away. */}
-                    {document.note ? (
+                    {document.note && (
                         <Text className="text-sm text-warning">
                             {document.note}
                         </Text>
-                    ) : null}
-                    {document.verifiedAt ? (
+                    )}
+                    {document.verifiedAt && (
                         <Text className="text-sm text-muted-foreground">
                             Zweryfikowany: {formatDate(document.verifiedAt)}
                         </Text>
-                    ) : null}
+                    )}
                 </View>
             </View>
 
-            {canUpload ? (
+            {canUpload && (
                 <DocumentUpload
                     courseUuid={courseUuid}
                     documentUuid={document.uuid}
                 />
-            ) : null}
+            )}
         </Card>
     );
 }
@@ -301,14 +301,14 @@ function DocumentUpload({
                     wysłaniu.
                 </Text>
             </View>
-            {error ? (
+            {error && (
                 <Text
                     className="text-sm text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
                 </Text>
-            ) : null}
+            )}
         </View>
     );
 }
@@ -328,11 +328,11 @@ function ReadinessRow({ item }: { item: CourseReadinessItem }) {
                 <Text className={done ? 'text-muted-foreground' : undefined}>
                     {item.label}
                 </Text>
-                {item.description ? (
+                {item.description && (
                     <Text className="text-sm text-muted-foreground">
                         {item.description}
                     </Text>
-                ) : null}
+                )}
             </View>
         </View>
     );

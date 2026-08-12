@@ -27,18 +27,18 @@ export function ReviewCard({ review }: { review: Review }) {
                         {`${formatDate(review.date)} · ${review.categoryName}`}
                     </Text>
                 </View>
-                {review.status !== 'PUBLIC' ? (
+                {review.status !== 'PUBLIC' && (
                     <Badge variant={STATUS_VARIANT[review.status]}>
                         {review.statusLabel}
                     </Badge>
-                ) : null}
+                )}
             </View>
 
             <StarRating value={review.rating} />
 
-            {review.comment ? (
+            {review.comment && (
                 <Text className="text-sm">{review.comment}</Text>
-            ) : null}
+            )}
         </Card>
     );
 }

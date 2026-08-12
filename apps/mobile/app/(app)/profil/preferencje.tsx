@@ -112,16 +112,16 @@ export default function PreferencesScreen() {
                 onRetry={refetch}
                 errorText="Nie udało się wczytać ustawień powiadomień."
             >
-                {preferences ? (
+                {preferences && (
                     <View className="gap-6">
-                        {saveError ? (
+                        {saveError && (
                             <Text
                                 className="text-sm text-destructive"
                                 accessibilityRole="alert"
                             >
                                 {saveError}
                             </Text>
-                        ) : null}
+                        )}
 
                         <View className="gap-2">
                             <Text weight="bold">Kanały</Text>
@@ -167,7 +167,7 @@ export default function PreferencesScreen() {
                             miejscu.
                         </Text>
                     </View>
-                ) : null}
+                )}
             </QueryState>
         </Screen>
     );

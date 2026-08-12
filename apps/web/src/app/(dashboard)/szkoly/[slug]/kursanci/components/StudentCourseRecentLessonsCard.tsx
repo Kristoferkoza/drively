@@ -67,14 +67,14 @@ export const StudentCourseRecentLessonsCard = ({
                     </p>
                 </div>
 
-                {canScheduleLesson && studentSchedulingOptions ? (
+                {canScheduleLesson && studentSchedulingOptions && (
                     <LessonScheduleDialog
                         schoolSlug={schoolSlug}
                         options={studentSchedulingOptions}
                         defaultInstructorUuid={student.instructor.uuid}
                         defaultOpen={openSchedulingOnMount}
                     />
-                ) : null}
+                )}
             </div>
 
             {student.recentLessons.length > 0 ? (
@@ -94,7 +94,7 @@ export const StudentCourseRecentLessonsCard = ({
                                     {lesson.instructorName} ·{' '}
                                     {lesson.vehicleName} · {lesson.topicLabel}
                                 </div>
-                                {lesson.startLocation ? (
+                                {lesson.startLocation && (
                                     <IconText
                                         icon={MapPin}
                                         iconClassName="size-3"
@@ -102,24 +102,24 @@ export const StudentCourseRecentLessonsCard = ({
                                     >
                                         {lesson.startLocation}
                                     </IconText>
-                                ) : null}
-                                {lesson.startLocationNote ? (
+                                )}
+                                {lesson.startLocationNote && (
                                     <p className="text-muted-foreground text-xs">
                                         Dojazd: {lesson.startLocationNote}
                                     </p>
-                                ) : null}
+                                )}
                                 {lesson.status === 'completed' &&
-                                lesson.completionNote ? (
-                                    <p className="text-muted-foreground text-xs">
-                                        Notatka: {lesson.completionNote}
-                                    </p>
-                                ) : null}
+                                    lesson.completionNote && (
+                                        <p className="text-muted-foreground text-xs">
+                                            Notatka: {lesson.completionNote}
+                                        </p>
+                                    )}
                                 {lesson.status === 'no_show' &&
-                                lesson.noShowNote ? (
-                                    <p className="text-muted-foreground text-xs">
-                                        Nieobecność: {lesson.noShowNote}
-                                    </p>
-                                ) : null}
+                                    lesson.noShowNote && (
+                                        <p className="text-muted-foreground text-xs">
+                                            Nieobecność: {lesson.noShowNote}
+                                        </p>
+                                    )}
                             </div>
                             <LessonStatusBadge status={lesson.status} />
                         </div>

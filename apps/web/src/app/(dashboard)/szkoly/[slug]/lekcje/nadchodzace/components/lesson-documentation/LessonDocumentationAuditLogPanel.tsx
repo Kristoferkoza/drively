@@ -153,34 +153,34 @@ export const LessonDocumentationAuditLogPanel = ({
                         disabled={pending}
                         onClick={onRefresh}
                     >
-                        {pending ? <Spinner /> : null}
+                        {pending && <Spinner />}
                         Odśwież historię
                     </Button>
                 </div>
 
-                {pending ? (
+                {pending && (
                     <div className="text-muted-foreground mt-3 flex items-center gap-2 text-sm">
                         <Spinner />
                         Pobieranie historii zmian...
                     </div>
-                ) : null}
+                )}
 
-                {errorMessage ? (
+                {errorMessage && (
                     <p
                         className="text-muted-foreground mt-3 text-sm"
                         role="status"
                     >
                         {errorMessage}
                     </p>
-                ) : null}
+                )}
 
-                {!pending && !errorMessage && items.length === 0 ? (
+                {!pending && !errorMessage && items.length === 0 && (
                     <p className="text-muted-foreground mt-3 text-sm">
                         Brak wpisów audytu dla tej dokumentacji.
                     </p>
-                ) : null}
+                )}
 
-                {items.length > 0 ? (
+                {items.length > 0 && (
                     <ol className="mt-4 space-y-3">
                         {items.map((item) => (
                             <li
@@ -200,11 +200,11 @@ export const LessonDocumentationAuditLogPanel = ({
                                         <p className="text-sm font-bold">
                                             {item.actorName || 'System'}
                                         </p>
-                                        {item.membershipPosition ? (
+                                        {item.membershipPosition && (
                                             <p className="text-muted-foreground text-xs">
                                                 {item.membershipPosition}
                                             </p>
-                                        ) : null}
+                                        )}
                                     </div>
                                     <time
                                         className="text-muted-foreground text-xs"
@@ -229,7 +229,7 @@ export const LessonDocumentationAuditLogPanel = ({
                             </li>
                         ))}
                     </ol>
-                ) : null}
+                )}
             </div>
         </Section>
     );

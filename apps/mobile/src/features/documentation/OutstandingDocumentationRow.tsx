@@ -45,9 +45,7 @@ export function OutstandingDocumentationRow({
                     <Text className="text-sm text-muted-foreground">
                         {`${formatDate(entry.lesson_date)} · ${entry.instructor_name}`}
                     </Text>
-                    {due ? (
-                        <Badge variant={due.variant}>{due.label}</Badge>
-                    ) : null}
+                    {due && <Badge variant={due.variant}>{due.label}</Badge>}
                 </View>
 
                 <ChevronRight size={20} color={colors['muted-foreground']} />

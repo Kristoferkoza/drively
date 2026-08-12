@@ -132,7 +132,7 @@ export default function SchoolSettingsScreen() {
                         onRetry={settings.refetch}
                         errorText="Nie udało się wczytać ustawień szkoły."
                     >
-                        {settings.data ? (
+                        {settings.data && (
                             <View className="gap-6">
                                 <Card className="gap-1">
                                     <Text weight="bold">
@@ -193,31 +193,31 @@ export default function SchoolSettingsScreen() {
                                         />
                                     </Field>
 
-                                    {error ? (
+                                    {error && (
                                         <Text
                                             className="text-sm text-destructive"
                                             accessibilityRole="alert"
                                         >
                                             {error}
                                         </Text>
-                                    ) : null}
-                                    {saved ? (
+                                    )}
+                                    {saved && (
                                         <Text
                                             className="text-sm text-success"
                                             accessibilityLiveRegion="polite"
                                         >
                                             Zapisano.
                                         </Text>
-                                    ) : null}
+                                    )}
 
-                                    {canEdit ? (
+                                    {canEdit && (
                                         <Button
                                             loading={save.isPending}
                                             onPress={() => save.mutate()}
                                         >
                                             Zapisz kontakt
                                         </Button>
-                                    ) : null}
+                                    )}
                                 </View>
 
                                 <View className="gap-3">
@@ -300,7 +300,7 @@ export default function SchoolSettingsScreen() {
                                     </Card>
                                 </View>
                             </View>
-                        ) : null}
+                        )}
                     </QueryState>
                 </SchoolGate>
             </Screen>

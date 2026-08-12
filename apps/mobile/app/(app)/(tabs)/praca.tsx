@@ -100,37 +100,37 @@ export default function SchoolWorkHubScreen() {
                         onRetry={detail.refetch}
                         errorText="Nie udało się wczytać profilu szkoły."
                     >
-                        {detail.data ? (
+                        {detail.data && (
                             <SchoolHomeHeader school={detail.data} />
-                        ) : null}
+                        )}
                     </QueryState>
 
-                    {canSeeDashboard ? (
+                    {canSeeDashboard && (
                         <QueryState
                             isLoading={dashboard.isLoading}
                             isError={!!dashboard.error}
                             onRetry={dashboard.refetch}
                             errorText="Nie udało się wczytać panelu."
                         >
-                            {dashboard.data ? (
+                            {dashboard.data && (
                                 <View className="gap-6">
-                                    {canSeeSummary ? (
+                                    {canSeeSummary && (
                                         <DashboardSummary
                                             capabilities={
                                                 activeSchool.capabilities
                                             }
                                             data={dashboard.data}
                                         />
-                                    ) : null}
-                                    {isInstructor ? (
+                                    )}
+                                    {isInstructor && (
                                         <InstructorDashboard
                                             data={dashboard.data}
                                         />
-                                    ) : null}
+                                    )}
                                 </View>
-                            ) : null}
+                            )}
                         </QueryState>
-                    ) : null}
+                    )}
 
                     {/* The inbox is the school's own to-do list, so it sits
                         above the section grid rather than inside it: the grid

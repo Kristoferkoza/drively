@@ -155,14 +155,14 @@ export function StateExamForm({
                 />
             </Field>
 
-            {error ? (
+            {error && (
                 <Text
                     className="text-sm text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
                 </Text>
-            ) : null}
+            )}
 
             <Button loading={save.isPending} onPress={submit}>
                 {exam ? 'Zapisz nowy termin' : 'Zapisz termin'}

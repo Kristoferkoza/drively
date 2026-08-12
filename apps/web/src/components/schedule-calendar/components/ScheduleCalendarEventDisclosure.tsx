@@ -211,7 +211,7 @@ export const ScheduleCalendarEventDisclosure = ({
                             >
                                 {event.startTime}-{event.endTime}
                             </span>
-                            {event.kindLabel ? (
+                            {event.kindLabel && (
                                 <span
                                     className={cn(
                                         'min-w-0 items-center opacity-70',
@@ -227,7 +227,7 @@ export const ScheduleCalendarEventDisclosure = ({
                                         {event.kindLabel}
                                     </span>
                                 </span>
-                            ) : null}
+                            )}
                         </span>
                         <span
                             className={cn(
@@ -237,12 +237,12 @@ export const ScheduleCalendarEventDisclosure = ({
                         >
                             {event.title}
                         </span>
-                        {mode === 'list' && event.subtitle ? (
+                        {mode === 'list' && event.subtitle && (
                             <span className="line-clamp-2 block text-xs opacity-80">
                                 {event.subtitle}
                             </span>
-                        ) : null}
-                        {event.statusLabel ? (
+                        )}
+                        {event.statusLabel && (
                             <span
                                 className={cn(
                                     'text-xxs block truncate opacity-80',
@@ -251,7 +251,7 @@ export const ScheduleCalendarEventDisclosure = ({
                             >
                                 {event.statusLabel}
                             </span>
-                        ) : null}
+                        )}
                     </span>
                     {overlay}
                 </button>
@@ -260,29 +260,29 @@ export const ScheduleCalendarEventDisclosure = ({
                 <div className="max-h-[calc(80vh-2rem)] overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">
                     <DrawerHeader className="px-0 text-left">
                         <div className="flex flex-wrap items-center gap-2">
-                            {event.kindLabel ? (
+                            {event.kindLabel && (
                                 <Badge variant="default" showIcon={false}>
                                     {event.kindLabel}
                                 </Badge>
-                            ) : null}
-                            {event.statusLabel ? (
+                            )}
+                            {event.statusLabel && (
                                 <Badge
                                     variant={getBadgeVariant(event)}
                                     showIcon={false}
                                 >
                                     {event.statusLabel}
                                 </Badge>
-                            ) : null}
+                            )}
                             <Badge variant="secondary" showIcon={false}>
                                 {event.startTime}-{event.endTime}
                             </Badge>
                         </div>
                         <DrawerTitle>{event.title}</DrawerTitle>
-                        {event.subtitle ? (
+                        {event.subtitle && (
                             <DrawerDescription>
                                 {event.subtitle}
                             </DrawerDescription>
-                        ) : null}
+                        )}
                     </DrawerHeader>
 
                     <div className="grid gap-3 py-4">
@@ -311,7 +311,7 @@ export const ScheduleCalendarEventDisclosure = ({
                                     </p>
                                 </div>
                             </div>
-                            {event.instructorName ? (
+                            {event.instructorName && (
                                 <div className="flex items-start gap-2">
                                     <UserRound
                                         className="text-muted-foreground mt-0.5 size-4 shrink-0"
@@ -324,10 +324,10 @@ export const ScheduleCalendarEventDisclosure = ({
                                         </p>
                                     </div>
                                 </div>
-                            ) : null}
+                            )}
                         </div>
 
-                        {details.length > 0 ? (
+                        {details.length > 0 && (
                             <dl className="bg-card grid gap-2 rounded-md border p-3 text-sm">
                                 {details.map((detail) => (
                                     <div
@@ -343,9 +343,9 @@ export const ScheduleCalendarEventDisclosure = ({
                                     </div>
                                 ))}
                             </dl>
-                        ) : null}
+                        )}
 
-                        {event.note ? (
+                        {event.note && (
                             <div className="bg-card flex gap-2 rounded-md border p-3 text-sm">
                                 <Info
                                     className="text-muted-foreground mt-0.5 size-4 shrink-0"
@@ -358,7 +358,7 @@ export const ScheduleCalendarEventDisclosure = ({
                                     </p>
                                 </div>
                             </div>
-                        ) : null}
+                        )}
                     </div>
 
                     {children ? (

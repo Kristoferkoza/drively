@@ -25,14 +25,14 @@ export function MoneyCard({ student }: { student: StudentDetail }) {
         <Card className="gap-3">
             <View className="flex-row items-center justify-between gap-3">
                 <Text weight="bold">Płatność i saldo</Text>
-                {payment ? (
+                {payment && (
                     <Badge variant={paymentStatus(payment.status).tone}>
                         {paymentStatus(payment.status).label}
                     </Badge>
-                ) : null}
+                )}
             </View>
 
-            {payment ? (
+            {payment && (
                 <View className="gap-2">
                     {withheld ? (
                         <Text className="text-sm text-muted-foreground">
@@ -55,16 +55,16 @@ export function MoneyCard({ student }: { student: StudentDetail }) {
                             ) : null}
                         </>
                     )}
-                    {payment.paidAt ? (
+                    {payment.paidAt && (
                         <DetailRow
                             label="Opłacone"
                             value={formatDate(payment.paidAt)}
                         />
-                    ) : null}
+                    )}
                 </View>
-            ) : null}
+            )}
 
-            {balance ? (
+            {balance && (
                 <View className="gap-2">
                     <DetailRow
                         label="Godziny odbyte"
@@ -72,12 +72,12 @@ export function MoneyCard({ student }: { student: StudentDetail }) {
                             balance.requiredUnits,
                         )}`}
                     />
-                    {balance.scheduledUnits > 0 ? (
+                    {balance.scheduledUnits > 0 && (
                         <DetailRow
                             label="Umówione"
                             value={formatUnits(balance.scheduledUnits)}
                         />
-                    ) : null}
+                    )}
                     <DetailRow
                         label="Do przejechania"
                         value={formatUnits(balance.remainingUnits)}
@@ -86,16 +86,16 @@ export function MoneyCard({ student }: { student: StudentDetail }) {
                         difference is the whole point: what is left to arrange is
                         not what is left to drive. */}
                     {balance.remainingAfterScheduledUnits !==
-                    balance.remainingUnits ? (
+                        balance.remainingUnits && (
                         <DetailRow
                             label="Do umówienia"
                             value={formatUnits(
                                 balance.remainingAfterScheduledUnits,
                             )}
                         />
-                    ) : null}
+                    )}
                 </View>
-            ) : null}
+            )}
         </Card>
     );
 }

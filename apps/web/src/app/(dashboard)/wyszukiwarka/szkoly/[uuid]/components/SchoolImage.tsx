@@ -34,12 +34,12 @@ export const SchoolImage = ({ schoolName, imageUrl }: SchoolImageProps) => {
 
             {/* The scrim only earns its place over a real photo: on the brand
                 fallback it would darken a flat surface for nothing. */}
-            {imageSrc ? (
+            {imageSrc && (
                 <div
                     className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 to-transparent"
                     aria-hidden="true"
                 />
-            ) : null}
+            )}
 
             <Button
                 type="button"

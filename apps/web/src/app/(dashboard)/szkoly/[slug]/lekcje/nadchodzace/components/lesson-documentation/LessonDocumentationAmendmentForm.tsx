@@ -157,7 +157,7 @@ const LessonDocumentationAmendmentFormFields = ({
                 </div>
             </div>
 
-            {formError ? (
+            {formError && (
                 <p
                     id={formErrorId}
                     className="text-danger-text text-xs"
@@ -165,7 +165,7 @@ const LessonDocumentationAmendmentFormFields = ({
                 >
                     {formError}
                 </p>
-            ) : null}
+            )}
 
             <div className="flex justify-end">
                 <Button
@@ -173,7 +173,7 @@ const LessonDocumentationAmendmentFormFields = ({
                     disabled={pending || submitting}
                     onClick={submit}
                 >
-                    {submitting ? <Spinner /> : null}
+                    {submitting && <Spinner />}
                     Zgłoś korektę
                 </Button>
             </div>

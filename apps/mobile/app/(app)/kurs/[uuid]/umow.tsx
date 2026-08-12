@@ -134,7 +134,7 @@ export default function CourseBookingScreen() {
                 }}
             />
 
-            {slots.data ? (
+            {slots.data && (
                 <Card className="gap-3">
                     <View className="gap-1">
                         <Text weight="bold">
@@ -150,7 +150,7 @@ export default function CourseBookingScreen() {
                     {/* The endpoint caps a request at 31 days, so reaching
                         further means asking again - not asking for more. */}
                     <View className="flex-row gap-2">
-                        {offset > 0 ? (
+                        {offset > 0 && (
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -161,7 +161,7 @@ export default function CourseBookingScreen() {
                             >
                                 Wcześniej
                             </Button>
-                        ) : null}
+                        )}
                         <Button
                             variant="outline"
                             size="sm"
@@ -185,16 +185,16 @@ export default function CourseBookingScreen() {
                         />
                     </Field>
                 </Card>
-            ) : null}
+            )}
 
-            {error ? (
+            {error && (
                 <Text
                     className="text-sm text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
                 </Text>
-            ) : null}
+            )}
 
             <QueryState
                 isLoading={slots.isLoading}

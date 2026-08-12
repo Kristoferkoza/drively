@@ -133,11 +133,11 @@ export const OfficialEntryActions = ({
                                 Kursant:{' '}
                                 {studentSigned ? 'podpisano' : 'oczekuje'}
                             </Badge>
-                            {isLocked ? (
+                            {isLocked && (
                                 <Badge variant="success" icon={LockKeyhole}>
                                     Wpis zablokowany
                                 </Badge>
-                            ) : null}
+                            )}
                         </div>
                         <p className="text-muted-foreground text-xs">
                             Najpierw podpisz wpis jako instruktor, następnie
@@ -146,7 +146,7 @@ export const OfficialEntryActions = ({
                     </div>
 
                     <div className="flex flex-col gap-2 sm:flex-row">
-                        {canSignInstructor ? (
+                        {canSignInstructor && (
                             <ActionConfirmButton
                                 title="Podpisać wpis jako instruktor?"
                                 description="Potwierdzasz, że dane we wpisie oficjalnym są kompletne i zgodne z przeprowadzoną lekcją. Po podpisie wpis jest zamknięty i każda zmiana wymaga zgłoszenia korekty."
@@ -156,8 +156,8 @@ export const OfficialEntryActions = ({
                                 pending={pending}
                                 onConfirm={onInstructorSign}
                             />
-                        ) : null}
-                        {canConfirmStudent ? (
+                        )}
+                        {canConfirmStudent && (
                             <ActionConfirmButton
                                 title="Potwierdzić podpis kursanta?"
                                 description="Użyj tej akcji po uzyskaniu potwierdzenia kursanta, np. podpisu papierowego. Ta akcja nie zastępuje przyszłego samodzielnego podpisu kursanta w portalu."
@@ -167,8 +167,8 @@ export const OfficialEntryActions = ({
                                 pending={pending}
                                 onConfirm={onStudentSign}
                             />
-                        ) : null}
-                        {canLock ? (
+                        )}
+                        {canLock && (
                             <ActionConfirmButton
                                 title="Zablokować wpis oficjalny?"
                                 description="Po zablokowaniu wpisu dalsze zmiany będą wymagały osobnego procesu korekty. Upewnij się, że podpis instruktora i kursanta są poprawne."
@@ -178,7 +178,7 @@ export const OfficialEntryActions = ({
                                 pending={pending}
                                 onConfirm={onLock}
                             />
-                        ) : null}
+                        )}
                     </div>
                 </div>
             </div>

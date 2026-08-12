@@ -103,25 +103,25 @@ export function LessonCloseCard({
                 />
             </Field>
 
-            {error ? (
+            {error && (
                 <Text
                     className="text-sm text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
                 </Text>
-            ) : null}
+            )}
 
             <View className="gap-2">
-                {lesson.canComplete ? (
+                {lesson.canComplete && (
                     <Button
                         loading={close.isPending}
                         onPress={() => confirm('complete')}
                     >
                         Zakończ jazdę
                     </Button>
-                ) : null}
-                {lesson.canMarkNoShow ? (
+                )}
+                {lesson.canMarkNoShow && (
                     <Button
                         variant="outline"
                         disabled={close.isPending}
@@ -129,7 +129,7 @@ export function LessonCloseCard({
                     >
                         Kursant się nie stawił
                     </Button>
-                ) : null}
+                )}
             </View>
         </Card>
     );

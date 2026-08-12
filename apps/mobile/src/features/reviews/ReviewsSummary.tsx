@@ -24,11 +24,11 @@ export function ReviewsSummary({ summary }: { summary: ReviewSummary }) {
                 </View>
             </View>
 
-            {hasModeration ? (
+            {hasModeration && (
                 <Text className="text-xs text-muted-foreground">
                     {`Publiczne: ${summary.publicCount} · Oczekujące: ${summary.pendingCount} · Ukryte: ${summary.hiddenCount}`}
                 </Text>
-            ) : null}
+            )}
         </Card>
     );
 }

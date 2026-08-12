@@ -138,7 +138,7 @@ export default function LessonDocumentationScreen() {
                     onRetry={documentation.refetch}
                     errorText="Nie udało się wczytać karty zajęć."
                 >
-                    {documentation.data ? (
+                    {documentation.data && (
                         <View className="gap-4">
                             <Card className="gap-1">
                                 <Text weight="bold">
@@ -149,20 +149,20 @@ export default function LessonDocumentationScreen() {
                                 </Text>
                             </Card>
 
-                            {documentation.data.officialEntry ? (
+                            {documentation.data.officialEntry && (
                                 <OfficialEntryCard
                                     entry={documentation.data.officialEntry}
                                 />
-                            ) : null}
+                            )}
 
-                            {error ? (
+                            {error && (
                                 <Text
                                     className="text-sm text-destructive"
                                     accessibilityRole="alert"
                                 >
                                     {error}
                                 </Text>
-                            ) : null}
+                            )}
 
                             <SignaturePanel
                                 documentation={documentation.data}
@@ -172,7 +172,7 @@ export default function LessonDocumentationScreen() {
                                 onLock={() => lock.mutate()}
                             />
 
-                            {isLocked ? (
+                            {isLocked && (
                                 <>
                                     <AmendmentList
                                         amendments={
@@ -180,7 +180,7 @@ export default function LessonDocumentationScreen() {
                                         }
                                     />
                                     {documentation.data.permissions
-                                        .canCorrectOfficialEntry ? (
+                                        .canCorrectOfficialEntry && (
                                         <AmendmentForm
                                             schoolUuid={schoolUuid as string}
                                             lessonUuid={uuid}
@@ -191,15 +191,15 @@ export default function LessonDocumentationScreen() {
                                                 amendments.data?.items ?? []
                                             }
                                         />
-                                    ) : null}
+                                    )}
                                     <AuditTrail
                                         entries={audit.data?.items ?? []}
                                         totalCount={audit.data?.totalCount ?? 0}
                                     />
                                 </>
-                            ) : null}
+                            )}
                         </View>
-                    ) : null}
+                    )}
                 </QueryState>
             </SchoolGate>
         </Screen>

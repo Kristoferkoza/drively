@@ -82,9 +82,9 @@ export default function NotificationsScreen() {
         <Screen edges={['top']} className="gap-4 p-6">
             <View className="flex-row items-center gap-3">
                 <Heading className="flex-1">Powiadomienia</Heading>
-                {unreadCount > 0 ? (
+                {unreadCount > 0 && (
                     <Badge variant="default">{`${unreadCount} nowe`}</Badge>
-                ) : null}
+                )}
             </View>
 
             <View className="flex-row gap-2">
@@ -98,7 +98,7 @@ export default function NotificationsScreen() {
                 ))}
             </View>
 
-            {unreadCount > 0 ? (
+            {unreadCount > 0 && (
                 <Button
                     variant="outline"
                     size="sm"
@@ -107,7 +107,7 @@ export default function NotificationsScreen() {
                 >
                     Oznacz wszystkie jako przeczytane
                 </Button>
-            ) : null}
+            )}
 
             <QueryState
                 skeleton="list"

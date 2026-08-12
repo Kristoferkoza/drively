@@ -108,7 +108,7 @@ export default function SchoolConversationScreen() {
                             >
                                 Wyślij
                             </Button>
-                            {send.isError ? (
+                            {send.isError && (
                                 <Text
                                     className="text-sm text-destructive"
                                     accessibilityRole="alert"
@@ -116,7 +116,7 @@ export default function SchoolConversationScreen() {
                                     Nie udało się wysłać wiadomości. Spróbuj
                                     ponownie.
                                 </Text>
-                            ) : null}
+                            )}
                         </View>
                     </View>
                 </SchoolGate>

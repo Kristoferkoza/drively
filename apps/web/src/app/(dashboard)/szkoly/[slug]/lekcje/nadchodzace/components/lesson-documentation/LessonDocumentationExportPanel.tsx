@@ -244,18 +244,18 @@ export const LessonDocumentationExportPanel = ({
                     </div>
                 </div>
 
-                {!canExport ? (
+                {!canExport && (
                     <p className="text-muted-foreground text-sm" role="status">
                         Nie masz uprawnień do przygotowania wydruku tej
                         dokumentacji.
                     </p>
-                ) : null}
+                )}
 
-                {errorMessage ? (
+                {errorMessage && (
                     <p className="text-danger-text text-sm" role="alert">
                         {errorMessage}
                     </p>
-                ) : null}
+                )}
 
                 {exportPayload ? (
                     <>

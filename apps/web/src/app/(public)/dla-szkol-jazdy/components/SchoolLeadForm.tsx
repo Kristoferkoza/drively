@@ -92,7 +92,7 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
                     />
                 </div>
 
-                {state.message ? <ErrorBox>{state.message}</ErrorBox> : null}
+                {state.message && <ErrorBox>{state.message}</ErrorBox>}
 
                 <div className="grid gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
@@ -113,14 +113,14 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
                         showClearOption={false}
                     />
 
-                    {form.watch('city') === 'OTHER' ? (
+                    {form.watch('city') === 'OTHER' && (
                         <InputFormField
                             control={form.control}
                             name="cityOther"
                             label="W jakim mieście działacie?"
                             autoComplete="address-level2"
                         />
-                    ) : null}
+                    )}
 
                     <InputFormField
                         control={form.control}
@@ -197,7 +197,7 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
                     disabled={pending}
                     className="w-full sm:w-auto"
                 >
-                    {pending ? <Spinner /> : null}
+                    {pending && <Spinner />}
                     {pending ? 'Wysyłamy…' : 'Chcę porozmawiać'}
                 </Button>
             </form>

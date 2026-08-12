@@ -89,7 +89,7 @@ export function Badge({
                 className,
             )}
         >
-            {Icon ? <Icon size={14} color={colors[v.colorKey]} /> : null}
+            {Icon && <Icon size={14} color={colors[v.colorKey]} />}
             {/* Status speaks in uppercase like a label, parity with web text-label. */}
             <Text
                 weight="bold"

@@ -115,14 +115,14 @@ export default function DeleteAccountScreen() {
                     zostaw to pole puste.
                 </Text>
 
-                {formError ? (
+                {formError && (
                     <Text
                         className="text-sm text-destructive"
                         accessibilityRole="alert"
                     >
                         {formError}
                     </Text>
-                ) : null}
+                )}
 
                 <Button
                     variant="destructive"

@@ -68,11 +68,11 @@ export const OfficialEntryPanel = ({
         >
             <div className="flex flex-wrap items-center gap-2">
                 <OfficialEntryStatusBadge entry={entry} />
-                {entry.lockedAt ? (
+                {entry.lockedAt && (
                     <Badge variant="success" icon={LockKeyhole}>
                         Zablokowany
                     </Badge>
-                ) : null}
+                )}
             </div>
 
             <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -172,7 +172,7 @@ export const OfficialEntryEditPanel = ({
             'Daty, godziny i podpisy pozostają w tym kroku tylko do podglądu.',
         ].join(' ')}
     >
-        {entry ? (
+        {entry && (
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 <DataField label="Data lekcji">
                     {formatDate(entry.lessonDate)}
@@ -184,7 +184,7 @@ export const OfficialEntryEditPanel = ({
                     {formatDateTime(entry.endedAt)}
                 </DataField>
             </div>
-        ) : null}
+        )}
 
         <div className="grid gap-4 md:grid-cols-2">
             <EditTextField

@@ -456,14 +456,14 @@ export const LessonDocumentationDialog = ({
                 </DialogHeader>
 
                 <div aria-live="polite" className="space-y-5">
-                    {pending ? (
+                    {pending && (
                         <div className="bg-muted/40 flex items-center gap-2 rounded-md border p-4 text-sm">
                             <Spinner />
                             Pobieranie dokumentacji lekcji...
                         </div>
-                    ) : null}
+                    )}
 
-                    {errorMessage ? (
+                    {errorMessage && (
                         <div
                             role="alert"
                             className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"
@@ -476,18 +476,18 @@ export const LessonDocumentationDialog = ({
                                 <p>{errorMessage}</p>
                             </div>
                         </div>
-                    ) : null}
+                    )}
 
-                    {successMessage ? (
+                    {successMessage && (
                         <div
                             role="status"
                             className="rounded-md border border-green-600/30 bg-green-600/10 p-4 text-sm"
                         >
                             {successMessage}
                         </div>
-                    ) : null}
+                    )}
 
-                    {documentation ? (
+                    {documentation && (
                         <>
                             <div className="bg-card rounded-md border p-3">
                                 <p className="text-sm font-bold">
@@ -501,7 +501,7 @@ export const LessonDocumentationDialog = ({
                                 </p>
                             </div>
                             <PermissionSummary documentation={documentation} />
-                            {!editMode ? (
+                            {!editMode && (
                                 <OfficialEntryActions
                                     entry={documentation.officialEntry}
                                     permissions={documentation.permissions}
@@ -510,7 +510,7 @@ export const LessonDocumentationDialog = ({
                                     onStudentSign={confirmStudentSignature}
                                     onLock={lockOfficialEntry}
                                 />
-                            ) : null}
+                            )}
                             {editMode && draft ? (
                                 <>
                                     {officialEntryEditable ? (
@@ -598,7 +598,7 @@ export const LessonDocumentationDialog = ({
                                 </>
                             )}
                         </>
-                    ) : null}
+                    )}
                 </div>
 
                 <DialogFooter showCloseButton={!editMode}>
@@ -625,7 +625,7 @@ export const LessonDocumentationDialog = ({
                         </>
                     ) : (
                         <>
-                            {documentation || errorMessage ? (
+                            {(documentation || errorMessage) && (
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -636,8 +636,8 @@ export const LessonDocumentationDialog = ({
                                 >
                                     Odśwież
                                 </Button>
-                            ) : null}
-                            {canEdit ? (
+                            )}
+                            {canEdit && (
                                 <Button
                                     type="button"
                                     icon={Pencil}
@@ -648,7 +648,7 @@ export const LessonDocumentationDialog = ({
                                 >
                                     Edytuj
                                 </Button>
-                            ) : null}
+                            )}
                         </>
                     )}
                 </DialogFooter>

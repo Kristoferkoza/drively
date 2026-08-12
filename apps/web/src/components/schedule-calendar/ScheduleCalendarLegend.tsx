@@ -64,26 +64,26 @@ export const ScheduleCalendarLegend = ({
                     />
                 ))}
             </div>
-            {patternLegend.length > 0 ? (
+            {patternLegend.length > 0 && (
                 <ScheduleCalendarLegendPatternKey items={patternLegend} />
-            ) : null}
+            )}
             <div className="ml-auto flex items-center gap-2">
                 <p className="text-muted-foreground text-xs font-bold tabular-nums">
                     {visibilityState.visibleCount}/{visibilityState.totalCount}{' '}
                     widoczne
                 </p>
-                {hiddenEventCount > 0 ? (
+                {hiddenEventCount > 0 && (
                     <p className="text-warning-text text-xs font-bold tabular-nums">
                         {formatScheduleCalendarHiddenEventBadge(
                             hiddenEventCount,
                         )}
                     </p>
-                ) : null}
-                {visibilityState.hasHiddenTypes ? (
+                )}
+                {visibilityState.hasHiddenTypes && (
                     <ScheduleCalendarLegendShowAllButton
                         onShowAll={onShowAll}
                     />
-                ) : null}
+                )}
             </div>
         </div>
     );

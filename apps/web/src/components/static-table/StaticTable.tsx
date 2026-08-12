@@ -298,9 +298,7 @@ export const StaticTable = <TData,>({
             aria-disabled={disabled || undefined}
         >
             <Table className={classNames?.table}>
-                {caption ? (
-                    <caption className="sr-only">{caption}</caption>
-                ) : null}
+                {caption && <caption className="sr-only">{caption}</caption>}
                 <TableHeader>
                     <TableRow className={classNames?.row}>
                         {columns.map((col, idx) => (
@@ -336,7 +334,7 @@ export const StaticTable = <TData,>({
             )}
             aria-disabled={disabled || undefined}
         >
-            {caption ? <h2 className="sr-only">{caption}</h2> : null}
+            {caption && <h2 className="sr-only">{caption}</h2>}
             <StaticTableCards
                 data={data}
                 columns={columns}

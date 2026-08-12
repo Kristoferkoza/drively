@@ -90,7 +90,7 @@ export default function CheckoutHandoffScreen() {
                 onRetry={payment.refetch}
                 errorText="Nie udało się sprawdzić stanu płatności."
             >
-                {payment.data && view ? (
+                {payment.data && view && (
                     <View className="gap-4">
                         <Card className="gap-2">
                             <Badge
@@ -120,7 +120,7 @@ export default function CheckoutHandoffScreen() {
                             </Text>
                         </Card>
 
-                        {view.canReopen && payment.data.checkoutUrl ? (
+                        {view.canReopen && payment.data.checkoutUrl && (
                             <Button
                                 onPress={() => {
                                     // The sheet stays attached to the app, so
@@ -136,7 +136,7 @@ export default function CheckoutHandoffScreen() {
                                     ? 'Dokończ płatność'
                                     : 'Otwórz stronę płatności'}
                             </Button>
-                        ) : null}
+                        )}
 
                         <Button
                             variant="outline"
@@ -145,7 +145,7 @@ export default function CheckoutHandoffScreen() {
                             Wróć do płatności
                         </Button>
                     </View>
-                ) : null}
+                )}
             </QueryState>
         </Screen>
     );

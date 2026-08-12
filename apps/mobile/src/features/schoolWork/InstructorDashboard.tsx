@@ -24,13 +24,13 @@ export function InstructorDashboard({ data }: { data: SchoolDashboard }) {
                 emptyText="Brak jazd na dziś."
             />
 
-            {data.myPendingLessons.length > 0 ? (
+            {data.myPendingLessons.length > 0 && (
                 <LessonGroup
                     title="Do uzupełnienia"
                     lessons={data.myPendingLessons}
                     showDate
                 />
-            ) : null}
+            )}
 
             {/* The backend caps both groups at 6, so this is the only way to
                 see the rest - and the only place that says there is a rest. */}
@@ -103,11 +103,11 @@ function LessonRow({
         >
             <Card className="flex-row items-center gap-3">
                 <View className="items-center">
-                    {showDate ? (
+                    {showDate && (
                         <Text className="text-xs text-muted-foreground">
                             {formatDate(lesson.date)}
                         </Text>
-                    ) : null}
+                    )}
                     <Text weight="bold" className="text-sm">
                         {start}
                     </Text>

@@ -209,7 +209,7 @@ const ImageCropDialogContent = ({
                         disabled={pending || !imageUrl}
                         onClick={() => onSave(cropArea)}
                     >
-                        {pending ? <Spinner /> : null}
+                        {pending && <Spinner />}
                         {saveLabel}
                     </Button>
                 </DialogFooter>

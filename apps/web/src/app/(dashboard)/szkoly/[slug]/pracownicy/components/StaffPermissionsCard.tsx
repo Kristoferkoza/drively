@@ -89,12 +89,12 @@ export const StaffPermissionsCard = ({
             <Card>
                 <CardHeader>
                     <CardTitle>Role i uprawnienia</CardTitle>
-                    {isSelf ? (
+                    {isSelf && (
                         <CardDescription>
                             Własnych uprawnień nie zmienia się tutaj, zrobi to
                             inna osoba zarządzająca kadrą.
                         </CardDescription>
-                    ) : null}
+                    )}
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-2">
                     {PERMISSION_KEYS.map((permission) =>

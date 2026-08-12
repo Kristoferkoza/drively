@@ -41,7 +41,7 @@ export function StudentDetail({ student }: { student: Student }) {
                 </Text>
             </Card>
 
-            {student.risks.length > 0 ? (
+            {student.risks.length > 0 && (
                 <Card className="gap-3">
                     <Text weight="bold">Co wymaga uwagi</Text>
                     {student.risks.map((risk) => (
@@ -49,15 +49,15 @@ export function StudentDetail({ student }: { student: Student }) {
                             <Badge variant={getRiskTone(risk.severity)}>
                                 {risk.title}
                             </Badge>
-                            {risk.description ? (
+                            {risk.description && (
                                 <Text className="text-sm text-muted-foreground">
                                     {risk.description}
                                 </Text>
-                            ) : null}
+                            )}
                         </View>
                     ))}
                 </Card>
-            ) : null}
+            )}
 
             <ContactCard student={student} />
 
@@ -118,7 +118,7 @@ function ContactCard({ student }: { student: Student }) {
     return (
         <Card className="gap-2">
             <Text weight="bold">Kontakt</Text>
-            {student.phoneNumber ? (
+            {student.phoneNumber && (
                 <Button
                     variant="outline"
                     size="sm"
@@ -130,8 +130,8 @@ function ContactCard({ student }: { student: Student }) {
                 >
                     {`Zadzwoń: ${student.phoneNumber}`}
                 </Button>
-            ) : null}
-            {student.email ? (
+            )}
+            {student.email && (
                 <Button
                     variant="outline"
                     size="sm"
@@ -141,7 +141,7 @@ function ContactCard({ student }: { student: Student }) {
                 >
                     {`Napisz: ${student.email}`}
                 </Button>
-            ) : null}
+            )}
         </Card>
     );
 }

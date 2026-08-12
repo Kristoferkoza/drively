@@ -185,14 +185,14 @@ export default function SchoolSlotsScreen() {
                         </View>
                     </Card>
 
-                    {error ? (
+                    {error && (
                         <Text
                             className="text-sm text-destructive"
                             accessibilityRole="alert"
                         >
                             {error}
                         </Text>
-                    ) : null}
+                    )}
 
                     <QueryState
                         isLoading={preview.isLoading}

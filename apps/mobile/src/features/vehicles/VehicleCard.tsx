@@ -45,11 +45,11 @@ export function VehicleCard({
                         {`${vehicle.brand} ${vehicle.model}`}
                         {vehicle.year ? ` · ${vehicle.year}` : ''}
                     </Text>
-                    {vehicle.registrationNumber ? (
+                    {vehicle.registrationNumber && (
                         <Text className="text-sm text-muted-foreground">
                             {vehicle.registrationNumber}
                         </Text>
-                    ) : null}
+                    )}
                 </View>
                 <Badge variant={status.variant}>{status.label}</Badge>
             </View>
@@ -69,13 +69,13 @@ export function VehicleCard({
                     iso={vehicle.insuranceValidUntil}
                     today={today}
                 />
-                {vehicle.autocascoValidUntil ? (
+                {vehicle.autocascoValidUntil && (
                     <ValidityLine
                         label="AC"
                         iso={vehicle.autocascoValidUntil}
                         today={today}
                     />
-                ) : null}
+                )}
             </View>
         </Card>
     );

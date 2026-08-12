@@ -200,15 +200,11 @@ export const ScheduleDragConfirmDialog = ({
                         onClick={submitOneTime}
                         disabled={pending}
                     >
-                        {pending && activeAction === 'oneTime' ? (
-                            <Spinner />
-                        ) : null}
+                        {pending && activeAction === 'oneTime' && <Spinner />}
                         Tylko w tym tygodniu
                     </Button>
                     <Button onClick={submitWeekly} disabled={pending}>
-                        {pending && activeAction === 'weekly' ? (
-                            <Spinner />
-                        ) : null}
+                        {pending && activeAction === 'weekly' && <Spinner />}
                         Co tydzień
                     </Button>
                 </DialogFooter>

@@ -172,7 +172,7 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                                             </Badge>
                                         </div>
 
-                                        {autocascoStatus ? (
+                                        {autocascoStatus && (
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <ShieldCheck
                                                     className="text-muted-foreground size-4"
@@ -192,9 +192,9 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                                                     {autocascoStatus.label}
                                                 </Badge>
                                             </div>
-                                        ) : null}
+                                        )}
 
-                                        {vehicle.serviceNotes ? (
+                                        {vehicle.serviceNotes && (
                                             <div className="bg-muted/50 flex gap-2 rounded-md p-3 text-xs">
                                                 <Wrench
                                                     className="text-muted-foreground mt-0.5 size-4 shrink-0"
@@ -204,9 +204,9 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                                                     {vehicle.serviceNotes}
                                                 </span>
                                             </div>
-                                        ) : null}
+                                        )}
 
-                                        {vehicle.status === 'SERVICE' ? (
+                                        {vehicle.status === 'SERVICE' && (
                                             <div className="flex items-start gap-2 text-xs">
                                                 <AlertTriangle
                                                     className="text-muted-foreground mt-0.5 size-4 shrink-0"
@@ -217,7 +217,7 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                                                     wyłączony z planowania jazd.
                                                 </span>
                                             </div>
-                                        ) : null}
+                                        )}
                                     </div>
                                 </div>
                             );

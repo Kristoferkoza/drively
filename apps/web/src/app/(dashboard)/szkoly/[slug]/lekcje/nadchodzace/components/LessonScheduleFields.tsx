@@ -244,7 +244,7 @@ export const LessonScheduleFields = ({
                     required
                 />
 
-                {schoolHoursWarning ? (
+                {schoolHoursWarning && (
                     <NoticeBox
                         variant="warning"
                         size="sm"
@@ -258,7 +258,7 @@ export const LessonScheduleFields = ({
                                 : 'Możesz zaplanować mimo to.'
                         }
                     />
-                ) : null}
+                )}
 
                 <SingleSelectFormField
                     control={form.control}
@@ -276,7 +276,7 @@ export const LessonScheduleFields = ({
                     placeholder="np. plac manewrowy, WORD albo ustalony punkt"
                 />
 
-                {!lesson && !forceStudentConfirmation ? (
+                {!lesson && !forceStudentConfirmation && (
                     <CheckboxFormField
                         control={form.control}
                         name="requiresStudentConfirmation"
@@ -291,15 +291,15 @@ export const LessonScheduleFields = ({
                         }
                         className="bg-muted/40 border-0 sm:col-span-2"
                     />
-                ) : null}
+                )}
 
-                {!lesson && forceStudentConfirmation ? (
+                {!lesson && forceStudentConfirmation && (
                     <div className="bg-muted/40 text-muted-foreground rounded-lg p-3 text-sm sm:col-span-2">
                         Kursant dostanie powiadomienie i musi potwierdzić jazdę
                         najpóźniej 24 godziny przed startem. Do tego czasu
                         termin rezerwuje instruktora, kursanta i pojazd.
                     </div>
-                ) : null}
+                )}
             </div>
 
             <TextareaFormField

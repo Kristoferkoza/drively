@@ -44,25 +44,25 @@ export function SignaturePanel({
                 {copy.description}
             </Text>
 
-            {entry?.instructorSignedAt ? (
+            {entry?.instructorSignedAt && (
                 <Text className="text-sm">
                     {`Instruktor podpisał: ${formatDateTime(entry.instructorSignedAt)}`}
                 </Text>
-            ) : null}
-            {entry?.studentSignedAt ? (
+            )}
+            {entry?.studentSignedAt && (
                 <Text className="text-sm">
                     {`Kursant podpisał: ${formatDateTime(entry.studentSignedAt)}`}
                 </Text>
-            ) : null}
-            {entry?.lockedAt ? (
+            )}
+            {entry?.lockedAt && (
                 <Text className="text-sm text-muted-foreground">
                     {`Zamknięta ${formatDateTime(entry.lockedAt)}${
                         entry.lockedByName ? ` przez ${entry.lockedByName}` : ''
                     }`}
                 </Text>
-            ) : null}
+            )}
 
-            {step === 'awaiting-instructor' && canSign ? (
+            {step === 'awaiting-instructor' && canSign && (
                 <Button
                     loading={busy}
                     onPress={() =>
@@ -76,9 +76,9 @@ export function SignaturePanel({
                 >
                     Podpisz jako instruktor
                 </Button>
-            ) : null}
+            )}
 
-            {step === 'awaiting-student' && canSign ? (
+            {step === 'awaiting-student' && canSign && (
                 <Button
                     loading={busy}
                     onPress={() =>
@@ -92,33 +92,33 @@ export function SignaturePanel({
                 >
                     Podpis kursanta
                 </Button>
-            ) : null}
+            )}
 
             {step === 'ready-to-lock' &&
-            documentation.permissions.canLockOfficialEntry ? (
-                <Button
-                    variant="outline"
-                    loading={busy}
-                    onPress={() =>
-                        confirm(
-                            'Zamknąć kartę zajęć?',
-                            'Po zamknięciu wpisu nie da się go już edytować. Zmiana będzie wymagała korekty z uzasadnieniem, zatwierdzanej przez szkołę.',
-                            'Zamykam',
-                            onLock,
-                        )
-                    }
-                >
-                    Zamknij kartę
-                </Button>
-            ) : null}
+                documentation.permissions.canLockOfficialEntry && (
+                    <Button
+                        variant="outline"
+                        loading={busy}
+                        onPress={() =>
+                            confirm(
+                                'Zamknąć kartę zajęć?',
+                                'Po zamknięciu wpisu nie da się go już edytować. Zmiana będzie wymagała korekty z uzasadnieniem, zatwierdzanej przez szkołę.',
+                                'Zamykam',
+                                onLock,
+                            )
+                        }
+                    >
+                        Zamknij kartę
+                    </Button>
+                )}
 
-            {!canSign && step !== 'locked' && step !== 'not-completed' ? (
+            {!canSign && step !== 'locked' && step !== 'not-completed' && (
                 <View>
                     <Text className="text-sm text-muted-foreground">
                         Podpis składa instruktor prowadzący tę jazdę.
                     </Text>
                 </View>
-            ) : null}
+            )}
         </Card>
     );
 }

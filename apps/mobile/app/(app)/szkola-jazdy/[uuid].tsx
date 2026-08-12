@@ -54,7 +54,7 @@ export default function PublicSchoolScreen() {
                 onRetry={school.refetch}
                 errorText="Nie udało się wczytać szkoły."
             >
-                {data ? (
+                {data && (
                     <View className="gap-6">
                         <Card className="gap-2">
                             <Heading>{data.name}</Heading>
@@ -65,11 +65,11 @@ export default function PublicSchoolScreen() {
                             </Text>
 
                             <View className="flex-row flex-wrap gap-2 pt-1">
-                                {data.isRegistryVerified ? (
+                                {data.isRegistryVerified && (
                                     <Badge variant="success">
                                         Zweryfikowany OSK
                                     </Badge>
-                                ) : null}
+                                )}
                                 {data.categories.map((code) => (
                                     <Badge key={code} variant="secondary">
                                         {code}
@@ -147,7 +147,7 @@ export default function PublicSchoolScreen() {
                             )}
                         </View>
 
-                        {data.reviews.length > 0 ? (
+                        {data.reviews.length > 0 && (
                             <View className="gap-3">
                                 <Text weight="bold">
                                     {`Opinie (${data.reviewCount})`}
@@ -156,11 +156,11 @@ export default function PublicSchoolScreen() {
                                     all of them. Saying how many there are keeps
                                     the list from reading as the whole picture
                                     when the school has ninety. */}
-                                {data.reviewCount > data.reviews.length ? (
+                                {data.reviewCount > data.reviews.length && (
                                     <Text className="text-sm text-muted-foreground">
                                         {`Pokazujemy ${data.reviews.length} najnowszych. Pozostałe zobaczysz w przeglądarce.`}
                                     </Text>
-                                ) : null}
+                                )}
                                 {data.reviews.map((review) => (
                                     <Card key={review.uuid} className="gap-1">
                                         <View className="flex-row items-center gap-1">
@@ -172,17 +172,17 @@ export default function PublicSchoolScreen() {
                                                 {review.rating.toFixed(1)}
                                             </Text>
                                         </View>
-                                        {review.comment ? (
+                                        {review.comment && (
                                             <Text className="text-sm">
                                                 {review.comment}
                                             </Text>
-                                        ) : null}
+                                        )}
                                     </Card>
                                 ))}
                             </View>
-                        ) : null}
+                        )}
                     </View>
-                ) : null}
+                )}
             </QueryState>
         </Screen>
     );

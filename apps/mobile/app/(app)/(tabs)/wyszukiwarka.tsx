@@ -169,12 +169,12 @@ function SearchResultCard({ school }: { school: SearchResult }) {
 
                 <View className="flex-row flex-wrap items-center gap-3">
                     <Text weight="bold">{summary.price}</Text>
-                    {summary.rating ? (
+                    {summary.rating && (
                         <View className="flex-row items-center gap-1">
                             <Star size={14} color={colors.primary} />
                             <Text className="text-sm">{summary.rating}</Text>
                         </View>
-                    ) : null}
+                    )}
                 </View>
 
                 <Text className="text-sm text-muted-foreground">

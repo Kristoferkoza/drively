@@ -38,12 +38,12 @@ export default function SchoolLessonDetailScreen() {
                     onRetry={lesson.refetch}
                     errorText="Nie udało się wczytać tej jazdy."
                 >
-                    {lesson.data ? (
+                    {lesson.data && (
                         <LessonDetail
                             lesson={lesson.data}
                             schoolUuid={schoolUuid as string}
                         />
-                    ) : null}
+                    )}
                 </QueryState>
             </SchoolGate>
         </Screen>

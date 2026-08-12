@@ -193,14 +193,14 @@ export default function PasswordResetConfirmScreen() {
                             )}
                         />
 
-                        {formError ? (
+                        {formError && (
                             <Text
                                 className="text-sm text-destructive"
                                 accessibilityRole="alert"
                             >
                                 {formError}
                             </Text>
-                        ) : null}
+                        )}
 
                         <Button
                             onPress={handleSubmit(onSubmit)}

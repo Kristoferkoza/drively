@@ -52,23 +52,23 @@ export function CourseExamCard({
                     : 'Termin nieustalony'}
             </Text>
 
-            {result ? (
+            {result && (
                 <Text weight="bold" className="text-sm">
                     {result}
                 </Text>
-            ) : null}
+            )}
 
-            {exam.resultNote.trim() ? (
+            {exam.resultNote.trim() && (
                 <Text className="text-sm text-muted-foreground">
                     {exam.resultNote}
                 </Text>
-            ) : null}
+            )}
 
-            {canEdit ? (
+            {canEdit && (
                 <Button variant="outline" size="sm" onPress={onEdit}>
                     Zmień termin
                 </Button>
-            ) : null}
+            )}
         </Card>
     );
 }

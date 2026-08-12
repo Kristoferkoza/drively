@@ -50,20 +50,20 @@ export default function DriverZonePostScreen() {
                 onRetry={post.refetch}
                 errorText="Nie udało się wczytać artykułu."
             >
-                {data ? (
+                {data && (
                     <View className="gap-4">
                         <View className="gap-2">
-                            {data.kindLabel ? (
+                            {data.kindLabel && (
                                 <Badge variant="secondary">
                                     {data.kindLabel}
                                 </Badge>
-                            ) : null}
+                            )}
                             <Heading className="text-2xl">{data.title}</Heading>
-                            {data.excerpt ? (
+                            {data.excerpt && (
                                 <Text className="text-muted-foreground">
                                     {data.excerpt}
                                 </Text>
-                            ) : null}
+                            )}
                         </View>
 
                         {/*
@@ -71,20 +71,20 @@ export default function DriverZonePostScreen() {
                          * applying from, so it sits above the body rather than
                          * in a footer somebody scrolls past.
                          */}
-                        {data.effectiveFrom ? (
+                        {data.effectiveFrom && (
                             <Card className="gap-1">
                                 <Text weight="bold" className="text-sm">
                                     {`Obowiązuje od ${formatDate(data.effectiveFrom)}`}
                                 </Text>
-                                {data.legalImpactLevelLabel ? (
+                                {data.legalImpactLevelLabel && (
                                     <Text className="text-sm text-muted-foreground">
                                         {data.legalImpactLevelLabel}
                                     </Text>
-                                ) : null}
+                                )}
                             </Card>
-                        ) : null}
+                        )}
 
-                        {data.summaryForLearners ? (
+                        {data.summaryForLearners && (
                             <Card className="gap-1">
                                 <Text weight="bold" className="text-sm">
                                     Co to znaczy dla kursanta
@@ -93,7 +93,7 @@ export default function DriverZonePostScreen() {
                                     {data.summaryForLearners}
                                 </Text>
                             </Card>
-                        ) : null}
+                        )}
 
                         <View className="gap-3">
                             {getParagraphs(data.content).map((paragraph) => (
@@ -111,7 +111,7 @@ export default function DriverZonePostScreen() {
                          * cannot finish the job is worse than a sentence saying
                          * where it can.
                          */}
-                        {isLockedMaterial(data) ? (
+                        {isLockedMaterial(data) && (
                             <Card className="gap-2">
                                 <View className="flex-row items-center gap-2">
                                     <Lock
@@ -128,20 +128,20 @@ export default function DriverZonePostScreen() {
                                     komputerze.
                                 </Text>
                             </Card>
-                        ) : null}
+                        )}
 
-                        {isSavable(data) ? (
+                        {isSavable(data) && (
                             <SaveMaterialButton
                                 postUuid={data.uuid}
                                 isSaved={data.isSaved}
                             />
-                        ) : null}
+                        )}
 
                         {/*
                          * Where it came from. An article about the rules that
                          * does not say who said so is an opinion.
                          */}
-                        {data.sourceUrl ? (
+                        {data.sourceUrl && (
                             <Button
                                 variant="outline"
                                 onPress={() =>
@@ -150,7 +150,7 @@ export default function DriverZonePostScreen() {
                             >
                                 {data.sourceLabel || 'Zobacz źródło'}
                             </Button>
-                        ) : null}
+                        )}
 
                         <Text className="text-xs text-muted-foreground">
                             {[
@@ -164,7 +164,7 @@ export default function DriverZonePostScreen() {
                                 .join(' · ')}
                         </Text>
                     </View>
-                ) : null}
+                )}
             </QueryState>
         </Screen>
     );

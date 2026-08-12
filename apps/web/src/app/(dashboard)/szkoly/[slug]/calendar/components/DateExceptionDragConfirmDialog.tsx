@@ -164,7 +164,7 @@ export const DateExceptionDragConfirmDialog = ({
                         Anuluj
                     </Button>
                     <Button onClick={submit} disabled={pending}>
-                        {pending ? <Spinner /> : null}
+                        {pending && <Spinner />}
                         Zapisz
                     </Button>
                 </DialogFooter>

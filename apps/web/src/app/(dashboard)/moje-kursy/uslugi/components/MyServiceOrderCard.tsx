@@ -140,7 +140,7 @@ export const MyServiceOrderCard = ({ order }: MyServiceOrderCardProps) => (
                 </IconText>
             </div>
 
-            {order.fulfillmentNote ? (
+            {order.fulfillmentNote && (
                 <div className="bg-muted/40 rounded-md p-3 text-sm">
                     <IconText
                         icon={ClipboardList}
@@ -152,7 +152,7 @@ export const MyServiceOrderCard = ({ order }: MyServiceOrderCardProps) => (
                         {order.fulfillmentNote}
                     </p>
                 </div>
-            ) : null}
+            )}
         </CardContent>
     </Card>
 );

@@ -61,13 +61,13 @@ const FinanceSettlementsPage = async ({
             <div className="space-y-6">
                 <SettlementSummaryCards settlement={settlement.summary} />
 
-                {sellerAccount ? (
+                {sellerAccount && (
                     <SellerAccountCard
                         account={sellerAccount}
                         canManage={access.canManageFinances}
                         schoolSlug={slug}
                     />
-                ) : null}
+                )}
 
                 <Card>
                     <CardHeader>
@@ -84,7 +84,7 @@ const FinanceSettlementsPage = async ({
                             pokazuje statusy, kwoty i wypłaty przypisane do
                             konta rozliczeniowego szkoły.
                         </p>
-                        {settlement.summary.sellerAccountUuid ? (
+                        {settlement.summary.sellerAccountUuid && (
                             <p>
                                 Konto rozliczeniowe:{' '}
                                 <span className="text-foreground font-bold">
@@ -101,7 +101,7 @@ const FinanceSettlementsPage = async ({
                                     )}
                                 </span>
                             </p>
-                        ) : null}
+                        )}
                     </CardContent>
                 </Card>
 

@@ -181,22 +181,22 @@ export default function SecurityScreen() {
                         urządzenie zostanie zalogowane od nowa.
                     </Text>
 
-                    {formError ? (
+                    {formError && (
                         <Text
                             className="text-sm text-destructive"
                             accessibilityRole="alert"
                         >
                             {formError}
                         </Text>
-                    ) : null}
-                    {successNote ? (
+                    )}
+                    {successNote && (
                         <Text
                             className="text-sm text-success"
                             accessibilityRole="alert"
                         >
                             {successNote}
                         </Text>
-                    ) : null}
+                    )}
 
                     <Button
                         onPress={handleSubmit(onSubmit)}
@@ -266,9 +266,7 @@ function LoginEventRow({
             <View className="flex-1 gap-0.5">
                 <View className="flex-row flex-wrap items-center gap-2">
                     <Text>{device || 'Nieznane urządzenie'}</Text>
-                    {current ? (
-                        <Badge variant="success">To urządzenie</Badge>
-                    ) : null}
+                    {current && <Badge variant="success">To urządzenie</Badge>}
                 </View>
                 <Text className="text-sm text-muted-foreground">
                     {[formatDateTime(date), location]

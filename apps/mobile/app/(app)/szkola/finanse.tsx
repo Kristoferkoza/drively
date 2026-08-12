@@ -58,7 +58,7 @@ export default function SchoolFinancesScreen() {
                     onRetry={finances.refetch}
                     errorText="Nie udało się wczytać finansów."
                 >
-                    {summary ? (
+                    {summary && (
                         <View className="gap-6">
                             <View className="gap-3">
                                 <Heading className="text-lg">
@@ -149,7 +149,7 @@ export default function SchoolFinancesScreen() {
                                 </Card>
                             </View>
 
-                            {pricing.allowed ? (
+                            {pricing.allowed && (
                                 <Link href="/szkola/oferta" asChild>
                                     <Card
                                         className="flex-row items-center justify-between gap-3"
@@ -168,14 +168,14 @@ export default function SchoolFinancesScreen() {
                                         />
                                     </Card>
                                 </Link>
-                            ) : null}
+                            )}
 
                             <Text className="text-xs text-muted-foreground">
                                 Wykresy, zestawienie po kategoriach i
                                 rozliczenia z Drively są w panelu na komputerze.
                             </Text>
                         </View>
-                    ) : null}
+                    )}
                 </QueryState>
             </SchoolGate>
         </Screen>

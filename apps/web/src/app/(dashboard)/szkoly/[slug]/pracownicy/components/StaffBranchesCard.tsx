@@ -170,12 +170,12 @@ export const StaffBranchesCard = ({
                                 />
                             </div>
                         ))}
-                        {draftUuids.length === 0 ? (
+                        {draftUuids.length === 0 && (
                             <p className="text-muted-foreground text-sm">
                                 Bez zaznaczonego oddziału ta osoba nie sięga do
                                 żadnego.
                             </p>
-                        ) : null}
+                        )}
                     </div>
                 ) : (
                     <p className="text-muted-foreground text-sm">

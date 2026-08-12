@@ -91,14 +91,14 @@ export default function SchoolStudentLeadsScreen() {
                     />
                 </View>
 
-                {error ? (
+                {error && (
                     <Text
                         className="text-sm text-destructive"
                         accessibilityRole="alert"
                     >
                         {error}
                     </Text>
-                ) : null}
+                )}
 
                 <QueryState
                     isLoading={leads.isLoading}
@@ -173,20 +173,18 @@ function StudentLeadCard({
 
             {/* A seat queue and a plain question are two different asks, and
                 only one of them ends when somebody calls back. */}
-            {lead.isWaitingForSeat && lead.offerName ? (
+            {lead.isWaitingForSeat && lead.offerName && (
                 <Text className="text-sm">
                     {`Czeka na miejsce: ${lead.offerName}`}
                 </Text>
-            ) : null}
+            )}
 
-            {lead.message ? (
-                <Text className="text-sm">{lead.message}</Text>
-            ) : null}
+            {lead.message && <Text className="text-sm">{lead.message}</Text>}
 
             {/* The reason this screen is worth having on a phone: the learner
                 left exactly one channel, and it is one tap away. */}
             <View className="flex-row flex-wrap gap-2">
-                {lead.phone ? (
+                {lead.phone && (
                     <Button
                         variant="outline"
                         size="sm"
@@ -198,9 +196,9 @@ function StudentLeadCard({
                     >
                         {`Zadzwoń: ${lead.phone}`}
                     </Button>
-                ) : null}
+                )}
 
-                {lead.email ? (
+                {lead.email && (
                     <Button
                         variant="outline"
                         size="sm"
@@ -210,11 +208,11 @@ function StudentLeadCard({
                     >
                         Napisz e-mail
                     </Button>
-                ) : null}
+                )}
             </View>
 
             <View className="flex-row flex-wrap gap-2">
-                {lead.status === 'NEW' ? (
+                {lead.status === 'NEW' && (
                     <Button
                         size="sm"
                         disabled={busy}
@@ -222,7 +220,7 @@ function StudentLeadCard({
                     >
                         Skontaktowano się
                     </Button>
-                ) : null}
+                )}
 
                 {lead.status === 'CLOSED' ? (
                     <Button
@@ -245,13 +243,13 @@ function StudentLeadCard({
                 )}
             </View>
 
-            {lead.handledAt ? (
+            {lead.handledAt && (
                 <Text className="text-xs text-muted-foreground">
                     {`Obsłużone ${formatDateTime(lead.handledAt)}${
                         lead.handledByName ? ` · ${lead.handledByName}` : ''
                     }`}
                 </Text>
-            ) : null}
+            )}
         </Card>
     );
 }

@@ -25,7 +25,7 @@ export function LessonCard({ lesson }: { lesson: CourseLesson }) {
                 <Text weight="bold" className="text-sm">
                     {lesson.startTime}–{lesson.endTime}
                 </Text>
-                {lesson.statusLabel ? (
+                {lesson.statusLabel && (
                     <View className="flex-row items-center gap-1.5">
                         <View
                             className="h-2 w-2 rounded-full"
@@ -37,34 +37,34 @@ export function LessonCard({ lesson }: { lesson: CourseLesson }) {
                             {lesson.statusLabel}
                         </Text>
                     </View>
-                ) : null}
+                )}
             </View>
 
             <Text weight="bold">{lesson.title}</Text>
 
-            {lesson.subtitle ? (
+            {lesson.subtitle && (
                 <Text className="text-sm text-muted-foreground">
                     {lesson.subtitle}
                 </Text>
-            ) : null}
+            )}
 
-            {lesson.instructorName ? (
+            {lesson.instructorName && (
                 <Text className="text-sm text-muted-foreground">
                     Instruktor: {lesson.instructorName}
                 </Text>
-            ) : null}
+            )}
 
-            {lesson.vehicleName ? (
+            {lesson.vehicleName && (
                 <Text className="text-sm text-muted-foreground">
                     Pojazd: {lesson.vehicleName}
                 </Text>
-            ) : null}
+            )}
 
-            {lesson.note ? (
+            {lesson.note && (
                 <Text className="text-sm text-muted-foreground">
                     {lesson.note}
                 </Text>
-            ) : null}
+            )}
         </Card>
     );
 }

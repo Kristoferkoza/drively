@@ -100,11 +100,11 @@ export const ScheduleCalendarDayColumn = <
                         </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                        {isToday ? (
+                        {isToday && (
                             <span className="text-xxs rounded-full bg-blue-600 px-2 py-0.5 font-bold text-white">
                                 dziś
                             </span>
-                        ) : null}
+                        )}
                         <span
                             className={cn(
                                 'text-xxs text-muted-foreground bg-muted rounded-full px-2 py-0.5 font-bold',
@@ -118,14 +118,14 @@ export const ScheduleCalendarDayColumn = <
                                 )}
                             </span>
                         </span>
-                        {hiddenEventCount > 0 ? (
+                        {hiddenEventCount > 0 && (
                             <span className="sr-only">
                                 ,{' '}
                                 {formatScheduleCalendarHiddenEventCount(
                                     hiddenEventCount,
                                 )}
                             </span>
-                        ) : null}
+                        )}
                     </div>
                 </div>
             </div>
@@ -148,7 +148,7 @@ export const ScheduleCalendarDayColumn = <
                     renderEmptySlotAction={renderEmptySlotAction}
                 />
 
-                {isToday ? <ScheduleCalendarNowLine /> : null}
+                {isToday && <ScheduleCalendarNowLine />}
 
                 {eventLayouts.map((eventLayout) => (
                     <ScheduleCalendarEventCard

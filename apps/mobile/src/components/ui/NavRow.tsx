@@ -45,11 +45,11 @@ export function NavRow({
             </View>
             <View className="flex-1 gap-0.5">
                 <Text weight="bold">{label}</Text>
-                {description ? (
+                {description && (
                     <Text className="text-sm text-muted-foreground">
                         {description}
                     </Text>
-                ) : null}
+                )}
             </View>
             <ChevronRight size={20} color={colors['muted-foreground']} />
         </Pressable>

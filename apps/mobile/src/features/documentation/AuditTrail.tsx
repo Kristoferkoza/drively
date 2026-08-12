@@ -45,11 +45,11 @@ export function AuditTrail({
                 </View>
             ))}
 
-            {totalCount > entries.length ? (
+            {totalCount > entries.length && (
                 <Text className="text-xs text-muted-foreground">
                     {`Pokazano ${entries.length} z ${totalCount} wpisów. Pełny dziennik jest w panelu szkoły.`}
                 </Text>
-            ) : null}
+            )}
         </Card>
     );
 }

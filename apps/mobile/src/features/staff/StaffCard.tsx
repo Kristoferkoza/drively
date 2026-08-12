@@ -32,17 +32,17 @@ export function StaffCard({
                 </Badge>
             </View>
 
-            {member.position ? (
+            {member.position && (
                 <Text className="text-sm text-muted-foreground">
                     {member.position}
                 </Text>
-            ) : null}
+            )}
 
-            {fullName ? (
+            {fullName && (
                 <Text className="text-xs text-muted-foreground">
                     {member.email}
                 </Text>
-            ) : null}
+            )}
         </Card>
     );
 

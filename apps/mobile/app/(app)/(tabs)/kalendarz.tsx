@@ -92,7 +92,7 @@ export default function LearnerCalendarScreen() {
              * rows it is holding back, so "puste dwa tygodnie" and "schowane
              * czterdzieści wolnych godzin" cannot look the same.
              */}
-            {hiddenCount > 0 ? (
+            {hiddenCount > 0 && (
                 <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
@@ -109,7 +109,7 @@ export default function LearnerCalendarScreen() {
                         onPress={() => setShowAll((value) => !value)}
                     />
                 </ScrollView>
-            ) : null}
+            )}
 
             <QueryState
                 isLoading={calendar.isLoading}
@@ -176,24 +176,22 @@ function CalendarRow({
 
             <View className="flex-1 gap-1">
                 <Text weight="bold">{event.title}</Text>
-                {event.subtitle ? (
+                {event.subtitle && (
                     <Text className="text-sm text-muted-foreground">
                         {event.subtitle}
                     </Text>
-                ) : null}
+                )}
                 <Text className="text-xs text-muted-foreground">
                     {[event.schoolName, event.instructorName]
                         .filter(Boolean)
                         .join(' · ')}
                 </Text>
-                {event.statusLabel ? (
+                {event.statusLabel && (
                     <Badge variant="secondary">{event.statusLabel}</Badge>
-                ) : null}
+                )}
             </View>
 
-            {courseUuid ? (
-                <ChevronRight size={20} color={chevronColor} />
-            ) : null}
+            {courseUuid && <ChevronRight size={20} color={chevronColor} />}
         </Card>
     );
 

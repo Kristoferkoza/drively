@@ -205,14 +205,14 @@ export default function PersonalDataScreen() {
                         </Text>
                     </View>
 
-                    {formError ? (
+                    {formError && (
                         <Text
                             className="text-sm text-destructive"
                             accessibilityRole="alert"
                         >
                             {formError}
                         </Text>
-                    ) : null}
+                    )}
 
                     <Button
                         onPress={handleSubmit(onSubmit)}

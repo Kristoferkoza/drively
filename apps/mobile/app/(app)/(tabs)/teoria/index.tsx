@@ -99,13 +99,13 @@ export default function TheoryHubScreen() {
                 errorText="Nie udało się wczytać teorii. Sprawdź połączenie i spróbuj ponownie."
             >
                 <>
-                    {summaryQuery.data ? (
+                    {summaryQuery.data && (
                         <TheoryProgressCard summary={summaryQuery.data} />
-                    ) : null}
+                    )}
 
-                    {accessQuery.data ? (
+                    {accessQuery.data && (
                         <TheoryAccessCard access={accessQuery.data} />
-                    ) : null}
+                    )}
 
                     <View className="gap-3">
                         <Text weight="bold">Egzamin</Text>
@@ -172,7 +172,7 @@ export default function TheoryHubScreen() {
                     <View className="gap-3">
                         <View className="flex-row items-center justify-between">
                             <Text weight="bold">Historia egzaminów</Text>
-                            {attempts.length > HISTORY_PREVIEW ? (
+                            {attempts.length > HISTORY_PREVIEW && (
                                 <Pressable
                                     accessibilityRole="button"
                                     className="flex-row items-center"
@@ -191,7 +191,7 @@ export default function TheoryHubScreen() {
                                         color={colors.primary}
                                     />
                                 </Pressable>
-                            ) : null}
+                            )}
                         </View>
 
                         {attempts.length === 0 ? (

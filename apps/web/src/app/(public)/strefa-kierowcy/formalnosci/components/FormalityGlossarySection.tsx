@@ -24,22 +24,22 @@ const FormalityGlossaryCard = ({ item }: FormalityGlossaryCardProps) => (
                 <IconText icon={BadgeCheck} iconTone="primary" size="sm">
                     <h3 className="font-bold">{item.term}</h3>
                 </IconText>
-                {item.category ? (
+                {item.category && (
                     <Badge variant="secondary" className="shrink-0">
                         {item.category}
                     </Badge>
-                ) : null}
+                )}
             </div>
             <p className="text-muted-foreground text-sm">{item.description}</p>
         </CardHeader>
-        {item.longDescription || item.sourceUrl ? (
+        {(item.longDescription || item.sourceUrl) && (
             <CardContent className="space-y-3 pt-0">
-                {item.longDescription ? (
+                {item.longDescription && (
                     <p className="text-muted-foreground text-sm">
                         {item.longDescription}
                     </p>
-                ) : null}
-                {item.sourceUrl ? (
+                )}
+                {item.sourceUrl && (
                     <Link
                         href={item.sourceUrl}
                         target="_blank"
@@ -49,9 +49,9 @@ const FormalityGlossaryCard = ({ item }: FormalityGlossaryCardProps) => (
                         {item.sourceLabel || 'Źródło'}
                         <ExternalLink className="size-3.5" aria-hidden="true" />
                     </Link>
-                ) : null}
+                )}
             </CardContent>
-        ) : null}
+        )}
     </Card>
 );
 

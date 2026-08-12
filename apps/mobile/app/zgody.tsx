@@ -132,14 +132,14 @@ export default function LegalConsentScreen() {
                 ))}
             </View>
 
-            {formError ? (
+            {formError && (
                 <Text
                     className="text-sm text-destructive"
                     accessibilityRole="alert"
                 >
                     {formError}
                 </Text>
-            ) : null}
+            )}
 
             <Button
                 disabled={!everythingAccepted}

@@ -44,11 +44,11 @@ const SchoolAreaLayout = async ({
                     <span className="font-heading text-foreground truncate text-sm font-bold">
                         {schoolDetails.schoolName}
                     </span>
-                    {schoolDetails.city ? (
+                    {schoolDetails.city && (
                         <span className="truncate text-sm">
                             · {schoolDetails.city}
                         </span>
-                    ) : null}
+                    )}
                 </Link>
 
                 <SchoolSwitcher

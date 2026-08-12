@@ -54,11 +54,11 @@ export function CourseCard({ course }: { course: MyCourse }) {
                          * replacing it, because both are true at once
                          * (L26-MOB-C03).
                          */}
-                        {course.chatUnreadCount > 0 ? (
+                        {course.chatUnreadCount > 0 && (
                             <Badge variant="warning">
                                 {`${course.chatUnreadCount} nowe`}
                             </Badge>
-                        ) : null}
+                        )}
                     </View>
                 </View>
 
@@ -74,7 +74,7 @@ export function CourseCard({ course }: { course: MyCourse }) {
                     </View>
                 </View>
 
-                {course.nextLessonAt ? (
+                {course.nextLessonAt && (
                     <View className="flex-row items-center gap-2 rounded-md bg-muted px-3 py-2">
                         <CalendarClock
                             size={16}
@@ -85,7 +85,7 @@ export function CourseCard({ course }: { course: MyCourse }) {
                             {formatDateTime(course.nextLessonAt)}
                         </Text>
                     </View>
-                ) : null}
+                )}
             </Card>
         </Pressable>
     );

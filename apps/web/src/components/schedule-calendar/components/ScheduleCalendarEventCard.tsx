@@ -244,7 +244,7 @@ export const ScheduleCalendarEventCard = <
                         <ResizeHandle edge="start" drag={drag} />
                         {/* Resize handle - bottom */}
                         <ResizeHandle edge="end" drag={drag} />
-                        {previewDraft ? (
+                        {previewDraft && (
                             <span
                                 aria-hidden="true"
                                 className="text-xxs bg-foreground/90 text-background pointer-events-none absolute top-1 left-1/2 z-30 -translate-x-1/2 rounded-md px-1.5 py-0.5 font-bold whitespace-nowrap"
@@ -252,7 +252,7 @@ export const ScheduleCalendarEventCard = <
                                 {previewDraft.newStartTime}-
                                 {previewDraft.newEndTime}
                             </span>
-                        ) : null}
+                        )}
                     </>
                 ) : undefined
             }

@@ -33,12 +33,12 @@ export const VehiclesAreaShell = ({
             })}
             backLinkText="Wróć do centrum szkoły"
         >
-            {canManageVehicles ? (
+            {canManageVehicles && (
                 <VehicleDialog
                     schoolSlug={schoolSlug}
                     categories={categories}
                 />
-            ) : null}
+            )}
         </DashboardHeader>
 
         <SchoolVehiclesTabs schoolSlug={schoolSlug} policy={policy}>

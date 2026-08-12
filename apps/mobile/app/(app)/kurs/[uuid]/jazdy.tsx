@@ -64,14 +64,14 @@ export default function CourseLessonsScreen() {
                 onNext={() => setMonth((current) => shiftMonth(current, 1))}
             />
 
-            {actionError ? (
+            {actionError && (
                 <Text
                     className="text-sm text-destructive"
                     accessibilityRole="alert"
                 >
                     {actionError}
                 </Text>
-            ) : null}
+            )}
 
             <QueryState
                 skeleton="list"

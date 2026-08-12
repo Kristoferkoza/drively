@@ -46,9 +46,7 @@ export default function MoreScreen() {
                     const count = item.badge?.(nav) ?? null;
                     return (
                         <View key={item.key}>
-                            {index > 0 ? (
-                                <View className="h-px bg-border" />
-                            ) : null}
+                            {index > 0 && <View className="h-px bg-border" />}
                             <NavRow
                                 icon={item.icon}
                                 label={item.label}

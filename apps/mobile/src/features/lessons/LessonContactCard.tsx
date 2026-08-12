@@ -26,7 +26,7 @@ export function LessonContactCard({ lesson }: { lesson: SchoolLesson }) {
                 </Text>
             </View>
 
-            {lesson.studentPhone ? (
+            {lesson.studentPhone && (
                 <Button
                     variant="outline"
                     size="sm"
@@ -34,9 +34,9 @@ export function LessonContactCard({ lesson }: { lesson: SchoolLesson }) {
                 >
                     {`Zadzwoń: ${lesson.studentPhone}`}
                 </Button>
-            ) : null}
+            )}
 
-            {lesson.studentEmail ? (
+            {lesson.studentEmail && (
                 <Button
                     variant="outline"
                     size="sm"
@@ -46,7 +46,7 @@ export function LessonContactCard({ lesson }: { lesson: SchoolLesson }) {
                 >
                     {`Napisz: ${lesson.studentEmail}`}
                 </Button>
-            ) : null}
+            )}
 
             {hasContact ? null : (
                 <Text className="text-sm text-muted-foreground">

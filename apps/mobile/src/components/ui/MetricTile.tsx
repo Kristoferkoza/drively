@@ -28,11 +28,11 @@ export function MetricTile({
     const colors = useThemeColors();
     return (
         <Card className={cn('gap-2', className)}>
-            {Icon ? (
+            {Icon && (
                 <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
                     <Icon size={20} color={colors['muted-foreground']} />
                 </View>
-            ) : null}
+            )}
             <View className="gap-1">
                 <Label>{label}</Label>
                 <Heading
@@ -41,11 +41,11 @@ export function MetricTile({
                 >
                     {value}
                 </Heading>
-                {helper ? (
+                {helper && (
                     <Text className="text-xs text-muted-foreground">
                         {helper}
                     </Text>
-                ) : null}
+                )}
             </View>
         </Card>
     );

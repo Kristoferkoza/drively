@@ -59,7 +59,7 @@ export function DateTimeField({
                 </Text>
             </Pressable>
 
-            {open ? (
+            {open && (
                 <DateTimePicker
                     mode={mode}
                     value={parse(value, mode)}
@@ -76,7 +76,7 @@ export function DateTimeField({
                         );
                     }}
                 />
-            ) : null}
+            )}
         </Field>
     );
 }

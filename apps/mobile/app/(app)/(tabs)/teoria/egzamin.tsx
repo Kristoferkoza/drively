@@ -77,11 +77,11 @@ export default function ExamScreen() {
         if (exam.state === 'done' && exam.session) {
             return (
                 <>
-                    {exam.error ? (
+                    {exam.error && (
                         <Text className="text-sm text-destructive">
                             {exam.error}
                         </Text>
-                    ) : null}
+                    )}
                     <ExamResultView
                         session={exam.session}
                         canStart={canStart}
@@ -114,11 +114,11 @@ export default function ExamScreen() {
                     )}
                 </Card>
 
-                {exam.error ? (
+                {exam.error && (
                     <Text className="text-sm text-destructive">
                         {exam.error}
                     </Text>
-                ) : null}
+                )}
 
                 <Button
                     onPress={exam.start}

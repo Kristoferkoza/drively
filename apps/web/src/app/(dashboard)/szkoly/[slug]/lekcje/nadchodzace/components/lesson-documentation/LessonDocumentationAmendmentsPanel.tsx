@@ -84,11 +84,11 @@ export const LessonDocumentationAmendmentsPanel = ({
                     </Button>
                 </div>
 
-                {errorMessage ? (
+                {errorMessage && (
                     <p className="text-muted-foreground text-sm" role="status">
                         {errorMessage}
                     </p>
-                ) : null}
+                )}
 
                 {formEnabled ? (
                     <LessonDocumentationAmendmentForm
@@ -105,18 +105,18 @@ export const LessonDocumentationAmendmentsPanel = ({
                     </p>
                 )}
 
-                {pending ? (
+                {pending && (
                     <div className="text-muted-foreground flex items-center gap-2 text-sm">
                         <Spinner />
                         Pobieranie korekt...
                     </div>
-                ) : null}
+                )}
 
-                {!pending && items.length === 0 ? (
+                {!pending && items.length === 0 && (
                     <p className="text-muted-foreground text-sm">
                         Brak korekt dla tego wpisu oficjalnego.
                     </p>
-                ) : null}
+                )}
 
                 <LessonDocumentationAmendmentList
                     items={items}

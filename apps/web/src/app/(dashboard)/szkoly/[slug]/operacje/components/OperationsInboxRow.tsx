@@ -97,12 +97,12 @@ export const OperationsInboxRow = ({
                             {item.title}
                         </p>
                         <p className="text-muted-foreground text-xs">
-                            {people.length > 0 ? (
+                            {people.length > 0 && (
                                 <span className="wrap-break-word">
                                     {people.join(' · ')}
                                     {' · '}
                                 </span>
-                            ) : null}
+                            )}
                             <span className="tabular-nums">
                                 {item.dueAt ? (
                                     <DateTime

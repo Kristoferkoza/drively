@@ -70,18 +70,18 @@ export default function SchoolThreadsScreen() {
                         />
                     ) : (
                         <View className="gap-6">
-                            {groups.waitingOnUs.length > 0 ? (
+                            {groups.waitingOnUs.length > 0 && (
                                 <Section
                                     title="Czekają na odpowiedź"
                                     threads={groups.waitingOnUs}
                                 />
-                            ) : null}
-                            {groups.answered.length > 0 ? (
+                            )}
+                            {groups.answered.length > 0 && (
                                 <Section
                                     title="Odpowiedziane"
                                     threads={groups.answered}
                                 />
-                            ) : null}
+                            )}
                         </View>
                     )}
                 </QueryState>
@@ -116,11 +116,11 @@ function ThreadRow({ thread }: { thread: ChatThread }) {
                     <Text weight="bold" className="flex-1">
                         {thread.studentName}
                     </Text>
-                    {thread.unreadCount > 0 ? (
+                    {thread.unreadCount > 0 && (
                         <Badge variant="destructive">
                             {String(thread.unreadCount)}
                         </Badge>
-                    ) : null}
+                    )}
                 </View>
 
                 <Text className="text-sm text-muted-foreground">

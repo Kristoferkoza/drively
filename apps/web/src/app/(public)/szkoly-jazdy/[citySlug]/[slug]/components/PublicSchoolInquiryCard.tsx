@@ -134,9 +134,9 @@ export const PublicSchoolInquiryCard = ({
                                 />
                             </div>
 
-                            {state.message ? (
+                            {state.message && (
                                 <ErrorBox>{state.message}</ErrorBox>
-                            ) : null}
+                            )}
 
                             <InputFormField
                                 control={form.control}

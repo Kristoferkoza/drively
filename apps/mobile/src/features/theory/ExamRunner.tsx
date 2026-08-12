@@ -68,9 +68,7 @@ export function ExamRunner({
                     </Text>
                 </View>
 
-                {question.media ? (
-                    <QuestionMedia media={question.media} />
-                ) : null}
+                {question.media && <QuestionMedia media={question.media} />}
                 <Text weight="bold" className="text-base">
                     {question.text}
                 </Text>

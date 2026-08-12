@@ -125,11 +125,11 @@ export const ScheduleCalendarTimeline = ({
                     ostatniego wpisu w danym dniu. Enter albo spacja otwiera
                     zaznaczony wpis.
                 </p>
-                {filterA11ySummary ? (
+                {filterA11ySummary && (
                     <p id={filterSummaryId} className="sr-only">
                         {filterA11ySummary}
                     </p>
-                ) : null}
+                )}
                 <div className={cn(minWidthClassName, columnsClassName)}>
                     <div
                         className={cn(

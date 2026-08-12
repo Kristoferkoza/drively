@@ -130,12 +130,12 @@ export default function CourseChatScreen() {
 
                 {!chat ? null : chat.canSend ? (
                     <View className="border-t border-border">
-                        {sendMutation.isError ? (
+                        {sendMutation.isError && (
                             <Text className="px-4 pt-3 text-sm text-destructive">
                                 Nie udało się wysłać wiadomości. Spróbuj
                                 ponownie.
                             </Text>
-                        ) : null}
+                        )}
                         <View className="flex-row items-end gap-2 p-4">
                             <Input
                                 className="max-h-32 flex-1"

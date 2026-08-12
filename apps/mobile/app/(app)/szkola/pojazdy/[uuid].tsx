@@ -40,7 +40,7 @@ export default function VehicleDetailScreen() {
                     onRetry={vehicle.refetch}
                     errorText="Nie udało się wczytać pojazdu."
                 >
-                    {vehicle.data ? (
+                    {vehicle.data && (
                         <View className="gap-4">
                             <VehicleCard vehicle={vehicle.data} />
 
@@ -64,16 +64,16 @@ export default function VehicleDetailScreen() {
                                 />
                             </Card>
 
-                            {vehicle.data.serviceNotes ? (
+                            {vehicle.data.serviceNotes && (
                                 <Card className="gap-1">
                                     <Text weight="bold">Notatki serwisowe</Text>
                                     <Text className="text-sm text-muted-foreground">
                                         {vehicle.data.serviceNotes}
                                     </Text>
                                 </Card>
-                            ) : null}
+                            )}
                         </View>
-                    ) : null}
+                    )}
                 </QueryState>
             </SchoolGate>
         </Screen>

@@ -95,7 +95,7 @@ export const ScheduleCalendarMobileDayView = <
                         onEventDraftChange={onEventDraftChange}
                     />
                 </ScheduleCalendarTimeline>
-                {events.length === 0 ? (
+                {events.length === 0 && (
                     <div className="border-t p-4">
                         <EmptyState
                             variant="compact"
@@ -114,7 +114,7 @@ export const ScheduleCalendarMobileDayView = <
                             }
                         />
                     </div>
-                ) : null}
+                )}
                 <p className="sr-only">
                     {formatScheduleCalendarDayLabel(selectedDay)}
                 </p>
