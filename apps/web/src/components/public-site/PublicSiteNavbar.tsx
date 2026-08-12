@@ -11,7 +11,7 @@ import type { PublicSiteNavItem } from './navigation';
 
 type PublicSiteNavbarVariant = 'landing' | 'public' | 'legal';
 
-interface PublicSiteNavbarProps {
+export interface PublicSiteNavbarProps {
     items?: PublicSiteNavItem[];
     variant?: PublicSiteNavbarVariant;
     navLabel?: string;

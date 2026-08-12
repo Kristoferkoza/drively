@@ -1,3 +1,2 @@
-export { PublicSiteFooter } from './PublicSiteFooter';
-export { PublicSiteNavbar } from './PublicSiteNavbar';
+export { PublicSiteShell } from './PublicSiteShell';
 export { publicNavItems } from './navigation';

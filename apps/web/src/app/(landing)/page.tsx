@@ -1,10 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import {
-    PublicSiteFooter,
-    PublicSiteNavbar,
-    publicNavItems,
-} from '@/components/public-site';
+import { PublicSiteShell, publicNavItems } from '@/components/public-site';
 
 import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUserOptional } from '@/server';
@@ -32,28 +28,20 @@ const LandingPage = async () => {
     }
 
     return (
-        <div className="bg-background flex h-dvh w-full flex-col">
-            <PublicSiteNavbar
-                items={publicNavItems}
-                variant="landing"
-                navLabel="Nawigacja landing page"
-                showThemeToggle
-            />
-            <main
-                id="main-content"
-                tabIndex={-1}
-                className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
-            >
-                <HeroSection />
-                <JourneyStrip />
-                <HowItWorksSection />
-                <FeaturesSection />
-                <SchoolSection />
-                <FAQSection />
-                <CTASection />
-                <PublicSiteFooter />
-            </main>
-        </div>
+        <PublicSiteShell
+            variant="landing"
+            items={publicNavItems}
+            navLabel="Nawigacja landing page"
+            showThemeToggle
+        >
+            <HeroSection />
+            <JourneyStrip />
+            <HowItWorksSection />
+            <FeaturesSection />
+            <SchoolSection />
+            <FAQSection />
+            <CTASection />
+        </PublicSiteShell>
     );
 };
 
