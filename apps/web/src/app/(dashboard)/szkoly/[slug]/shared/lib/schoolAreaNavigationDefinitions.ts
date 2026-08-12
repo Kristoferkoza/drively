@@ -445,15 +445,6 @@ export const schoolQualityTabDefinitions: SchoolQualityTabDefinition[] = [
         canAccess: canAccessQualityArea,
     },
     {
-        key: 'pending',
-        value: 'do-obslugi',
-        label: 'Do obsługi',
-        icon: Clock,
-        href: (schoolSlug) =>
-            schoolRoutes.reviewsTab.format({ schoolSlug, tab: 'do-obslugi' }),
-        canAccess: canAccessQualityArea,
-    },
-    {
         key: 'passRate',
         value: 'zdawalnosc',
         label: 'Zdawalność',

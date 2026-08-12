@@ -57,7 +57,7 @@ type SchoolStaffTabKey = 'team' | 'requests' | 'workload';
 type SchoolVehicleTabKey = 'fleet' | 'availability' | 'service';
 type SchoolFinanceTabKey =
     'overview' | 'payments' | 'settlements' | 'instructorPayouts' | 'offer';
-type SchoolQualityTabKey = 'reviews' | 'pending' | 'passRate';
+type SchoolQualityTabKey = 'reviews' | 'passRate';
 
 // SHELL-01: what a module IS (key, order, label, who reaches it) comes from the
 // backend registry; the web owns only how to draw and where to send it.

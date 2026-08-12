@@ -443,7 +443,7 @@ export const createMyCourseReviewAction = async (
         revalidate: () => COURSE_PATHS(courseUuid),
         success: () => ({
             success: true,
-            message: 'Opinia została dodana i czeka na moderację szkoły.',
+            message: 'Opinia została dodana i jest już widoczna.',
         }),
         invalidMessage: 'Wybierz ocenę od 1 do 5.',
         errorMessage: REVIEW_CREATE_ERROR_MESSAGE,
