@@ -5,8 +5,10 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { getPaymentAccessSummary } from '@/lib/payments';
 import { getTheoryDashboardPath } from '@/lib/routes';
 
+import { TheoryAccessCard } from '../../components/payments/TheoryAccessCard';
 import {
     findTheoryCategoryByRouteParam,
     getTheoryCategories,
@@ -35,12 +37,34 @@ const TheoryCategoryPage = async ({
 }: TheoryCategoryPageProps) => {
     const [{ categoryId: categoryRouteParam }, resolvedSearchParams] =
         await Promise.all([params, searchParams]);
-    const licenseCategories = await getTheoryLicenseCategories();
+    const [licenseCategories, paymentAccess] = await Promise.all([
+        getTheoryLicenseCategories(),
+        getPaymentAccessSummary(),
+    ]);
     const selectedLicenseCategoryCode =
         resolveTheoryLicenseCategoryCodeFromSearchParams(
             resolvedSearchParams,
             licenseCategories,
         );
+
+    // Paid mode: category quizzes require a theory subscription. Without it the
+    // backend answers 403, which the fetch flattens into an empty quiz. Show the
+    // paywall instead (mirrors mobile PracticeScreen).
+    if (!paymentAccess.theory.hasTheoryAccess) {
+        return (
+            <div className="space-y-6">
+                <DashboardHeader
+                    title="Nauka z kategorii"
+                    description="Ćwicz pytania teoretyczne z wybranej kategorii w formie quizu"
+                    backLinkHref={getTheoryDashboardPath(
+                        selectedLicenseCategoryCode,
+                    )}
+                    backLinkText="Wróć do teorii"
+                />
+                <TheoryAccessCard access={paymentAccess.theory} />
+            </div>
+        );
+    }
 
     const categories = await getTheoryCategories(selectedLicenseCategoryCode);
     const category = findTheoryCategoryByRouteParam(
