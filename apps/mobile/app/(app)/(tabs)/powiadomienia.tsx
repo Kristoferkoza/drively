@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SectionList, View } from 'react-native';
+import { router } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell } from 'lucide-react-native';
@@ -15,6 +16,7 @@ import {
     Text,
 } from '@/components/ui';
 import { NotificationCard } from '@/features/notifications/NotificationCard';
+import { resolveNotificationRoute } from '@/features/notifications/actionRoute';
 import {
     fetchNotifications,
     markAllNotificationsRead,
@@ -119,16 +121,34 @@ export default function NotificationsScreen() {
                     className="flex-1"
                     sections={sections}
                     keyExtractor={(item) => item.uuid}
-                    renderItem={({ item }) => (
-                        <NotificationCard
-                            notification={item}
-                            onPress={
-                                item.read
-                                    ? undefined
-                                    : () => markRead.mutate(item.uuid)
-                            }
-                        />
-                    )}
+                    renderItem={({ item }) => {
+                        const route = resolveNotificationRoute(item.actionUrl);
+                        const canAct = !item.read || route !== null;
+                        return (
+                            <NotificationCard
+                                notification={item}
+                                accessibilityHint={
+                                    route
+                                        ? item.read
+                                            ? 'Otwórz powiadomienie'
+                                            : 'Otwórz i oznacz jako przeczytane'
+                                        : 'Oznacz jako przeczytane'
+                                }
+                                onPress={
+                                    canAct
+                                        ? () => {
+                                              if (!item.read) {
+                                                  markRead.mutate(item.uuid);
+                                              }
+                                              if (route) {
+                                                  router.push(route as never);
+                                              }
+                                          }
+                                        : undefined
+                                }
+                            />
+                        );
+                    }}
                     renderSectionHeader={({ section }) => (
                         <Text
                             weight="bold"

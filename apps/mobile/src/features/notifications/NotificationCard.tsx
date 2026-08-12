@@ -35,11 +35,14 @@ const STATUS_COLOR: Record<
 export function NotificationCard({
     notification,
     onPress,
+    accessibilityHint = 'Oznacz jako przeczytane',
 }: {
     notification: Notification;
-    // Provided only for unread items (tap marks them read); read items render
-    // as a plain, non-interactive card.
+    // Provided when a tap does something: mark an unread item read, open its
+    // target, or both. Without it the card renders as a plain, non-interactive
+    // card (a read notification with no native destination).
     onPress?: () => void;
+    accessibilityHint?: string;
 }) {
     const colors = useThemeColors();
     const Icon = STATUS_ICON[notification.status];
@@ -90,7 +93,7 @@ export function NotificationCard({
         <Pressable
             onPress={onPress}
             accessibilityRole="button"
-            accessibilityHint="Oznacz jako przeczytane"
+            accessibilityHint={accessibilityHint}
             className="active:opacity-60"
         >
             {card}
