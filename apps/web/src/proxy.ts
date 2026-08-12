@@ -102,6 +102,19 @@ const setResponseAuthCookies = (
 };
 
 export async function proxy(request: NextRequest) {
+    // Expose the current path to server components as `x-pathname`. The App
+    // Router hides the pathname from layouts, but the dashboard auth guard needs
+    // it: redirecting an expired visitor to `/logowanie?next=...` has to remember
+    // where they were heading. Set once here and carried on every pass-through
+    // below, so it reaches the render whichever branch answers.
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set(
+        'x-pathname',
+        request.nextUrl.pathname + request.nextUrl.search,
+    );
+    const passThrough = () =>
+        NextResponse.next({ request: { headers: requestHeaders } });
+
     // Driver Zone demo/pilot hiding (L26-DZ-01): redirect the routes the flag
     // hides so a typed or shared link cannot reach them, matching the nav gate.
     if (
@@ -116,20 +129,19 @@ export async function proxy(request: NextRequest) {
     }
 
     if (request.cookies.has(ACCESS_TOKEN_COOKIE)) {
-        return NextResponse.next();
+        return passThrough();
     }
 
     const refresh = request.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
     if (!refresh) {
-        return NextResponse.next();
+        return passThrough();
     }
 
     const tokens = await refreshTokens(refresh);
     if (!tokens) {
-        return NextResponse.next();
+        return passThrough();
     }
 
-    const requestHeaders = new Headers(request.headers);
     let cookieHeader = setRequestCookie(
         requestHeaders.get('cookie'),
         ACCESS_TOKEN_COOKIE,
