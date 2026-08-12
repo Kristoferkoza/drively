@@ -1,14 +1,14 @@
 from rest_framework import generics
-from rest_framework.permissions import IsAdminUser
 
 from apps.payments.admin_api import filter_queryset_by_param, get_payment_admin_list_limit
 from apps.payments.models import PaymentPromotionRedemption
+from apps.payments.permissions import IsPaymentAdmin
 
 from .serializers import PaymentAdminPromotionRedemptionSerializer
 
 
 class PaymentAdminPromotionRedemptionListView(generics.ListAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentAdminPromotionRedemptionSerializer
 
     def get_queryset(self):

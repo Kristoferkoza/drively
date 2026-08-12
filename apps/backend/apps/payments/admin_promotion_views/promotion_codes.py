@@ -1,9 +1,9 @@
 from rest_framework import generics, status
-from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
 from apps.payments.admin_api import filter_queryset_by_param, get_payment_admin_list_limit
 from apps.payments.models import PaymentPromotionCode
+from apps.payments.permissions import IsPaymentAdmin
 
 from .serializers import (
     PaymentAdminPromotionCodeSerializer,
@@ -12,7 +12,7 @@ from .serializers import (
 
 
 class PaymentAdminPromotionCodeListCreateView(generics.ListCreateAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
 
     def get_serializer_class(self):
         if self.request.method == "POST":
@@ -66,7 +66,7 @@ class PaymentAdminPromotionCodeListCreateView(generics.ListCreateAPIView):
 
 
 class PaymentAdminPromotionCodeDetailView(generics.RetrieveUpdateAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
     lookup_field = "uuid"
     lookup_url_kwarg = "promotion_uuid"
 

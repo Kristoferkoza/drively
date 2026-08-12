@@ -11,6 +11,7 @@ from apps.payments.models import (
     PaymentPromotionCode,
     PaymentPromotionRedemption,
 )
+from tests.payments.helpers import grant_payment_admin
 
 pytestmark = pytest.mark.django_db
 
@@ -28,10 +29,12 @@ def authenticated_client(user):
 
 
 def create_staff_user():
-    return get_user_model().objects.create_user(
-        email="payment-promotion-admin@example.com",
-        password="StrongPass123!",
-        is_staff=True,
+    return grant_payment_admin(
+        get_user_model().objects.create_user(
+            email="payment-promotion-admin@example.com",
+            password="StrongPass123!",
+            is_staff=True,
+        )
     )
 
 

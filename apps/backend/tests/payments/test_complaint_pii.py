@@ -1,8 +1,8 @@
 import pytest
-from django.contrib.auth import get_user_model
 
 from apps.payments.choices import PaymentComplaintStatus
 from tests.payments.complaint_helpers import authenticated_client, create_checkout
+from tests.payments.helpers import create_payment_admin_user
 
 pytestmark = pytest.mark.django_db
 
@@ -28,11 +28,7 @@ def test_user_facing_complaint_endpoints_never_expose_handler_email(user):
     create_response = _create_complaint(client, checkout)
 
     # The internal support agent resolves the complaint, which records their email.
-    staff_user = get_user_model().objects.create_user(
-        email="support-pii@example.com",
-        password="StrongPass123!",
-        is_staff=True,
-    )
+    staff_user = create_payment_admin_user(email="support-pii@example.com")
     resolve_response = authenticated_client(staff_user).post(
         f"/api/v1/payments/admin/complaints/{create_response.data['uuid']}/resolve/",
         {
@@ -61,11 +57,7 @@ def test_admin_complaint_endpoint_still_exposes_handler_email(user):
     checkout = create_checkout(client)
     create_response = _create_complaint(client, checkout)
 
-    staff_user = get_user_model().objects.create_user(
-        email="support-admin@example.com",
-        password="StrongPass123!",
-        is_staff=True,
-    )
+    staff_user = create_payment_admin_user(email="support-admin@example.com")
     staff_client = authenticated_client(staff_user)
     resolve_response = staff_client.post(
         f"/api/v1/payments/admin/complaints/{create_response.data['uuid']}/resolve/",

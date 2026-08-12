@@ -1,10 +1,33 @@
 import json
 import time
 
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from rest_framework.test import APIClient
 
 from apps.payments.choices import PaymentCheckoutConsentType
 from apps.payments.demo_provider import build_demo_webhook_signature
+
+
+def grant_payment_admin(user):
+    """Give a staff user the permission the IsPaymentAdmin gate now requires.
+
+    In production the migration grants it to existing staff through the Finanse
+    group; tests build fresh users, so they opt in explicitly.
+    """
+    user.user_permissions.add(Permission.objects.get(codename="manage_payment_admin"))
+    return user
+
+
+def create_payment_admin_user(email="payment-admin@example.com"):
+    return grant_payment_admin(
+        get_user_model().objects.create_user(
+            email=email,
+            password="StrongPass123!",
+            is_staff=True,
+        )
+    )
+
 
 DEMO_WEBHOOK_URL = "/api/v1/payments/provider-events/demo/"
 

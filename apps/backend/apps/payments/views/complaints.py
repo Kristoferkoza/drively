@@ -1,13 +1,14 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
-from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..complaints import cancel_payment_complaint_for_user
 from ..exceptions import PaymentCheckoutError
 from ..models import PaymentCheckoutSession, PaymentComplaint
+from ..permissions import IsPaymentAdmin
 from ..serializers import (
     PaymentComplaintAdminSerializer,
     PaymentComplaintCreateSerializer,
@@ -85,7 +86,7 @@ class PaymentComplaintCancelView(APIView):
 
 
 class PaymentComplaintAdminListView(generics.ListAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentComplaintAdminSerializer
 
     def get_queryset(self):
@@ -101,7 +102,7 @@ class PaymentComplaintAdminListView(generics.ListAPIView):
     responses=PaymentComplaintAdminSerializer,
 )
 class PaymentComplaintAdminStatusUpdateView(APIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
 
     def post(self, request, complaint_uuid):
         complaint = get_object_or_404(

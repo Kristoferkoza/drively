@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -21,6 +20,7 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentSubscription,
 )
+from tests.payments.helpers import create_payment_admin_user
 
 pytestmark = pytest.mark.django_db
 
@@ -61,11 +61,7 @@ def test_payment_operations_summary_requires_staff(user):
 
 
 def test_staff_can_read_payment_operations_summary(user):
-    staff_user = get_user_model().objects.create_user(
-        email="payment-ops@example.com",
-        password="StrongPass123!",
-        is_staff=True,
-    )
+    staff_user = create_payment_admin_user(email="payment-ops@example.com")
     client = authenticated_client(user)
     now = timezone.now()
 

@@ -1,9 +1,9 @@
 import pytest
-from django.contrib.auth import get_user_model
 
 from apps.payments.choices import PaymentComplaintStatus, PaymentProviderEventType
 from apps.payments.models import PaymentProviderEvent
 from tests.payments.complaint_helpers import authenticated_client, create_checkout
+from tests.payments.helpers import create_payment_admin_user
 
 pytestmark = pytest.mark.django_db
 
@@ -21,11 +21,7 @@ def test_staff_can_resolve_refund_complaint_and_create_refund(user):
         },
         format="json",
     )
-    staff_user = get_user_model().objects.create_user(
-        email="support-refund@example.com",
-        password="StrongPass123!",
-        is_staff=True,
-    )
+    staff_user = create_payment_admin_user(email="support-refund@example.com")
 
     response = authenticated_client(staff_user).post(
         f"/api/v1/payments/admin/complaints/{create_response.data['uuid']}/resolve/",

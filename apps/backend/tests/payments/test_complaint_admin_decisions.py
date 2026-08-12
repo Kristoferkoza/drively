@@ -1,9 +1,9 @@
 import pytest
-from django.contrib.auth import get_user_model
 
 from apps.payments.choices import PaymentComplaintStatus
 from apps.users.models import UserNotification, UserNotificationType
 from tests.payments.complaint_helpers import authenticated_client, create_checkout
+from tests.payments.helpers import create_payment_admin_user
 
 pytestmark = pytest.mark.django_db
 
@@ -20,11 +20,7 @@ def test_staff_can_list_and_move_complaint_to_review(user):
         },
         format="json",
     )
-    staff_user = get_user_model().objects.create_user(
-        email="support@example.com",
-        password="StrongPass123!",
-        is_staff=True,
-    )
+    staff_user = create_payment_admin_user(email="support@example.com")
     staff_client = authenticated_client(staff_user)
 
     list_response = staff_client.get("/api/v1/payments/admin/complaints/?status=NEW")
@@ -60,11 +56,7 @@ def test_staff_resolution_requires_note_for_final_status(user):
         },
         format="json",
     )
-    staff_user = get_user_model().objects.create_user(
-        email="support-note@example.com",
-        password="StrongPass123!",
-        is_staff=True,
-    )
+    staff_user = create_payment_admin_user(email="support-note@example.com")
 
     response = authenticated_client(staff_user).post(
         f"/api/v1/payments/admin/complaints/{create_response.data['uuid']}/resolve/",
@@ -93,11 +85,7 @@ def test_staff_resolution_notifies_complaint_owner(user):
         },
         format="json",
     )
-    staff_user = get_user_model().objects.create_user(
-        email="support-notification@example.com",
-        password="StrongPass123!",
-        is_staff=True,
-    )
+    staff_user = create_payment_admin_user(email="support-notification@example.com")
 
     response = authenticated_client(staff_user).post(
         f"/api/v1/payments/admin/complaints/{create_response.data['uuid']}/resolve/",
@@ -130,11 +118,7 @@ def test_staff_cannot_create_refund_for_non_refund_complaint(user):
         },
         format="json",
     )
-    staff_user = get_user_model().objects.create_user(
-        email="support-access@example.com",
-        password="StrongPass123!",
-        is_staff=True,
-    )
+    staff_user = create_payment_admin_user(email="support-access@example.com")
 
     response = authenticated_client(staff_user).post(
         f"/api/v1/payments/admin/complaints/{create_response.data['uuid']}/resolve/",

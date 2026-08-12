@@ -1,8 +1,8 @@
 from rest_framework import generics, status
-from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
 from apps.payments.admin_api import get_payment_admin_list_limit
+from apps.payments.permissions import IsPaymentAdmin
 
 
 class ImmutableCodeUpdateMixin:
@@ -12,7 +12,7 @@ class ImmutableCodeUpdateMixin:
 
 
 class PaymentAdminListCreateAPIView(generics.ListCreateAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
 
     def get_limit(self) -> int:
         return get_payment_admin_list_limit(self.request)
@@ -31,7 +31,7 @@ class PaymentAdminListCreateAPIView(generics.ListCreateAPIView):
 
 
 class PaymentAdminRetrieveUpdateAPIView(generics.RetrieveUpdateAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
     http_method_names = ["get", "patch", "head", "options"]
     lookup_field = "uuid"
 

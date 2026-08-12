@@ -29,6 +29,13 @@ class PaymentProduct(models.Model):
             models.Index(fields=("product_type", "is_active")),
             models.Index(fields=("access_mode", "is_active")),
         ]
+        # App-level permission gating the payment administration endpoints. It is
+        # anchored here (the catalog root) but read as "payments.manage_payment_admin"
+        # by IsPaymentAdmin across the whole payments admin surface, not just this
+        # model.
+        permissions = [
+            ("manage_payment_admin", "Can manage payment administration"),
+        ]
 
     def __str__(self) -> str:
         return self.name

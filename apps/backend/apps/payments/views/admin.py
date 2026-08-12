@@ -1,7 +1,6 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
-from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -16,6 +15,7 @@ from ..models import (
     PaymentSubscription,
     PaymentTransaction,
 )
+from ..permissions import IsPaymentAdmin
 from ..serializers import (
     PaymentAdminCheckoutResolveSerializer,
     PaymentAdminOrderSerializer,
@@ -32,7 +32,7 @@ from ..serializers import (
 
 
 class PaymentAdminCheckoutSessionListView(generics.ListAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentCheckoutSessionSerializer
 
     def get_queryset(self):
@@ -57,7 +57,7 @@ class PaymentAdminCheckoutSessionListView(generics.ListAPIView):
 
 
 class PaymentAdminOrderListView(generics.ListAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentAdminOrderSerializer
 
     def get_queryset(self):
@@ -80,7 +80,7 @@ class PaymentAdminOrderListView(generics.ListAPIView):
 
 
 class PaymentAdminTransactionListView(generics.ListAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentAdminTransactionSerializer
 
     def get_queryset(self):
@@ -103,7 +103,7 @@ class PaymentAdminTransactionListView(generics.ListAPIView):
 
 
 class PaymentAdminSubscriptionListView(generics.ListAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentSubscriptionSerializer
 
     def get_queryset(self):
@@ -127,7 +127,7 @@ class PaymentAdminSubscriptionListView(generics.ListAPIView):
 
 
 class PaymentAdminEntitlementListView(generics.ListAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentEntitlementSerializer
 
     def get_queryset(self):
@@ -146,7 +146,7 @@ class PaymentAdminEntitlementListView(generics.ListAPIView):
 
 
 class PaymentAdminRefundListView(generics.ListAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentRefundSerializer
 
     def get_queryset(self):
@@ -166,7 +166,7 @@ class PaymentAdminRefundListView(generics.ListAPIView):
 
 
 class PaymentAdminProviderEventListView(generics.ListAPIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
     serializer_class = PaymentProviderEventSerializer
 
     def get_queryset(self):
@@ -197,7 +197,7 @@ class PaymentAdminProviderEventListView(generics.ListAPIView):
     responses=PaymentCheckoutSessionSerializer,
 )
 class PaymentAdminCheckoutResolveView(APIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
 
     def post(self, request, session_uuid):
         checkout_session = get_admin_checkout_session_or_404(session_uuid)
@@ -219,7 +219,7 @@ class PaymentAdminCheckoutResolveView(APIView):
     responses={201: PaymentRefundSerializer},
 )
 class PaymentAdminCheckoutRefundCreateView(APIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
 
     def post(self, request, session_uuid):
         checkout_session = get_admin_checkout_session_or_404(session_uuid)
@@ -238,7 +238,7 @@ class PaymentAdminCheckoutRefundCreateView(APIView):
 
 @extend_schema(responses=PaymentOperationsSummarySerializer)
 class PaymentOperationsSummaryView(APIView):
-    permission_classes = (IsAdminUser,)
+    permission_classes = (IsPaymentAdmin,)
 
     def get(self, request):
         serializer = PaymentOperationsSummarySerializer(serialize_payment_operations_summary())
