@@ -67,9 +67,20 @@ export function useExamSession(licenseCategory: string) {
             .then((s) => {
                 if (active) applySession(s);
             })
-            .catch(() => {
+            .catch((e) => {
                 if (!active) return;
-                clearStoredExamSession(licenseCategory);
+                // Only a session that is genuinely gone (404) drops its pointer.
+                // A transient network/server error must NOT clear it: attempts are
+                // counted by sessions created that day, so a blip that discarded
+                // the pointer would strand an in-progress exam and show "limit
+                // used" while it is still live on the server.
+                if (e instanceof ApiError && e.status === 404) {
+                    clearStoredExamSession(licenseCategory);
+                } else {
+                    setError(
+                        'Nie udało się wczytać rozpoczętego egzaminu. Sprawdź połączenie i spróbuj ponownie.',
+                    );
+                }
                 setState('idle');
             });
         return () => {

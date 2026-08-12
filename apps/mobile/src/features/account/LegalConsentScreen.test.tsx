@@ -55,6 +55,19 @@ describe('LegalConsentScreen', () => {
         expect(screen.queryByText(/Akceptuję polityka prywatności/)).toBeNull();
     });
 
+    it('asks the user to update instead of looping on a document it cannot describe', async () => {
+        // A key this build does not know (not terms/privacy). The app-layout gate
+        // redirects here on the RAW pending list; if this screen bounced back to
+        // "/" whenever it could not describe a document, the two would loop with
+        // no exit but reinstalling. It must block with an update message instead.
+        givenAccount(['marketing'], { marketing: '1.0' });
+
+        renderWithProviders(<LegalConsentScreen />);
+
+        expect(await screen.findByText('Zaktualizuj aplikację')).toBeTruthy();
+        expect(screen.queryByText(/Akceptuję/)).toBeNull();
+    });
+
     it('sends the version the backend reported, for the owed document only', async () => {
         givenAccount(['terms']);
 

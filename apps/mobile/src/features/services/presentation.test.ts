@@ -1,8 +1,9 @@
-import { type HourBalance } from './api';
+import { type HourBalance, type ServiceOrder } from './api';
 import {
     describeBalance,
     formatUnits,
     getBalanceStatus,
+    getOrderStatus,
     splitBalances,
 } from './presentation';
 
@@ -59,7 +60,7 @@ describe('splitBalances', () => {
         const groups = splitBalances([
             balance({ uuid: 'open', availableUnits: 4 }),
             balance({ uuid: 'used-up', availableUnits: 0 }),
-            balance({ uuid: 'expired', status: 'expired', availableUnits: 3 }),
+            balance({ uuid: 'cancelled', status: 'cancelled', availableUnits: 3 }),
         ]);
 
         expect(groups.active.map((item) => item.uuid)).toEqual(['open']);
@@ -67,15 +68,23 @@ describe('splitBalances', () => {
         // package go" is a real question and an empty screen answers nothing.
         expect(groups.closed.map((item) => item.uuid)).toEqual([
             'used-up',
-            'expired',
+            'cancelled',
         ]);
     });
 });
 
 describe('getBalanceStatus', () => {
-    it('separates spent from expired, which are different complaints', () => {
-        expect(getBalanceStatus('depleted').variant).toBe('secondary');
-        expect(getBalanceStatus('expired').variant).toBe('destructive');
+    it('names the real backend statuses', () => {
+        // The enum the backend sends, lower-cased: ACTIVE / USED_UP / CANCELLED.
+        expect(getBalanceStatus('active')).toEqual({
+            label: 'Aktywne',
+            variant: 'success',
+        });
+        expect(getBalanceStatus('used_up')).toEqual({
+            label: 'Wykorzystane',
+            variant: 'secondary',
+        });
+        expect(getBalanceStatus('cancelled').variant).toBe('secondary');
     });
 
     it('degrades a status it has never seen', () => {
@@ -83,5 +92,21 @@ describe('getBalanceStatus', () => {
             label: 'frozen',
             variant: 'secondary',
         });
+    });
+});
+
+describe('getOrderStatus', () => {
+    it('names the real backend fulfillment statuses', () => {
+        // Passthrough enum: PENDING / IN_PROGRESS / COMPLETED / CANCELLED. The
+        // old dict keyed "FULFILLED", so a completed order showed raw "COMPLETED".
+        expect(
+            getOrderStatus({ fulfillmentStatus: 'COMPLETED' } as ServiceOrder),
+        ).toEqual({ label: 'Zrealizowana', variant: 'success' });
+    });
+
+    it('degrades a fulfillment status it has never seen', () => {
+        expect(
+            getOrderStatus({ fulfillmentStatus: 'WAT' } as ServiceOrder).label,
+        ).toBe('WAT');
     });
 });

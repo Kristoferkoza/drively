@@ -1,5 +1,8 @@
+import { ForbiddenState } from '@/components/ForbiddenState';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
+import { isForbidden } from '@/server';
 
 import {
     getSchoolAccessOrForbidden,
@@ -37,16 +40,24 @@ const FinanceInstructorPayoutsPage = async ({
         );
     }
 
-    const [settlements] = await Promise.all([
-        getSchoolInstructorSettlements(slug),
-    ]);
+    const settlements = await getSchoolInstructorSettlements(slug);
 
     return (
         <FinancesAreaShell
             schoolSlug={slug}
             policy={toSchoolPolicy(access.schoolDetails)}
         >
-            <InstructorSettlementsCard settlements={settlements} />
+            {isForbidden(settlements) ? (
+                // finances:view opens the page, but instructor payouts need the
+                // deeper rate/settlement access. A refusal is a forbidden state,
+                // not an empty page (DESIGN.md §6).
+                <ForbiddenState
+                    title="Brak dostępu do wypłat instruktorów"
+                    description="Podgląd finansów nie obejmuje rozliczeń z instruktorami. Jeśli potrzebujesz tych danych, poproś właściciela o rozszerzenie uprawnień."
+                />
+            ) : (
+                <InstructorSettlementsCard settlements={settlements} />
+            )}
         </FinancesAreaShell>
     );
 };

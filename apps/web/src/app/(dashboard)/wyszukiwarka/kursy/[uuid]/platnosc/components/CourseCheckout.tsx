@@ -190,6 +190,15 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
         selectedTheoryMode,
     });
 
+    // A validated code that lowers the price is applied server-side at
+    // enrollment (handleEnrollment forwards promotionCode), so the summary and
+    // the pay button must show the amount that will actually be charged, not the
+    // pre-discount price the promotion card already contradicts.
+    const effectiveTotalPrice =
+        promotionPreview && promotionPreview.discountAmount > 0
+            ? promotionPreview.finalAmount
+            : totalPrice;
+
     const canProceed = acceptedTerms === true && acceptedPolicy === true;
     const isPromotionPreviewDisabled = useMemo(
         () => isPreviewPending || !promotionCode?.trim(),
@@ -219,7 +228,7 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
                     selectedInstructorName={selectedInstructorName}
                     selectedVariant={selectedVariant}
                     selectedTheoryOption={selectedTheoryOption}
-                    totalPrice={totalPrice}
+                    totalPrice={effectiveTotalPrice}
                 />
 
                 <TermsCard control={form.control} />
@@ -236,7 +245,7 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
                 />
 
                 <PayCTA
-                    totalPrice={totalPrice}
+                    totalPrice={effectiveTotalPrice}
                     canProceed={canProceed}
                     isProcessing={isProcessing}
                 />

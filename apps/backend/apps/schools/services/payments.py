@@ -48,6 +48,24 @@ FINANCE_CSV_COLUMNS = (
     "Data rozpoczecia",
 )
 
+# Characters a spreadsheet reads as the start of a formula. A cell beginning with
+# one of these is executed on open (Excel/Sheets), so a student who controls a
+# text field (their own name) could smuggle =HYPERLINK(...)/=cmd|... into a
+# finance export opened by school staff (CWE-1236).
+_CSV_FORMULA_TRIGGERS = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(value):
+    """Neutralize CSV/DDE formula injection by quoting a leading trigger.
+
+    Only strings are touched: numeric columns must keep their type so the
+    spreadsheet's sums still work (a negative amount must stay a number, not
+    become the text ``'-50``).
+    """
+    if isinstance(value, str) and value and value[0] in _CSV_FORMULA_TRIGGERS:
+        return "'" + value
+    return value
+
 
 def sync_course_payment_refund_state(session):
     """Mirror a checkout session's SUCCEEDED refunds onto its CoursePayment.
@@ -454,10 +472,10 @@ def build_school_finance_csv_response(school, request, *, membership=None):
         paid_at = row["paidAt"]
         writer.writerow(
             [
-                row["studentName"] if can_export_personal else "",
-                row["studentEmail"] if can_export_personal else "",
-                row["category"],
-                row["courseLabel"],
+                _csv_safe(row["studentName"]) if can_export_personal else "",
+                _csv_safe(row["studentEmail"]) if can_export_personal else "",
+                _csv_safe(row["category"]),
+                _csv_safe(row["courseLabel"]),
                 finance_csv_status_label(row["status"]),
                 row["amount"],
                 row["refundedAmount"],

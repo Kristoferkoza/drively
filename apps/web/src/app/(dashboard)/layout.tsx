@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
+import { createNextPathHref } from '@/lib/auth/next-path';
 import { getCurrentUser } from '@/server';
 
 import { Footer } from '../../components/Footer';
@@ -32,7 +33,9 @@ const RootLayout = async ({
 }>) => {
     const profile = await getCurrentUser();
     if (!profile) {
-        redirect('/logowanie');
+        // Keep where they were heading so sign-in returns them there.
+        const pathname = (await headers()).get('x-pathname');
+        redirect(createNextPathHref('/logowanie', pathname));
     }
 
     if (!profile.emailVerifiedAt) {

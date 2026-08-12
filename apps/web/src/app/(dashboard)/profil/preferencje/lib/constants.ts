@@ -79,14 +79,3 @@ export const UI_ROWS: ToggleRowConfig[] = [
         iconColor: 'gray',
     },
 ];
-
-export const defaultNotificationPreferences: NotificationPreferences = {
-    email: true,
-    push: true,
-    sms: false,
-    lessonReminders: true,
-    examReminders: true,
-    progressUpdates: true,
-    marketing: false,
-    showLearningSection: true,
-};

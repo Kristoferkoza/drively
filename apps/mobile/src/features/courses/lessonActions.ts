@@ -1,5 +1,6 @@
 import { ApiError, apiFetch } from '@/lib/api/client';
 import { firstApiMessage } from '@/lib/api/errorMessage';
+import { warsawWallClockToInstant } from '@/lib/date';
 
 import { type CourseLesson } from './api';
 
@@ -40,8 +41,10 @@ export function rescheduleLesson(
  * Hours until a lesson starts, or null when the time cannot be read.
  *
  * Built from the parts the calendar sends (`YYYY-MM-DD` plus `HH:MM`, already
- * localised by the backend) rather than from a timestamp, because those are the
- * fields the payload actually carries.
+ * localised by the backend to Europe/Warsaw) rather than from a timestamp,
+ * because those are the fields the payload actually carries. The parts are
+ * anchored to Warsaw, not to the device clock: on a phone set to another zone
+ * `new Date(y, m, d, h, min)` would mis-time the window by the whole offset.
  */
 export function hoursUntil(
     lesson: Pick<CourseLesson, 'date' | 'startTime'>,
@@ -55,8 +58,8 @@ export function hoursUntil(
         return null;
     }
 
-    const startsAt = new Date(year, month - 1, day, hour, minute);
-    return (startsAt.getTime() - now.getTime()) / 3_600_000;
+    const startsAtMs = warsawWallClockToInstant(year, month, day, hour, minute);
+    return (startsAtMs - now.getTime()) / 3_600_000;
 }
 
 /**

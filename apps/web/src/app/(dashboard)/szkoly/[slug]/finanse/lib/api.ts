@@ -1,6 +1,13 @@
 import 'server-only';
 
-import { api, query, queryRequired, type QueryParams } from '@/server';
+import {
+    api,
+    query,
+    queryOrForbidden,
+    queryRequired,
+    type Forbidden,
+    type QueryParams,
+} from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -80,11 +87,14 @@ export const getSchoolFinanceSettlement = async (
 
 export const getSchoolInstructorSettlements = async (
     schoolSlug: string,
-): Promise<InstructorSettlements | null> => {
-    return query(
+): Promise<InstructorSettlements | Forbidden | null> => {
+    // This card is the whole content of the payouts page, so a refusal must
+    // reach the screen as a forbidden state rather than an empty page: 403 comes
+    // back as FORBIDDEN, only genuine 401/404 dissolve into null.
+    return queryOrForbidden(
         schoolsApiPaths.membershipInstructorSettlements.format({ schoolSlug }),
         rawInstructorSettlementsSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [401, 404] },
     );
 };
 

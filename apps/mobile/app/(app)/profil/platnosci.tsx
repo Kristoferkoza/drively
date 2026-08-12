@@ -44,18 +44,28 @@ export default function PaymentsScreen() {
                 </Text>
             ) : null}
 
-            {subscriptions.data && subscriptions.data.length > 0 ? (
-                <View className="gap-3">
-                    <Heading className="text-lg">Subskrypcje</Heading>
-                    {subscriptions.data.map((subscription) => (
-                        <SubscriptionCard
-                            key={subscription.uuid}
-                            subscription={subscription}
-                            onError={setError}
-                        />
-                    ))}
-                </View>
-            ) : null}
+            {/* A failed load must not vanish: a recurring charge is the one
+                thing here that takes money again, so a silent empty would hide
+                exactly what the learner needs to see and cancel. */}
+            <QueryState
+                isLoading={subscriptions.isLoading}
+                isError={!!subscriptions.error}
+                onRetry={subscriptions.refetch}
+                errorText="Nie udało się wczytać subskrypcji."
+            >
+                {subscriptions.data && subscriptions.data.length > 0 ? (
+                    <View className="gap-3">
+                        <Heading className="text-lg">Subskrypcje</Heading>
+                        {subscriptions.data.map((subscription) => (
+                            <SubscriptionCard
+                                key={subscription.uuid}
+                                subscription={subscription}
+                                onError={setError}
+                            />
+                        ))}
+                    </View>
+                ) : null}
+            </QueryState>
 
             <View className="gap-3">
                 <Heading className="text-lg">Historia płatności</Heading>

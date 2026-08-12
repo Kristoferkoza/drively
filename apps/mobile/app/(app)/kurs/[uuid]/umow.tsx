@@ -79,7 +79,11 @@ export default function CourseBookingScreen() {
         mutationFn: (slot: BookableSlot) =>
             przeloz
                 ? rescheduleLesson(uuid, przeloz, slot.bookableSlotUuid)
-                : reserveLesson(uuid, slot.bookableSlotUuid, ''),
+                : reserveLesson(
+                      uuid,
+                      slot.bookableSlotUuid,
+                      meetingPoint.trim(),
+                  ),
         onSuccess: () => {
             setError(null);
             // The lesson list, the course card and the home feed all just

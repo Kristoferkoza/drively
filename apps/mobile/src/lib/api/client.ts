@@ -3,6 +3,8 @@ import { type ZodType } from 'zod';
 import { clearTokens, getTokens, saveTokens } from '@/lib/auth/storage';
 import { API_URL } from '@/lib/env';
 
+import { firstApiMessage } from './firstApiMessage';
+
 export class ApiError extends Error {
     status: number;
     data: unknown;
@@ -53,11 +55,10 @@ async function request(url: string, init: RequestInit): Promise<Response> {
 }
 
 function messageFromBody(data: unknown, fallback: string): string {
-    if (data && typeof data === 'object' && 'detail' in data) {
-        const detail = (data as { detail?: unknown }).detail;
-        if (typeof detail === 'string') return detail;
-    }
-    return fallback;
+    // Read any DRF error shape, not just `{"detail": "..."}`: a serializer
+    // error such as `{"password": ["hasło zbyt proste"]}` carries the only
+    // sentence that says what to fix, and reading only `detail` dropped it.
+    return firstApiMessage(data) ?? fallback;
 }
 
 // ponytail: single-flight refresh - dedupe concurrent 401s into one refresh call.

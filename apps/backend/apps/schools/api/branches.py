@@ -13,7 +13,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -187,6 +187,12 @@ class SchoolStaffBranchesView(APIView):
             school=membership.school,
             user__uuid=staff_uuid,
         )
+
+        # Widening your own branch scope is a self-granted access increase, so it
+        # shares the self-edit guard with the permission editor (staff.py): the
+        # capability lets you scope colleagues, never yourself.
+        if target.pk == membership.pk:
+            raise PermissionDenied("Nie możesz zmienić własnego zakresu oddziałów.")
 
         all_branches = payload.validated_data["allBranches"]
         target.all_branches = all_branches

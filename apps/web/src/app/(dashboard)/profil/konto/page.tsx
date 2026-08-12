@@ -1,5 +1,3 @@
-import { redirect } from 'next/navigation';
-
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { ProfileAccountTab } from './components/ProfileAccountTab';
@@ -11,7 +9,6 @@ export const metadata = privatePageMetadata(
 );
 const ProfileAccountPage = async () => {
     const account = await getUserAccountAction();
-    if (!account) redirect('/logowanie');
 
     return <ProfileAccountTab initialAccount={account} />;
 };

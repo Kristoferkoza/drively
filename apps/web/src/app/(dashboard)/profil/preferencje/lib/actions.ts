@@ -1,6 +1,6 @@
 'use server';
 
-import { api } from '@/server';
+import { api, queryRequired } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import {
@@ -16,17 +16,17 @@ class PreferencesUpdateError extends Error {
     }
 }
 
-export async function getNotificationPreferencesAction(): Promise<NotificationPreferences | null> {
-    try {
-        const response = await api.get(authApiPaths.preferences.format());
-        if (!response.ok) return null;
-
-        const raw = await response.json();
-        return notificationPreferencesSchema.parse(raw);
-    } catch (error) {
-        console.error('[getNotificationPreferencesAction] API error:', error);
-        return null;
-    }
+/**
+ * Required page data: a failed fetch reaches the route error boundary instead of
+ * dissolving into null. The caller must not fall back to default preferences on
+ * failure, because a user who then toggles one switch would PATCH the whole
+ * default set and silently overwrite their real consent (marketing, SMS).
+ */
+export async function getNotificationPreferencesAction(): Promise<NotificationPreferences> {
+    return queryRequired(
+        authApiPaths.preferences.format(),
+        notificationPreferencesSchema,
+    );
 }
 
 export async function updateNotificationPreferencesAction(

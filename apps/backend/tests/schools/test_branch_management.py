@@ -125,6 +125,30 @@ def test_assigning_a_membership_to_branches_narrows_its_scope():
     assert list(colleague.branches.values_list("uuid", flat=True)) == [branch.uuid]
 
 
+def test_you_cannot_widen_your_own_branch_scope():
+    """The manage-staff-permissions capability scopes colleagues, never its
+    holder. A branch-limited manager must not be able to lift their own limit
+    with a self-directed PATCH (self-edit guard, matching the permission editor
+    in staff.py). Regression for the branch-scope self-escalation."""
+    client, school = _setup()
+    branch = Branch.objects.create(school=school, name="Praga")
+    manager = SchoolStaffMembership.objects.get(school=school)
+    manager.all_branches = False
+    manager.save(update_fields=["all_branches"])
+    manager.branches.set([branch])
+
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/{manager.user.uuid}/branches/",
+        {"allBranches": True},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    manager.refresh_from_db()
+    assert manager.all_branches is False
+    assert list(manager.branches.values_list("uuid", flat=True)) == [branch.uuid]
+
+
 def test_the_school_wide_marker_clears_a_stale_assignment():
     """An empty branch set means *no* branch, so a leftover list must not be
     able to reappear if the marker is ever flipped back."""

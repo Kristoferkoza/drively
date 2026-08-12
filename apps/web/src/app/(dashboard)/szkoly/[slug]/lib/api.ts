@@ -286,7 +286,10 @@ export const getSchoolLessonDocumentationExportPayload = async (
             lessonUuid,
         }),
         rawLessonDocumentationExportPayloadSchema,
-        { nullableStatuses: [404] },
+        // 400 is the backend's "lesson not finished, nothing to export yet"; like
+        // 404 it means there is no documentation payload, so the page shows its
+        // empty state instead of throwing into the route error boundary.
+        { nullableStatuses: [400, 404] },
     );
 };
 

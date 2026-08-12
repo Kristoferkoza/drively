@@ -26,8 +26,9 @@ export default function LegalConsentScreen() {
 
     const meQuery = useQuery({ queryKey: ['me'], queryFn: fetchMe });
 
+    const pendingKeys = meQuery.data?.pendingLegalDocuments ?? [];
     const documents = describePendingLegalDocuments(
-        meQuery.data?.pendingLegalDocuments ?? [],
+        pendingKeys,
         meQuery.data?.currentLegalVersions ?? {},
     );
 
@@ -54,10 +55,39 @@ export default function LegalConsentScreen() {
             ),
     });
 
-    // Nothing owed means nobody sent them here. The answer is awaited first, so
-    // a slow request does not bounce somebody straight back out of the screen.
-    if (!meQuery.isPending && documents.length === 0) {
+    // Nothing owed at all means nobody sent them here. The answer is awaited
+    // first, so a slow request does not bounce somebody straight back out. The
+    // check is the RAW list, not the described one: the app-layout gate redirects
+    // here on the raw list, so bouncing back whenever this build merely cannot
+    // describe a document would loop between the two with no exit but reinstalling.
+    if (!meQuery.isPending && pendingKeys.length === 0) {
         return <Redirect href="/" />;
+    }
+
+    // The backend owes a document this build cannot open (a new document type, or
+    // one with no current version). Block with a clear ask to update, rather than
+    // looping or collecting consent for a text nobody could read.
+    if (!meQuery.isPending && documents.length === 0) {
+        return (
+            <Screen scroll className="gap-6 p-6" edges={['bottom']}>
+                <Stack.Screen options={{ headerShown: true, title: 'Zgody' }} />
+                <Card className="gap-3">
+                    <Text weight="bold">Zaktualizuj aplikację</Text>
+                    <Text className="text-muted-foreground">
+                        Zmieniliśmy dokument, którego ta wersja aplikacji nie
+                        potrafi jeszcze wyświetlić. Zaktualizuj Drively, żeby
+                        przeczytać go i zaakceptować.
+                    </Text>
+                </Card>
+                <Button
+                    variant="secondary"
+                    loading={meQuery.isFetching}
+                    onPress={() => meQuery.refetch()}
+                >
+                    Sprawdź ponownie
+                </Button>
+            </Screen>
+        );
     }
 
     const everythingAccepted =

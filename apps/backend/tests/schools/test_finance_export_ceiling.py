@@ -6,6 +6,8 @@ first two columns are a student's name and e-mail. Being granted the books is
 not being granted the address book.
 """
 
+import csv
+import io
 from datetime import date
 
 import pytest
@@ -61,3 +63,30 @@ def test_office_standing_exports_the_personal_columns_too(school_with_student):
 
     assert "Lena" in csv_text
     assert "export-student@example.com" in csv_text
+
+
+def test_finance_export_neutralizes_a_formula_in_a_student_name(school_with_student):
+    """CWE-1236: a student controls their own name, so a name beginning with a
+    formula trigger must be quoted in the export a spreadsheet opens, never left
+    as live code."""
+    attacker = create_user(
+        "csv-attacker@example.com",
+        first_name='=HYPERLINK("http://evil.example")',
+        last_name="X",
+    )
+    CourseEnrollment.objects.create(
+        user=attacker,
+        school=school_with_student,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 2, 1),
+        total_price=100000,
+    )
+
+    csv_text = _export(school_with_student, MANAGER_WORK_PERMISSIONS, "export-mgr2@example.com")
+
+    rows = list(csv.reader(io.StringIO(csv_text)))
+    name_cell = next(row[0] for row in rows[1:] if "HYPERLINK" in row[0])
+    assert name_cell.startswith("'")  # neutralized
+    assert not name_cell.startswith("=")  # never a live formula
