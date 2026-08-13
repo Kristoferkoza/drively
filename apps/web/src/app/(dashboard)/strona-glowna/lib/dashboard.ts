@@ -9,7 +9,9 @@ import { formatCountPl, pluralizePl } from '@/utils/pluralizePl';
 
 import type { MyCourse } from '../../moje-kursy/lib/schemas';
 import {
+    findNearestLessonCourse,
     formatCourseTitle,
+    formatLessonLabel,
     getCourseNextLessonDate,
 } from '../../moje-kursy/lib/utils';
 import type { TheorySummary } from '../../teoria/lib/theory-summary';
@@ -48,36 +50,16 @@ const findPrimaryCourse = (courses: MyCourse[]): MyCourse | null => {
         isActiveCourseStatus(course.status),
     );
 
-    const courseWithNearestLesson = activeCourses.reduce<MyCourse | null>(
-        (nearest, course) => {
-            const currentDate = getCourseNextLessonDate(course);
-            if (!currentDate) return nearest;
-
-            const nearestDate = nearest
-                ? getCourseNextLessonDate(nearest)
-                : null;
-            if (!nearestDate || currentDate.getTime() < nearestDate.getTime()) {
-                return course;
-            }
-
-            return nearest;
-        },
-        null,
+    return (
+        findNearestLessonCourse(activeCourses) ??
+        activeCourses[0] ??
+        courses[0] ??
+        null
     );
-
-    if (courseWithNearestLesson) return courseWithNearestLesson;
-    if (activeCourses.length > 0) return activeCourses[0];
-    if (courses.length > 0) return courses[0];
-
-    return null;
 };
 
-const getNextLessonLabel = (course: MyCourse): string | null => {
-    const nextLessonDate = getCourseNextLessonDate(course);
-    if (!nextLessonDate || !course.nextLesson) return null;
-
-    return `${formatDateTime(nextLessonDate)} · ${course.nextLesson.instructorName}`;
-};
+const getNextLessonLabel = (course: MyCourse): string | null =>
+    course.nextLesson ? formatLessonLabel(course.nextLesson) : null;
 
 const getDrivingProgress = (
     primaryCourse: MyCourse | null,

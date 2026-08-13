@@ -6,6 +6,7 @@ import { IconText } from '@/components/IconText';
 import { SignTile } from '@/components/brand';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
 import {
@@ -38,11 +39,11 @@ export const DrivingProgressCard = ({
     const percent = calculatePercent(hoursCompleted, totalHours);
 
     return (
-        <article className="bg-card border-border flex flex-col rounded-lg border p-6 transition-shadow duration-300">
+        <Card className="flex flex-col p-6">
             <div className="flex items-start gap-4">
                 <SignTile icon={Car} variant="soft" size="sm" />
                 <div className="min-w-0 flex-1">
-                    <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
+                    <p className="font-heading text-label text-muted-foreground uppercase">
                         Praktyka
                     </p>
                     <h2 className="font-heading text-xl font-bold">
@@ -71,7 +72,7 @@ export const DrivingProgressCard = ({
                     {hasHours && (
                         <div className="space-y-2">
                             <div className="flex items-baseline justify-between gap-2">
-                                <span className="text-muted-foreground text-sm">
+                                <span className="text-muted-foreground text-sm tabular-nums">
                                     Przejechane godziny:{' '}
                                     {formatNumber(hoursCompleted)} /{' '}
                                     {formatNumber(totalHours)}
@@ -121,6 +122,6 @@ export const DrivingProgressCard = ({
             >
                 <Link href={actionHref}>{actionLabel}</Link>
             </Button>
-        </article>
+        </Card>
     );
 };

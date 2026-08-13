@@ -29,7 +29,7 @@ export const WelcomeHeader = ({
                 icon={Milestone}
                 iconClassName="text-info-text"
                 size="sm"
-                className="mt-4 inline-flex max-w-full rounded-full border border-blue-600/15 bg-blue-600/10 px-3 py-1.5"
+                className="border-primary/15 bg-primary/10 mt-4 inline-flex max-w-full rounded-full border px-3 py-1.5"
                 textClassName="font-bold wrap-break-word text-foreground"
                 childrenAsText
             >

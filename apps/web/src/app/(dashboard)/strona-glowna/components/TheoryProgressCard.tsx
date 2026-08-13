@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, CircleAlert, Target } from 'lucide-react';
 import { SignTile } from '@/components/brand';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
 import {
@@ -31,11 +32,11 @@ export const TheoryProgressCard = ({
     const percent = calculatePercent(questionsCompleted, totalQuestions);
 
     return (
-        <article className="bg-card border-border flex flex-col rounded-lg border p-6 transition-shadow duration-300">
+        <Card className="flex flex-col p-6">
             <div className="flex items-start gap-4">
                 <SignTile icon={BookOpen} variant="soft" size="sm" />
                 <div className="min-w-0 flex-1">
-                    <p className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
+                    <p className="font-heading text-label text-muted-foreground uppercase">
                         Przygotowanie do egzaminu
                     </p>
                     <h2 className="font-heading text-xl font-bold">Teoria</h2>
@@ -46,7 +47,7 @@ export const TheoryProgressCard = ({
                 <>
                     <div className="mt-5 space-y-2">
                         <div className="flex items-baseline justify-between gap-2">
-                            <span className="text-muted-foreground text-sm">
+                            <span className="text-muted-foreground text-sm tabular-nums">
                                 {formatNumber(questionsCompleted)} z{' '}
                                 {formatNumber(totalQuestions)} pytań
                             </span>
@@ -97,6 +98,6 @@ export const TheoryProgressCard = ({
                     Ucz się teorii
                 </Link>
             </Button>
-        </article>
+        </Card>
     );
 };
