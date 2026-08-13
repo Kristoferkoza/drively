@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { IconText } from '@/components/IconText';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { DriverZoneSectionDefinition } from '../lib/utils';
 
@@ -19,7 +19,7 @@ export const DriverZoneHubCard = ({ section }: DriverZoneHubCardProps) => (
                 <BgIcon icon={section.icon} color={section.color} size="lg" />
 
                 <div className="space-y-2">
-                    <h2 className="text-xl font-bold">{section.title}</h2>
+                    <CardTitle>{section.title}</CardTitle>
                     <p className="text-muted-foreground text-sm text-balance">
                         {section.description}
                     </p>

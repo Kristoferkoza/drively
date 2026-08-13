@@ -5,7 +5,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { BgIcon } from '@/components/BgIcon';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { getLearnerJourneyStepGuideByStepId } from '@/app/(public)/strefa-kierowcy/droga-do-prawa-jazdy/lib/stepGuides';
 import { cn } from '@/lib/cn';
@@ -60,9 +60,9 @@ export const LearnerJourneyStepCard = ({
                 </div>
 
                 <div className="space-y-2">
-                    <h2 className="text-lg font-bold text-balance">
+                    <CardTitle className="text-balance">
                         {step.title}
-                    </h2>
+                    </CardTitle>
                     <p className="text-muted-foreground text-sm">
                         {step.description}
                     </p>

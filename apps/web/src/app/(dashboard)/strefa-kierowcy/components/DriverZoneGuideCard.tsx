@@ -5,7 +5,7 @@ import { ArrowRight, type LucideIcon } from 'lucide-react';
 import { BgIcon, type BgIconColor } from '@/components/BgIcon';
 import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface DriverZoneGuideCardProps {
     title: string;
@@ -34,7 +34,7 @@ export const DriverZoneGuideCard = ({
                     {badge && <Badge variant="secondary">{badge}</Badge>}
                 </div>
                 <div className="space-y-2">
-                    <h2 className="text-lg font-bold text-balance">{title}</h2>
+                    <CardTitle className="text-balance">{title}</CardTitle>
                     <p className="text-muted-foreground text-sm">
                         {description}
                     </p>
