@@ -38,7 +38,9 @@ export const LearnerJourneyStepCard = ({
         <Card
             className={cn(
                 'h-full',
-                status === 'active' && 'border-primary/60 bg-primary/5',
+                // Active state is carried by the edge, not a fill: the blue wash
+                // read as a stain and made accented cards paler than neutral ones.
+                status === 'active' && 'border-primary/60',
             )}
         >
             <CardHeader className="space-y-4">
