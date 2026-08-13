@@ -6,29 +6,40 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { TYPE_ROWS } from '../lib/constants';
+import type { ToggleRowConfig } from '../lib/constants';
 import type { NotificationPreferences } from '../lib/schemas';
 import { PreferenceSwitchRow } from './PreferenceSwitchRow';
 
-export const PreferencesTypesCard = ({
-    prefs,
-    onToggle,
-    pendingKey,
-}: {
+interface PreferenceCardProps {
+    title: string;
+    description: string;
+    rows: ToggleRowConfig[];
     prefs: NotificationPreferences;
     onToggle: (key: keyof NotificationPreferences) => void;
     pendingKey: string | null;
-}) => (
+}
+
+/**
+ * One preferences card (channels / types / UI). The three were byte-identical
+ * apart from title, description and which rows they map, so they share this
+ * component and pass those in.
+ */
+export const PreferenceCard = ({
+    title,
+    description,
+    rows,
+    prefs,
+    onToggle,
+    pendingKey,
+}: PreferenceCardProps) => (
     <Card className="border-border">
         <CardHeader>
-            <CardTitle>Rodzaje powiadomień</CardTitle>
-            <CardDescription>
-                Wybierz o czym chcesz być informowany
-            </CardDescription>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-3">
-            {TYPE_ROWS.map((row) => (
+            {rows.map((row) => (
                 <PreferenceSwitchRow
                     key={row.key}
                     id={row.id}

@@ -9,13 +9,12 @@ import { useDashboardNavState } from '@/app/(dashboard)/components/DashboardNavS
 import { safeGet } from '@/utils/safeGet';
 
 import { updateNotificationPreferencesAction } from '../lib/actions';
+import { CHANNEL_ROWS, TYPE_ROWS, UI_ROWS } from '../lib/constants';
 import {
     notificationPreferencesSchema,
     type NotificationPreferences,
 } from '../lib/schemas';
-import { PreferencesChannelsCard } from './PreferencesChannelsCard';
-import { PreferencesTypesCard } from './PreferencesTypesCard';
-import { PreferencesUiCard } from './PreferencesUiCard';
+import { PreferenceCard } from './PreferenceCard';
 
 export const ProfilePreferencesTab = ({
     initialData,
@@ -78,17 +77,26 @@ export const ProfilePreferencesTab = ({
 
     return (
         <div className="space-y-4">
-            <PreferencesChannelsCard
+            <PreferenceCard
+                title="Kanały powiadomień"
+                description="Wybierz jak chcesz otrzymywać powiadomienia"
+                rows={CHANNEL_ROWS}
                 prefs={prefs}
                 onToggle={toggle}
                 pendingKey={pendingKey}
             />
-            <PreferencesTypesCard
+            <PreferenceCard
+                title="Rodzaje powiadomień"
+                description="Wybierz o czym chcesz być informowany"
+                rows={TYPE_ROWS}
                 prefs={prefs}
                 onToggle={toggle}
                 pendingKey={pendingKey}
             />
-            <PreferencesUiCard
+            <PreferenceCard
+                title="Interfejs"
+                description="Dostosuj wygląd aplikacji"
+                rows={UI_ROWS}
                 prefs={prefs}
                 onToggle={toggle}
                 pendingKey={pendingKey}
