@@ -13,7 +13,6 @@ import {
 import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
-import { cn } from '@/lib/cn';
 import {
     getCourseStatusLabel,
     getCourseStatusVariant,
@@ -46,12 +45,7 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
         : `Kat. ${category}`;
 
     return (
-        <Card
-            className={cn(
-                'border-border border transition-all',
-                isActive && 'border-primary/30 ring-primary/10 ring-1',
-            )}
-        >
+        <Card variant={isActive ? 'summary' : 'default'}>
             <CardContent className="space-y-4 p-4">
                 {/* Header */}
                 <CourseCardHeader
