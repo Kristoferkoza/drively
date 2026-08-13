@@ -60,7 +60,9 @@ const SchoolServiceOrdersPage = async ({
     return (
         <div className="space-y-4">
             <div className="space-y-1">
-                <h3 className="text-xl font-bold">Zamówienia usług</h3>
+                <h3 className="font-heading text-xl font-bold tracking-tight">
+                    Zamówienia usług
+                </h3>
                 <p className="text-muted-foreground text-sm">
                     Monitoruj opłacone usługi dodatkowe i zarządzaj ich
                     realizacją operacyjną.

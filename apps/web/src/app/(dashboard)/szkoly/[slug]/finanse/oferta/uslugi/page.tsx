@@ -41,7 +41,9 @@ const ServicesPage = async ({
         <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
-                    <h3 className="text-xl font-bold">Usługi dodatkowe</h3>
+                    <h3 className="font-heading text-xl font-bold tracking-tight">
+                        Usługi dodatkowe
+                    </h3>
                     <p className="text-muted-foreground text-sm">
                         Zarządzaj katalogiem usług kupowanych osobno albo jako
                         dodatki do kursu.
