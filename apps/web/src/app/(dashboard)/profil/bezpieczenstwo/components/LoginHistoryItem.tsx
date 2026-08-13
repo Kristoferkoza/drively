@@ -1,7 +1,5 @@
-// src/app/(dashboard)/profil/bezpieczenstwo/components/LoginHistoryItem.tsx
 import { Clock, Monitor, Smartphone } from 'lucide-react';
 
-import { BgIcon } from '@/components/BgIcon';
 import { Badge } from '@/components/ui/badge';
 
 import { formatDateTime } from '@/lib/formatters/date';
@@ -14,20 +12,17 @@ export const LoginHistoryItem = ({ session }: { session: LoginSession }) => {
 
     return (
         <div className="bg-muted/50 flex items-start gap-4 rounded-md p-4">
-            <BgIcon icon={DeviceIcon} />
+            <DeviceIcon
+                className="text-muted-foreground mt-0.5 size-5 shrink-0"
+                aria-hidden="true"
+            />
 
             <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-bold">{session.device}</p>
 
                     {session.current && (
-                        <Badge
-                            variant="success"
-                            className="text-xxs"
-                            showIcon={false}
-                        >
-                            Obecna sesja
-                        </Badge>
+                        <Badge variant="success">Obecna sesja</Badge>
                     )}
                 </div>
 
