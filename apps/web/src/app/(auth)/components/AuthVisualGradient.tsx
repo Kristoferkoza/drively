@@ -10,51 +10,41 @@ const benefits = [
 
 export const AuthVisualGradient = () => (
     <div className="bg-ink relative hidden overflow-hidden lg:flex">
-        {/* Road at dusk - dark base with blue headlight glow */}
-        <div
-            className="pointer-events-none absolute inset-0"
+        {/* Flat road motif: converging edges and a dashed centerline on the dark
+            sign surface. No glow and no gradient (DESIGN.md §5): the L-plate is a
+            flat blue sign, not a lamp. */}
+        <svg
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
+            viewBox="0 0 400 600"
+            preserveAspectRatio="xMidYMid slice"
             aria-hidden="true"
         >
-            {/* Ambient glow - headlights on wet asphalt */}
-            <div className="absolute bottom-[-10%] left-1/2 size-125 -translate-x-1/2 rounded-full bg-blue-600/20 blur-3xl" />
-            {/* Upper atmosphere */}
-            <div className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-blue-600/10 to-transparent" />
-            {/* Road perspective - converging edges + dashed centerline */}
-            <svg
-                className="absolute inset-0 h-full w-full opacity-20"
-                viewBox="0 0 400 600"
-                preserveAspectRatio="xMidYMid slice"
-                aria-hidden="true"
-            >
-                <line
-                    x1="80"
-                    y1="600"
-                    x2="180"
-                    y2="200"
-                    stroke="white"
-                    strokeWidth="1.5"
-                />
-                <line
-                    x1="320"
-                    y1="600"
-                    x2="220"
-                    y2="200"
-                    stroke="white"
-                    strokeWidth="1.5"
-                />
-                <line
-                    x1="200"
-                    y1="600"
-                    x2="200"
-                    y2="200"
-                    stroke="white"
-                    strokeWidth="1.5"
-                    strokeDasharray="24 16"
-                />
-            </svg>
-            {/* Vanishing-point glow */}
-            <div className="absolute top-[28%] left-1/2 size-48 -translate-x-1/2 rounded-full bg-blue-600/15 blur-2xl" />
-        </div>
+            <line
+                x1="80"
+                y1="600"
+                x2="180"
+                y2="200"
+                stroke="white"
+                strokeWidth="1.5"
+            />
+            <line
+                x1="320"
+                y1="600"
+                x2="220"
+                y2="200"
+                stroke="white"
+                strokeWidth="1.5"
+            />
+            <line
+                x1="200"
+                y1="600"
+                x2="200"
+                y2="200"
+                stroke="white"
+                strokeWidth="1.5"
+                strokeDasharray="24 16"
+            />
+        </svg>
 
         {/* Centered brand message */}
         <div className="relative z-10 flex w-full flex-col items-center justify-center gap-8 px-12 py-16 text-center">
@@ -77,7 +67,7 @@ export const AuthVisualGradient = () => (
                         className="flex items-center gap-3 text-sm text-white/70"
                     >
                         <span
-                            className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-600/20"
+                            className="flex size-5 shrink-0 items-center justify-center rounded-md bg-blue-600/20"
                             aria-hidden="true"
                         >
                             <Check
