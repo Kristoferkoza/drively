@@ -40,7 +40,7 @@ export const ProfileEntitlementsCard = ({
                 entitlements.map((entitlement) => (
                     <article
                         key={entitlement.uuid}
-                        className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-3 rounded-md border p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div className="min-w-0 space-y-1">
                             <h3 className="font-bold wrap-break-word">

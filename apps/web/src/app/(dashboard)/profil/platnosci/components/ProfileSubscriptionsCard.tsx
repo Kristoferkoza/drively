@@ -39,7 +39,7 @@ export const ProfileSubscriptionsCard = ({
                 subscriptions.map((subscription) => (
                     <article
                         key={subscription.uuid}
-                        className="flex flex-col gap-4 rounded-lg border p-4 xl:flex-row xl:items-center xl:justify-between"
+                        className="flex flex-col gap-4 rounded-md border p-4 xl:flex-row xl:items-center xl:justify-between"
                     >
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -72,7 +72,7 @@ export const ProfileSubscriptionsCard = ({
                                 {formatDate(subscription.currentPeriodEnd)}
                             </p>
                             {subscription.cancelAtPeriodEnd && (
-                                <div className="space-y-1 rounded-lg border p-3 text-sm">
+                                <div className="space-y-1 rounded-md border p-3 text-sm">
                                     <p className="text-warning-text font-bold">
                                         Odnowienie zostanie anulowane po
                                         zakończeniu okresu.
@@ -92,7 +92,7 @@ export const ProfileSubscriptionsCard = ({
                                 </div>
                             )}
                             {subscription.status === 'EXPIRED' && (
-                                <div className="space-y-1 rounded-lg border p-3 text-sm">
+                                <div className="space-y-1 rounded-md border p-3 text-sm">
                                     <p className="font-bold">
                                         Opłacony okres subskrypcji dobiegł
                                         końca.

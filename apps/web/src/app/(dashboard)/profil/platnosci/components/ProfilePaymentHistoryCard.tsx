@@ -42,7 +42,7 @@ export const ProfilePaymentHistoryCard = ({
                 sessions.map((session) => (
                     <article
                         key={session.uuid}
-                        className="flex flex-col gap-3 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between"
+                        className="flex flex-col gap-3 rounded-md border p-4 lg:flex-row lg:items-center lg:justify-between"
                     >
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -104,7 +104,7 @@ export const ProfilePaymentHistoryCard = ({
                             )}
                         </div>
                         <div className="space-y-1 lg:text-right">
-                            <p className="text-lg font-bold">
+                            <p className="text-lg font-bold tabular-nums">
                                 {formatMoney(session.amount, {
                                     currency: session.currency,
                                 })}
