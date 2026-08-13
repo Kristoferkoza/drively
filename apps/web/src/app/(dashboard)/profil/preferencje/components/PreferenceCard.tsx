@@ -38,7 +38,7 @@ export const PreferenceCard = ({
             <CardDescription>{description}</CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-3">
+        <CardContent className="divide-border divide-y">
             {rows.map((row) => (
                 <PreferenceSwitchRow
                     key={row.key}
@@ -48,7 +48,6 @@ export const PreferenceCard = ({
                     checked={prefs[row.key]}
                     onToggle={() => onToggle(row.key)}
                     icon={row.icon}
-                    iconColor={row.iconColor}
                     disabled={pendingKey === row.key}
                 />
             ))}
