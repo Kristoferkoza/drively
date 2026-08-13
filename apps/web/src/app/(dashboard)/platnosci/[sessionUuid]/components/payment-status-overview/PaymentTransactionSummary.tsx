@@ -13,7 +13,7 @@ export const PaymentTransactionSummary = ({
     session,
     shouldAutoRefresh,
 }: PaymentTransactionSummaryProps) => (
-    <div className="grid gap-4 rounded-lg border p-4 text-sm sm:grid-cols-3">
+    <div className="grid gap-4 rounded-none border p-4 text-sm sm:grid-cols-3">
         <PaymentResultInfoItem
             label="Status płatności"
             value={

@@ -19,7 +19,7 @@ export const PaymentComplaintRefundNotice = ({
         iconTone="primary"
         size="sm"
         align="start"
-        className="rounded-lg border p-3 text-sm"
+        className="rounded-none border p-3 text-sm"
     >
         <div>
             <p className="font-bold">

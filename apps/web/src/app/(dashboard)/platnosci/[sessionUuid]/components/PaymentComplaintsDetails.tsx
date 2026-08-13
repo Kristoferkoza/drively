@@ -31,7 +31,7 @@ export const PaymentComplaintsDetails = ({
                 {session.complaints.map((complaint) => (
                     <div
                         key={complaint.uuid}
-                        className="bg-background rounded-lg border p-3 text-sm"
+                        className="bg-background rounded-none border p-3 text-sm"
                     >
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                             <div className="min-w-0 space-y-1">

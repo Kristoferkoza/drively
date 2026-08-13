@@ -14,7 +14,7 @@ export const PaymentComplaintInfoGrid = ({
     complaint,
 }: PaymentComplaintInfoGridProps) => (
     <div className="grid gap-3 text-sm md:grid-cols-4">
-        <div className="rounded-lg border p-3">
+        <div className="rounded-none border p-3">
             <p className="text-muted-foreground">Płatność</p>
             <Button asChild variant="link" className="h-auto p-0">
                 <Link
@@ -26,7 +26,7 @@ export const PaymentComplaintInfoGrid = ({
                 </Link>
             </Button>
         </div>
-        <div className="rounded-lg border p-3">
+        <div className="rounded-none border p-3">
             <p className="text-muted-foreground">Kwota zgłoszenia</p>
             <p className="font-bold">
                 {complaint.requestedAmount == null
@@ -36,7 +36,7 @@ export const PaymentComplaintInfoGrid = ({
                       })}
             </p>
         </div>
-        <div className="rounded-lg border p-3">
+        <div className="rounded-none border p-3">
             <p className="text-muted-foreground">Dostępne do zwrotu</p>
             <p className="font-bold">
                 {formatMoney(complaint.refundableAmount, {
@@ -44,7 +44,7 @@ export const PaymentComplaintInfoGrid = ({
                 })}
             </p>
         </div>
-        <div className="rounded-lg border p-3">
+        <div className="rounded-none border p-3">
             <p className="text-muted-foreground">Kontakt</p>
             <p className="font-bold">
                 {complaint.contactEmail || 'adres z konta użytkownika'}

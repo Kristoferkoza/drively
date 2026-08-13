@@ -23,7 +23,7 @@ export const PaymentConsentsDetails = ({
             {session.acceptedConsents.map((consent) => (
                 <div
                     key={`${consent.consentType}-${consent.version}`}
-                    className="bg-background rounded-lg border p-3 text-sm"
+                    className="bg-background rounded-none border p-3 text-sm"
                 >
                     <p className="font-bold">{consent.label}</p>
                     <p className="text-muted-foreground">{consent.statement}</p>

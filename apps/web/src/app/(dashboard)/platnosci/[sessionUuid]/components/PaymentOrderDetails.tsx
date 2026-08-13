@@ -22,7 +22,7 @@ export const PaymentOrderDetails = ({ session }: PaymentOrderDetailsProps) => {
             {session.orderLines.map((line) => (
                 <div
                     key={line.uuid}
-                    className="bg-background flex flex-col gap-2 rounded-lg border p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+                    className="bg-background flex flex-col gap-2 rounded-none border p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
                 >
                     <div className="min-w-0 space-y-1">
                         <p className="font-bold wrap-break-word">

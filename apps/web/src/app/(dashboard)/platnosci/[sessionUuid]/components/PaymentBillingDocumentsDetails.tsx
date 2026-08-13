@@ -29,7 +29,7 @@ export const PaymentBillingDocumentsDetails = ({
             {session.billingDocuments.map((document) => (
                 <div
                     key={document.uuid}
-                    className="bg-background grid gap-3 rounded-lg border p-3 text-sm sm:grid-cols-2 lg:grid-cols-4"
+                    className="bg-background grid gap-3 rounded-none border p-3 text-sm sm:grid-cols-2 lg:grid-cols-4"
                 >
                     <PaymentResultInfoItem
                         label="Typ"

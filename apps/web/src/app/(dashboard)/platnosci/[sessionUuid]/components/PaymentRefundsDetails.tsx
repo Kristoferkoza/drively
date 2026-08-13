@@ -26,7 +26,7 @@ export const PaymentRefundsDetails = ({
             {session.refunds.map((refund) => (
                 <div
                     key={refund.uuid}
-                    className="bg-background grid gap-3 rounded-lg border p-3 text-sm sm:grid-cols-3"
+                    className="bg-background grid gap-3 rounded-none border p-3 text-sm sm:grid-cols-3"
                 >
                     <PaymentResultInfoItem
                         label="Status"

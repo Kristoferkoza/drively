@@ -8,7 +8,7 @@ interface PaymentComplaintResolutionNoticeProps {
 export const PaymentComplaintResolutionNotice = ({
     complaint,
 }: PaymentComplaintResolutionNoticeProps) => (
-    <div className="rounded-lg border p-3 text-sm">
+    <div className="rounded-none border p-3 text-sm">
         <p className="font-bold">Ostatnia decyzja zespołu obsługi</p>
         {complaint.handledAt && (
             <p className="text-muted-foreground">
