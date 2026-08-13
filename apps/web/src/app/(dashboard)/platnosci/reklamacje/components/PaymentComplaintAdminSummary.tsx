@@ -1,4 +1,4 @@
-import { Card, CardContent } from '@/components/ui/card';
+import { MetricTile } from '@/components/metrics';
 
 import type { PaymentComplaintAdminStats } from './complaintAdminHelpers';
 
@@ -10,25 +10,20 @@ export const PaymentComplaintAdminSummary = ({
     stats,
 }: PaymentComplaintAdminSummaryProps) => (
     <div className="grid gap-3 md:grid-cols-3">
-        <Card>
-            <CardContent className="p-4">
-                <p className="text-muted-foreground text-sm">
-                    Zgłoszenia w widoku
-                </p>
-                <p className="text-2xl font-bold">{stats.totalComplaints}</p>
-            </CardContent>
-        </Card>
-        <Card>
-            <CardContent className="p-4">
-                <p className="text-muted-foreground text-sm">Otwarte sprawy</p>
-                <p className="text-2xl font-bold">{stats.openComplaints}</p>
-            </CardContent>
-        </Card>
-        <Card>
-            <CardContent className="p-4">
-                <p className="text-muted-foreground text-sm">Prośby o zwrot</p>
-                <p className="text-2xl font-bold">{stats.refundComplaints}</p>
-            </CardContent>
-        </Card>
+        <MetricTile
+            variant="card"
+            label="Zgłoszenia w widoku"
+            value={stats.totalComplaints}
+        />
+        <MetricTile
+            variant="card"
+            label="Otwarte sprawy"
+            value={stats.openComplaints}
+        />
+        <MetricTile
+            variant="card"
+            label="Prośby o zwrot"
+            value={stats.refundComplaints}
+        />
     </div>
 );

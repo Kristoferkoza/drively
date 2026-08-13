@@ -57,7 +57,9 @@ export const PaymentOperationsSectionCard = ({
                     <p className="text-muted-foreground text-sm">
                         Liczba spraw
                     </p>
-                    <p className="text-3xl font-bold">{section.count}</p>
+                    <p className="text-2xl font-bold tabular-nums">
+                        {section.count}
+                    </p>
                 </div>
                 {section.actionUrl ? (
                     <Button
