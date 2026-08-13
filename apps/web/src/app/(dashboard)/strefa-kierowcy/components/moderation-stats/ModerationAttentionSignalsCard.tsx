@@ -20,7 +20,7 @@ export const ModerationAttentionSignalsCard = ({
             </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
-            <div className="space-y-1 rounded-lg border p-3">
+            <div className="space-y-1 rounded-md border p-3">
                 <IconText icon={AlertTriangle} size="sm">
                     <p className="font-bold">Najstarsze oczekujące</p>
                 </IconText>

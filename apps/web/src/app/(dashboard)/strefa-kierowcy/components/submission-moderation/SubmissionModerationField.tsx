@@ -10,7 +10,7 @@ export const SubmissionModerationField = ({
     if (value === null || value === '') return null;
 
     return (
-        <div className="space-y-1 rounded-lg border p-3 text-sm">
+        <div className="space-y-1 rounded-md border p-3 text-sm">
             <p className="text-muted-foreground">{label}</p>
             <p className="font-bold">{value}</p>
         </div>

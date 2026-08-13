@@ -57,7 +57,7 @@ export const EducationalMaterialStructuredDetails = ({
     return (
         <div className="grid gap-4 md:grid-cols-2">
             {(learningDetails.length > 0 || priceSummary) && (
-                <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
+                <div className="bg-muted/40 space-y-3 rounded-md border p-4">
                     <h2 className="text-base font-bold">Szczegóły materiału</h2>
                     <div className="text-muted-foreground space-y-3 text-sm">
                         {post.materialTypeLabel && (
@@ -102,7 +102,7 @@ export const EducationalMaterialStructuredDetails = ({
             {(post.learningGoal ||
                 post.practiceTasks ||
                 post.recommendedAfterProblem) && (
-                <div className="bg-muted/40 space-y-3 rounded-lg border p-4 md:col-span-2">
+                <div className="bg-muted/40 space-y-3 rounded-md border p-4 md:col-span-2">
                     <h2 className="text-base font-bold">Efekt po materiale</h2>
                     <div className="text-muted-foreground grid gap-3 text-sm md:grid-cols-2">
                         {post.learningGoal && (
@@ -130,7 +130,7 @@ export const EducationalMaterialStructuredDetails = ({
             )}
 
             {hasAuthorProfile && (
-                <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
+                <div className="bg-muted/40 space-y-3 rounded-md border p-4">
                     <h2 className="text-base font-bold">Profil autora</h2>
                     <div className="text-muted-foreground space-y-3 text-sm leading-6">
                         {post.authorVerificationStatusLabel && (

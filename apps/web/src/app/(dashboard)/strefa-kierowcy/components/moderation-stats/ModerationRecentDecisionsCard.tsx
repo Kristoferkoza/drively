@@ -34,7 +34,7 @@ export const ModerationRecentDecisionsCard = ({
             </CardHeader>
             <CardContent className="grid gap-3 text-sm sm:grid-cols-3 lg:grid-cols-1">
                 {items.map((item) => (
-                    <div key={item.label} className="rounded-lg border p-3">
+                    <div key={item.label} className="rounded-none border p-3">
                         <p className="text-muted-foreground">{item.label}</p>
                         <p className="text-xl font-bold">{item.value}</p>
                     </div>

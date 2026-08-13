@@ -45,7 +45,7 @@ export const LegalUpdateStructuredDetails = ({
     return (
         <div className="space-y-4">
             {post.isLegalAlert && (
-                <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
+                <div className="bg-muted/40 space-y-3 rounded-md border p-4">
                     <IconText icon={AlertTriangle} align="start" size="sm">
                         <div className="space-y-1">
                             <h2 className="text-base font-bold">
@@ -68,7 +68,7 @@ export const LegalUpdateStructuredDetails = ({
             )}
 
             {hasLegalMeta && (
-                <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
+                <div className="bg-muted/40 space-y-3 rounded-md border p-4">
                     <h2 className="text-base font-bold">
                         Standard aktualności
                     </h2>
@@ -114,7 +114,7 @@ export const LegalUpdateStructuredDetails = ({
                     {impactSummaries.map((item) => (
                         <div
                             key={item.label}
-                            className="bg-muted/40 space-y-2 rounded-lg border p-4"
+                            className="bg-muted/40 space-y-2 rounded-md border p-4"
                         >
                             <h2 className="text-base font-bold">
                                 {item.label}
@@ -127,7 +127,7 @@ export const LegalUpdateStructuredDetails = ({
                 </div>
             )}
 
-            <div className="bg-muted/40 rounded-lg border p-4 text-sm leading-6">
+            <div className="bg-muted/40 rounded-md border p-4 text-sm leading-6">
                 <p className="font-bold">Informacja prawna</p>
                 <p className="text-muted-foreground mt-2">
                     Ta aktualność ma charakter informacyjny. Przy decyzjach

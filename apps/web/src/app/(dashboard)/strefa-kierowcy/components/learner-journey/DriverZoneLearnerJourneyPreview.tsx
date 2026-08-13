@@ -107,7 +107,7 @@ export const DriverZoneLearnerJourneyPreview = ({
                         <h3 className="font-bold">Najbliższe działania</h3>
                     </IconText>
 
-                    <div className="bg-muted/40 rounded-lg border p-3">
+                    <div className="bg-muted/40 rounded-md border p-3">
                         <p className="text-muted-foreground text-xs">
                             Następny punkt checklisty
                         </p>
@@ -125,7 +125,7 @@ export const DriverZoneLearnerJourneyPreview = ({
                             <Link
                                 key={action.href}
                                 href={action.href}
-                                className="hover:bg-muted/70 block rounded-lg p-2 transition-colors"
+                                className="hover:bg-muted/70 block rounded-md p-2 transition-colors"
                             >
                                 <IconText
                                     as="span"

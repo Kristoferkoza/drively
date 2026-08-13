@@ -19,7 +19,7 @@ export const ModerationPendingByKindCard = ({
             {stats.pendingByKind.map((item) => (
                 <div
                     key={item.value}
-                    className="flex items-center justify-between gap-3 rounded-lg border p-3"
+                    className="flex items-center justify-between gap-3 rounded-none border p-3"
                 >
                     <span>{item.label}</span>
                     <Badge variant={item.count > 0 ? 'pending' : 'secondary'}>

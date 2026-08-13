@@ -12,7 +12,7 @@ export const DriverZonePostResourceBox = ({
     showPersonalActions,
 }: DriverZonePostResourceBoxProps) => {
     return (
-        <div className="bg-muted/40 min-w-0 space-y-4 rounded-lg border p-4">
+        <div className="bg-muted/40 min-w-0 space-y-4 rounded-md border p-4">
             <DriverZonePostResourceSummary post={post} />
             <DriverZonePostResourceActions
                 post={post}

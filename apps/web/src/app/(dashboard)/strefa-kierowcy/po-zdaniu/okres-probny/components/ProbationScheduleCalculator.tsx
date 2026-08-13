@@ -187,7 +187,7 @@ export const ProbationScheduleCalculator = () => {
                 )}
 
                 {schedule.status === 'NOT_COVERED' && (
-                    <div className="rounded-lg border p-4">
+                    <div className="rounded-md border p-4">
                         <p className="text-sm font-bold">
                             Okres próbny Cię nie obejmuje
                         </p>
@@ -206,7 +206,7 @@ export const ProbationScheduleCalculator = () => {
                             {rows.map((row) => (
                                 <li
                                     key={row.label}
-                                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-4"
+                                    className="flex flex-wrap items-center justify-between gap-2 rounded-none border p-4"
                                 >
                                     <div>
                                         <p className="text-sm font-bold">
@@ -217,7 +217,7 @@ export const ProbationScheduleCalculator = () => {
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-sm font-bold">
+                                        <span className="text-sm font-bold tabular-nums">
                                             {formatDate(row.date)}
                                         </span>
                                         <Badge

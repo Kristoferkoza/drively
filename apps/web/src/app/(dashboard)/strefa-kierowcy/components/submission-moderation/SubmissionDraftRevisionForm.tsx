@@ -71,7 +71,7 @@ export const SubmissionDraftRevisionForm = ({
                 method="post"
                 ref={formRef}
                 onSubmit={handleSubmit}
-                className="space-y-3 rounded-lg border p-4"
+                className="space-y-3 rounded-md border p-4"
                 noValidate
             >
                 <div className="space-y-1">

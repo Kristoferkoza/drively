@@ -87,7 +87,7 @@ const ProbationPeriodPage = () => {
                 </div>
             </section>
 
-            <div className="rounded-lg border p-4">
+            <div className="rounded-md border p-4">
                 <p className="text-sm font-bold">
                     Uwaga na nieaktualne poradniki
                 </p>
@@ -96,7 +96,7 @@ const ProbationPeriodPage = () => {
                 </p>
             </div>
 
-            <div className="text-muted-foreground rounded-lg border p-4 text-sm">
+            <div className="text-muted-foreground rounded-md border p-4 text-sm">
                 {PROBATION_LEGAL_BASIS}
             </div>
 

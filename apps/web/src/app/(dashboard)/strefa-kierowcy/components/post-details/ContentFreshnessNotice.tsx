@@ -16,7 +16,7 @@ export const ContentFreshnessNotice = ({
     if (post.contentFreshnessStatus === 'CURRENT') return null;
 
     return (
-        <div className="bg-muted/40 space-y-2 rounded-lg border p-4 text-sm leading-6">
+        <div className="bg-muted/40 space-y-2 rounded-md border p-4 text-sm leading-6">
             <IconText
                 icon={AlertTriangle}
                 align="start"
