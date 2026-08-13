@@ -8,7 +8,7 @@ export interface WizardStep {
     fields: (keyof RegisterFormValues)[];
 }
 
-export const getWizardSteps = (): WizardStep[] => [
+export const WIZARD_STEPS: WizardStep[] = [
     {
         id: 'personal',
         label: 'Dane',

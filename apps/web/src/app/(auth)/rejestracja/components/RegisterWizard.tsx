@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useWatch } from 'react-hook-form';
@@ -12,7 +12,7 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { createNextPathHref } from '@/lib/auth/next-path';
 
 import { register } from '../lib/actions';
-import { getWizardSteps } from '../lib/constants';
+import { WIZARD_STEPS } from '../lib/constants';
 import { registerSchema, type RegisterFormValues } from '../lib/schemas';
 import { StepConfirmation } from './StepConfirmation';
 import { StepIndicator } from './StepIndicator';
@@ -49,7 +49,7 @@ export const RegisterWizard = ({ nextPath }: RegisterWizardProps) => {
 
     useFormStateErrorToast(state);
 
-    const steps = useMemo(() => getWizardSteps(), []);
+    const steps = WIZARD_STEPS;
     const step = steps.at(stepIndex) ?? null;
     if (!step) throw Error('REGISTER ERROR');
 
