@@ -22,7 +22,7 @@ export const StudentCourseDocumentsCard = ({
                 {documents.map((document) => (
                     <div
                         key={document.uuid}
-                        className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
+                        className="bg-muted flex flex-col gap-2 rounded-none p-3 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div className="space-y-1 text-sm">
                             <div className="font-bold">

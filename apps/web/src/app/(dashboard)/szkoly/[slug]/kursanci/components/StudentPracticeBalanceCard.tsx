@@ -96,7 +96,7 @@ export const StudentPracticeBalanceCard = ({
                         {balance.additionalBalances.map((item) => (
                             <div
                                 key={item.uuid}
-                                className="bg-muted rounded-lg p-2 text-xs"
+                                className="bg-muted rounded-none p-2 text-xs"
                             >
                                 <div className="font-bold">
                                     {item.serviceName}
