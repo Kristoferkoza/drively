@@ -48,9 +48,9 @@ export const LogoutCard = () => {
                     icon={LogOut}
                     onClick={handleLogout}
                     className="gap-2"
-                    disabled={pending}
+                    loading={pending}
                 >
-                    {pending ? 'Wylogowywanie...' : 'Wyloguj się'}
+                    Wyloguj się
                 </Button>
             </CardContent>
         </Card>

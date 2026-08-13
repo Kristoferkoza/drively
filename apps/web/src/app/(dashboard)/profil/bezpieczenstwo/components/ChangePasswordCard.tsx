@@ -18,7 +18,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { changePasswordAction } from '../lib/actions';
 import { changePasswordSchema, type ChangePassword } from '../lib/schemas';
@@ -126,10 +125,9 @@ export const ChangePasswordCard = () => {
 
                                 <Button
                                     type="submit"
-                                    disabled={pending}
+                                    loading={pending}
                                     className="w-full sm:w-auto"
                                 >
-                                    {pending && <Spinner />}
                                     Zapisz nowe hasło
                                 </Button>
                             </div>
