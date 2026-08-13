@@ -25,9 +25,8 @@ const NotificationsPage = async ({
     const { status, limit, offset } =
         await loadNotificationsSearchParams(searchParams);
     const notifications = await getMyNotifications({ status, limit, offset });
-    const unreadCount = notifications.unreadCount;
 
-    const description = formatCountPl(unreadCount, {
+    const description = formatCountPl(notifications.unreadCount, {
         one: 'nieprzeczytane',
         few: 'nieprzeczytane',
         many: 'nieprzeczytanych',
