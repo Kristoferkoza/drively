@@ -44,14 +44,11 @@ export type LearnerJourneyRecommendedActions = [
     ...LearnerJourneyRecommendedAction[],
 ];
 
-export type LearnerJourneyChecklistItemStatus =
-    'completed' | 'active' | 'upcoming';
-
 export interface LearnerJourneyChecklistItem {
     id: string;
     title: string;
     description: string;
-    status: LearnerJourneyChecklistItemStatus;
+    status: LearnerJourneyStepStatus;
     action: LearnerJourneyAction;
 }
 

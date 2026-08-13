@@ -4,7 +4,6 @@ import { getRecommendedActions } from './learnerJourneyRecommendations';
 import { learnerJourneySteps } from './learnerJourneyStaticData';
 import type {
     LearnerJourneyChecklistItem,
-    LearnerJourneyChecklistItemStatus,
     LearnerJourneyChecklistSummary,
     LearnerJourneyProfile,
     LearnerJourneyStepStatus,
@@ -214,12 +213,6 @@ export const getLearnerJourneyStepStatus = (
     return 'upcoming';
 };
 
-const getStepChecklistStatus = (
-    stepId: string,
-    activeStepId: string,
-): LearnerJourneyChecklistItemStatus =>
-    getLearnerJourneyStepStatus(stepId, activeStepId);
-
 const getFirstActiveChecklistItemTitle = (
     items: LearnerJourneyChecklistItem[],
 ): string => {
@@ -236,7 +229,7 @@ export const getLearnerJourneyChecklist = (
         title: 'Przejdź przez formalności i PKK',
         description:
             'Sprawdź dokumenty, badanie lekarskie, zdjęcie oraz profil kandydata na kierowcę przed zapisem do szkoły.',
-        status: getStepChecklistStatus('formalities', activeStepId),
+        status: getLearnerJourneyStepStatus('formalities', activeStepId),
         action: {
             label: 'Otwórz formalności',
             href: driverZoneRoutes.formalities.format(),
@@ -247,7 +240,7 @@ export const getLearnerJourneyChecklist = (
         title: 'Porównaj i wybierz szkołę jazdy',
         description:
             'Porównaj szkoły w Twojej okolicy pod kątem lokalizacji, opinii, oferty, cen oraz dostępności.',
-        status: getStepChecklistStatus('school', activeStepId),
+        status: getLearnerJourneyStepStatus('school', activeStepId),
         action: {
             label: 'Szukaj szkół',
             href: searchRoutes.schools.format(),
@@ -258,7 +251,7 @@ export const getLearnerJourneyChecklist = (
         title: 'Ułóż plan nauki teorii',
         description:
             'Połącz materiały edukacyjne, powtórki i codzienny czas nauki, żeby nie zostawiać testów na ostatni tydzień.',
-        status: getStepChecklistStatus('theory', activeStepId),
+        status: getLearnerJourneyStepStatus('theory', activeStepId),
         action: {
             label: 'Otwórz materiały',
             href: driverZoneRoutes.educationalMaterials.format(),
@@ -269,7 +262,7 @@ export const getLearnerJourneyChecklist = (
         title: 'Kontroluj postęp jazd',
         description:
             'Zapisuj tematy do powtórki, pytania do instruktora i obszary, które trzeba przećwiczyć przed egzaminem.',
-        status: getStepChecklistStatus('practice', activeStepId),
+        status: getLearnerJourneyStepStatus('practice', activeStepId),
         action: {
             label: 'Przejdź do kursów',
             href: myCourseRoutes.list.format(),
@@ -280,7 +273,7 @@ export const getLearnerJourneyChecklist = (
         title: 'Sprawdź gotowość do WORD',
         description:
             'Przejdź przez najczęstsze błędy, rzeczy do zabrania, stres i ostatnią jazdę kontrolną.',
-        status: getStepChecklistStatus('exam', activeStepId),
+        status: getLearnerJourneyStepStatus('exam', activeStepId),
         action: {
             label: 'Przygotuj egzamin',
             href: driverZoneRoutes.exam.format(),
@@ -291,7 +284,7 @@ export const getLearnerJourneyChecklist = (
         title: 'Zadbaj o etap po zdaniu',
         description:
             'Sprawdź odbiór dokumentu, pierwsze samodzielne jazdy, przypomnienia i podstawowe koszty świeżego kierowcy.',
-        status: getStepChecklistStatus('after-passing', activeStepId),
+        status: getLearnerJourneyStepStatus('after-passing', activeStepId),
         action: {
             label: 'Zobacz etap po zdaniu',
             href: driverZoneRoutes.afterPassing.format(),

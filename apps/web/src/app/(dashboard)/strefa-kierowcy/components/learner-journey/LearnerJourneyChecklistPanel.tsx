@@ -1,59 +1,22 @@
 import Link from 'next/link';
 
-import {
-    ArrowRight,
-    CheckCircle2,
-    CircleDot,
-    Clock3,
-    type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import type {
     LearnerJourneyChecklistItem,
-    LearnerJourneyChecklistItemStatus,
     LearnerJourneyChecklistSummary,
 } from './learnerJourneyData';
+import { getLearnerJourneyStatusMeta } from './learnerJourneyStatusMeta';
 
 interface LearnerJourneyChecklistPanelProps {
     items: LearnerJourneyChecklistItem[];
     summary: LearnerJourneyChecklistSummary;
 }
-
-interface LearnerJourneyChecklistStatusMeta {
-    badgeVariant: BadgeVariant;
-    icon: LucideIcon;
-    label: string;
-}
-
-const getChecklistStatusMeta = (
-    status: LearnerJourneyChecklistItemStatus,
-): LearnerJourneyChecklistStatusMeta => {
-    switch (status) {
-        case 'completed':
-            return {
-                badgeVariant: 'success',
-                icon: CheckCircle2,
-                label: 'Za Tobą',
-            };
-        case 'active':
-            return {
-                badgeVariant: 'primary',
-                icon: CircleDot,
-                label: 'Teraz',
-            };
-        case 'upcoming':
-            return {
-                badgeVariant: 'default',
-                icon: Clock3,
-                label: 'Później',
-            };
-    }
-};
 
 export const LearnerJourneyChecklistPanel = ({
     items,
@@ -88,7 +51,7 @@ export const LearnerJourneyChecklistPanel = ({
             </CardHeader>
             <CardContent className="space-y-3">
                 {items.map((item) => {
-                    const statusMeta = getChecklistStatusMeta(item.status);
+                    const statusMeta = getLearnerJourneyStatusMeta(item.status);
                     const StatusIcon = statusMeta.icon;
 
                     return (
@@ -111,7 +74,7 @@ export const LearnerJourneyChecklistPanel = ({
                                             variant={statusMeta.badgeVariant}
                                             icon={StatusIcon}
                                         >
-                                            {statusMeta.label}
+                                            {statusMeta.checklistLabel}
                                         </Badge>
                                     </div>
                                     <p className="text-muted-foreground text-sm">

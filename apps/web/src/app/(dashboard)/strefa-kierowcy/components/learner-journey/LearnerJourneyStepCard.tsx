@@ -1,15 +1,9 @@
 import Link from 'next/link';
 
-import {
-    ArrowRight,
-    CheckCircle2,
-    CircleDot,
-    Clock3,
-    type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
@@ -21,37 +15,7 @@ import type {
     LearnerJourneyStep,
     LearnerJourneyStepStatus,
 } from './learnerJourneyData';
-
-interface LearnerJourneyStepStatusMeta {
-    badgeVariant: BadgeVariant;
-    icon: LucideIcon;
-    label: string;
-}
-
-const getStepStatusMeta = (
-    status: LearnerJourneyStepStatus,
-): LearnerJourneyStepStatusMeta => {
-    switch (status) {
-        case 'completed':
-            return {
-                badgeVariant: 'success',
-                icon: CheckCircle2,
-                label: 'Zrobione',
-            };
-        case 'active':
-            return {
-                badgeVariant: 'primary',
-                icon: CircleDot,
-                label: 'Teraz',
-            };
-        case 'upcoming':
-            return {
-                badgeVariant: 'default',
-                icon: Clock3,
-                label: 'Następne',
-            };
-    }
-};
+import { getLearnerJourneyStatusMeta } from './learnerJourneyStatusMeta';
 
 interface LearnerJourneyStepCardProps {
     step: LearnerJourneyStep;
@@ -63,7 +27,7 @@ export const LearnerJourneyStepCard = ({
     status,
 }: LearnerJourneyStepCardProps) => {
     const Icon = step.icon;
-    const statusMeta = getStepStatusMeta(status);
+    const statusMeta = getLearnerJourneyStatusMeta(status);
     // The step-by-step instructions for this stage, when they exist
     // (L26-DZ-05). The card says what the stage is; the guide says how to take
     // it, which is the part somebody who has never done this actually needs.
@@ -89,7 +53,7 @@ export const LearnerJourneyStepCard = ({
                         </div>
                     </div>
                     <Badge variant={statusMeta.badgeVariant} icon={StatusIcon}>
-                        {statusMeta.label}
+                        {statusMeta.stepLabel}
                     </Badge>
                 </div>
 

@@ -1,6 +1,5 @@
 export type {
     LearnerJourneyChecklistItem,
-    LearnerJourneyChecklistItemStatus,
     LearnerJourneyChecklistSummary,
     LearnerJourneyMetric,
     LearnerJourneyProfile,
