@@ -1,9 +1,8 @@
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
-import { calculatePercent } from '@/lib/formatters/number';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 
 import { COURSE_STATUS_ORDER } from './constants';
-import type { MyCourse, ProgressPart } from './schemas';
+import type { MyCourse } from './schemas';
 
 export const sortMyCourses = (courses: MyCourse[]): MyCourse[] =>
     [...courses].sort((a, b) => {
@@ -41,9 +40,6 @@ export const findNearestLessonCourse = (
         return nearest;
     }, null);
 };
-
-export const progressPercent = ({ done, required }: ProgressPart): number =>
-    calculatePercent(done, required);
 
 export const formatCourseTitle = (
     course: Pick<MyCourse, 'category' | 'courseLabel'>,

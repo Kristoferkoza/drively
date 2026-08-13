@@ -10,21 +10,33 @@ import { Button } from '@/components/ui/button';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import type { FormState } from '@/types/formState';
 
-interface CourseInstructorProposalResponseFormProps {
+interface ProposalResponseFormProps {
     courseUuid: string;
-    proposalUuid: string;
+    /** Hidden field the action reads the entity id from (lesson vs proposal). */
+    entityFieldName: 'proposalUuid' | 'lessonUuid';
+    entityUuid: string;
     accepted: boolean;
+    acceptLabel: string;
+    declineLabel: string;
     action: (prev: FormState, formData: FormData) => Promise<FormState>;
 }
 
 const initialState: FormState = { success: false };
 
-export const CourseInstructorProposalResponseForm = ({
+/**
+ * One accept/decline form for course proposals. The instructor-change and the
+ * lesson-reschedule flows were byte-identical apart from the hidden field name
+ * and the button labels, so they share this component and pass those in.
+ */
+export const ProposalResponseForm = ({
     courseUuid,
-    proposalUuid,
+    entityFieldName,
+    entityUuid,
     accepted,
+    acceptLabel,
+    declineLabel,
     action,
-}: CourseInstructorProposalResponseFormProps) => {
+}: ProposalResponseFormProps) => {
     const router = useRouter();
     const [state, formAction, pending] = useActionState(action, initialState);
 
@@ -35,7 +47,7 @@ export const CourseInstructorProposalResponseForm = ({
     return (
         <form action={formAction}>
             <input type="hidden" name="courseUuid" value={courseUuid} />
-            <input type="hidden" name="proposalUuid" value={proposalUuid} />
+            <input type="hidden" name={entityFieldName} value={entityUuid} />
             <input
                 type="hidden"
                 name="accepted"
@@ -49,7 +61,7 @@ export const CourseInstructorProposalResponseForm = ({
                 loading={pending}
                 className="w-full"
             >
-                {accepted ? 'Akceptuję zmianę' : 'Wolę poczekać'}
+                {accepted ? acceptLabel : declineLabel}
             </Button>
         </form>
     );

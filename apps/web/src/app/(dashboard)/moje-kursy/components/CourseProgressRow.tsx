@@ -3,8 +3,9 @@ import type { LucideIcon } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { Progress } from '@/components/ui/progress';
 
+import { calculatePercent } from '@/lib/formatters/number';
+
 import type { ProgressPart } from '../lib/schemas';
-import { progressPercent } from '../lib/utils';
 
 interface CourseProgressRowProps {
     icon: LucideIcon;
@@ -29,7 +30,7 @@ export const CourseProgressRow = ({
         </div>
 
         <Progress
-            value={progressPercent(progress)}
+            value={calculatePercent(progress.done, progress.required)}
             aria-label={`${label}: ${progress.done}/${progress.required} h`}
         />
     </div>

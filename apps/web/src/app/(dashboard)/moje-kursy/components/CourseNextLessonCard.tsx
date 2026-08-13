@@ -24,7 +24,7 @@ import type { FormState } from '@/types/formState';
 
 import { formatLessonLabel } from '../lib/utils';
 import { CourseInfoStat } from './CourseInfoStat';
-import { CourseLessonProposalResponseForm } from './CourseLessonProposalResponseForm';
+import { ProposalResponseForm } from './ProposalResponseForm';
 
 interface CourseNextLessonCardProps {
     courseUuid: string;
@@ -114,18 +114,24 @@ export const CourseNextLessonCard = ({
 
                         <div className="grid gap-2 sm:grid-cols-2">
                             {lesson.canAcceptProposal && (
-                                <CourseLessonProposalResponseForm
+                                <ProposalResponseForm
                                     courseUuid={courseUuid}
-                                    lessonUuid={lesson.uuid}
+                                    entityFieldName="lessonUuid"
+                                    entityUuid={lesson.uuid}
                                     accepted
+                                    acceptLabel="Potwierdź termin"
+                                    declineLabel="Odrzuć propozycję"
                                     action={respondToLessonProposalAction}
                                 />
                             )}
                             {lesson.canDeclineProposal && (
-                                <CourseLessonProposalResponseForm
+                                <ProposalResponseForm
                                     courseUuid={courseUuid}
-                                    lessonUuid={lesson.uuid}
+                                    entityFieldName="lessonUuid"
+                                    entityUuid={lesson.uuid}
                                     accepted={false}
+                                    acceptLabel="Potwierdź termin"
+                                    declineLabel="Odrzuć propozycję"
                                     action={respondToLessonProposalAction}
                                 />
                             )}

@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { FormState } from '@/types/formState';
 
 import type { InstructorAssignmentProposal, MyCourse } from '../lib/schemas';
-import { CourseInstructorProposalResponseForm } from './CourseInstructorProposalResponseForm';
+import { ProposalResponseForm } from './ProposalResponseForm';
 
 interface CourseInstructorProposalsCardProps {
     courseUuid: string;
@@ -105,16 +105,22 @@ export const CourseInstructorProposalsCard = ({
 
                         {proposal.isActive ? (
                             <div className="grid gap-2 sm:grid-cols-2">
-                                <CourseInstructorProposalResponseForm
+                                <ProposalResponseForm
                                     courseUuid={courseUuid}
-                                    proposalUuid={proposal.uuid}
+                                    entityFieldName="proposalUuid"
+                                    entityUuid={proposal.uuid}
                                     accepted
+                                    acceptLabel="Akceptuję zmianę"
+                                    declineLabel="Wolę poczekać"
                                     action={respondAction}
                                 />
-                                <CourseInstructorProposalResponseForm
+                                <ProposalResponseForm
                                     courseUuid={courseUuid}
-                                    proposalUuid={proposal.uuid}
+                                    entityFieldName="proposalUuid"
+                                    entityUuid={proposal.uuid}
                                     accepted={false}
+                                    acceptLabel="Akceptuję zmianę"
+                                    declineLabel="Wolę poczekać"
                                     action={respondAction}
                                 />
                             </div>
