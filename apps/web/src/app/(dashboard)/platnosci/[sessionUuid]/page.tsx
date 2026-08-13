@@ -39,7 +39,7 @@ const PaymentResultPage = async ({ params }: PaymentResultPageProps) => {
                 description="Sprawdź status płatności, aktywację dostępu, dokumenty sprzedaży i zgłoszenia."
             />
 
-            <Card>
+            <Card marker>
                 <PaymentStatusOverview session={session} />
 
                 <CardContent className="space-y-5 pt-0">
