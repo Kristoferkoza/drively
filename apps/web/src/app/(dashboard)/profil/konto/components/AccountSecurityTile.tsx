@@ -19,11 +19,7 @@ export const AccountSecurityTile = ({
         : null;
 
     return (
-        <AccountInfoTile
-            icon={LockKeyhole}
-            label="Bezpieczeństwo"
-            iconColor={twoFactorEnabled ? 'green' : 'yellow'}
-        >
+        <AccountInfoTile icon={LockKeyhole} label="Bezpieczeństwo">
             <div className="space-y-1">
                 <p className="text-sm">
                     <span className="text-muted-foreground">2FA:</span>{' '}

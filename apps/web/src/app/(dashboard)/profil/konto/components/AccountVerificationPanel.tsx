@@ -4,11 +4,9 @@ import { useId, useState, useTransition } from 'react';
 
 import { ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
 
-import { BgIcon } from '@/components/BgIcon';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
-import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/formatters/date';
 
 import { requestEmailVerificationAction } from '../lib/email-verification-actions';
@@ -21,16 +19,14 @@ const getVerificationMeta = (status: UserAccount['verificationStatus']) => {
                 title: 'Konto zweryfikowane',
                 description: 'Twój adres e-mail został potwierdzony.',
                 icon: ShieldCheck,
-                wrapperClassName: 'bg-green-600/5 border-green-600/20',
-                iconColor: 'green',
+                variant: 'success',
             } as const;
         case 'PENDING':
             return {
                 title: 'Weryfikacja w toku',
                 description: 'Sprawdź skrzynkę e-mail i dokończ weryfikację.',
                 icon: ShieldAlert,
-                wrapperClassName: 'bg-yellow-500/10 border-yellow-500/25',
-                iconColor: 'yellow',
+                variant: 'warning',
             } as const;
         case 'UNVERIFIED':
             return {
@@ -38,8 +34,7 @@ const getVerificationMeta = (status: UserAccount['verificationStatus']) => {
                 description:
                     'Twój adres e-mail nie został jeszcze potwierdzony.',
                 icon: ShieldX,
-                wrapperClassName: 'bg-destructive/5 border-destructive/20',
-                iconColor: 'red',
+                variant: 'destructive',
             } as const;
     }
 };
@@ -98,21 +93,19 @@ export const AccountVerificationPanel = ({
 
             <div
                 aria-labelledby={titleId}
-                className={cn(
-                    'rounded-lg border p-4',
-                    'flex items-start gap-4',
-                    verification.wrapperClassName,
-                )}
+                className="border-border flex items-start gap-4 rounded-lg border p-4"
             >
-                <BgIcon
-                    icon={verification.icon}
-                    color={verification.iconColor}
-                    size="xl"
+                <verification.icon
+                    className="text-muted-foreground mt-0.5 size-6 shrink-0"
+                    aria-hidden="true"
                 />
 
                 <div className="min-w-0 flex-1">
-                    <p className="font-bold">{verification.title}</p>
-                    <p className="text-muted-foreground text-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-bold">{verification.title}</p>
+                        <Badge variant={verification.variant} />
+                    </div>
+                    <p className="text-muted-foreground mt-1 text-sm">
                         {verification.description}
                     </p>
 
@@ -129,16 +122,9 @@ export const AccountVerificationPanel = ({
                                 type="button"
                                 variant="outline"
                                 onClick={handleRequestVerification}
-                                disabled={isVerificationPending}
+                                loading={isVerificationPending}
                             >
-                                {isVerificationPending ? (
-                                    <>
-                                        <Spinner />
-                                        Wysyłanie...
-                                    </>
-                                ) : (
-                                    'Wyślij link weryfikacyjny'
-                                )}
+                                Wyślij link weryfikacyjny
                             </Button>
 
                             {verificationMessage && (
