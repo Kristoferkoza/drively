@@ -5,6 +5,11 @@ import { ArrowRight, Check } from 'lucide-react';
 import { ExamPreview, PageHero } from '@/components/marketing';
 import { Button } from '@/components/ui/button';
 
+import {
+    theoryExamFacts,
+    theoryExamPreviewFacts,
+} from '@/lib/theory-exam-facts';
+
 const trustPoints = [
     'Pełna baza pytań WORD',
     'Wybór szkoły i kursu',
@@ -12,8 +17,8 @@ const trustPoints = [
 ];
 
 const heroExamPreview = {
-    meta: 'Pytanie 7 z 32 · Znaki i przepisy',
-    progress: 7 / 32,
+    meta: `Pytanie 7 z ${theoryExamFacts.totalQuestions} · Znaki i przepisy`,
+    progress: 7 / theoryExamFacts.totalQuestions,
     timer: '24:12',
     question:
         'Czy zabrania się wyprzedzania pojazdu silnikowego bezpośrednio przed przejściem dla pieszych i na nim?',
@@ -22,11 +27,7 @@ const heroExamPreview = {
         { text: 'Nie' },
         { text: 'Tylko w obszarze zabudowanym' },
     ],
-    facts: [
-        { label: 'Czas na egzamin', value: '25 min' },
-        { label: 'Liczba pytań', value: '32' },
-        { label: 'Próg zaliczenia', value: '68 / 74 pkt' },
-    ],
+    facts: theoryExamPreviewFacts,
 };
 
 export const HeroSection = () => (

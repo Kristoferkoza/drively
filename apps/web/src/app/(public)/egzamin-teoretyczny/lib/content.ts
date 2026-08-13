@@ -8,11 +8,10 @@ import {
 import { BRAND_NAME } from '@/lib/brand';
 import { publicRoutes } from '@/lib/routes';
 import { absoluteUrl } from '@/lib/site-origin';
-
-type ExamFact = {
-    label: string;
-    value: string;
-};
+import {
+    theoryExamFacts,
+    theoryExamPreviewFacts,
+} from '@/lib/theory-exam-facts';
 
 export type LearningStep = {
     icon: LucideIcon;
@@ -25,15 +24,9 @@ export type FaqItem = {
     answer: string;
 };
 
-const examFacts: ExamFact[] = [
-    { label: 'Czas na egzamin', value: '25 min' },
-    { label: 'Liczba pytań', value: '32' },
-    { label: 'Próg zaliczenia', value: '68 / 74 pkt' },
-];
-
 export const examPreview = {
-    meta: 'Pytanie 7 z 32 · część specjalistyczna',
-    progress: 7 / 32,
+    meta: `Pytanie 7 z ${theoryExamFacts.totalQuestions} · część specjalistyczna`,
+    progress: 7 / theoryExamFacts.totalQuestions,
     timer: '18:42',
     question:
         'Czy kierujący pojazdem powinien zachować szczególną ostrożność podczas zbliżania się do przejścia dla pieszych?',
@@ -42,7 +35,7 @@ export const examPreview = {
         { text: 'Nie' },
         { text: 'Tylko poza obszarem zabudowanym' },
     ],
-    facts: examFacts,
+    facts: theoryExamPreviewFacts,
 };
 
 export const learningSteps: LearningStep[] = [

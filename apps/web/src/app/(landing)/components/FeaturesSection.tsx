@@ -21,7 +21,7 @@ const features: Feature[] = [
         icon: BookOpen,
         title: 'Pełna baza pytań WORD',
         description:
-            'Wszystkie oficjalne pytania egzaminacyjne kat. B z 2025 roku, regularnie aktualizowane zgodnie z bazą WORD. Z filmami i zdjęciami - identycznie jak na prawdziwym egzaminie.',
+            'Oficjalna baza pytań egzaminacyjnych dla kategorii B, regularnie aktualizowana zgodnie z materiałami WORD. Z filmami i zdjęciami - identycznie jak na prawdziwym egzaminie.',
     },
     {
         icon: Shield,
