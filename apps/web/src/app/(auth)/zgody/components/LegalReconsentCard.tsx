@@ -61,7 +61,7 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
     };
 
     return (
-        <Card className="border-border">
+        <Card marker>
             <CardHeader>
                 <CardTitle>
                     <ScrollText className="size-5" aria-hidden="true" />
