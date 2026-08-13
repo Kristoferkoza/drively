@@ -78,7 +78,7 @@ export const ProfilePaymentHistoryCard = ({
                                 )}
                             </p>
                             {session.promotionCode && (
-                                <p className="text-muted-foreground text-xs">
+                                <p className="text-muted-foreground text-xs tabular-nums">
                                     Kod: {session.promotionCode} · rabat{' '}
                                     {formatMoney(
                                         session.promotionDiscountAmount,

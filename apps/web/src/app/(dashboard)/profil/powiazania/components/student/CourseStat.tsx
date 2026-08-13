@@ -17,6 +17,6 @@ export const CourseStat = ({ icon, label, value }: InfoStatProps) => (
         >
             {label}
         </IconText>
-        <p className="text-foreground font-bold">{value}</p>
+        <p className="text-foreground font-bold tabular-nums">{value}</p>
     </div>
 );

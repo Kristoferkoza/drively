@@ -29,7 +29,7 @@ export const ProgressRow = ({
             >
                 {label}
             </IconText>
-            <span className="font-bold">
+            <span className="font-bold tabular-nums">
                 {done}/{required} h
             </span>
         </div>

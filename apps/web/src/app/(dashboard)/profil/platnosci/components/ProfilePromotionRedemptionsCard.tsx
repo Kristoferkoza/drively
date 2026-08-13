@@ -81,13 +81,13 @@ export const ProfilePromotionRedemptionsCard = ({
                             )}
                         </div>
                         <div className="space-y-1 lg:text-right">
-                            <p className="text-lg font-bold">
+                            <p className="text-lg font-bold tabular-nums">
                                 -
                                 {formatMoney(redemption.discountAmount, {
                                     currency: redemption.currency,
                                 })}
                             </p>
-                            <p className="text-muted-foreground text-xs">
+                            <p className="text-muted-foreground text-xs tabular-nums">
                                 Do zapłaty po rabacie:{' '}
                                 {formatMoney(redemption.finalAmount, {
                                     currency: redemption.currency,

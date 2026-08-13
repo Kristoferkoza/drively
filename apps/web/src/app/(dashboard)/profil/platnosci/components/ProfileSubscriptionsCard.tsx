@@ -65,7 +65,7 @@ export const ProfileSubscriptionsCard = ({
                                     }
                                 </Badge>
                             </div>
-                            <p className="text-muted-foreground text-sm">
+                            <p className="text-muted-foreground text-sm tabular-nums">
                                 {subscription.priceLabel} ·{' '}
                                 {formatMoney(subscription.amount, {
                                     currency: subscription.currency,
