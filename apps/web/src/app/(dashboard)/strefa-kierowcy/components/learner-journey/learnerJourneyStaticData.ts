@@ -1,11 +1,9 @@
 import {
     BadgeCheck,
     BookOpenCheck,
-    CalendarCheck,
     CarFront,
     ClipboardCheck,
     FileText,
-    GraduationCap,
     MapPinned,
     Search,
 } from 'lucide-react';
@@ -210,7 +208,3 @@ export const learnerJourneyPrimaryActions: LearnerJourneyAction[] = [
         href: driverZoneRoutes.exam.format(),
     },
 ];
-
-export const learnerJourneySummaryIcon = GraduationCap;
-
-export const learnerJourneyPlannerIcon = CalendarCheck;

@@ -1,6 +1,11 @@
 import Link from 'next/link';
 
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import {
+    ArrowRight,
+    CalendarCheck,
+    CheckCircle2,
+    GraduationCap,
+} from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
 import { IconText } from '@/components/IconText';
@@ -14,10 +19,6 @@ import type {
     LearnerJourneyChecklistSummary,
     LearnerJourneyProfile,
 } from './learnerJourneyData';
-import {
-    learnerJourneyPlannerIcon,
-    learnerJourneySummaryIcon,
-} from './learnerJourneyData';
 
 interface DriverZoneLearnerJourneyPreviewProps {
     profile: LearnerJourneyProfile;
@@ -28,15 +29,12 @@ export const DriverZoneLearnerJourneyPreview = ({
     profile,
     checklistSummary,
 }: DriverZoneLearnerJourneyPreviewProps) => {
-    const SummaryIcon = learnerJourneySummaryIcon;
-    const PlannerIcon = learnerJourneyPlannerIcon;
-
     return (
         <Card variant="summary">
             <CardContent className="grid gap-6 p-6 lg:grid-cols-[1.2fr_0.8fr]">
                 <div className="space-y-5">
                     <div className="flex items-start gap-4">
-                        <BgIcon icon={SummaryIcon} color="green" size="lg" />
+                        <BgIcon icon={GraduationCap} color="green" size="lg" />
                         <div className="space-y-2">
                             <div className="flex flex-wrap items-center gap-2">
                                 <p className="text-primary-text text-sm font-bold">
@@ -101,7 +99,7 @@ export const DriverZoneLearnerJourneyPreview = ({
 
                 <div className="bg-background/70 space-y-4 rounded-md border p-4">
                     <IconText
-                        icon={PlannerIcon}
+                        icon={CalendarCheck}
                         showBackground
                         bgColor="blue"
                         bgSize="sm"

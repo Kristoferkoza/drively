@@ -8,10 +8,8 @@ export type {
 } from './learnerJourneyTypes';
 export {
     learnerJourneyMetrics,
-    learnerJourneyPlannerIcon,
     learnerJourneyPrimaryActions,
     learnerJourneySteps,
-    learnerJourneySummaryIcon,
 } from './learnerJourneyStaticData';
 export {
     getLearnerJourneyChecklist,
