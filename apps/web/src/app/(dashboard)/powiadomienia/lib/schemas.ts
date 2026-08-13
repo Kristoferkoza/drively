@@ -86,7 +86,6 @@ const notificationSchema = z.object({
 
 export type Notification = z.infer<typeof notificationSchema>;
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
-export type NotificationStatus = z.infer<typeof notificationStatusSchema>;
 
 export const notificationsResponseSchema = z.object({
     items: z.array(notificationSchema),

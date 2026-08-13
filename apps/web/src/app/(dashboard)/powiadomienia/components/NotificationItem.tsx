@@ -6,12 +6,11 @@ import { formatDistanceToNow } from 'date-fns';
 import { pl } from 'date-fns/locale';
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 
-import { BgIcon, type BgIconColor } from '@/components/BgIcon';
 import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
-import type { Notification, NotificationStatus } from '../lib/schemas';
+import type { Notification } from '../lib/schemas';
 import { getNotificationIcon } from '../lib/utils';
 
 interface NotificationItemProps {
@@ -19,26 +18,16 @@ interface NotificationItemProps {
     onMarkAsRead: (uuid: string) => void;
 }
 
-const statusBorderStyles: Record<NotificationStatus, string> = {
-    success: 'border-green-600/50 hover:border-green-600/80',
-    warning: 'border-yellow-500/40 hover:border-yellow-500/80',
-    error: 'border-red-600/50 hover:border-red-600/80',
-    info: 'border-blue-600/50 hover:border-blue-600/80',
-};
-
-const unreadLeftBorderStyles: Record<NotificationStatus, string> = {
-    success: 'border-l-green-600',
-    warning: 'border-l-yellow-500',
-    error: 'border-l-red-600',
-    info: 'border-l-blue-600',
-};
-
-const statusToBgIconColor: Record<NotificationStatus, BgIconColor> = {
-    success: 'green',
-    warning: 'yellow',
-    error: 'red',
-    info: 'blue',
-};
+/** Square wash tile holding the type glyph, monochrome: the notification type,
+    not its status, drives the icon. */
+const NotificationTypeIcon = ({ icon: Icon }: { icon: LucideIcon }) => (
+    <span
+        className="text-info-text flex size-9 shrink-0 items-center justify-center rounded-md bg-blue-600/12"
+        aria-hidden="true"
+    >
+        <Icon className="size-5" />
+    </span>
+);
 
 export const NotificationItem = ({
     notification,
@@ -69,15 +58,10 @@ export const NotificationItem = ({
     return (
         <div
             className={cn(
-                'bg-card relative rounded-md border p-4 pr-6 transition-all duration-200',
-                '',
-                notification.read
-                    ? 'border-border'
-                    : cn(
-                          'border-l-4',
-                          unreadLeftBorderStyles[notification.status],
-                          statusBorderStyles[notification.status],
-                      ),
+                // Edge over decoration (DESIGN.md §5): one neutral card, and the
+                // unread accent is the primary left bar, not a per-status colour.
+                'bg-card relative rounded-md border p-4 pr-6 transition-colors',
+                !notification.read && 'border-l-primary border-l-4',
             )}
         >
             {/* Clicking the tile marks the notification as read. The stretched,
@@ -94,18 +78,16 @@ export const NotificationItem = ({
             )}
 
             <div className="flex items-start gap-3">
-                <BgIcon
-                    icon={Icon}
-                    color={statusToBgIconColor[notification.status]}
-                />
+                <NotificationTypeIcon icon={Icon} />
 
-                {/* Content */}
-                <div className="w-full">
-                    <div className="flex items-center justify-between gap-2">
-                        <h4 className="font-bold">{notification.title}</h4>
+                <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                        <h4 className="font-bold text-balance">
+                            {notification.title}
+                        </h4>
                         {/* Unread dot */}
                         {!notification.read && (
-                            <div className="bg-primary size-2 rounded-full" />
+                            <div className="bg-primary mt-1.5 size-2 shrink-0 rounded-full" />
                         )}
                     </div>
 
