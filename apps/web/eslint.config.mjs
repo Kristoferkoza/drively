@@ -225,6 +225,7 @@ export default defineConfig([
         ignores: [
             'src/app/(auth)/logowanie/components/FacebookButton.tsx',
             'src/app/(auth)/logowanie/components/GoogleButton.tsx',
+            'src/app/(auth)/logowanie/components/socialLoginButtonStyles.ts',
             'src/components/inputs/TimeInput.tsx',
         ],
         languageOptions: {
