@@ -1,40 +1,10 @@
 'use server';
 
+import { parseApiErrorMessage } from '@/lib/api-errors';
 import { api, clearAuthCookies, getRefreshToken } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import { deleteAccountSchema, type DeleteAccountPayload } from './schemas';
-
-class DeleteAccountError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'DeleteAccountError';
-        Object.setPrototypeOf(this, DeleteAccountError.prototype);
-    }
-}
-
-const getFirstValidationMessage = async (
-    response: Response,
-): Promise<string> => {
-    try {
-        const raw = await response.json();
-
-        if (raw && typeof raw === 'object') {
-            const values = Object.values(raw as Record<string, unknown>);
-            const first = values[0];
-
-            if (Array.isArray(first) && typeof first[0] === 'string') {
-                return first[0];
-            }
-
-            if (typeof first === 'string') return first;
-        }
-    } catch {
-        // Ignore parsing errors and use the generic message below.
-    }
-
-    return 'Nie udało się usunąć konta. Sprawdź dane i spróbuj ponownie.';
-};
 
 export const deleteAccountAction = async (
     payload: DeleteAccountPayload,
@@ -54,10 +24,13 @@ export const deleteAccountAction = async (
     }
 
     if (response.status === 400) {
-        throw new DeleteAccountError(await getFirstValidationMessage(response));
+        throw new Error(
+            await parseApiErrorMessage(
+                response,
+                'Nie udało się usunąć konta. Sprawdź dane i spróbuj ponownie.',
+            ),
+        );
     }
 
-    throw new DeleteAccountError(
-        'Nie udało się usunąć konta. Spróbuj ponownie później.',
-    );
+    throw new Error('Nie udało się usunąć konta. Spróbuj ponownie później.');
 };
