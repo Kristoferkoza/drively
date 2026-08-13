@@ -6,7 +6,7 @@ import { sanitizeNextPath } from '@/lib/auth/next-path';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
-import { registerSchema, type RegisterApiPayload } from './schemas';
+import { registerSchema } from './schemas';
 import {
     RegisterConflictError,
     RegisterUnavailableError,
@@ -36,17 +36,7 @@ export const register = async (
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
-    const apiPayload: RegisterApiPayload = {
-        firstName: validated.data.firstName,
-        lastName: validated.data.lastName,
-        birthDate: validated.data.birthDate,
-        email: validated.data.email,
-        phone: validated.data.phone,
-        password: validated.data.password,
-        confirmData: validated.data.confirmData,
-        acceptTerms: validated.data.acceptTerms,
-        acceptPrivacy: validated.data.acceptPrivacy,
-    };
+    const { confirmPassword: _confirmPassword, ...apiPayload } = validated.data;
 
     try {
         await registerService(apiPayload, nextPath);
