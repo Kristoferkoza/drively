@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
 import { AuthResult } from '../components/AuthResult';
+import { AuthScreen } from '../components/AuthScreen';
 import { AuthTopBar } from '../components/AuthTopBar';
 import { requestPasswordReset } from './lib/actions';
 import {
@@ -51,100 +52,98 @@ export const ForgotPasswordClientPage = () => {
     });
 
     return (
-        <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
-            <div className="mx-auto w-full max-w-md space-y-8">
-                <AuthTopBar />
+        <AuthScreen>
+            <AuthTopBar />
 
-                {!isSubmitted ? (
-                    <>
-                        <div className="space-y-2">
-                            <h1 className="text-foreground text-3xl font-bold">
-                                Resetuj hasło
-                            </h1>
-                            <p className="text-muted-foreground">
-                                Podaj adres email powiązany z Twoim kontem, a
-                                wyślemy Ci link do zresetowania hasła
-                            </p>
-                        </div>
-
-                        {error && <ErrorBox>{error}</ErrorBox>}
-
-                        <Form {...form}>
-                            <form
-                                method="post"
-                                onSubmit={handleSubmit}
-                                className="space-y-4"
-                                aria-label="Formularz resetowania hasła"
-                                noValidate
-                            >
-                                <InputFormField
-                                    control={form.control}
-                                    name="email"
-                                    label="Adres e-mail"
-                                    type="email"
-                                    placeholder="jan@example.com"
-                                    autoComplete="email"
-                                    inputComponent={EmailInput}
-                                    disabled={isPending}
-                                />
-
-                                <Button
-                                    type="submit"
-                                    className="w-full"
-                                    icon={Mail}
-                                    iconClassName="size-5"
-                                    loading={isPending}
-                                >
-                                    {isPending
-                                        ? 'Wysyłanie...'
-                                        : 'Wyślij link resetujący'}
-                                </Button>
-                            </form>
-                        </Form>
-
-                        <p className="text-muted-foreground text-center text-sm">
-                            Pamiętasz hasło?{' '}
-                            <Link
-                                href="/logowanie"
-                                className="text-primary-text hover:text-primary-text/80 font-bold transition-colors"
-                            >
-                                Zaloguj się
-                            </Link>
+            {!isSubmitted ? (
+                <>
+                    <div className="space-y-2">
+                        <h1 className="text-foreground text-3xl font-bold">
+                            Resetuj hasło
+                        </h1>
+                        <p className="text-muted-foreground">
+                            Podaj adres email powiązany z Twoim kontem, a
+                            wyślemy Ci link do zresetowania hasła
                         </p>
-                    </>
-                ) : (
-                    <AuthResult
-                        icon={CheckCircle2}
-                        title="Sprawdź swoją skrzynkę"
-                        description={
-                            <>
-                                Jeśli konto istnieje, wysłaliśmy link do
-                                resetowania hasła na adres{' '}
-                                <span className="text-foreground font-bold">
-                                    {submittedEmail}
-                                </span>
-                                .
-                            </>
-                        }
-                    >
-                        <div className="bg-secondary/50 mb-6 rounded-md p-4 text-sm">
-                            <p>
-                                Wiadomość nie dotarła? Sprawdź folder spam lub
-                                spróbuj ponownie za kilka minut.
-                            </p>
-                        </div>
-                        <Button
-                            variant="outline"
-                            icon={Repeat2}
-                            iconPosition="end"
-                            iconClassName="size-5 shrink-0"
-                            onClick={() => setIsSubmitted(false)}
+                    </div>
+
+                    {error && <ErrorBox>{error}</ErrorBox>}
+
+                    <Form {...form}>
+                        <form
+                            method="post"
+                            onSubmit={handleSubmit}
+                            className="space-y-4"
+                            aria-label="Formularz resetowania hasła"
+                            noValidate
                         >
-                            Wyślij ponownie
-                        </Button>
-                    </AuthResult>
-                )}
-            </div>
-        </div>
+                            <InputFormField
+                                control={form.control}
+                                name="email"
+                                label="Adres e-mail"
+                                type="email"
+                                placeholder="jan@example.com"
+                                autoComplete="email"
+                                inputComponent={EmailInput}
+                                disabled={isPending}
+                            />
+
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                icon={Mail}
+                                iconClassName="size-5"
+                                loading={isPending}
+                            >
+                                {isPending
+                                    ? 'Wysyłanie...'
+                                    : 'Wyślij link resetujący'}
+                            </Button>
+                        </form>
+                    </Form>
+
+                    <p className="text-muted-foreground text-center text-sm">
+                        Pamiętasz hasło?{' '}
+                        <Link
+                            href="/logowanie"
+                            className="text-primary-text hover:text-primary-text/80 font-bold transition-colors"
+                        >
+                            Zaloguj się
+                        </Link>
+                    </p>
+                </>
+            ) : (
+                <AuthResult
+                    icon={CheckCircle2}
+                    title="Sprawdź swoją skrzynkę"
+                    description={
+                        <>
+                            Jeśli konto istnieje, wysłaliśmy link do resetowania
+                            hasła na adres{' '}
+                            <span className="text-foreground font-bold">
+                                {submittedEmail}
+                            </span>
+                            .
+                        </>
+                    }
+                >
+                    <div className="bg-secondary/50 mb-6 rounded-md p-4 text-sm">
+                        <p>
+                            Wiadomość nie dotarła? Sprawdź folder spam lub
+                            spróbuj ponownie za kilka minut.
+                        </p>
+                    </div>
+                    <Button
+                        variant="outline"
+                        icon={Repeat2}
+                        iconPosition="end"
+                        iconClassName="size-5 shrink-0"
+                        onClick={() => setIsSubmitted(false)}
+                    >
+                        Wyślij ponownie
+                    </Button>
+                </AuthResult>
+            )}
+        </AuthScreen>
     );
 };

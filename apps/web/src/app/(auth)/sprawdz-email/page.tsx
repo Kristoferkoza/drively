@@ -2,6 +2,7 @@ import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
 import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
+import { AuthScreen } from '../components/AuthScreen';
 import { AuthTopBar } from '../components/AuthTopBar';
 import { CheckEmailCard } from './components/CheckEmailCard';
 
@@ -24,16 +25,11 @@ const CheckEmailPage = async ({ searchParams }: CheckEmailPageProps) => {
         : '/logowanie';
 
     return (
-        <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
-            <div className="mx-auto w-full max-w-md space-y-8">
-                <AuthTopBar loginHref={loginHref} />
+        <AuthScreen>
+            <AuthTopBar loginHref={loginHref} />
 
-                <CheckEmailCard
-                    initialEmail={email ?? ''}
-                    nextPath={nextPath}
-                />
-            </div>
-        </div>
+            <CheckEmailCard initialEmail={email ?? ''} nextPath={nextPath} />
+        </AuthScreen>
     );
 };
 

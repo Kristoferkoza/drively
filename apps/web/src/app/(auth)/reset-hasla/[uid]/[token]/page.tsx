@@ -1,5 +1,6 @@
 import { authPageMetadata } from '@/lib/seo/metadata';
 
+import { AuthScreen } from '../../../components/AuthScreen';
 import { AuthTopBar } from '../../../components/AuthTopBar';
 import { ResetPasswordForm } from './components/ResetPasswordForm';
 
@@ -18,13 +19,11 @@ const ResetPasswordPage = async ({ params }: ResetPasswordPageProps) => {
     const { uid, token } = await params;
 
     return (
-        <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
-            <div className="mx-auto w-full max-w-md space-y-8">
-                <AuthTopBar />
+        <AuthScreen>
+            <AuthTopBar />
 
-                <ResetPasswordForm uid={uid} token={token} />
-            </div>
-        </div>
+            <ResetPasswordForm uid={uid} token={token} />
+        </AuthScreen>
     );
 };
 

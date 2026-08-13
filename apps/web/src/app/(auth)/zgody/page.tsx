@@ -5,6 +5,7 @@ import { LogoLink } from '@/components/LogoLink';
 import { authPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUser } from '@/server';
 
+import { AuthScreen } from '../components/AuthScreen';
 import { LegalReconsentCard } from './components/LegalReconsentCard';
 import { describePendingDocuments } from './lib/documents';
 
@@ -29,13 +30,11 @@ const LegalReconsentPage = async () => {
     }
 
     return (
-        <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
-            <div className="mx-auto w-full max-w-md space-y-8">
-                <LogoLink />
+        <AuthScreen>
+            <LogoLink />
 
-                <LegalReconsentCard documents={documents} />
-            </div>
-        </div>
+            <LegalReconsentCard documents={documents} />
+        </AuthScreen>
     );
 };
 
