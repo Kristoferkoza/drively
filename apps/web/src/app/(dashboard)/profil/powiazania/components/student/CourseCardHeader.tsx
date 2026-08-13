@@ -25,7 +25,7 @@ export const CourseCardHeader = ({
     <div className="flex items-start gap-3">
         <div
             className={cn(
-                'flex size-11 shrink-0 items-center justify-center rounded-full text-lg font-bold',
+                'flex size-11 shrink-0 items-center justify-center rounded-md text-lg font-bold',
                 isActive
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-muted text-muted-foreground',
@@ -39,13 +39,7 @@ export const CourseCardHeader = ({
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <h3 className="font-bold">{title}</h3>
 
-                <Badge
-                    variant={badgeVariant}
-                    className="text-xxs"
-                    showIcon={false}
-                >
-                    {label}
-                </Badge>
+                <Badge variant={badgeVariant}>{label}</Badge>
             </div>
 
             <IconText
