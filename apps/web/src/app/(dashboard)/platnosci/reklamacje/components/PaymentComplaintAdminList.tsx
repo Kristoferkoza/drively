@@ -1,4 +1,6 @@
-import { Card, CardContent } from '@/components/ui/card';
+import { Inbox } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 
 import type { PaymentComplaint } from '@/lib/payments/schemas';
 
@@ -13,11 +15,12 @@ export const PaymentComplaintAdminList = ({
 }: PaymentComplaintAdminListProps) => {
     if (complaints.length === 0) {
         return (
-            <Card>
-                <CardContent className="text-muted-foreground p-6 text-sm">
-                    Brak zgłoszeń płatniczych dla wybranego filtra.
-                </CardContent>
-            </Card>
+            <EmptyState
+                variant="card"
+                icon={Inbox}
+                title="Brak zgłoszeń"
+                description="Brak zgłoszeń płatniczych dla wybranego filtra."
+            />
         );
     }
 
