@@ -13,6 +13,7 @@ import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
+import { AuthResult } from '../components/AuthResult';
 import { AuthTopBar } from '../components/AuthTopBar';
 import { requestPasswordReset } from './lib/actions';
 import {
@@ -112,25 +113,20 @@ export const ForgotPasswordClientPage = () => {
                         </p>
                     </>
                 ) : (
-                    <div className="text-center">
-                        <div className="bg-primary/10 mx-auto mb-6 flex size-16 items-center justify-center rounded-full">
-                            <CheckCircle2
-                                className="text-primary-text size-8 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </div>
-                        <h2 className="text-foreground mb-3 text-2xl font-bold">
-                            Sprawdź swoją skrzynkę
-                        </h2>
-                        <p className="text-muted-foreground mb-6">
-                            Jeśli konto istnieje, wysłaliśmy link do resetowania
-                            hasła na adres{' '}
-                            <span className="text-foreground font-bold">
-                                {submittedEmail}
-                            </span>
-                            .
-                        </p>
-
+                    <AuthResult
+                        icon={CheckCircle2}
+                        title="Sprawdź swoją skrzynkę"
+                        description={
+                            <>
+                                Jeśli konto istnieje, wysłaliśmy link do
+                                resetowania hasła na adres{' '}
+                                <span className="text-foreground font-bold">
+                                    {submittedEmail}
+                                </span>
+                                .
+                            </>
+                        }
+                    >
                         <div className="bg-secondary/50 mb-6 rounded-md p-4 text-sm">
                             <p>
                                 Wiadomość nie dotarła? Sprawdź folder spam lub
@@ -146,7 +142,7 @@ export const ForgotPasswordClientPage = () => {
                         >
                             Wyślij ponownie
                         </Button>
-                    </div>
+                    </AuthResult>
                 )}
             </div>
         </div>

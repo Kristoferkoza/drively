@@ -13,6 +13,7 @@ import { PasswordInput } from '@/components/inputs/PasswordInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
+import { AuthResult } from '../../../../components/AuthResult';
 import { resetPassword } from '../../../lib/actions';
 import {
     resetPasswordFormSchema,
@@ -62,23 +63,15 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
 
     if (isSubmitted) {
         return (
-            <div className="text-center">
-                <div className="bg-primary/10 mx-auto mb-6 flex size-16 items-center justify-center rounded-full">
-                    <CheckCircle2
-                        className="text-primary-text size-8"
-                        aria-hidden="true"
-                    />
-                </div>
-                <h1 className="text-foreground mb-3 text-3xl font-bold">
-                    Hasło zostało zmienione
-                </h1>
-                <p className="text-muted-foreground mb-6">
-                    Możesz teraz zalogować się przy użyciu nowego hasła.
-                </p>
+            <AuthResult
+                icon={CheckCircle2}
+                title="Hasło zostało zmienione"
+                description="Możesz teraz zalogować się przy użyciu nowego hasła."
+            >
                 <Button asChild className="w-full">
                     <Link href="/logowanie">Przejdź do logowania</Link>
                 </Button>
-            </div>
+            </AuthResult>
         );
     }
 
