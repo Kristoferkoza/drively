@@ -20,7 +20,7 @@ interface CourseHeroProps {
 }
 
 export const CourseHero = ({ course, paymentStatus }: CourseHeroProps) => (
-    <Card>
+    <Card marker>
         <CardContent className="space-y-6 p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 items-start gap-4">
@@ -58,7 +58,7 @@ export const CourseHero = ({ course, paymentStatus }: CourseHeroProps) => (
             </div>
 
             <div className="border-t pt-5">
-                <h3 className="text-muted-foreground mb-4 text-xs font-bold tracking-wide uppercase">
+                <h3 className="font-heading text-label text-muted-foreground mb-4 uppercase">
                     Postęp kursu
                 </h3>
                 <CourseProgressCard progress={course.progress} />

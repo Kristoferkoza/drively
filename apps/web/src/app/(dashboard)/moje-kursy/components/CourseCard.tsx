@@ -52,18 +52,13 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
           : null;
 
     return (
-        <Card
-            className={cn(
-                'border-border border transition-all',
-                isActive && 'border-primary/30 ring-primary/10 ring-1',
-            )}
-        >
+        <Card variant={isActive ? 'summary' : 'default'}>
             <CardContent className="space-y-4 p-4">
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <div className="flex min-w-0 items-start gap-3">
                         <div
                             className={cn(
-                                'flex size-11 shrink-0 items-center justify-center rounded-full text-lg font-bold',
+                                'flex size-11 shrink-0 items-center justify-center rounded-md text-lg font-bold',
                                 isActive
                                     ? 'bg-primary text-primary-foreground'
                                     : 'bg-muted text-muted-foreground',
