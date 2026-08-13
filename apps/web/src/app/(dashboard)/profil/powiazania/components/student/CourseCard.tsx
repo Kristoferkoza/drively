@@ -13,6 +13,7 @@ import {
 import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import {
     getCourseStatusLabel,
     getCourseStatusVariant,
@@ -20,7 +21,6 @@ import {
 } from '@/lib/status/courses';
 
 import type { StudentCourse } from '../../lib/schemas';
-import { formatDateLabel, formatDateTimeLabel } from '../../lib/utils';
 import { CourseCardHeader } from './CourseCardHeader';
 import { CourseStat } from './CourseStat';
 import { ProgressRow } from './ProgressRow';
@@ -83,17 +83,17 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                     <CourseStat
                         icon={Calendar}
                         label="Start"
-                        value={formatDateLabel(startedAt)}
+                        value={formatDate(startedAt)}
                     />
                     <CourseStat
                         icon={Clock}
                         label="Ostatnie"
-                        value={formatDateTimeLabel(lastLessonAt)}
+                        value={formatDateTime(lastLessonAt)}
                     />
                     <CourseStat
                         icon={Calendar}
                         label="Kolejne"
-                        value={formatDateTimeLabel(nextLessonAt)}
+                        value={formatDateTime(nextLessonAt)}
                     />
                 </div>
 

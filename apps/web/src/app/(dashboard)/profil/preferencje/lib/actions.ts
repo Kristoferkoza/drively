@@ -8,14 +8,6 @@ import {
     type NotificationPreferences,
 } from './schemas';
 
-class PreferencesUpdateError extends Error {
-    constructor(message: string) {
-        super(message);
-        this.name = 'PreferencesUpdateError';
-        Object.setPrototypeOf(this, PreferencesUpdateError.prototype);
-    }
-}
-
 /**
  * Required page data: a failed fetch reaches the route error boundary instead of
  * dissolving into null. The caller must not fall back to default preferences on
@@ -37,7 +29,7 @@ export async function updateNotificationPreferencesAction(
     const response = await api.patch(authApiPaths.preferences.format(), parsed);
 
     if (!response.ok) {
-        throw new PreferencesUpdateError('Nie udało się zapisać preferencji');
+        throw new Error('Nie udało się zapisać preferencji');
     }
 
     const raw = await response.json();

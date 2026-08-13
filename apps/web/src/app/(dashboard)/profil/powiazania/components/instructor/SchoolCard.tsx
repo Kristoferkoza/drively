@@ -5,8 +5,9 @@ import { Calendar, Users } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { formatDateTime } from '@/lib/formatters/date';
+
 import type { InstructorAffiliation } from '../../lib/schemas';
-import { formatDateTimeLabel } from '../../lib/utils';
 import { CategoriesBadges } from './CategoriesBadges';
 import { PermissionsList } from './PermissionsList';
 import { SchoolHeader } from './SchoolHeader';
@@ -18,7 +19,7 @@ export const SchoolCard = ({ school }: { school: InstructorAffiliation }) => {
     const hasCategories = school.categories.length > 0;
 
     const nextLessonLabel = hasNextLesson
-        ? formatDateTimeLabel(school.nextLessonAt!)
+        ? formatDateTime(school.nextLessonAt)
         : null;
 
     return (
