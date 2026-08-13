@@ -5,19 +5,14 @@ import { dateTimeSchema } from '@/lib/schemas/transforms';
 const accountStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 const verificationStatusSchema = z.enum(['VERIFIED', 'PENDING', 'UNVERIFIED']);
 
-export const userAccountSchema = z
-    .object({
-        createdAt: dateTimeSchema,
-        lastLoginAt: dateTimeSchema.nullable(),
-        status: accountStatusSchema,
-        verificationStatus: verificationStatusSchema,
-        emailVerifiedAt: dateTimeSchema.nullable().optional(),
-        twoFactorEnabled: z.boolean(),
-        lastPasswordChangeAt: dateTimeSchema.nullable(),
-    })
-    .transform((account) => ({
-        ...account,
-        isVerified: account.verificationStatus === 'VERIFIED',
-    }));
+export const userAccountSchema = z.object({
+    createdAt: dateTimeSchema,
+    lastLoginAt: dateTimeSchema.nullable(),
+    status: accountStatusSchema,
+    verificationStatus: verificationStatusSchema,
+    emailVerifiedAt: dateTimeSchema.nullable().optional(),
+    twoFactorEnabled: z.boolean(),
+    lastPasswordChangeAt: dateTimeSchema.nullable(),
+});
 
 export type UserAccount = z.output<typeof userAccountSchema>;
