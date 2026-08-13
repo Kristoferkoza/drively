@@ -12,7 +12,6 @@ import {
     queryOrForbidden,
     queryRequired,
     type Forbidden,
-    type QueryParams,
 } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
@@ -57,32 +56,6 @@ import {
 } from './theoryPracticeSchemas';
 import type { SchoolStudentsParams } from './types';
 
-const buildSchoolStudentsParams = ({
-    search,
-    category,
-    status,
-    instructor,
-    paymentStatus,
-    progress,
-    stage,
-    receivables,
-    sortBy,
-    limit,
-    offset,
-}: SchoolStudentsParams): QueryParams => ({
-    search,
-    category,
-    status,
-    instructor,
-    paymentStatus,
-    progress,
-    stage,
-    receivables,
-    sortBy,
-    limit,
-    offset,
-});
-
 export const getSchoolStudents = async (
     schoolSlug: string,
     params: SchoolStudentsParams,
@@ -90,7 +63,7 @@ export const getSchoolStudents = async (
     return queryRequired(
         schoolsApiPaths.membershipStudents.format({ schoolSlug }),
         rawSchoolStudentsResponseSchema,
-        { params: buildSchoolStudentsParams(params) },
+        { params: { ...params } },
     );
 };
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
+import { formatPracticeHours } from '@/lib/formatters/number';
 import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/documentation-schemas';
 import { printTemplateLine } from '@/lib/print/template-version';
 
@@ -9,7 +10,6 @@ import {
     formatOptionalText,
     formatTotalDuration,
     formatTotalKilometers,
-    formatTotalPracticeUnits,
     isEnrollmentDocumentationCardDraft,
     sortEnrollmentDocumentationCompletenessIssues,
 } from './enrollment-documentation-card-helpers';
