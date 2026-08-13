@@ -1,12 +1,6 @@
-import Link from 'next/link';
-
-import { ArrowLeft } from 'lucide-react';
-
-import { LogoLink } from '@/components/LogoLink';
-import { Button } from '@/components/ui/button';
-
 import { authPageMetadata } from '@/lib/seo/metadata';
 
+import { AuthTopBar } from '../../../components/AuthTopBar';
 import { ResetPasswordForm } from './components/ResetPasswordForm';
 
 interface ResetPasswordPageProps {
@@ -26,13 +20,7 @@ const ResetPasswordPage = async ({ params }: ResetPasswordPageProps) => {
     return (
         <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
             <div className="mx-auto w-full max-w-md space-y-8">
-                <div className="flex w-full items-center justify-between">
-                    <LogoLink />
-
-                    <Button variant="link" asChild icon={ArrowLeft}>
-                        <Link href="/logowanie">Powrót do logowania</Link>
-                    </Button>
-                </div>
+                <AuthTopBar />
 
                 <ResetPasswordForm uid={uid} token={token} />
             </div>

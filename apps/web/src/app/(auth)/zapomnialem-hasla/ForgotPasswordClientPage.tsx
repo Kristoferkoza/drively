@@ -4,16 +4,16 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, CheckCircle2, Mail, Repeat2 } from 'lucide-react';
+import { CheckCircle2, Mail, Repeat2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
 import { ErrorBox } from '@/components/ErrorBox';
-import { LogoLink } from '@/components/LogoLink';
 import { InputFormField } from '@/components/form-fields';
 import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
+import { AuthTopBar } from '../components/AuthTopBar';
 import { requestPasswordReset } from './lib/actions';
 import {
     passwordResetRequestSchema,
@@ -52,13 +52,7 @@ export const ForgotPasswordClientPage = () => {
     return (
         <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
             <div className="mx-auto w-full max-w-md space-y-8">
-                <div className="flex w-full items-center justify-between">
-                    <LogoLink />
-
-                    <Button variant="link" asChild icon={ArrowLeft}>
-                        <Link href="/logowanie">Powrót do logowania</Link>
-                    </Button>
-                </div>
+                <AuthTopBar />
 
                 {!isSubmitted ? (
                     <>

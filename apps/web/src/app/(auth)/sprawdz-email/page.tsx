@@ -1,14 +1,8 @@
-import Link from 'next/link';
-
-import { ArrowLeft } from 'lucide-react';
-
-import { LogoLink } from '@/components/LogoLink';
-import { Button } from '@/components/ui/button';
-
 import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
 import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
+import { AuthTopBar } from '../components/AuthTopBar';
 import { CheckEmailCard } from './components/CheckEmailCard';
 
 interface CheckEmailPageProps {
@@ -32,13 +26,7 @@ const CheckEmailPage = async ({ searchParams }: CheckEmailPageProps) => {
     return (
         <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-12 xl:px-20">
             <div className="mx-auto w-full max-w-md space-y-8">
-                <div className="flex w-full items-center justify-between">
-                    <LogoLink />
-
-                    <Button variant="link" asChild icon={ArrowLeft}>
-                        <Link href={loginHref}>Powrót do logowania</Link>
-                    </Button>
-                </div>
+                <AuthTopBar loginHref={loginHref} />
 
                 <CheckEmailCard
                     initialEmail={email ?? ''}
