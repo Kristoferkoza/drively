@@ -1,4 +1,4 @@
-import { DriverZoneMetricCard } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneMetricCard';
+import { MetricTile } from '@/components/metrics';
 
 interface FormalitySummarySectionProps {
     formalLegalUpdatesCount: number;
@@ -12,20 +12,23 @@ export const FormalitySummarySection = ({
     glossaryCount,
 }: FormalitySummarySectionProps) => (
     <section className="grid gap-4 md:grid-cols-3">
-        <DriverZoneMetricCard
+        <MetricTile
+            variant="card"
             label="Aktualności formalne"
             value={formalLegalUpdatesCount}
-            description="Redakcyjne wpisy oznaczone jako formalności dla kursantów i świeżych kierowców."
+            helper="Redakcyjne wpisy oznaczone jako formalności dla kursantów i świeżych kierowców."
         />
-        <DriverZoneMetricCard
+        <MetricTile
+            variant="card"
             label="Checklisty"
             value={formalChecklistsCount}
-            description="Krótkie listy kontrolne pomagające sprawdzić dokumenty i kolejne kroki."
+            helper="Krótkie listy kontrolne pomagające sprawdzić dokumenty i kolejne kroki."
         />
-        <DriverZoneMetricCard
+        <MetricTile
+            variant="card"
             label="Słownik"
             value={glossaryCount}
-            description="Najważniejsze pojęcia formalne zebrane w jednym miejscu."
+            helper="Najważniejsze pojęcia formalne zebrane w jednym miejscu."
         />
     </section>
 );

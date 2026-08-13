@@ -3,10 +3,9 @@ import Link from 'next/link';
 import { CalendarCheck2 } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { MetricTile } from '@/components/metrics';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-
-import { DriverZoneMetricCard } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneMetricCard';
 
 interface ExamSummarySectionProps {
     allExamMaterialsCount: number;
@@ -20,15 +19,17 @@ export const ExamSummarySection = ({
     lastWeekPreparationHref,
 }: ExamSummarySectionProps) => (
     <section className="grid gap-4 md:grid-cols-3">
-        <DriverZoneMetricCard
+        <MetricTile
+            variant="card"
             label="Materiały przed egzaminem"
             value={allExamMaterialsCount}
-            description="Opublikowane treści oznaczone etapem przed egzaminem państwowym."
+            helper="Opublikowane treści oznaczone etapem przed egzaminem państwowym."
         />
-        <DriverZoneMetricCard
+        <MetricTile
+            variant="card"
             label="Checklisty"
             value={checklistMaterialsCount}
-            description="Listy kontrolne do szybkiego sprawdzenia przed teorią lub praktyką."
+            helper="Listy kontrolne do szybkiego sprawdzenia przed teorią lub praktyką."
         />
         <Card>
             <CardHeader className="space-y-2">
