@@ -6,7 +6,6 @@ import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/formatters/date';
 
 interface PricingSectionProps {
@@ -18,7 +17,6 @@ interface PricingSectionProps {
     /** When the running period ends; null for no access or for lifetime access. */
     activeUntil?: Date | null;
     children: ReactNode;
-    className?: string;
 }
 
 export const PricingSection = ({
@@ -29,9 +27,8 @@ export const PricingSection = ({
     isActive = false,
     activeUntil = null,
     children,
-    className,
 }: PricingSectionProps) => (
-    <section id={id} className={cn('scroll-mt-24', className)}>
+    <section id={id} className="scroll-mt-24">
         <Card>
             <CardHeader className="gap-3">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

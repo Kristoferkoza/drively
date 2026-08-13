@@ -114,68 +114,66 @@ export const PaymentComplaintAdminActions = ({
         submitDecision();
     };
 
-    const formContent = (
-        <form
-            method="post"
-            className="space-y-3"
-            onSubmit={handleSubmit}
-            noValidate
-        >
-            <div className="grid gap-3 md:grid-cols-2">
-                <PaymentComplaintDecisionFields
-                    complaintUuid={complaint.uuid}
-                    status={status}
-                    setStatus={setStatus}
-                    clearError={clearError}
-                />
-                <PaymentComplaintRefundAmountField
-                    complaintUuid={complaint.uuid}
-                    refundAmount={refundAmount}
-                    currency={complaint.currency}
-                    refundableAmount={complaint.refundableAmount}
-                    createRefund={createRefund}
-                    canCreateRefund={canCreateRefund}
-                    setRefundAmount={setRefundAmount}
-                    clearError={clearError}
-                />
-                <PaymentComplaintResolutionNoteField
-                    complaintUuid={complaint.uuid}
-                    resolutionNote={resolutionNote}
-                    setResolutionNote={setResolutionNote}
-                    clearError={clearError}
-                />
-            </div>
-            {canCreateRefund && (
-                <PaymentComplaintRefundToggle
-                    complaintUuid={complaint.uuid}
-                    createRefund={createRefund}
-                    currency={complaint.currency}
-                    refundableAmount={complaint.refundableAmount}
-                    setCreateRefund={setCreateRefund}
-                    setStatus={setStatus}
-                    clearError={clearError}
-                />
-            )}
-            {error && (
-                <p className="text-danger-text text-sm font-bold">{error}</p>
-            )}
-            <Button
-                type="submit"
-                disabled={isPending}
-                className="w-full sm:w-auto"
-            >
-                {isPending
-                    ? 'Zapisuję decyzję...'
-                    : createRefund
-                      ? 'Zapisz decyzję i utwórz zwrot'
-                      : 'Zapisz decyzję'}
-            </Button>
-        </form>
-    );
-
     return (
         <>
-            {formContent}
+            <form
+                method="post"
+                className="space-y-3"
+                onSubmit={handleSubmit}
+                noValidate
+            >
+                <div className="grid gap-3 md:grid-cols-2">
+                    <PaymentComplaintDecisionFields
+                        complaintUuid={complaint.uuid}
+                        status={status}
+                        setStatus={setStatus}
+                        clearError={clearError}
+                    />
+                    <PaymentComplaintRefundAmountField
+                        complaintUuid={complaint.uuid}
+                        refundAmount={refundAmount}
+                        currency={complaint.currency}
+                        refundableAmount={complaint.refundableAmount}
+                        createRefund={createRefund}
+                        canCreateRefund={canCreateRefund}
+                        setRefundAmount={setRefundAmount}
+                        clearError={clearError}
+                    />
+                    <PaymentComplaintResolutionNoteField
+                        complaintUuid={complaint.uuid}
+                        resolutionNote={resolutionNote}
+                        setResolutionNote={setResolutionNote}
+                        clearError={clearError}
+                    />
+                </div>
+                {canCreateRefund && (
+                    <PaymentComplaintRefundToggle
+                        complaintUuid={complaint.uuid}
+                        createRefund={createRefund}
+                        currency={complaint.currency}
+                        refundableAmount={complaint.refundableAmount}
+                        setCreateRefund={setCreateRefund}
+                        setStatus={setStatus}
+                        clearError={clearError}
+                    />
+                )}
+                {error && (
+                    <p className="text-danger-text text-sm font-bold">
+                        {error}
+                    </p>
+                )}
+                <Button
+                    type="submit"
+                    disabled={isPending}
+                    className="w-full sm:w-auto"
+                >
+                    {isPending
+                        ? 'Zapisuję decyzję...'
+                        : createRefund
+                          ? 'Zapisz decyzję i utwórz zwrot'
+                          : 'Zapisz decyzję'}
+                </Button>
+            </form>
             <AlertDialog
                 open={refundConfirmOpen}
                 onOpenChange={setRefundConfirmOpen}

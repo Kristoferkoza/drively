@@ -18,7 +18,6 @@ interface PaymentSectionCardProps {
     title: string;
     description: string;
     children: ReactNode;
-    className?: string;
     contentClassName?: string;
 }
 
@@ -27,10 +26,9 @@ export const PaymentSectionCard = ({
     title,
     description,
     children,
-    className,
     contentClassName,
 }: PaymentSectionCardProps) => (
-    <Card className={cn('bg-muted/30', className)}>
+    <Card>
         <CardHeader>
             <CardTitle className="text-base">
                 <IconText as="span" icon={Icon} size="sm" iconTone="default">
