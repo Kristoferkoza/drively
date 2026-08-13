@@ -57,7 +57,7 @@ export const FinanceOfferPanel = ({
             {accessibleLinks.map((item) => (
                 <Card key={item.title} className="h-full">
                     <CardHeader className="flex flex-row items-start gap-3 space-y-0">
-                        <BgIcon icon={item.icon} color="navy" />
+                        <BgIcon icon={item.icon} />
                         <div className="min-w-0 space-y-1">
                             <CardTitle className="text-base">
                                 {item.title}
