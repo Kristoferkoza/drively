@@ -6,6 +6,7 @@ import { BgIcon } from '@/components/BgIcon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { createNextPathHref } from '@/lib/auth/next-path';
 import { getPaymentPricingPath, publicRoutes } from '@/lib/routes';
 
 const theoryPricingPath = getPaymentPricingPath('theory');
@@ -30,9 +31,10 @@ export const GuestExamLimitState = () => (
             <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
                 <Button asChild>
                     <Link
-                        href={`/rejestracja?next=${encodeURIComponent(
+                        href={createNextPathHref(
+                            '/rejestracja',
                             theoryPricingPath,
-                        )}`}
+                        )}
                     >
                         Kontynuuj naukę
                     </Link>

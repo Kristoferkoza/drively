@@ -114,33 +114,28 @@ export const LegalDocument = ({
                         </div>
                     </aside>
 
-                    <div className="min-w-0">
-                        <div className="max-w-2xl space-y-12">
-                            {sections.map((section) => (
-                                <LegalSection
-                                    key={section.id}
-                                    section={section}
-                                />
-                            ))}
+                    <div className="max-w-2xl min-w-0 space-y-12">
+                        {sections.map((section) => (
+                            <LegalSection key={section.id} section={section} />
+                        ))}
 
-                            {/* Closing contact */}
-                            <div className="rounded-lg border border-blue-600/20 bg-blue-600/5 p-5 sm:p-6">
-                                <p className="font-heading text-lg font-bold tracking-tight">
-                                    Masz pytanie do tego dokumentu?
-                                </p>
-                                <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
-                                    Napisz do nas - odpowiemy i, jeśli trzeba,
-                                    poprawimy zapis tak, aby był jasny.
-                                </p>
-                                <a
-                                    href={`mailto:${BRAND_EMAIL}`}
-                                    className="focus-visible:focus-ring text-info-text mt-4 inline-block rounded-md font-bold"
-                                >
-                                    <IconText as="span" icon={Mail} size="sm">
-                                        {BRAND_EMAIL}
-                                    </IconText>
-                                </a>
-                            </div>
+                        {/* Closing contact */}
+                        <div className="rounded-lg border border-blue-600/20 bg-blue-600/5 p-5 sm:p-6">
+                            <p className="font-heading text-lg font-bold tracking-tight">
+                                Masz pytanie do tego dokumentu?
+                            </p>
+                            <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+                                Napisz do nas - odpowiemy i, jeśli trzeba,
+                                poprawimy zapis tak, aby był jasny.
+                            </p>
+                            <a
+                                href={`mailto:${BRAND_EMAIL}`}
+                                className="focus-visible:focus-ring text-info-text mt-4 inline-block rounded-md font-bold"
+                            >
+                                <IconText as="span" icon={Mail} size="sm">
+                                    {BRAND_EMAIL}
+                                </IconText>
+                            </a>
                         </div>
                     </div>
                 </div>

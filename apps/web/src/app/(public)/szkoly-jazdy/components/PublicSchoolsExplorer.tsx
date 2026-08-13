@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { List, MapIcon } from 'lucide-react';
 
@@ -20,18 +20,7 @@ export const PublicSchoolsExplorer = ({
     cities,
 }: PublicSchoolsExplorerProps) => {
     const [view, setView] = useState<ViewMode>('map');
-    const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(
-        null,
-    );
-
-    const selectedCity = useMemo(
-        () => cities.find((city) => city.citySlug === selectedCitySlug) ?? null,
-        [cities, selectedCitySlug],
-    );
-
-    const handleSelectCity = (city: PublicCity) => {
-        setSelectedCitySlug(city.citySlug);
-    };
+    const [selectedCity, setSelectedCity] = useState<PublicCity | null>(null);
 
     return (
         <Tabs
@@ -56,7 +45,7 @@ export const PublicSchoolsExplorer = ({
                 <SchoolsMapView
                     cities={cities}
                     selectedCity={selectedCity}
-                    onSelectCity={handleSelectCity}
+                    onSelectCity={setSelectedCity}
                 />
             </TabsContent>
             <TabsContent value="list" forceMount hidden={view !== 'list'}>

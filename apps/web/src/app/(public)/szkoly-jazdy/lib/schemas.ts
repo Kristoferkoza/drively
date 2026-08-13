@@ -7,24 +7,12 @@ import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 const slugSchema = z.string().min(1);
 
-const publicCityFeaturedSchoolSchema = z.object({
-    name: z.string().min(1),
-    slug: slugSchema,
-    rating: z.coerce.number().nullable().optional(),
-    reviewCount: z.coerce.number().int().nonnegative().optional().default(0),
-    isRegistryVerified: z.boolean().optional().default(false),
-});
-
 const publicCitySchema = z.object({
     city: z.string().min(1),
     citySlug: slugSchema,
     schoolCount: z.number().int().nonnegative(),
     lat: z.coerce.number().nullable().optional(),
     lng: z.coerce.number().nullable().optional(),
-    featuredSchools: z
-        .array(publicCityFeaturedSchoolSchema)
-        .optional()
-        .default([]),
 });
 
 export const publicCitiesSchema = z.array(publicCitySchema);

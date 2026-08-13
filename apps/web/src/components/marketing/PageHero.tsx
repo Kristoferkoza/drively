@@ -22,8 +22,6 @@ interface PageHeroProps {
      * padding and must NOT set this.
      */
     bleedTop?: boolean;
-    /** Disable the entrance animation (on by default, always reduced-motion-safe). */
-    noAnimation?: boolean;
 }
 
 /**
@@ -42,10 +40,8 @@ export const PageHero = ({
     footnote,
     preview,
     bleedTop = false,
-    noAnimation = false,
 }: PageHeroProps) => {
-    const animate = (delay?: string) =>
-        noAnimation ? undefined : `animate-landing-in${delay ?? ''}`;
+    const animate = (delay?: string) => `animate-landing-in${delay ?? ''}`;
 
     return (
         <section

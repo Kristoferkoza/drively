@@ -5,7 +5,6 @@ import { FeatureCard, PageHero, SectionIntro } from '@/components/marketing';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { SchoolLeadForm } from './components/SchoolLeadForm';
-import { normalizeLeadSource } from './lib/schemas';
 
 export const metadata = publicPageMetadata({
     title: 'Drively dla szkół jazdy, pozyskuj kursantów bez abonamentu',
@@ -88,7 +87,7 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
                 </div>
 
                 <div className="border-border bg-card rounded-md border p-6">
-                    <SchoolLeadForm source={normalizeLeadSource(source)} />
+                    <SchoolLeadForm source={source ?? ''} />
                 </div>
             </section>
         </div>

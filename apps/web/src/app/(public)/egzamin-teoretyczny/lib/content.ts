@@ -13,13 +13,13 @@ import {
     theoryExamPreviewFacts,
 } from '@/lib/theory-exam-facts';
 
-export type LearningStep = {
+type LearningStep = {
     icon: LucideIcon;
     title: string;
     description: string;
 };
 
-export type FaqItem = {
+type FaqItem = {
     question: string;
     answer: string;
 };

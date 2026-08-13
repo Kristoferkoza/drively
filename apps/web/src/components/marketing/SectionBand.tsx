@@ -8,7 +8,6 @@ interface SectionBandProps {
     /** Full-width background token; adjacent bands should differ. */
     background: SectionBandBackground;
     children: ReactNode;
-    id?: string;
     labelledBy?: string;
     /** Extra classes for the inner max-w content container. */
     className?: string;
@@ -25,12 +24,10 @@ interface SectionBandProps {
 export const SectionBand = ({
     background,
     children,
-    id,
     labelledBy,
     className,
 }: SectionBandProps) => (
     <section
-        id={id}
         aria-labelledby={labelledBy}
         className={cn(
             'relative left-1/2 w-screen -translate-x-1/2',

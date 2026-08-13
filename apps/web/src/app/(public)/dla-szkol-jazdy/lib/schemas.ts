@@ -98,7 +98,7 @@ export const schoolLeadSchema = z
         message: 'Napisz, w jakim mieście działacie.',
     });
 
-export type SchoolLeadFormValues = z.infer<typeof schoolLeadSchema>;
+type SchoolLeadFormValues = z.infer<typeof schoolLeadSchema>;
 
 /** Source from the inbound link; unknown falls back to organic. */
 export const normalizeLeadSource = (value: unknown): string => {

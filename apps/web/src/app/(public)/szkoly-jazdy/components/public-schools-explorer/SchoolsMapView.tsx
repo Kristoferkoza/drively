@@ -46,21 +46,19 @@ export const SchoolsMapView = ({
     };
 
     return (
-        <div className="space-y-4">
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-                <SchoolsMap
-                    ref={mapRef}
-                    markerCities={markerCities}
-                    selectedCity={selectedCity}
-                    onSelectCity={onSelectCity}
-                    onActivateCity={handleActivateCity}
-                />
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <SchoolsMap
+                ref={mapRef}
+                markerCities={markerCities}
+                selectedCity={selectedCity}
+                onSelectCity={onSelectCity}
+                onActivateCity={handleActivateCity}
+            />
 
-                <SelectedCityPanel
-                    city={selectedCity}
-                    markerCitiesCount={markerCities.length}
-                />
-            </div>
+            <SelectedCityPanel
+                city={selectedCity}
+                markerCitiesCount={markerCities.length}
+            />
         </div>
     );
 };
