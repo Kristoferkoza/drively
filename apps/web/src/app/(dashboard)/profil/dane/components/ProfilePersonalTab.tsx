@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { CheckboxFormField } from '@/components/form-fields';
+import { Card, CardContent } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
 import {
@@ -32,15 +33,6 @@ const toFormValues = (profile: UserProfile): UserProfileFormInput => ({
     birthDate: profile.birthDate,
     phone: profile.phone,
     confirmAccuracy: false,
-});
-
-const toProfileInput = (profile: UserProfileInput): UserProfileInput => ({
-    uuid: profile.uuid,
-    firstName: profile.firstName,
-    lastName: profile.lastName,
-    email: profile.email,
-    birthDate: profile.birthDate,
-    phone: profile.phone,
 });
 
 export const ProfilePersonalTab = ({
@@ -73,10 +65,8 @@ export const ProfilePersonalTab = ({
     };
 
     const handleSubmit = form.handleSubmit((values) => {
-        const payload = toProfileInput({ ...values, uuid: profile.uuid });
-
         startTransition(() => {
-            onSave(payload)
+            onSave({ ...values, uuid: profile.uuid })
                 .then((saved) => {
                     setProfile(saved);
                     form.reset(toFormValues(saved));
@@ -88,7 +78,7 @@ export const ProfilePersonalTab = ({
     });
 
     return (
-        <section aria-labelledby={titleId} className="space-y-6">
+        <Card marker aria-labelledby={titleId}>
             <ProfilePersonalHeader
                 titleId={titleId}
                 formId={formId}
@@ -98,48 +88,50 @@ export const ProfilePersonalTab = ({
                 onCancelEdit={cancelEdit}
             />
 
-            <Form {...form}>
-                <form
-                    method="post"
-                    id={formId}
-                    onSubmit={handleSubmit}
-                    className="space-y-6"
-                    aria-busy={disabled}
-                    noValidate
-                >
-                    <input type="hidden" {...form.register('uuid')} />
-                    <input type="hidden" {...form.register('email')} />
-
-                    <fieldset
-                        disabled={disabled}
-                        className="grid gap-4 sm:grid-cols-2"
+            <CardContent>
+                <Form {...form}>
+                    <form
+                        method="post"
+                        id={formId}
+                        onSubmit={handleSubmit}
+                        className="space-y-6"
+                        aria-busy={disabled}
+                        noValidate
                     >
-                        {isEditing ? (
-                            <ProfileEditableFields
+                        <input type="hidden" {...form.register('uuid')} />
+                        <input type="hidden" {...form.register('email')} />
+
+                        <fieldset
+                            disabled={disabled}
+                            className="grid gap-4 sm:grid-cols-2"
+                        >
+                            {isEditing ? (
+                                <ProfileEditableFields
+                                    control={form.control}
+                                    idPrefix={id}
+                                    email={profile.email}
+                                />
+                            ) : (
+                                <ProfileReadOnlyFields
+                                    idPrefix={id}
+                                    profile={profile}
+                                />
+                            )}
+                        </fieldset>
+
+                        {isEditing && (
+                            <CheckboxFormField
                                 control={form.control}
-                                idPrefix={id}
-                                email={profile.email}
-                            />
-                        ) : (
-                            <ProfileReadOnlyFields
-                                idPrefix={id}
-                                profile={profile}
+                                name="confirmAccuracy"
+                                label="Potwierdzam, że podane informacje są prawdziwe i aktualne."
+                                description="Bez tego potwierdzenia nie można zapisać zmian."
+                                disabled={disabled}
+                                submitValue={false}
                             />
                         )}
-                    </fieldset>
-
-                    {isEditing && (
-                        <CheckboxFormField
-                            control={form.control}
-                            name="confirmAccuracy"
-                            label="Potwierdzam, że podane informacje są prawdziwe i aktualne."
-                            description="Bez tego potwierdzenia nie można zapisać zmian."
-                            disabled={disabled}
-                            submitValue={false}
-                        />
-                    )}
-                </form>
-            </Form>
-        </section>
+                    </form>
+                </Form>
+            </CardContent>
+        </Card>
     );
 };
