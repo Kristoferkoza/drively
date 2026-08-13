@@ -1,3 +1,6 @@
+import { Receipt } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -17,8 +20,6 @@ import {
 } from '@/lib/payments/labels';
 import type { PaymentCheckoutSession } from '@/lib/payments/schemas';
 
-import { ProfilePaymentsEmptyState } from './ProfilePaymentsEmptyState';
-
 interface ProfilePaymentHistoryCardProps {
     sessions: PaymentCheckoutSession[];
 }
@@ -35,9 +36,12 @@ export const ProfilePaymentHistoryCard = ({
         </CardHeader>
         <CardContent className="space-y-3">
             {sessions.length === 0 ? (
-                <ProfilePaymentsEmptyState>
-                    Nie masz jeszcze żadnych płatności.
-                </ProfilePaymentsEmptyState>
+                <EmptyState
+                    icon={Receipt}
+                    title="Nie masz jeszcze żadnych płatności."
+                    titleAs="p"
+                    variant="inline"
+                />
             ) : (
                 sessions.map((session) => (
                     <article

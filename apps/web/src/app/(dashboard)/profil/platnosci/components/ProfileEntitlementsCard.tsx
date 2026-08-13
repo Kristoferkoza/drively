@@ -1,3 +1,6 @@
+import { KeyRound } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -13,8 +16,6 @@ import {
     paymentEntitlementStatusLabels,
 } from '@/lib/payments/labels';
 import type { PaymentEntitlement } from '@/lib/payments/schemas';
-
-import { ProfilePaymentsEmptyState } from './ProfilePaymentsEmptyState';
 
 interface ProfileEntitlementsCardProps {
     entitlements: PaymentEntitlement[];
@@ -33,9 +34,12 @@ export const ProfileEntitlementsCard = ({
         </CardHeader>
         <CardContent className="space-y-3">
             {entitlements.length === 0 ? (
-                <ProfilePaymentsEmptyState>
-                    Nie masz jeszcze płatnych dostępów.
-                </ProfilePaymentsEmptyState>
+                <EmptyState
+                    icon={KeyRound}
+                    title="Nie masz jeszcze płatnych dostępów."
+                    titleAs="p"
+                    variant="inline"
+                />
             ) : (
                 entitlements.map((entitlement) => (
                     <article

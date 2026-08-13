@@ -1,3 +1,6 @@
+import { Ticket } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -14,8 +17,6 @@ import {
     getPaymentPromotionRedemptionStatusVariant,
 } from '@/lib/payments/labels';
 import type { PaymentPromotionRedemption } from '@/lib/payments/schemas';
-
-import { ProfilePaymentsEmptyState } from './ProfilePaymentsEmptyState';
 
 interface ProfilePromotionRedemptionsCardProps {
     redemptions: PaymentPromotionRedemption[];
@@ -34,14 +35,17 @@ export const ProfilePromotionRedemptionsCard = ({
         </CardHeader>
         <CardContent className="space-y-3">
             {redemptions.length === 0 ? (
-                <ProfilePaymentsEmptyState>
-                    Nie wykorzystano jeszcze żadnego kodu.
-                </ProfilePaymentsEmptyState>
+                <EmptyState
+                    icon={Ticket}
+                    title="Nie wykorzystano jeszcze żadnego kodu."
+                    titleAs="p"
+                    variant="inline"
+                />
             ) : (
                 redemptions.map((redemption) => (
                     <article
                         key={redemption.uuid}
-                        className="flex flex-col gap-3 rounded-lg border p-4 lg:flex-row lg:items-center lg:justify-between"
+                        className="flex flex-col gap-3 rounded-md border p-4 lg:flex-row lg:items-center lg:justify-between"
                     >
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">

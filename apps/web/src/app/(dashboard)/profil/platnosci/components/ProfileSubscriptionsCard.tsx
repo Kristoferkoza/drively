@@ -1,3 +1,6 @@
+import { RefreshCw } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -13,7 +16,6 @@ import { paymentSubscriptionStatusLabels } from '@/lib/payments/labels';
 import type { PaymentSubscription } from '@/lib/payments/schemas';
 
 import { CancelSubscriptionButton } from './CancelSubscriptionButton';
-import { ProfilePaymentsEmptyState } from './ProfilePaymentsEmptyState';
 
 interface ProfileSubscriptionsCardProps {
     subscriptions: PaymentSubscription[];
@@ -32,9 +34,12 @@ export const ProfileSubscriptionsCard = ({
         </CardHeader>
         <CardContent className="space-y-3">
             {subscriptions.length === 0 ? (
-                <ProfilePaymentsEmptyState>
-                    Nie masz aktywnych subskrypcji.
-                </ProfilePaymentsEmptyState>
+                <EmptyState
+                    icon={RefreshCw}
+                    title="Nie masz aktywnych subskrypcji."
+                    titleAs="p"
+                    variant="inline"
+                />
             ) : (
                 subscriptions.map((subscription) => (
                     <article
