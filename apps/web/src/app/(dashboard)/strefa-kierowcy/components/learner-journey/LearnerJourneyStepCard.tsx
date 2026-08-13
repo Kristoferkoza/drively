@@ -60,9 +60,7 @@ export const LearnerJourneyStepCard = ({
                 </div>
 
                 <div className="space-y-2">
-                    <CardTitle className="text-balance">
-                        {step.title}
-                    </CardTitle>
+                    <CardTitle className="text-balance">{step.title}</CardTitle>
                     <p className="text-muted-foreground text-sm">
                         {step.description}
                     </p>
