@@ -4,6 +4,14 @@ import { EmptyState } from '@/components/EmptyState';
 import { StaticTable, createColumn } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
+import {
+    Card,
+    CardAction,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 
 import { formatMoney } from '@/lib/formatters/money';
 
@@ -81,41 +89,41 @@ export const InstructorSettlementsCard = ({
         : baseColumns;
 
     return (
-        <div className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-1">
-                    <h2 className="font-heading text-sm font-bold">
-                        Rozliczenie instruktorów
-                    </h2>
-                    <p className="text-muted-foreground text-xs">
-                        Zrealizowane jazdy od{' '}
-                        <DateTime date={settlements.dateFrom} format="date" />{' '}
-                        do <DateTime date={settlements.dateTo} format="date" />.
-                    </p>
-                </div>
-                <Badge variant="secondary" className="tabular-nums">
-                    Razem: {settlements.totalHours} h
-                    {settlements.showAmounts && settlements.totalAmount !== null
-                        ? ` · ${formatMoney(settlements.totalAmount)}`
-                        : ''}
-                </Badge>
-            </div>
-
-            {settlements.rows.length === 0 ? (
-                <EmptyState
-                    icon={Wallet}
-                    title="Brak zrealizowanych jazd w tym okresie"
-                    description="Rozliczenie obejmuje jazdy zakończone, nie zaplanowane."
-                    variant="inline"
-                />
-            ) : (
-                <StaticTable
-                    data={settlements.rows}
-                    columns={columns}
-                    caption="Godziny i należności instruktorów"
-                    getRowKey={(row) => row.instructorUuid}
-                />
-            )}
-        </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>Rozliczenie instruktorów</CardTitle>
+                <CardDescription>
+                    Zrealizowane jazdy od{' '}
+                    <DateTime date={settlements.dateFrom} format="date" /> do{' '}
+                    <DateTime date={settlements.dateTo} format="date" />.
+                </CardDescription>
+                <CardAction>
+                    <Badge variant="secondary" className="tabular-nums">
+                        Razem: {settlements.totalHours} h
+                        {settlements.showAmounts &&
+                        settlements.totalAmount !== null
+                            ? ` · ${formatMoney(settlements.totalAmount)}`
+                            : ''}
+                    </Badge>
+                </CardAction>
+            </CardHeader>
+            <CardContent>
+                {settlements.rows.length === 0 ? (
+                    <EmptyState
+                        icon={Wallet}
+                        title="Brak zrealizowanych jazd w tym okresie"
+                        description="Rozliczenie obejmuje jazdy zakończone, nie zaplanowane."
+                        variant="inline"
+                    />
+                ) : (
+                    <StaticTable
+                        data={settlements.rows}
+                        columns={columns}
+                        caption="Godziny i należności instruktorów"
+                        getRowKey={(row) => row.instructorUuid}
+                    />
+                )}
+            </CardContent>
+        </Card>
     );
 };
