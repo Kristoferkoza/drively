@@ -97,7 +97,7 @@ export const EnrollmentDocumentationCardDocument = ({
         },
         {
             label: 'Suma jednostek praktycznych',
-            value: formatTotalPracticeUnits(card.totals.totalPracticeUnits),
+            value: formatPracticeHours(card.totals.totalPracticeUnits),
         },
         {
             label: 'Suma kilometrów',
@@ -194,7 +194,7 @@ export const EnrollmentDocumentationCardDocument = ({
                                         )}
                                     </td>
                                     <td>
-                                        {formatTotalPracticeUnits(
+                                        {formatPracticeHours(
                                             item.practiceUnits,
                                         )}
                                     </td>
