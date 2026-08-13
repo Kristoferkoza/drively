@@ -3,12 +3,19 @@ import type { LucideIcon } from 'lucide-react';
 import { SignTile } from '@/components/brand';
 
 interface StepCardProps {
+    /** Ordinal shown as a faded watermark, e.g. "01". */
     stepNumber: string;
     title: string;
     description: string;
     icon: LucideIcon;
 }
 
+/**
+ * One numbered step in a "how it works" sequence: a SignTile icon, a faded
+ * ordinal watermark, a title and a description. Meant for a divided row so the
+ * steps read as one connected sequence. Shared by every logged-out page that
+ * explains a process.
+ */
 export const StepCard = ({
     stepNumber,
     title,

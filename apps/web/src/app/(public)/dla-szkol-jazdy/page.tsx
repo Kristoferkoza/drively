@@ -1,3 +1,7 @@
+import { LayoutDashboard, UserCheck, Workflow } from 'lucide-react';
+
+import { FeatureCard, PageHero, SectionIntro } from '@/components/marketing';
+
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { SchoolLeadForm } from './components/SchoolLeadForm';
@@ -12,16 +16,22 @@ export const metadata = publicPageMetadata({
 
 const PROMISES = [
     {
+        icon: UserCheck,
         title: 'Kursanci, nie leady do odkupienia',
-        body: 'Kursant znajduje Waszą szkołę w wyszukiwarce, porównuje ofertę i kupuje kurs. Płacicie prowizję od ceny opłaconego kursu, nie za kliknięcia i nie z góry.',
+        description:
+            'Kursant znajduje Waszą szkołę w wyszukiwarce, porównuje ofertę i kupuje kurs. Płacicie prowizję od ceny opłaconego kursu, nie za kliknięcia i nie z góry.',
     },
     {
+        icon: LayoutDashboard,
         title: 'System szkoły za 0 zł',
-        body: 'Kalendarz jazd, kursanci, dokumentacja, płatności i rozliczenia instruktorów w jednym miejscu. Bez abonamentu, także jeśli kursanta pozyskaliście sami.',
+        description:
+            'Kalendarz jazd, kursanci, dokumentacja, płatności i rozliczenia instruktorów w jednym miejscu. Bez abonamentu, także jeśli kursanta pozyskaliście sami.',
     },
     {
+        icon: Workflow,
         title: 'Koniec przepisywania danych',
-        body: 'Oferta, zapis, płatność, kalendarz i dokumenty to jeden obieg. Nie przenosicie tych samych danych między zeszytem, arkuszem i telefonem.',
+        description:
+            'Oferta, zapis, płatność, kalendarz i dokumenty to jeden obieg. Nie przenosicie tych samych danych między zeszytem, arkuszem i telefonem.',
     },
 ];
 
@@ -33,35 +43,30 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
     const { source } = await searchParams;
 
     return (
-        <div className="mx-auto max-w-5xl space-y-12">
-            <header className="max-w-2xl space-y-4">
-                <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-                    Pozyskuj kursantów bez abonamentu
-                </h1>
-                <p className="text-muted-foreground text-lg">
-                    Drively łączy marketplace kursów prawa jazdy z bezpłatnym
-                    systemem do prowadzenia szkoły. Startujemy w Warszawie i
-                    Toruniu, szukamy szkół, które wejdą w to z nami od początku.
-                </p>
-            </header>
+        <div className="space-y-12">
+            <PageHero
+                bleedTop
+                eyebrow="Dla szkół jazdy"
+                title="Pozyskuj kursantów bez abonamentu"
+                lede="Drively łączy marketplace kursów prawa jazdy z bezpłatnym systemem do prowadzenia szkoły. Startujemy w Warszawie i Toruniu, szukamy szkół, które wejdą w to z nami od początku."
+            />
 
-            <section
-                aria-label="Co daje Drively szkole"
-                className="grid gap-6 sm:grid-cols-3"
-            >
-                {PROMISES.map((promise) => (
-                    <article
-                        key={promise.title}
-                        className="border-border bg-card space-y-2 rounded-md border p-5"
-                    >
-                        <h2 className="font-heading font-bold">
-                            {promise.title}
-                        </h2>
-                        <p className="text-muted-foreground text-sm">
-                            {promise.body}
-                        </p>
-                    </article>
-                ))}
+            <section aria-labelledby="promises-heading" className="space-y-8">
+                <SectionIntro
+                    align="left"
+                    titleId="promises-heading"
+                    title="Co daje Drively szkole"
+                />
+                <div className="grid gap-6 sm:grid-cols-3">
+                    {PROMISES.map((promise) => (
+                        <FeatureCard
+                            key={promise.title}
+                            icon={promise.icon}
+                            title={promise.title}
+                            description={promise.description}
+                        />
+                    ))}
+                </div>
             </section>
 
             <section className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">

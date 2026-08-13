@@ -2,10 +2,8 @@ import Link from 'next/link';
 
 import { ArrowRight, Check } from 'lucide-react';
 
-import { SectionEyebrow } from '@/components/brand';
+import { ExamPreview, PageHero } from '@/components/marketing';
 import { Button } from '@/components/ui/button';
-
-import { HeroExamCard } from './HeroExamCard';
 
 const trustPoints = [
     'Pełna baza pytań WORD',
@@ -13,65 +11,69 @@ const trustPoints = [
     'Harmonogram jazd i postęp',
 ];
 
+const heroExamPreview = {
+    meta: 'Pytanie 7 z 32 · Znaki i przepisy',
+    progress: 7 / 32,
+    timer: '24:12',
+    question:
+        'Czy zabrania się wyprzedzania pojazdu silnikowego bezpośrednio przed przejściem dla pieszych i na nim?',
+    answers: [
+        { text: 'Tak', correct: true },
+        { text: 'Nie' },
+        { text: 'Tylko w obszarze zabudowanym' },
+    ],
+    facts: [
+        { label: 'Czas na egzamin', value: '25 min' },
+        { label: 'Liczba pytań', value: '32' },
+        { label: 'Próg zaliczenia', value: '68 / 74 pkt' },
+    ],
+};
+
 export const HeroSection = () => (
-    <section className="bg-sky">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-6 py-14 sm:py-20 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-16 lg:px-16 lg:py-24">
-            <div className="max-w-xl">
-                <div className="animate-landing-in mb-6">
-                    <SectionEyebrow>
-                        Platforma do nauki na prawo jazdy
-                    </SectionEyebrow>
-                </div>
-
-                <h1 className="font-heading animate-landing-in-d1 text-foreground mb-6 text-4xl font-bold tracking-tight text-balance md:text-5xl">
-                    Zdobądź prawo jazdy -{' '}
-                    <span className="text-info-text">
-                        wszystko w jednym miejscu.
-                    </span>
-                </h1>
-
-                <p className="animate-landing-in-d2 text-muted-foreground mb-8 max-w-lg text-lg text-pretty">
-                    Teoria z oficjalną bazą pytań WORD, wybór szkoły i kursu,
-                    harmonogram jazd i postęp nauki - od pierwszego pytania po
-                    odbiór prawa jazdy.
-                </p>
-
-                <div className="animate-landing-in-d2 flex flex-col gap-3 sm:flex-row">
-                    <Button asChild icon={ArrowRight} iconPosition="end">
-                        <Link href="/rejestracja">Załóż darmowe konto</Link>
-                    </Button>
-
-                    <Button variant="outline" asChild>
-                        <Link href="/egzamin-teoretyczny">
-                            Sprawdź egzamin teoretyczny
-                        </Link>
-                    </Button>
-                </div>
-
-                <ul className="animate-landing-in-d3 mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-blue-600/10 pt-7">
-                    {trustPoints.map((point) => (
-                        <li
-                            key={point}
-                            className="text-muted-foreground flex items-center gap-2 text-sm"
+    <PageHero
+        eyebrow="Platforma do nauki na prawo jazdy"
+        title={
+            <>
+                Zdobądź prawo jazdy -{' '}
+                <span className="text-info-text">
+                    wszystko w jednym miejscu.
+                </span>
+            </>
+        }
+        lede="Teoria z oficjalną bazą pytań WORD, wybór szkoły i kursu, harmonogram jazd i postęp nauki - od pierwszego pytania po odbiór prawa jazdy."
+        actions={
+            <>
+                <Button asChild icon={ArrowRight} iconPosition="end">
+                    <Link href="/rejestracja">Załóż darmowe konto</Link>
+                </Button>
+                <Button variant="outline" asChild>
+                    <Link href="/egzamin-teoretyczny">
+                        Sprawdź egzamin teoretyczny
+                    </Link>
+                </Button>
+            </>
+        }
+        footnote={
+            <ul className="flex flex-wrap gap-x-6 gap-y-3 border-t border-blue-600/10 pt-7">
+                {trustPoints.map((point) => (
+                    <li
+                        key={point}
+                        className="text-muted-foreground flex items-center gap-2 text-sm"
+                    >
+                        <span
+                            className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-600/10"
+                            aria-hidden="true"
                         >
-                            <span
-                                className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-600/10"
-                                aria-hidden="true"
-                            >
-                                <Check
-                                    className="text-info-text size-3"
-                                    strokeWidth={3}
-                                />
-                            </span>
-                            {point}
-                        </li>
-                    ))}
-                </ul>
-            </div>
-
-            <div className="justify-self-center lg:justify-self-end">
-                <HeroExamCard />
-            </div>
-        </div>
-    </section>
+                            <Check
+                                className="text-info-text size-3"
+                                strokeWidth={3}
+                            />
+                        </span>
+                        {point}
+                    </li>
+                ))}
+            </ul>
+        }
+        preview={<ExamPreview {...heroExamPreview} />}
+    />
 );

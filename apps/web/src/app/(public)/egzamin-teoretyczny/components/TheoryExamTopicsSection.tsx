@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { BookOpenCheck, LockKeyhole } from 'lucide-react';
 
-import { SectionEyebrow } from '@/components/brand';
+import { SectionBand, SectionIntro } from '@/components/marketing';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -14,23 +14,19 @@ import { CheckItem } from './CheckItem';
 const theoryPricingPath = getPaymentPricingPath('theory');
 
 export const TheoryExamTopicsSection = () => (
-    <section
-        aria-labelledby="exam-topics-heading"
+    <SectionBand
+        background="muted"
+        labelledBy="exam-topics-heading"
         className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(280px,380px)] lg:items-start"
     >
         <div className="space-y-4">
-            <SectionEyebrow>Zakres teorii</SectionEyebrow>
-            <h2
-                id="exam-topics-heading"
-                className="font-heading text-3xl font-bold tracking-tight text-balance"
-            >
-                Egzamin sprawdza nie tylko znaki, ale też decyzje na drodze
-            </h2>
-            <p className="text-muted-foreground max-w-2xl text-pretty">
-                Dobre przygotowanie powinno obejmować zasady ruchu,
-                pierwszeństwo, bezpieczeństwo, sytuacje awaryjne i pytania
-                specjalistyczne dla wybranej kategorii.
-            </p>
+            <SectionIntro
+                align="left"
+                eyebrow="Zakres teorii"
+                titleId="exam-topics-heading"
+                title="Egzamin sprawdza nie tylko znaki, ale też decyzje na drodze"
+                description="Dobre przygotowanie powinno obejmować zasady ruchu, pierwszeństwo, bezpieczeństwo, sytuacje awaryjne i pytania specjalistyczne dla wybranej kategorii."
+            />
 
             <ul className="grid gap-3 pt-2 text-sm sm:grid-cols-2">
                 <CheckItem>Znaki i sygnały drogowe</CheckItem>
@@ -79,5 +75,5 @@ export const TheoryExamTopicsSection = () => (
                 </Button>
             </CardContent>
         </Card>
-    </section>
+    </SectionBand>
 );

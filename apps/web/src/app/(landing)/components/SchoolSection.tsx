@@ -1,11 +1,9 @@
 import { BarChart3, Calendar, Users, type LucideIcon } from 'lucide-react';
 
-import { SignTile } from '@/components/brand';
+import { FeatureCard, SectionIntro } from '@/components/marketing';
 import { Button } from '@/components/ui/button';
 
 import { BRAND_EMAIL } from '@/lib/brand';
-
-import { SectionHeader } from './SectionHeader';
 
 interface Benefit {
     icon: LucideIcon;
@@ -37,7 +35,7 @@ const benefits: Benefit[] = [
 export const SchoolSection = () => (
     <section id="dla-szkol" className="bg-ink px-10 py-24 lg:px-16">
         <div className="mx-auto max-w-6xl">
-            <SectionHeader
+            <SectionIntro
                 onInk
                 eyebrow="Dla szkół jazdy"
                 title="Zarządzaj szkołą, nie papierkową robotą"
@@ -46,21 +44,13 @@ export const SchoolSection = () => (
 
             <div className="mt-14 grid gap-4 md:grid-cols-3">
                 {benefits.map(({ icon, title, description }) => (
-                    <div
+                    <FeatureCard
                         key={title}
-                        className="rounded-lg border border-white/10 bg-white/5 p-6 transition-colors hover:border-white/20 hover:bg-white/[0.07]"
-                    >
-                        <SignTile
-                            icon={icon}
-                            variant="onInk"
-                            size="md"
-                            className="mb-4"
-                        />
-                        <h3 className="font-heading mb-2 font-bold text-white">
-                            {title}
-                        </h3>
-                        <p className="text-sm text-white/60">{description}</p>
-                    </div>
+                        icon={icon}
+                        title={title}
+                        description={description}
+                        onInk
+                    />
                 ))}
             </div>
 

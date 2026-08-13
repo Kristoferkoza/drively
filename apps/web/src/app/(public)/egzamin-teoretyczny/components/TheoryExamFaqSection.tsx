@@ -1,21 +1,23 @@
 import { FileQuestion } from 'lucide-react';
 
-import { SectionEyebrow } from '@/components/brand';
+import { SectionBand, SectionIntro } from '@/components/marketing';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { faqItems } from '../lib/content';
 
 export const TheoryExamFaqSection = () => (
-    <section aria-labelledby="faq-heading" className="space-y-8">
-        <div className="max-w-2xl space-y-4">
-            <SectionEyebrow>Najczęstsze pytania</SectionEyebrow>
-            <h2
-                id="faq-heading"
-                className="font-heading text-3xl font-bold tracking-tight text-balance"
-            >
-                Krótko o egzaminie teoretycznym
-            </h2>
-        </div>
+    <SectionBand
+        background="surface"
+        labelledBy="faq-heading"
+        className="space-y-8"
+    >
+        <SectionIntro
+            align="left"
+            className="max-w-2xl"
+            eyebrow="Najczęstsze pytania"
+            titleId="faq-heading"
+            title="Krótko o egzaminie teoretycznym"
+        />
 
         <div className="grid gap-4 md:grid-cols-3">
             {faqItems.map(({ question, answer }) => (
@@ -35,5 +37,5 @@ export const TheoryExamFaqSection = () => (
                 </Card>
             ))}
         </div>
-    </section>
+    </SectionBand>
 );

@@ -22,10 +22,7 @@ export const metadata = publicPageMetadata({
 
 const LandingPage = async () => {
     const currentUser = await getCurrentUserOptional();
-
-    if (currentUser) {
-        redirect('/strona-glowna');
-    }
+    if (currentUser) redirect('/strona-glowna');
 
     return (
         <PublicSiteShell

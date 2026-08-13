@@ -1,7 +1,6 @@
 import { Award, BookOpen, UserPlus, type LucideIcon } from 'lucide-react';
 
-import { SectionHeader } from './SectionHeader';
-import { StepCard } from './StepCard';
+import { SectionIntro, StepSequence } from '@/components/marketing';
 
 interface Step {
     title: string;
@@ -36,24 +35,13 @@ export const HowItWorksSection = () => (
         className="bg-surface px-10 py-24 lg:px-16"
         aria-labelledby="how-it-works-title"
     >
-        <SectionHeader
+        <SectionIntro
             titleId="how-it-works-title"
             eyebrow="Jak to działa?"
             title="Trzy kroki do prawa jazdy"
             description="Zacznij w kilka sekund - bez karty kredytowej, bez zobowiązań."
         />
 
-        <ol className="divide-border mx-auto mt-14 grid max-w-5xl grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0">
-            {steps.map(({ title, description, icon }, index) => (
-                <li key={title} aria-label={`Krok ${index + 1}: ${title}`}>
-                    <StepCard
-                        stepNumber={String(index + 1).padStart(2, '0')}
-                        title={title}
-                        description={description}
-                        icon={icon}
-                    />
-                </li>
-            ))}
-        </ol>
+        <StepSequence steps={steps} className="mx-auto mt-14 max-w-5xl" />
     </section>
 );

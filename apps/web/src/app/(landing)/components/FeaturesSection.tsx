@@ -8,8 +8,7 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 
-import { FeatureCard } from './FeatureCard';
-import { SectionHeader } from './SectionHeader';
+import { FeatureCard, SectionIntro } from '@/components/marketing';
 
 interface Feature {
     icon: LucideIcon;
@@ -63,7 +62,7 @@ export const FeaturesSection = () => (
         className="bg-muted px-10 py-24 lg:px-16"
         aria-labelledby="features-title"
     >
-        <SectionHeader
+        <SectionIntro
             titleId="features-title"
             eyebrow="Funkcje"
             title="Wszystko, czego potrzebujesz"

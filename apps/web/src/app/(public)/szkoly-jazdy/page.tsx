@@ -1,4 +1,5 @@
 import { EmptyState } from '@/components/EmptyState';
+import { PageHero } from '@/components/marketing';
 
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
@@ -19,15 +20,12 @@ const PublicCitiesPage = async () => {
 
     return (
         <div className="space-y-8">
-            <div className="max-w-2xl space-y-2">
-                <h1 className="font-heading text-3xl font-bold tracking-tight">
-                    Znajdź szkołę jazdy
-                </h1>
-                <p className="text-muted-foreground">
-                    Wybierz miasto na mapie lub przejdź do listy, aby zobaczyć
-                    szkoły jazdy dostępne w Drively.
-                </p>
-            </div>
+            <PageHero
+                bleedTop
+                eyebrow="Katalog szkół jazdy"
+                title="Znajdź szkołę jazdy"
+                lede="Wybierz miasto na mapie lub przejdź do listy, aby zobaczyć szkoły jazdy dostępne w Drively."
+            />
 
             {cities.length === 0 ? (
                 <EmptyState

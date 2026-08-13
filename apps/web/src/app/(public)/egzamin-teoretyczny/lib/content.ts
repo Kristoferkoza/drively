@@ -1,20 +1,20 @@
-import { Clock3, ShieldCheck, Target, type LucideIcon } from 'lucide-react';
+import {
+    ClipboardCheck,
+    GraduationCap,
+    LineChart,
+    type LucideIcon,
+} from 'lucide-react';
 
 import { BRAND_NAME } from '@/lib/brand';
 import { publicRoutes } from '@/lib/routes';
 import { absoluteUrl } from '@/lib/site-origin';
 
-export type ExamFact = {
+type ExamFact = {
     label: string;
     value: string;
 };
 
 export type LearningStep = {
-    title: string;
-    description: string;
-};
-
-export type FeatureCard = {
     icon: LucideIcon;
     title: string;
     description: string;
@@ -25,54 +25,44 @@ export type FaqItem = {
     answer: string;
 };
 
-export const examFacts: ExamFact[] = [
+const examFacts: ExamFact[] = [
     { label: 'Czas na egzamin', value: '25 min' },
     { label: 'Liczba pytań', value: '32' },
     { label: 'Próg zaliczenia', value: '68 / 74 pkt' },
 ];
 
-export const benefits = [
-    'Zobaczysz format podobny do prawdziwego egzaminu teoretycznego.',
-    'Sprawdzisz, które obszary wymagają powtórki przed dalszą nauką.',
-    'Po zakończeniu łatwo przejdziesz do konta i pełnego planu nauki.',
-];
+export const examPreview = {
+    meta: 'Pytanie 7 z 32 · część specjalistyczna',
+    progress: 7 / 32,
+    timer: '18:42',
+    question:
+        'Czy kierujący pojazdem powinien zachować szczególną ostrożność podczas zbliżania się do przejścia dla pieszych?',
+    answers: [
+        { text: 'Tak', correct: true },
+        { text: 'Nie' },
+        { text: 'Tylko poza obszarem zabudowanym' },
+    ],
+    facts: examFacts,
+};
 
 export const learningSteps: LearningStep[] = [
     {
+        icon: ClipboardCheck,
         title: 'Rozwiąż próbny egzamin',
         description:
-            'Przejdź przez pytania w trybie zbliżonym do egzaminu państwowego i sprawdź swój aktualny poziom.',
+            'Przejdź przez pytania w formacie zbliżonym do egzaminu WORD. Bez logowania, bez opłat.',
     },
     {
-        title: 'Zobacz wynik i kolejne kroki',
+        icon: LineChart,
+        title: 'Poznaj wynik od razu',
         description:
-            'Po teście dostaniesz jasny sygnał, czy jesteś blisko zdania, czy warto wrócić do konkretnych tematów.',
+            'Od razu widzisz, ile brakuje do zdania i które tematy warto powtórzyć.',
     },
     {
-        title: 'Kontynuuj naukę z planem',
+        icon: GraduationCap,
+        title: 'Załóż konto i ucz się dalej',
         description:
-            'Po utworzeniu konta możesz przejść do pełnej teorii, historii podejść i materiałów dostępnych w subskrypcji.',
-    },
-];
-
-export const featureCards: FeatureCard[] = [
-    {
-        icon: Clock3,
-        title: 'Realistyczny rytm pracy',
-        description:
-            'Poznasz limit czasu, punktację i strukturę pytań, zanim rozpoczniesz właściwy test.',
-    },
-    {
-        icon: Target,
-        title: 'Jasny cel po teście',
-        description:
-            'Po wyniku łatwiej zdecydować, czy powtórzyć teorię, założyć konto albo odblokować pełny dostęp.',
-    },
-    {
-        icon: ShieldCheck,
-        title: 'Bez presji i bez zobowiązań',
-        description:
-            'Możesz sprawdzić formę egzaminu zanim zdecydujesz, czy chcesz kontynuować naukę w aplikacji.',
+            'Konto zapisuje Twoje wyniki i odblokowuje pełną teorię, powtórki oraz historię błędów w subskrypcji.',
     },
 ];
 
