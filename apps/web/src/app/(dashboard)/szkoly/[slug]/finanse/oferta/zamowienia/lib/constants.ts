@@ -4,8 +4,6 @@ import type { BadgeVariant } from '@/components/ui/badge';
 import {
     SCHOOL_SERVICE_FULFILLMENT_OPTIONS,
     SCHOOL_SERVICE_TYPE_OPTIONS,
-    type SchoolServiceFulfillmentType,
-    type SchoolServiceType,
 } from '@/lib/school-services';
 
 import type {
@@ -63,11 +61,3 @@ export const getSchoolServiceOrderFulfillmentStatusVariant = (
     if (status === 'CANCELLED') return 'destructive';
     return 'pending';
 };
-
-export const getSchoolServiceOrderServiceTypeLabel = (
-    type: SchoolServiceType,
-): string => getOptionLabel(schoolServiceOrderServiceTypeOptions, type);
-
-export const getSchoolServiceOrderFulfillmentTypeLabel = (
-    type: SchoolServiceFulfillmentType,
-): string => getOptionLabel(schoolServiceOrderFulfillmentTypeOptions, type);

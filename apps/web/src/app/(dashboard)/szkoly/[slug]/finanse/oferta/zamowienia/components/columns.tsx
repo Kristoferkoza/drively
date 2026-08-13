@@ -3,11 +3,11 @@ import { Badge } from '@/components/ui/badge';
 
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
-
 import {
-    getSchoolServiceOrderFulfillmentTypeLabel,
-    getSchoolServiceOrderServiceTypeLabel,
-} from '../lib/constants';
+    getSchoolServiceFulfillmentLabel,
+    getSchoolServiceTypeLabel,
+} from '@/lib/school-services';
+
 import type { SchoolServiceOrder } from '../lib/schemas';
 import { ServiceOrderFulfillmentDialog } from './ServiceOrderFulfillmentDialog';
 import {
@@ -41,10 +41,8 @@ export const getServiceOrderColumns = ({
             <div className="space-y-1">
                 <div className="font-bold">{order.serviceName}</div>
                 <div className="text-muted-foreground text-xs">
-                    {getSchoolServiceOrderServiceTypeLabel(order.serviceType)} ·{' '}
-                    {getSchoolServiceOrderFulfillmentTypeLabel(
-                        order.fulfillmentType,
-                    )}
+                    {getSchoolServiceTypeLabel(order.serviceType)} ·{' '}
+                    {getSchoolServiceFulfillmentLabel(order.fulfillmentType)}
                 </div>
                 {order.drivingHourBalanceUuid && (
                     <Badge variant="secondary">Saldo godzin</Badge>

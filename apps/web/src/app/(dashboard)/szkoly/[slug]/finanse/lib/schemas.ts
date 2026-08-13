@@ -81,8 +81,6 @@ const financePayoutSchema = z.object({
     notes: z.string(),
 });
 
-const financeLastPayoutSchema = financePayoutSchema;
-
 const financeSettlementSchema = z.object({
     sellerAccountUuid: z.uuid().nullable(),
     sellerName: z.string(),
@@ -101,7 +99,7 @@ const financeSettlementSchema = z.object({
     providerPaidAmount: z.number().int().min(0),
     providerScheduledAmount: z.number().int().min(0),
     providerPendingAmount: z.number().int().min(0),
-    lastProviderPayout: financeLastPayoutSchema.nullable(),
+    lastProviderPayout: financePayoutSchema.nullable(),
 });
 
 const financeSettlementTransactionSchema = z.object({

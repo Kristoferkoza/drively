@@ -17,6 +17,4 @@ export {
     schoolServiceDiscountRuleSchema,
     schoolServiceFulfillmentTypeSchema,
     schoolServiceTypeSchema,
-    type SchoolServiceFulfillmentType,
-    type SchoolServiceType,
 } from './schemas';
