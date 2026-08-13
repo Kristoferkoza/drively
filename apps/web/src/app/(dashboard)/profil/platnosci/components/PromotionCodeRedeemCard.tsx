@@ -14,16 +14,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+import { getPaymentPromotionRedemptionStatusLabel } from '@/lib/payments/labels';
 import type { PaymentPromotionRedemption } from '@/lib/payments/schemas';
-
-const REDEMPTION_STATUS_LABELS: Record<
-    PaymentPromotionRedemption['status'],
-    string
-> = {
-    APPLIED: 'Zastosowany',
-    REDEEMED: 'Wykorzystany',
-    CANCELLED: 'Anulowany',
-};
 
 export const PromotionCodeRedeemCard = () => {
     const router = useRouter();
@@ -130,14 +122,15 @@ export const PromotionCodeRedeemCard = () => {
                         </p>
                     )}
                     {redemption && (
-                        <div className="rounded-lg border p-3 text-sm">
+                        <div className="rounded-md border p-3 text-sm">
                             <p className="font-bold">
                                 {redemption.promotionName}
                             </p>
                             <p className="text-muted-foreground">
                                 Status:{' '}
-                                {REDEMPTION_STATUS_LABELS[redemption.status] ??
-                                    redemption.status}{' '}
+                                {getPaymentPromotionRedemptionStatusLabel(
+                                    redemption.status,
+                                )}{' '}
                                 · kod: {redemption.promotionCode}
                             </p>
                         </div>
