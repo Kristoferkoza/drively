@@ -28,8 +28,12 @@ interface DeleteReminderButtonProps {
 export const DeleteReminderButton = ({ action }: DeleteReminderButtonProps) => (
     <AlertDialog>
         <AlertDialogTrigger asChild>
-            <Button type="button" variant="ghost" className="w-full sm:w-auto">
-                <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+            <Button
+                type="button"
+                variant="ghost"
+                icon={Trash2}
+                className="w-full sm:w-auto"
+            >
                 Usuń
             </Button>
         </AlertDialogTrigger>
