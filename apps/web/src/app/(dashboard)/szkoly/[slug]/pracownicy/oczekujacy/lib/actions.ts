@@ -1,6 +1,7 @@
 'use server';
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
+import { parseApiErrorMessage } from '@/lib/api-errors';
 import { schoolRoutes } from '@/lib/routes';
 import type { WorkPermissionPresetKey } from '@/lib/work-permissions';
 import { api } from '@/server';
@@ -22,24 +23,6 @@ const getStaffRequestPaths = (schoolSlug: string) => [
     schoolRoutes.staffRequests.format({ schoolSlug }),
 ];
 
-// A refused grant has a reason worth reading, "nie możesz nadać uprawnień,
-// których sam nie masz: Finanse" tells the admin what to do next, while a
-// generic failure sends them to support.
-const readDeniedReason = async (response: Response): Promise<string | null> => {
-    if (response.status !== 403) return null;
-
-    try {
-        const body: unknown = await response.json();
-        const detail =
-            typeof body === 'object' && body !== null && 'detail' in body
-                ? body.detail
-                : null;
-        return typeof detail === 'string' && detail ? detail : null;
-    } catch {
-        return null;
-    }
-};
-
 const updatePendingStaffRequest = async (
     schoolSlug: string,
     requestUuid: string,
@@ -59,10 +42,15 @@ const updatePendingStaffRequest = async (
         isSuccess: responseSucceeded,
         revalidate: () => getStaffRequestPaths(schoolSlug),
         success: () => ({ success: true, message: getSuccessMessage(action) }),
+        // A refused grant has a reason worth reading, "nie możesz nadać
+        // uprawnień, których sam nie masz: Finanse" tells the admin what to do
+        // next, while a generic failure sends them to support.
         failure: async (response) => ({
             success: false,
-            message:
-                (await readDeniedReason(response)) ?? getFailureMessage(action),
+            message: await parseApiErrorMessage(
+                response,
+                getFailureMessage(action),
+            ),
         }),
         errorMessage: getFailureMessage(action),
         logLabel: 'updatePendingStaffRequest',

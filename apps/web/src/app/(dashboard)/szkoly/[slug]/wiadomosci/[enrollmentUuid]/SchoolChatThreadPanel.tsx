@@ -7,7 +7,6 @@ import {
     ChatComposer,
     ChatMessageList,
     useChatPolling,
-    type ChatMessageDisplay,
 } from '@/components/chat';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -70,14 +69,6 @@ export const SchoolChatThreadPanel = ({
         });
     }, [schoolSlug, enrollmentUuid, chat.unreadCount, startTransition]);
 
-    const messages: ChatMessageDisplay[] = chat.messages.map((message) => ({
-        uuid: message.uuid,
-        body: message.body,
-        senderName: message.senderName,
-        isOwn: message.isOwn,
-        createdAt: message.createdAt,
-    }));
-
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -90,7 +81,7 @@ export const SchoolChatThreadPanel = ({
             <Card>
                 <CardContent className="space-y-4 pt-6">
                     <ChatMessageList
-                        messages={messages}
+                        messages={chat.messages}
                         emptyDescription="Napisz pierwszą wiadomość - kursant odpowie tutaj."
                     />
 

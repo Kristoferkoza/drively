@@ -5,7 +5,7 @@ import { Mail, Phone } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { UserAvatar } from '@/components/UserAvatar';
 import { DateTime } from '@/components/time/DateTime';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { WorkPermissionPresetKey } from '@/lib/work-permissions';
 
@@ -29,52 +29,54 @@ export const PendingRequestCard = ({
     onReject,
     disabled = false,
 }: PendingRequestCardProps) => (
-    <Card className="space-y-3 p-5">
-        <div className="flex gap-3">
+    <Card>
+        <CardHeader>
             <div className="flex items-center gap-2">
                 <UserAvatar fullName={request.fullName} />
 
                 <div>
-                    <h3 className="font-bold">{request.fullName}</h3>
+                    <CardTitle as="h3">{request.fullName}</CardTitle>
                     <span className="text-muted-foreground text-sm">
                         Wysłano <DateTime date={request.requestDate} />
                     </span>
                 </div>
             </div>
-        </div>
+        </CardHeader>
 
-        <div className="flex flex-wrap items-center gap-4">
-            <IconText
-                icon={Mail}
-                iconClassName="size-4"
-                className="text-muted-foreground text-sm"
-            >
-                {request.email}
-            </IconText>
-
-            {request.phoneNumber && (
+        <CardContent className="space-y-3">
+            <div className="flex flex-wrap items-center gap-4">
                 <IconText
-                    icon={Phone}
+                    icon={Mail}
                     iconClassName="size-4"
                     className="text-muted-foreground text-sm"
                 >
-                    {request.phoneNumber}
+                    {request.email}
                 </IconText>
-            )}
-        </div>
 
-        <div className="flex items-center gap-2 pt-1">
-            <ApprovePendingRequestDialog
-                request={request}
-                onApprove={onApprove}
-                disabled={disabled}
-            />
+                {request.phoneNumber && (
+                    <IconText
+                        icon={Phone}
+                        iconClassName="size-4"
+                        className="text-muted-foreground text-sm"
+                    >
+                        {request.phoneNumber}
+                    </IconText>
+                )}
+            </div>
 
-            <RejectPendingRequestDialog
-                request={request}
-                onReject={onReject}
-                disabled={disabled}
-            />
-        </div>
+            <div className="flex items-center gap-2 pt-1">
+                <ApprovePendingRequestDialog
+                    request={request}
+                    onApprove={onApprove}
+                    disabled={disabled}
+                />
+
+                <RejectPendingRequestDialog
+                    request={request}
+                    onReject={onReject}
+                    disabled={disabled}
+                />
+            </div>
+        </CardContent>
     </Card>
 );
