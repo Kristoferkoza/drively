@@ -21,8 +21,6 @@ export const getLearnerJourneyCourseFacts =
         if (!course) return null;
 
         return {
-            category: course.category,
-            city: course.school.city,
             theory: {
                 done: course.progress.theory.done,
                 required: course.progress.theory.required,

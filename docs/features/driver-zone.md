@@ -58,10 +58,10 @@ Za logowaniem zostają zapisane, przerobione, kolejka redakcyjna,
 przypomnienia okresu próbnego oraz powiadomienia o aktualnościach (subskrypcja zapisuje się na koncie, więc bez
 konta nie ma czego zapisać).
 
-Strona glowna to punkt startowy. Pokazuje spersonalizowany podglad Twojej drogi
-do prawa jazdy, kafle prowadzace do poszczegolnych obszarow, wazne alerty prawne
-i sekcje **Wyroznione przez Drively**. Sama strona glowna sluzy do wyboru
-obszaru - konkretne tresci ogladasz na dedykowanych podstronach.
+Strona glowna to punkt startowy. Pokazuje kafle prowadzace do poszczegolnych
+obszarow oraz wazne alerty prawne, jesli akurat jakis obowiazuje. Sama strona
+glowna sluzy do wyboru obszaru - konkretne tresci ogladasz na dedykowanych
+podstronach.
 
 ## Obszary strefy
 
@@ -129,8 +129,7 @@ kryteriow: kategoria, miasto, zakres, poziom wplywu albo tylko wazne alerty.
 
 Ta czesc prowadzi Cie przez cala sciezke krok po kroku: od wyboru kategorii,
 przez PKK i wybor szkoly, teorie i praktyke, az po przygotowanie do egzaminu w
-WORD i pierwsze kroki po zdaniu. Widzisz swoj aktualny etap, procent postepu,
-nastepny punkt z listy zadan i polecane akcje.
+WORD i pierwsze kroki po zdaniu. Widzisz plan i to, na ktorym kroku jestes.
 
 Etap **wynika z Twojego kursu**, nie z ustawien: z postepu teorii, godzin jazd i
 statusu egzaminow panstwowych. Zdany egzamin praktyczny konczy sciezke, a

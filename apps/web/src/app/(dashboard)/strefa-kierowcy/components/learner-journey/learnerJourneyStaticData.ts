@@ -10,29 +10,7 @@ import {
 
 import { driverZoneRoutes, myCourseRoutes, searchRoutes } from '@/lib/routes';
 
-import type {
-    LearnerJourneyAction,
-    LearnerJourneyMetric,
-    LearnerJourneyStep,
-} from './learnerJourneyTypes';
-
-export const learnerJourneyMetrics: LearnerJourneyMetric[] = [
-    {
-        label: 'Etapy',
-        value: '7',
-        description: 'od decyzji o kursie do pierwszych samodzielnych jazd',
-    },
-    {
-        label: 'Najbliższy cel',
-        value: 'PKK',
-        description: 'formalny start kursu i zapis do szkoły jazdy',
-    },
-    {
-        label: 'Zasięg',
-        value: 'Cała Polska',
-        description: 'te same formalności i kroki w każdym WORD',
-    },
-];
+import type { LearnerJourneyStep } from './learnerJourneyTypes';
 
 export const learnerJourneySteps: LearnerJourneyStep[] = [
     {
@@ -44,16 +22,18 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
             'Ustal, czy chcesz szybko zdobyć prawo jazdy, spokojnie przejść cały proces, czy przygotować się do konkretnego terminu egzaminu.',
         checklist: [
             'wybierz kategorię prawa jazdy',
-            'określ miasto i preferowany tryb nauki',
-            'zapisz preferencje, żeby rekomendacje były trafniejsze',
+            'sprawdź, od jakiego wieku możesz zacząć kurs i zdawać egzamin',
+            'określ miasto, w którym chcesz się szkolić',
         ],
         primaryAction: {
-            label: 'Ustaw preferencje',
-            href: driverZoneRoutes.learnerJourney.format(),
+            label: 'Przeczytaj, od czego zacząć',
+            href: driverZoneRoutes.learnerJourneyStep.format({
+                stepSlug: 'wybor-kategorii',
+            }),
         },
         secondaryAction: {
-            label: 'Zobacz rekomendacje',
-            href: driverZoneRoutes.educationalMaterials.format(),
+            label: 'Znajdź szkołę jazdy',
+            href: searchRoutes.schools.format(),
         },
         icon: MapPinned,
         color: 'green',
@@ -187,24 +167,5 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
         },
         icon: BadgeCheck,
         color: 'green',
-    },
-];
-
-export const learnerJourneyPrimaryActions: LearnerJourneyAction[] = [
-    {
-        label: 'Ustaw preferencje',
-        href: driverZoneRoutes.learnerJourney.format(),
-    },
-    {
-        label: 'Znajdź szkołę jazdy',
-        href: searchRoutes.schools.format(),
-    },
-    {
-        label: 'Sprawdź gotowość',
-        href: driverZoneRoutes.educationalMaterials.format(),
-    },
-    {
-        label: 'Przygotuj egzamin',
-        href: driverZoneRoutes.exam.format(),
     },
 ];

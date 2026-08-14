@@ -1,19 +1,9 @@
 export type {
-    LearnerJourneyChecklistItem,
-    LearnerJourneyChecklistSummary,
-    LearnerJourneyMetric,
-    LearnerJourneyProfile,
     LearnerJourneyStep,
     LearnerJourneyStepStatus,
 } from './learnerJourneyTypes';
+export { learnerJourneySteps } from './learnerJourneyStaticData';
 export {
-    learnerJourneyMetrics,
-    learnerJourneyPrimaryActions,
-    learnerJourneySteps,
-} from './learnerJourneyStaticData';
-export {
-    getLearnerJourneyChecklist,
-    getLearnerJourneyChecklistSummary,
-    getLearnerJourneyProfile,
+    getLearnerJourneyActiveStepId,
     getLearnerJourneyStepStatus,
 } from './learnerJourneyProfile';

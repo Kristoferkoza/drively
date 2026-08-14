@@ -1,23 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
-import { ArrowRight } from 'lucide-react';
-
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-
-import { LearnerJourneyChecklistPanel } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyChecklistPanel';
-import { LearnerJourneyMetricGrid } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyMetricGrid';
-import { LearnerJourneyStatusPanel } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyStatusPanel';
 import { LearnerJourneyStepCard } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/LearnerJourneyStepCard';
 import { getLearnerJourneyCourseFacts } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyCourseFacts';
 import {
-    getLearnerJourneyChecklist,
-    getLearnerJourneyChecklistSummary,
-    getLearnerJourneyProfile,
+    getLearnerJourneyActiveStepId,
     getLearnerJourneyStepStatus,
-    learnerJourneyMetrics,
-    learnerJourneyPrimaryActions,
     learnerJourneySteps,
 } from '@/app/(dashboard)/strefa-kierowcy/components/learner-journey/learnerJourneyData';
 import { driverZoneRoutes, searchRoutes } from '@/lib/routes';
@@ -43,14 +30,8 @@ const LearnerJourneyPage = async () => {
      */
     const viewer = await getCurrentUserOptional();
     const courseFacts = viewer ? await getLearnerJourneyCourseFacts() : null;
-    const learnerJourneyProfile = viewer
-        ? getLearnerJourneyProfile(courseFacts)
-        : null;
-    const learnerJourneyChecklist = learnerJourneyProfile
-        ? getLearnerJourneyChecklist(learnerJourneyProfile.activeStepId)
-        : null;
-    const learnerJourneyChecklistSummary = learnerJourneyChecklist
-        ? getLearnerJourneyChecklistSummary(learnerJourneyChecklist)
+    const activeStepId = viewer
+        ? getLearnerJourneyActiveStepId(courseFacts)
         : null;
 
     return (
@@ -63,53 +44,6 @@ const LearnerJourneyPage = async () => {
                     label: 'Szukaj szkół',
                 }}
             />
-
-            <LearnerJourneyMetricGrid metrics={learnerJourneyMetrics} />
-
-            {learnerJourneyProfile && (
-                <LearnerJourneyStatusPanel profile={learnerJourneyProfile} />
-            )}
-
-            {learnerJourneyChecklist && learnerJourneyChecklistSummary && (
-                <LearnerJourneyChecklistPanel
-                    items={learnerJourneyChecklist}
-                    summary={learnerJourneyChecklistSummary}
-                />
-            )}
-
-            <Card variant="summary">
-                <CardHeader className="space-y-2">
-                    <p className="text-primary-text text-sm font-bold">
-                        Jak korzystać z planu
-                    </p>
-                    <h2 className="text-xl font-bold">
-                        Najpierw decyzja i formalności, potem szkoła, praktyka
-                        oraz egzamin
-                    </h2>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <p className="text-muted-foreground max-w-4xl text-sm">
-                        Ta strona nie zastępuje szczegółowych modułów Drively.
-                        Łączy je w jedną ścieżkę, żeby kandydat nie musiał
-                        zgadywać, od którego widoku zacząć i co powinno być
-                        następnym krokiem.
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                        {learnerJourneyPrimaryActions.map((action) => (
-                            <Button
-                                key={action.href}
-                                asChild
-                                size="sm"
-                                variant="outline"
-                                icon={ArrowRight}
-                                iconPosition="end"
-                            >
-                                <Link href={action.href}>{action.label}</Link>
-                            </Button>
-                        ))}
-                    </div>
-                </CardContent>
-            </Card>
 
             <section className="space-y-4">
                 <div className="space-y-1">
@@ -128,7 +62,7 @@ const LearnerJourneyPage = async () => {
                             step={step}
                             status={getLearnerJourneyStepStatus(
                                 step.id,
-                                learnerJourneyProfile?.activeStepId ?? null,
+                                activeStepId,
                             )}
                         />
                     ))}

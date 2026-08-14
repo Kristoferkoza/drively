@@ -64,7 +64,7 @@ export const FormalityGlossarySection = ({
                 <h2 className="text-xl font-bold">Słownik pojęć</h2>
                 <p className="text-muted-foreground max-w-3xl text-sm">
                     Krótkie definicje pomagają zrozumieć komunikaty urzędowe,
-                    wpisy redakcyjne i wymagania z ofert pracy.
+                    wpisy redakcyjne.
                 </p>
             </div>
             <Badge variant="secondary" className="w-fit">

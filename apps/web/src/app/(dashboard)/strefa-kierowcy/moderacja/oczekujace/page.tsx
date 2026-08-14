@@ -19,7 +19,7 @@ export const metadata = privatePageMetadata(
     'Sprawdzaj materiały i oferty czekające na decyzję przed publikacją w Strefie kierowcy.',
 );
 const PAGE_DESCRIPTION =
-    'Kolejka nowych materiałów i ofert pracy, które czekają na publikację albo odrzucenie.';
+    'Kolejka nowych materiałów, które czekają na publikację albo odrzucenie.';
 
 interface DriverZoneModerationSubmissionsPageProps {
     searchParams: Promise<SearchParams>;

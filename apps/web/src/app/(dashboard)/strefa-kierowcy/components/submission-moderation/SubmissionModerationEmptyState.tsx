@@ -11,8 +11,8 @@ export const SubmissionModerationEmptyState = () => (
             />
             <h2 className="text-lg font-bold">Brak zgłoszeń do moderacji</h2>
             <p className="text-muted-foreground text-sm">
-                W kolejce nie ma nowych materiałów ani ofert pracy czekających
-                na decyzję moderatora.
+                W kolejce nie ma nowych materiałów czekających na decyzję
+                moderatora.
             </p>
         </CardContent>
     </Card>
