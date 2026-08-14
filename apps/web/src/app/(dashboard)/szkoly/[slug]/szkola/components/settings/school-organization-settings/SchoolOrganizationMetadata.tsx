@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { MetricTile } from '@/components/metrics';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 
@@ -11,25 +12,21 @@ import type { SchoolSettingsOrganization } from '../../../lib/settings/schemas';
 interface StatTileProps {
     label: string;
     value: number | string;
-    href?: string;
+    href: string;
 }
 
-const StatTile = ({ label, value, href }: StatTileProps) => {
-    const content = (
-        <div className="bg-muted/40 hover:bg-muted/70 rounded-md border p-4 transition-colors">
-            <p className="text-muted-foreground text-sm">{label}</p>
-            <p className="mt-1 text-2xl font-bold">{value}</p>
-        </div>
-    );
-
-    if (!href) return content;
-
-    return (
-        <Link href={href} className="block">
-            {content}
-        </Link>
-    );
-};
+// The drill-down affordance rides the edge, not a fill change: hovering a
+// count must not repaint the tile (DESIGN.md, "meaning on the edge").
+const StatTile = ({ label, value, href }: StatTileProps) => (
+    <Link href={href} className="focus-visible:focus-ring block rounded-lg">
+        <MetricTile
+            variant="summary"
+            label={label}
+            value={value}
+            className="hover:border-primary/60 h-full"
+        />
+    </Link>
+);
 
 interface SchoolRegistryStatusProps {
     organization: SchoolSettingsOrganization;
@@ -43,7 +40,7 @@ export const SchoolRegistryStatus = ({
         <div className="bg-muted/40 flex min-h-12 items-center gap-2 rounded-md border px-3 py-2">
             <Badge
                 variant={
-                    organization.isRegistryVerified ? 'default' : 'secondary'
+                    organization.isRegistryVerified ? 'success' : 'secondary'
                 }
             >
                 {organization.isRegistryVerified

@@ -166,7 +166,7 @@ const MediaUploadPanel = ({
     children,
 }: MediaUploadPanelProps) => {
     return (
-        <section className="border-border bg-muted/20 space-y-4 rounded-lg border p-4">
+        <section className="border-border space-y-4 rounded-md border p-4">
             <div className="space-y-1">
                 <h3 className="font-bold">{title}</h3>
                 <p className="text-muted-foreground text-sm">{description}</p>
@@ -204,7 +204,7 @@ const SchoolMediaPreview = ({
                 </p>
             </div>
 
-            <div className="border-border bg-card max-w-xl overflow-hidden rounded-lg border">
+            <div className="border-border bg-card max-w-xl overflow-hidden rounded-md border">
                 <div className="bg-muted relative aspect-video overflow-hidden">
                     {resolvedCoverImageUrl ? (
                         <Image

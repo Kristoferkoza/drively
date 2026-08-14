@@ -3,6 +3,7 @@
 import { Calendar, Pin, User } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { Card, CardContent } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
 
@@ -15,41 +16,50 @@ export const AnnouncementsListItem = ({
     item: Announcement;
     onClick(): void;
 }) => (
-    <button
-        type="button"
-        onClick={onClick}
-        className="hover:bg-muted/50 border-border hover:border-primary bg-card w-full rounded-md border p-4 text-left transition-colors"
-    >
-        <div className="flex items-start gap-2">
-            <div className="space-y-2">
-                {item.pinned ? (
-                    <IconText icon={Pin} iconTone="danger" size="sm">
-                        <h3 className="text-foreground font-bold">
-                            {item.title}
-                        </h3>
-                    </IconText>
-                ) : (
-                    <h3 className="text-foreground font-bold">{item.title}</h3>
-                )}
+    // The click target stays a button; the surface comes from the shared Card,
+    // so the announcement gets the card radius and the border-only hover
+    // instead of a hand-rolled box with a fill change.
+    <Card variant="interactive" className="p-0">
+        <CardContent className="p-0">
+            <button
+                type="button"
+                onClick={onClick}
+                className="focus-visible:focus-ring w-full rounded-lg p-4 text-left"
+            >
+                <div className="flex items-start gap-2">
+                    <div className="space-y-2">
+                        {item.pinned ? (
+                            <IconText icon={Pin} iconTone="danger" size="sm">
+                                <h3 className="text-foreground font-bold">
+                                    {item.title}
+                                </h3>
+                            </IconText>
+                        ) : (
+                            <h3 className="text-foreground font-bold">
+                                {item.title}
+                            </h3>
+                        )}
 
-                <p className="line-clamp-2 text-xs">{item.content}</p>
+                        <p className="line-clamp-2 text-xs">{item.content}</p>
 
-                <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                    <IconText as="span" icon={Calendar} size="xs">
-                        {formatDate(item.date)}
-                    </IconText>
+                        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                            <IconText as="span" icon={Calendar} size="xs">
+                                {formatDate(item.date)}
+                            </IconText>
 
-                    <IconText as="span" icon={User} size="xs">
-                        {item.authorName}
-                    </IconText>
+                            <IconText as="span" icon={User} size="xs">
+                                {item.authorName}
+                            </IconText>
 
-                    {item.editedAt && (
-                        <span className="italic">
-                            edytowano {formatDate(item.editedAt)}
-                        </span>
-                    )}
+                            {item.editedAt && (
+                                <span className="italic">
+                                    edytowano {formatDate(item.editedAt)}
+                                </span>
+                            )}
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-    </button>
+            </button>
+        </CardContent>
+    </Card>
 );

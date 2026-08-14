@@ -106,7 +106,7 @@ export const SchoolPreferencesSettingsForm = ({
                             on a screen for driving-school staff. What a user
                             needs here is where the rest of the settings are,
                             not what has not been built. */}
-                        <div className="bg-muted/40 text-muted-foreground rounded-lg border p-4 text-sm">
+                        <div className="bg-muted/40 text-muted-foreground rounded-md border p-4 text-sm">
                             To wszystkie preferencje, które ustawia się w tym
                             miejscu. Godziny pracy, oddziały i dane szkoły mają
                             własne zakładki powyżej.
