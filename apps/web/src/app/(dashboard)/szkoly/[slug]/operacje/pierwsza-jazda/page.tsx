@@ -35,6 +35,7 @@ const SchoolOperationsFirstLessonPage = async ({
 
     return (
         <FirstLessonPlanningCard
+            marker
             schoolSlug={slug}
             students={dashboard.studentsWithoutFirstLesson}
         />

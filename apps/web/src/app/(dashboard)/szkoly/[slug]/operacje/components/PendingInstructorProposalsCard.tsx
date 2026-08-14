@@ -32,9 +32,12 @@ const getStudentInstructorHref = (schoolSlug: string, courseUuid: string) =>
 export const PendingInstructorProposalsCard = ({
     schoolSlug,
     proposals,
+    marker,
 }: {
     schoolSlug: string;
     proposals: PendingInstructorProposal[];
+    /** Set on the standalone tab, where this card is the whole subject. */
+    marker?: boolean;
 }) => {
     const visibleProposals = proposals.slice(0, PENDING_PROPOSALS_LIMIT);
     const moreCount = Math.max(0, proposals.length - visibleProposals.length);
@@ -42,6 +45,7 @@ export const PendingInstructorProposalsCard = ({
     return (
         <DashboardCardWrapper
             title="Propozycje instruktora"
+            marker={marker}
             description="Oczekują na decyzję kursanta"
             icon={UserRoundCog}
             iconColor="yellow"

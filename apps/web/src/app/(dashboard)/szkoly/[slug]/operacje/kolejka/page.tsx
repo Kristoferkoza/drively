@@ -35,6 +35,7 @@ const SchoolOperationsQueuePage = async ({
 
     return (
         <WaitingInstructorDashboardCard
+            marker
             schoolSlug={slug}
             students={dashboard.studentsWaitingForInstructor}
         />

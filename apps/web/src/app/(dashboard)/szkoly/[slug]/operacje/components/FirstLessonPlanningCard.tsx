@@ -25,9 +25,12 @@ const getStudentLessonsHref = (schoolSlug: string, courseUuid: string) =>
 export const FirstLessonPlanningCard = ({
     schoolSlug,
     students,
+    marker,
 }: {
     schoolSlug: string;
     students: FirstLessonPlanningStudent[];
+    /** Set on the standalone tab, where this card is the whole subject. */
+    marker?: boolean;
 }) => {
     const visibleStudents = students.slice(0, FIRST_LESSON_PLANNING_LIMIT);
     const moreCount = Math.max(0, students.length - visibleStudents.length);
@@ -35,6 +38,7 @@ export const FirstLessonPlanningCard = ({
     return (
         <DashboardCardWrapper
             title="Pierwsza jazda"
+            marker={marker}
             description="Kursanci z instruktorem, ale bez zaplanowanego startu praktyki"
             icon={CalendarPlus}
             iconColor="yellow"

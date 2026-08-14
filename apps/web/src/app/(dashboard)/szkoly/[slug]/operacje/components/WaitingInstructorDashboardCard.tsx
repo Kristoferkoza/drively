@@ -34,9 +34,12 @@ const getWaitEstimateBadgeVariant = (
 export const WaitingInstructorDashboardCard = ({
     schoolSlug,
     students,
+    marker,
 }: {
     schoolSlug: string;
     students: SchoolWaitingInstructorStudent[];
+    /** Set on the standalone tab, where this card is the whole subject. */
+    marker?: boolean;
 }) => {
     const visibleStudents = students.slice(0, WAITING_INSTRUCTOR_LIMIT);
     const moreCount = Math.max(0, students.length - visibleStudents.length);
@@ -44,6 +47,7 @@ export const WaitingInstructorDashboardCard = ({
     return (
         <DashboardCardWrapper
             title="Kolejka do instruktora"
+            marker={marker}
             description="Aktywni kursanci bez faktycznie przypisanego instruktora"
             icon={UserRoundPlus}
             iconColor="navy"

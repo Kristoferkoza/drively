@@ -29,9 +29,12 @@ const getStudentHref = (schoolSlug: string, lesson: DrivingLesson) => {
 export const MyPendingLessonsCard = ({
     schoolSlug,
     lessons,
+    marker,
 }: {
     schoolSlug: string;
     lessons: DrivingLesson[];
+    /** Set on the standalone tab, where this card is the whole subject. */
+    marker?: boolean;
 }) => {
     const visibleLessons = lessons.slice(0, PENDING_LESSONS_LIMIT);
     const moreCount = Math.max(0, lessons.length - visibleLessons.length);
@@ -39,6 +42,7 @@ export const MyPendingLessonsCard = ({
     return (
         <DashboardCardWrapper
             title="Do rozliczenia"
+            marker={marker}
             description="Zaległe jazdy z poprzednich dni"
             icon={ClipboardCheck}
             iconColor="yellow"

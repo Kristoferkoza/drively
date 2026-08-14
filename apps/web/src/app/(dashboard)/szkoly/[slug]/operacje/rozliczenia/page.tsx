@@ -35,6 +35,7 @@ const SchoolOperationsSettlementsPage = async ({
 
     return (
         <MyPendingLessonsCard
+            marker
             schoolSlug={slug}
             lessons={dashboard.myPendingLessons}
         />

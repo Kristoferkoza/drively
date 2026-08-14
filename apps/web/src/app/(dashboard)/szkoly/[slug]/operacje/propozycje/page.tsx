@@ -35,6 +35,7 @@ const SchoolOperationsProposalsPage = async ({
 
     return (
         <PendingInstructorProposalsCard
+            marker
             schoolSlug={slug}
             proposals={dashboard.pendingInstructorProposals}
         />

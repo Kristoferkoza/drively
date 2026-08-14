@@ -29,7 +29,7 @@ export const OperationsOverview = ({
     return (
         <div className="space-y-5">
             <div className="space-y-1">
-                <h2 className="text-xl font-bold">Do zrobienia</h2>
+                <h2 className="font-heading text-lg font-bold">Do zrobienia</h2>
                 <p className="text-muted-foreground text-sm">
                     Najważniejsze sprawy operacyjne zebrane w jednym miejscu.
                     Szczegóły znajdziesz w zakładkach powyżej.
