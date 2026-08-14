@@ -14,7 +14,7 @@ export const SchoolDataContactFields = ({
     control,
     disabled,
 }: SchoolDataContactFieldsProps) => (
-    <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
+    <div className="grid gap-4 sm:col-span-2">
         <InputFormField
             control={control}
             name="email"

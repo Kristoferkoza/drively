@@ -20,7 +20,6 @@ import {
 } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
-import type { MediaUploadLimit } from '@/lib/media-upload-limits';
 import { resolveMediaUrl } from '@/lib/media-url';
 
 import {
@@ -53,31 +52,14 @@ export const SchoolMediaSettingsSection = ({
     );
     const disabled = !canEdit;
 
-    const handleCoverUploaded = (
-        imageUrl: string,
-        uploadLimit?: MediaUploadLimit,
-    ) => {
+    // The upload limit is not set here: ImageUploadControl already reports it
+    // through onUploadLimitChange on every success and error path, so doing it
+    // again set the same state twice.
+    const handleCoverUploaded = (imageUrl: string) =>
         setCoverImageUrl(imageUrl);
-        if (uploadLimit) setCoverUploadLimit(uploadLimit);
-    };
-
-    const handleCoverDeleted = (uploadLimit?: MediaUploadLimit) => {
-        setCoverImageUrl('');
-        if (uploadLimit) setCoverUploadLimit(uploadLimit);
-    };
-
-    const handleLogoUploaded = (
-        imageUrl: string,
-        uploadLimit?: MediaUploadLimit,
-    ) => {
-        setLogoUrl(imageUrl);
-        if (uploadLimit) setLogoUploadLimit(uploadLimit);
-    };
-
-    const handleLogoDeleted = (uploadLimit?: MediaUploadLimit) => {
-        setLogoUrl('');
-        if (uploadLimit) setLogoUploadLimit(uploadLimit);
-    };
+    const handleCoverDeleted = () => setCoverImageUrl('');
+    const handleLogoUploaded = (imageUrl: string) => setLogoUrl(imageUrl);
+    const handleLogoDeleted = () => setLogoUrl('');
 
     return (
         <Card>

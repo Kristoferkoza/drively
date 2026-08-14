@@ -2,6 +2,7 @@
 
 import { Save } from 'lucide-react';
 
+import { InputFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -24,8 +25,6 @@ import { SettingsFormNotice } from './SettingsFormNotice';
 import { SchoolDataAddressFields } from './school-data-settings/SchoolDataAddressFields';
 import { SchoolDataContactFields } from './school-data-settings/SchoolDataContactFields';
 import { SchoolDataCoordinatesFields } from './school-data-settings/SchoolDataCoordinatesFields';
-import { SchoolDataLinksFields } from './school-data-settings/SchoolDataLinksFields';
-import { SchoolDataPhoneField } from './school-data-settings/SchoolDataPhoneField';
 import { SchoolDataPublicFields } from './school-data-settings/SchoolDataPublicFields';
 import { getSchoolDataDefaultValues } from './school-data-settings/schoolDataFormDefaults';
 
@@ -91,8 +90,10 @@ export const SchoolDataSettingsForm = ({
                                 control={form.control}
                                 disabled={fieldsDisabled}
                             />
-                            <SchoolDataPhoneField
+                            <InputFormField
                                 control={form.control}
+                                name="phone"
+                                label="Telefon"
                                 disabled={fieldsDisabled}
                             />
                             <SchoolDataCoordinatesFields
@@ -103,9 +104,13 @@ export const SchoolDataSettingsForm = ({
                                 control={form.control}
                                 disabled={fieldsDisabled}
                             />
-                            <SchoolDataLinksFields
+                            <InputFormField
                                 control={form.control}
+                                name="website"
+                                label="Strona internetowa"
+                                type="url"
                                 disabled={fieldsDisabled}
+                                placeholder="https://"
                             />
                         </div>
 
