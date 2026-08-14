@@ -11,7 +11,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
 import {
@@ -170,10 +169,10 @@ const LessonDocumentationAmendmentFormFields = ({
             <div className="flex justify-end">
                 <Button
                     type="button"
-                    disabled={pending || submitting}
+                    disabled={pending}
+                    loading={submitting}
                     onClick={submit}
                 >
-                    {submitting && <Spinner />}
                     Zgłoś korektę
                 </Button>
             </div>

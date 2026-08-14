@@ -17,7 +17,6 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -110,9 +109,8 @@ export const CancelLessonDialog = ({
                             <Button
                                 type="submit"
                                 variant="destructive"
-                                disabled={pending}
+                                loading={pending}
                             >
-                                {pending && <Spinner />}
                                 Odwołaj jazdę
                             </Button>
                         </DialogFooter>

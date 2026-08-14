@@ -15,7 +15,6 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
 import { useDialogFormReset } from '@/hooks/useDialogFormReset';
@@ -154,9 +153,9 @@ export const LessonScheduleDialog = ({
                                 <DialogFooter>
                                     <Button
                                         type="submit"
-                                        disabled={pending || !canSubmit}
+                                        disabled={!canSubmit}
+                                        loading={pending}
                                     >
-                                        {pending && <Spinner />}
                                         {lesson
                                             ? 'Zmień termin'
                                             : requiresStudentConfirmation

@@ -150,10 +150,9 @@ export const LessonDocumentationAuditLogPanel = ({
                         type="button"
                         variant="outline"
                         size="sm"
-                        disabled={pending}
+                        loading={pending}
                         onClick={onRefresh}
                     >
-                        {pending && <Spinner />}
                         Odśwież historię
                     </Button>
                 </div>

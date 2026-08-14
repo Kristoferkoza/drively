@@ -15,7 +15,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 
 import {
     type LessonDocumentationPermissions,
@@ -29,7 +28,6 @@ const ActionConfirmButton = ({
     description,
     confirmLabel,
     icon: Icon,
-    disabled,
     pending,
     onConfirm,
 }: {
@@ -37,7 +35,6 @@ const ActionConfirmButton = ({
     description: string;
     confirmLabel: string;
     icon: typeof CheckCircle2;
-    disabled?: boolean;
     pending?: boolean;
     onConfirm: () => void;
 }) => (
@@ -47,13 +44,9 @@ const ActionConfirmButton = ({
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={disabled}
+                icon={Icon}
+                loading={pending}
             >
-                {pending ? (
-                    <Spinner />
-                ) : (
-                    <Icon className="size-4" aria-hidden="true" />
-                )}
                 {confirmLabel}
             </Button>
         </AlertDialogTrigger>
@@ -152,7 +145,6 @@ export const OfficialEntryActions = ({
                                 description="Potwierdzasz, że dane we wpisie oficjalnym są kompletne i zgodne z przeprowadzoną lekcją. Po podpisie wpis jest zamknięty i każda zmiana wymaga zgłoszenia korekty."
                                 confirmLabel="Podpisz jako instruktor"
                                 icon={CheckCircle2}
-                                disabled={pending}
                                 pending={pending}
                                 onConfirm={onInstructorSign}
                             />
@@ -163,7 +155,6 @@ export const OfficialEntryActions = ({
                                 description="Użyj tej akcji po uzyskaniu potwierdzenia kursanta, np. podpisu papierowego. Ta akcja nie zastępuje przyszłego samodzielnego podpisu kursanta w portalu."
                                 confirmLabel="Potwierdź podpis kursanta"
                                 icon={UserCheck}
-                                disabled={pending}
                                 pending={pending}
                                 onConfirm={onStudentSign}
                             />
@@ -174,7 +165,6 @@ export const OfficialEntryActions = ({
                                 description="Po zablokowaniu wpisu dalsze zmiany będą wymagały osobnego procesu korekty. Upewnij się, że podpis instruktora i kursanta są poprawne."
                                 confirmLabel="Zablokuj wpis"
                                 icon={LockKeyhole}
-                                disabled={pending}
                                 pending={pending}
                                 onConfirm={onLock}
                             />

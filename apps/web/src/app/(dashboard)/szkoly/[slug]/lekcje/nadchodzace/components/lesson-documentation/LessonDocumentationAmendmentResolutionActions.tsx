@@ -16,7 +16,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
 import {
@@ -172,10 +171,9 @@ const ResolutionDialog = ({
                         type="button"
                         size="sm"
                         variant={kind === 'approve' ? 'default' : 'destructive'}
-                        disabled={pending}
+                        loading={pending}
                         onClick={submit}
                     >
-                        {pending && <Spinner />}
                         {copy.submitLabel}
                     </Button>
                 </AlertDialogFooter>
