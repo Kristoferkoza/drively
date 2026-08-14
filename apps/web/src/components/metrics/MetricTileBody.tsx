@@ -117,16 +117,6 @@ export const MetricTileBody = ({ variant, ...props }: MetricTileBodyProps) => {
         );
     }
 
-    if (variant === 'centered') {
-        return (
-            <>
-                <MetricValue {...props} variant={variant} />
-                <MetricLabel {...props} variant={variant} />
-                <MetricHelper {...props} />
-            </>
-        );
-    }
-
     return (
         <>
             <MetricLabel {...props} variant={variant} />

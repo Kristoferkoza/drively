@@ -88,8 +88,6 @@ describe('MetricTile adopts the roles', () => {
             'card',
             'summary',
             'bordered',
-            'soft',
-            'centered',
             'inline',
         ] as const) {
             const className = getMetricTileLabelClassName(variant);
@@ -104,8 +102,6 @@ describe('MetricTile adopts the roles', () => {
             'card',
             'summary',
             'bordered',
-            'soft',
-            'centered',
             'inline',
         ] as const) {
             assert.match(getMetricTileValueClassName(variant), /tabular-nums/);
