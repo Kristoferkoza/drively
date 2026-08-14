@@ -13,36 +13,17 @@ import { schoolRoutes } from '@/lib/routes';
 import { LessonDocumentationPrintView } from './LessonDocumentationPrintView';
 import { DataField, Section } from './lesson-documentation-fields';
 import {
-    EMPTY_VALUE,
+    formatLock,
+    formatNullablePracticeUnits,
     formatOptionalNumber,
     formatOptionalText,
     formatPracticeUnits,
-    formatSignatureMethod,
+    formatSignature,
 } from './lesson-documentation-formatters';
 
 const EXPORT_PANEL_DESCRIPTION =
     'Zestawienie oficjalnej dokumentacji lekcji, gotowe do wydruku ' +
     'lub zapisania jako PDF.';
-
-const formatNullablePracticeUnits = (value: number | null): string =>
-    value == null ? EMPTY_VALUE : formatPracticeUnits(value);
-
-const formatSignature = (signedAt: Date | null, method: string): string => {
-    if (!signedAt) return 'Oczekuje';
-
-    const methodLabel = formatSignatureMethod(method);
-    return methodLabel
-        ? `${formatDateTime(signedAt)} · ${methodLabel}`
-        : formatDateTime(signedAt);
-};
-
-const formatLock = (lockedAt: Date | null, lockedByName: string): string => {
-    if (!lockedAt) return 'Nie zablokowano';
-
-    return lockedByName
-        ? `${formatDateTime(lockedAt)} · ${lockedByName}`
-        : formatDateTime(lockedAt);
-};
 
 const ExportPayloadPreview = ({
     payload,

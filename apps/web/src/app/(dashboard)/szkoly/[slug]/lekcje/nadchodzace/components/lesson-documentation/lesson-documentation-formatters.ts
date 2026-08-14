@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/formatters/date';
 import { formatNumber, formatPracticeHours } from '@/lib/formatters/number';
 import { EMPTY_VALUE, formatOptionalText } from '@/lib/print/text';
 
@@ -8,6 +9,9 @@ export const formatOptionalNumber = (value?: number | null): string =>
     value == null ? EMPTY_VALUE : formatNumber(value);
 
 export const formatPracticeUnits = formatPracticeHours;
+
+export const formatNullablePracticeUnits = (value: number | null): string =>
+    value == null ? EMPTY_VALUE : formatPracticeUnits(value);
 
 export const formatSignatureMethod = (value?: string | null): string => {
     const trimmed = value?.trim();
@@ -29,4 +33,27 @@ export const formatSignatureMethod = (value?: string | null): string => {
         default:
             return trimmed;
     }
+};
+
+export const formatSignature = (
+    signedAt: Date | null,
+    method: string,
+): string => {
+    if (!signedAt) return 'Oczekuje';
+
+    const methodLabel = formatSignatureMethod(method);
+    return methodLabel
+        ? `${formatDateTime(signedAt)} · ${methodLabel}`
+        : formatDateTime(signedAt);
+};
+
+export const formatLock = (
+    lockedAt: Date | null,
+    lockedByName: string,
+): string => {
+    if (!lockedAt) return 'Nie zablokowano';
+
+    return lockedByName
+        ? `${formatDateTime(lockedAt)} · ${lockedByName}`
+        : formatDateTime(lockedAt);
 };

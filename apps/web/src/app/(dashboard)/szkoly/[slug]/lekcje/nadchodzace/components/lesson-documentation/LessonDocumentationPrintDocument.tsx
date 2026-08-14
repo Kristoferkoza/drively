@@ -7,34 +7,16 @@ import { printTemplateLine } from '@/lib/print/template-version';
 
 import {
     EMPTY_VALUE,
+    formatLock,
+    formatNullablePracticeUnits,
     formatOptionalNumber,
     formatOptionalText,
     formatPracticeUnits,
-    formatSignatureMethod,
+    formatSignature,
 } from './lesson-documentation-formatters';
-
-const formatNullablePracticeUnits = (value: number | null): string =>
-    value == null ? EMPTY_VALUE : formatPracticeUnits(value);
 
 const formatNullableDate = (value: Date | null): string =>
     value ? formatDate(value) : EMPTY_VALUE;
-
-const formatSignature = (signedAt: Date | null, method: string): string => {
-    if (!signedAt) return 'Oczekuje';
-
-    const methodLabel = formatSignatureMethod(method);
-    return methodLabel
-        ? `${formatDateTime(signedAt)} · ${methodLabel}`
-        : formatDateTime(signedAt);
-};
-
-const formatLock = (lockedAt: Date | null, lockedByName: string): string => {
-    if (!lockedAt) return 'Nie zablokowano';
-
-    return lockedByName
-        ? `${formatDateTime(lockedAt)} · ${lockedByName}`
-        : formatDateTime(lockedAt);
-};
 
 const PrintSection = ({
     title,
