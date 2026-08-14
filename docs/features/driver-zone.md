@@ -51,21 +51,39 @@ Nie jest to obietnica na przyszłość, tylko warunek pilnowany testem: krok dod
 do planu bez instrukcji wywala bramkę zamiast wejść jako karta prowadząca
 donikąd.
 
-Na publicznej wersji strony nie ma przycisków „Zapisz" i „Przerobione". To nie
-jest okrojona treść, tylko brak akcji, które bez konta nie mają co zapisać.
+Przyciski „Zapisz", „Oznacz jako przerobione" i „Kup przez Drively" renderują
+się wszędzie tam, gdzie jesteś zalogowany, także na publicznych listach. Gość
+widzi w ich miejscu jedno zaproszenie do logowania, które wraca dokładnie na ten
+materiał. Każdy publiczny przewodnik kończy się informacją, co produkt umie
+powiedzieć, gdy Cię zna: czego brakuje w dokumentach, na kogo czekasz i jaki
+masz najbliższy termin.
 
-Za logowaniem zostają zapisane, przerobione, kolejka redakcyjna,
-przypomnienia okresu próbnego oraz powiadomienia o aktualnościach (subskrypcja zapisuje się na koncie, więc bez
-konta nie ma czego zapisać).
+Za logowaniem zostają zapisane, przerobione, kolejka redakcyjna, przypomnienia
+okresu próbnego oraz powiadomienia o aktualnościach (subskrypcja zapisuje się na
+koncie, więc bez konta nie ma czego zapisać).
 
-Strona glowna to punkt startowy. Pokazuje kafle prowadzace do poszczegolnych
-obszarow oraz wazne alerty prawne, jesli akurat jakis obowiazuje. Sama strona
-glowna sluzy do wyboru obszaru - konkretne tresci ogladasz na dedykowanych
-podstronach.
+## Panel: co teraz i na kogo czekasz
+
+Strona główna strefy odpowiada na jedno pytanie i układa się w jedną kolumnę:
+
+- **Nagłówek stanu** mówi, czyj jest następny ruch, oraz podaje kategorię,
+  szkołę i status PKK czytany z danych kursu, nie zgadywany z etapu.
+- **Teraz** to maksymalnie trzy rzeczy, które możesz domknąć sam: brakujący albo
+  odesłany dokument, propozycja instruktora, termin jazdy do potwierdzenia.
+  Każda ma jeden przycisk wykonujący ruch.
+- **Czekasz na** nazywa instytucję trzymającą sprawę (szkoła, wydział
+  komunikacji, WORD), mówi od kiedy trwa, ile zwykle trwa i od kiedy wypada
+  zapytać.
+- **Terminy** zbierają jazdę, egzaminy i przypomnienia na jednej osi. Przy
+  egzaminie państwowym widać ostatni dzień bezpłatnego odwołania.
+- **Po zdaniu** pojawia się dopiero po zdanym egzaminie praktycznym i liczy 30
+  dni tymczasowego prawa jazdy w mObywatel.
+- **Twoja droga** to siedem etapów ze słowną etykietą stanu. Etap zablokowany
+  zostaje widoczny i mówi dlaczego. Status pochodzi z danych kursu i dokumentów,
+  nigdy z numeru etapu, więc nic nie odhacza się „z rozpędu".
+- **Do poczytania** prowadzi do materiałów i aktualności.
 
 ## Obszary strefy
-
-Kafle na stronie glownej prowadza do:
 
 - **Materialy** - dodatkowe filmy, poradniki, checklisty i materialy do nauki od instruktorow i tworcow zewnetrznych.
 - **Aktualnosci** - zmiany prawne i przepisy, publikowane przez redakcje Drively.
@@ -159,7 +177,7 @@ trafiaja do skrzynki.
 ## Redakcja aktualności prawnych
 
 Wpisy z monitoringu źródeł prawnych trafiają do kolejki moderacji pod
-[`/strefa-kierowcy/moderacja/oczekujace`](../../apps/web/src/app/(dashboard)/strefa-kierowcy/moderacja/oczekujace/page.tsx)
+[`/strefa-kierowcy/moderacja/oczekujace`](<../../apps/web/src/app/(dashboard)/strefa-kierowcy/moderacja/oczekujace/page.tsx>)
 i są w niej **oznaczone jako szkic automatyczny**. To jedyna droga publikacji
 aktualności prawnych: nic nie trafia na stronę bez decyzji człowieka. Szkic nie
 ma autora, który przeczytałby prośbę o poprawki, więc redaktor nanosi je sam.
