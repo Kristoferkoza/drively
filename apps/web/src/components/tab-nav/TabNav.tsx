@@ -1,6 +1,12 @@
 'use client';
 
-import { useMemo, useTransition, type TransitionStartFunction } from 'react';
+import {
+    useEffect,
+    useMemo,
+    useRef,
+    useTransition,
+    type TransitionStartFunction,
+} from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -12,7 +18,12 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/cn';
 
 import type { TabOption } from './types';
-import { isHrefActive, isHrefExactActive, joinHrefs } from './utils';
+import {
+    getTabRailScrollDelta,
+    isHrefActive,
+    isHrefExactActive,
+    joinHrefs,
+} from './utils';
 
 interface TabOptionMapped extends TabOption {
     href: string;
@@ -49,12 +60,14 @@ export const TabNav = ({
         [baseHref, options, pathname],
     );
 
+    const activeHref = optionsMapped.find((option) => option.active)?.href;
+
     if (!options.length) return null;
 
     return (
         <div className={cn('flex flex-col gap-6', className)}>
             <NavigationMenuPrimitive.Root>
-                <TabNavList disabled={pending}>
+                <TabNavList disabled={pending} activeHref={activeHref}>
                     {optionsMapped.map((option) => (
                         <TabNavLink
                             key={option.value}
@@ -79,6 +92,8 @@ export const TabNav = ({
 
 interface TabNavListProps {
     disabled: boolean;
+    /** Changes with navigation, which is when the rail may need to move. */
+    activeHref?: string;
     children: React.ReactNode;
 }
 
@@ -91,23 +106,46 @@ interface TabNavListProps {
  * and no shadow, and survives nine tabs by scrolling instead of shrinking the
  * labels to icons.
  */
-const TabNavList = ({ disabled, children }: TabNavListProps) => (
-    // The rail is drawn by the wrapper, and the scroller is the one pulled a
-    // pixel over it. With the border on the list itself, the active tab had to
-    // hang a pixel below the scroll box to cover the line, and that counted as
-    // vertical overflow: `overflow-x: auto` computes `overflow-y` to `auto`
-    // too, so the browser offered a scrollbar for a single pixel.
-    <div className="border-border border-b">
-        <NavigationMenuPrimitive.List
-            className={cn(
-                'custom-scrollbar -mb-px flex w-full items-stretch gap-x-1 overflow-x-auto',
-                disabled && 'pointer-events-none opacity-70 select-none',
-            )}
-        >
-            {children}
-        </NavigationMenuPrimitive.List>
-    </div>
-);
+const TabNavList = ({ disabled, activeHref, children }: TabNavListProps) => {
+    const railRef = useRef<HTMLUListElement>(null);
+
+    // The rail only scrolls itself, never the page: `scrollIntoView` would also
+    // move whatever the reader was looking at further down.
+    useEffect(() => {
+        const rail = railRef.current;
+        const activeTab = rail?.querySelector('[aria-current="page"]');
+        if (!rail || !activeTab) return;
+
+        const railEdges = rail.getBoundingClientRect();
+        const tabEdges = activeTab.getBoundingClientRect();
+
+        rail.scrollLeft += getTabRailScrollDelta({
+            railLeft: railEdges.left,
+            railRight: railEdges.right,
+            tabLeft: tabEdges.left,
+            tabRight: tabEdges.right,
+        });
+    }, [activeHref]);
+
+    return (
+        // The rail is drawn by the wrapper, and the scroller is the one pulled a
+        // pixel over it. With the border on the list itself, the active tab had
+        // to hang a pixel below the scroll box to cover the line, and that
+        // counted as vertical overflow: `overflow-x: auto` computes `overflow-y`
+        // to `auto` too, so the browser offered a scrollbar for a single pixel.
+        <div className="border-border border-b">
+            <NavigationMenuPrimitive.List
+                ref={railRef}
+                className={cn(
+                    'custom-scrollbar -mb-px flex w-full items-stretch gap-x-1 overflow-x-auto',
+                    disabled && 'pointer-events-none opacity-70 select-none',
+                )}
+            >
+                {children}
+            </NavigationMenuPrimitive.List>
+        </div>
+    );
+};
 
 interface TabNavLinkProps {
     href: string;
