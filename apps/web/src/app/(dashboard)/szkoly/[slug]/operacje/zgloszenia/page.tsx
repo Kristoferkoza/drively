@@ -3,7 +3,15 @@ import { notFound } from 'next/navigation';
 import { FileText } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { StaticTable } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
@@ -17,6 +25,12 @@ import {
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { canAccessStudentOperations } from '../../shared/lib/schoolAreaNavigation';
 import { AuthorityReportPrintButton } from './AuthorityReportPrintButton';
+import {
+    annualCategoryColumns,
+    completedParticipantColumns,
+    internalExamColumns,
+    participantColumns,
+} from './authority-report-columns';
 import { AUTHORITY_REPORT_PRINT_STYLES } from './authority-report-print-styles';
 import {
     rawAuthorityAnnualReportSchema,
@@ -114,391 +128,173 @@ const SchoolAuthorityReportsPage = async ({
                 <AuthorityReportPrintButton />
             </div>
 
-            <article
-                data-authority-report-root
-                className="bg-card space-y-4 rounded-lg border p-4"
-            >
-                <header className="space-y-1">
-                    <h3 className="font-heading font-bold">
+            <Card data-authority-report-root>
+                <CardHeader>
+                    <CardTitle as="h3">
                         Lista uczestników i termin pierwszych zajęć
-                    </h3>
-                    <p className="text-muted-foreground text-xs">
+                    </CardTitle>
+                    <CardDescription className="text-xs">
                         {participants.legalBasis} · {participants.schoolName} ·
                         stan na{' '}
                         <DateTime
                             date={participants.generatedAt}
                             format="datetime"
                         />
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <p className="text-sm">
+                        {participants.firstSession ? (
+                            <>
+                                Pierwsze zajęcia:{' '}
+                                <DateTime
+                                    date={participants.firstSession.startsAt}
+                                    format="datetime"
+                                />
+                                {' · '}
+                                {participants.firstSession.location}
+                                {' · '}
+                                {participants.firstSession.topic}
+                            </>
+                        ) : (
+                            'Termin pierwszych zajęć: nie zaplanowano jeszcze zajęć teoretycznych.'
+                        )}
                     </p>
-                </header>
 
-                <p className="text-sm">
-                    {participants.firstSession ? (
-                        <>
-                            Pierwsze zajęcia:{' '}
-                            <DateTime
-                                date={participants.firstSession.startsAt}
-                                format="datetime"
-                            />
-                            {' · '}
-                            {participants.firstSession.location}
-                            {' · '}
-                            {participants.firstSession.topic}
-                        </>
+                    {participants.participants.length === 0 ? (
+                        <EmptyState
+                            icon={FileText}
+                            title="Brak aktywnych kursantów"
+                            description="Zgłoszenie obejmuje kursantów z aktywnym kursem."
+                            variant="inline"
+                            titleAs="p"
+                        />
                     ) : (
-                        'Termin pierwszych zajęć: nie zaplanowano jeszcze zajęć teoretycznych.'
+                        <StaticTable
+                            data={participants.participants}
+                            columns={participantColumns}
+                            caption="Uczestnicy kursu zgłaszani staroście"
+                            getRowKey={(participant) =>
+                                participant.enrollmentUuid
+                            }
+                            classNames={{ table: 'tabular-nums' }}
+                        />
                     )}
-                </p>
 
-                {participants.participants.length === 0 ? (
-                    <EmptyState
-                        icon={FileText}
-                        title="Brak aktywnych kursantów"
-                        description="Zgłoszenie obejmuje kursantów z aktywnym kursem."
-                        variant="inline"
-                    />
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="border-border w-full border-collapse overflow-hidden rounded-lg border text-sm tabular-nums">
-                            <caption className="sr-only">
-                                Uczestnicy kursu zgłaszani staroście
-                            </caption>
-                            <thead>
-                                <tr>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Uczestnik
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Kategoria
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Rozpoczęcie kursu
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {participants.participants.map(
-                                    (participant) => (
-                                        <tr key={participant.enrollmentUuid}>
-                                            <td className="border-border border-b px-3 py-2 align-top">
-                                                {participant.fullName}
-                                            </td>
-                                            <td className="border-border border-b px-3 py-2 align-top">
-                                                {participant.category}
-                                            </td>
-                                            <td className="border-border border-b px-3 py-2 align-top">
-                                                {participant.startedAt ? (
-                                                    <DateTime
-                                                        date={
-                                                            participant.startedAt
-                                                        }
-                                                        format="date"
-                                                    />
-                                                ) : (
-                                                    '—'
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ),
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-
-                <p className="text-muted-foreground text-xs">
-                    {participants.reportVersion}
-                </p>
-            </article>
-
-            <article
-                data-authority-report-root
-                className="bg-card space-y-4 rounded-lg border p-4"
-            >
-                <header className="space-y-1">
-                    <h3 className="font-heading font-bold">
-                        Terminy egzaminów wewnętrznych
-                    </h3>
                     <p className="text-muted-foreground text-xs">
+                        {participants.reportVersion}
+                    </p>
+                </CardContent>
+            </Card>
+
+            <Card data-authority-report-root>
+                <CardHeader>
+                    <CardTitle as="h3">
+                        Terminy egzaminów wewnętrznych
+                    </CardTitle>
+                    <CardDescription className="text-xs">
                         {exams.legalBasis} · zgłoszenie składa się na trzy dni
                         przed egzaminem
-                    </p>
-                </header>
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {exams.exams.length === 0 ? (
+                        <EmptyState
+                            icon={FileText}
+                            title="Brak zaplanowanych egzaminów wewnętrznych"
+                            description="Zgłoszenie obejmuje egzaminy z ustalonym terminem."
+                            variant="inline"
+                            titleAs="p"
+                        />
+                    ) : (
+                        <StaticTable
+                            data={exams.exams}
+                            columns={internalExamColumns}
+                            caption="Egzaminy wewnętrzne zgłaszane staroście"
+                            getRowKey={(exam) => exam.examUuid}
+                            classNames={{ table: 'tabular-nums' }}
+                        />
+                    )}
+                </CardContent>
+            </Card>
 
-                {exams.exams.length === 0 ? (
-                    <EmptyState
-                        icon={FileText}
-                        title="Brak zaplanowanych egzaminów wewnętrznych"
-                        description="Zgłoszenie obejmuje egzaminy z ustalonym terminem."
-                        variant="inline"
-                    />
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="border-border w-full border-collapse overflow-hidden rounded-lg border text-sm tabular-nums">
-                            <caption className="sr-only">
-                                Egzaminy wewnętrzne zgłaszane staroście
-                            </caption>
-                            <thead>
-                                <tr>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Kursant
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Kategoria
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Termin
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {exams.exams.map((exam) => (
-                                    <tr key={exam.examUuid}>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            {exam.fullName}
-                                        </td>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            {exam.category}
-                                        </td>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            {exam.scheduledAt ? (
-                                                <DateTime
-                                                    date={exam.scheduledAt}
-                                                    format="datetime"
-                                                />
-                                            ) : (
-                                                'nieustalony'
-                                            )}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </article>
-
-            <article
-                data-authority-report-root
-                className="bg-card space-y-4 rounded-lg border p-4"
-            >
-                <header className="space-y-1">
-                    <h3 className="font-heading font-bold">
+            <Card data-authority-report-root>
+                <CardHeader>
+                    <CardTitle as="h3">
                         Dane uczestników po zakończeniu kursu
-                    </h3>
-                    <p className="text-muted-foreground text-xs">
+                    </CardTitle>
+                    <CardDescription className="text-xs">
                         {completed.legalBasis} · zgłoszenie składa się w{' '}
                         {formatDaysPl(completed.reportingWindowDays)} od
                         zakończenia lub przerwania szkolenia
-                    </p>
-                </header>
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {completed.participants.length === 0 ? (
+                        <EmptyState
+                            icon={FileText}
+                            title="Brak kursów zakończonych w ostatnich dniach"
+                            description={`Zestawienie obejmuje kursy zamknięte w ciągu ostatnich ${completed.lookbackDays} dni.`}
+                            variant="inline"
+                            titleAs="p"
+                        />
+                    ) : (
+                        <StaticTable
+                            data={completed.participants}
+                            columns={completedParticipantColumns}
+                            caption="Uczestnicy zakończonych kursów zgłaszani staroście"
+                            getRowKey={(participant) =>
+                                participant.enrollmentUuid
+                            }
+                            classNames={{ table: 'tabular-nums' }}
+                        />
+                    )}
 
-                {completed.participants.length === 0 ? (
-                    <EmptyState
-                        icon={FileText}
-                        title="Brak kursów zakończonych w ostatnich dniach"
-                        description={`Zestawienie obejmuje kursy zamknięte w ciągu ostatnich ${completed.lookbackDays} dni.`}
-                        variant="inline"
-                    />
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="border-border w-full border-collapse overflow-hidden rounded-lg border text-sm tabular-nums">
-                            <caption className="sr-only">
-                                Uczestnicy zakończonych kursów zgłaszani
-                                staroście
-                            </caption>
-                            <thead>
-                                <tr>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Uczestnik
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Kategoria
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Zakończenie
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Termin zgłoszenia
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {completed.participants.map((participant) => (
-                                    <tr key={participant.enrollmentUuid}>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            {participant.fullName}
-                                        </td>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            {participant.category}
-                                        </td>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            <DateTime
-                                                date={participant.closedAt}
-                                                format="date"
-                                            />
-                                            <span className="text-muted-foreground block text-xs">
-                                                {participant.closureReasonLabel}
-                                            </span>
-                                        </td>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            <DateTime
-                                                date={
-                                                    participant.reportingDeadline
-                                                }
-                                                format="date"
-                                            />
-                                            <span
-                                                className={
-                                                    participant.isOverdue
-                                                        ? 'text-danger-text block text-xs font-bold'
-                                                        : 'text-muted-foreground block text-xs'
-                                                }
-                                            >
-                                                {participant.isOverdue
-                                                    ? 'po terminie'
-                                                    : participant.daysLeft === 0
-                                                      ? 'termin mija dziś'
-                                                      : `pozostało ${formatDaysPl(participant.daysLeft)}`}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-
-                <p className="text-muted-foreground text-xs">
-                    {completed.reportVersion}
-                </p>
-            </article>
-
-            <article
-                data-authority-report-root
-                className="bg-card space-y-4 rounded-lg border p-4"
-            >
-                <header className="space-y-1">
-                    <h3 className="font-heading font-bold">
-                        Roczne sprawozdanie o przeprowadzonych kursach
-                    </h3>
                     <p className="text-muted-foreground text-xs">
+                        {completed.reportVersion}
+                    </p>
+                </CardContent>
+            </Card>
+
+            <Card data-authority-report-root>
+                <CardHeader>
+                    <CardTitle as="h3">
+                        Roczne sprawozdanie o przeprowadzonych kursach
+                    </CardTitle>
+                    <CardDescription className="text-xs">
                         {annual.legalBasis} · rok {annual.year} · termin
                         złożenia: {annual.deadline}
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <p className="text-sm">
+                        Rozpoczęte kursy: <strong>{annual.startedTotal}</strong>{' '}
+                        · zakończone: <strong>{annual.closedTotal}</strong>
                     </p>
-                </header>
 
-                <p className="text-sm">
-                    Rozpoczęte kursy: <strong>{annual.startedTotal}</strong> ·
-                    zakończone: <strong>{annual.closedTotal}</strong>
-                </p>
+                    {annual.categories.length === 0 ? (
+                        <EmptyState
+                            icon={FileText}
+                            title="Brak kursów w tym roku"
+                            description="Sprawozdanie obejmuje kursy rozpoczęte lub zakończone w wybranym roku."
+                            variant="inline"
+                            titleAs="p"
+                        />
+                    ) : (
+                        <StaticTable
+                            data={annual.categories}
+                            columns={annualCategoryColumns}
+                            caption={`Kursy przeprowadzone w roku ${annual.year}`}
+                            getRowKey={(row) => row.category}
+                            classNames={{ table: 'tabular-nums' }}
+                        />
+                    )}
 
-                {annual.categories.length === 0 ? (
-                    <EmptyState
-                        icon={FileText}
-                        title="Brak kursów w tym roku"
-                        description="Sprawozdanie obejmuje kursy rozpoczęte lub zakończone w wybranym roku."
-                        variant="inline"
-                    />
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="border-border w-full border-collapse overflow-hidden rounded-lg border text-sm tabular-nums">
-                            <caption className="sr-only">
-                                Kursy przeprowadzone w roku {annual.year}
-                            </caption>
-                            <thead>
-                                <tr>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Kategoria
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Rozpoczęte
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        Zakończone
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        W tym ukończone
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="border-border bg-table-header border-b px-3 py-2 text-left"
-                                    >
-                                        W tym przerwane
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {annual.categories.map((row) => (
-                                    <tr key={row.category}>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            kat. {row.category}
-                                        </td>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            {row.startedCount}
-                                        </td>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            {row.closedCount}
-                                        </td>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            {row.completedCount}
-                                        </td>
-                                        <td className="border-border border-b px-3 py-2 align-top">
-                                            {row.interruptedCount}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-
-                <p className="text-muted-foreground text-xs">
-                    {annual.reportVersion}
-                </p>
-            </article>
+                    <p className="text-muted-foreground text-xs">
+                        {annual.reportVersion}
+                    </p>
+                </CardContent>
+            </Card>
         </div>
     );
 };

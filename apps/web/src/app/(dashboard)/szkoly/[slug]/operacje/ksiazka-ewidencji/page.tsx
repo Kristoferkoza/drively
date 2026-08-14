@@ -8,6 +8,13 @@ import { StaticTable, createColumn } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 
 import { formatPkkNumber } from '@/lib/course-readiness/pkk';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -234,61 +241,62 @@ const SchoolTrainingRegisterPage = async ({
                 </nav>
             )}
 
-            <article
-                data-authority-report-root
-                className="bg-card space-y-4 rounded-lg border p-4"
-            >
-                <header className="space-y-1">
-                    <h3 className="font-heading font-bold">
+            <Card data-authority-report-root>
+                <CardHeader>
+                    <CardTitle as="h3">
                         {register.schoolName}
                         {register.year ? ` · rocznik ${register.year}` : ''}
-                    </h3>
-                    <p className="text-muted-foreground text-xs">
-                        {register.legalBasis}
-                    </p>
-                    <p className="text-muted-foreground text-xs">
-                        Wpisów: {register.summary.totalCount} · zamkniętych:{' '}
-                        {register.summary.closedCount} · w trakcie:{' '}
-                        {register.summary.openCount}
-                    </p>
-                </header>
+                    </CardTitle>
+                    <CardDescription className="space-y-1 text-xs">
+                        <span className="block">{register.legalBasis}</span>
+                        <span className="block">
+                            Wpisów: {register.summary.totalCount} · zamkniętych:{' '}
+                            {register.summary.closedCount} · w trakcie:{' '}
+                            {register.summary.openCount}
+                        </span>
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {register.entries.length === 0 ? (
+                        <EmptyState
+                            icon={BookOpen}
+                            title="Brak wpisów w książce ewidencji"
+                            description="Wpis powstaje z chwilą zapisania kursanta na kurs."
+                            variant="inline"
+                            titleAs="p"
+                        />
+                    ) : (
+                        yearGroups.map((group) => (
+                            <section
+                                key={group.year ?? 'bez-daty'}
+                                className="space-y-2"
+                            >
+                                {yearGroups.length > 1 && (
+                                    <h4 className="font-heading text-sm font-bold">
+                                        {formatRegisterYearHeading(group.year)}
+                                    </h4>
+                                )}
+                                <StaticTable
+                                    data={group.entries}
+                                    columns={registerColumns}
+                                    caption={`Osoby szkolone w szkole ${register.schoolName}${
+                                        group.year
+                                            ? `, rocznik ${group.year}`
+                                            : ''
+                                    }`}
+                                    getRowKey={(entry) => entry.enrollmentUuid}
+                                    emptyMessage="Brak wpisów w wybranym roczniku."
+                                    classNames={{ table: 'tabular-nums' }}
+                                />
+                            </section>
+                        ))
+                    )}
 
-                {register.entries.length === 0 ? (
-                    <EmptyState
-                        icon={BookOpen}
-                        title="Brak wpisów w książce ewidencji"
-                        description="Wpis powstaje z chwilą zapisania kursanta na kurs."
-                        variant="inline"
-                    />
-                ) : (
-                    yearGroups.map((group) => (
-                        <section
-                            key={group.year ?? 'bez-daty'}
-                            className="space-y-2"
-                        >
-                            {yearGroups.length > 1 && (
-                                <h4 className="font-heading text-sm font-bold">
-                                    {formatRegisterYearHeading(group.year)}
-                                </h4>
-                            )}
-                            <StaticTable
-                                data={group.entries}
-                                columns={registerColumns}
-                                caption={`Osoby szkolone w szkole ${register.schoolName}${
-                                    group.year ? `, rocznik ${group.year}` : ''
-                                }`}
-                                getRowKey={(entry) => entry.enrollmentUuid}
-                                emptyMessage="Brak wpisów w wybranym roczniku."
-                                classNames={{ table: 'tabular-nums' }}
-                            />
-                        </section>
-                    ))
-                )}
-
-                <p className="text-muted-foreground text-xs">
-                    {register.registerVersion}
-                </p>
-            </article>
+                    <p className="text-muted-foreground text-xs">
+                        {register.registerVersion}
+                    </p>
+                </CardContent>
+            </Card>
         </div>
     );
 };
