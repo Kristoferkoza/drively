@@ -1,15 +1,25 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { DriverZoneFilters } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneFilters';
+import {
+    DriverZoneMaterialTabs,
+    MATERIAL_LIST_PARAM,
+    parseDriverZoneMaterialList,
+} from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneMaterialTabs';
 import { DriverZonePagination } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZonePagination';
 import { DriverZoneSection } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneSection';
 import {
     buildDriverZoneListRequestParams,
     hasActiveDriverZoneListFilters,
 } from '@/app/(dashboard)/strefa-kierowcy/components/list-page/driverZoneKindPageParams';
+import {
+    getCompletedDriverZoneMaterials,
+    getSavedDriverZoneMaterials,
+} from '@/app/(dashboard)/strefa-kierowcy/lib/api';
 import type { DriverZonePostKind } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
 import { loadDriverZoneSearchParams } from '@/app/(dashboard)/strefa-kierowcy/lib/searchParams';
 import { getDriverZoneSectionByKind } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
+import { getCurrentUserOptional } from '@/server/auth/user';
 
 import {
     getPublicDriverZonePostFilterOptions,
@@ -23,27 +33,46 @@ interface PublicDriverZoneKindPageProps {
 }
 
 /**
- * A driver zone listing read without an account (L26-DZ-04 slice 2/3).
+ * A driver zone listing, read with or without an account.
  *
- * The sibling of `DriverZoneKindPage`, not a flag on it. The two pages differ
- * in every part that is not the list itself: the fetchers (no cookies, so the
- * page stays ISR cacheable), the heading (no "back to the panel" for somebody
- * who has never seen one), and the header actions, which on the signed-in copy
- * are a subscription button that a guest cannot press. Filters, cards and
- * pagination are the same components, and that is the part worth sharing.
+ * A guest gets the catalogue. Somebody signed in also gets their own two views
+ * of it, which used to be separate routes: the personal lists lived away from
+ * the catalogue where the marking actually happens, so a learner had to leave
+ * the list to change it and come back to see the change.
  */
 export const PublicDriverZoneKindPage = async ({
     kind,
     searchParams,
 }: PublicDriverZoneKindPageProps) => {
     const section = getDriverZoneSectionByKind(kind);
+    const resolvedSearchParams = await searchParams;
     const listSearchParams = await loadDriverZoneSearchParams(searchParams);
     const hasActiveFilters = hasActiveDriverZoneListFilters(listSearchParams);
 
+    const viewer = await getCurrentUserOptional();
+    const isMaterialCatalogue = kind === 'EDUCATIONAL_MATERIAL';
+    const { [MATERIAL_LIST_PARAM]: requestedList } = resolvedSearchParams;
+    const activeList =
+        viewer && isMaterialCatalogue
+            ? parseDriverZoneMaterialList(requestedList)
+            : 'all';
+
+    const pagination = {
+        limit: listSearchParams.limit,
+        offset: listSearchParams.offset,
+    };
+
     const [posts, filterOptions] = await Promise.all([
-        getPublicDriverZonePosts(
-            buildDriverZoneListRequestParams(section.kind, listSearchParams),
-        ),
+        activeList === 'saved'
+            ? getSavedDriverZoneMaterials(pagination)
+            : activeList === 'completed'
+              ? getCompletedDriverZoneMaterials(pagination)
+              : getPublicDriverZonePosts(
+                    buildDriverZoneListRequestParams(
+                        section.kind,
+                        listSearchParams,
+                    ),
+                ),
         getPublicDriverZonePostFilterOptions(section.kind),
     ]);
 
@@ -54,7 +83,14 @@ export const PublicDriverZoneKindPage = async ({
                 description={section.detailsDescription}
             />
 
-            {filterOptions && (
+            {viewer && isMaterialCatalogue && (
+                <DriverZoneMaterialTabs active={activeList} />
+            )}
+
+            {/* Filters belong to the catalogue: the personal lists are already
+                a filter, and stacking two of them would let the learner build a
+                query that quietly returns nothing. */}
+            {filterOptions && activeList === 'all' && (
                 <DriverZoneFilters kind={kind} filterOptions={filterOptions} />
             )}
 
@@ -63,14 +99,22 @@ export const PublicDriverZoneKindPage = async ({
                 posts={posts.items}
                 showHeader={false}
                 emptyTitle={
-                    hasActiveFilters
-                        ? 'Brak wpisów pasujących do filtrów'
-                        : section.emptyTitle
+                    activeList === 'saved'
+                        ? 'Nie masz zapisanych materiałów'
+                        : activeList === 'completed'
+                          ? 'Nie masz przerobionych materiałów'
+                          : hasActiveFilters
+                            ? 'Brak wpisów pasujących do filtrów'
+                            : section.emptyTitle
                 }
                 emptyDescription={
-                    hasActiveFilters
-                        ? 'Zmień kryteria wyszukiwania albo wyczyść filtry, żeby zobaczyć więcej wpisów.'
-                        : section.emptyDescription
+                    activeList === 'saved'
+                        ? 'Zapisz materiał z katalogu, żeby wrócić do niego później.'
+                        : activeList === 'completed'
+                          ? 'Oznacz materiał jako przerobiony, żeby zobaczyć go na tej liście.'
+                          : hasActiveFilters
+                            ? 'Zmień kryteria wyszukiwania albo wyczyść filtry, żeby zobaczyć więcej wpisów.'
+                            : section.emptyDescription
                 }
             />
 

@@ -1,71 +1,12 @@
-import Link from 'next/link';
-
-import type { SearchParams } from 'nuqs/server';
-
-import { DashboardHeader } from '@/components/DashboardHeader';
-import { Button } from '@/components/ui/button';
+import { permanentRedirect } from 'next/navigation';
 
 import { driverZoneRoutes } from '@/lib/routes';
-import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { DriverZonePagination } from '../../components/DriverZonePagination';
-import { DriverZoneSection } from '../../components/DriverZoneSection';
-import { getCompletedDriverZoneMaterials } from '../../lib/api';
-import { loadDriverZoneSearchParams } from '../../lib/searchParams';
-import { getDriverZoneSectionByKind } from '../../lib/utils';
-
-export const metadata = privatePageMetadata(
-    'Przerobione materiały',
-    'Wracaj do materiałów, które masz już za sobą, i utrwalaj najważniejsze informacje.',
-);
-interface CompletedMaterialsPageProps {
-    searchParams: Promise<SearchParams>;
-}
-
-const CompletedMaterialsPage = async ({
-    searchParams,
-}: CompletedMaterialsPageProps) => {
-    const { limit, offset } = await loadDriverZoneSearchParams(searchParams);
-    const section = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
-    const posts = await getCompletedDriverZoneMaterials({ limit, offset });
-
-    return (
-        <div className="space-y-6">
-            <DashboardHeader
-                title="Przerobione materiały"
-                description="Materiały edukacyjne oznaczone jako przerobione. Wpisy wycofane z publikacji nie pojawiają się na tej liście."
-                backLinkHref={driverZoneRoutes.educationalMaterials.format()}
-                backLinkText="Wróć do materiałów"
-            >
-                <div className="flex flex-wrap gap-2">
-                    <Button asChild size="sm" variant="outline">
-                        <Link
-                            href={driverZoneRoutes.savedEducationalMaterials.format()}
-                        >
-                            Moja lista
-                        </Link>
-                    </Button>
-                    <Button asChild size="sm" variant="outline">
-                        <Link
-                            href={driverZoneRoutes.educationalMaterials.format()}
-                        >
-                            Przeglądaj materiały
-                        </Link>
-                    </Button>
-                </div>
-            </DashboardHeader>
-
-            <DriverZoneSection
-                section={section}
-                posts={posts.items}
-                showHeader={false}
-                emptyTitle="Brak przerobionych materiałów"
-                emptyDescription="Oznacz materiał jako przerobiony z listy albo szczegółów wpisu, żeby śledzić postęp nauki."
-            />
-
-            <DriverZonePagination totalItems={posts.totalCount} />
-        </div>
+/** The personal lists became tabs on the catalogue, where the marking happens. */
+const MovedMaterialsPage = () => {
+    permanentRedirect(
+        `${driverZoneRoutes.educationalMaterials.format()}?lista=przerobione`,
     );
 };
 
-export default CompletedMaterialsPage;
+export default MovedMaterialsPage;
