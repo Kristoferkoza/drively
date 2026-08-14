@@ -2,6 +2,7 @@ import { EmptyState } from '@/components/EmptyState';
 
 import { formatCountPl, formatDaysPl } from '@/utils/pluralizePl';
 
+import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { FleetReport } from './analytics-schemas';
 
 /**
@@ -16,17 +17,17 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
     const busiest = Math.max(...fleet.vehicles.map((row) => row.hours), 1);
 
     return (
-        <section className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="space-y-1">
-                <h2 className="font-heading text-sm font-bold">Flota</h2>
-                <p className="text-muted-foreground text-xs">
+        <AnalyticsSection
+            title="Flota"
+            description={
+                <>
                     Godziny liczone z zakończonych jazdek z ostatnich{' '}
                     {fleet.windowDays} dni. Jazda zaplanowana to zamiar, a
                     odwołana to godzina, której auto nie przepracowało, więc
                     żadna z nich tu nie wchodzi.
-                </p>
-            </div>
-
+                </>
+            }
+        >
             {fleet.vehicleCount === 0 ? (
                 <EmptyState
                     title="Brak pojazdów"
@@ -143,17 +144,11 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
                                                 </span>
                                             </span>
                                         </div>
-                                        <div
-                                            className="bg-muted h-1.5 rounded-full"
-                                            aria-hidden="true"
-                                        >
-                                            <div
-                                                className="bg-primary h-1.5 rounded-full"
-                                                style={{
-                                                    width: `${Math.round((row.hours / busiest) * 100)}%`,
-                                                }}
-                                            />
-                                        </div>
+                                        <ProportionBar
+                                            value={row.hours}
+                                            max={busiest}
+                                            className="h-1.5"
+                                        />
                                     </li>
                                 ))}
                             </ol>
@@ -189,6 +184,6 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
                     </div>
                 </>
             )}
-        </section>
+        </AnalyticsSection>
     );
 };

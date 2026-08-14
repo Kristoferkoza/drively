@@ -1,5 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { AnalyticsSection } from './AnalyticsSection';
 import type { DocumentationReport } from './analytics-schemas';
 
 /**
@@ -26,16 +27,16 @@ export const DocumentationReportSection = ({
         documentation.coursesReadyForExport.length === 0;
 
     return (
-        <section className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="space-y-1">
-                <h2 className="font-heading text-sm font-bold">Dokumentacja</h2>
-                <p className="text-muted-foreground text-xs">
+        <AnalyticsSection
+            title="Dokumentacja"
+            description={
+                <>
                     Jazdy z ostatnich {documentation.windowDays} dni. Karta
                     jazdy jest dokumentem, więc przejechana jazda bez wpisu to
                     nie bałagan, tylko rejestr, którego nie da się złożyć.
-                </p>
-            </div>
-
+                </>
+            }
+        >
             {clean ? (
                 <EmptyState
                     title="Dokumentacja bez zaległości"
@@ -138,6 +139,6 @@ export const DocumentationReportSection = ({
                     </div>
                 </>
             )}
-        </section>
+        </AnalyticsSection>
     );
 };

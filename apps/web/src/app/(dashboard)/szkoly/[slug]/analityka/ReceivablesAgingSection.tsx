@@ -4,6 +4,7 @@ import { formatMoney } from '@/lib/formatters/money';
 import { schoolRoutes } from '@/lib/routes';
 import { formatCountPl } from '@/utils/pluralizePl';
 
+import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { ReceivablesAging } from './analytics-schemas';
 
 /**
@@ -27,19 +28,10 @@ export const ReceivablesAgingSection = ({
     const widest = Math.max(...aging.buckets.map((bucket) => bucket.amount), 1);
 
     return (
-        <section className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="space-y-1">
-                <h2 className="font-heading text-sm font-bold">
-                    Należności według wieku
-                </h2>
-                <p className="text-muted-foreground text-xs">
-                    Uzgodnione raty, które nie zostały opłacone. Nieudana próba
-                    płatności nie jest tu zaległością: liczy się termin rat i
-                    to, czy pieniądze wpłynęły. Kliknij koszyk, żeby zobaczyć
-                    tych kursantów.
-                </p>
-            </div>
-
+        <AnalyticsSection
+            title="Należności według wieku"
+            description="Uzgodnione raty, które nie zostały opłacone. Nieudana próba płatności nie jest tu zaległością: liczy się termin rat i to, czy pieniądze wpłynęły. Kliknij koszyk, żeby zobaczyć tych kursantów."
+        >
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
                 <span>
                     Po terminie{' '}
@@ -85,20 +77,14 @@ export const ReceivablesAgingSection = ({
                                 </span>
                             </span>
                         </div>
-                        <div
-                            className="bg-muted h-2 rounded-full"
-                            aria-hidden="true"
-                        >
-                            <div
-                                className="bg-primary h-2 rounded-full"
-                                style={{
-                                    width: `${Math.round((bucket.amount / widest) * 100)}%`,
-                                }}
-                            />
-                        </div>
+                        <ProportionBar
+                            value={bucket.amount}
+                            max={widest}
+                            className="h-2"
+                        />
                     </li>
                 ))}
             </ol>
-        </section>
+        </AnalyticsSection>
     );
 };

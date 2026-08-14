@@ -2,6 +2,7 @@ import { EmptyState } from '@/components/EmptyState';
 
 import { formatDaysPl } from '@/utils/pluralizePl';
 
+import { AnalyticsSection } from './AnalyticsSection';
 import type { CapacityPlan } from './analytics-schemas';
 
 /**
@@ -17,19 +18,17 @@ export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {
     const shortfall = plan.balanceHours < 0;
 
     return (
-        <section className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="space-y-1">
-                <h2 className="font-heading text-sm font-bold">
-                    Pojemność na najbliższe {plan.horizonWeeks} tyg.
-                </h2>
-                <p className="text-muted-foreground text-xs">
+        <AnalyticsSection
+            title={<>Pojemność na najbliższe {plan.horizonWeeks} tyg.</>}
+            description={
+                <>
                     Wolne godziny instruktorów pomniejszone o historyczny udział
                     odwołań i nieobecności ({plan.cancellationRate}% z ostatnich
                     90 dni), zestawione z godzinami, które szkoła jest winna
                     obecnym kursantom.
-                </p>
-            </div>
-
+                </>
+            }
+        >
             {plan.outstandingHours === 0 && plan.effectiveSupplyHours === 0 ? (
                 <EmptyState
                     title="Nie ma czego planować"
@@ -155,6 +154,6 @@ export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {
                     )}
                 </>
             )}
-        </section>
+        </AnalyticsSection>
     );
 };

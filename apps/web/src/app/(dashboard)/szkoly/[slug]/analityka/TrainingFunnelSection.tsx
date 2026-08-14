@@ -1,5 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { TrainingFunnel } from './analytics-schemas';
 
 /**
@@ -17,19 +18,17 @@ export const TrainingFunnelSection = ({
     const widest = Math.max(...funnel.steps.map((step) => step.people), 1);
 
     return (
-        <section className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="space-y-1">
-                <h2 className="font-heading text-sm font-bold">
-                    Od zapytania do egzaminu
-                </h2>
-                <p className="text-muted-foreground text-xs">
+        <AnalyticsSection
+            title="Od zapytania do egzaminu"
+            description={
+                <>
                     Kursanci zapisani w ostatnich {funnel.windowDays} dniach i
                     to, jak daleko doszli. Świeży zapis nie zdążył jeszcze
                     dojechać do egzaminu, dolne kroki dotyczą tych, którzy mieli
                     na to czas.
-                </p>
-            </div>
-
+                </>
+            }
+        >
             {!funnel.isMeasured ? (
                 <EmptyState
                     title="Brak kursantów w tym okresie"
@@ -64,17 +63,11 @@ export const TrainingFunnelSection = ({
                                         )}
                                     </span>
                                 </div>
-                                <div
-                                    className="bg-muted h-2 rounded-full"
-                                    aria-hidden="true"
-                                >
-                                    <div
-                                        className="bg-primary h-2 rounded-full"
-                                        style={{
-                                            width: `${Math.round((step.people / widest) * 100)}%`,
-                                        }}
-                                    />
-                                </div>
+                                <ProportionBar
+                                    value={step.people}
+                                    max={widest}
+                                    className="h-2"
+                                />
                             </li>
                         ))}
                     </ol>
@@ -98,6 +91,6 @@ export const TrainingFunnelSection = ({
                     </div>
                 </>
             )}
-        </section>
+        </AnalyticsSection>
     );
 };

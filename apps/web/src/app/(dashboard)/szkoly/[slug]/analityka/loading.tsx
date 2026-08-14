@@ -1,3 +1,4 @@
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { PanelLoading, Skeleton } from '@/components/ui/skeleton';
 
 /**
@@ -13,14 +14,16 @@ import { PanelLoading, Skeleton } from '@/components/ui/skeleton';
  * page title lives above the loading boundary.
  */
 const ReportSection = () => (
-    <div className="bg-card space-y-3 rounded-lg border p-4">
-        <Skeleton className="h-5 w-56" />
-        <Skeleton className="h-3 w-full max-w-2xl" />
-        <div className="grid gap-3 pt-2 sm:grid-cols-2">
+    <Card>
+        <CardHeader>
+            <Skeleton className="h-5 w-56" />
+            <Skeleton className="h-3 w-full max-w-2xl" />
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2">
             <Skeleton className="h-24 w-full" />
             <Skeleton className="h-24 w-full" />
-        </div>
-    </div>
+        </CardContent>
+    </Card>
 );
 
 const Loading = () => (

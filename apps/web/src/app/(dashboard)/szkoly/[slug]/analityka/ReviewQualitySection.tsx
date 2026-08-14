@@ -1,5 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { ReviewQuality } from './analytics-schemas';
 
 /**
@@ -24,19 +25,10 @@ export const ReviewQualitySection = ({
     );
 
     return (
-        <section className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="space-y-1">
-                <h2 className="font-heading text-sm font-bold">
-                    Jakość i opinie
-                </h2>
-                <p className="text-muted-foreground text-xs">
-                    Średnia liczona z opinii publicznych, tak samo jak na
-                    stronie opinii. Przy każdej średniej stoi liczba opinii, bo
-                    średnia z dwóch i z sześćdziesięciu to ta sama liczba o
-                    zupełnie innej wadze.
-                </p>
-            </div>
-
+        <AnalyticsSection
+            title="Jakość i opinie"
+            description="Średnia liczona z opinii publicznych, tak samo jak na stronie opinii. Przy każdej średniej stoi liczba opinii, bo średnia z dwóch i z sześćdziesięciu to ta sama liczba o zupełnie innej wadze."
+        >
             {quality.reviewCount === 0 ? (
                 <EmptyState
                     title="Brak opinii"
@@ -74,17 +66,11 @@ export const ReviewQualitySection = ({
                                                 </span>
                                             </span>
                                         </div>
-                                        <div
-                                            className="bg-muted h-1.5 rounded-full"
-                                            aria-hidden="true"
-                                        >
-                                            <div
-                                                className="bg-primary h-1.5 rounded-full"
-                                                style={{
-                                                    width: `${Math.round((point.reviewCount / best) * 100)}%`,
-                                                }}
-                                            />
-                                        </div>
+                                        <ProportionBar
+                                            value={point.reviewCount}
+                                            max={best}
+                                            className="h-1.5"
+                                        />
                                     </li>
                                 ))}
                             </ol>
@@ -128,6 +114,6 @@ export const ReviewQualitySection = ({
                     </div>
                 </>
             )}
-        </section>
+        </AnalyticsSection>
     );
 };

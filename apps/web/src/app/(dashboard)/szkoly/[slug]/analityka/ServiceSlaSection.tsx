@@ -2,6 +2,7 @@ import { EmptyState } from '@/components/EmptyState';
 
 import { formatCountPl, formatDaysPl, pluralizePl } from '@/utils/pluralizePl';
 
+import { AnalyticsSection } from './AnalyticsSection';
 import type { SchoolSla } from './analytics-schemas';
 
 /**
@@ -20,17 +21,17 @@ const formatHours = (hours: number) => {
 
 export const ServiceSlaSection = ({ sla }: { sla: SchoolSla }) => {
     return (
-        <section className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="space-y-1">
-                <h2 className="font-heading text-sm font-bold">Czas obsługi</h2>
-                <p className="text-muted-foreground text-xs">
+        <AnalyticsSection
+            title="Czas obsługi"
+            description={
+                <>
                     Sprawy z ostatnich {sla.windowDays} dni. Mediana i percentyl
                     90 liczą się po sprawach domkniętych, a obok stoi liczba
                     tych, które wciąż czekają, bo najwolniejszy przypadek to
                     zwykle ten jeszcze otwarty.
-                </p>
-            </div>
-
+                </>
+            }
+        >
             {!sla.isMeasured ? (
                 <EmptyState
                     title="Brak spraw w tym okresie"
@@ -119,6 +120,6 @@ export const ServiceSlaSection = ({ sla }: { sla: SchoolSla }) => {
                     ))}
                 </ul>
             )}
-        </section>
+        </AnalyticsSection>
     );
 };

@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { schoolRoutes } from '@/lib/routes';
 import { formatDaysPl } from '@/utils/pluralizePl';
 
+import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { StudentPipeline } from './analytics-schemas';
 
 /**
@@ -30,19 +31,10 @@ export const StudentPipelineSection = ({
     const widest = Math.max(...pipeline.stages.map((stage) => stage.count), 1);
 
     return (
-        <section className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="space-y-1">
-                <h2 className="font-heading text-sm font-bold">
-                    Na czym stoją kursy
-                </h2>
-                <p className="text-muted-foreground text-xs">
-                    Wszystkie otwarte kursy, niezależnie od tego, jak dawno się
-                    zaczęły, oraz zamknięte z ostatnich 12 miesięcy. Mediana
-                    liczy czas od wejścia na etap. Kliknij etap, żeby zobaczyć
-                    tych kursantów na liście.
-                </p>
-            </div>
-
+        <AnalyticsSection
+            title="Na czym stoją kursy"
+            description="Wszystkie otwarte kursy, niezależnie od tego, jak dawno się zaczęły, oraz zamknięte z ostatnich 12 miesięcy. Mediana liczy czas od wejścia na etap. Kliknij etap, żeby zobaczyć tych kursantów na liście."
+        >
             {pipeline.totalCount === 0 ? (
                 <EmptyState
                     title="Brak kursów do pokazania"
@@ -79,17 +71,11 @@ export const StudentPipelineSection = ({
                                 </span>
                             </div>
 
-                            <div
-                                className="bg-muted h-2 rounded-full"
-                                aria-hidden="true"
-                            >
-                                <div
-                                    className="bg-primary h-2 rounded-full"
-                                    style={{
-                                        width: `${Math.round((stage.count / widest) * 100)}%`,
-                                    }}
-                                />
-                            </div>
+                            <ProportionBar
+                                value={stage.count}
+                                max={widest}
+                                className="h-2"
+                            />
 
                             {stage.overdueCount > 0 &&
                                 stage.overdueDays !== null && (
@@ -115,6 +101,6 @@ export const StudentPipelineSection = ({
                     ))}
                 </ol>
             )}
-        </section>
+        </AnalyticsSection>
     );
 };

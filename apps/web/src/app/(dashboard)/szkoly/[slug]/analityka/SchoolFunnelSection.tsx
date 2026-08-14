@@ -2,6 +2,7 @@ import { EmptyState } from '@/components/EmptyState';
 
 import { formatDaysPl, pluralizePl } from '@/utils/pluralizePl';
 
+import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { SchoolFunnel } from './analytics-schemas';
 
 /**
@@ -19,12 +20,10 @@ export const SchoolFunnelSection = ({ funnel }: { funnel: SchoolFunnel }) => {
     const widest = Math.max(...funnel.steps.map((step) => step.people), 1);
 
     return (
-        <section className="bg-card space-y-3 rounded-lg border p-4">
-            <div className="space-y-1">
-                <h2 className="font-heading text-sm font-bold">
-                    Skąd biorą się kursanci
-                </h2>
-                <p className="text-muted-foreground text-xs">
+        <AnalyticsSection
+            title="Skąd biorą się kursanci"
+            description={
+                <>
                     {pluralizePl(funnel.windowDays, {
                         one: 'Ostatni',
                         few: 'Ostatnie',
@@ -33,9 +32,9 @@ export const SchoolFunnelSection = ({ funnel }: { funnel: SchoolFunnel }) => {
                     {formatDaysPl(funnel.windowDays)}. Liczymy osoby, nie
                     odsłony. Ostatni krok pochodzi z opłaconych zapisów, nie z
                     pomiaru w przeglądarce.
-                </p>
-            </div>
-
+                </>
+            }
+        >
             {!funnel.isMeasured ? (
                 // Four zeros would read as "nikt nie przyszedł". This says what
                 // is actually true: nothing was recorded in this window yet.
@@ -62,21 +61,15 @@ export const SchoolFunnelSection = ({ funnel }: { funnel: SchoolFunnel }) => {
                                     )}
                                 </span>
                             </div>
-                            <div
-                                className="bg-muted h-2 rounded-full"
-                                aria-hidden="true"
-                            >
-                                <div
-                                    className="bg-primary h-2 rounded-full"
-                                    style={{
-                                        width: `${Math.round((step.people / widest) * 100)}%`,
-                                    }}
-                                />
-                            </div>
+                            <ProportionBar
+                                value={step.people}
+                                max={widest}
+                                className="h-2"
+                            />
                         </li>
                     ))}
                 </ol>
             )}
-        </section>
+        </AnalyticsSection>
     );
 };
