@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
 import { SectionHeader } from '@/components/SectionHeader';
+import { SignTile } from '@/components/brand';
 
 import { cn } from '@/lib/cn';
 
@@ -31,12 +32,7 @@ export const QuickActions = ({ actions }: QuickActionsProps) => {
                             'focus-visible:focus-ring hover:border-primary/60 transition-colors',
                         )}
                     >
-                        <div className="rounded-md bg-blue-600/10 p-2">
-                            <Icon
-                                className="text-info-text size-5 shrink-0"
-                                aria-hidden="true"
-                            />
-                        </div>
+                        <SignTile icon={Icon} size="sm" />
 
                         <div className="min-w-0 flex-1 text-xs">
                             <b>{label}</b>

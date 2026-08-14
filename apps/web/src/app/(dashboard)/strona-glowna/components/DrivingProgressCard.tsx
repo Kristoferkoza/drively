@@ -1,12 +1,7 @@
-import Link from 'next/link';
-
-import { ArrowRight, Building2, CalendarClock, Car } from 'lucide-react';
+import { Building2, CalendarClock, Car } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
-import { SignTile } from '@/components/brand';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
 import {
@@ -14,6 +9,8 @@ import {
     formatNumber,
     formatPercent,
 } from '@/lib/formatters/number';
+
+import { HomeProgressCard } from './HomeProgressCard';
 
 interface DrivingProgressCardProps {
     courseTitle: string | null;
@@ -39,19 +36,13 @@ export const DrivingProgressCard = ({
     const percent = calculatePercent(hoursCompleted, totalHours);
 
     return (
-        <Card className="flex flex-col p-6">
-            <div className="flex items-start gap-4">
-                <SignTile icon={Car} variant="soft" size="sm" />
-                <div className="min-w-0 flex-1">
-                    <p className="font-heading text-label text-muted-foreground uppercase">
-                        Praktyka
-                    </p>
-                    <h2 className="font-heading text-xl font-bold">
-                        Jazdy praktyczne
-                    </h2>
-                </div>
-            </div>
-
+        <HomeProgressCard
+            icon={Car}
+            eyebrow="Praktyka"
+            title="Jazdy praktyczne"
+            actionLabel={actionLabel}
+            actionHref={actionHref}
+        >
             {hasCourse ? (
                 <div className="mt-5 space-y-4">
                     <p className="text-foreground text-sm font-bold wrap-break-word">
@@ -112,16 +103,6 @@ export const DrivingProgressCard = ({
                     rozpocząć pierwszy kurs.
                 </p>
             )}
-
-            <Button
-                className="group mt-6 self-start"
-                asChild
-                icon={ArrowRight}
-                iconPosition="end"
-                iconClassName="size-4 shrink-0 transition-transform group-hover:translate-x-1"
-            >
-                <Link href={actionHref}>{actionLabel}</Link>
-            </Button>
-        </Card>
+        </HomeProgressCard>
     );
 };

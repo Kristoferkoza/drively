@@ -1,11 +1,6 @@
-import Link from 'next/link';
+import { BookOpen, CircleAlert, Target } from 'lucide-react';
 
-import { ArrowRight, BookOpen, CircleAlert, Target } from 'lucide-react';
-
-import { SignTile } from '@/components/brand';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
 import {
@@ -14,6 +9,8 @@ import {
     formatPercent,
 } from '@/lib/formatters/number';
 import { theoryRoutes } from '@/lib/routes';
+
+import { HomeProgressCard } from './HomeProgressCard';
 
 interface TheoryProgressCardProps {
     questionsCompleted: number;
@@ -32,17 +29,13 @@ export const TheoryProgressCard = ({
     const percent = calculatePercent(questionsCompleted, totalQuestions);
 
     return (
-        <Card className="flex flex-col p-6">
-            <div className="flex items-start gap-4">
-                <SignTile icon={BookOpen} variant="soft" size="sm" />
-                <div className="min-w-0 flex-1">
-                    <p className="font-heading text-label text-muted-foreground uppercase">
-                        Przygotowanie do egzaminu
-                    </p>
-                    <h2 className="font-heading text-xl font-bold">Teoria</h2>
-                </div>
-            </div>
-
+        <HomeProgressCard
+            icon={BookOpen}
+            eyebrow="Przygotowanie do egzaminu"
+            title="Teoria"
+            actionLabel="Ucz się teorii"
+            actionHref={theoryRoutes.dashboard.format()}
+        >
             {hasQuestions ? (
                 <>
                     <div className="mt-5 space-y-2">
@@ -86,18 +79,6 @@ export const TheoryProgressCard = ({
                     Brak zaimportowanych pytań dla domyślnej kategorii.
                 </p>
             )}
-
-            <Button
-                className="group mt-6 self-start"
-                asChild
-                icon={ArrowRight}
-                iconPosition="end"
-                iconClassName="size-4 shrink-0 transition-transform group-hover:translate-x-1"
-            >
-                <Link href={theoryRoutes.dashboard.format()}>
-                    Ucz się teorii
-                </Link>
-            </Button>
-        </Card>
+        </HomeProgressCard>
     );
 };
