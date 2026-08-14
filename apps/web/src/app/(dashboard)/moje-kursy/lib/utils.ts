@@ -1,4 +1,4 @@
-import { formatDate, formatDateTime } from '@/lib/formatters/date';
+import { formatDateTime } from '@/lib/formatters/date';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 
 import { COURSE_STATUS_ORDER } from './constants';
@@ -47,11 +47,6 @@ export const formatCourseTitle = (
     course.courseLabel
         ? `Kat. ${course.category} - ${course.courseLabel}`
         : `Kat. ${course.category}`;
-
-export const formatDateLabel = (date: Date | null): string => formatDate(date);
-
-export const formatDateTimeLabel = (date: Date | null): string =>
-    formatDateTime(date);
 
 export const formatLessonLabel = (lesson: DrivingLesson | null): string => {
     if (!lesson) return 'Brak zaplanowanej lekcji';

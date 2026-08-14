@@ -25,7 +25,6 @@ export interface StudentScheduleCalendarEvent extends ScheduleCalendarEvent {
     canReserve?: boolean;
     durationMinutes?: number;
     vehicleName?: string;
-    proposalActionable?: boolean;
     isOwnLesson?: boolean;
 }
 
@@ -59,7 +58,6 @@ export const toStudentScheduleCalendarEvents = (
                 (event.endsAt.getTime() - event.startsAt.getTime()) / 60_000,
             ),
         vehicleName: event.vehicleName,
-        proposalActionable: event.proposalActionable,
         isOwnLesson: event.isOwnLesson,
     }));
 

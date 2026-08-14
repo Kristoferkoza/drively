@@ -14,7 +14,6 @@ const rawStudentCalendarEventSchema = z.object({
     category: z.string().optional(),
     // Lesson-only metadata.
     isOwnLesson: z.boolean().optional(),
-    proposalActionable: z.boolean().optional(),
     // Bookable-slot-only metadata.
     bookableSlotUuid: z.uuid().optional(),
     vehicleUuid: z.uuid().optional(),

@@ -4,14 +4,11 @@ import {
 } from '@/components/status';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import type { PaymentStatus } from '@/lib/status/payments';
 
 import type { MyCourse } from '../lib/schemas';
-import {
-    formatCourseTitle,
-    formatDateLabel,
-    formatDateTimeLabel,
-} from '../lib/utils';
+import { formatCourseTitle } from '../lib/utils';
 import { CourseProgressCard } from './CourseProgressCard';
 
 interface CourseHeroProps {
@@ -39,12 +36,12 @@ export const CourseHero = ({ course, paymentStatus }: CourseHeroProps) => (
                         </p>
                         <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs">
                             <span>
-                                Rozpoczęty {formatDateLabel(course.startedAt)}
+                                Rozpoczęty {formatDate(course.startedAt)}
                             </span>
                             {course.lastLessonAt && (
                                 <span>
                                     Ostatnia lekcja{' '}
-                                    {formatDateTimeLabel(course.lastLessonAt)}
+                                    {formatDateTime(course.lastLessonAt)}
                                 </span>
                             )}
                         </div>

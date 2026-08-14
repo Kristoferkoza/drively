@@ -58,7 +58,6 @@ const makeLessonEvent = (
     vehicleName: 'Toyota Yaris',
     category: 'B',
     isOwnLesson: true,
-    proposalActionable: false,
     ...overrides,
 });
 

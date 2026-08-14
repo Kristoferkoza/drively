@@ -22,18 +22,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 import { getPaymentStatusLabel } from '@/lib/status/payments';
 
 import type { MyCourse } from '../lib/schemas';
-import {
-    formatCourseTitle,
-    formatDateLabel,
-    formatDateTimeLabel,
-    formatLessonLabel,
-} from '../lib/utils';
+import { formatCourseTitle, formatLessonLabel } from '../lib/utils';
 import { CourseInfoStat } from './CourseInfoStat';
 import { CourseProgressRow } from './CourseProgressRow';
 
@@ -153,12 +149,12 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                     <CourseInfoStat
                         icon={Calendar}
                         label="Start kursu"
-                        value={formatDateLabel(course.startedAt)}
+                        value={formatDate(course.startedAt)}
                     />
                     <CourseInfoStat
                         icon={Clock}
                         label="Ostatnia lekcja"
-                        value={formatDateTimeLabel(course.lastLessonAt)}
+                        value={formatDateTime(course.lastLessonAt)}
                     />
                     <CourseInfoStat
                         icon={Calendar}

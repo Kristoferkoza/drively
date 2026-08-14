@@ -65,13 +65,10 @@ export const myServiceOrderFulfillmentStatusOptions: SelectOption[] = [
     { value: 'CANCELLED', label: 'Anulowane' },
 ];
 
-export const myServiceOrderServiceTypeOptions: SelectOption[] = [
-    ...SCHOOL_SERVICE_TYPE_OPTIONS,
-];
+export const myServiceOrderServiceTypeOptions = SCHOOL_SERVICE_TYPE_OPTIONS;
 
-export const myServiceOrderFulfillmentTypeOptions: SelectOption[] = [
-    ...SCHOOL_SERVICE_FULFILLMENT_OPTIONS,
-];
+export const myServiceOrderFulfillmentTypeOptions =
+    SCHOOL_SERVICE_FULFILLMENT_OPTIONS;
 
 const getOptionLabel = <TValue extends string>(
     options: readonly SelectOption[],
