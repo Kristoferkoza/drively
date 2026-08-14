@@ -2,7 +2,6 @@ import { routePath } from './path';
 
 export const driverZoneRoutes = {
     hub: routePath('/strefa-kierowcy'),
-    moderationSubmissions: routePath('/strefa-kierowcy/moderacja/oczekujace'),
     learnerJourney: routePath('/strefa-kierowcy/droga-do-prawa-jazdy'),
     /** Instructions for one step of the road to a licence (L26-DZ-05). */
     learnerJourneyStep: routePath(

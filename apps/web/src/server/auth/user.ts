@@ -31,6 +31,8 @@ export const currentUserSchema = z.object({
             avatar: mediaUploadLimitSchema,
         })
         .optional(),
+    /** Whether this account may open the editorial queue (backend: is_staff). */
+    isEditor: z.boolean().optional().default(false),
     date_joined: z.string(),
 });
 

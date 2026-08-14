@@ -25,6 +25,10 @@ class UserSerializer(serializers.ModelSerializer):
     currentLegalVersions = serializers.SerializerMethodField()
     emailVerifiedAt = serializers.DateTimeField(source="email_verified_at", read_only=True)
     mediaLimits = serializers.SerializerMethodField()
+    # The client cannot gate an editorial screen without knowing this: the
+    # moderation endpoints answer IsAdminUser, and a web app that does not know
+    # the answer in advance can only show "not found" after being refused.
+    isEditor = serializers.BooleanField(source="is_staff", read_only=True)
 
     class Meta:
         model = User
@@ -46,6 +50,7 @@ class UserSerializer(serializers.ModelSerializer):
             "currentLegalVersions",
             "emailVerifiedAt",
             "mediaLimits",
+            "isEditor",
             "date_joined",
         )
         read_only_fields = (
@@ -61,6 +66,7 @@ class UserSerializer(serializers.ModelSerializer):
             "currentLegalVersions",
             "emailVerifiedAt",
             "mediaLimits",
+            "isEditor",
             "date_joined",
         )
 

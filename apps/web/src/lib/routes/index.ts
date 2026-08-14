@@ -1,6 +1,7 @@
 export { appendQueryString, routePath } from './path';
 export { calendarRoutes } from './calendar';
 export { driverZoneRoutes } from './driver-zone';
+export { editorialRoutes } from './editorial';
 export { legalRoutes } from './legal';
 export { myCourseRoutes } from './my-courses';
 export {

@@ -1,4 +1,4 @@
-import { driverZoneRoutes } from '@/lib/routes';
+import { driverZoneRoutes, editorialRoutes } from '@/lib/routes';
 
 export const getMaterialProgressRevalidationPaths = (
     postUuid: string,
@@ -11,7 +11,7 @@ export const getMaterialProgressRevalidationPaths = (
 ];
 
 export const getSubmissionModerationRevalidationPaths = (): string[] => [
-    driverZoneRoutes.moderationSubmissions.format(),
+    editorialRoutes.submissions.format(),
     driverZoneRoutes.hub.format(),
     driverZoneRoutes.educationalMaterials.format(),
     driverZoneRoutes.legalUpdates.format(),
