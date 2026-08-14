@@ -43,7 +43,6 @@ interface GuideLegalUpdatesSectionProps {
     description: string;
     legalUpdates: DriverZonePost[];
     legalUpdatesHref: string;
-    showPersonalActions?: boolean;
 }
 
 export const GuideLegalUpdatesSection = ({
@@ -51,7 +50,6 @@ export const GuideLegalUpdatesSection = ({
     description,
     legalUpdates,
     legalUpdatesHref,
-    showPersonalActions,
 }: GuideLegalUpdatesSectionProps) => {
     if (legalUpdates.length === 0) {
         return null;
@@ -76,7 +74,6 @@ export const GuideLegalUpdatesSection = ({
                 </Button>
             </div>
             <DriverZoneSection
-                showPersonalActions={showPersonalActions}
                 section={getDriverZoneSectionByKind('LEGAL_UPDATE')}
                 posts={legalUpdates}
                 showHeader={false}

@@ -62,7 +62,6 @@ export const PublicDriverZoneKindPage = async ({
                 section={section}
                 posts={posts.items}
                 showHeader={false}
-                showPersonalActions={false}
                 emptyTitle={
                     hasActiveFilters
                         ? 'Brak wpisów pasujących do filtrów'

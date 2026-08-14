@@ -120,7 +120,6 @@ const DriverZoneExamPage = async () => {
             <ExamMistakesSection mistakes={examMistakes} />
 
             <ExamMaterialsSections
-                showPersonalActions={false}
                 materialSection={materialSection}
                 checklistMaterials={checklistMaterialsDeduped}
                 theoryMaterials={theoryMaterialsDeduped}
@@ -130,7 +129,6 @@ const DriverZoneExamPage = async () => {
             <GuideLegalUpdatesSection
                 title="Aktualności ważne przed egzaminem"
                 description="Komunikaty prawne i organizacyjne oznaczone jako ważne dla kursantów."
-                showPersonalActions={false}
                 legalUpdates={latestLegalUpdates.items}
                 legalUpdatesHref={examLegalUpdatesHref}
             />

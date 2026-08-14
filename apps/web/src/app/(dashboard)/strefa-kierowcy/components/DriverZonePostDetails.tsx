@@ -12,12 +12,13 @@ import { getTextParagraphs } from './post-details/helpers';
 
 interface DriverZonePostDetailsProps {
     post: DriverZonePost;
-    showPersonalActions?: boolean;
+    /** The address of this very page, used to come back after signing in. */
+    detailsHref: string;
 }
 
 export const DriverZonePostDetails = ({
     post,
-    showPersonalActions = true,
+    detailsHref,
 }: DriverZonePostDetailsProps) => {
     const paragraphs = getTextParagraphs(post.content);
 
@@ -50,7 +51,7 @@ export const DriverZonePostDetails = ({
 
                 <DriverZonePostResourceBox
                     post={post}
-                    showPersonalActions={showPersonalActions}
+                    detailsHref={detailsHref}
                 />
             </CardContent>
         </Card>

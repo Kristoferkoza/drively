@@ -2,7 +2,10 @@ import { notFound } from 'next/navigation';
 
 import { DriverZonePostDetails } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZonePostDetails';
 import type { DriverZonePostKind } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
-import { getDriverZoneSectionByKind } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
+import {
+    getDriverZonePostDetailsHref,
+    getDriverZoneSectionByKind,
+} from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
 
 import { getPublicDriverZonePost } from '../lib/api';
 import { PublicGuideHeader } from './PublicGuideHeader';
@@ -16,10 +19,10 @@ interface PublicDriverZonePostDetailsPageProps {
  * One driver zone article, read start to finish without an account
  * (L26-DZ-04 slice 2/3).
  *
- * Saving, rating and reporting are gone here, and the source link stays: the
- * first three need somebody to belong to, and the last one is the article
- * telling the reader where it got this from. An article whose source answers
- * "sign in first" is not a published article.
+ * A guest reads the whole article and sees where saving and buying live: the
+ * actions now invite them to sign in and come back here, instead of vanishing.
+ * That gap was the reason no material could be saved from anywhere, and no
+ * paid material could be bought at all.
  */
 export const PublicDriverZonePostDetailsPage = async ({
     kind,
@@ -38,7 +41,10 @@ export const PublicDriverZonePostDetailsPage = async ({
                 action={{ href: section.href, label: section.title }}
             />
 
-            <DriverZonePostDetails post={post} showPersonalActions={false} />
+            <DriverZonePostDetails
+                post={post}
+                detailsHref={getDriverZonePostDetailsHref(post)}
+            />
         </div>
     );
 };

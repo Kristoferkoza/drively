@@ -93,7 +93,6 @@ const DriverZoneFormalitiesPage = async () => {
             />
 
             <FormalityContentSections
-                showPersonalActions={false}
                 materialSection={materialSection}
                 legalSection={legalSection}
                 formalChecklists={formalChecklists.items}

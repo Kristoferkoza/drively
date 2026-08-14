@@ -51,7 +51,6 @@ const DriverZoneAfterPassingPage = async () => {
             <GuideLegalUpdatesSection
                 title="Formalności po egzaminie"
                 description="Wpisy redakcyjne pomagające przejść od wyniku egzaminu do odbioru dokumentu i pierwszej jazdy."
-                showPersonalActions={false}
                 legalUpdates={legalUpdates.items}
                 legalUpdatesHref={postExamLegalUpdatesHref}
             />

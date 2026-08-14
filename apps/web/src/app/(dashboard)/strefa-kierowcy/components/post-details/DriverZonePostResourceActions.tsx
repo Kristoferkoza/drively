@@ -1,4 +1,11 @@
+import Link from 'next/link';
+
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+
+import { createNextPathHref } from '@/lib/auth/next-path';
+import { getCurrentUserOptional } from '@/server/auth/user';
 
 import type { DriverZonePost } from '../../lib/schemas';
 import { CompletedMaterialButton } from '../CompletedMaterialButton';
@@ -8,19 +15,21 @@ import { DriverZoneResourceActionLink } from './DriverZoneResourceActionLink';
 
 interface DriverZonePostResourceActionsProps {
     post: DriverZonePost;
-    /** See DriverZonePostCardActions: false on the public tree (L26-DZ-04). */
-    showPersonalActions?: boolean;
+    /** Where to come back to after signing in. */
+    detailsHref: string;
 }
 
-export const DriverZonePostResourceActions = ({
+/** See DriverZonePostCardActions: the session is read here, not passed in. */
+export const DriverZonePostResourceActions = async ({
     post,
-    showPersonalActions = true,
+    detailsHref,
 }: DriverZonePostResourceActionsProps) => {
+    const viewer = await getCurrentUserOptional();
     const phoneHref = post.contactPhone.replace(/\s+/g, '');
 
     return (
         <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
-            {showPersonalActions && post.kind === 'EDUCATIONAL_MATERIAL' && (
+            {viewer && post.kind === 'EDUCATIONAL_MATERIAL' && (
                 <>
                     <SavedMaterialButton
                         postUuid={post.uuid}
@@ -35,13 +44,32 @@ export const DriverZonePostResourceActions = ({
                 </>
             )}
 
-            {showPersonalActions && post.requiresPayment && (
+            {viewer && post.requiresPayment && (
                 <DriverZoneMaterialCheckoutButton
                     postUuid={post.uuid}
                     hasAccess={post.hasAccess}
                     className="w-full sm:w-auto"
                 />
             )}
+
+            {!viewer &&
+                (post.kind === 'EDUCATIONAL_MATERIAL' ||
+                    post.requiresPayment) && (
+                    <Button
+                        asChild
+                        variant="ghost"
+                        size="sm"
+                        className="w-full sm:w-auto"
+                    >
+                        <Link
+                            href={createNextPathHref('/logowanie', detailsHref)}
+                        >
+                            {post.requiresPayment
+                                ? 'Zaloguj się, aby kupić'
+                                : 'Zaloguj się, aby zapisać'}
+                        </Link>
+                    </Button>
+                )}
 
             {post.contactEmail && (
                 <DriverZoneResourceActionLink
