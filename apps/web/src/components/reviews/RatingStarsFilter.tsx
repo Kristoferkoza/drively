@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 
+import { inputSurfaceClassName } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { cn } from '@/lib/cn';
@@ -37,7 +38,7 @@ export const RatingStarsFilter = ({
             <StarRatingInput
                 value={selectedRating}
                 onValueChange={setRating}
-                className="border-input dark:bg-input/30 w-full rounded-md border bg-white px-3 py-2"
+                className={cn(inputSurfaceClassName, 'w-full px-3 py-2')}
                 aria-labelledby={labelId}
                 size="sm"
                 getRatingLabel={(rating, selected) =>

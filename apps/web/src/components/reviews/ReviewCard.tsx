@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { UserAvatar } from '@/components/UserAvatar';
 import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/formatters/date';
@@ -40,14 +41,7 @@ export const ReviewCard = <TReview extends ReviewCardData>({
     const comment = review.comment?.trim() ?? '';
 
     return (
-        <div
-            className={cn(
-                variant === 'compact'
-                    ? 'bg-card rounded-lg border p-3'
-                    : 'bg-card text-card-foreground rounded-md border p-4 transition-all',
-                className,
-            )}
-        >
+        <Card className={cn(variant === 'compact' ? 'p-3' : 'p-4', className)}>
             <div
                 className={cn(
                     'space-y-4',
@@ -100,6 +94,6 @@ export const ReviewCard = <TReview extends ReviewCardData>({
                     </p>
                 )}
             </div>
-        </div>
+        </Card>
     );
 };

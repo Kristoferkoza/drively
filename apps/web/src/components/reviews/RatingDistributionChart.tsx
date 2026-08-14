@@ -62,7 +62,11 @@ export const RatingDistributionChart = ({
                             onClick={() => onRatingClick(rating)}
                             aria-pressed={isActive}
                         >
-                            <span className="w-10 shrink-0 text-sm font-bold sm:w-20">
+                            {/* The star stays a text glyph: this label sits
+                                inside a Button, and the repo rule (and its test)
+                                reserves lucide icons for the button's own icon
+                                prop, which this is not. */}
+                            <span className="w-10 shrink-0 text-sm font-bold tabular-nums sm:w-20">
                                 {rating} ★
                             </span>
                             <span className="bg-muted h-3 min-w-0 flex-1 overflow-hidden rounded-full">
@@ -71,7 +75,7 @@ export const RatingDistributionChart = ({
                                     style={{ width: `${percent}%` }}
                                 />
                             </span>
-                            <span className="w-8 shrink-0 text-right text-sm sm:w-16">
+                            <span className="w-8 shrink-0 text-right text-sm tabular-nums sm:w-16">
                                 {count}
                             </span>
                         </Button>

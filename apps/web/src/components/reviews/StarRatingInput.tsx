@@ -135,7 +135,7 @@ export const StarRatingInput = ({
                                 'shrink-0 transition-colors',
                                 isFilled
                                     ? 'fill-yellow-500 text-yellow-500'
-                                    : 'text-gray-200',
+                                    : 'text-muted',
                                 starClassName,
                             )}
                             aria-hidden="true"
