@@ -1,12 +1,8 @@
 import { formatNumber, formatPracticeHours } from '@/lib/formatters/number';
+import { EMPTY_VALUE, formatOptionalText } from '@/lib/print/text';
 
-export const EMPTY_VALUE = '-';
+export { EMPTY_VALUE, formatOptionalText };
 export const PROGRESS_EMPTY_VALUE = 'none';
-
-export const formatOptionalText = (value?: string | null): string => {
-    const trimmed = value?.trim();
-    return trimmed ? trimmed : EMPTY_VALUE;
-};
 
 export const formatOptionalNumber = (value?: number | null): string =>
     value == null ? EMPTY_VALUE : formatNumber(value);

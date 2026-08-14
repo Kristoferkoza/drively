@@ -3,9 +3,8 @@ import type {
     EnrollmentDocumentationCompletenessIssue,
     EnrollmentDocumentationCompletenessStatus,
 } from '@/lib/lesson/documentation-schemas';
+import { EMPTY_VALUE } from '@/lib/print/text';
 import { safeGet } from '@/utils/safeGet';
-
-const EMPTY_VALUE = '-';
 
 const COMPLETENESS_ISSUE_SEVERITY_ORDER: Record<string, number> = {
     blocked: 0,
@@ -48,11 +47,6 @@ export const formatEnrollmentDocumentationCompletenessIssueSeverityLabel = (
 export const isEnrollmentDocumentationCardDraft = (
     status: EnrollmentDocumentationCompletenessStatus,
 ): boolean => status !== 'ready';
-
-export const formatOptionalText = (value?: string | null): string => {
-    const trimmed = value?.trim();
-    return trimmed ? trimmed : EMPTY_VALUE;
-};
 
 export const formatTotalKilometers = (value: number | null): string =>
     value == null ? EMPTY_VALUE : `${formatNumber(value)} km`;

@@ -13,13 +13,13 @@ import { schoolRoutes } from '@/lib/routes';
 import { LessonDocumentationPrintView } from './LessonDocumentationPrintView';
 import { DataField, Section } from './lesson-documentation-fields';
 import {
+    EMPTY_VALUE,
     formatOptionalNumber,
     formatOptionalText,
     formatPracticeUnits,
     formatSignatureMethod,
 } from './lesson-documentation-formatters';
 
-const EMPTY_VALUE = '-';
 const EXPORT_PANEL_DESCRIPTION =
     'Zestawienie oficjalnej dokumentacji lekcji, gotowe do wydruku ' +
     'lub zapisania jako PDF.';

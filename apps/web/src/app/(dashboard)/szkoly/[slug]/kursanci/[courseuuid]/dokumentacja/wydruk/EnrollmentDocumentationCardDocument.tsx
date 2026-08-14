@@ -4,10 +4,10 @@ import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatPracticeHours } from '@/lib/formatters/number';
 import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/documentation-schemas';
 import { printTemplateLine } from '@/lib/print/template-version';
+import { formatOptionalText } from '@/lib/print/text';
 
 import {
     formatEnrollmentDocumentationCompletenessIssueSeverityLabel,
-    formatOptionalText,
     formatTotalDuration,
     formatTotalKilometers,
     isEnrollmentDocumentationCardDraft,
