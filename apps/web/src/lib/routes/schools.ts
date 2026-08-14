@@ -27,11 +27,9 @@ export const schoolRoutes = {
     lessonDocumentationPrint: routePath(
         '/szkoly/{schoolSlug}/lekcje/{lessonUuid}/dokumentacja/wydruk',
     ),
-    financeOffer: routePath('/szkoly/{schoolSlug}/finanse/oferta'),
-    financeOfferTab: routePath('/szkoly/{schoolSlug}/finanse/oferta/{tab}'),
-    pricing: routePath('/szkoly/{schoolSlug}/finanse/oferta/cennik'),
-    services: routePath('/szkoly/{schoolSlug}/finanse/oferta/uslugi'),
-    serviceOrders: routePath('/szkoly/{schoolSlug}/finanse/oferta/zamowienia'),
+    pricing: routePath('/szkoly/{schoolSlug}/finanse/cennik'),
+    services: routePath('/szkoly/{schoolSlug}/finanse/uslugi'),
+    serviceOrders: routePath('/szkoly/{schoolSlug}/finanse/zamowienia'),
     students: routePath('/szkoly/{schoolSlug}/kursanci'),
     studentTheory: routePath('/szkoly/{schoolSlug}/kursanci/teoria'),
     studentExamSheet: routePath(

@@ -96,7 +96,7 @@ describe('school area navigation', () => {
         );
     });
 
-    it('opens the offer tab for staff with pricing access only', () => {
+    it('opens the price list for staff with pricing access only', () => {
         const policy = buildSchoolPolicy(['pricing:view'], {}, ['finances']);
 
         const financeArea = getAccessibleSchoolAreas(policy).find(
@@ -107,11 +107,34 @@ describe('school area navigation', () => {
         assert.ok(financeArea);
         assert.equal(
             financeArea.href(schoolSlug, policy),
-            schoolRoutes.financeOffer.format({ schoolSlug }),
+            schoolRoutes.pricing.format({ schoolSlug }),
         );
         assert.deepEqual(
             financeTabs.map((tab) => tab.value),
-            ['oferta'],
+            ['cennik', 'uslugi'],
+        );
+    });
+
+    it('lists what the school sells next to the money tabs, not under one of them', () => {
+        const policy = buildSchoolPolicy(
+            ['finances:view', 'pricing:view'],
+            {},
+            ['finances'],
+        );
+
+        assert.deepEqual(
+            getAccessibleFinanceTabs(schoolSlug, policy).map(
+                (tab) => tab.value,
+            ),
+            [
+                '',
+                'platnosci',
+                'rozliczenia',
+                'instruktorzy',
+                'cennik',
+                'uslugi',
+                'zamowienia',
+            ],
         );
     });
 

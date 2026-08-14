@@ -57,9 +57,8 @@ export const canAccessFinanceArea = ({ capabilities }: SchoolPolicy) =>
 export const canAccessQualityArea = ({ capabilities }: SchoolPolicy) =>
     hasCapability(capabilities, 'reviews:view');
 
-export const canAccessFinanceOffer = (policy: SchoolPolicy) =>
-    canAccessFinanceArea(policy) ||
-    hasCapability(policy.capabilities, 'pricing:view');
+export const canAccessSchoolPricing = ({ capabilities }: SchoolPolicy) =>
+    hasCapability(capabilities, 'pricing:view');
 
 export const getDefaultFinanceAreaHref = (
     schoolSlug: string,
@@ -69,8 +68,10 @@ export const getDefaultFinanceAreaHref = (
         return schoolRoutes.finances.format({ schoolSlug });
     }
 
-    if (canAccessFinanceOffer(policy)) {
-        return schoolRoutes.financeOffer.format({ schoolSlug });
+    // Somebody who only prices courses lands on the price list, which is the
+    // first tab they can actually open.
+    if (canAccessSchoolPricing(policy)) {
+        return schoolRoutes.pricing.format({ schoolSlug });
     }
 
     return schoolRoutes.finances.format({ schoolSlug });

@@ -38,7 +38,6 @@ import { schoolRoutes } from '@/lib/routes';
 
 import {
     canAccessFinanceArea,
-    canAccessFinanceOffer,
     canAccessFirstLessonPlanning,
     canAccessLessonArea,
     canAccessLessonSettlements,
@@ -48,6 +47,7 @@ import {
     canAccessPendingStaffRequests,
     canAccessQualityArea,
     canAccessSchoolCalendar,
+    canAccessSchoolPricing,
     canAccessSchoolProfileArea,
     canAccessSchoolSettings,
     canAccessSchoolWorkingHours,
@@ -424,13 +424,33 @@ export const schoolFinanceTabDefinitions: SchoolFinanceTabDefinition[] = [
             }),
         canAccess: canAccessFinanceArea,
     },
+    // L26-FIN-05: what a school sells used to hide behind an "Oferta" tab that
+    // held nothing but three links to these three screens. A tab bar inside a
+    // tab bar costs two clicks to reach a price list and reads as two
+    // navigations for one decision, so the three stand next to their siblings.
     {
-        key: 'offer',
-        value: 'oferta',
-        label: 'Oferta',
+        key: 'pricing',
+        value: 'cennik',
+        label: 'Cennik kursów',
+        icon: GraduationCap,
+        href: (schoolSlug) => schoolRoutes.pricing.format({ schoolSlug }),
+        canAccess: canAccessSchoolPricing,
+    },
+    {
+        key: 'services',
+        value: 'uslugi',
+        label: 'Usługi',
         icon: Tags,
-        href: (schoolSlug) => schoolRoutes.financeOffer.format({ schoolSlug }),
-        canAccess: canAccessFinanceOffer,
+        href: (schoolSlug) => schoolRoutes.services.format({ schoolSlug }),
+        canAccess: canAccessSchoolPricing,
+    },
+    {
+        key: 'serviceOrders',
+        value: 'zamowienia',
+        label: 'Zamówienia',
+        icon: ClipboardList,
+        href: (schoolSlug) => schoolRoutes.serviceOrders.format({ schoolSlug }),
+        canAccess: canAccessFinanceArea,
     },
 ];
 

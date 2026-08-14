@@ -147,27 +147,16 @@ describe('application route builders', () => {
             '/szkoly/school-uuid/opinie/zdawalnosc',
         );
         assert.equal(
-            schoolRoutes.financeOffer.format({ schoolSlug: 'school-uuid' }),
-            '/szkoly/school-uuid/finanse/oferta',
-        );
-        assert.equal(
-            schoolRoutes.financeOfferTab.format({
-                schoolSlug: 'school-uuid',
-                tab: 'cennik',
-            }),
-            '/szkoly/school-uuid/finanse/oferta/cennik',
-        );
-        assert.equal(
             schoolRoutes.pricing.format({ schoolSlug: 'school-uuid' }),
-            '/szkoly/school-uuid/finanse/oferta/cennik',
+            '/szkoly/school-uuid/finanse/cennik',
         );
         assert.equal(
             schoolRoutes.services.format({ schoolSlug: 'school-uuid' }),
-            '/szkoly/school-uuid/finanse/oferta/uslugi',
+            '/szkoly/school-uuid/finanse/uslugi',
         );
         assert.equal(
             schoolRoutes.serviceOrders.format({ schoolSlug: 'school-uuid' }),
-            '/szkoly/school-uuid/finanse/oferta/zamowienia',
+            '/szkoly/school-uuid/finanse/zamowienia',
         );
     });
 

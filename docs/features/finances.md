@@ -60,20 +60,23 @@ miejsce.
 Dane firmy widzi każdy z dostępem do finansów, ale wysłać je może tylko ktoś z
 prawem zarządzania finansami.
 
-## Oferta
+## Co szkoła sprzedaje
 
-Miejsce, w ktorym szkola zarzadza tym, co i za ile sprzedaje:
+Trzy zakładki finansów stoją obok siebie, tak samo jak płatności czy wypłaty:
 
-- cennik kursow,
-- uslugi szkoly,
-- zamowienia uslug.
+- **Cennik kursów** - kursy, warianty, promocje i dodatki widoczne przy zapisie.
+- **Usługi** - katalog usług kupowanych osobno albo jako dodatek do kursu.
+- **Zamówienia** - obsługa tego, co kursanci już kupili.
+
+Nie ma nad nimi wspólnej zakładki „Oferta". Zakładki w zakładkach kosztowały
+dwa kliknięcia i dwie decyzje nawigacyjne, żeby otworzyć jeden cennik.
 
 ## Kto ma dostep
 
-Przychody, platnosci i rozliczenia widza pracownicy z dostepem do finansow.
-Cennik i uslugi szkoly widza pracownicy z dostepem do oferty. Pracownik z
-dostepem tylko do oferty trafia od razu do cennika, bez podgladu przychodow.
-Nikt nie widzi zakladek, ktorych nie moze otworzyc.
+Przychody, platnosci, rozliczenia i zamowienia uslug widza pracownicy z
+dostepem do finansow. Cennik i uslugi szkoly widza pracownicy z dostepem do
+oferty. Pracownik z dostepem tylko do oferty trafia od razu do cennika, bez
+podgladu przychodow. Nikt nie widzi zakladek, ktorych nie moze otworzyc.
 
 ## Trzy rozne "rozliczenia"
 
