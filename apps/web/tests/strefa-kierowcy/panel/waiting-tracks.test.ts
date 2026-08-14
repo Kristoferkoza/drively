@@ -162,9 +162,20 @@ describe('getDriverZoneWaitingTracks', () => {
         assert.equal(track?.owner, 'OFFICE');
     });
 
-    it('waits on the WORD for a scheduled state exam', () => {
+    it('waits on the WORD once the learner is ready and has no date', () => {
         const [track] = getDriverZoneWaitingTracks({
-            readiness: null,
+            readiness: readiness({ practicalExamReady: true }),
+            course: { exams: [] } as unknown as MyCourse,
+            now: NOW,
+        });
+
+        assert.equal(track?.owner, 'WORD');
+        assert.match(track?.typical ?? '', /5 tygodni/);
+    });
+
+    it('stops waiting on the WORD once a date exists, because that is a deadline', () => {
+        const tracks = getDriverZoneWaitingTracks({
+            readiness: readiness({ practicalExamReady: true }),
             course: {
                 exams: [
                     {
@@ -179,7 +190,16 @@ describe('getDriverZoneWaitingTracks', () => {
             now: NOW,
         });
 
-        assert.equal(track?.owner, 'WORD');
-        assert.match(track?.typical ?? '', /5 tygodni/);
+        assert.deepEqual(tracks, []);
+    });
+
+    it('says nothing about the WORD before the school marks the learner ready', () => {
+        const tracks = getDriverZoneWaitingTracks({
+            readiness: readiness({ practicalExamReady: false }),
+            course: { exams: [] } as unknown as MyCourse,
+            now: NOW,
+        });
+
+        assert.deepEqual(tracks, []);
     });
 });

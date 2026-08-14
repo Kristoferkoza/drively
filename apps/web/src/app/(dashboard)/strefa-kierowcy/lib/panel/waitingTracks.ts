@@ -129,19 +129,23 @@ export const getDriverZoneWaitingTracks = ({
         }
     }
 
-    const scheduledStateExam = (course?.exams ?? []).find(
+    // A date already granted is not a wait: it lives in the deadlines axis.
+    // The wait is the gap between being ready and having a date at all.
+    const hasStateExamDate = (course?.exams ?? []).some(
         (exam) =>
             exam.examKind === 'STATE' &&
             exam.status === 'SCHEDULED' &&
             exam.scheduledAt !== null,
     );
-    if (scheduledStateExam?.scheduledAt) {
+    const isReadyForStateExam = Boolean(readiness?.practicalExamReady);
+
+    if (isReadyForStateExam && !hasStateExamDate) {
         tracks.push(
             buildTrack(
-                `exam:${scheduledStateExam.uuid}`,
+                'exam:word-date',
                 'WORD',
-                'Egzamin państwowy w wyznaczonym terminie',
-                scheduledStateExam.scheduledAt,
+                'Termin egzaminu państwowego',
+                null,
                 WAITING_WINDOWS.wordExamDate,
                 now,
             ),

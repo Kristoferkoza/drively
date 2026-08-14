@@ -5,11 +5,17 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { DriverZoneHubGrid } from './components/DriverZoneHubGrid';
 import { DriverZoneLegalAlertsSection } from './components/DriverZoneLegalAlertsSection';
 import { DriverZoneTopicGrid } from './components/DriverZoneTopicGrid';
+import { DriverZoneAfterPassingSection } from './components/panel/DriverZoneAfterPassingSection';
+import { DriverZoneDeadlinesSection } from './components/panel/DriverZoneDeadlinesSection';
 import { DriverZoneNowSection } from './components/panel/DriverZoneNowSection';
 import { DriverZoneStateHeader } from './components/panel/DriverZoneStateHeader';
 import { DriverZoneWaitingSection } from './components/panel/DriverZoneWaitingSection';
-import { getDriverZonePosts } from './lib/api';
+import { getDriverZonePosts, getDriverZoneReminders } from './lib/api';
 import { getDriverZonePanelData } from './lib/panel/activeCourse';
+import {
+    getDriverZoneDeadlines,
+    getTemporaryLicenceWindow,
+} from './lib/panel/deadlines';
 import { getDriverZoneMoves } from './lib/panel/nextMoves';
 import { getDriverZoneWaitingTracks } from './lib/panel/waitingTracks';
 import { DRIVER_ZONE_SECTIONS, DRIVER_ZONE_TOPICS } from './lib/utils';
@@ -21,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const DriverZonePage = async () => {
-    const [legalAlerts, panel] = await Promise.all([
+    const [legalAlerts, panel, reminders] = await Promise.all([
         getDriverZonePosts({
             kind: 'LEGAL_UPDATE',
             legalAlertOnly: true,
@@ -30,6 +36,7 @@ const DriverZonePage = async () => {
             offset: 0,
         }),
         getDriverZonePanelData(),
+        getDriverZoneReminders(),
     ]);
 
     const now = new Date();
@@ -43,6 +50,12 @@ const DriverZonePage = async () => {
         course: panel.course,
         now,
     });
+    const deadlines = getDriverZoneDeadlines({
+        course: panel.course,
+        reminders,
+        now,
+    });
+    const temporaryLicence = getTemporaryLicenceWindow(panel.course, now);
 
     return (
         <div className="space-y-6">
@@ -63,6 +76,10 @@ const DriverZonePage = async () => {
             <DriverZoneNowSection moves={moves} />
 
             <DriverZoneWaitingSection tracks={waiting} />
+
+            <DriverZoneDeadlinesSection deadlines={deadlines} />
+
+            <DriverZoneAfterPassingSection window={temporaryLicence} />
 
             <DriverZoneHubGrid sections={DRIVER_ZONE_SECTIONS} />
 
