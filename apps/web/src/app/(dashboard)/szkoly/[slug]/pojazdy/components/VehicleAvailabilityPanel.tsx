@@ -1,17 +1,17 @@
 import { CalendarDays, CarFront, Wrench } from 'lucide-react';
 
+import { EmptyState } from '@/components/EmptyState';
+import { EntitySummaryCards } from '@/components/entity/EntitySummaryCards';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { SchoolVehicle } from '../lib/schemas';
+import { getVehicleName } from '../lib/vehicle-name';
 import { VehicleStatusBadge } from './VehicleStatusBadge';
 
 interface VehicleAvailabilityPanelProps {
     vehicles: SchoolVehicle[];
 }
-
-const getVehicleName = (vehicle: SchoolVehicle) =>
-    `${vehicle.brand} ${vehicle.model}`.trim();
 
 const summaryItems = (vehicles: SchoolVehicle[]) => {
     const activeVehicles = vehicles.filter(
@@ -28,19 +28,19 @@ const summaryItems = (vehicles: SchoolVehicle[]) => {
         {
             label: 'Aktywne',
             value: activeVehicles.length,
-            description: 'Dostępne do planowania jazd',
+            helper: 'Dostępne do planowania jazd',
             icon: CarFront,
         },
         {
             label: 'W serwisie',
             value: serviceVehicles.length,
-            description: 'Wyłączone tymczasowo z grafiku',
+            helper: 'Wyłączone tymczasowo z grafiku',
             icon: Wrench,
         },
         {
             label: 'Wycofane',
             value: retiredVehicles.length,
-            description: 'Pozostawione w historii szkoły',
+            helper: 'Pozostawione w historii szkoły',
             icon: CalendarDays,
         },
     ];
@@ -56,35 +56,10 @@ export const VehicleAvailabilityPanel = ({
 
     return (
         <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                {summaries.map((summary) => {
-                    const Icon = summary.icon;
-
-                    return (
-                        <Card key={summary.label}>
-                            <CardContent className="flex items-center gap-4 p-4 sm:p-5">
-                                <div className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-lg">
-                                    <Icon
-                                        className="text-muted-foreground size-5"
-                                        aria-hidden="true"
-                                    />
-                                </div>
-                                <div className="min-w-0">
-                                    <div className="text-2xl leading-tight font-bold">
-                                        {summary.value}
-                                    </div>
-                                    <div className="text-sm font-bold">
-                                        {summary.label}
-                                    </div>
-                                    <p className="text-muted-foreground text-xs">
-                                        {summary.description}
-                                    </p>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    );
-                })}
-            </div>
+            <EntitySummaryCards
+                items={summaries}
+                className="md:grid-cols-3 xl:grid-cols-3"
+            />
 
             <Card>
                 <CardHeader>
@@ -96,7 +71,7 @@ export const VehicleAvailabilityPanel = ({
                             {visibleVehicles.map((vehicle) => (
                                 <div
                                     key={vehicle.uuid}
-                                    className="border-border rounded-lg border p-4"
+                                    className="border-border rounded-none border p-4"
                                 >
                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                         <div className="min-w-0">
@@ -128,9 +103,13 @@ export const VehicleAvailabilityPanel = ({
                             ))}
                         </div>
                     ) : (
-                        <p className="text-muted-foreground text-sm">
-                            Brak aktywnych pojazdów do pokazania w dostępności.
-                        </p>
+                        <EmptyState
+                            icon={CarFront}
+                            title="Brak aktywnych pojazdów"
+                            description="Dostępność pokaże się, gdy szkoła doda pojazd albo przywróci go z serwisu."
+                            variant="inline"
+                            titleAs="p"
+                        />
                     )}
                 </CardContent>
             </Card>

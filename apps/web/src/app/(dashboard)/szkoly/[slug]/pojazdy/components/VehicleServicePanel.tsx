@@ -5,6 +5,7 @@ import {
     Wrench,
 } from 'lucide-react';
 
+import { EmptyState } from '@/components/EmptyState';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -12,6 +13,7 @@ import { formatDate } from '@/lib/formatters/date';
 import { formatDaysPl } from '@/utils/pluralizePl';
 
 import type { SchoolVehicle } from '../lib/schemas';
+import { getVehicleName } from '../lib/vehicle-name';
 import { VehicleStatusBadge } from './VehicleStatusBadge';
 
 interface VehicleServicePanelProps {
@@ -22,9 +24,6 @@ interface DateStatus {
     label: string;
     variant: BadgeVariant;
 }
-
-const getVehicleName = (vehicle: SchoolVehicle) =>
-    `${vehicle.brand} ${vehicle.model}`.trim();
 
 const getDaysUntil = (dateValue: string | null) => {
     if (!dateValue) return null;
@@ -113,7 +112,7 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                             return (
                                 <div
                                     key={vehicle.uuid}
-                                    className="border-border rounded-lg border p-4"
+                                    className="border-border rounded-none border p-4"
                                 >
                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                         <div className="min-w-0">
@@ -224,9 +223,13 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                         })}
                     </div>
                 ) : (
-                    <p className="text-muted-foreground text-sm">
-                        Brak pojazdów do pokazania w widoku serwisu.
-                    </p>
+                    <EmptyState
+                        icon={Wrench}
+                        title="Brak pojazdów w widoku serwisu"
+                        description="Terminy przeglądu i ubezpieczeń pojawią się, gdy szkoła doda pojazd."
+                        variant="inline"
+                        titleAs="p"
+                    />
                 )}
             </CardContent>
         </Card>

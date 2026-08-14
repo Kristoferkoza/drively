@@ -7,6 +7,7 @@ import type { LicenseCategory } from '@/lib/category';
 import { formatDate } from '@/lib/formatters/date';
 
 import type { SchoolVehicle, VehicleTransmission } from '../lib/schemas';
+import { getVehicleName } from '../lib/vehicle-name';
 import { DeactivateVehicleButton } from './DeactivateVehicleButton';
 import { VehicleDialog } from './VehicleDialog';
 import { VehicleStatusBadge } from './VehicleStatusBadge';
@@ -21,9 +22,6 @@ const transmissionLabels: Record<VehicleTransmission, string> = {
     MANUAL: 'Manualna',
     AUTOMATIC: 'Automatyczna',
 };
-
-const getVehicleName = (vehicle: SchoolVehicle) =>
-    `${vehicle.brand} ${vehicle.model}`.trim();
 
 export const getVehicleColumns = ({
     schoolSlug,
