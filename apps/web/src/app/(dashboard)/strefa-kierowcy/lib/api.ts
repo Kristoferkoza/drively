@@ -27,3 +27,8 @@ export {
     resolveDriverZoneSubmissionService,
     reviseDriverZoneDraftService,
 } from './api/moderation';
+export {
+    deleteLearnerDeclarationService,
+    getLearnerDeclarations,
+    saveLearnerDeclarationService,
+} from './api/declarations';

@@ -1,3 +1,7 @@
+from .declarations import (
+    LearnerDeclarationDetailView,
+    LearnerDeclarationListCreateView,
+)
 from .editorial_drafts import DriverZoneEditorialDraftView
 from .legal_update_subscriptions import (
     DriverZoneLegalUpdateSubscriptionDetailView,
@@ -31,6 +35,8 @@ from .reminders import (
 )
 
 __all__ = [
+    "LearnerDeclarationDetailView",
+    "LearnerDeclarationListCreateView",
     "DriverZoneEditorialDraftView",
     "DriverZoneModerationReviseSubmissionView",
     "DriverZoneCompletedEducationalMaterialListView",

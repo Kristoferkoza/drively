@@ -1,3 +1,4 @@
+from .declarations import LearnerDeclaration
 from .exam_mistakes import DriverZoneExamMistake, DriverZoneExamMistakeSeverity
 from .glossary import DriverZoneGlossaryTerm
 from .legal_update_subscriptions import DriverZoneLegalUpdateSubscription
@@ -21,4 +22,5 @@ __all__ = [
     "DriverZonePostStatusHistory",
     "DriverZoneSavedEducationalMaterial",
     "DriverZoneTag",
+    "LearnerDeclaration",
 ]

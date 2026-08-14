@@ -26,6 +26,28 @@ OAuth (Google, Facebook) uses a signed state cookie; the provider callback
 mints a one-time frontend exchange token, and `POST oauth/session/` (or
 `oauth/onboarding/complete/`) swaps it for Drively JWTs.
 
+### Learner declarations, deliberately outside readiness
+
+The learner records steps that happen where the product cannot see them:
+
+```text
+GET    /api/v1/driver-zone/declarations/                    (IsAuthenticated)
+POST   /api/v1/driver-zone/declarations/                    (IsAuthenticated)
+DELETE /api/v1/driver-zone/declarations/{uuid}/             (IsAuthenticated)
+```
+
+Four kinds, a closed enum: `MEDICAL_BOOKED`, `PKK_APPLIED`, `WORD_BOOKED`,
+`DOCUMENT_COLLECTED`.
+
+Two properties are load-bearing and both are tested:
+
+- **A declaration is private to its author.** Nobody at the school sees it, so a
+  note can never be mistaken for a document the school holds.
+- **It has no relation to a course, an enrolment or a school.** Course readiness
+  gates the exam and belongs to the school; a note that could reach that gate
+  would be a way to talk into an exam. Filing the same kind twice corrects the
+  first entry rather than adding a second.
+
 ### The editorial intake key (L26-DZ-06)
 
 One endpoint authenticates with a shared key instead of a session, because its
@@ -108,13 +130,13 @@ Rates live in one place, `REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]`. An
 endpoint that can be abused, or that would otherwise starve unrelated
 traffic, takes its own scope rather than the shared `anon` bucket:
 
-| Scope | Covers | Why it is separate |
-|---|---|---|
-| `anon` | anonymous endpoints with no scope of their own | the fallback, not a budget anything relies on |
-| `public_discovery` | every read in `api/public_search.py` | one visit costs several reads, and the catalogue must stay readable while other anonymous actions are being used up |
-| `funnel_beacon` | `POST /schools/public/funnel-events/` | a beacon fires per step, so it is the chattiest anonymous endpoint; measuring the funnel must not close the catalogue |
-| `editorial_ingest` | `POST /driver-zone/editorial/legal-updates/` | an automation files these, and a loop must not fill the moderation queue faster than a human empties it |
-| `account_data_export` | `GET /auth/account/export/` | one request reads the person's rows in every app, so a held-down button would ask for that whole set again and again |
+| Scope                 | Covers                                         | Why it is separate                                                                                                    |
+| --------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `anon`                | anonymous endpoints with no scope of their own | the fallback, not a budget anything relies on                                                                         |
+| `public_discovery`    | every read in `api/public_search.py`           | one visit costs several reads, and the catalogue must stay readable while other anonymous actions are being used up   |
+| `funnel_beacon`       | `POST /schools/public/funnel-events/`          | a beacon fires per step, so it is the chattiest anonymous endpoint; measuring the funnel must not close the catalogue |
+| `editorial_ingest`    | `POST /driver-zone/editorial/legal-updates/`   | an automation files these, and a loop must not fill the moderation queue faster than a human empties it               |
+| `account_data_export` | `GET /auth/account/export/`                    | one request reads the person's rows in every app, so a held-down button would ask for that whole set again and again  |
 
 The rate is counted per source address (per user id when signed in), so
 under server-side rendering every visitor shares the web server's address
@@ -226,24 +248,30 @@ route, so backend contract drift surfaces where it matters.
 
 ```ts
 // page cannot render without this: log + rethrow to the error boundary
-return queryRequired(paths.documents.format({ schoolSlug }), schema, { params });
+return queryRequired(paths.documents.format({ schoolSlug }), schema, {
+  params,
+});
 
 // missing/forbidden is an expected null branch (notFound(), access msg)
 return query(paths.student.format({ schoolSlug, courseUuid }), schema, {
-    nullableStatuses: [401, 403, 404],
+  nullableStatuses: [401, 403, 404],
 });
 
 // intentional empty state (optional widget/list disappears)
 return query(paths.memberships.format(), schema, {
-    fallback: [],
-    fallbackStatuses: [401, 403, 404],
+  fallback: [],
+  fallbackStatuses: [401, 403, 404],
 });
 
 // the screen is offered to the user but this resource may be refused:
 // render a reason, never an empty state that reads as "no data"
-const analytics = await queryOrForbidden(paths.analytics.format({ schoolSlug }), schema, {
+const analytics = await queryOrForbidden(
+  paths.analytics.format({ schoolSlug }),
+  schema,
+  {
     nullableStatuses: [401, 404],
-});
+  },
+);
 // then: {isForbidden(analytics) ? <ForbiddenState /> : ...}
 ```
 
@@ -257,8 +285,7 @@ default and still dominant.
 `nullableStatuses: [401, 403, 404]` folds "you may not" and "it is not there"
 into one `null`, so the page has nothing left to build "nie masz uprawnienia"
 from and says "nie znaleziono strony" instead. That is wrong on a screen the
-product offered, and it hides itself, because such a page still answers HTTP
-200.
+product offered, and it hides itself, because such a page still answers HTTP 200.
 
 Owner's decision, 2026-08-09: the fetch shape stays as it is, and the rule is
 carried by the page. **Before narrowing an endpoint's permission, put the same

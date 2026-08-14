@@ -20,10 +20,22 @@ from apps.driver_zone.views import (
     DriverZoneReminderListCreateView,
     DriverZoneSavedEducationalMaterialListView,
     DriverZoneSavedEducationalMaterialView,
+    LearnerDeclarationDetailView,
+    LearnerDeclarationListCreateView,
 )
 
 urlpatterns = [
     path("posts/", DriverZonePostListView.as_view(), name="driver-zone-post-list"),
+    path(
+        "declarations/",
+        LearnerDeclarationListCreateView.as_view(),
+        name="driver-zone-declaration-list",
+    ),
+    path(
+        "declarations/<uuid:declaration_uuid>/",
+        LearnerDeclarationDetailView.as_view(),
+        name="driver-zone-declaration-detail",
+    ),
     path(
         "editorial/legal-updates/",
         DriverZoneEditorialDraftView.as_view(),

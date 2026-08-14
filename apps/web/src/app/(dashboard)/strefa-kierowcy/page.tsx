@@ -10,7 +10,11 @@ import { DriverZoneNowSection } from './components/panel/DriverZoneNowSection';
 import { DriverZoneRoadmap } from './components/panel/DriverZoneRoadmap';
 import { DriverZoneStateHeader } from './components/panel/DriverZoneStateHeader';
 import { DriverZoneWaitingSection } from './components/panel/DriverZoneWaitingSection';
-import { getDriverZonePosts, getDriverZoneReminders } from './lib/api';
+import {
+    getDriverZonePosts,
+    getDriverZoneReminders,
+    getLearnerDeclarations,
+} from './lib/api';
 import { getDriverZonePanelData } from './lib/panel/activeCourse';
 import {
     getDriverZoneDeadlines,
@@ -27,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 const DriverZonePage = async () => {
-    const [legalAlerts, panel, reminders] = await Promise.all([
+    const [legalAlerts, panel, reminders, declarations] = await Promise.all([
         getDriverZonePosts({
             kind: 'LEGAL_UPDATE',
             legalAlertOnly: true,
@@ -37,6 +41,7 @@ const DriverZonePage = async () => {
         }),
         getDriverZonePanelData(),
         getDriverZoneReminders(),
+        getLearnerDeclarations(),
     ]);
 
     const now = new Date();
@@ -85,7 +90,7 @@ const DriverZonePage = async () => {
 
             <DriverZoneAfterPassingSection window={temporaryLicence} />
 
-            <DriverZoneRoadmap rows={roadmap} />
+            <DriverZoneRoadmap rows={roadmap} declarations={declarations} />
 
             <DriverZoneLegalAlertsSection posts={legalAlerts.items} />
 

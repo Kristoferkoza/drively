@@ -3,6 +3,10 @@ from .common import (
     DriverZoneTagSerializer,
     get_material_duration_range_label,
 )
+from .declarations import (
+    LearnerDeclarationListSerializer,
+    LearnerDeclarationSerializer,
+)
 from .editorial_drafts import (
     DriverZoneEditorialDraftResponseSerializer,
     DriverZoneEditorialDraftSerializer,
@@ -46,6 +50,8 @@ from .submission_moderation import (
 from .submission_tags import DriverZoneSubmissionTagMixin
 
 __all__ = [
+    "LearnerDeclarationListSerializer",
+    "LearnerDeclarationSerializer",
     "DriverZoneExamMistakeListSerializer",
     "DriverZoneExamMistakeSerializer",
     "DriverZoneFilterOptionSerializer",

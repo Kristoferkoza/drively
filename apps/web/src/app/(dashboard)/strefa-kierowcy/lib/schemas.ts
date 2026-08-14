@@ -61,3 +61,10 @@ export {
     type DraftRevisionFormState,
     type SubmissionModerationFormState,
 } from './schemas/submissionForms';
+export {
+    DECLARATION_LABELS,
+    DECLARATION_STEP_IDS,
+    learnerDeclarationKindSchema,
+    type LearnerDeclaration,
+    type LearnerDeclarationKind,
+} from './schemas/declarations';

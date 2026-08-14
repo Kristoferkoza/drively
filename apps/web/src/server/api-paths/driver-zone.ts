@@ -34,6 +34,10 @@ export const driverZoneApiPaths = {
     legalUpdateSubscriptionDetail: routePath(
         '/api/v1/driver-zone/legal-update-subscriptions/{subscriptionUuid}/',
     ),
+    declarations: routePath('/api/v1/driver-zone/declarations/'),
+    declarationDetail: routePath(
+        '/api/v1/driver-zone/declarations/{declarationUuid}/',
+    ),
     reminders: routePath('/api/v1/driver-zone/reminders/'),
     reminderDetail: routePath('/api/v1/driver-zone/reminders/{reminderUuid}/'),
 } as const;

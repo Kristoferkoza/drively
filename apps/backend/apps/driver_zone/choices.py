@@ -157,3 +157,12 @@ class DriverZonePostStatus(models.TextChoices):
     PUBLISHED = "PUBLISHED", "Opublikowany"
     REJECTED = "REJECTED", "Odrzucony"
     ARCHIVED = "ARCHIVED", "Zarchiwizowany"
+
+
+class LearnerDeclarationKind(models.TextChoices):
+    """Steps the learner takes outside the product, so nothing else records them."""
+
+    MEDICAL_BOOKED = "MEDICAL_BOOKED", "Badanie lekarskie umówione"
+    PKK_APPLIED = "PKK_APPLIED", "Wniosek o PKK złożony"
+    WORD_BOOKED = "WORD_BOOKED", "Termin w WORD zapisany"
+    DOCUMENT_COLLECTED = "DOCUMENT_COLLECTED", "Dokument odebrany w urzędzie"
