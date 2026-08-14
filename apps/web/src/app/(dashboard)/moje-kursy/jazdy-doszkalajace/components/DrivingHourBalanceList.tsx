@@ -44,7 +44,7 @@ export const DrivingHourBalanceList = ({
     return (
         <section className="space-y-3">
             <div>
-                <h2 className="text-foreground text-lg font-bold">
+                <h2 className="font-heading text-foreground text-lg font-bold tracking-tight">
                     Twoje salda godzin
                 </h2>
                 <p className="text-muted-foreground text-sm">

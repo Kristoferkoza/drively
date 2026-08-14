@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { SignTile } from '@/components/brand/SignTile';
+import { MetricTile } from '@/components/metrics';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -39,16 +41,11 @@ export const MyServiceOrderCard = ({ order }: MyServiceOrderCardProps) => (
         <CardContent className="space-y-4 p-4">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
-                    <div
-                        className="bg-primary text-primary-foreground flex size-11 shrink-0 items-center justify-center rounded-full"
-                        aria-hidden="true"
-                    >
-                        <PackageCheck className="size-5" />
-                    </div>
+                    <SignTile icon={PackageCheck} size="sm" />
 
                     <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="text-foreground text-base font-bold">
+                            <h2 className="font-heading text-foreground text-base font-bold tracking-tight">
                                 {order.serviceName}
                             </h2>
                             <MyServiceOrderPaymentStatusBadge
@@ -94,32 +91,27 @@ export const MyServiceOrderCard = ({ order }: MyServiceOrderCardProps) => (
                 </div>
             </div>
 
-            <div className="grid gap-3 text-sm md:grid-cols-3">
-                <div className="bg-muted/50 rounded-md px-3 py-2">
-                    <p className="text-muted-foreground text-xs">Typ usługi</p>
-                    <p className="text-foreground font-bold">
-                        {getMyServiceOrderServiceTypeLabel(order.serviceType)}
-                    </p>
-                </div>
-                <div className="bg-muted/50 rounded-md px-3 py-2">
-                    <p className="text-muted-foreground text-xs">
-                        Sposób realizacji
-                    </p>
-                    <p className="text-foreground font-bold">
-                        {getMyServiceOrderFulfillmentTypeLabel(
-                            order.fulfillmentType,
-                        )}
-                    </p>
-                </div>
-                <div className="bg-muted/50 rounded-md px-3 py-2">
-                    <p className="text-muted-foreground text-xs">
-                        Ilość i cena
-                    </p>
-                    <p className="text-foreground font-bold">
-                        {formatNumber(order.quantity)} {order.unitLabel} ×{' '}
-                        {formatMoney(order.unitPrice)}
-                    </p>
-                </div>
+            <div className="grid gap-3 md:grid-cols-3">
+                <MetricTile
+                    variant="bordered"
+                    label="Typ usługi"
+                    value={getMyServiceOrderServiceTypeLabel(order.serviceType)}
+                    valueClassName="text-sm font-bold"
+                />
+                <MetricTile
+                    variant="bordered"
+                    label="Sposób realizacji"
+                    value={getMyServiceOrderFulfillmentTypeLabel(
+                        order.fulfillmentType,
+                    )}
+                    valueClassName="text-sm font-bold"
+                />
+                <MetricTile
+                    variant="bordered"
+                    label="Ilość i cena"
+                    value={`${formatNumber(order.quantity)} ${order.unitLabel} × ${formatMoney(order.unitPrice)}`}
+                    valueClassName="text-sm font-bold"
+                />
             </div>
 
             <div className="grid gap-3 border-t pt-4 text-sm md:grid-cols-2">

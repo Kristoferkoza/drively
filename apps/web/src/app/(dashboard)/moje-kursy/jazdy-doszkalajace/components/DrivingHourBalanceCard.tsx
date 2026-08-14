@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Building2, CalendarClock, Car, Clock3 } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { MetricTile } from '@/components/metrics';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -46,7 +47,7 @@ export const DrivingHourBalanceCard = ({
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <div className="flex min-w-0 items-start gap-3">
                         <div
-                            className="bg-primary text-primary-foreground flex size-11 shrink-0 items-center justify-center rounded-full font-bold"
+                            className="bg-primary text-primary-foreground flex size-11 shrink-0 items-center justify-center rounded-lg font-bold"
                             aria-hidden="true"
                         >
                             {balance.category ?? '-'}
@@ -54,7 +55,7 @@ export const DrivingHourBalanceCard = ({
 
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="text-foreground text-base font-bold">
+                                <h2 className="font-heading text-foreground text-base font-bold tracking-tight">
                                     {balance.serviceName}
                                 </h2>
                                 <Badge
@@ -85,34 +86,25 @@ export const DrivingHourBalanceCard = ({
                     </Button>
                 </div>
 
-                <div className="grid gap-3 text-sm md:grid-cols-3">
-                    <div className="bg-muted/50 rounded-md px-3 py-2">
-                        <p className="text-muted-foreground text-xs">
-                            Dostępne do zaplanowania
-                        </p>
-                        <p className="text-foreground font-bold">
-                            {formatNumber(balance.availableUnits)}{' '}
-                            {balance.unitLabel}
-                        </p>
-                    </div>
-                    <div className="bg-muted/50 rounded-md px-3 py-2">
-                        <p className="text-muted-foreground text-xs">
-                            Już zaplanowane
-                        </p>
-                        <p className="text-foreground font-bold">
-                            {formatNumber(balance.scheduledUnits)}{' '}
-                            {balance.unitLabel}
-                        </p>
-                    </div>
-                    <div className="bg-muted/50 rounded-md px-3 py-2">
-                        <p className="text-muted-foreground text-xs">
-                            Wykorzystane
-                        </p>
-                        <p className="text-foreground font-bold">
-                            {formatNumber(balance.usedUnits)}{' '}
-                            {balance.unitLabel}
-                        </p>
-                    </div>
+                <div className="grid gap-3 md:grid-cols-3">
+                    <MetricTile
+                        variant="bordered"
+                        label="Dostępne do zaplanowania"
+                        value={`${formatNumber(balance.availableUnits)} ${balance.unitLabel}`}
+                        valueClassName="text-sm font-bold"
+                    />
+                    <MetricTile
+                        variant="bordered"
+                        label="Już zaplanowane"
+                        value={`${formatNumber(balance.scheduledUnits)} ${balance.unitLabel}`}
+                        valueClassName="text-sm font-bold"
+                    />
+                    <MetricTile
+                        variant="bordered"
+                        label="Wykorzystane"
+                        value={`${formatNumber(balance.usedUnits)} ${balance.unitLabel}`}
+                        valueClassName="text-sm font-bold"
+                    />
                 </div>
 
                 <div className="space-y-2 border-t pt-4">
