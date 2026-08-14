@@ -6,4 +6,5 @@ export const myCourseRoutes = {
     serviceOrders: routePath('/moje-kursy/uslugi'),
     details: routePath('/moje-kursy/{courseUuid}'),
     detailsBooking: routePath('/moje-kursy/{courseUuid}/jazdy'),
+    detailsFormalities: routePath('/moje-kursy/{courseUuid}/formalnosci'),
 } as const;
