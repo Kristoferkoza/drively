@@ -1,5 +1,6 @@
 'use client';
 
+import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
@@ -23,7 +24,9 @@ export const PaginationSelect = ({
 }: PaginationSelectProps) => {
     return (
         <div className="flex items-center gap-2">
-            <label htmlFor={id}>Elementów na stronie:</label>
+            <Label htmlFor={id} className="max-sm:sr-only">
+                Elementów na stronie:
+            </Label>
 
             <Select
                 size="sm"

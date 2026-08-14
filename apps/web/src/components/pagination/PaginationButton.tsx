@@ -17,7 +17,6 @@ export const PaginationButton = ({
     ...props
 }: PaginationButtonProps) => (
     <Button
-        className="size-5"
         size="circle"
         variant="ghost"
         onClick={onClick}
