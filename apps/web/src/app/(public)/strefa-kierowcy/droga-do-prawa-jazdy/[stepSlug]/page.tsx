@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { driverZoneRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
+import { PublicDriverZoneJoinCta } from '../../components/PublicDriverZoneJoinCta';
 import { PublicGuideHeader } from '../../components/PublicGuideHeader';
 import {
     getLearnerJourneyStepGuide,
@@ -127,6 +128,12 @@ const StepGuidePage = async ({ params }: StepGuidePageProps) => {
                     </Button>
                 </CardContent>
             </Card>
+
+            <PublicDriverZoneJoinCta
+                returnTo={driverZoneRoutes.learnerJourneyStep.format({
+                    stepSlug,
+                })}
+            />
         </div>
     );
 };

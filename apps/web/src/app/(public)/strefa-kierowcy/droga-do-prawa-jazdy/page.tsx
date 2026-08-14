@@ -11,6 +11,7 @@ import { driverZoneRoutes, searchRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUserOptional } from '@/server/auth/user';
 
+import { PublicDriverZoneJoinCta } from '../components/PublicDriverZoneJoinCta';
 import { PublicGuideHeader } from '../components/PublicGuideHeader';
 
 export const metadata: Metadata = publicPageMetadata({
@@ -68,6 +69,10 @@ const LearnerJourneyPage = async () => {
                     ))}
                 </div>
             </section>
+
+            <PublicDriverZoneJoinCta
+                returnTo={driverZoneRoutes.learnerJourney.format()}
+            />
         </div>
     );
 };
