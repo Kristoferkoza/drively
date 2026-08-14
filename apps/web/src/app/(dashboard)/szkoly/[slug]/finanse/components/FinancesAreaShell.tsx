@@ -21,7 +21,7 @@ export const FinancesAreaShell = ({
     <div className="space-y-6">
         <DashboardHeader
             title="Finanse"
-            description="Wpłaty, rozliczenia, oferta i ceny szkoły"
+            description="Wpłaty, wypłaty, cennik i usługi szkoły"
             backLinkHref={schoolRoutes.dashboard.format({ schoolSlug })}
             backLinkText="Wróć do centrum szkoły"
         />
