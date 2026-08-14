@@ -41,7 +41,6 @@ const authorityInternalExamReportSchema = z.object({
             examUuid: z.string(),
             fullName: z.string(),
             category: z.string(),
-            type: z.string(),
             scheduledAt: dateTimeSchema.nullable(),
         }),
     ),

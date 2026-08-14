@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-import {
-    createRawSchema,
-    dateSchema,
-    dateTimeSchema,
-} from '@/lib/schemas/transforms';
+import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
 
 // L26-OPS-04: work the inbox cannot derive, because it exists only because
 // somebody said so.
@@ -19,8 +15,6 @@ const officeTaskListSchema = z.object({
             isOverdue: z.boolean(),
             assigneeName: z.string(),
             studentName: z.string(),
-            studentCourseUuid: z.string().nullable(),
-            completedAt: dateTimeSchema.nullable(),
         }),
     ),
     openCount: z.number(),

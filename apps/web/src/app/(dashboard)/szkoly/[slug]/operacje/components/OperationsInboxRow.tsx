@@ -18,7 +18,6 @@ import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safeGet';
 
 import type { OperationsInboxItem } from '../lib/operationsInboxSchemas';
@@ -146,7 +145,7 @@ export const OperationsInboxRow = ({
                     asChild
                     size="sm"
                     variant={isOverdue ? 'default' : 'outline'}
-                    className={cn('w-full sm:w-auto')}
+                    className="w-full sm:w-auto"
                 >
                     <Link href={href}>
                         {getOperationsInboxActionLabel(item.eventType)}
