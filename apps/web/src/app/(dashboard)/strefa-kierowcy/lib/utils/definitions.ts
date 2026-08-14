@@ -16,13 +16,3 @@ export interface DriverZoneSectionDefinition {
     emptyTitle: string;
     emptyDescription: string;
 }
-
-export interface DriverZoneTopicDefinition {
-    id: string;
-    title: string;
-    description: string;
-    icon: LucideIcon;
-    color: BgIconColor;
-    href: string;
-    actionLabel: string;
-}

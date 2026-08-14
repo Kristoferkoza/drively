@@ -1,18 +1,9 @@
-import {
-    BadgeCheck,
-    CarFront,
-    ClipboardCheck,
-    FileText,
-    GraduationCap,
-} from 'lucide-react';
+import { FileText, GraduationCap } from 'lucide-react';
 
 import { driverZoneRoutes } from '@/lib/routes';
 
 import type { DriverZonePostKind } from '../schemas';
-import type {
-    DriverZoneSectionDefinition,
-    DriverZoneTopicDefinition,
-} from './definitions';
+import type { DriverZoneSectionDefinition } from './definitions';
 
 const DRIVER_ZONE_EDUCATIONAL_MATERIALS_SECTION: DriverZoneSectionDefinition = {
     kind: 'EDUCATIONAL_MATERIAL',
@@ -45,52 +36,6 @@ const DRIVER_ZONE_LEGAL_UPDATES_SECTION: DriverZoneSectionDefinition = {
     emptyDescription:
         'Nowe komunikaty pojawią się tutaj po publikacji przez administrację Drively.',
 };
-
-const DRIVER_ZONE_EXAM_TOPIC: DriverZoneTopicDefinition = {
-    id: 'exam',
-    title: 'Egzamin',
-    description:
-        'Checklisty, najczęstsze błędy, plan ostatniego tygodnia i materiały do teorii oraz praktyki w jednym miejscu.',
-    icon: ClipboardCheck,
-    color: 'blue',
-    href: driverZoneRoutes.exam.format(),
-    actionLabel: 'Przejdź do egzaminu',
-};
-
-const DRIVER_ZONE_FORMALITIES_TOPIC: DriverZoneTopicDefinition = {
-    id: 'formalities',
-    title: 'Formalności',
-    description:
-        'PKK, dokumenty, zapis do WORD, checklisty i krótki słownik pojęć potrzebnych w kursie oraz po egzaminie.',
-    icon: BadgeCheck,
-    color: 'blue',
-    href: driverZoneRoutes.formalities.format(),
-    actionLabel: 'Uporządkuj formalności',
-};
-
-const DRIVER_ZONE_AFTER_PASSING_TOPIC: DriverZoneTopicDefinition = {
-    id: 'after-passing',
-    title: 'Po zdaniu',
-    description:
-        'Pierwsze samodzielne jazdy, odbiór dokumentu, pierwszy samochód, eksploatacja i bezpieczne nawyki świeżego kierowcy.',
-    icon: CarFront,
-    color: 'green',
-    href: driverZoneRoutes.afterPassing.format(),
-    actionLabel: 'Zobacz pierwsze kroki',
-};
-
-// The "Droga do prawa jazdy" tile intentionally has no counterpart in this grid
-// - on the hub it is represented by the DriverZoneLearnerJourneyPreview hero.
-export const DRIVER_ZONE_TOPICS: DriverZoneTopicDefinition[] = [
-    DRIVER_ZONE_EXAM_TOPIC,
-    DRIVER_ZONE_FORMALITIES_TOPIC,
-    DRIVER_ZONE_AFTER_PASSING_TOPIC,
-];
-
-export const DRIVER_ZONE_SECTIONS: DriverZoneSectionDefinition[] = [
-    DRIVER_ZONE_EDUCATIONAL_MATERIALS_SECTION,
-    DRIVER_ZONE_LEGAL_UPDATES_SECTION,
-];
 
 export const getDriverZoneSectionByKind = (
     kind: DriverZonePostKind,

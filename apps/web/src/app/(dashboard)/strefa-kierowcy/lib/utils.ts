@@ -1,9 +1,6 @@
 export { getDriverZoneMaterialPriceSummary } from './utils/prices';
 
-export type {
-    DriverZoneSectionDefinition,
-    DriverZoneTopicDefinition,
-} from './utils/definitions';
+export type { DriverZoneSectionDefinition } from './utils/definitions';
 
 export {
     getDriverZoneKindBadgeVariant,
@@ -12,8 +9,4 @@ export {
 
 export { getDriverZonePostDetailsHref } from './utils/posts';
 
-export {
-    DRIVER_ZONE_SECTIONS,
-    DRIVER_ZONE_TOPICS,
-    getDriverZoneSectionByKind,
-} from './utils/sections';
+export { getDriverZoneSectionByKind } from './utils/sections';

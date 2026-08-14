@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
-import { DriverZoneHubGrid } from './components/DriverZoneHubGrid';
 import { DriverZoneLegalAlertsSection } from './components/DriverZoneLegalAlertsSection';
-import { DriverZoneTopicGrid } from './components/DriverZoneTopicGrid';
 import { DriverZoneAfterPassingSection } from './components/panel/DriverZoneAfterPassingSection';
 import { DriverZoneDeadlinesSection } from './components/panel/DriverZoneDeadlinesSection';
+import { DriverZoneLibraryLinks } from './components/panel/DriverZoneLibraryLinks';
 import { DriverZoneNowSection } from './components/panel/DriverZoneNowSection';
+import { DriverZoneRoadmap } from './components/panel/DriverZoneRoadmap';
 import { DriverZoneStateHeader } from './components/panel/DriverZoneStateHeader';
 import { DriverZoneWaitingSection } from './components/panel/DriverZoneWaitingSection';
 import { getDriverZonePosts, getDriverZoneReminders } from './lib/api';
@@ -17,8 +17,8 @@ import {
     getTemporaryLicenceWindow,
 } from './lib/panel/deadlines';
 import { getDriverZoneMoves } from './lib/panel/nextMoves';
+import { getDriverZoneRoadmap } from './lib/panel/roadmap';
 import { getDriverZoneWaitingTracks } from './lib/panel/waitingTracks';
-import { DRIVER_ZONE_SECTIONS, DRIVER_ZONE_TOPICS } from './lib/utils';
 
 export const metadata: Metadata = {
     title: 'Strefa kierowcy',
@@ -56,6 +56,10 @@ const DriverZonePage = async () => {
         now,
     });
     const temporaryLicence = getTemporaryLicenceWindow(panel.course, now);
+    const roadmap = getDriverZoneRoadmap({
+        readiness: panel.readiness,
+        course: panel.course,
+    });
 
     return (
         <div className="space-y-6">
@@ -81,11 +85,11 @@ const DriverZonePage = async () => {
 
             <DriverZoneAfterPassingSection window={temporaryLicence} />
 
-            <DriverZoneHubGrid sections={DRIVER_ZONE_SECTIONS} />
-
-            <DriverZoneTopicGrid topics={DRIVER_ZONE_TOPICS} />
+            <DriverZoneRoadmap rows={roadmap} />
 
             <DriverZoneLegalAlertsSection posts={legalAlerts.items} />
+
+            <DriverZoneLibraryLinks />
         </div>
     );
 };
