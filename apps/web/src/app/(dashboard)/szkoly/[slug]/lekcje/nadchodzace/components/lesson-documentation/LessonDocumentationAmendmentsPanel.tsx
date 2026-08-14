@@ -85,7 +85,7 @@ export const LessonDocumentationAmendmentsPanel = ({
                 </div>
 
                 {errorMessage && (
-                    <p className="text-muted-foreground text-sm" role="status">
+                    <p className="text-danger-text text-sm" role="alert">
                         {errorMessage}
                     </p>
                 )}

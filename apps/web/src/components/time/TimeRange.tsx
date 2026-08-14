@@ -8,8 +8,10 @@ interface TimeRangeProps {
 
 export const TimeRange = ({ startTime, endTime }: TimeRangeProps) => (
     <div className="flex w-10 flex-col items-center">
-        <span className="text-sm font-bold">{formatHourMinute(startTime)}</span>
-        <span className="text-muted-foreground text-xs">
+        <span className="text-sm font-bold tabular-nums">
+            {formatHourMinute(startTime)}
+        </span>
+        <span className="text-muted-foreground text-xs tabular-nums">
             {formatHourMinute(endTime)}
         </span>
     </div>
