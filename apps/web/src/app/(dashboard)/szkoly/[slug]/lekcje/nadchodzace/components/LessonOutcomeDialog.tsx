@@ -1,0 +1,146 @@
+'use client';
+
+import { useState, useTransition, type ComponentProps } from 'react';
+
+import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+
+import type { FormState } from '@/types/formState';
+
+type ButtonVariant = ComponentProps<typeof Button>['variant'];
+type ButtonIcon = ComponentProps<typeof Button>['icon'];
+
+interface LessonOutcomeDialogProps {
+    schoolSlug: string;
+    lessonUuid: string;
+    triggerClassName?: string;
+    /** Keeps the label/textarea association unique per lesson row. */
+    idPrefix: string;
+    trigger: { icon: ButtonIcon; variant: ButtonVariant; label: string };
+    title: string;
+    description: string;
+    fieldLabel: string;
+    placeholder: string;
+    confirm: {
+        icon: ButtonIcon;
+        variant: ButtonVariant;
+        label: string;
+        pendingLabel: string;
+    };
+    successMessage: string;
+    errorMessage: string;
+    action: (
+        schoolSlug: string,
+        lessonUuid: string,
+        note: string,
+    ) => Promise<FormState>;
+}
+
+/**
+ * The note-capture dialog behind an outcome action on an upcoming lesson
+ * (completed, no-show): same flow, different copy and action.
+ */
+export const LessonOutcomeDialog = ({
+    schoolSlug,
+    lessonUuid,
+    triggerClassName,
+    idPrefix,
+    trigger,
+    title,
+    description,
+    fieldLabel,
+    placeholder,
+    confirm,
+    successMessage,
+    errorMessage,
+    action,
+}: LessonOutcomeDialogProps) => {
+    const [open, setOpen] = useState(false);
+    const [note, setNote] = useState('');
+    const [pending, startTransition] = useTransition();
+
+    const noteFieldId = `${idPrefix}-${lessonUuid}`;
+
+    const handleConfirm = () => {
+        startTransition(async () => {
+            const result = await action(schoolSlug, lessonUuid, note);
+
+            if (result.success) {
+                toast.success(result.message ?? successMessage);
+                setNote('');
+                setOpen(false);
+            } else {
+                toast.error(result.message ?? errorMessage);
+            }
+        });
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button
+                    type="button"
+                    variant={trigger.variant}
+                    size="xs"
+                    icon={trigger.icon}
+                    className={triggerClassName}
+                >
+                    {trigger.label}
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{title}</DialogTitle>
+                    <DialogDescription>{description}</DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-2">
+                    <Label htmlFor={noteFieldId}>{fieldLabel}</Label>
+                    <Textarea
+                        id={noteFieldId}
+                        value={note}
+                        maxLength={1200}
+                        rows={4}
+                        placeholder={placeholder}
+                        onChange={(event) => setNote(event.target.value)}
+                    />
+                    <p className="text-muted-foreground text-xs">
+                        Opcjonalnie, maksymalnie 1200 znaków.
+                    </p>
+                </div>
+
+                <DialogFooter>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={pending}
+                        onClick={() => setOpen(false)}
+                    >
+                        Anuluj
+                    </Button>
+                    <Button
+                        type="button"
+                        variant={confirm.variant}
+                        icon={confirm.icon}
+                        loading={pending}
+                        onClick={handleConfirm}
+                    >
+                        {pending ? confirm.pendingLabel : confirm.label}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+};
