@@ -51,69 +51,6 @@ const buildValidationFailure = <TInput>(
         : {}),
 });
 
-const assignLessonFieldError = (
-    fieldErrors: LessonFieldErrors,
-    fieldName: string,
-    message: string,
-): void => {
-    switch (fieldName) {
-        case 'schoolSlug':
-            fieldErrors.schoolSlug ??= message;
-            break;
-        case 'lessonUuid':
-            fieldErrors.lessonUuid ??= message;
-            break;
-        case 'lessonSourceKey':
-            fieldErrors.lessonSourceKey ??= message;
-            break;
-        case 'enrollmentUuid':
-            fieldErrors.enrollmentUuid ??= message;
-            break;
-        case 'drivingHourBalanceUuid':
-            fieldErrors.drivingHourBalanceUuid ??= message;
-            break;
-        case 'instructorUuid':
-            fieldErrors.instructorUuid ??= message;
-            break;
-        case 'vehicleUuid':
-            fieldErrors.vehicleUuid ??= message;
-            break;
-        case 'category':
-            fieldErrors.category ??= message;
-            break;
-        case 'lessonDate':
-            fieldErrors.lessonDate ??= message;
-            break;
-        case 'startTime':
-            fieldErrors.startTime ??= message;
-            break;
-        case 'startsAt':
-            fieldErrors.startsAt ??= message;
-            break;
-        case 'durationMinutes':
-            fieldErrors.durationMinutes ??= message;
-            break;
-        case 'endsAt':
-            fieldErrors.endsAt ??= message;
-            break;
-        case 'practiceUnits':
-            fieldErrors.practiceUnits ??= message;
-            break;
-        case 'topic':
-            fieldErrors.topic ??= message;
-            break;
-        case 'startLocation':
-            fieldErrors.startLocation ??= message;
-            break;
-        case 'startLocationNote':
-            fieldErrors.startLocationNote ??= message;
-            break;
-        case 'requiresStudentConfirmation':
-            fieldErrors.requiresStudentConfirmation ??= message;
-            break;
-    }
-};
-
 const getScheduleValidationFailure = <TInput>(
     error: z.ZodError<unknown>,
 ): ValidationResult<TInput> => {
@@ -124,7 +61,9 @@ const getScheduleValidationFailure = <TInput>(
         if (typeof fieldName !== 'string') return;
         if (!lessonFieldErrorKeySet.has(fieldName)) return;
 
-        assignLessonFieldError(fieldErrors, fieldName, issue.message);
+        // fieldName is validated against lessonFieldErrorKeySet above, so the
+        // cast to a known LessonFieldErrors key is safe.
+        fieldErrors[fieldName as keyof LessonFieldErrors] ??= issue.message;
     });
 
     return buildValidationFailure(fieldErrors);

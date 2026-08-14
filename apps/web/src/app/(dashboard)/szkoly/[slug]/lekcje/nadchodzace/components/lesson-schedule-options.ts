@@ -1,13 +1,9 @@
 import type { LicenseCategoryCode } from '@/lib/category';
-import type {
-    DrivingLesson,
-    LessonSchedulingOptions,
-} from '@/lib/lesson/schemas';
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import {
     buildCourseEnrollmentLessonSourceKey,
     buildDrivingHourBalanceLessonSourceKey,
-    getLessonSourceKey,
 } from '../../lib/lesson-source';
 
 type LessonInstructorOption = LessonSchedulingOptions['instructors'][number];
@@ -29,36 +25,16 @@ export const getMatchingLessonVehicles = (
 
 export const getLessonSourceSelectOptions = (
     options: LessonSchedulingOptions,
-    lesson?: DrivingLesson,
-) => {
-    const sourceOptions = [
-        ...options.students.map((student) => ({
-            value: buildCourseEnrollmentLessonSourceKey(student.uuid),
-            label: `Kurs · ${student.name} · kat. ${student.category}`,
-        })),
-        ...options.drivingHourBalances.map((balance) => ({
-            value: buildDrivingHourBalanceLessonSourceKey(balance.uuid),
-            label: `Saldo · ${balance.studentName} · ${balance.availableUnits} ${balance.unitLabel}`,
-        })),
-    ];
-
-    const lessonSourceKey = getLessonSourceKey(lesson);
-    if (
-        lesson &&
-        lessonSourceKey &&
-        !sourceOptions.some((option) => option.value === lessonSourceKey)
-    ) {
-        sourceOptions.push({
-            value: lessonSourceKey,
-            label:
-                lesson.sourceType === 'driving_hour_balance'
-                    ? `Saldo · ${lesson.studentName} · ${lesson.serviceName || 'Jazdy doszkalające'}`
-                    : `Kurs · ${lesson.studentName} · kat. ${lesson.category}`,
-        });
-    }
-
-    return sourceOptions;
-};
+) => [
+    ...options.students.map((student) => ({
+        value: buildCourseEnrollmentLessonSourceKey(student.uuid),
+        label: `Kurs · ${student.name} · kat. ${student.category}`,
+    })),
+    ...options.drivingHourBalances.map((balance) => ({
+        value: buildDrivingHourBalanceLessonSourceKey(balance.uuid),
+        label: `Saldo · ${balance.studentName} · ${balance.availableUnits} ${balance.unitLabel}`,
+    })),
+];
 
 export const getLessonInstructorSelectOptions = (
     instructors: LessonInstructorOption[],

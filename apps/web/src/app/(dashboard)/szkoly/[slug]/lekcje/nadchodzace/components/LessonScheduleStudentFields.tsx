@@ -59,7 +59,7 @@ export const LessonScheduleStudentFields = ({
                 name="lessonSourceKey"
                 label="Kursant lub saldo godzin"
                 description="Wybierz aktywny kurs albo kupione saldo jazd doszkalających."
-                options={getLessonSourceSelectOptions(options, lesson)}
+                options={getLessonSourceSelectOptions(options)}
                 showClearOption={false}
             />
         )}
