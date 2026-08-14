@@ -1,6 +1,5 @@
 import { Badge } from '@/components/ui/badge';
 
-import { cn } from '@/lib/cn';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import {
     getReadinessItemStatusLabel,
@@ -18,11 +17,10 @@ export const CourseReadinessItems = ({
         {items.map((item) => (
             <div
                 key={item.key}
-                className={cn(
-                    'flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between',
-                    item.status === 'COMPLETED' && 'bg-green-600/10',
-                    item.status === 'MISSING' && 'bg-yellow-500/12',
-                )}
+                // No status wash: the icon and the badge already carry the
+                // state, and a green "done" fill is decoration, which colour is
+                // not for here (DESIGN.md §5).
+                className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between"
             >
                 <div className="flex gap-3">
                     <ReadinessStatusIcon status={item.status} />

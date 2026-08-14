@@ -39,11 +39,11 @@ export const CourseReadinessDocuments = ({
             className="scroll-mt-6 space-y-3 rounded-md border p-4"
         >
             <h3 className="text-sm font-bold">Dokumenty do dostarczenia</h3>
-            <div className="space-y-2">
+            <div className="divide-border divide-y">
                 {documents.map((document) => (
                     <div
                         key={document.uuid}
-                        className="bg-muted flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div className="space-y-1">
                             <div className="text-sm font-bold">
