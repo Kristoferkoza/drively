@@ -20,7 +20,12 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_school,
+    create_user,
+    get_category,
+    give_public_reviews,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -326,7 +331,7 @@ def test_student_can_accept_instructor_assignment_proposal():
         user=manager,
         type=UserNotificationType.INSTRUCTOR_PROPOSAL_RESPONSE,
         title="Kursant zaakceptował propozycję instruktora",
-        action_url=f"/szkoly/{school.uuid}/kursanci/{enrollment.uuid}/instruktor",
+        action_url=f"/szkoly/{school.slug}/kursanci/{enrollment.uuid}/instruktor",
     ).exists()
     assert UserNotification.objects.filter(
         user=proposed_user,
@@ -397,7 +402,7 @@ def test_student_can_decline_instructor_assignment_proposal():
         user=manager,
         type=UserNotificationType.INSTRUCTOR_PROPOSAL_RESPONSE,
         title="Kursant odrzucił propozycję instruktora",
-        action_url=f"/szkoly/{school.uuid}/kursanci/{enrollment.uuid}/instruktor",
+        action_url=f"/szkoly/{school.slug}/kursanci/{enrollment.uuid}/instruktor",
     ).exists()
 
 
@@ -410,8 +415,6 @@ def test_school_membership_detail_includes_public_profile_data():
     school.opening_hours = "Pon-Pt 8:00-18:00"
     school.latitude = 50.06465
     school.longitude = 19.94498
-    school.rating = 4.75
-    school.review_count = 24
     school.pass_rate = 82
     school.registry_number = "OSK/12345"
     school.registry_authority = "Prezydent Miasta Krakowa"
@@ -419,6 +422,10 @@ def test_school_membership_detail_includes_public_profile_data():
     school.is_registry_verified = True
     school.save()
     school.refresh_from_db()
+    # Eighteen fives and six fours average to exactly 4.75 over 24 reviews.
+    # The rating is counted from reviews, so the numbers below have to be
+    # earned rather than written into a column the model no longer has.
+    give_public_reviews(school, *([5] * 18 + [4] * 6))
     category = get_category("B")
     SchoolCourseOffer.objects.create(school=school, category=category)
     for index, status in enumerate(

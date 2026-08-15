@@ -584,7 +584,7 @@ def test_school_can_assign_instructor_to_student_course():
         user=instructor_user,
         type=UserNotificationType.NEW_STUDENT_ASSIGNED,
         title="Przypisano kursanta",
-        action_url=f"/szkoly/{school.uuid}/kursanci/{enrollment.uuid}/instruktor",
+        action_url=f"/szkoly/{school.slug}/kursanci/{enrollment.uuid}/instruktor",
     ).exists()
 
     history = CourseInstructorAssignmentHistory.objects.get(enrollment=enrollment)

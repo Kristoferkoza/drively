@@ -215,7 +215,7 @@ def test_my_course_lesson_reservation_creates_lesson_and_notifies_people():
     assert UserNotification.objects.filter(
         user=instructor.user,
         type=UserNotificationType.LESSON_CONFIRMED,
-        action_url=f"/szkoly/{school.uuid}/lekcje/nadchodzace",
+        action_url=f"/szkoly/{school.slug}/lekcje/nadchodzace",
     ).exists()
 
 
