@@ -52,10 +52,6 @@ const cardVariants = cva(
     },
 );
 
-export type CardVariant = NonNullable<
-    VariantProps<typeof cardVariants>['variant']
->;
-
 const Card = ({
     className,
     variant,

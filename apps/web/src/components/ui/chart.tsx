@@ -8,17 +8,12 @@ import { type TooltipPayloadEntry } from 'recharts';
 import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safeGet';
 
-// Format: { THEME_NAME: CSS_SELECTOR }
-const THEMES = { light: '', dark: '.dark' } as const;
-
 export type ChartConfig = {
     [k in string]: {
         label?: React.ReactNode;
         icon?: React.ComponentType;
-    } & (
-        | { color?: string; theme?: never }
-        | { color?: never; theme: Record<keyof typeof THEMES, string> }
-    );
+        color?: string;
+    };
 };
 
 type ChartContextProps = {
@@ -89,34 +84,25 @@ const ChartContainer = ({
     );
 };
 
+/**
+ * One block, not one per theme: every series colour is a `var(--chart-N)` that
+ * `globals.css` already redefines under `.dark`, so a second block behind the
+ * `.dark` selector emitted the same declarations twice.
+ * `chart-tokens.test.ts` is what holds that promise for the CSS side.
+ */
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
-    const colorConfig = Object.entries(config).filter(
-        ([, config]) => config.theme || config.color,
-    );
+    const declarations = Object.entries(config)
+        .filter(([, item]) => item.color)
+        .map(([key, item]) => `  --color-${key}: ${item.color};`);
 
-    if (!colorConfig.length) {
+    if (!declarations.length) {
         return null;
     }
 
     return (
         <style
             dangerouslySetInnerHTML={{
-                __html: Object.entries(THEMES)
-                    .map(
-                        ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
-${colorConfig
-    .map(([key, itemConfig]) => {
-        const color =
-            itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ||
-            itemConfig.color;
-        return color ? `  --color-${key}: ${color};` : null;
-    })
-    .join('\n')}
-}
-`,
-                    )
-                    .join('\n'),
+                __html: `[data-chart=${id}] {\n${declarations.join('\n')}\n}`,
             }}
         />
     );
@@ -124,176 +110,87 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
 
+/**
+ * The tooltip for the panel charts: a bold label, then one row per series with
+ * a colour dot, its name and its value.
+ *
+ * `active`, `payload` and `label` are injected by the recharts `Tooltip` that
+ * renders this as its `content`; recharts 3 moved the last two off the public
+ * Tooltip props, so they are declared here.
+ */
 const ChartTooltipContent = ({
     active,
     payload,
-    className,
-    indicator = 'dot',
-    hideLabel = false,
-    hideIndicator = false,
     label,
-    labelFormatter,
-    labelClassName,
-    formatter,
-    color,
-    nameKey,
-    labelKey,
-}: React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
-    React.ComponentProps<'div'> & {
-        // recharts 3 moved payload/label off the public Tooltip props
-        // (they are read from chart context), so declare what we read here.
-        payload?: ReadonlyArray<TooltipPayloadEntry>;
-        label?: React.ReactNode;
-        hideLabel?: boolean;
-        hideIndicator?: boolean;
-        indicator?: 'line' | 'dot' | 'dashed';
-        nameKey?: string;
-        labelKey?: string;
-    }) => {
+}: React.ComponentProps<typeof RechartsPrimitive.Tooltip> & {
+    payload?: ReadonlyArray<TooltipPayloadEntry>;
+    label?: React.ReactNode;
+}) => {
     const { config } = useChart();
 
     const tooltipLabel = React.useMemo(() => {
-        if (hideLabel || !payload?.length) {
-            return null;
-        }
+        if (!payload?.length) return null;
 
         const [item] = payload;
-        const key = String(labelKey || item?.dataKey || item?.name || 'value');
-        const itemConfig = getPayloadConfigFromPayload(config, item, key);
+        const key = String(item?.dataKey || item?.name || 'value');
         const value =
-            !labelKey && typeof label === 'string'
+            typeof label === 'string'
                 ? safeGet(config, label)?.label || label
-                : itemConfig?.label;
+                : getPayloadConfigFromPayload(config, item, key)?.label;
 
-        if (labelFormatter) {
-            return (
-                <div className={cn('font-bold', labelClassName)}>
-                    {labelFormatter(value, payload)}
-                </div>
-            );
-        }
-
-        if (!value) {
-            return null;
-        }
-
-        return <div className={cn('font-bold', labelClassName)}>{value}</div>;
-    }, [
-        label,
-        labelFormatter,
-        payload,
-        hideLabel,
-        labelClassName,
-        config,
-        labelKey,
-    ]);
+        return value ? <div className="font-bold">{value}</div> : null;
+    }, [label, payload, config]);
 
     if (!active || !payload?.length) {
         return null;
     }
 
-    const nestLabel = payload.length === 1 && indicator !== 'dot';
-
     return (
-        <div
-            className={cn(
-                'border-border/50 bg-background shadow-overlay grid min-w-32 items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs',
-                className,
-            )}
-        >
-            {!nestLabel && tooltipLabel}
+        <div className="border-border/50 bg-background shadow-overlay grid min-w-32 items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs">
+            {tooltipLabel}
             <div className="grid gap-1.5">
                 {payload
                     .filter((item) => item.type !== 'none')
-                    .map((item, index) => {
+                    .map((item) => {
                         const key = String(
-                            nameKey || item.name || item.dataKey || 'value',
+                            item.name || item.dataKey || 'value',
                         );
                         const itemConfig = getPayloadConfigFromPayload(
                             config,
                             item,
                             key,
                         );
-                        const indicatorColor =
-                            color || item.payload.fill || item.color;
+                        const indicatorColor = item.payload.fill || item.color;
 
                         return (
                             <div
                                 key={String(item.dataKey)}
-                                className={cn(
-                                    '[&>svg]:text-muted-foreground flex w-full flex-wrap items-stretch gap-2 [&>svg]:size-2.5',
-                                    indicator === 'dot' && 'items-center',
-                                )}
+                                className="[&>svg]:text-muted-foreground flex w-full flex-wrap items-center gap-2 [&>svg]:size-2.5"
                             >
-                                {formatter &&
-                                item?.value !== undefined &&
-                                item.name ? (
-                                    formatter(
-                                        item.value,
-                                        item.name,
-                                        item,
-                                        index,
-                                        item.payload,
-                                    )
+                                {itemConfig?.icon ? (
+                                    <itemConfig.icon />
                                 ) : (
-                                    <>
-                                        {itemConfig?.icon ? (
-                                            <itemConfig.icon />
-                                        ) : (
-                                            !hideIndicator && (
-                                                <div
-                                                    className={cn(
-                                                        'shrink-0 rounded-sm border-(--color-border) bg-(--color-bg)',
-                                                        {
-                                                            'size-2.5':
-                                                                indicator ===
-                                                                'dot',
-                                                            'w-1':
-                                                                indicator ===
-                                                                'line',
-                                                            'w-0 border-[1.5px] border-dashed bg-transparent':
-                                                                indicator ===
-                                                                'dashed',
-                                                            'my-0.5':
-                                                                nestLabel &&
-                                                                indicator ===
-                                                                    'dashed',
-                                                        },
-                                                    )}
-                                                    style={
-                                                        {
-                                                            '--color-bg':
-                                                                indicatorColor,
-                                                            '--color-border':
-                                                                indicatorColor,
-                                                        } as React.CSSProperties
-                                                    }
-                                                />
-                                            )
-                                        )}
-                                        <div
-                                            className={cn(
-                                                'flex flex-1 justify-between leading-none',
-                                                nestLabel
-                                                    ? 'items-end'
-                                                    : 'items-center',
-                                            )}
-                                        >
-                                            <div className="grid gap-1.5">
-                                                {nestLabel && tooltipLabel}
-                                                <span className="text-muted-foreground">
-                                                    {itemConfig?.label ||
-                                                        item.name}
-                                                </span>
-                                            </div>
-                                            {item.value && (
-                                                <span className="text-foreground font-mono font-bold tabular-nums">
-                                                    {item.value.toLocaleString()}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </>
+                                    <div
+                                        className="size-2.5 shrink-0 rounded-sm border-(--color-border) bg-(--color-bg)"
+                                        style={
+                                            {
+                                                '--color-bg': indicatorColor,
+                                                '--color-border':
+                                                    indicatorColor,
+                                            } as React.CSSProperties
+                                        }
+                                    />
                                 )}
+                                <div className="flex flex-1 items-center justify-between leading-none">
+                                    <span className="text-muted-foreground">
+                                        {itemConfig?.label || item.name}
+                                    </span>
+                                    {item.value && (
+                                        <span className="text-foreground font-mono font-bold tabular-nums">
+                                            {item.value.toLocaleString()}
+                                        </span>
+                                    )}
+                                </div>
                             </div>
                         );
                     })}
