@@ -9,6 +9,7 @@ export {
 } from './schemas/access';
 export { type PaymentBillingDocument } from './schemas/billingDocuments';
 export {
+    schoolServiceItemRequestSchema,
     paymentCheckoutSessionListSchema,
     paymentCheckoutSessionSchema,
     type PaymentCheckoutSession,
