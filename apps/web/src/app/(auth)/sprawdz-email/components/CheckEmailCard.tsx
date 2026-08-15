@@ -72,7 +72,12 @@ export const CheckEmailCard = ({
     return (
         <AuthResult
             icon={MailCheck}
-            title="Potwierdź adres e-mail"
+            title={
+                <>
+                    Potwierdź adres{' '}
+                    <span className="whitespace-nowrap">e-mail</span>
+                </>
+            }
             description="Wysłaliśmy link aktywacyjny na podany adres. Konto będzie dostępne dopiero po potwierdzeniu e-maila."
         >
             <Form {...form}>

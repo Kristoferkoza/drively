@@ -13,8 +13,13 @@ import { createNextPathHref } from '@/lib/auth/next-path';
 
 import { register } from '../lib/actions';
 import { WIZARD_STEPS } from '../lib/constants';
-import { registerSchema, type RegisterFormValues } from '../lib/schemas';
+import {
+    registerSchema,
+    stepSchemas,
+    type RegisterFormValues,
+} from '../lib/schemas';
 import { StepConfirmation } from './StepConfirmation';
+import { StepCredentials } from './StepCredentials';
 import { StepIndicator } from './StepIndicator';
 import { StepPersonal } from './StepPersonal';
 import { WizardNav } from './WizardNav';
@@ -65,9 +70,35 @@ export const RegisterWizard = ({ nextPath }: RegisterWizardProps) => {
         setStepIndex((i) => i - 1);
     };
 
-    const handleNext = async () => {
-        const success = await form.trigger(step.fields, { shouldFocus: true });
-        if (!success) return;
+    // Validate against this step's own schema, not the form's. The shared
+    // resolver answers for every field at once, so using it to leave a step
+    // also marks the later steps failed before they have been shown.
+    const handleNext = () => {
+        const result = stepSchemas[step.id].safeParse(form.getValues());
+
+        form.clearErrors(step.fields);
+
+        if (!result.success) {
+            const fieldOf = (issue: { path: PropertyKey[] }) =>
+                issue.path[0] as keyof RegisterFormValues;
+
+            // One field can fail twice - an empty phone number is both missing
+            // and malformed. Keep the first message, or "podaj poprawny numer"
+            // would answer a field nobody filled in.
+            const firstPerField = new Map<keyof RegisterFormValues, string>();
+            result.error.issues.forEach((issue) => {
+                const name = fieldOf(issue);
+                if (!firstPerField.has(name))
+                    firstPerField.set(name, issue.message);
+            });
+
+            firstPerField.forEach((message, name) =>
+                form.setError(name, { type: 'manual', message }),
+            );
+            form.setFocus(fieldOf(result.error.issues[0]));
+            return;
+        }
+
         setStepIndex((i) => Math.min(i + 1, steps.length - 1));
     };
 
@@ -92,6 +123,7 @@ export const RegisterWizard = ({ nextPath }: RegisterWizardProps) => {
                 )}
 
                 {step.id === 'personal' && <StepPersonal />}
+                {step.id === 'credentials' && <StepCredentials />}
                 {step.id === 'confirm' && <StepConfirmation />}
 
                 <WizardNav

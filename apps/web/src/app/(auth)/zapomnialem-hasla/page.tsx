@@ -3,7 +3,7 @@ import { authPageMetadata } from '@/lib/seo/metadata';
 import { ForgotPasswordClientPage } from './ForgotPasswordClientPage';
 
 export const metadata = authPageMetadata(
-    'Reset hasła',
+    'Resetuj hasło',
     'Poproś o link do resetowania hasła i odzyskaj dostęp do swojego konta Drively.',
 );
 

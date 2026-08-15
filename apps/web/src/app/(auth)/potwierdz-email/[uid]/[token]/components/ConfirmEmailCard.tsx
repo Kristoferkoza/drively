@@ -73,9 +73,18 @@ export const ConfirmEmailCard = ({
                     'Link potwierdzający jest nieprawidłowy albo wygasł.'
                 }
             >
-                <Button asChild className="w-full">
-                    <Link href="/profil/konto">Wróć do konta</Link>
-                </Button>
+                {/* An expired link needs a new one, not the account page: this
+                    screen is reached from an e-mail, so the reader is usually
+                    signed out and /profil/konto only bounces them to login. */}
+                <div className="space-y-3">
+                    <Button asChild className="w-full">
+                        <Link href="/sprawdz-email">Wyślij nowy link</Link>
+                    </Button>
+
+                    <Button variant="outline" asChild className="w-full">
+                        <Link href={loginHref}>Przejdź do logowania</Link>
+                    </Button>
+                </div>
             </AuthResult>
         );
     }

@@ -4,6 +4,8 @@ import { useFormContext } from 'react-hook-form';
 
 import { CheckboxFormField } from '@/components/form-fields';
 
+import { formatDate } from '@/lib/formatters/date';
+
 import type { RegisterFormValues } from '../lib/schemas';
 import { StepHeader } from './StepHeader';
 
@@ -32,9 +34,9 @@ export const StepConfirmation = () => {
                 />
                 <DataSummary
                     label="Data urodzenia"
-                    value={v.birthDate || '-'}
+                    value={formatDate(v.birthDate)}
                 />
-                <DataSummary label="Email" value={v.email || '-'} />
+                <DataSummary label="Adres e-mail" value={v.email || '-'} />
                 <DataSummary label="Telefon" value={v.phone || '-'} />
             </div>
 

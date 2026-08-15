@@ -62,7 +62,7 @@ export const ForgotPasswordClientPage = () => {
                             Resetuj hasło
                         </h1>
                         <p className="text-muted-foreground">
-                            Podaj adres email powiązany z Twoim kontem, a
+                            Podaj adres e-mail powiązany z Twoim kontem, a
                             wyślemy Ci link do zresetowania hasła
                         </p>
                     </div>

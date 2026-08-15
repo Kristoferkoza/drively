@@ -87,7 +87,20 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
                 </p>
             </div>
 
-            {error && <ErrorBox>{error}</ErrorBox>}
+            {error && (
+                <div className="space-y-3">
+                    <ErrorBox>{error}</ErrorBox>
+
+                    {/* A rejected link cannot be salvaged by retyping the
+                        password, so the screen offers the only move that gets
+                        the reader anywhere: ask for a fresh one. */}
+                    <Button variant="outline" asChild className="w-full">
+                        <Link href="/zapomnialem-hasla">
+                            Poproś o nowy link
+                        </Link>
+                    </Button>
+                </div>
+            )}
 
             <Form {...form}>
                 <form

@@ -9,7 +9,10 @@ const benefits = [
 ];
 
 export const AuthVisualGradient = () => (
-    <div className="bg-ink relative hidden overflow-hidden lg:flex">
+    // In dark mode ink (0.108) and the page (0.116) are one OKLCH step apart,
+    // so the fill alone stops reading as a separate panel. The edge draws the
+    // split instead of a heavier fill would (DESIGN.md §5: edge over shadow).
+    <div className="bg-ink border-border relative hidden overflow-hidden lg:flex lg:border-l">
         {/* Flat road motif: converging edges and a dashed centerline on the dark
             sign surface. No glow and no gradient (DESIGN.md §5): the L-plate is a
             flat blue sign, not a lamp. */}

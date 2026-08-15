@@ -57,7 +57,8 @@ const LoginPage = async ({ searchParams }: LoginPageProps) => {
 
     return (
         <div className="flex min-h-full flex-col justify-center space-y-8 p-6 sm:p-10 lg:py-12">
-            <div className="flex items-center justify-between">
+            {/* pr-16 below lg: the layout's floating theme toggle sits here */}
+            <div className="flex items-center justify-between pr-16 lg:pr-0">
                 <LogoLink />
                 <Link
                     href="/"

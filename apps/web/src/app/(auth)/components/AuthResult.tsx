@@ -9,7 +9,9 @@ import { cn } from '@/lib/cn';
 
 interface AuthResultProps {
     icon: LucideIcon;
-    title: string;
+    // ReactNode, not string: a title may need to keep a hyphenated word such as
+    // "e-mail" on one line, which takes an element.
+    title: ReactNode;
     description?: ReactNode;
     // Danger tone for failure screens; brand blue otherwise.
     tone?: 'brand' | 'danger';
@@ -43,7 +45,9 @@ export const AuthResult = ({
             {loading ? <Spinner /> : <Icon className="size-7 shrink-0" />}
         </div>
 
-        <h1 className="text-foreground mb-3 text-3xl font-bold">{title}</h1>
+        <h1 className="text-foreground mb-3 text-3xl font-bold text-balance">
+            {title}
+        </h1>
 
         {description && (
             <p className="text-muted-foreground mb-6">{description}</p>

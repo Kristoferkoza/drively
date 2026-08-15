@@ -63,12 +63,13 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
                     <input type="hidden" name="next" value={nextPath} />
                 )}
 
+                {/* Visible labels, like every other auth screen: a placeholder
+                    leaves the field unnamed the moment it is filled in. */}
                 <InputFormField
                     control={form.control}
                     name="email"
                     label="Adres e-mail"
-                    showLabel={false}
-                    placeholder="Adres e-mail"
+                    placeholder="jan@example.com"
                     autoComplete="email"
                     inputComponent={EmailInput}
                 />
@@ -77,8 +78,6 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
                     control={form.control}
                     name="password"
                     label="Hasło"
-                    showLabel={false}
-                    placeholder="Twoje hasło"
                     autoComplete="current-password"
                     inputComponent={PasswordInput}
                     messageClassName="m-0"

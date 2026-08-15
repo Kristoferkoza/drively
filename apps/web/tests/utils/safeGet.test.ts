@@ -20,6 +20,21 @@ describe('safeGet', () => {
         assert.equal(safeGet(obj, undefined), null);
     });
 
+    it('returns the first element of an array, at index 0', () => {
+        const labels = ['Dane', 'Zgody'];
+
+        assert.equal(safeGet(labels, 0), 'Dane');
+        assert.equal(safeGet(labels, 1), 'Zgody');
+    });
+
+    it('returns the value stored under the empty-string key', () => {
+        assert.equal(safeGet({ '': 'blank' }, ''), 'blank');
+    });
+
+    it('returns null for an index past the end', () => {
+        assert.equal(safeGet(['Dane'], 5), null);
+    });
+
     it('returns null for inherited (non-own) properties', () => {
         // toString exists on the prototype, not as an own property.
         assert.equal(

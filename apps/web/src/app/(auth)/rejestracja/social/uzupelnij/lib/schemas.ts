@@ -35,7 +35,8 @@ export const socialOnboardingSchema = z.object({
     email: z
         .string()
         .trim()
-        .pipe(z.email({ error: 'Podaj poprawny adres email' })),
+        .min(1, { error: 'Podaj adres e-mail' })
+        .pipe(z.email({ error: 'Podaj poprawny adres e-mail' })),
     phone: z
         .string()
         .trim()
