@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
@@ -6,7 +8,6 @@ import {
     getScheduleCalendarEventClassName,
     getScheduleCalendarEventCollisionIndicatorClassName,
     getScheduleCalendarEventCollisionStyle,
-    getScheduleCalendarEventKindLabelVisibilityClassName,
     getScheduleCalendarEventPlacementClassName,
 } from '@/components/schedule-calendar/styles';
 import type { ScheduleCalendarEvent } from '@/components/schedule-calendar/types';
@@ -65,15 +66,30 @@ describe('schedule calendar styles', () => {
     });
 
     it('keeps event kind chips visible at every width', () => {
-        // Wcześniej `md:hidden 2xl:inline-flex` gasiło etykietę między 768
-        // a 1536 px, więc na typowym laptopie rodzaj wpisu niósł sam kolor
-        // (WCAG 2.2 SC 1.4.1).
-        for (const mode of ['absolute', 'list'] as const) {
-            assert.equal(
-                getScheduleCalendarEventKindLabelVisibilityClassName(mode),
-                'inline-flex',
-            );
-        }
+        // `md:hidden 2xl:inline-flex` used to blank the label between 768 and
+        // 1536 px, so on an ordinary laptop the kind of entry was carried by
+        // colour alone (WCAG 2.2 SC 1.4.1).
+        //
+        // The rule used to live in a helper that took a mode and ignored it.
+        // The class now sits in the component, so the guard reads the source:
+        // there is nothing left to call.
+        // eslint-disable-next-line security/detect-non-literal-fs-filename -- Reads one file under `src`, joined from a literal, never from input.
+        const source = readFileSync(
+            join(
+                process.cwd(),
+                'src/components/schedule-calendar/components/ScheduleCalendarEventDisclosure.tsx',
+            ),
+            'utf8',
+        );
+        const kindLabelClasses = source.match(
+            /'text-xxs inline-flex min-w-0 items-center opacity-70'/,
+        );
+
+        assert.ok(
+            kindLabelClasses,
+            'the kind label lost its unconditional inline-flex',
+        );
+        assert.doesNotMatch(source, /md:hidden/);
     });
 
     it('returns inline placement for colliding event columns', () => {

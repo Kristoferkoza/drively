@@ -20,7 +20,7 @@ import type {
     QuickReviewQuestion,
 } from '../lib/quick-review';
 import { submitQuickReviewAnswerAction } from './actions';
-import type { QuickReviewAnswerResult } from './types';
+import type { PracticeAnswerResult } from '../lib/practice-answer-types';
 
 interface QuickReviewQuizClientProps {
     initialQuestions: QuickReviewQuestion[];
@@ -36,7 +36,7 @@ export const QuickReviewQuizClient = ({
     const quiz = useTheoryPracticeFlow<
         QuickReviewQuestion,
         QuickReviewAnswerKey,
-        QuickReviewAnswerResult
+        PracticeAnswerResult
     >({
         initialQuestions,
         mode: { type: 'summary' },

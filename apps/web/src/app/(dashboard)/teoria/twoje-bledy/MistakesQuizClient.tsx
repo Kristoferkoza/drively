@@ -17,14 +17,14 @@ import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import type { AnswerKey, MistakeQuestion } from '../lib/mistakes';
 import { theoryQuestionScopeLabels } from '../lib/question-format';
 import { submitMistakeAnswerAction } from './actions';
-import type { MistakeAnswerResult } from './types';
+import type { PracticeAnswerResult } from '../lib/practice-answer-types';
 
 interface MistakesQuizClientProps {
     initialMistakes: MistakeQuestion[];
     licenseCategoryCode: string;
 }
 
-const getNextButtonLabel = (result: MistakeAnswerResult) =>
+const getNextButtonLabel = (result: PracticeAnswerResult) =>
     result.resolved ? (
         <>
             Następne pytanie
@@ -44,7 +44,7 @@ export const MistakesQuizClient = ({
     const quiz = useTheoryPracticeFlow<
         MistakeQuestion,
         AnswerKey,
-        MistakeAnswerResult
+        PracticeAnswerResult
     >({
         initialQuestions: initialMistakes,
         mode: {

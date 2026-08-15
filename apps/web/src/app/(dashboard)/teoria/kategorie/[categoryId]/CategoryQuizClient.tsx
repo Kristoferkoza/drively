@@ -19,7 +19,7 @@ import type {
 import { getTheoryHrefWithLicenseCategory } from '../../lib/license-category-url';
 import { theoryQuestionScopeLabels } from '../../lib/question-format';
 import { submitCategoryPracticeAnswerAction } from './actions';
-import type { CategoryPracticeAnswerResult } from './types';
+import type { PracticeAnswerResult } from '../../lib/practice-answer-types';
 
 interface CategoryQuizClientProps {
     categoryId: string;
@@ -29,7 +29,7 @@ interface CategoryQuizClientProps {
     licenseCategoryCode: string;
 }
 
-const getNextButtonLabel = (result: CategoryPracticeAnswerResult) =>
+const getNextButtonLabel = (result: PracticeAnswerResult) =>
     result.isCorrect ? (
         <>
             Następne pytanie
@@ -52,7 +52,7 @@ export const CategoryQuizClient = ({
     const quiz = useTheoryPracticeFlow<
         TheoryCategoryQuestion,
         AnswerKey,
-        CategoryPracticeAnswerResult
+        PracticeAnswerResult
     >({
         initialQuestions,
         mode: {

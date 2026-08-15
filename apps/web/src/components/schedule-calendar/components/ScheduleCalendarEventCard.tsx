@@ -25,7 +25,6 @@ import type {
     ScheduleCalendarEvent,
     ScheduleCalendarEventDetail,
     ScheduleCalendarEventDraft,
-    ScheduleCalendarEventMode,
 } from '../types';
 import { useScheduleCalendarEventDrag } from '../useScheduleCalendarEventDrag';
 import {
@@ -95,7 +94,6 @@ interface ScheduleCalendarEventCardProps<
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 > {
     event: TEvent;
-    mode: ScheduleCalendarEventMode;
     details?: readonly ScheduleCalendarEventDetail[];
     actions?: ReactNode;
     collisionLayout?: ScheduleCalendarEventCollisionLayout<TEvent>;
@@ -122,7 +120,6 @@ export const ScheduleCalendarEventCard = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({
     event,
-    mode,
     details = getDefaultScheduleCalendarEventDetails(event),
     actions,
     collisionLayout,
@@ -136,10 +133,7 @@ export const ScheduleCalendarEventCard = <
         onDraftChange: onDraftChange ?? (() => {}),
     });
 
-    const dragEnabled =
-        mode === 'absolute' &&
-        isEditable === true &&
-        onDraftChange !== undefined;
+    const dragEnabled = isEditable === true && onDraftChange !== undefined;
 
     // During the gesture the card reflects the target (grid-snapped) times
     // live, so the user sees where it will land before releasing.
@@ -156,15 +150,12 @@ export const ScheduleCalendarEventCard = <
     const collisionStyle = collisionLayout
         ? getScheduleCalendarEventCollisionStyle(collisionLayout)
         : undefined;
-    const style =
-        mode === 'absolute'
-            ? {
-                  top: `${getScheduleCalendarEventTop(positionEvent)}%`,
-                  height: `${getScheduleCalendarEventHeight(positionEvent)}%`,
-                  ...collisionStyle,
-                  ...(isDragging ? { zIndex: 40 } : {}),
-              }
-            : undefined;
+    const style = {
+        top: `${getScheduleCalendarEventTop(positionEvent)}%`,
+        height: `${getScheduleCalendarEventHeight(positionEvent)}%`,
+        ...collisionStyle,
+        ...(isDragging ? { zIndex: 40 } : {}),
+    };
     const collisionLabel = collisionLayout
         ? getScheduleCalendarEventCollisionLabel(collisionLayout)
         : undefined;
@@ -178,7 +169,6 @@ export const ScheduleCalendarEventCard = <
     return (
         <ScheduleCalendarEventDisclosure
             event={getScheduleCalendarEventSummary(event)}
-            mode={mode}
             details={details}
             className={cn(
                 // No hover lift and no backdrop blur on timeline cards: the
@@ -195,30 +185,28 @@ export const ScheduleCalendarEventCard = <
                         'border-l-4',
                         getScheduleCalendarEventAccentClassName(event),
                     ),
-                mode === 'absolute'
-                    ? cn(
-                          'absolute min-h-10',
-                          getScheduleCalendarEventPlacementClassName(event),
-                          // pt-5 makes room for the collision indicator,
-                          // which already appears with two entries. A conflict
-                          // also carries a red border and an alert icon, so the
-                          // clash never rests on the split layout alone.
-                          collisionLayout?.isColliding && 'border-red-600 pt-5',
-                          // A crowded slot used to cast a shadow, which is
-                          // elevation used as hierarchy inside the page flow
-                          // (DESIGN.md §5 calls that a defect, not a variant).
-                          // Nothing is lost: crowding already shows the
-                          // collision indicator the padding above makes room
-                          // for, and a real conflict adds a red border and an
-                          // alert icon on top of it.
-                      )
-                    : 'block min-h-0 w-full',
+                cn(
+                    'absolute min-h-10',
+                    getScheduleCalendarEventPlacementClassName(event),
+                    // pt-5 makes room for the collision indicator,
+                    // which already appears with two entries. A conflict
+                    // also carries a red border and an alert icon, so the
+                    // clash never rests on the split layout alone.
+                    collisionLayout?.isColliding && 'border-red-600 pt-5',
+                    // A crowded slot used to cast a shadow, which is
+                    // elevation used as hierarchy inside the page flow
+                    // (DESIGN.md §5 calls that a defect, not a variant).
+                    // Nothing is lost: crowding already shows the
+                    // collision indicator the padding above makes room
+                    // for, and a real conflict adds a red border and an
+                    // alert icon on top of it.
+                ),
                 dragEnabled && 'cursor-grab touch-none select-none',
                 isDragging && 'ring-primary cursor-grabbing shadow-lg ring-2',
             )}
             style={style}
             title={getScheduleCalendarEventCardTitle(event)}
-            hideInlineContent={mode === 'absolute' && isBackground}
+            hideInlineContent={isBackground}
             inlineIndicator={
                 collisionLabel ? (
                     <>

@@ -154,13 +154,9 @@ export const ScheduleCalendarDayColumn = <
                     <ScheduleCalendarEventCard
                         key={getScheduleCalendarEventKey(eventLayout.event)}
                         event={eventLayout.event}
-                        mode="absolute"
                         collisionLayout={eventLayout}
                         details={getEventDetails?.(eventLayout.event)}
-                        actions={renderEventActions?.(
-                            eventLayout.event,
-                            'absolute',
-                        )}
+                        actions={renderEventActions?.(eventLayout.event)}
                         isEditable={
                             isEventEditable?.(eventLayout.event) ?? false
                         }

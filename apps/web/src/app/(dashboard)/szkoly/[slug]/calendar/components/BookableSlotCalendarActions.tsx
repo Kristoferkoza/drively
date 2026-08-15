@@ -1,6 +1,5 @@
 import type {
     ScheduleCalendarEmptySlot,
-    ScheduleCalendarEventMode,
     ScheduleCalendarRenderOptions,
 } from '@/components/schedule-calendar';
 
@@ -16,7 +15,6 @@ import { HideBookableSlotButton } from './HideBookableSlotButton';
 interface BookableSlotCalendarActionsProps {
     schoolSlug: string;
     event: SchoolCalendarEvent;
-    mode: ScheduleCalendarEventMode;
     canManageBookableSlots: boolean;
 }
 
@@ -29,7 +27,6 @@ interface BookableSlotCalendarActionsProps {
 const BookableSlotCalendarActions = ({
     schoolSlug,
     event,
-    mode,
     canManageBookableSlots,
 }: BookableSlotCalendarActionsProps) => {
     if (
@@ -44,7 +41,7 @@ const BookableSlotCalendarActions = ({
         <HideBookableSlotButton
             schoolSlug={schoolSlug}
             slotUuid={event.uuid}
-            compact={mode === 'absolute'}
+            compact
         />
     );
 };
@@ -76,14 +73,10 @@ export const createBookableSlotCalendarRenderers = ({
     ScheduleCalendarRenderOptions<SchoolCalendarEvent>,
     'renderEventActions' | 'renderEmptySlotAction'
 > => {
-    const renderEventActions = (
-        event: SchoolCalendarEvent,
-        mode: ScheduleCalendarEventMode,
-    ) => (
+    const renderEventActions = (event: SchoolCalendarEvent) => (
         <BookableSlotCalendarActions
             schoolSlug={schoolSlug}
             event={event}
-            mode={mode}
             canManageBookableSlots={canManageBookableSlots}
         />
     );

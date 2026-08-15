@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react';
 
 import type {
     ScheduleCalendarEvent,
-    ScheduleCalendarEventMode,
     ScheduleCalendarEventPattern,
     ScheduleCalendarEventTone,
 } from './types';
@@ -122,10 +121,6 @@ export const getScheduleCalendarEventPlacementClassName = (
  * (WCAG 2.2 SC 1.4.1). The label has `truncate`, so it shortens inside a
  * narrow tile instead of pushing the layout out.
  */
-export const getScheduleCalendarEventKindLabelVisibilityClassName = (
-    _mode: ScheduleCalendarEventMode,
-): string => 'inline-flex';
-
 interface ScheduleCalendarEventCollisionStyleInput {
     columnIndex: number;
     columnCount: number;

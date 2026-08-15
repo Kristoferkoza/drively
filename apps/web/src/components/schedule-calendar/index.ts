@@ -15,7 +15,6 @@ export type {
     ScheduleCalendarEmptySlot,
     ScheduleCalendarEvent,
     ScheduleCalendarEventDetail,
-    ScheduleCalendarEventMode,
     ScheduleCalendarEventPattern,
     ScheduleCalendarEventVisualRole,
     ScheduleCalendarEventDraft,

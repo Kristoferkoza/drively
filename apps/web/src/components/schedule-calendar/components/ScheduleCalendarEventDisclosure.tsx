@@ -28,11 +28,9 @@ import {
     handleScheduleCalendarKeyboardNavigation,
     scheduleCalendarCreateShortcutAriaKey,
 } from '../keyboard';
-import { getScheduleCalendarEventKindLabelVisibilityClassName } from '../styles';
 import { parseScheduleTimeToMinutes } from '../time';
 import type {
     ScheduleCalendarEventDetail,
-    ScheduleCalendarEventMode,
     ScheduleCalendarEventSummary,
 } from '../types';
 
@@ -79,7 +77,6 @@ interface ScheduleCalendarDisclosureInteractionProps {
 
 interface ScheduleCalendarEventDisclosureProps {
     event: ScheduleCalendarEventSummary;
-    mode: ScheduleCalendarEventMode;
     details: readonly ScheduleCalendarEventDetail[];
     children?: ReactNode;
     className?: string;
@@ -124,7 +121,6 @@ interface ScheduleCalendarEventDisclosureProps {
  */
 export const ScheduleCalendarEventDisclosure = ({
     event,
-    mode,
     details,
     children,
     className,
@@ -203,10 +199,7 @@ export const ScheduleCalendarEventDisclosure = ({
                         <span className="flex min-w-0 items-center gap-1.5">
                             <span
                                 className={cn(
-                                    'shrink-0 font-bold tabular-nums',
-                                    mode === 'absolute'
-                                        ? 'text-xxs'
-                                        : 'text-xs',
+                                    'text-xxs shrink-0 font-bold tabular-nums',
                                 )}
                             >
                                 {event.startTime}-{event.endTime}
@@ -214,13 +207,7 @@ export const ScheduleCalendarEventDisclosure = ({
                             {event.kindLabel && (
                                 <span
                                     className={cn(
-                                        'min-w-0 items-center opacity-70',
-                                        getScheduleCalendarEventKindLabelVisibilityClassName(
-                                            mode,
-                                        ),
-                                        mode === 'absolute'
-                                            ? 'text-xxs'
-                                            : 'text-xs',
+                                        'text-xxs inline-flex min-w-0 items-center opacity-70',
                                     )}
                                 >
                                     <span className="truncate">
@@ -231,22 +218,15 @@ export const ScheduleCalendarEventDisclosure = ({
                         </span>
                         <span
                             className={cn(
-                                'block truncate leading-tight font-bold',
-                                mode === 'absolute' ? 'text-xs' : 'text-sm',
+                                'block truncate text-xs leading-tight font-bold',
                             )}
                         >
                             {event.title}
                         </span>
-                        {mode === 'list' && event.subtitle && (
-                            <span className="line-clamp-2 block text-xs opacity-80">
-                                {event.subtitle}
-                            </span>
-                        )}
                         {event.statusLabel && (
                             <span
                                 className={cn(
-                                    'text-xxs block truncate opacity-80',
-                                    mode === 'absolute' && 'sr-only',
+                                    'text-xxs sr-only block truncate opacity-80',
                                 )}
                             >
                                 {event.statusLabel}

@@ -6,14 +6,14 @@ import { theoryApiPaths } from '@/server/api-paths/theory';
 import { theoryModuleIdSchema } from '../../lib/categories';
 import type { AnswerKey } from '../../lib/category-questions';
 import { submitPracticeAnswer } from '../../lib/practice-answer-actions';
-import type { SubmitCategoryPracticeAnswerState } from './types';
+import type { SubmitPracticeAnswerState } from '../../lib/practice-answer-types';
 
 export const submitCategoryPracticeAnswerAction = async (
     categoryId: string,
     sourceQuestionId: string,
     selectedAnswer: AnswerKey,
     licenseCategoryCode: string,
-): Promise<SubmitCategoryPracticeAnswerState> => {
+): Promise<SubmitPracticeAnswerState> => {
     const categoryResult = theoryModuleIdSchema.safeParse(categoryId);
     if (!categoryResult.success) {
         return { success: false, message: INVALID_DATA_MESSAGE };

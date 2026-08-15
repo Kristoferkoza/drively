@@ -134,8 +134,6 @@ export interface ScheduleCalendarEvent {
  * calculated from time. `list` is kept for integrations that still want a plain
  * stacked event list instead of a spatial day grid.
  */
-export type ScheduleCalendarEventMode = 'absolute' | 'list';
-
 /**
  * Empty one-hour segment rendered behind events in the visual schedule grid.
  *
@@ -201,10 +199,7 @@ export interface ScheduleCalendarLegendItem {
 export interface ScheduleCalendarRenderOptions<
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 > {
-    renderEventActions?: (
-        event: TEvent,
-        mode: ScheduleCalendarEventMode,
-    ) => ReactNode;
+    renderEventActions?: (event: TEvent) => ReactNode;
     renderEmptySlotAction?: (slot: ScheduleCalendarEmptySlot) => ReactNode;
     getEventDetails?: (event: TEvent) => readonly ScheduleCalendarEventDetail[];
     /** Returns true when the staff viewer may drag or resize this event. */
