@@ -55,9 +55,7 @@ from .services import (
     serialize_exam_attempt_summary,
     serialize_session_payload,
     submit_exam_answer,
-    submit_quick_review_answer,
-    submit_theory_category_answer,
-    submit_theory_mistake_answer,
+    submit_theory_practice_answer,
 )
 
 
@@ -197,7 +195,7 @@ class TheoryCategoryQuestionAnswerView(APIView):
         serializer.is_valid(raise_exception=True)
 
         try:
-            result = submit_theory_category_answer(
+            result = submit_theory_practice_answer(
                 user=request.user,
                 category_id=category_id,
                 question_external_id=question_external_id,
@@ -243,7 +241,7 @@ class TheoryQuickReviewAnswerView(APIView):
         serializer.is_valid(raise_exception=True)
 
         try:
-            result = submit_quick_review_answer(
+            result = submit_theory_practice_answer(
                 user=request.user,
                 question_external_id=question_external_id,
                 selected_answer=serializer.validated_data["selectedAnswer"],
@@ -301,7 +299,7 @@ class TheoryMistakeAnswerView(APIView):
         serializer.is_valid(raise_exception=True)
 
         try:
-            result = submit_theory_mistake_answer(
+            result = submit_theory_practice_answer(
                 user=request.user,
                 question_external_id=question_external_id,
                 selected_answer=serializer.validated_data["selectedAnswer"],

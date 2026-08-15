@@ -1,8 +1,6 @@
 from apps.theory.services.answer_evaluation import (
     get_theory_mistakes,
-    submit_quick_review_answer,
-    submit_theory_category_answer,
-    submit_theory_mistake_answer,
+    submit_theory_practice_answer,
 )
 from apps.theory.services.common import (
     InvalidAnswerError,
@@ -63,7 +61,5 @@ __all__ = [
     "serialize_question_from_model",
     "serialize_session_payload",
     "submit_exam_answer",
-    "submit_quick_review_answer",
-    "submit_theory_category_answer",
-    "submit_theory_mistake_answer",
+    "submit_theory_practice_answer",
 ]

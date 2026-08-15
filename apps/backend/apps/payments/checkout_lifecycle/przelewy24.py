@@ -20,14 +20,10 @@ from ..choices import (
     PaymentProviderEventType,
     PaymentTransactionStatus,
 )
-from ..demo_provider import update_latest_transaction_for_webhook
 from ..exceptions import PaymentCheckoutError
 from ..models import PaymentCheckoutSession, PaymentProviderEvent
-from ..notifications import notify_checkout_terminal_status
-from ..orders import ensure_order_for_session
 from ..providers.przelewy24 import Przelewy24Adapter
-from ..statuses import is_terminal_checkout_status
-from .finalization import apply_terminal_checkout_effects
+from .settlement import settle_checkout_event
 
 logger = logging.getLogger("drively.events")
 
@@ -129,35 +125,4 @@ def process_przelewy24_notification(payload: dict) -> PaymentProviderEvent:
         },
     )
 
-    if is_terminal_checkout_status(session.status):
-        if session.status == provider_status["checkout_status"]:
-            event.status = PaymentProviderEventStatus.PROCESSED
-            event.processed_at = timezone.now()
-        else:
-            event.status = PaymentProviderEventStatus.SKIPPED
-            event.error = "Checkout ma już inny terminalny status."
-        event.save(update_fields=("status", "processed_at", "error", "updated_at"))
-        return event
-
-    session.status = provider_status["checkout_status"]
-    session.failure_reason = provider_status["failure_reason"]
-    session.completed_at = provider_status["completed_at"]
-    session.save(update_fields=("status", "failure_reason", "completed_at", "updated_at"))
-
-    payment_transaction = update_latest_transaction_for_webhook(
-        session=session,
-        provider_status=provider_status,
-    )
-    ensure_order_for_session(session)
-    apply_terminal_checkout_effects(
-        session,
-        cancellation_reason=session.failure_reason or session.status,
-    )
-    notify_checkout_terminal_status(session)
-
-    event.transaction = payment_transaction
-    event.status = PaymentProviderEventStatus.PROCESSED
-    event.processed_at = timezone.now()
-    event.error = ""
-    event.save(update_fields=("transaction", "status", "processed_at", "error", "updated_at"))
-    return event
+    return settle_checkout_event(event=event, session=session, provider_status=provider_status)
