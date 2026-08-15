@@ -34,13 +34,6 @@ export interface PlannedDateExceptionSummary {
     daysCount: number;
 }
 
-export interface ExtraAvailabilityOverlapSummary {
-    hasOverlap: boolean;
-    originalHours: number;
-    effectiveExtraHours: number;
-    suggestedRanges: TimeRange[];
-}
-
 interface DateExceptionOverlapInput {
     exceptions: EditableAvailabilityDateException[];
     date: string;
@@ -318,84 +311,3 @@ export const getOverlappingDateExceptions = ({
             exception.date === date &&
             rangesOverlap(exception, { from, to }),
     );
-
-const toTimeRange = (fromMinutes: number, toMinutes: number): TimeRange => {
-    const formatPart = (value: number) => value.toString().padStart(2, '0');
-    const fromHours = Math.floor(fromMinutes / MINUTES_IN_HOUR);
-    const fromRest = fromMinutes % MINUTES_IN_HOUR;
-    const toHours = Math.floor(toMinutes / MINUTES_IN_HOUR);
-    const toRest = toMinutes % MINUTES_IN_HOUR;
-
-    return {
-        from: `${formatPart(fromHours)}:${formatPart(fromRest)}`,
-        to: `${formatPart(toHours)}:${formatPart(toRest)}`,
-    };
-};
-
-export const getExtraAvailabilityOverlapSummary = ({
-    from,
-    to,
-    weeklyRanges,
-}: {
-    from: string;
-    to: string;
-    weeklyRanges: TimeRange[];
-}): ExtraAvailabilityOverlapSummary => {
-    const start = timeToMinutes(from);
-    const end = timeToMinutes(to);
-    const originalHours = getHoursBetween(from, to);
-    const remainingRanges: { from: number; to: number }[] = [
-        { from: start, to: end },
-    ];
-    let hasOverlap = false;
-
-    for (const weeklyRange of weeklyRanges) {
-        const weeklyStart = timeToMinutes(weeklyRange.from);
-        const weeklyEnd = timeToMinutes(weeklyRange.to);
-        const nextRemainingRanges: { from: number; to: number }[] = [];
-
-        for (const range of remainingRanges) {
-            const overlapStart = Math.max(range.from, weeklyStart);
-            const overlapEnd = Math.min(range.to, weeklyEnd);
-
-            if (overlapStart >= overlapEnd) {
-                nextRemainingRanges.push(range);
-                continue;
-            }
-
-            hasOverlap = true;
-
-            if (range.from < overlapStart) {
-                nextRemainingRanges.push({
-                    from: range.from,
-                    to: overlapStart,
-                });
-            }
-
-            if (overlapEnd < range.to) {
-                nextRemainingRanges.push({ from: overlapEnd, to: range.to });
-            }
-        }
-
-        remainingRanges.splice(
-            0,
-            remainingRanges.length,
-            ...nextRemainingRanges,
-        );
-    }
-
-    const suggestedRanges = remainingRanges
-        .filter((range) => range.from < range.to)
-        .map((range) => toTimeRange(range.from, range.to));
-    const effectiveExtraHours = suggestedRanges.reduce(
-        (total, range) => total + getHoursBetween(range.from, range.to),
-        0,
-    );
-
-    return {
-        hasOverlap,
-        originalHours,
-        effectiveExtraHours,
-        suggestedRanges,
-    };
-};

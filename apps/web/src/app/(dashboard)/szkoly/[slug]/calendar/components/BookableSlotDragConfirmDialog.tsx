@@ -7,17 +7,10 @@ import { toast } from 'sonner';
 
 import type { ScheduleCalendarEventDraft } from '@/components/schedule-calendar';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 
 import { rescheduleBookableSlotAction } from '../lib/actions';
+import { DragConfirmDialog } from './DragConfirmDialog';
 
 interface BookableSlotDragConfirmDialogProps {
     schoolSlug: string;
@@ -67,40 +60,18 @@ export const BookableSlotDragConfirmDialog = ({
     };
 
     return (
-        <Dialog open onOpenChange={(open) => (!open ? onClose() : undefined)}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Zmiana terminu slotu</DialogTitle>
-                    <DialogDescription>
-                        Zmieniasz godziny slotu rezerwacyjnego w tym samym dniu.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <div className="text-sm">
-                    <p className="font-bold">{draft.event.title}</p>
-                    <p className="text-muted-foreground">
-                        {draft.event.startTime}-{draft.event.endTime}
-                        {' → '}
-                        <span className="text-foreground font-bold">
-                            {draft.newStartTime}-{draft.newEndTime}
-                        </span>
-                    </p>
-                </div>
-
-                <DialogFooter>
-                    <Button
-                        variant="outline"
-                        onClick={onClose}
-                        disabled={pending}
-                    >
-                        Anuluj
-                    </Button>
-                    <Button onClick={submit} disabled={pending}>
-                        {pending && <Spinner />}
-                        Zapisz
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+        <DragConfirmDialog
+            title="Zmiana terminu slotu"
+            description="Zmieniasz godziny slotu rezerwacyjnego w tym samym dniu."
+            draft={draft}
+            pending={pending}
+            onClose={onClose}
+            actions={
+                <Button onClick={submit} disabled={pending}>
+                    {pending && <Spinner />}
+                    Zapisz
+                </Button>
+            }
+        />
     );
 };

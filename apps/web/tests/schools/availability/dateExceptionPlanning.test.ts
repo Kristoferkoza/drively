@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 
 import {
     buildExtraAvailabilityDateExceptions,
-    getExtraAvailabilityOverlapSummary,
     getOverlappingDateExceptions,
     removeDateExceptionsByUuid,
     toGroupedVacationDateExceptionSummary,
@@ -172,22 +171,6 @@ describe('date exception planning', () => {
                 isAvailable: true,
                 note: 'Roboczy wpis',
             },
-        ]);
-    });
-
-    it('splits extra availability around standard weekly ranges', () => {
-        const summary = getExtraAvailabilityOverlapSummary({
-            from: '08:00',
-            to: '16:00',
-            weeklyRanges: [{ from: '10:00', to: '13:00' }],
-        });
-
-        assert.equal(summary.hasOverlap, true);
-        assert.equal(summary.originalHours, 8);
-        assert.equal(summary.effectiveExtraHours, 5);
-        assert.deepEqual(summary.suggestedRanges, [
-            { from: '08:00', to: '10:00' },
-            { from: '13:00', to: '16:00' },
         ]);
     });
 });

@@ -7,14 +7,6 @@ import { toast } from 'sonner';
 
 import type { ScheduleCalendarEventDraft } from '@/components/schedule-calendar';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 
 import type { AvailabilityDateException } from '@/lib/availability';
@@ -22,7 +14,6 @@ import type { AvailabilityDateException } from '@/lib/availability';
 import {
     createMyAvailabilityDateExceptionsAction,
     deleteMyAvailabilityDateExceptionAction,
-    previewMyAvailabilityDateExceptionsAction,
 } from '../../lib/availability-actions';
 import type { EditableAvailabilityDateException } from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionHelpers';
 import {
@@ -30,7 +21,9 @@ import {
     mergeDateExceptions,
     normalizeEditableDateExceptions,
 } from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionPlanning';
+import { findDateExceptionBlocker } from '../lib/lesson-conflict-preview';
 import { buildDateExceptionEditSubmission } from '../lib/schedule-drag';
+import { DragConfirmDialog } from './DragConfirmDialog';
 
 interface DateExceptionDragConfirmDialogProps {
     schoolSlug: string;
@@ -71,27 +64,21 @@ export const DateExceptionDragConfirmDialog = ({
             note: create.note,
         };
 
-        // Preview: merge existing exceptions (without the edited one) with the
-        // new one to detect conflicts with scheduled lessons before saving.
+        // The edited exception is dropped from the set before the preview, so
+        // the range it is leaving does not count as a conflict with itself.
         const remaining = normalizeEditableDateExceptions(
             dateExceptions,
         ).filter((exception) => exception.uuid !== removeUuid);
-        const merged = mergeDateExceptions(remaining, [newException]);
-        const preview = await previewMyAvailabilityDateExceptionsAction(
-            buildDateExceptionsFormData(schoolSlug, merged),
-        );
-
-        if (preview.success === false) {
-            setPending(false);
-            toast.error(preview.message);
-            return;
-        }
-
-        if (preview.preview.hasLessonConflicts) {
-            setPending(false);
-            toast.error(
+        const blocker = await findDateExceptionBlocker({
+            schoolSlug,
+            exceptions: mergeDateExceptions(remaining, [newException]),
+            lessonConflictMessage:
                 'Nie można zmienić tego wpisu - w tym czasie jest zaplanowana jazda. Najpierw przełóż lub odwołaj jazdę.',
-            );
+        });
+
+        if (blocker) {
+            setPending(false);
+            toast.error(blocker);
             return;
         }
 
@@ -134,41 +121,18 @@ export const DateExceptionDragConfirmDialog = ({
     };
 
     return (
-        <Dialog open onOpenChange={(open) => (!open ? onClose() : undefined)}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Zmiana wpisu w grafiku</DialogTitle>
-                    <DialogDescription>
-                        Zmieniasz godziny tego wpisu tylko w tym dniu. Aby dodać
-                        lub usunąć wpisy, użyj strony grafiku.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <div className="text-sm">
-                    <p className="font-bold">{draft.event.title}</p>
-                    <p className="text-muted-foreground">
-                        {draft.event.startTime}-{draft.event.endTime}
-                        {' → '}
-                        <span className="text-foreground font-bold">
-                            {draft.newStartTime}-{draft.newEndTime}
-                        </span>
-                    </p>
-                </div>
-
-                <DialogFooter>
-                    <Button
-                        variant="outline"
-                        onClick={onClose}
-                        disabled={pending}
-                    >
-                        Anuluj
-                    </Button>
-                    <Button onClick={submit} disabled={pending}>
-                        {pending && <Spinner />}
-                        Zapisz
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+        <DragConfirmDialog
+            title="Zmiana wpisu w grafiku"
+            description="Zmieniasz godziny tego wpisu tylko w tym dniu. Aby dodać lub usunąć wpisy, użyj strony grafiku."
+            draft={draft}
+            pending={pending}
+            onClose={onClose}
+            actions={
+                <Button onClick={submit} disabled={pending}>
+                    {pending && <Spinner />}
+                    Zapisz
+                </Button>
+            }
+        />
     );
 };

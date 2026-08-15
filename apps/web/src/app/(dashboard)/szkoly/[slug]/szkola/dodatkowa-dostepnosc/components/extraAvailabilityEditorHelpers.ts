@@ -3,7 +3,10 @@ import type { TimeRange } from '@/lib/time';
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/dateExceptionHelpers';
-import { getHoursBetween } from '../../moj-grafik/components/date-exceptions/dateExceptionPlanning';
+import {
+    buildExtraAvailabilityDateExceptions,
+    getHoursBetween,
+} from '../../moj-grafik/components/date-exceptions/dateExceptionPlanning';
 
 export type AvailabilityPreviewAction = (
     formData: FormData,
@@ -58,6 +61,56 @@ export const getSuggestedHours = (ranges: TimeRange[]) =>
         (total, range) => total + getHoursBetween(range.from, range.to),
         0,
     );
+
+/**
+ * The backend preview is the only source of the split. It knows the standard
+ * weekly hours the requested range collides with, and answers with the part
+ * that is still worth saving; a range it reports as fully covered leaves
+ * nothing to create. Without a matching overlap the request is saved as asked.
+ */
+export const resolveExtraAvailabilityExceptions = ({
+    preview,
+    date,
+    from,
+    to,
+    note,
+    requestedException,
+}: {
+    preview: AvailabilityChangePreview;
+    date: string;
+    from: string;
+    to: string;
+    note: string;
+    requestedException: EditableAvailabilityDateException;
+}): {
+    exceptions: EditableAvailabilityDateException[];
+    overlapPreview?: ExtraAvailabilityOverlapPreview;
+} => {
+    const overlapPreview = preview.extraAvailabilityOverlaps.find(
+        (overlap) =>
+            overlap.date === date &&
+            overlap.requestedRange.from === from &&
+            overlap.requestedRange.to === to,
+    );
+
+    if (overlapPreview?.isFullyCovered) {
+        return { exceptions: [], overlapPreview };
+    }
+
+    const suggestedRanges = overlapPreview?.suggestedRanges ?? [];
+
+    return {
+        exceptions:
+            suggestedRanges.length > 0
+                ? buildExtraAvailabilityDateExceptions({
+                      date,
+                      ranges: suggestedRanges,
+                      note,
+                  })
+                : [requestedException],
+        overlapPreview,
+    };
+};
 
 export const getExtraAvailabilityErrorMessage = (message: string) => {
     const normalizedMessage = message.toLowerCase();

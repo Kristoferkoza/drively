@@ -37,7 +37,6 @@ import type { EditableAvailabilityDateException } from '../../moj-grafik/compone
 import {
     buildDateExceptionsFormData,
     buildExtraAvailabilityDateException,
-    buildExtraAvailabilityDateExceptions,
     getHoursBetween,
     getOverlappingDateExceptions,
     mergeDateExceptions,
@@ -59,6 +58,7 @@ import {
     getExtraAvailabilityErrorMessage,
     getExtraAvailabilitySummaryLabel,
     getSuggestedHours,
+    resolveExtraAvailabilityExceptions,
 } from './extraAvailabilityEditorHelpers';
 
 interface ExtraAvailabilityEditorProps {
@@ -208,29 +208,15 @@ export const ExtraAvailabilityEditor = ({
             return;
         }
 
-        const overlapPreview =
-            previewResult.preview.extraAvailabilityOverlaps.find(
-                (overlap) =>
-                    overlap.date === date &&
-                    overlap.requestedRange.from === from &&
-                    overlap.requestedRange.to === to,
-            );
-        const suggestedRanges = overlapPreview?.suggestedRanges ?? [];
-        let exceptionsToCreate: EditableAvailabilityDateException[] = [
-            extraAvailabilityException,
-        ];
-
-        if (suggestedRanges.length > 0) {
-            exceptionsToCreate = buildExtraAvailabilityDateExceptions({
+        const { exceptions: exceptionsToCreate, overlapPreview } =
+            resolveExtraAvailabilityExceptions({
+                preview: previewResult.preview,
                 date,
-                ranges: suggestedRanges,
+                from,
+                to,
                 note,
+                requestedException: extraAvailabilityException,
             });
-        }
-
-        if (overlapPreview?.isFullyCovered) {
-            exceptionsToCreate = [];
-        }
 
         const savedRanges = exceptionsToCreate.map(({ from, to }) => ({
             from,

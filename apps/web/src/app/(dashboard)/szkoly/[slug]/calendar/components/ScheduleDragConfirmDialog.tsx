@@ -7,14 +7,6 @@ import { toast } from 'sonner';
 
 import type { ScheduleCalendarEventDraft } from '@/components/schedule-calendar';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 
 import type { AvailabilityDateException } from '@/lib/availability';
@@ -22,7 +14,6 @@ import type { WeeklyAvailability } from '@/lib/time';
 
 import {
     createMyAvailabilityDateExceptionsAction,
-    previewMyAvailabilityDateExceptionsAction,
     updateMyAvailabilityAction,
 } from '../../lib/availability-actions';
 import type { EditableAvailabilityDateException } from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionHelpers';
@@ -31,10 +22,12 @@ import {
     mergeDateExceptions,
     normalizeEditableDateExceptions,
 } from '../../szkola/moj-grafik/components/date-exceptions/dateExceptionPlanning';
+import { findDateExceptionBlocker } from '../lib/lesson-conflict-preview';
 import {
     buildScheduleDragSubmission,
     buildWeeklyAvailabilityFormData,
 } from '../lib/schedule-drag';
+import { DragConfirmDialog } from './DragConfirmDialog';
 
 interface ScheduleDragConfirmDialogProps {
     schoolSlug: string;
@@ -59,6 +52,11 @@ export const ScheduleDragConfirmDialog = ({
 
     if (!draft || !weeklyAvailability) return null;
 
+    const stopPending = () => {
+        setPending(false);
+        setActiveAction(null);
+    };
+
     const submitWeekly = async () => {
         setPending(true);
         setActiveAction('weekly');
@@ -70,8 +68,7 @@ export const ScheduleDragConfirmDialog = ({
         });
 
         if (submission.kind !== 'weekly') {
-            setPending(false);
-            setActiveAction(null);
+            stopPending();
             return;
         }
 
@@ -84,8 +81,7 @@ export const ScheduleDragConfirmDialog = ({
             formData,
         );
 
-        setPending(false);
-        setActiveAction(null);
+        stopPending();
 
         if (state.success) {
             toast.success('Zaktualizowano tygodniowy grafik.');
@@ -107,12 +103,10 @@ export const ScheduleDragConfirmDialog = ({
         });
 
         if (submission.kind !== 'exceptions') {
-            setPending(false);
-            setActiveAction(null);
+            stopPending();
             return;
         }
 
-        // Convert ScheduleDateExceptionPayload[] to EditableAvailabilityDateException[]
         const newExceptions: EditableAvailabilityDateException[] =
             submission.exceptions.map((payload) => ({
                 date: payload.date,
@@ -122,39 +116,29 @@ export const ScheduleDragConfirmDialog = ({
                 note: payload.note,
             }));
 
-        // Preview: merge existing exceptions with new ones to detect lesson conflicts
-        const merged = mergeDateExceptions(
-            normalizeEditableDateExceptions(dateExceptions),
-            newExceptions,
-        );
-        const preview = await previewMyAvailabilityDateExceptionsAction(
-            buildDateExceptionsFormData(schoolSlug, merged),
-        );
-
-        if (preview.success === false) {
-            setPending(false);
-            setActiveAction(null);
-            toast.error(preview.message);
-            return;
-        }
-
-        if (preview.preview.hasLessonConflicts) {
-            setPending(false);
-            setActiveAction(null);
-            toast.error(
+        const blocker = await findDateExceptionBlocker({
+            schoolSlug,
+            exceptions: mergeDateExceptions(
+                normalizeEditableDateExceptions(dateExceptions),
+                newExceptions,
+            ),
+            lessonConflictMessage:
                 'Nie można skrócić grafiku - w tym czasie jest zaplanowana jazda. Najpierw przełóż lub odwołaj jazdę.',
-            );
+        });
+
+        if (blocker) {
+            stopPending();
+            toast.error(blocker);
             return;
         }
 
-        // Create: send only the new exceptions
+        // Only the new exceptions are sent; the merged set existed for the preview.
         const state = await createMyAvailabilityDateExceptionsAction(
             { success: false },
             buildDateExceptionsFormData(schoolSlug, newExceptions),
         );
 
-        setPending(false);
-        setActiveAction(null);
+        stopPending();
 
         if (state.success) {
             toast.success('Zapisano zmianę na ten tydzień.');
@@ -166,35 +150,14 @@ export const ScheduleDragConfirmDialog = ({
     };
 
     return (
-        <Dialog open onOpenChange={(open) => (!open ? onClose() : undefined)}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Zmiana grafiku</DialogTitle>
-                    <DialogDescription>
-                        Wybierz, czy zmiana dotyczy tego tygodnia, czy każdego
-                        tygodnia.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <div className="text-sm">
-                    <p className="font-bold">{draft.event.title}</p>
-                    <p className="text-muted-foreground">
-                        {draft.event.startTime}-{draft.event.endTime}
-                        {' → '}
-                        <span className="text-foreground font-bold">
-                            {draft.newStartTime}-{draft.newEndTime}
-                        </span>
-                    </p>
-                </div>
-
-                <DialogFooter>
-                    <Button
-                        variant="outline"
-                        onClick={onClose}
-                        disabled={pending}
-                    >
-                        Anuluj
-                    </Button>
+        <DragConfirmDialog
+            title="Zmiana grafiku"
+            description="Wybierz, czy zmiana dotyczy tego tygodnia, czy każdego tygodnia."
+            draft={draft}
+            pending={pending}
+            onClose={onClose}
+            actions={
+                <>
                     <Button
                         variant="outline"
                         onClick={submitOneTime}
@@ -207,8 +170,8 @@ export const ScheduleDragConfirmDialog = ({
                         {pending && activeAction === 'weekly' && <Spinner />}
                         Co tydzień
                     </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                </>
+            }
+        />
     );
 };

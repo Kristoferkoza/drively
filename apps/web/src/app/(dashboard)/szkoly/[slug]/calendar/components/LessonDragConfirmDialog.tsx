@@ -8,14 +8,6 @@ import { toast } from 'sonner';
 import { NoticeBox } from '@/components/NoticeBox';
 import type { ScheduleCalendarEventDraft } from '@/components/schedule-calendar';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 
 import type { SchoolAvailability } from '@/lib/availability';
@@ -27,6 +19,7 @@ import {
     getSchoolHoursWarning,
 } from '../../lekcje/lib/school-hours-warning';
 import { rescheduleLessonByDrag } from '../lib/drag-reschedule-action';
+import { DragConfirmDialog } from './DragConfirmDialog';
 
 interface LessonDragConfirmDialogProps {
     schoolSlug: string;
@@ -125,73 +118,48 @@ export const LessonDragConfirmDialog = ({
     };
 
     return (
-        <Dialog open onOpenChange={(open) => (!open ? onClose() : undefined)}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>
-                        {needsAvailability
-                            ? 'Termin poza Twoją dostępnością'
-                            : 'Potwierdź zmianę terminu'}
-                    </DialogTitle>
-                    <DialogDescription>
-                        {needsAvailability
-                            ? 'Ten termin wykracza poza dostępność instruktora. Dodać tu jednorazową dostępność i przenieść jazdę?'
-                            : isConfirmed
-                              ? 'To potwierdzona jazda - obecny termin zostanie anulowany, a kursant dostanie nową propozycję do potwierdzenia.'
-                              : 'Zaktualizujesz oczekującą propozycję i ponownie powiadomisz kursanta.'}
-                    </DialogDescription>
-                </DialogHeader>
-
-                <div className="text-sm">
-                    <p className="font-bold">{draft.event.title}</p>
-                    <p className="text-muted-foreground">
-                        {draft.event.startTime}-{draft.event.endTime}
-                        {' → '}
-                        <span className="text-foreground font-bold">
-                            {draft.newStartTime}-{draft.newEndTime}
-                        </span>
-                    </p>
-                </div>
-
-                {!needsAvailability && schoolHoursWarning && (
-                    <NoticeBox
-                        variant="warning"
-                        size="sm"
-                        title={
-                            SCHOOL_HOURS_WARNING_COPY[schoolHoursWarning.kind]
-                        }
-                        description={
-                            schoolHoursWarning.note
-                                ? `${schoolHoursWarning.note} · Możesz przenieść mimo to.`
-                                : 'Możesz przenieść mimo to.'
-                        }
-                    />
-                )}
-
-                <DialogFooter>
-                    <Button
-                        variant="outline"
-                        onClick={onClose}
-                        disabled={pending}
-                    >
-                        Anuluj
+        <DragConfirmDialog
+            title={
+                needsAvailability
+                    ? 'Termin poza Twoją dostępnością'
+                    : 'Potwierdź zmianę terminu'
+            }
+            description={
+                needsAvailability
+                    ? 'Ten termin wykracza poza dostępność instruktora. Dodać tu jednorazową dostępność i przenieść jazdę?'
+                    : isConfirmed
+                      ? 'To potwierdzona jazda - obecny termin zostanie anulowany, a kursant dostanie nową propozycję do potwierdzenia.'
+                      : 'Zaktualizujesz oczekującą propozycję i ponownie powiadomisz kursanta.'
+            }
+            draft={draft}
+            pending={pending}
+            onClose={onClose}
+            actions={
+                needsAvailability ? (
+                    <Button onClick={() => submit(true)} disabled={pending}>
+                        {pending && <Spinner />}
+                        Dodaj dostępność i przenieś
                     </Button>
-                    {needsAvailability ? (
-                        <Button onClick={() => submit(true)} disabled={pending}>
-                            {pending && <Spinner />}
-                            Dodaj dostępność i przenieś
-                        </Button>
-                    ) : (
-                        <Button
-                            onClick={() => submit(false)}
-                            disabled={pending}
-                        >
-                            {pending && <Spinner />}
-                            Potwierdź zmianę
-                        </Button>
-                    )}
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                ) : (
+                    <Button onClick={() => submit(false)} disabled={pending}>
+                        {pending && <Spinner />}
+                        Potwierdź zmianę
+                    </Button>
+                )
+            }
+        >
+            {!needsAvailability && schoolHoursWarning && (
+                <NoticeBox
+                    variant="warning"
+                    size="sm"
+                    title={SCHOOL_HOURS_WARNING_COPY[schoolHoursWarning.kind]}
+                    description={
+                        schoolHoursWarning.note
+                            ? `${schoolHoursWarning.note} · Możesz przenieść mimo to.`
+                            : 'Możesz przenieść mimo to.'
+                    }
+                />
+            )}
+        </DragConfirmDialog>
     );
 };
