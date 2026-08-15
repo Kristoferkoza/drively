@@ -4,13 +4,7 @@ import type { UseFieldArrayAppend } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 
 import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/availability-schemas';
-import { createDateExceptionByPreset } from './dateExceptionHelpers';
-import type { AvailabilityDateExceptionPresetKind } from './dateExceptionHelpers';
-
-export interface AvailabilityDateExceptionPreset {
-    label: string;
-    preset: AvailabilityDateExceptionPresetKind;
-}
+import { createEmptyException } from './dateExceptionHelpers';
 
 interface AvailabilityDateExceptionsActionsProps {
     pending: boolean;
@@ -18,32 +12,27 @@ interface AvailabilityDateExceptionsActionsProps {
         AvailabilityDateExceptionsFormInput,
         'exceptions'
     >;
-    addPresets: AvailabilityDateExceptionPreset[];
+    addLabel: string;
     saveButtonLabel: string;
 }
 
 export const AvailabilityDateExceptionsActions = ({
     pending,
     onAppend,
-    addPresets,
+    addLabel,
     saveButtonLabel,
 }: AvailabilityDateExceptionsActionsProps) => (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            {addPresets.map((preset) => (
-                <Button
-                    key={preset.label}
-                    type="button"
-                    variant="outline"
-                    icon={Plus}
-                    className="w-full sm:w-auto"
-                    onClick={() =>
-                        onAppend(createDateExceptionByPreset(preset.preset))
-                    }
-                >
-                    {preset.label}
-                </Button>
-            ))}
+            <Button
+                type="button"
+                variant="outline"
+                icon={Plus}
+                className="w-full sm:w-auto"
+                onClick={() => onAppend(createEmptyException())}
+            >
+                {addLabel}
+            </Button>
         </div>
 
         <Button

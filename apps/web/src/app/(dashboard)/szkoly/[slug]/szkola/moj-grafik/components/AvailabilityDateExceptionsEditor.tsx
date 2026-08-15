@@ -17,10 +17,7 @@ import {
     type AvailabilityDateExceptionsFormInput,
 } from '../../../lib/availability-schemas';
 import type { AvailabilityDateExceptionRowLabels } from './date-exceptions/AvailabilityDateExceptionRow';
-import {
-    AvailabilityDateExceptionsActions,
-    type AvailabilityDateExceptionPreset,
-} from './date-exceptions/AvailabilityDateExceptionsActions';
+import { AvailabilityDateExceptionsActions } from './date-exceptions/AvailabilityDateExceptionsActions';
 import { AvailabilityDateExceptionsList } from './date-exceptions/AvailabilityDateExceptionsList';
 import {
     normalizeDateException,
@@ -45,13 +42,6 @@ const defaultRowLabels: AvailabilityDateExceptionRowLabels = {
     removeAriaLabel: 'Usuń wyjątek dostępności',
 };
 
-const defaultAddPresets: AvailabilityDateExceptionPreset[] = [
-    {
-        label: 'Dodaj wyjątek',
-        preset: 'empty',
-    },
-];
-
 interface AvailabilityDateExceptionsEditorProps {
     schoolSlug: string;
     title: string;
@@ -59,7 +49,7 @@ interface AvailabilityDateExceptionsEditorProps {
     emptyMessage: string;
     exceptions: AvailabilityDateException[];
     action: AvailabilityAction;
-    addPresets?: AvailabilityDateExceptionPreset[];
+    addLabel?: string;
     rowLabels?: AvailabilityDateExceptionRowLabels;
     saveButtonLabel?: string;
 }
@@ -71,7 +61,7 @@ export const AvailabilityDateExceptionsEditor = ({
     emptyMessage,
     exceptions,
     action,
-    addPresets = defaultAddPresets,
+    addLabel = 'Dodaj wyjątek',
     rowLabels = defaultRowLabels,
     saveButtonLabel = 'Zapisz wyjątki',
 }: AvailabilityDateExceptionsEditorProps) => {
@@ -131,7 +121,7 @@ export const AvailabilityDateExceptionsEditor = ({
                         <AvailabilityDateExceptionsActions
                             pending={pending}
                             onAppend={append}
-                            addPresets={addPresets}
+                            addLabel={addLabel}
                             saveButtonLabel={saveButtonLabel}
                         />
                     </form>

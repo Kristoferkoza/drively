@@ -2,14 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-    createDateExceptionByPreset,
     createEmptyException,
-    createExtraAvailabilityException,
-    createFullDayLeaveException,
-    createHourlyLeaveException,
     normalizeDateException,
     sortDateExceptions,
-    type AvailabilityDateExceptionPresetKind,
     type EditableAvailabilityDateException,
 } from '@/app/(dashboard)/szkoly/[slug]/szkola/moj-grafik/components/date-exceptions/dateExceptionHelpers';
 
@@ -116,8 +111,8 @@ describe('normalizeDateException', () => {
     });
 });
 
-describe('exception factories by preset', () => {
-    it('createEmptyException returns an empty unavailability entry', () => {
+describe('createEmptyException', () => {
+    it('returns an empty unavailability entry, which is the only kind the editor adds', () => {
         assert.deepEqual(createEmptyException(), {
             date: '',
             from: '08:00',
@@ -125,66 +120,5 @@ describe('exception factories by preset', () => {
             isAvailable: false,
             note: '',
         });
-    });
-
-    it('createFullDayLeaveException returns a full-day leave', () => {
-        assert.deepEqual(createFullDayLeaveException(), {
-            date: '',
-            from: '00:00',
-            to: '23:59',
-            isAvailable: false,
-            note: 'Urlop',
-        });
-    });
-
-    it('createHourlyLeaveException returns an hourly leave without a note', () => {
-        assert.deepEqual(createHourlyLeaveException(), {
-            date: '',
-            from: '08:00',
-            to: '16:00',
-            isAvailable: false,
-            note: '',
-        });
-    });
-
-    it('createExtraAvailabilityException returns extra availability', () => {
-        assert.deepEqual(createExtraAvailabilityException(), {
-            date: '',
-            from: '08:00',
-            to: '16:00',
-            isAvailable: true,
-            note: '',
-        });
-    });
-});
-
-describe('createDateExceptionByPreset', () => {
-    it('maps every known preset to the matching factory', () => {
-        assert.deepEqual(
-            createDateExceptionByPreset('empty'),
-            createEmptyException(),
-        );
-        assert.deepEqual(
-            createDateExceptionByPreset('full-day-leave'),
-            createFullDayLeaveException(),
-        );
-        assert.deepEqual(
-            createDateExceptionByPreset('hourly-leave'),
-            createHourlyLeaveException(),
-        );
-        assert.deepEqual(
-            createDateExceptionByPreset('extra-availability'),
-            createExtraAvailabilityException(),
-        );
-    });
-
-    it('defaults to an empty entry for an unrecognized preset', () => {
-        const unknownPreset =
-            'unknown' as unknown as AvailabilityDateExceptionPresetKind;
-
-        assert.deepEqual(
-            createDateExceptionByPreset(unknownPreset),
-            createEmptyException(),
-        );
     });
 });
