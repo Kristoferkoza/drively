@@ -5,10 +5,6 @@ import type {
 } from '@/app/(dashboard)/teoria/lib/exam-session.types';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 
-interface FinishExamSessionParams {
-    sessionId: string;
-}
-
 interface SubmitExamAnswerParams {
     sessionId: string;
     questionId: string;
@@ -22,9 +18,6 @@ export interface ExamSessionApiClient {
     getExamSession: (sessionId: string) => Promise<ExamSessionPayload>;
     submitExamAnswer: (
         params: SubmitExamAnswerParams,
-    ) => Promise<ExamSessionPayload>;
-    finishExamSession: (
-        params: FinishExamSessionParams,
     ) => Promise<ExamSessionPayload>;
 }
 
@@ -51,134 +44,65 @@ const readExamSessionResponse = async (
     return parsed.data;
 };
 
-const createExamSession = async (licenseCategoryCode: string) => {
-    const response = await fetch('/api/theory/exam-session', {
+const postJson = (url: string, body?: unknown) =>
+    fetch(url, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            licenseCategory: licenseCategoryCode,
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
 
-    return readExamSessionResponse(response, 'Nie udało się utworzyć sesji.');
-};
+/**
+ * The same three requests against a different base path.
+ *
+ * A signed-in learner and a guest run the identical exam; only the route that
+ * authorises them and the sentence shown when starting fails differ. Two
+ * hand-written clients drifted apart in exactly that sentence and nowhere else.
+ */
+const createExamSessionClient = ({
+    basePath,
+    createFailureMessage,
+    restoreFailureMessage,
+}: {
+    basePath: string;
+    createFailureMessage: string;
+    restoreFailureMessage: string;
+}): ExamSessionApiClient => ({
+    createExamSession: async (licenseCategoryCode: string) =>
+        readExamSessionResponse(
+            await postJson(basePath, { licenseCategory: licenseCategoryCode }),
+            createFailureMessage,
+        ),
 
-const getExamSession = async (sessionId: string) => {
-    const response = await fetch(`/api/theory/exam-session/${sessionId}`);
+    getExamSession: async (sessionId: string) =>
+        readExamSessionResponse(
+            await fetch(`${basePath}/${sessionId}`),
+            restoreFailureMessage,
+        ),
 
-    return readExamSessionResponse(response, 'Nie udało się przywrócić sesji.');
-};
-
-const submitExamAnswer = async ({
-    sessionId,
-    questionId,
-    selectedAnswer,
-}: SubmitExamAnswerParams) => {
-    const response = await fetch(
-        `/api/theory/exam-session/${sessionId}/answer`,
-        {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                questionId,
-                selectedAnswer,
-            }),
-        },
-    );
-
-    return readExamSessionResponse(
-        response,
-        'Nie udało się zapisać odpowiedzi.',
-    );
-};
-
-const finishExamSession = async ({ sessionId }: FinishExamSessionParams) => {
-    const response = await fetch(
-        `/api/theory/exam-session/${sessionId}/finish`,
-        {
-            method: 'POST',
-        },
-    );
-
-    return readExamSessionResponse(
-        response,
-        'Nie udało się zakończyć egzaminu.',
-    );
-};
-
-export const authenticatedExamSessionClient: ExamSessionApiClient = {
-    createExamSession,
-    getExamSession,
-    submitExamAnswer,
-    finishExamSession,
-};
-
-export const publicExamSessionClient: ExamSessionApiClient = {
-    createExamSession: async (licenseCategoryCode: string) => {
-        const response = await fetch('/api/public/theory/exam-session', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                licenseCategory: licenseCategoryCode,
-            }),
-        });
-
-        return readExamSessionResponse(
-            response,
-            'Nie udało się rozpocząć darmowego egzaminu próbnego.',
-        );
-    },
-    getExamSession: async (sessionId: string) => {
-        const response = await fetch(
-            `/api/public/theory/exam-session/${sessionId}`,
-        );
-
-        return readExamSessionResponse(
-            response,
-            'Nie udało się przywrócić darmowego egzaminu próbnego.',
-        );
-    },
     submitExamAnswer: async ({
         sessionId,
         questionId,
         selectedAnswer,
-    }: SubmitExamAnswerParams) => {
-        const response = await fetch(
-            `/api/public/theory/exam-session/${sessionId}/answer`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    questionId,
-                    selectedAnswer,
-                }),
-            },
-        );
-
-        return readExamSessionResponse(
-            response,
+    }: SubmitExamAnswerParams) =>
+        readExamSessionResponse(
+            await postJson(`${basePath}/${sessionId}/answer`, {
+                questionId,
+                selectedAnswer,
+            }),
             'Nie udało się zapisać odpowiedzi.',
-        );
-    },
-    finishExamSession: async ({ sessionId }: FinishExamSessionParams) => {
-        const response = await fetch(
-            `/api/public/theory/exam-session/${sessionId}/finish`,
-            {
-                method: 'POST',
-            },
-        );
+        ),
+});
 
-        return readExamSessionResponse(
-            response,
-            'Nie udało się zakończyć egzaminu.',
-        );
-    },
-};
+export const authenticatedExamSessionClient = createExamSessionClient({
+    basePath: '/api/theory/exam-session',
+    createFailureMessage: 'Nie udało się utworzyć sesji.',
+    restoreFailureMessage: 'Nie udało się przywrócić sesji.',
+});
+
+export const publicExamSessionClient = createExamSessionClient({
+    basePath: '/api/public/theory/exam-session',
+    createFailureMessage:
+        'Nie udało się rozpocząć darmowego egzaminu próbnego.',
+    restoreFailureMessage:
+        'Nie udało się przywrócić darmowego egzaminu próbnego.',
+});
