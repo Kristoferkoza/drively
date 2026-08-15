@@ -35,13 +35,7 @@ import {
     type LessonAvailableSlotsResponse,
     type LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
-import {
-    api,
-    query,
-    queryOrForbidden,
-    type Forbidden,
-    type QueryParamValue,
-} from '@/server';
+import { api, query, queryOrForbidden, type Forbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -119,17 +113,17 @@ export const getSchoolOperationsInbox = async (
     );
 };
 
-interface SchoolCalendarRangeParams {
+type SchoolCalendarRangeParams = {
     dateFrom: string;
     dateTo: string;
     instructorUuid?: string;
-}
+};
 
-interface InstructorPreferencesParams {
+type InstructorPreferencesParams = {
     instructorUuid?: string;
-}
+};
 
-interface SchoolLessonAvailableSlotsParams {
+type SchoolLessonAvailableSlotsParams = {
     instructorUuid: string;
     dateFrom: string;
     dateTo?: string;
@@ -138,35 +132,7 @@ interface SchoolLessonAvailableSlotsParams {
     vehicleUuid?: string;
     enrollmentUuid?: string;
     drivingHourBalanceUuid?: string;
-}
-
-const buildCalendarRangeParams = (params: SchoolCalendarRangeParams) =>
-    ({
-        dateFrom: params.dateFrom,
-        dateTo: params.dateTo,
-        instructorUuid: params.instructorUuid,
-    }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
-
-const buildInstructorPreferencesParams = (
-    params: InstructorPreferencesParams = {},
-) =>
-    ({
-        instructorUuid: params.instructorUuid,
-    }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
-
-const buildLessonAvailableSlotsParams = (
-    params: SchoolLessonAvailableSlotsParams,
-) =>
-    ({
-        instructorUuid: params.instructorUuid,
-        dateFrom: params.dateFrom,
-        dateTo: params.dateTo,
-        durationMinutes: params.durationMinutes,
-        stepMinutes: params.stepMinutes,
-        vehicleUuid: params.vehicleUuid,
-        enrollmentUuid: params.enrollmentUuid,
-        drivingHourBalanceUuid: params.drivingHourBalanceUuid,
-    }) satisfies Record<string, QueryParamValue | QueryParamValue[]>;
+};
 
 export const getSchoolCalendarRange = async (
     uuid: string,
@@ -176,7 +142,7 @@ export const getSchoolCalendarRange = async (
         schoolsApiPaths.membershipCalendarRange.format({ schoolSlug: uuid }),
         rawSchoolCalendarRangeSchema,
         {
-            params: buildCalendarRangeParams(params),
+            params,
             nullableStatuses: [401, 403, 404],
         },
     );
@@ -192,7 +158,7 @@ export const getSchoolCalendarInstructorPreferences = async (
         }),
         rawSchoolCalendarInstructorPreferencesSchema,
         {
-            params: buildInstructorPreferencesParams(params),
+            params,
             nullableStatuses: [401, 403, 404],
         },
     );
@@ -239,7 +205,7 @@ export const getSchoolLessonAvailableSlots = async (
         }),
         rawLessonAvailableSlotsResponseSchema,
         {
-            params: buildLessonAvailableSlotsParams(params),
+            params,
             nullableStatuses: [401, 403, 404],
         },
     );

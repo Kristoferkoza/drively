@@ -1,4 +1,4 @@
-export type QueryParamValue = string | number | boolean | undefined | null;
+type QueryParamValue = string | number | boolean | undefined | null;
 export type QueryParams = Record<string, QueryParamValue | QueryParamValue[]>;
 
 const appendParam = (url: URL, key: string, value: QueryParamValue) => {

@@ -15,7 +15,6 @@ import {
     type DriverZoneReminder,
 } from '../schemas';
 import {
-    buildDriverZonePaginationParams,
     buildDriverZonePostsParams,
     type DriverZonePaginationParams,
     type DriverZonePostsParams,
@@ -37,7 +36,7 @@ export const getSavedDriverZoneMaterials = async (
     return queryRequired(
         driverZoneApiPaths.savedMaterials.format(),
         driverZonePostsResponseSchema,
-        { params: buildDriverZonePaginationParams(params) },
+        { params },
     );
 };
 
@@ -47,7 +46,7 @@ export const getCompletedDriverZoneMaterials = async (
     return queryRequired(
         driverZoneApiPaths.completedMaterials.format(),
         driverZonePostsResponseSchema,
-        { params: buildDriverZonePaginationParams(params) },
+        { params },
     );
 };
 

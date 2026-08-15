@@ -2,12 +2,12 @@ import type { QueryParams } from '@/server';
 
 import type { DriverZonePostKind, DriverZonePostSort } from '../schemas';
 
-export interface DriverZonePaginationParams {
+export type DriverZonePaginationParams = {
     limit: number;
     offset: number;
-}
+};
 
-export interface DriverZonePostsParams extends DriverZonePaginationParams {
+export type DriverZonePostsParams = DriverZonePaginationParams & {
     kind?: DriverZonePostKind;
     search?: string;
     licenseCategory?: string;
@@ -29,15 +29,7 @@ export interface DriverZonePostsParams extends DriverZonePaginationParams {
     legalImpactLevel?: string;
     legalAlertOnly?: boolean;
     sort?: DriverZonePostSort | string;
-}
-
-export const buildDriverZonePaginationParams = ({
-    limit,
-    offset,
-}: DriverZonePaginationParams): QueryParams => ({
-    limit,
-    offset,
-});
+};
 
 export const buildDriverZonePostsParams = ({
     kind,
@@ -64,7 +56,8 @@ export const buildDriverZonePostsParams = ({
     limit,
     offset,
 }: DriverZonePostsParams): QueryParams => ({
-    ...buildDriverZonePaginationParams({ limit, offset }),
+    limit,
+    offset,
     kind,
     search,
     licenseCategory,

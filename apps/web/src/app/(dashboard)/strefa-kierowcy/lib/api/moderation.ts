@@ -17,10 +17,7 @@ import {
     type DriverZoneSubmissionModerationResponse,
 } from '../schemas';
 import { ensureDriverZoneMutationResponse } from './errors';
-import {
-    buildDriverZonePaginationParams,
-    type DriverZonePaginationParams,
-} from './params';
+import type { DriverZonePaginationParams } from './params';
 
 // Permission gate (defense-in-depth): the backend returns 401/403 for users
 // without moderation permissions. Instead of an ugly error (queryRequired throws),
@@ -46,7 +43,7 @@ export const getDriverZoneModerationSubmissions = async (
     return queryRequired(
         driverZoneApiPaths.moderationSubmissions.format(),
         driverZoneModerationSubmissionQueueResponseSchema,
-        { params: buildDriverZonePaginationParams(params) },
+        { params },
     );
 };
 

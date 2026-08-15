@@ -25,8 +25,6 @@ class ThrottledRead extends Error {
     }
 }
 
-type FallbackValue<T> = T | (() => T);
-
 interface BaseOptions<TFallback = never> {
     params?: QueryParams;
     next?: NextFetchRequestConfig;
@@ -44,7 +42,7 @@ interface BaseOptions<TFallback = never> {
      * Explicit value used for expected empty states, for example `[]` or an
      * empty paginated response object.
      */
-    fallback?: FallbackValue<TFallback>;
+    fallback?: TFallback;
 }
 
 interface SelectOptions<S extends z.ZodTypeAny, O> {
@@ -68,9 +66,6 @@ const includesStatus = (
     statuses: readonly number[] | undefined,
     status: number,
 ): boolean => !!statuses?.includes(status);
-
-const resolveFallback = <T>(fallback: FallbackValue<T>): T =>
-    typeof fallback === 'function' ? (fallback as () => T)() : fallback;
 
 const readErrorPreview = async (response: Response): Promise<string> => {
     const text = await response.text().catch(() => '');
@@ -129,7 +124,7 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
                 fallback !== undefined &&
                 includesStatus(fallbackStatuses, response.status)
             ) {
-                return resolveFallback(fallback);
+                return fallback;
             }
 
             if (includesStatus(nullableStatuses, response.status)) {
@@ -201,7 +196,7 @@ export async function query<S extends z.ZodTypeAny>(
     path: string,
     schema: S,
     options: BaseOptions<z.output<S>> & {
-        fallback: FallbackValue<z.output<S>>;
+        fallback: z.output<S>;
     },
 ): Promise<z.output<S>>;
 
@@ -216,8 +211,7 @@ export async function query<S extends z.ZodTypeAny, O>(
 export async function query<S extends z.ZodTypeAny, O>(
     path: string,
     schema: S,
-    options: BaseOptions<O> &
-        Required<SelectOptions<S, O>> & { fallback: FallbackValue<O> },
+    options: BaseOptions<O> & Required<SelectOptions<S, O>> & { fallback: O },
 ): Promise<O>;
 
 // Implementation.

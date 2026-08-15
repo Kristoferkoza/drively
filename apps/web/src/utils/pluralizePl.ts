@@ -11,23 +11,21 @@ export type PluralForms = {
     many: string;
 };
 
+const polishPluralRules = new Intl.PluralRules('pl-PL');
+
 /**
  * Returns the correct Polish noun/adjective form for the given number.
  *
- * Takes the absolute value and truncates decimals, so 2.9 counts as 2.
- * Irregular nouns are out of scope.
+ * The rule itself comes from the platform, so 12-14 keeping `many` while 2-4
+ * take `few` is ICU's business rather than ours. Counts are normalised to a
+ * non-negative integer first: 2.9 counts as 2, where the raw rule would answer
+ * `other`, a form Polish UI copy does not carry.
  */
 export const pluralizePl = (n: number, forms: PluralForms): string => {
-    const abs = Math.abs(Math.trunc(n));
+    const category = polishPluralRules.select(Math.abs(Math.trunc(n)));
 
-    if (abs === 1) return forms.one;
-
-    const lastTwo = abs % 100;
-    const last = abs % 10;
-
-    if (lastTwo >= 12 && lastTwo <= 14) return forms.many;
-
-    if (last >= 2 && last <= 4) return forms.few;
+    if (category === 'one') return forms.one;
+    if (category === 'few') return forms.few;
 
     return forms.many;
 };

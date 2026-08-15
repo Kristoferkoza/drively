@@ -1,8 +1,8 @@
 import 'server-only';
 
-import { parseApiErrorMessage } from '@/lib/api-errors';
 import { api, query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation } from '@/server/read-mutation';
 
 import {
     rawSchoolChatMessageSchema,
@@ -53,25 +53,12 @@ export const sendSchoolChatMessage = async (
         { body: input.body },
     );
 
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return {
-            message: null,
-            errorMessage: await parseApiErrorMessage(
-                response,
-                CHAT_MESSAGE_SEND_ERROR_MESSAGE,
-            ),
-        };
-    }
-    if (!response.ok) {
-        throw new Error('SCHOOL_CHAT_MESSAGE_SEND_FAILED');
-    }
-
-    const raw = await response.json();
-    return { message: rawSchoolChatMessageSchema.parse(raw) };
+    return readMutation(response, {
+        key: 'message',
+        parse: (raw) => rawSchoolChatMessageSchema.parse(raw),
+        fallbackMessage: CHAT_MESSAGE_SEND_ERROR_MESSAGE,
+        failureCode: 'SCHOOL_CHAT_MESSAGE_SEND_FAILED',
+    });
 };
 
 export const markSchoolChatRead = async (

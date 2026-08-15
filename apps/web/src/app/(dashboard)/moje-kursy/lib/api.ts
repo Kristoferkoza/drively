@@ -2,7 +2,6 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { parseApiErrorMessage } from '@/lib/api-errors';
 import {
     rawCourseExamSchema,
     type CourseExam,
@@ -24,6 +23,7 @@ import {
 } from '@/lib/school-services';
 import { api, query, queryRequired, type QueryParams } from '@/server';
 import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
+import { readMutation } from '@/server/read-mutation';
 
 import {
     rawStudentCalendarRangeSchema,
@@ -154,25 +154,12 @@ export const reserveMyCourseLesson = async (
         },
     );
 
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return {
-            lesson: null,
-            errorMessage: await parseApiErrorMessage(
-                response,
-                LESSON_RESERVATION_ERROR_MESSAGE,
-            ),
-        };
-    }
-    if (!response.ok) {
-        throw new Error('MY_COURSE_LESSON_RESERVATION_FAILED');
-    }
-
-    const raw = await response.json();
-    return { lesson: rawDrivingLessonSchema.parse(raw) };
+    return readMutation(response, {
+        key: 'lesson',
+        parse: (raw) => rawDrivingLessonSchema.parse(raw),
+        fallbackMessage: LESSON_RESERVATION_ERROR_MESSAGE,
+        failureCode: 'MY_COURSE_LESSON_RESERVATION_FAILED',
+    });
 };
 
 export const respondToMyCourseLessonProposal = async (
@@ -186,25 +173,12 @@ export const respondToMyCourseLessonProposal = async (
         { accepted: input.accepted },
     );
 
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return {
-            lesson: null,
-            errorMessage: await parseApiErrorMessage(
-                response,
-                LESSON_PROPOSAL_RESPONSE_ERROR_MESSAGE,
-            ),
-        };
-    }
-    if (!response.ok) {
-        throw new Error('MY_COURSE_LESSON_PROPOSAL_RESPONSE_FAILED');
-    }
-
-    const raw = await response.json();
-    return { lesson: rawDrivingLessonSchema.parse(raw) };
+    return readMutation(response, {
+        key: 'lesson',
+        parse: (raw) => rawDrivingLessonSchema.parse(raw),
+        fallbackMessage: LESSON_PROPOSAL_RESPONSE_ERROR_MESSAGE,
+        failureCode: 'MY_COURSE_LESSON_PROPOSAL_RESPONSE_FAILED',
+    });
 };
 
 const LESSON_CANCEL_ERROR_MESSAGE = 'Nie udało się odwołać jazdy.';
@@ -221,25 +195,12 @@ export const cancelMyCourseLesson = async (
         { reason: input.reason },
     );
 
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return {
-            lesson: null,
-            errorMessage: await parseApiErrorMessage(
-                response,
-                LESSON_CANCEL_ERROR_MESSAGE,
-            ),
-        };
-    }
-    if (!response.ok) {
-        throw new Error('MY_COURSE_LESSON_CANCEL_FAILED');
-    }
-
-    const raw = await response.json();
-    return { lesson: rawDrivingLessonSchema.parse(raw) };
+    return readMutation(response, {
+        key: 'lesson',
+        parse: (raw) => rawDrivingLessonSchema.parse(raw),
+        fallbackMessage: LESSON_CANCEL_ERROR_MESSAGE,
+        failureCode: 'MY_COURSE_LESSON_CANCEL_FAILED',
+    });
 };
 
 export const rescheduleMyCourseLesson = async (
@@ -253,25 +214,12 @@ export const rescheduleMyCourseLesson = async (
         { bookableSlotUuid: input.bookableSlotUuid },
     );
 
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return {
-            lesson: null,
-            errorMessage: await parseApiErrorMessage(
-                response,
-                LESSON_RESCHEDULE_ERROR_MESSAGE,
-            ),
-        };
-    }
-    if (!response.ok) {
-        throw new Error('MY_COURSE_LESSON_RESCHEDULE_FAILED');
-    }
-
-    const raw = await response.json();
-    return { lesson: rawDrivingLessonSchema.parse(raw) };
+    return readMutation(response, {
+        key: 'lesson',
+        parse: (raw) => rawDrivingLessonSchema.parse(raw),
+        fallbackMessage: LESSON_RESCHEDULE_ERROR_MESSAGE,
+        failureCode: 'MY_COURSE_LESSON_RESCHEDULE_FAILED',
+    });
 };
 
 export interface MyCourseInstructorProposalMutationResult {
@@ -293,25 +241,12 @@ export const respondToMyCourseInstructorProposal = async (
         { accepted: input.accepted },
     );
 
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return {
-            course: null,
-            errorMessage: await parseApiErrorMessage(
-                response,
-                INSTRUCTOR_PROPOSAL_RESPONSE_ERROR_MESSAGE,
-            ),
-        };
-    }
-    if (!response.ok) {
-        throw new Error('MY_COURSE_INSTRUCTOR_PROPOSAL_RESPONSE_FAILED');
-    }
-
-    const raw = await response.json();
-    return { course: rawMyCourseSchema.parse(raw) };
+    return readMutation(response, {
+        key: 'course',
+        parse: (raw) => rawMyCourseSchema.parse(raw),
+        fallbackMessage: INSTRUCTOR_PROPOSAL_RESPONSE_ERROR_MESSAGE,
+        failureCode: 'MY_COURSE_INSTRUCTOR_PROPOSAL_RESPONSE_FAILED',
+    });
 };
 
 export const getMyCourseReadiness = cache(
@@ -349,25 +284,12 @@ export const createMyCourseStateExam = async (
         myCoursesApiPaths.exams.format({ courseUuid: uuid }),
         payload,
     );
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return {
-            exam: null,
-            errorMessage: await parseApiErrorMessage(
-                response,
-                STATE_EXAM_CREATE_ERROR_MESSAGE,
-            ),
-        };
-    }
-    if (!response.ok) {
-        throw new Error('MY_COURSE_EXAM_CREATE_FAILED');
-    }
-
-    const raw = await response.json();
-    return { exam: rawCourseExamSchema.parse(raw) };
+    return readMutation(response, {
+        key: 'exam',
+        parse: (raw) => rawCourseExamSchema.parse(raw),
+        fallbackMessage: STATE_EXAM_CREATE_ERROR_MESSAGE,
+        failureCode: 'MY_COURSE_EXAM_CREATE_FAILED',
+    });
 };
 
 export const uploadMyCourseDocumentFile = async (
@@ -424,25 +346,12 @@ export const createMyCourseReview = async (
         payload,
     );
 
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return {
-            review: null,
-            errorMessage: await parseApiErrorMessage(
-                response,
-                REVIEW_CREATE_ERROR_MESSAGE,
-            ),
-        };
-    }
-    if (!response.ok) {
-        throw new Error('MY_COURSE_REVIEW_CREATE_FAILED');
-    }
-
-    const raw = await response.json();
-    return { review: rawCourseReviewSchema.parse(raw) };
+    return readMutation(response, {
+        key: 'review',
+        parse: (raw) => rawCourseReviewSchema.parse(raw),
+        fallbackMessage: REVIEW_CREATE_ERROR_MESSAGE,
+        failureCode: 'MY_COURSE_REVIEW_CREATE_FAILED',
+    });
 };
 
 export const getMyCourseChat = async (
@@ -469,25 +378,12 @@ export const sendMyCourseChatMessage = async (
         { body: input.body },
     );
 
-    if (
-        response.status === 400 ||
-        response.status === 403 ||
-        response.status === 404
-    ) {
-        return {
-            message: null,
-            errorMessage: await parseApiErrorMessage(
-                response,
-                CHAT_MESSAGE_SEND_ERROR_MESSAGE,
-            ),
-        };
-    }
-    if (!response.ok) {
-        throw new Error('MY_COURSE_CHAT_MESSAGE_SEND_FAILED');
-    }
-
-    const raw = await response.json();
-    return { message: rawMyCourseChatMessageSchema.parse(raw) };
+    return readMutation(response, {
+        key: 'message',
+        parse: (raw) => rawMyCourseChatMessageSchema.parse(raw),
+        fallbackMessage: CHAT_MESSAGE_SEND_ERROR_MESSAGE,
+        failureCode: 'MY_COURSE_CHAT_MESSAGE_SEND_FAILED',
+    });
 };
 
 export const markMyCourseChatRead = async (
