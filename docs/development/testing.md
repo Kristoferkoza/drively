@@ -141,3 +141,17 @@ podman compose exec backend black --check .
 - Tests that write files (profile avatar, school media) must override
   `MEDIA_ROOT` to a temporary directory so generated WebP files do not leak
   into the real media directory.
+
+## Optional local hooks
+
+`apps/web/.pre-commit-config.yaml` carries checks the Nx gates do not run,
+notably `gitleaks` and `detect-private-key`. Nothing installs it for you, so it
+protects nobody until somebody turns it on:
+
+```bash
+pre-commit install --config apps/web/.pre-commit-config.yaml
+```
+
+It stays opt-in on purpose. The gates that decide whether a change may merge are
+`pnpm nx check`, `pnpm nx test` and the validators in `scripts/claude/`; this one
+only shortens the loop between writing a secret and being told about it.

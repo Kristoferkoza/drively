@@ -63,6 +63,27 @@ export function classifyGithubAuth({ probe, status }) {
   };
 }
 
+/**
+ * A validator check: run the script, report its own last line, and on failure
+ * report what it wrote to stderr instead of an empty tail of stdout.
+ *
+ * Six of these were written out by hand and two of them reported nothing at
+ * all when they failed, which is the half of the message that matters.
+ */
+const lastLine = (text) => text.split(/\r?\n/).filter(Boolean).at(-1) ?? "";
+
+const validatorCheck = (id, script) => () => {
+  const result = runCmd("node", [`scripts/claude/${script}`]);
+  return {
+    id,
+    level: "global",
+    ok: result.status === 0,
+    detail:
+      result.status === 0
+        ? lastLine(result.stdout)
+        : result.stderr.split(/\r?\n/).filter(Boolean).slice(0, 3).join("; ").slice(0, 400),
+  };
+};
 export const checks = {
   node: () => versionCheck({ id: "node", level: "global", command: "node", args: ["--version"], minimum: "20.9.0" }),
   pnpm: () => versionCheck({ id: "pnpm", level: "global", command: "pnpm", args: ["--version"], minimum: "10.0.0" }),
@@ -78,30 +99,12 @@ export const checks = {
     const status = probe.status === 0 ? runCmd("gh", ["auth", "status"]) : { status: 1 };
     return classifyGithubAuth({ probe, status });
   },
-  skills: () => {
-    const result = runCmd("node", ["scripts/claude/validate-skills.mjs"]);
-    return { id: "skills", level: "global", ok: result.status === 0, detail: result.stdout.split(/\r?\n/).at(-1) ?? "" };
-  },
-  subagents: () => {
-    const result = runCmd("node", ["scripts/claude/validate-subagents.mjs"]);
-    return { id: "subagents", level: "global", ok: result.status === 0, detail: result.stdout.split(/\r?\n/).at(-1) ?? "" };
-  },
-  backlog: () => {
-    const result = runCmd("node", ["scripts/claude/validate-backlog.mjs"]);
-    return { id: "backlog", level: "global", ok: result.status === 0, detail: result.status === 0 ? (result.stdout.split(/\r?\n/).filter(Boolean).at(-1) ?? "") : result.stderr.split(/\r?\n/).filter(Boolean).slice(0, 3).join("; ").slice(0, 400) };
-  },
-  policyParity: () => {
-    const result = runCmd("node", ["scripts/claude/validate-policy-parity.mjs"]);
-    return { id: "policy-parity", level: "global", ok: result.status === 0, detail: result.status === 0 ? (result.stdout.split(/\r?\n/).filter(Boolean).at(-1) ?? "") : result.stderr.split(/\r?\n/).filter(Boolean).slice(0, 3).join("; ").slice(0, 400) };
-  },
-  tokenParity: () => {
-    const result = runCmd("node", ["scripts/claude/validate-token-parity.mjs"]);
-    return { id: "token-parity", level: "global", ok: result.status === 0, detail: result.status === 0 ? (result.stdout.split(/\r?\n/).filter(Boolean).at(-1) ?? "") : result.stderr.split(/\r?\n/).filter(Boolean).slice(0, 3).join("; ").slice(0, 400) };
-  },
-  notificationParity: () => {
-    const result = runCmd("node", ["scripts/claude/validate-notification-parity.mjs"]);
-    return { id: "notification-parity", level: "global", ok: result.status === 0, detail: result.status === 0 ? (result.stdout.split(/\r?\n/).filter(Boolean).at(-1) ?? "") : result.stderr.split(/\r?\n/).filter(Boolean).slice(0, 3).join("; ").slice(0, 400) };
-  },
+  skills: validatorCheck("skills", "validate-skills.mjs"),
+  subagents: validatorCheck("subagents", "validate-subagents.mjs"),
+  backlog: validatorCheck("backlog", "validate-backlog.mjs"),
+  policyParity: validatorCheck("policy-parity", "validate-policy-parity.mjs"),
+  tokenParity: validatorCheck("token-parity", "validate-token-parity.mjs"),
+  notificationParity: validatorCheck("notification-parity", "validate-notification-parity.mjs"),
   runtimeWritable: (root = process.cwd()) => {
     try {
       const probe = path.join(root, ".claude", "runtime", `.write-probe-${process.pid}`);

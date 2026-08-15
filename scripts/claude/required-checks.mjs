@@ -13,32 +13,27 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+// The test files are read from disk rather than listed. A hand-written list
+// silently lost three of them once (preflight, sanitize-secrets and the
+// checkpoint-work hook ran nowhere while passing), and a list that can go
+// stale needs a test to catch it going stale. Reading the directory makes
+// the omission impossible instead of merely detectable.
+const TOOLCHAIN_TEST_DIRS = ["scripts/claude", ".claude/hooks"];
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+const toolchainTestCommands = TOOLCHAIN_TEST_DIRS.flatMap((dir) =>
+  fs
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Both directories are literals above.
+    .readdirSync(path.join(repoRoot, dir))
+    .filter((name) => name.endsWith(".test.mjs"))
+    .sort()
+    .map((name) => `node ${dir}/${name}`),
+);
+
 const GATES = {
   automation: [
-    "node scripts/claude/check-pr-content.test.mjs",
-    "node scripts/claude/validate-skills.test.mjs",
-    "node scripts/claude/validate-subagents.test.mjs",
-    "node scripts/claude/validate-backlog.test.mjs",
-    "node scripts/claude/verify-evidence.test.mjs",
-    "node scripts/claude/validate-commission-rate.test.mjs",
-    "node scripts/claude/required-checks.test.mjs",
-    "node scripts/claude/diagnose-playwright-mcp.test.mjs",
-    "node scripts/claude/dev-env.test.mjs",
-    "node scripts/claude/web-e2e.test.mjs",
-    "node scripts/claude/validate-policy-parity.test.mjs",
-    "node scripts/claude/validate-token-parity.test.mjs",
-    "node scripts/claude/validate-notification-parity.test.mjs",
-    "node scripts/claude/validate-notification-channel-parity.test.mjs",
-    "node scripts/claude/validate-print-template-parity.test.mjs",
-    "node scripts/claude/validate-no-em-dash.test.mjs",
-    "node scripts/claude/preflight.test.mjs",
-    "node scripts/claude/sanitize-secrets.test.mjs",
-    "node scripts/claude/lan-proxy.test.mjs",
-    "node scripts/claude/measure-path-budgets.test.mjs",
-    "node scripts/claude/android-drive.test.mjs",
-    "node .claude/hooks/checkpoint-work.test.mjs",
-    "node .claude/hooks/language-guard.test.mjs",
-    "node .claude/hooks/pr-policy-guard.test.mjs",
+    ...toolchainTestCommands,
     "node scripts/claude/validate-skills.mjs",
     "node scripts/claude/validate-subagents.mjs",
     "node scripts/claude/validate-backlog.mjs",

@@ -102,19 +102,27 @@ check("findTaskRow returns null for missing task", findTaskRow(rows, "L26-NOPE-0
 // `--task "L26-.*"` used to reach RegExp unescaped and match the first row.
 check("findTaskRow does not treat the task id as a pattern", findTaskRow(rows, "L26-.*") === null, String(findTaskRow(rows, "L26-.*")));
 
-// The automation gate is a hand-maintained list, so a new toolchain test used to
-// fall out of it in silence: three of them (preflight, sanitize-secrets and the
-// checkpoint-work hook) were never run by anything despite passing. Reading the
-// directories makes the omission fail here instead of going unnoticed.
+// The gate reads its test commands off disk, so "a new tool is missing from the
+// list" cannot happen any more and asserting it would only compare a directory
+// with itself. What can still break is the reader: a wrong path or a wrong
+// suffix would quietly hand back an empty gate that passes everything.
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const testFilesOnDisk = [["scripts/claude"], [".claude/hooks"]].flatMap(([dir]) =>
-  fs.readdirSync(path.join(repoRoot, dir))
-    .filter((name) => name.endsWith(".test.mjs"))
-    .map((name) => `${dir}/${name}`),
-);
 const automationGate = requiredChecksForFiles(["scripts/claude/preflight.mjs"]).gates.automation;
-const missing = testFilesOnDisk.filter((file) => !automationGate.some((command) => command.includes(file)));
-check("every toolchain test file is listed in the automation gate", missing.length === 0, missing.join(", "));
+const toolchainTestCount = [["scripts/claude"], [".claude/hooks"]].reduce(
+  (total, [dir]) =>
+    total +
+    fs.readdirSync(path.join(repoRoot, dir)).filter((name) => name.endsWith(".test.mjs")).length,
+  0,
+);
+check("the automation gate finds the toolchain tests at all", toolchainTestCount >= 20, String(toolchainTestCount));
+check(
+  "the automation gate runs every test it found plus the validators",
+  automationGate.filter((command) => command.includes(".test.mjs")).length === toolchainTestCount,
+);
+check(
+  "the automation gate still runs the validators themselves",
+  automationGate.some((command) => command.endsWith("validate-backlog.mjs")),
+);
 
 // A nested `.claude/` is the agent toolchain, not the app it sits in.
 for (const file of ["apps/web/.claude/skills/x/SKILL.md", "apps/mobile/.claude/skills/y/SKILL.md"]) {
