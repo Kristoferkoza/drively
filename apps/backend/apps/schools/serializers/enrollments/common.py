@@ -1,4 +1,4 @@
-from ..common import serializers
+from rest_framework import serializers
 
 
 def format_enrollment_eligibility_error(eligibility):

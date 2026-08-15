@@ -1,13 +1,8 @@
+from rest_framework import serializers
+
+from ..models import CourseEnrollment, CourseExam, CourseExamKind, CourseExamStatus, CourseExamType
 from ..presenters.users import get_user_display_name
 from ..services.readiness import get_exam_display_label, sync_readiness_from_exam
-from .common import (
-    CourseEnrollment,
-    CourseExam,
-    CourseExamKind,
-    CourseExamStatus,
-    CourseExamType,
-    serializers,
-)
 
 
 class CourseExamSerializer(serializers.ModelSerializer):

@@ -1,12 +1,9 @@
+from rest_framework import serializers
+
+from apps.licensing.models import LicenseCategory
 from apps.schools.service_pricing import normalize_school_service_discount_rules
 
-from .common import (
-    LicenseCategory,
-    SchoolService,
-    SchoolServiceFulfillmentType,
-    SchoolServiceType,
-    serializers,
-)
+from ..models import SchoolService, SchoolServiceFulfillmentType, SchoolServiceType
 
 
 class SchoolServiceManagementSerializer(serializers.ModelSerializer):

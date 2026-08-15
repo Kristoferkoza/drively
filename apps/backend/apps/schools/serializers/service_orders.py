@@ -1,11 +1,12 @@
-from ..services.lessons import get_bookable_driving_hour_units
-from .common import (
+from rest_framework import serializers
+
+from ..models import (
     DrivingHourBalance,
     SchoolServiceOrder,
     SchoolServiceOrderFulfillmentStatus,
     SchoolServiceOrderStatus,
-    serializers,
 )
+from ..services.lessons import get_bookable_driving_hour_units
 
 
 class DrivingHourBalanceSerializer(serializers.ModelSerializer):

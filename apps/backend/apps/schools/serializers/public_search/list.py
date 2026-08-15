@@ -1,22 +1,23 @@
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
 
 from apps.licensing.serializers import LicenseEligibilitySerializer
 
-from ...models import CourseOfferPriceSource, polish_slugify
+from ...models import (
+    CourseOfferPriceSource,
+    DrivingSchool,
+    SchoolCourseOffer,
+    SchoolCourseTheoryOption,
+    SchoolCourseVariant,
+    polish_slugify,
+)
 from ...selectors.course_offers import get_seats_left
 from ...selectors.pass_rate import (
     get_public_pass_rate,
     get_public_pass_rate_sample_size,
 )
 from ...services.offer_verification import is_offer_comparable
-from ..common import (
-    DrivingSchool,
-    SchoolCourseOffer,
-    SchoolCourseTheoryOption,
-    SchoolCourseVariant,
-    serializers,
-)
 from .common import (
     build_public_offer_requirements,
     build_public_school_distance,

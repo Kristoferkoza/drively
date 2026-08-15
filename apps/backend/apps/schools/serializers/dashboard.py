@@ -1,7 +1,8 @@
 from django.utils import timezone
+from rest_framework import serializers
 
+from ..models import CourseEnrollment, InstructorAssignmentProposal
 from ..presenters.users import get_user_display_name
-from .common import CourseEnrollment, InstructorAssignmentProposal, serializers
 from .lessons import DrivingLessonSerializer
 from .students import SchoolStudentWaitingInstructorItemSerializer
 

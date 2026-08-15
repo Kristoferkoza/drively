@@ -1,11 +1,8 @@
+from rest_framework import serializers
+
+from ...models import CourseDocument, CourseDocumentAttachment
 from ...presenters.users import get_user_display_name
-from ..common import (
-    CourseDocument,
-    CourseDocumentAttachment,
-    get_course_document_meta,
-    get_required_course_document_types,
-    serializers,
-)
+from ...services.readiness import get_course_document_meta, get_required_course_document_types
 
 
 class CourseDocumentAttachmentSerializer(serializers.ModelSerializer):

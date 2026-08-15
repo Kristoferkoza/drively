@@ -1,16 +1,17 @@
 """Serializers and builders for the school student operational timeline."""
 
-from ..models import CourseInstructorAssignmentHistoryAction
-from ..presenters.users import get_membership_display_name, get_user_display_name
-from ..services.readiness import get_course_document_meta, get_exam_display_label
-from .common import (
+from django.utils import timezone
+from rest_framework import serializers
+
+from ..models import (
     CourseDocumentStatus,
     CourseExamStatus,
+    CourseInstructorAssignmentHistoryAction,
     CoursePaymentStatus,
     DrivingLessonStatus,
-    serializers,
-    timezone,
 )
+from ..presenters.users import get_membership_display_name, get_user_display_name
+from ..services.readiness import get_course_document_meta, get_exam_display_label
 
 MAX_STUDENT_TIMELINE_ITEMS = 20
 

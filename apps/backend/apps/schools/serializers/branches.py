@@ -1,7 +1,8 @@
 """Branch (oddział) serializers for the settings panel (UST-02)."""
 
+from rest_framework import serializers
+
 from ..models import Branch
-from .common import serializers
 
 
 class SchoolBranchSerializer(serializers.ModelSerializer):

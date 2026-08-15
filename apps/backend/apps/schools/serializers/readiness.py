@@ -1,8 +1,7 @@
+from rest_framework import serializers
+
+from ..models import CourseRequirementStatus
 from ..services.readiness import update_manual_readiness
-from .common import (
-    CourseRequirementStatus,
-    serializers,
-)
 from .documents import CourseDocumentSerializer
 
 

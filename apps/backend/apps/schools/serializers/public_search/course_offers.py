@@ -1,9 +1,7 @@
+from rest_framework import serializers
+
+from ...models import SchoolCourseOffer, SchoolServicePurchaseContext
 from ...selectors.course_offers import get_seats_left
-from ..common import (
-    SchoolCourseOffer,
-    SchoolServicePurchaseContext,
-    serializers,
-)
 from .common import build_public_offer_requirements
 from .list import (
     PublicCourseTheoryOptionSerializer,

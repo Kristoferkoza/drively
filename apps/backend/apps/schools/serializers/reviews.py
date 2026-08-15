@@ -1,13 +1,10 @@
+from django.utils import timezone
+from rest_framework import serializers
+
+from apps.licensing.models import LicenseCategory
+
+from ..models import CourseEnrollmentStatus, DrivingLessonStatus, SchoolReview, SchoolReviewStatus
 from ..presenters.users import get_public_author_name
-from .common import (
-    CourseEnrollmentStatus,
-    DrivingLessonStatus,
-    LicenseCategory,
-    SchoolReview,
-    SchoolReviewStatus,
-    serializers,
-    timezone,
-)
 
 
 class SchoolReviewSerializer(serializers.ModelSerializer):

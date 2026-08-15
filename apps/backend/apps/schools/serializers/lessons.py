@@ -1,12 +1,10 @@
 from datetime import timedelta
 
+from django.utils import timezone
+from rest_framework import serializers
+
+from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
-from .common import (
-    DrivingLesson,
-    DrivingLessonStatus,
-    serializers,
-    timezone,
-)
 
 
 class DrivingLessonSerializer(serializers.ModelSerializer):

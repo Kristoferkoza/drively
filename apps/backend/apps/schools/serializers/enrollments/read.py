@@ -1,14 +1,11 @@
+from django.utils import timezone
+from rest_framework import serializers
+
+from ...models import CourseEnrollment, DrivingLesson, DrivingLessonStatus
 from ...services.course_chat import _get_last_read_at, _unread_filter
 from ...services.lessons import (
     get_scheduled_course_practice_units,
     get_used_course_practice_units,
-)
-from ..common import (
-    CourseEnrollment,
-    DrivingLesson,
-    DrivingLessonStatus,
-    serializers,
-    timezone,
 )
 from ..exams import CourseExamSerializer
 from ..instructor_proposals import InstructorAssignmentProposalSerializer

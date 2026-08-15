@@ -1,4 +1,7 @@
-from ..common import build_eligibility, serializers, timezone
+from django.utils import timezone
+from rest_framework import serializers
+
+from apps.licensing.services import build_eligibility
 
 
 def build_public_school_location(school):

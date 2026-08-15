@@ -1,5 +1,7 @@
-from ...permissions import has_school_permission
-from ..common import WORK_PERMISSION_LABELS, SchoolStaffMembership, serializers
+from rest_framework import serializers
+
+from ...models import SchoolStaffMembership
+from ...permissions import WORK_PERMISSION_LABELS, has_school_permission
 from .read import CourseEnrollmentSerializer
 
 

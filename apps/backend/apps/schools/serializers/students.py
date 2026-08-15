@@ -1,16 +1,18 @@
-from ..models import DataSensitivity, SchoolStaffMembershipStatus
-from ..presenters.users import get_user_display_name
-from ..sensitivity import can_read_sensitivity
-from .common import (
+from rest_framework import serializers
+
+from ..models import (
     CourseDocumentStatus,
     CourseEnrollment,
     CourseInstructorAssignmentHistory,
     CourseRequirementStatus,
+    DataSensitivity,
     InstructorAssignmentProposalReason,
     InstructorAssignmentProposalStatus,
-    get_required_course_document_types,
-    serializers,
+    SchoolStaffMembershipStatus,
 )
+from ..presenters.users import get_user_display_name
+from ..sensitivity import can_read_sensitivity
+from ..services.readiness import get_required_course_document_types
 from .documents import CourseDocumentSerializer
 from .enrollments.instructors import get_enrollment_instructor_payload
 from .exams import CourseExamSerializer

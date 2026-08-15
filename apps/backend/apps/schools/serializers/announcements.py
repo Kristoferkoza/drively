@@ -1,10 +1,8 @@
+from django.utils import timezone
+from rest_framework import serializers
+
+from ..models import SchoolAnnouncement, SchoolAnnouncementVisibility
 from ..presenters.users import get_user_display_name
-from .common import (
-    SchoolAnnouncement,
-    SchoolAnnouncementVisibility,
-    serializers,
-    timezone,
-)
 
 
 class SchoolAnnouncementSerializer(serializers.ModelSerializer):

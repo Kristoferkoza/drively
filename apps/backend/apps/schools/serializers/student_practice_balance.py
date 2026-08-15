@@ -1,13 +1,9 @@
 from decimal import Decimal
 
 from django.db.models import Sum
+from rest_framework import serializers
 
-from .common import (
-    DrivingHourBalance,
-    DrivingHourBalanceStatus,
-    DrivingLessonStatus,
-    serializers,
-)
+from ..models import DrivingHourBalance, DrivingHourBalanceStatus, DrivingLessonStatus
 
 
 class SchoolStudentAdditionalHourBalanceSerializer(serializers.Serializer):

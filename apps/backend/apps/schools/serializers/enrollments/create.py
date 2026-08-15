@@ -1,29 +1,31 @@
 from django.db import transaction
+from django.utils import timezone
+from rest_framework import serializers
 
 from apps.common.db_scope import set_current_user
+from apps.licensing.services import build_eligibility
 from apps.payments.checkouts import (
     create_course_enrollment_checkout,
     normalize_payment_scenario,
 )
 from apps.payments.choices import PaymentScenario
 
-from ...models import CoursePayment, SchoolCourseOffer, SchoolStaffMembershipStatus
-from ...presenters.users import get_user_display_name
-from ...selectors.course_offers import count_taken_seats
-from ...services.readiness import sync_required_course_documents
-from ..common import (
+from ...models import (
     CourseEnrollment,
     CourseEnrollmentSource,
     CourseEnrollmentStatus,
+    CoursePayment,
     CoursePaymentStatus,
     CourseTheoryMode,
+    SchoolCourseOffer,
     SchoolCourseTheoryOption,
     SchoolService,
     SchoolServicePurchaseContext,
-    build_eligibility,
-    serializers,
-    timezone,
+    SchoolStaffMembershipStatus,
 )
+from ...presenters.users import get_user_display_name
+from ...selectors.course_offers import count_taken_seats
+from ...services.readiness import sync_required_course_documents
 from .common import format_enrollment_eligibility_error
 from .read import CourseEnrollmentSerializer
 

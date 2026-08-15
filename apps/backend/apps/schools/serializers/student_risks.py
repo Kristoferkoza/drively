@@ -2,18 +2,18 @@
 
 from datetime import timedelta
 
-from .common import (
+from django.utils import timezone
+from rest_framework import serializers
+
+from ..models import (
     CourseDocumentStatus,
     CourseExamStatus,
     CourseExamType,
     CoursePaymentStatus,
     DrivingLessonStatus,
     InstructorAssignmentProposalStatus,
-    get_course_document_meta,
-    get_required_course_document_types,
-    serializers,
-    timezone,
 )
+from ..services.readiness import get_course_document_meta, get_required_course_document_types
 
 
 class SchoolStudentRiskSerializer(serializers.Serializer):

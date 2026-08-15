@@ -1,13 +1,12 @@
+from rest_framework import serializers
+
 from ..capabilities import resolve_capabilities
+from ..models import SchoolStaffMembership
 from ..modules import resolve_school_modules
 from ..permissions import resolve_role_attributes, resolve_role_label
 from ..selectors.pass_rate import get_school_practical_exam_pass_rate
 from ..selectors.review_stats import get_public_review_stats
-from .common import (
-    SchoolStaffMembership,
-    WorkPermissionsSerializerMixin,
-    serializers,
-)
+from .work_permissions import WorkPermissionsSerializerMixin
 
 
 class ResolvedAuthorizationSerializerMixin(WorkPermissionsSerializerMixin):

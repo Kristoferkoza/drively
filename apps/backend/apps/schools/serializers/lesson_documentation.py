@@ -1,5 +1,8 @@
 from decimal import Decimal
 
+from django.utils import timezone
+from rest_framework import serializers
+
 from ..models import (
     LessonDocumentationAuditLog,
     LessonEntryAmendment,
@@ -9,7 +12,6 @@ from ..models import (
     LessonTeachingNoteVisibility,
 )
 from ..presenters.users import get_user_display_name
-from .common import serializers, timezone
 
 
 class LessonDocumentationLessonSerializer(serializers.Serializer):

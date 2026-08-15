@@ -1,12 +1,13 @@
-from ...permissions import WORK_PERMISSION_PRESETS
-from ..common import (
+from rest_framework import serializers
+
+from ...models import (
     DrivingSchool,
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
-    serializers,
 )
+from ...permissions import WORK_PERMISSION_PRESETS
 
 
 class SchoolStaffJoinRequestApproveSerializer(serializers.Serializer):

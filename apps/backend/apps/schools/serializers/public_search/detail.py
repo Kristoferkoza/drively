@@ -1,13 +1,14 @@
-from ...models import polish_slugify
-from ...selectors.pass_rate import get_public_pass_rate
-from ...selectors.services import user_has_school_course
-from ..common import (
+from rest_framework import serializers
+
+from ...models import (
     DrivingSchool,
     SchoolReviewStatus,
     SchoolVehicle,
     SchoolVehicleStatus,
-    serializers,
+    polish_slugify,
 )
+from ...selectors.pass_rate import get_public_pass_rate
+from ...selectors.services import user_has_school_course
 from .common import build_public_school_location
 from .list import PublicCourseOfferPreviewSerializer
 from .reviews import PublicReviewSerializer
@@ -107,9 +108,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     def get_reviews(self, school):
         reviews = school.reviews.filter(
             status=SchoolReviewStatus.PUBLIC,
-        ).select_related(
-            "category"
-        )[:5]
+        ).select_related("category")[:5]
         return PublicReviewSerializer(reviews, many=True).data
 
     def get_courses(self, school):

@@ -1,8 +1,11 @@
 from pathlib import Path
 
+from django.utils import timezone
+from rest_framework import serializers
+
+from ...models import CourseDocumentStatus
 from ...services.documents import attach_course_document_file
 from ...services.readiness import sync_readiness_from_document
-from ..common import CourseDocumentStatus, serializers, timezone
 
 MAX_DOCUMENT_UPLOAD_SIZE = 10 * 1024 * 1024
 ALLOWED_DOCUMENT_UPLOAD_EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png", ".webp"}

@@ -1,6 +1,7 @@
+from rest_framework import serializers
+
 from ..models import TheoryAttendanceStatus
 from ..presenters.users import get_user_display_name
-from .common import serializers
 
 
 class TheorySessionInstructorSerializer(serializers.Serializer):

@@ -1,4 +1,6 @@
-from ..common import SchoolService, SchoolServicePurchaseContext, serializers
+from rest_framework import serializers
+
+from ...models import SchoolService, SchoolServicePurchaseContext
 
 
 def public_service_matches_category(service, category_code: str) -> bool:

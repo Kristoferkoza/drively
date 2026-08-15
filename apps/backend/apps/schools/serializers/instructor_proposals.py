@@ -1,10 +1,10 @@
 """Serializers for instructor assignment proposal workflows."""
 
 from django.utils import timezone
+from rest_framework import serializers
 
-from ..models import InstructorAssignmentProposalStatus
+from ..models import InstructorAssignmentProposal, InstructorAssignmentProposalStatus
 from ..presenters.users import get_membership_display_name, get_user_display_name
-from .common import InstructorAssignmentProposal, serializers
 
 
 class InstructorAssignmentProposalSerializer(serializers.ModelSerializer):

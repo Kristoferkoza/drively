@@ -1,7 +1,14 @@
+from rest_framework import serializers
+
+from apps.licensing.models import LicenseCategory
+
 from ..models import (
     CourseOfferPriceSource,
     CourseOfferScopeItem,
+    CourseOfferVariantType,
+    SchoolCourseOffer,
     SchoolCourseOfferScope,
+    SchoolCourseVariant,
 )
 from ..presenters.users import get_user_display_name
 from ..selectors.course_offers import count_taken_seats
@@ -10,13 +17,6 @@ from ..services.offer_verification import (
     collect_verification_reset_fields,
     is_offer_comparable,
     sync_offer_scope,
-)
-from .common import (
-    CourseOfferVariantType,
-    LicenseCategory,
-    SchoolCourseOffer,
-    SchoolCourseVariant,
-    serializers,
 )
 
 

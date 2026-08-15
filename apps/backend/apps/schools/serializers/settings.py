@@ -1,7 +1,9 @@
+from rest_framework import serializers
+
 from apps.common.throttling import get_throttle_status
 
+from ..models import DrivingSchool, SchoolStaffMembershipStatus
 from ..throttling import build_school_media_throttle_ident
-from .common import DrivingSchool, SchoolStaffMembershipStatus, serializers
 
 
 class SchoolSettingsDataSerializer(serializers.ModelSerializer):

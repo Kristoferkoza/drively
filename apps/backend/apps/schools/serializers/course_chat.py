@@ -1,7 +1,8 @@
 """Course chat API serializers (student <-> school)."""
 
+from rest_framework import serializers
+
 from ..services.course_chat import COURSE_CHAT_MESSAGE_MAX_LENGTH
-from .common import serializers
 
 
 class CourseChatMessageSerializer(serializers.Serializer):

@@ -1,4 +1,5 @@
-from .common import serializers
+from rest_framework import serializers
+
 from .document_templates import DocumentTemplateSerializer
 
 

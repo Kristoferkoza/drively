@@ -1,5 +1,6 @@
+from rest_framework import serializers
+
 from ..presenters.users import get_user_display_name
-from .common import serializers
 from .document_templates import DocumentTemplateSerializer
 
 

@@ -1,5 +1,6 @@
+from rest_framework import serializers
+
 from ..models import CourseClosureReason
-from .common import serializers
 
 
 class CourseClosureReasonOptionSerializer(serializers.Serializer):

@@ -1,10 +1,8 @@
-from .common import (
-    LicenseCategory,
-    SchoolVehicle,
-    SchoolVehicleStatus,
-    VehicleTransmission,
-    serializers,
-)
+from rest_framework import serializers
+
+from apps.licensing.models import LicenseCategory
+
+from ..models import SchoolVehicle, SchoolVehicleStatus, VehicleTransmission
 
 
 class SchoolVehicleSerializer(serializers.ModelSerializer):

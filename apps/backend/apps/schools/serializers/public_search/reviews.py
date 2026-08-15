@@ -1,4 +1,6 @@
-from ..common import SchoolReview, serializers
+from rest_framework import serializers
+
+from ...models import SchoolReview
 
 
 class PublicReviewSerializer(serializers.ModelSerializer):

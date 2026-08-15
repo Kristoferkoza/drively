@@ -1,4 +1,4 @@
-from .common import serializers
+from rest_framework import serializers
 
 
 class TheoryPracticeAttemptSerializer(serializers.Serializer):

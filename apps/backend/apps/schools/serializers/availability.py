@@ -1,7 +1,9 @@
-from datetime import timedelta
+from datetime import time, timedelta
+
+from django.utils import timezone
+from rest_framework import serializers
 
 from ..presenters.availability import WEEKDAY_KEYS
-from .common import serializers, time, timezone
 
 
 class AvailabilityWriteSerializer(serializers.Serializer):

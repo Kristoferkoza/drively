@@ -1,16 +1,17 @@
-from ...permissions import WORK_PERMISSION_PRESETS, normalize_work_permissions
-from ...presenters.availability import build_date_exceptions, build_weekly_availability
-from ...presenters.users import get_user_display_name
-from ..common import (
+from rest_framework import serializers
+
+from ...models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
     DrivingLessonStatus,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
-    WorkPermissionsSerializerMixin,
-    serializers,
 )
+from ...permissions import WORK_PERMISSION_PRESETS, normalize_work_permissions
+from ...presenters.availability import build_date_exceptions, build_weekly_availability
+from ...presenters.users import get_user_display_name
 from ..lessons import DrivingLessonSerializer
+from ..work_permissions import WorkPermissionsSerializerMixin
 
 
 class SchoolStaffMemberSerializer(
