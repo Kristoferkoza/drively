@@ -1,4 +1,4 @@
-export interface SchoolReviewsParams {
+export type SchoolReviewsParams = {
     search?: string;
     status?: string;
     rating?: string;
@@ -6,4 +6,4 @@ export interface SchoolReviewsParams {
     sortBy?: string;
     limit?: number;
     offset?: number;
-}
+};

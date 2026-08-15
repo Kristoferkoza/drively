@@ -1,8 +1,8 @@
-export interface SchoolDocumentsParams {
+export type SchoolDocumentsParams = {
     search?: string;
     category?: string;
     type?: string;
     status?: string;
     limit: number;
     offset: number;
-}
+};

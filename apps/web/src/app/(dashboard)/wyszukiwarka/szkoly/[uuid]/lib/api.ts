@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { query, type QueryParams } from '@/server';
+import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import type { PublicSchoolReviewsParams } from '../opinie/lib/types';
@@ -21,22 +21,6 @@ export const getSchoolDetails = async (
     );
 };
 
-const buildPublicReviewListParams = ({
-    search,
-    rating,
-    category,
-    sortBy,
-    limit,
-    offset,
-}: PublicSchoolReviewsParams): QueryParams => ({
-    search,
-    rating,
-    category,
-    sortBy,
-    limit,
-    offset,
-});
-
 export const getPublicSchoolReviews = async (
     uuid: string,
     params: PublicSchoolReviewsParams,
@@ -45,7 +29,7 @@ export const getPublicSchoolReviews = async (
         schoolsApiPaths.publicSchoolReviews.format({ schoolUuid: uuid }),
         publicReviewsResponseSchema,
         {
-            params: buildPublicReviewListParams(params),
+            params,
             nullableStatuses: [401, 403, 404],
         },
     );

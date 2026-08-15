@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { query, queryRequired, type QueryParams } from '@/server';
+import { query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -13,26 +13,6 @@ import {
 } from './schemas';
 import type { StaffListParams } from './types';
 
-const buildStaffListParams = ({
-    search,
-    role,
-    sortBy,
-    status,
-    access,
-    branch,
-    limit,
-    offset,
-}: StaffListParams): QueryParams => ({
-    search,
-    role,
-    sortBy,
-    status,
-    access,
-    branch,
-    limit,
-    offset,
-});
-
 export const getSchoolStaff = async (
     schoolSlug: string,
     params: StaffListParams,
@@ -40,7 +20,7 @@ export const getSchoolStaff = async (
     return queryRequired(
         schoolsApiPaths.membershipStaff.format({ schoolSlug }),
         staffSchema,
-        { params: buildStaffListParams(params) },
+        { params },
     );
 };
 

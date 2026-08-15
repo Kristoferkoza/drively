@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { queryRequired, type QueryParams } from '@/server';
+import { queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -9,24 +9,6 @@ import {
 } from './schemas';
 import type { SchoolReviewsParams } from './types';
 
-const buildReviewListParams = ({
-    search,
-    status,
-    rating,
-    category,
-    sortBy,
-    limit,
-    offset,
-}: SchoolReviewsParams): QueryParams => ({
-    search,
-    status,
-    rating,
-    category,
-    sortBy,
-    limit,
-    offset,
-});
-
 export const getSchoolReviews = async (
     schoolSlug: string,
     params: SchoolReviewsParams,
@@ -34,6 +16,6 @@ export const getSchoolReviews = async (
     return queryRequired(
         schoolsApiPaths.membershipReviews.format({ schoolSlug }),
         schoolReviewsResponseSchema,
-        { params: buildReviewListParams(params) },
+        { params },
     );
 };

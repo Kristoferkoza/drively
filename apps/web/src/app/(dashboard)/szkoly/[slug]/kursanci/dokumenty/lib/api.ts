@@ -4,7 +4,7 @@ import {
     parseApiMutationResponse,
     type ApiMutationResult,
 } from '@/lib/api-errors';
-import { api, queryRequired, type QueryParams } from '@/server';
+import { api, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -16,22 +16,6 @@ import {
 } from './schemas';
 import type { SchoolDocumentsParams } from './types';
 
-const buildSchoolDocumentsParams = ({
-    search,
-    category,
-    type,
-    status,
-    limit,
-    offset,
-}: SchoolDocumentsParams): QueryParams => ({
-    search,
-    category,
-    type,
-    status,
-    limit,
-    offset,
-});
-
 export const getSchoolCourseDocuments = async (
     schoolSlug: string,
     params: SchoolDocumentsParams,
@@ -39,7 +23,7 @@ export const getSchoolCourseDocuments = async (
     return queryRequired(
         schoolsApiPaths.membershipDocuments.format({ schoolSlug }),
         rawSchoolCourseDocumentListResponseSchema,
-        { params: buildSchoolDocumentsParams(params) },
+        { params },
     );
 };
 

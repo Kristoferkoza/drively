@@ -1,4 +1,4 @@
-export interface StaffListParams {
+export type StaffListParams = {
     search?: string;
     role?: string;
     sortBy?: string;
@@ -8,4 +8,4 @@ export interface StaffListParams {
     branch?: string;
     limit: number;
     offset: number;
-}
+};

@@ -11,34 +11,10 @@ import {
     type CourseExamListResponse,
     type CourseExamWriteInput,
 } from '@/lib/course-exams/schemas';
-import { api, queryRequired, type QueryParams } from '@/server';
+import { api, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import type { SchoolCourseExamsParams } from './types';
-
-const buildSchoolCourseExamsParams = ({
-    search,
-    category,
-    examKind,
-    examType,
-    status,
-    scheduledFrom,
-    scheduledTo,
-    sortBy,
-    limit,
-    offset,
-}: SchoolCourseExamsParams): QueryParams => ({
-    search,
-    category,
-    examKind,
-    examType,
-    status,
-    scheduledFrom,
-    scheduledTo,
-    sortBy,
-    limit,
-    offset,
-});
 
 export const getSchoolCourseExams = async (
     schoolSlug: string,
@@ -47,7 +23,7 @@ export const getSchoolCourseExams = async (
     return queryRequired(
         schoolsApiPaths.membershipExams.format({ schoolSlug }),
         rawCourseExamListResponseSchema,
-        { params: buildSchoolCourseExamsParams(params) },
+        { params },
     );
 };
 

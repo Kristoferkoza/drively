@@ -114,15 +114,10 @@ export const getMyCourse = cache(
         ),
 );
 
-interface MyCourseCalendarRangeParams {
+type MyCourseCalendarRangeParams = {
     dateFrom: string;
     dateTo: string;
-}
-
-const buildMyCourseCalendarRangeParams = ({
-    dateFrom,
-    dateTo,
-}: MyCourseCalendarRangeParams): QueryParams => ({ dateFrom, dateTo });
+};
 
 export const getMyCourseCalendarRange = async (
     uuid: string,
@@ -132,7 +127,7 @@ export const getMyCourseCalendarRange = async (
         myCoursesApiPaths.calendarRange.format({ courseUuid: uuid }),
         rawStudentCalendarRangeSchema,
         {
-            params: buildMyCourseCalendarRangeParams(params),
+            params,
             nullableStatuses: [400, 401, 403, 404],
         },
     );

@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { query, type QueryParams } from '@/server';
+import { query } from '@/server';
 import { userCalendarApiPaths } from '@/server/api-paths/user-calendar';
 
 import {
@@ -8,18 +8,10 @@ import {
     type UserCalendarRange,
 } from '../calendar/global-calendar-schemas';
 
-interface UserCalendarRangeParams {
+type UserCalendarRangeParams = {
     dateFrom: string;
     dateTo: string;
-}
-
-const buildParams = ({
-    dateFrom,
-    dateTo,
-}: UserCalendarRangeParams): QueryParams => ({
-    dateFrom,
-    dateTo,
-});
+};
 
 export const getUserCalendarRange = async (
     params: UserCalendarRangeParams,
@@ -35,7 +27,7 @@ export const getUserCalendarRange = async (
         userCalendarApiPaths.range.format(),
         rawUserCalendarRangeSchema,
         {
-            params: buildParams(params),
+            params,
             fallback,
             fallbackStatuses: [401, 403],
         },

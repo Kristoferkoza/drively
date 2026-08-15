@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { api, queryRequired, type QueryParams } from '@/server';
+import { api, queryRequired } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import {
@@ -12,21 +12,11 @@ import {
     type NotificationsResponse,
 } from './schemas';
 
-interface NotificationsParams {
+type NotificationsParams = {
     status?: string;
     limit: number;
     offset: number;
-}
-
-const buildNotificationsParams = ({
-    status,
-    limit,
-    offset,
-}: NotificationsParams): QueryParams => ({
-    status,
-    limit,
-    offset,
-});
+};
 
 export const getMyNotifications = async (
     params: NotificationsParams,
@@ -34,7 +24,7 @@ export const getMyNotifications = async (
     return queryRequired(
         authApiPaths.notifications.format(),
         notificationsResponseSchema,
-        { params: buildNotificationsParams(params) },
+        { params },
     );
 };
 

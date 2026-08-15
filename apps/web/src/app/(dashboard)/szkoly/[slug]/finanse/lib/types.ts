@@ -1,4 +1,4 @@
-export interface SchoolFinanceParams {
+export type SchoolFinanceParams = {
     search?: string;
     category?: string;
     status?: string;
@@ -6,4 +6,4 @@ export interface SchoolFinanceParams {
     dateTo?: string;
     limit?: number;
     offset?: number;
-}
+};

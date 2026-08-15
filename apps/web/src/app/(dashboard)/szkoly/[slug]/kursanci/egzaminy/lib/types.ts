@@ -1,4 +1,4 @@
-export interface SchoolCourseExamsParams {
+export type SchoolCourseExamsParams = {
     search?: string;
     category?: string;
     examKind?: string;
@@ -9,4 +9,4 @@ export interface SchoolCourseExamsParams {
     sortBy?: string;
     limit: number;
     offset: number;
-}
+};
