@@ -2,7 +2,6 @@ import type { SearchParams } from 'nuqs/server';
 
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import {
     getSchoolAccessOrForbidden,
@@ -10,7 +9,6 @@ import {
 } from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { FinancePaymentsPanel } from '../components/FinancePaymentsPanel';
-import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { getSchoolFinances } from '../lib/api';
 import { buildFinanceExportHref } from '../lib/export-href';
 import { loadSchoolFinancesSearchParams } from '../lib/searchParams';
@@ -65,17 +63,14 @@ const FinancePaymentsPage = async ({
     ]);
 
     return (
-        <FinancesAreaShell
-            schoolSlug={slug}
-            policy={toSchoolPolicy(access.schoolDetails)}
-        >
+        <>
             <FinancePaymentsPanel
                 payments={finances.payments}
                 paymentsTotalCount={finances.paymentsTotalCount}
                 categories={categories}
                 exportHref={buildFinanceExportHref(slug, parsedSearchParams)}
             />
-        </FinancesAreaShell>
+        </>
     );
 };
 

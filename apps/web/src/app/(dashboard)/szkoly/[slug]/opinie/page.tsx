@@ -1,11 +1,9 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
-import { ReviewsAreaShell } from './components/ReviewsAreaShell';
 import { ReviewsSection } from './components/ReviewsSection';
 import { ReviewsSummaryCards } from './components/ReviewsSummaryCards';
 import { getSchoolReviews } from './lib/api';
@@ -48,17 +46,14 @@ const ReviewsPage = async ({
     });
 
     return (
-        <ReviewsAreaShell
-            schoolSlug={slug}
-            policy={toSchoolPolicy(access.schoolDetails)}
-        >
+        <>
             <ReviewsSummaryCards summary={reviews.summary} />
             <ReviewsSection
                 reviews={reviews.items}
                 totalCount={reviews.totalCount}
                 summary={reviews.summary}
             />
-        </ReviewsAreaShell>
+        </>
     );
 };
 

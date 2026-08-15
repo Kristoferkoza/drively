@@ -1,7 +1,6 @@
 import { ForbiddenState } from '@/components/ForbiddenState';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { toSchoolPolicy } from '@/lib/work-permissions';
 import { isForbidden } from '@/server';
 
 import {
@@ -9,7 +8,6 @@ import {
     isSchoolAreaDenied,
 } from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
-import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { InstructorSettlementsCard } from '../components/settlements/InstructorSettlementsCard';
 import { getSchoolInstructorSettlements } from '../lib/api';
 
@@ -43,10 +41,7 @@ const FinanceInstructorPayoutsPage = async ({
     const settlements = await getSchoolInstructorSettlements(slug);
 
     return (
-        <FinancesAreaShell
-            schoolSlug={slug}
-            policy={toSchoolPolicy(access.schoolDetails)}
-        >
+        <>
             {isForbidden(settlements) ? (
                 // finances:view opens the page, but instructor payouts need the
                 // deeper rate/settlement access. A refusal is a forbidden state,
@@ -58,7 +53,7 @@ const FinanceInstructorPayoutsPage = async ({
             ) : (
                 <InstructorSettlementsCard settlements={settlements} />
             )}
-        </FinancesAreaShell>
+        </>
     );
 };
 

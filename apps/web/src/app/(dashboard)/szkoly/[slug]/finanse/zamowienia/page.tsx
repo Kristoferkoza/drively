@@ -9,14 +9,12 @@ import {
 } from '@/components/ui/card';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
-import { FinancesAreaShell } from '../components/FinancesAreaShell';
 import { ServiceOrdersSection } from './components/ServiceOrdersSection';
 import { getSchoolServiceOrders } from './lib/api';
 import { loadSchoolServiceOrdersSearchParams } from './lib/searchParams';
@@ -60,42 +58,36 @@ const SchoolServiceOrdersPage = async ({
     });
 
     return (
-        <FinancesAreaShell
-            schoolSlug={slug}
-            policy={toSchoolPolicy(access.schoolDetails)}
-        >
-            <div className="space-y-4">
-                <div className="space-y-1">
-                    <h2 className="font-heading text-xl font-bold tracking-tight">
-                        Zamówienia usług
-                    </h2>
-                    <p className="text-muted-foreground text-sm">
-                        Monitoruj opłacone usługi dodatkowe i zarządzaj ich
-                        realizacją operacyjną.
-                    </p>
-                </div>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Realizacja usług</CardTitle>
-                        <CardDescription>
-                            Status płatności jest niezależny od statusu
-                            realizacji. Usługi automatyczne, takie jak saldo
-                            godzin, mogą być oznaczone jako zrealizowane od razu
-                            po płatności.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <ServiceOrdersSection
-                            schoolSlug={slug}
-                            orders={ordersResponse.orders}
-                            ordersTotalCount={ordersResponse.ordersTotalCount}
-                            canManageFinances={access.canManageFinances}
-                        />
-                    </CardContent>
-                </Card>
+        <div className="space-y-4">
+            <div className="space-y-1">
+                <h2 className="font-heading text-xl font-bold tracking-tight">
+                    Zamówienia usług
+                </h2>
+                <p className="text-muted-foreground text-sm">
+                    Monitoruj opłacone usługi dodatkowe i zarządzaj ich
+                    realizacją operacyjną.
+                </p>
             </div>
-        </FinancesAreaShell>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Realizacja usług</CardTitle>
+                    <CardDescription>
+                        Status płatności jest niezależny od statusu realizacji.
+                        Usługi automatyczne, takie jak saldo godzin, mogą być
+                        oznaczone jako zrealizowane od razu po płatności.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ServiceOrdersSection
+                        schoolSlug={slug}
+                        orders={ordersResponse.orders}
+                        ordersTotalCount={ordersResponse.ordersTotalCount}
+                        canManageFinances={access.canManageFinances}
+                    />
+                </CardContent>
+            </Card>
+        </div>
     );
 };
 

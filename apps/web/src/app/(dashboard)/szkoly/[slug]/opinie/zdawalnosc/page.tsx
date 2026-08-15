@@ -1,14 +1,12 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
-import { ReviewsAreaShell } from '../components/ReviewsAreaShell';
 import { PassRateBreakdownSection } from './components/PassRateBreakdownSection';
 import { PassRateSummaryCards } from './components/PassRateSummaryCards';
 import { PracticalExamAttemptsSection } from './components/PracticalExamAttemptsSection';
@@ -47,10 +45,7 @@ const PassRatePage = async ({
     });
 
     return (
-        <ReviewsAreaShell
-            schoolSlug={slug}
-            policy={toSchoolPolicy(access.schoolDetails)}
-        >
+        <>
             <PassRateSummaryCards summary={practicalExamAttempts.summary} />
             <PassRateBreakdownSection
                 breakdown={practicalExamAttempts.breakdown}
@@ -60,7 +55,7 @@ const PassRatePage = async ({
                 summary={practicalExamAttempts.summary}
                 totalCount={practicalExamAttempts.totalCount}
             />
-        </ReviewsAreaShell>
+        </>
     );
 };
 

@@ -1,19 +1,17 @@
 import {
     PanelLoading,
     SkeletonCards,
-    SkeletonModuleHeader,
     SkeletonRows,
 } from '@/components/ui/skeleton';
 
 /**
  * The wait for this module, announced as "Wczytuję finanse szkoły".
  *
- * This module draws its own header and tabs inside the page, so both
- * disappear while it loads. The skeleton reserves their height.
+ * The header and tabs of this module live in its layout, so they stay put
+ * while the page loads and the skeleton covers the content only.
  */
 const Loading = () => (
     <PanelLoading label="Wczytuję finanse szkoły">
-        <SkeletonModuleHeader tabs={5} />
         <SkeletonCards />
         <SkeletonRows rows={6} />
     </PanelLoading>

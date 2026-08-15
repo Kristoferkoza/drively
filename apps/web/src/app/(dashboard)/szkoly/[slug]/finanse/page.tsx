@@ -1,10 +1,8 @@
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { FinanceOverviewPanel } from './components/FinanceOverviewPanel';
-import { FinancesAreaShell } from './components/FinancesAreaShell';
 import { ManagerialFinancePanel } from './components/ManagerialFinancePanel';
 import { getSchoolFinances, getSchoolManagerialFinance } from './lib/api';
 
@@ -39,13 +37,10 @@ const FinanceOverviewPage = async ({
     ]);
 
     return (
-        <FinancesAreaShell
-            schoolSlug={slug}
-            policy={toSchoolPolicy(access.schoolDetails)}
-        >
+        <>
             <FinanceOverviewPanel finances={finances} schoolSlug={slug} />
             <ManagerialFinancePanel managerial={managerial} />
-        </FinancesAreaShell>
+        </>
     );
 };
 
