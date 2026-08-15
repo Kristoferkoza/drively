@@ -1,3 +1,4 @@
+import { DeactivateEntityButton } from '@/components/entity';
 import { createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
 
@@ -5,9 +6,9 @@ import type { LicenseCategory } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
+import { deactivateCourseOffer } from '../lib/actions';
 import type { CourseOffer } from '../lib/schemas';
 import { CourseOfferDialog } from './CourseOfferDialog';
-import { DeactivateCourseOfferButton } from './DeactivateCourseOfferButton';
 
 interface CourseOfferColumnsParams {
     schoolSlug: string;
@@ -108,9 +109,12 @@ export const getCourseOfferColumns = ({
                               triggerLabel="Edytuj"
                               categories={categories}
                           />
-                          <DeactivateCourseOfferButton
+                          <DeactivateEntityButton
+                              action={deactivateCourseOffer}
                               schoolSlug={schoolSlug}
-                              offerUuid={offer.uuid}
+                              entityUuid={offer.uuid}
+                              successMessage="Oferta została dezaktywowana."
+                              errorMessage="Nie udało się dezaktywować oferty."
                               disabled={!offer.isActive}
                           />
                       </div>

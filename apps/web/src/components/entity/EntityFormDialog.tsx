@@ -1,0 +1,127 @@
+'use client';
+
+import type { FormEventHandler, ReactNode, RefObject } from 'react';
+
+import { Edit, Plus } from 'lucide-react';
+import type { FieldValues, UseFormReturn } from 'react-hook-form';
+
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Form } from '@/components/ui/form';
+import { Spinner } from '@/components/ui/spinner';
+
+import { cn } from '@/lib/cn';
+
+interface EntityFormDialogProps<TFieldValues extends FieldValues> {
+    /** Editing an existing record picks the labels, the icon and the button. */
+    isEditing: boolean;
+    /** Overrides the trigger text, which otherwise names the action. */
+    triggerLabel?: string;
+    createTriggerLabel: string;
+    title: string;
+    description: string;
+    submitLabel: string;
+    open: boolean;
+    setOpen: (open: boolean) => void;
+    pending: boolean;
+    form: UseFormReturn<TFieldValues>;
+    formRef: RefObject<HTMLFormElement | null>;
+    handleSubmit: FormEventHandler<HTMLFormElement>;
+    contentClassName?: string;
+    /** Dropped for a dialog whose only way out is the close button. */
+    withCancel?: boolean;
+    children: ReactNode;
+}
+
+/**
+ * The shell every add-or-edit dialog in the school panel shares: a trigger that
+ * names the action, a scrollable body and a footer where the submit button
+ * carries the pending state. The dialog says what it is; the form inside says
+ * what it asks for.
+ */
+export const EntityFormDialog = <TFieldValues extends FieldValues>({
+    isEditing,
+    triggerLabel,
+    createTriggerLabel,
+    title,
+    description,
+    submitLabel,
+    open,
+    setOpen,
+    pending,
+    form,
+    formRef,
+    handleSubmit,
+    contentClassName,
+    withCancel = true,
+    children,
+}: EntityFormDialogProps<TFieldValues>) => {
+    const TriggerIcon = isEditing ? Edit : Plus;
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button size="sm" variant={isEditing ? 'outline' : 'default'}>
+                    <TriggerIcon
+                        className="size-4 shrink-0"
+                        aria-hidden="true"
+                    />
+                    {triggerLabel ??
+                        (isEditing ? 'Edytuj' : createTriggerLabel)}
+                </Button>
+            </DialogTrigger>
+            <DialogContent
+                className={cn(
+                    'max-h-[90vh] overflow-y-auto sm:max-w-3xl',
+                    contentClassName,
+                )}
+            >
+                <DialogHeader>
+                    <DialogTitle>{title}</DialogTitle>
+                    <DialogDescription>{description}</DialogDescription>
+                </DialogHeader>
+
+                <Form {...form}>
+                    <form
+                        method="post"
+                        ref={formRef}
+                        onSubmit={handleSubmit}
+                        className="space-y-6"
+                        noValidate
+                    >
+                        {children}
+
+                        <DialogFooter>
+                            {withCancel && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    disabled={pending}
+                                    onClick={() => setOpen(false)}
+                                >
+                                    Anuluj
+                                </Button>
+                            )}
+                            <Button
+                                type="submit"
+                                className="w-full sm:w-auto"
+                                disabled={pending}
+                            >
+                                {submitLabel}
+                                {pending && <Spinner />}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </Form>
+            </DialogContent>
+        </Dialog>
+    );
+};

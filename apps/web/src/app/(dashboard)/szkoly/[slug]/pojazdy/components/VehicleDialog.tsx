@@ -2,20 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { Edit, Plus } from 'lucide-react';
-
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
+import { EntityFormDialog } from '@/components/entity';
 
 import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
 import { useDialogFormReset } from '@/hooks/useDialogFormReset';
@@ -53,7 +40,6 @@ export const VehicleDialog = ({
             schema: schoolVehicleFormSchema,
             defaultFormValues,
         });
-    const TriggerIcon = vehicle ? Edit : Plus;
 
     const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
 
@@ -80,66 +66,35 @@ export const VehicleDialog = ({
     });
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button size="sm" variant={vehicle ? 'outline' : 'default'}>
-                    <TriggerIcon
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
-                    {triggerLabel ?? (vehicle ? 'Edytuj' : 'Dodaj pojazd')}
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
-                <DialogHeader>
-                    <DialogTitle>
-                        {vehicle ? 'Edytuj pojazd' : 'Dodaj pojazd'}
-                    </DialogTitle>
-                    <DialogDescription>
-                        Uzupełnij dane floty widoczne dla pracowników i używane
-                        przy planowaniu jazd.
-                    </DialogDescription>
-                </DialogHeader>
+        <EntityFormDialog
+            isEditing={Boolean(vehicle)}
+            triggerLabel={triggerLabel}
+            createTriggerLabel="Dodaj pojazd"
+            title={vehicle ? 'Edytuj pojazd' : 'Dodaj pojazd'}
+            description="Uzupełnij dane floty widoczne dla pracowników i używane przy planowaniu jazd."
+            submitLabel={vehicle ? 'Zapisz zmiany' : 'Dodaj pojazd'}
+            withCancel={false}
+            open={open}
+            setOpen={setOpen}
+            pending={pending}
+            form={form}
+            formRef={formRef}
+            handleSubmit={handleSubmit}
+        >
+            <input
+                type="hidden"
+                value={schoolSlug}
+                {...form.register('schoolSlug')}
+            />
+            {vehicle && (
+                <input
+                    type="hidden"
+                    value={vehicle.uuid}
+                    {...form.register('vehicleUuid')}
+                />
+            )}
 
-                <Form {...form}>
-                    <form
-                        method="post"
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="space-y-6"
-                        noValidate
-                    >
-                        <input
-                            type="hidden"
-                            value={schoolSlug}
-                            {...form.register('schoolSlug')}
-                        />
-                        {vehicle && (
-                            <input
-                                type="hidden"
-                                value={vehicle.uuid}
-                                {...form.register('vehicleUuid')}
-                            />
-                        )}
-
-                        <VehicleFormFields
-                            categories={categories}
-                            control={form.control}
-                        />
-
-                        <DialogFooter>
-                            <Button
-                                type="submit"
-                                className="w-full sm:w-auto"
-                                disabled={pending}
-                            >
-                                {vehicle ? 'Zapisz zmiany' : 'Dodaj pojazd'}
-                                {pending && <Spinner />}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </Form>
-            </DialogContent>
-        </Dialog>
+            <VehicleFormFields categories={categories} control={form.control} />
+        </EntityFormDialog>
     );
 };

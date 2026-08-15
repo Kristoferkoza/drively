@@ -1,16 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-
 import { ArrowRightIcon, ShieldCheckIcon } from 'lucide-react';
 import { useWatch } from 'react-hook-form';
 
 import { UserAvatar } from '@/components/UserAvatar';
-import {
-    CheckboxFormField,
-    DateFieldFormField,
-    InputFormField,
-} from '@/components/form-fields';
+import { InputFormField } from '@/components/form-fields';
 import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -19,6 +13,8 @@ import { useFormStateErrorToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { BRAND_NAME } from '@/lib/brand';
 
+import { LegalConsentFields } from '../../../../components/LegalConsentFields';
+import { PersonalDetailsFields } from '../../../../components/PersonalDetailsFields';
 import { completeSocialOnboarding } from '../lib/actions';
 import {
     socialOnboardingSchema,
@@ -67,8 +63,6 @@ export const SocialOnboardingForm = ({
 
     const allValues = useWatch({ control: form.control });
     const payload = JSON.stringify(allValues ?? defaultValues);
-    const isLocked = (field: 'email' | 'firstName' | 'lastName') =>
-        preview.lockedFields.includes(field);
     const fullName =
         `${preview.firstName} ${preview.lastName}`.trim() || preview.email;
 
@@ -117,97 +111,16 @@ export const SocialOnboardingForm = ({
                     description={lockedFieldDescription}
                 />
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <InputFormField
-                        control={form.control}
-                        name="firstName"
-                        label="Imię"
-                        placeholder="Jan"
-                        autoComplete="given-name"
-                        disabled={isLocked('firstName')}
-                        description={
-                            isLocked('firstName')
-                                ? lockedFieldDescription
-                                : undefined
-                        }
-                    />
-
-                    <InputFormField
-                        control={form.control}
-                        name="lastName"
-                        label="Nazwisko"
-                        placeholder="Kowalski"
-                        autoComplete="family-name"
-                        disabled={isLocked('lastName')}
-                        description={
-                            isLocked('lastName')
-                                ? lockedFieldDescription
-                                : undefined
-                        }
-                    />
-                </div>
-
-                <DateFieldFormField
+                <PersonalDetailsFields
                     control={form.control}
-                    name="birthDate"
-                    label="Data urodzenia"
-                    description="Podaj dzień, miesiąc i rok (np. 05.11.2001)"
+                    lockedFields={preview.lockedFields.filter(
+                        (field): field is 'firstName' | 'lastName' =>
+                            field !== 'email',
+                    )}
+                    lockedDescription={lockedFieldDescription}
                 />
 
-                <InputFormField
-                    control={form.control}
-                    name="phone"
-                    label="Numer telefonu"
-                    type="tel"
-                    placeholder="+48 123 456 789"
-                    autoComplete="tel"
-                />
-
-                <div className="space-y-4">
-                    <CheckboxFormField
-                        control={form.control}
-                        name="confirmData"
-                        label="Potwierdzam, że podane przeze mnie dane są zgodne z prawdą"
-                        labelClassName="cursor-pointer text-sm leading-relaxed"
-                        submitValue={false}
-                    />
-
-                    <CheckboxFormField
-                        control={form.control}
-                        name="acceptTerms"
-                        label={
-                            <>
-                                Akceptuję{' '}
-                                <Link
-                                    href="/regulamin"
-                                    className="text-primary-text hover:underline"
-                                >
-                                    regulamin
-                                </Link>
-                            </>
-                        }
-                        labelClassName="cursor-pointer text-sm leading-relaxed"
-                        submitValue={false}
-                    />
-
-                    <CheckboxFormField
-                        control={form.control}
-                        name="acceptPrivacy"
-                        label={
-                            <>
-                                Akceptuję{' '}
-                                <Link
-                                    href="/polityka-prywatnosci"
-                                    className="text-primary-text hover:underline"
-                                >
-                                    politykę prywatności
-                                </Link>
-                            </>
-                        }
-                        labelClassName="cursor-pointer text-sm leading-relaxed"
-                        submitValue={false}
-                    />
-                </div>
+                <LegalConsentFields control={form.control} />
 
                 <Button
                     type="submit"

@@ -2,20 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
-import { Edit, Plus } from 'lucide-react';
-
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Form } from '@/components/ui/form';
-import { Spinner } from '@/components/ui/spinner';
+import { EntityFormDialog } from '@/components/entity';
 
 import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
 import { useDialogFormReset } from '@/hooks/useDialogFormReset';
@@ -58,8 +45,6 @@ export const CourseOfferDialog = ({
             defaultFormValues,
         });
 
-    const TriggerIcon = offer ? Edit : Plus;
-
     const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
 
     useDialogFormReset({ form, open, values: defaultFormValues });
@@ -69,63 +54,29 @@ export const CourseOfferDialog = ({
     });
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button size="sm" variant={offer ? 'outline' : 'default'}>
-                    <TriggerIcon
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                    />
-                    {triggerLabel ?? (offer ? 'Edytuj' : 'Nowa oferta')}
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
-                <DialogHeader>
-                    <DialogTitle>
-                        {offer ? 'Edytuj ofertę kursu' : 'Dodaj ofertę kursu'}
-                    </DialogTitle>
-                    <DialogDescription>
-                        Uzupełnij kategorię, cenę bazową, liczbę godzin oraz
-                        warianty widoczne w publicznej wyszukiwarce. Dodatki do
-                        kursu skonfigurujesz w katalogu usług szkoły.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <Form {...form}>
-                    <form
-                        method="post"
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="space-y-6"
-                        noValidate
-                    >
-                        <CourseOfferBaseFields
-                            form={form}
-                            categories={categories}
-                            isEditing={Boolean(offer)}
-                            takenSeats={offer?.takenSeats}
-                        />
-                        <CourseOfferFlagsFields form={form} />
-                        <CourseOfferVerificationFields form={form} />
-                        <CourseOfferVariantsFields form={form} />
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                disabled={pending}
-                                onClick={() => setOpen(false)}
-                            >
-                                Anuluj
-                            </Button>
-                            <Button type="submit" disabled={pending}>
-                                {offer ? 'Zapisz zmiany' : 'Dodaj ofertę'}
-                                {pending && <Spinner />}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </Form>
-            </DialogContent>
-        </Dialog>
+        <EntityFormDialog
+            isEditing={Boolean(offer)}
+            triggerLabel={triggerLabel}
+            createTriggerLabel="Nowa oferta"
+            title={offer ? 'Edytuj ofertę kursu' : 'Dodaj ofertę kursu'}
+            description="Uzupełnij kategorię, cenę bazową, liczbę godzin oraz warianty widoczne w publicznej wyszukiwarce. Dodatki do kursu skonfigurujesz w katalogu usług szkoły."
+            submitLabel={offer ? 'Zapisz zmiany' : 'Dodaj ofertę'}
+            open={open}
+            setOpen={setOpen}
+            pending={pending}
+            form={form}
+            formRef={formRef}
+            handleSubmit={handleSubmit}
+        >
+            <CourseOfferBaseFields
+                form={form}
+                categories={categories}
+                isEditing={Boolean(offer)}
+                takenSeats={offer?.takenSeats}
+            />
+            <CourseOfferFlagsFields form={form} />
+            <CourseOfferVerificationFields form={form} />
+            <CourseOfferVariantsFields form={form} />
+        </EntityFormDialog>
     );
 };

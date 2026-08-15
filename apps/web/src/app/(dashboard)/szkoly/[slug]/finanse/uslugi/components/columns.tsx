@@ -1,15 +1,16 @@
+import { DeactivateEntityButton } from '@/components/entity';
 import { createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
 
 import type { LicenseCategory } from '@/lib/category';
 import { formatMoney } from '@/lib/formatters/money';
 
+import { deactivateSchoolService } from '../lib/actions';
 import {
     getSchoolServiceFulfillmentLabel,
     getSchoolServiceTypeLabel,
 } from '../lib/constants';
 import type { SchoolService } from '../lib/schemas';
-import { DeactivateServiceButton } from './DeactivateServiceButton';
 import { ServiceDialog } from './ServiceDialog';
 
 interface ServiceColumnsParams {
@@ -141,9 +142,12 @@ export const getServiceColumns = ({
                               triggerLabel="Edytuj"
                               categories={categories}
                           />
-                          <DeactivateServiceButton
+                          <DeactivateEntityButton
+                              action={deactivateSchoolService}
                               schoolSlug={schoolSlug}
-                              serviceUuid={service.uuid}
+                              entityUuid={service.uuid}
+                              successMessage="Usługa została dezaktywowana."
+                              errorMessage="Nie udało się dezaktywować usługi."
                               disabled={!service.isActive}
                           />
                       </div>
