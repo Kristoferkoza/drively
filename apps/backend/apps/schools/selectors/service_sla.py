@@ -29,12 +29,14 @@ interpolation between two of them, and it is defined for a single sample.
 
 from dataclasses import dataclass
 from datetime import timedelta
+from functools import partial
 from math import ceil
 from statistics import median
 
 from django.db.models import OuterRef, Subquery
 from django.utils import timezone
 
+from ..date_windows import clamp_window_days
 from ..models import (
     CourseChatMessage,
     CourseDocument,
@@ -145,12 +147,9 @@ METRICS: tuple[SlaMetric, ...] = (
 METRIC_CODES = tuple(metric.code for metric in METRICS)
 
 
-def resolve_window_days(raw_value) -> int:
-    try:
-        days = int(raw_value)
-    except (TypeError, ValueError):
-        return DEFAULT_WINDOW_DAYS
-    return max(1, min(days, MAX_WINDOW_DAYS))
+resolve_window_days = partial(
+    clamp_window_days, default=DEFAULT_WINDOW_DAYS, maximum=MAX_WINDOW_DAYS
+)
 
 
 def _hours_between(start, end) -> float:

@@ -1,10 +1,11 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.common.day_bounds import get_local_day_bounds
 
+from ..date_windows import iter_dates
 from ..models import (
     DrivingLesson,
     InstructorAvailabilitySlot,
@@ -46,13 +47,6 @@ def _build_warning(code, message):
     return {"code": code, "message": message}
 
 
-def _iter_dates(date_from, date_to):
-    current = date_from
-    while current <= date_to:
-        yield current
-        current += timedelta(days=1)
-
-
 def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to):
     period_start, _ = get_local_day_bounds(date_from)
     _, period_end = get_local_day_bounds(date_to)
@@ -88,7 +82,7 @@ def _get_active_bookable_slots(school, instructor, date_from, date_to):
 
 def _lesson_ranges_by_date(lessons, date_from, date_to):
     ranges_by_date = {}
-    for date_value in _iter_dates(date_from, date_to):
+    for date_value in iter_dates(date_from, date_to):
         ranges_by_date[date_value] = _lesson_ranges_for_date(lessons, date_value)
     return ranges_by_date
 
@@ -447,7 +441,7 @@ def generate_instructor_bookable_slot_preview(
     )
 
     days = []
-    for date_value in _iter_dates(date_from, date_to):
+    for date_value in iter_dates(date_from, date_to):
         availability_ranges = _availability_ranges_for_date(
             instructor_slots,
             date_value,

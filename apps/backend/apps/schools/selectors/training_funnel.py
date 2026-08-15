@@ -24,10 +24,12 @@ rather than pretended into the cohort.
 """
 
 from datetime import timedelta
+from functools import partial
 
 from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
 
+from ..date_windows import clamp_window_days
 from ..models import (
     CourseClosureReason,
     CourseEnrollment,
@@ -46,12 +48,9 @@ DEFAULT_WINDOW_DAYS = 365
 MAX_WINDOW_DAYS = 1095
 
 
-def resolve_window_days(raw_value) -> int:
-    try:
-        days = int(raw_value)
-    except (TypeError, ValueError):
-        return DEFAULT_WINDOW_DAYS
-    return max(1, min(days, MAX_WINDOW_DAYS))
+resolve_window_days = partial(
+    clamp_window_days, default=DEFAULT_WINDOW_DAYS, maximum=MAX_WINDOW_DAYS
+)
 
 
 def _cohort(school, since):

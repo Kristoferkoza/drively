@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 from types import SimpleNamespace
 
 from django.db.models import Q
@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from apps.common.day_bounds import get_local_day_bounds
 
+from ..date_windows import iter_dates
 from ..models import (
     DrivingLesson,
     InstructorAvailabilitySlot,
@@ -196,13 +197,6 @@ def _build_slot_payload(date_value, start_minutes, end_minutes):
     }
 
 
-def _iter_dates(date_from, date_to):
-    current = date_from
-    while current <= date_to:
-        yield current
-        current += timedelta(days=1)
-
-
 def build_instructor_lesson_slot_days(
     *,
     school,
@@ -238,7 +232,7 @@ def build_instructor_lesson_slot_days(
     now = timezone.now()
 
     days = []
-    for date_value in _iter_dates(date_from, date_to):
+    for date_value in iter_dates(date_from, date_to):
         available_ranges = _availability_ranges_for_date(instructor_slots, date_value)
         blocked_ranges = _lesson_ranges_for_date(scheduled_lessons, date_value)
         blocked_ranges += _lesson_ranges_for_date(
@@ -415,7 +409,7 @@ def build_student_course_lesson_slot_days(
     now = timezone.now()
 
     days = []
-    for date_value in _iter_dates(date_from, date_to):
+    for date_value in iter_dates(date_from, date_to):
         slots = [
             _build_slot_payload_with_vehicle(
                 date_value,

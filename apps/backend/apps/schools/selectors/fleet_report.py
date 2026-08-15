@@ -35,10 +35,12 @@ car the school may have bought used.
 """
 
 from datetime import date, timedelta
+from functools import partial
 
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 
+from ..date_windows import clamp_window_days
 from ..models import (
     DrivingLesson,
     DrivingLessonStatus,
@@ -103,12 +105,9 @@ def _fleet(school):
     return SchoolVehicle.objects.filter(school=school).exclude(status=SchoolVehicleStatus.RETIRED)
 
 
-def resolve_window_days(raw_value) -> int:
-    try:
-        days = int(raw_value)
-    except (TypeError, ValueError):
-        return DEFAULT_WINDOW_DAYS
-    return max(1, min(days, MAX_WINDOW_DAYS))
+resolve_window_days = partial(
+    clamp_window_days, default=DEFAULT_WINDOW_DAYS, maximum=MAX_WINDOW_DAYS
+)
 
 
 def _hours(seconds) -> float:

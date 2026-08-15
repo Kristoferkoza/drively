@@ -41,12 +41,13 @@ data and consent to process the text. Nothing here reads a comment; it only
 counts whether one exists.
 """
 
-from datetime import date
+from functools import partial
 
 from django.db.models import Avg, Count, Q
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
+from ..date_windows import month_window_start
 from ..models import SchoolReview, SchoolReviewStatus
 
 MONTHS_BACK = 12
@@ -74,13 +75,7 @@ UNMEASURABLE = (
 )
 
 
-def _window_start(today: date) -> date:
-    year = today.year
-    month = today.month - (MONTHS_BACK - 1)
-    while month <= 0:
-        month += 12
-        year -= 1
-    return date(year, month, 1)
+_window_start = partial(month_window_start, months=MONTHS_BACK)
 
 
 def build_review_quality(school, *, today=None) -> dict:

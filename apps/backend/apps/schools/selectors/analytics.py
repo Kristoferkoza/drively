@@ -17,14 +17,15 @@ milliseconds nobody notices. When a school has years of history and the query
 starts to hurt, caching is a real task with a real reason, not now.
 """
 
-from datetime import date
 from decimal import Decimal
+from functools import partial
 
 from django.db.models import Count, Q
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
 from ..capabilities import has_capability
+from ..date_windows import month_window_start
 from ..models import (
     CourseEnrollment,
     CourseInstallment,
@@ -44,13 +45,7 @@ PROGRESS_BANDS = (
 )
 
 
-def _window_start(today: date) -> date:
-    year = today.year
-    month = today.month - (MONTHS_BACK - 1)
-    while month <= 0:
-        month += 12
-        year -= 1
-    return date(year, month, 1)
+_window_start = partial(month_window_start, months=MONTHS_BACK)
 
 
 def _monthly_series(queryset, field):

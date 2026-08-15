@@ -42,50 +42,51 @@ def has_posts_in_material_duration_range(
     return filter_material_duration_range(queryset, duration_range).exists()
 
 
+# Both callers ask the same five questions; only the point they count from
+# differs, so the offsets live in one table instead of two switch statements.
+_RANGE_OFFSETS = {
+    DriverZoneDateRange.LAST_7_DAYS: (-7, 0),
+    DriverZoneDateRange.LAST_30_DAYS: (-30, 0),
+    DriverZoneDateRange.LAST_90_DAYS: (-90, 0),
+    DriverZoneDateRange.NEXT_30_DAYS: (0, 30),
+}
+
+
+def _filter_range(
+    queryset: QuerySet[DriverZonePost],
+    *,
+    field_name: str,
+    date_range: str,
+    reference,
+) -> QuerySet[DriverZonePost]:
+    offsets = _RANGE_OFFSETS.get(date_range)
+    if offsets is not None:
+        start, end = offsets
+        return queryset.filter(
+            **{
+                f"{field_name}__gte": reference + timedelta(days=start),
+                f"{field_name}__lte": reference + timedelta(days=end),
+            }
+        )
+
+    if date_range == DriverZoneDateRange.OLDER_THAN_90_DAYS:
+        return queryset.filter(**{f"{field_name}__lt": reference - timedelta(days=90)})
+
+    return queryset
+
+
 def filter_datetime_range(
     queryset: QuerySet[DriverZonePost],
     *,
     field_name: str,
     date_range: str,
 ) -> QuerySet[DriverZonePost]:
-    now = timezone.now()
-
-    if date_range == DriverZoneDateRange.LAST_7_DAYS:
-        return queryset.filter(
-            **{
-                f"{field_name}__gte": now - timedelta(days=7),
-                f"{field_name}__lte": now,
-            }
-        )
-
-    if date_range == DriverZoneDateRange.LAST_30_DAYS:
-        return queryset.filter(
-            **{
-                f"{field_name}__gte": now - timedelta(days=30),
-                f"{field_name}__lte": now,
-            }
-        )
-
-    if date_range == DriverZoneDateRange.LAST_90_DAYS:
-        return queryset.filter(
-            **{
-                f"{field_name}__gte": now - timedelta(days=90),
-                f"{field_name}__lte": now,
-            }
-        )
-
-    if date_range == DriverZoneDateRange.NEXT_30_DAYS:
-        return queryset.filter(
-            **{
-                f"{field_name}__gte": now,
-                f"{field_name}__lte": now + timedelta(days=30),
-            }
-        )
-
-    if date_range == DriverZoneDateRange.OLDER_THAN_90_DAYS:
-        return queryset.filter(**{f"{field_name}__lt": now - timedelta(days=90)})
-
-    return queryset
+    return _filter_range(
+        queryset,
+        field_name=field_name,
+        date_range=date_range,
+        reference=timezone.now(),
+    )
 
 
 def filter_date_range(
@@ -94,44 +95,12 @@ def filter_date_range(
     field_name: str,
     date_range: str,
 ) -> QuerySet[DriverZonePost]:
-    today = timezone.localdate()
-
-    if date_range == DriverZoneDateRange.LAST_7_DAYS:
-        return queryset.filter(
-            **{
-                f"{field_name}__gte": today - timedelta(days=7),
-                f"{field_name}__lte": today,
-            }
-        )
-
-    if date_range == DriverZoneDateRange.LAST_30_DAYS:
-        return queryset.filter(
-            **{
-                f"{field_name}__gte": today - timedelta(days=30),
-                f"{field_name}__lte": today,
-            }
-        )
-
-    if date_range == DriverZoneDateRange.LAST_90_DAYS:
-        return queryset.filter(
-            **{
-                f"{field_name}__gte": today - timedelta(days=90),
-                f"{field_name}__lte": today,
-            }
-        )
-
-    if date_range == DriverZoneDateRange.NEXT_30_DAYS:
-        return queryset.filter(
-            **{
-                f"{field_name}__gte": today,
-                f"{field_name}__lte": today + timedelta(days=30),
-            }
-        )
-
-    if date_range == DriverZoneDateRange.OLDER_THAN_90_DAYS:
-        return queryset.filter(**{f"{field_name}__lt": today - timedelta(days=90)})
-
-    return queryset
+    return _filter_range(
+        queryset,
+        field_name=field_name,
+        date_range=date_range,
+        reference=timezone.localdate(),
+    )
 
 
 def has_posts_in_datetime_range(

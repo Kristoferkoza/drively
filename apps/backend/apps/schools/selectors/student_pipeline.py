@@ -44,6 +44,7 @@ the panel two numbers with one name.
 
 from dataclasses import dataclass
 from datetime import date
+from functools import partial
 from statistics import median
 
 from django.db.models import (
@@ -59,6 +60,7 @@ from django.db.models import (
 )
 from django.utils import timezone
 
+from ..date_windows import month_window_start
 from ..models import (
     CourseClosureReason,
     CourseEnrollment,
@@ -214,13 +216,7 @@ def resolve_stage_code(raw_value) -> str | None:
     return code if code in STAGE_CODES else None
 
 
-def _window_start(today: date) -> date:
-    year = today.year
-    month = today.month - (WINDOW_MONTHS - 1)
-    while month <= 0:
-        month += 12
-        year -= 1
-    return date(year, month, 1)
+_window_start = partial(month_window_start, months=WINDOW_MONTHS)
 
 
 def annotate_pipeline_stage(queryset):

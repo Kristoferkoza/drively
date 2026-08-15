@@ -37,10 +37,12 @@ found by walking the lessons and looking for the absence.
 """
 
 from datetime import timedelta
+from functools import partial
 
 from django.db.models import Count, F, Q
 from django.utils import timezone
 
+from ..date_windows import clamp_window_days
 from ..models import (
     CourseEnrollment,
     DrivingLesson,
@@ -71,12 +73,9 @@ UNMEASURABLE = (
 )
 
 
-def resolve_window_days(raw_value) -> int:
-    try:
-        days = int(raw_value)
-    except (TypeError, ValueError):
-        return DEFAULT_WINDOW_DAYS
-    return max(1, min(days, MAX_WINDOW_DAYS))
+resolve_window_days = partial(
+    clamp_window_days, default=DEFAULT_WINDOW_DAYS, maximum=MAX_WINDOW_DAYS
+)
 
 
 def _instructor_key(membership) -> str:
