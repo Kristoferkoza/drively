@@ -12,7 +12,7 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
 
-import { reviseDriverZoneDraft } from '../../lib/actions';
+import { reviseDriverZoneDraft } from '../../lib/actions/moderation';
 import {
     draftRevisionFormSchema,
     type DraftRevisionFormState,

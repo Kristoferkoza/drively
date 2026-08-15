@@ -5,7 +5,10 @@ import { useFormStatus } from 'react-dom';
 
 import { Button } from '@/components/ui/button';
 
-import { completeMaterial, removeCompletedMaterial } from '../lib/actions';
+import {
+    completeMaterial,
+    removeCompletedMaterial,
+} from '../lib/actions/materialInteractions';
 
 interface CompletedMaterialButtonProps {
     postUuid: string;

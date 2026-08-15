@@ -17,7 +17,7 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
 
-import { createReminder } from '../../../lib/actions';
+import { createReminder } from '../../../lib/actions/reminders';
 import {
     reminderFormSchema,
     type ReminderFormData,

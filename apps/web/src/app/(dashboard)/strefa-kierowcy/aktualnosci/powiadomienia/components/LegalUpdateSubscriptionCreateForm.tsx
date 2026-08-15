@@ -17,7 +17,7 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
 
-import { createLegalUpdateSubscription } from '../../../lib/actions';
+import { createLegalUpdateSubscription } from '../../../lib/actions/legalUpdateSubscriptions';
 import {
     legalUpdateSubscriptionFormSchema,
     type LegalUpdateSubscriptionFormData,

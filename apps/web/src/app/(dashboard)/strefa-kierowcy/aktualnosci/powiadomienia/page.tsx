@@ -16,7 +16,7 @@ import { PendingActionButton } from '../../components/PendingActionButton';
 import {
     deleteLegalUpdateSubscription,
     toggleLegalUpdateSubscription,
-} from '../../lib/actions';
+} from '../../lib/actions/legalUpdateSubscriptions';
 import {
     getDriverZoneLegalUpdateSubscriptions,
     getDriverZonePostFilterOptions,

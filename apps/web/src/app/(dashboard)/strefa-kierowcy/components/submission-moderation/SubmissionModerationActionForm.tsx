@@ -17,7 +17,7 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
 
-import { resolveDriverZoneSubmission } from '../../lib/actions';
+import { resolveDriverZoneSubmission } from '../../lib/actions/moderation';
 import {
     submissionModerationFormSchema,
     type DriverZoneSubmissionModerationAction,

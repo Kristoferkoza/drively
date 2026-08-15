@@ -21,7 +21,7 @@ import {
     completeReminder,
     deleteReminder,
     toggleReminder,
-} from '../../lib/actions';
+} from '../../lib/actions/reminders';
 import { getDriverZoneReminders } from '../../lib/api';
 import type { DriverZoneReminder } from '../../lib/schemas';
 import { DeleteReminderButton } from './components/DeleteReminderButton';

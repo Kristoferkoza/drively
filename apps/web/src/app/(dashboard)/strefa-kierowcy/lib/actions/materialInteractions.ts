@@ -1,3 +1,5 @@
+'use server';
+
 import { revalidatePaths } from '@/lib/actions';
 
 import {

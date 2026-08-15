@@ -1,3 +1,5 @@
+'use server';
+
 import { createMutationAction, revalidatePaths } from '@/lib/actions';
 
 import {
