@@ -36,26 +36,33 @@ const sourceFiles = (directory: string): string[] =>
 const findJargon = (file: string): string[] => {
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `sourceFiles` above, not from input.
     const source = readFileSync(file, 'utf8');
-    const lines = stripComments(source).split('\n');
 
-    return lines.flatMap((line) => {
-        if (/^\s*import\b|from '/.test(line)) return [];
+    // Imports go first, whole lines at a time, so a module path never reads as
+    // a sentence. Everything after that is searched as one string rather than
+    // line by line: a paragraph of JSX wraps, and a guard that reads one line
+    // at a time cannot see a sentence that does. That blind spot let
+    // "oficjalny payload dokumentacji" sit in front of users unnoticed until
+    // the same words moved into a prop (L26-HYG-27).
+    const body = stripComments(source)
+        .split('\n')
+        .filter((line) => !/^\s*import\b|from '/.test(line))
+        .join('\n');
 
-        const candidates = [
-            ...(line.match(/'[^']{6,}'|"[^"]{6,}"|`[^`]{6,}`/g) ?? []),
-            ...(line.match(/>\s*[^<>{}]{6,}\s*</g) ?? []),
-        ];
+    const quoted = body.match(/'[^'\n]{6,}'|"[^"\n]{6,}"|`[^`]{6,}`/g) ?? [];
+    const jsxText = (body.match(/>\s*[^<>{}]{6,}\s*</g) ?? []).map((raw) =>
+        // JSX collapses the wrapping; the guard has to read what the user sees.
+        raw.replace(/\s+/g, ' '),
+    );
 
-        return candidates
-            .map((raw) => raw.slice(1, -1))
-            .filter(
-                (text) =>
-                    text.includes(' ') &&
-                    LOOKS_POLISH.test(text) &&
-                    JARGON.test(text),
-            )
-            .map((text) => `${file}: ${text.trim().slice(0, 80)}`);
-    });
+    return [...quoted, ...jsxText]
+        .map((raw) => raw.slice(1, -1).trim())
+        .filter(
+            (text) =>
+                text.includes(' ') &&
+                LOOKS_POLISH.test(text) &&
+                JARGON.test(text),
+        )
+        .map((text) => `${file}: ${text.slice(0, 80)}`);
 };
 
 describe('user-facing copy', () => {
@@ -63,5 +70,32 @@ describe('user-facing copy', () => {
         const offenders = sourceFiles('src').flatMap(findJargon);
 
         assert.deepEqual(offenders, []);
+    });
+
+    it('reads a sentence that wraps, not just the line it starts on', () => {
+        // The guard used to split the file into lines first, so a paragraph of
+        // JSX hid whatever it said past the first wrap. Three real sentences
+        // sat in front of users behind that blind spot until it was closed.
+        const wrapped = [
+            '<p>',
+            '    Kliknij przycisk, aby pobrać aktualny',
+            '    oficjalny payload dokumentacji.',
+            '</p>',
+        ].join('\n');
+
+        const found = (wrapped.match(/>\s*[^<>{}]{6,}\s*</g) ?? []).map((raw) =>
+            raw.slice(1, -1).replace(/\s+/g, ' ').trim(),
+        );
+
+        assert.equal(found.length, 1);
+        assert.match(found[0], /payload/);
+        assert.ok(LOOKS_POLISH.test(found[0]) && JARGON.test(found[0]));
+        // The same sentence read one line at a time says nothing at all.
+        assert.deepEqual(
+            wrapped
+                .split('\n')
+                .flatMap((line) => line.match(/>\s*[^<>{}]{6,}\s*</g) ?? []),
+            [],
+        );
     });
 });

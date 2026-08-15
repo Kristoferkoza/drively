@@ -173,7 +173,7 @@ export const LessonDocumentationExportPanel = ({
                     <div className="space-y-1">
                         <div className="flex items-center gap-2 text-sm font-bold">
                             <FileText className="size-4" aria-hidden="true" />
-                            Oficjalny payload do wydruku
+                            Oficjalne dane do wydruku
                         </div>
                         <p className="text-muted-foreground text-xs">
                             Eksport nie zawiera notatek instruktorskich ani
@@ -245,8 +245,8 @@ export const LessonDocumentationExportPanel = ({
                     </>
                 ) : (
                     <p className="text-muted-foreground text-sm">
-                        Kliknij „Przygotuj wydruk”, aby pobrać aktualny
-                        oficjalny payload dokumentacji.
+                        Kliknij „Przygotuj wydruk”, aby pobrać aktualne
+                        oficjalne dane dokumentacji.
                     </p>
                 )}
             </div>

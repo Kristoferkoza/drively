@@ -60,9 +60,9 @@ export const CourseOfferVariantsFields = ({
         >
             {fields.length === 0 ? (
                 <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
-                    Brak wariantów. Backend utworzy domyślny wariant na
-                    podstawie ceny bazowej, ale warto dodać realne tryby kursu
-                    widoczne w cenniku szkoły.
+                    Brak wariantów. Powstanie jeden domyślny, wyliczony z ceny
+                    bazowej, ale warto dodać realne tryby kursu widoczne w
+                    cenniku szkoły.
                 </div>
             ) : (
                 <div className="space-y-4">
