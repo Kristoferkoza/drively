@@ -7,14 +7,14 @@ import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import {
-    Drawer,
-    DrawerClose,
-    DrawerContent,
-    DrawerDescription,
-    DrawerHeader,
-    DrawerTitle,
-    DrawerTrigger,
-} from '@/components/ui/drawer';
+    Sheet,
+    SheetClose,
+    SheetContent,
+    SheetDescription,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
 
 import { cn } from '@/lib/cn';
 
@@ -23,7 +23,7 @@ import type { DashboardNavState } from '../lib/schemas';
 import { isRouteActive } from '../lib/utils';
 import { BottomNavMoreButton } from './BottomNavMoreButton';
 
-export const BottomNavOverflowDrawer = ({
+export const BottomNavOverflowSheet = ({
     items,
     navState,
     isActive,
@@ -50,18 +50,21 @@ export const BottomNavOverflowDrawer = ({
     if (items.length === 0) return null;
 
     return (
-        <Drawer open={open} onOpenChange={onOpenChange}>
-            <DrawerTrigger asChild>
+        <Sheet open={open} onOpenChange={onOpenChange}>
+            <SheetTrigger asChild>
                 <BottomNavMoreButton isActive={isActive} badge={badgeValue} />
-            </DrawerTrigger>
-            <DrawerContent className="mx-auto w-full max-w-xl overflow-hidden px-0 pb-[env(safe-area-inset-bottom)]">
+            </SheetTrigger>
+            <SheetContent
+                side="bottom"
+                className="mx-auto max-h-[80vh] w-full max-w-xl overflow-hidden px-0 pb-[env(safe-area-inset-bottom)]"
+            >
                 <div className="max-h-[calc(80vh-5rem)] overflow-y-auto overscroll-contain px-4 pb-6 sm:px-6">
-                    <DrawerHeader className="px-0 text-left">
-                        <DrawerTitle>Więcej</DrawerTitle>
-                        <DrawerDescription>
+                    <SheetHeader className="px-0 pr-12 text-left">
+                        <SheetTitle>Więcej</SheetTitle>
+                        <SheetDescription>
                             Pozostałe widoki dostępne w panelu Drively.
-                        </DrawerDescription>
-                    </DrawerHeader>
+                        </SheetDescription>
+                    </SheetHeader>
 
                     <nav aria-label="Pozostałe widoki" className="pb-2">
                         <ul className="grid gap-2">
@@ -75,7 +78,7 @@ export const BottomNavOverflowDrawer = ({
 
                                 return (
                                     <li key={href}>
-                                        <DrawerClose asChild>
+                                        <SheetClose asChild>
                                             <Link
                                                 href={href}
                                                 className={cn(
@@ -113,14 +116,14 @@ export const BottomNavOverflowDrawer = ({
                                                     </Badge>
                                                 ) : null}
                                             </Link>
-                                        </DrawerClose>
+                                        </SheetClose>
                                     </li>
                                 );
                             })}
                         </ul>
                     </nav>
 
-                    {/* On a phone this drawer is the only place the theme and the
+                    {/* On a phone this sheet is the only place the theme and the
                         legal documents can be reached from: the sidebar that
                         carries the footer disappears below 768 px. */}
                     <div className="border-border mt-4 space-y-2 border-t pt-4">
@@ -129,26 +132,26 @@ export const BottomNavOverflowDrawer = ({
                             aria-label="Nawigacja stopki"
                             className="flex flex-wrap gap-x-4 gap-y-1 px-4"
                         >
-                            <DrawerClose asChild>
+                            <SheetClose asChild>
                                 <Link
                                     href="/regulamin"
                                     className="text-muted-foreground hover:text-foreground focus-visible:focus-ring rounded-md text-sm"
                                 >
                                     Regulamin
                                 </Link>
-                            </DrawerClose>
-                            <DrawerClose asChild>
+                            </SheetClose>
+                            <SheetClose asChild>
                                 <Link
                                     href="/polityka-prywatnosci"
                                     className="text-muted-foreground hover:text-foreground focus-visible:focus-ring rounded-md text-sm"
                                 >
                                     Polityka prywatności
                                 </Link>
-                            </DrawerClose>
+                            </SheetClose>
                         </nav>
                     </div>
                 </div>
-            </DrawerContent>
-        </Drawer>
+            </SheetContent>
+        </Sheet>
     );
 };

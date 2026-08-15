@@ -81,11 +81,27 @@ const SheetContent = ({
     );
 };
 
+const SheetClose = ({
+    ...props
+}: React.ComponentProps<typeof SheetPrimitive.Close>) => {
+    return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
+};
+
 const SheetHeader = ({ className, ...props }: React.ComponentProps<'div'>) => {
     return (
         <div
             data-slot="sheet-header"
             className={cn('flex flex-col gap-1.5 pt-4', className)}
+            {...props}
+        />
+    );
+};
+
+const SheetFooter = ({ className, ...props }: React.ComponentProps<'div'>) => {
+    return (
+        <div
+            data-slot="sheet-footer"
+            className={cn('mt-auto flex flex-col gap-2 pt-4', className)}
             {...props}
         />
     );
@@ -123,8 +139,10 @@ const SheetDescription = ({
 export {
     Sheet,
     SheetTrigger,
+    SheetClose,
     SheetContent,
     SheetHeader,
+    SheetFooter,
     SheetTitle,
     SheetDescription,
 };

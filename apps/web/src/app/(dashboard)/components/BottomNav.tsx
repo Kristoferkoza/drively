@@ -3,36 +3,24 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 
-import { useIsClient } from '@/hooks/use-is-client';
-
 import {
     getOverflowMobileNavItems,
     getPrimaryMobileNavItems,
 } from '../lib/constants';
 import { isRouteActive } from '../lib/utils';
 import { BottomNavItem } from './BottomNavItem';
-import { BottomNavOverflowDrawer } from './BottomNavOverflowDrawer';
+import { BottomNavOverflowSheet } from './BottomNavOverflowSheet';
 import { useDashboardNavState } from './DashboardNavStateProvider';
 
 export const BottomNav = () => {
     const pathname = usePathname();
     const { navState } = useDashboardNavState();
     const [overflowOpen, setOverflowOpen] = useState(false);
-    // Render client-side only. The overflow Drawer (vaul) generates an id for
-    // aria-controls that is not stable between the server and client render,
-    // which caused a hydration mismatch on every dashboard page. This bar is
-    // mobile-only (md:hidden) and the main content already reserves space for
-    // it (pb-20), so deferring to the client snapshot avoids the mismatch
-    // without scheduling an extra render from an effect.
-    const isClient = useIsClient();
-
     const primaryItems = getPrimaryMobileNavItems(navState);
     const overflowItems = getOverflowMobileNavItems(navState);
     const isOverflowActive = overflowItems.some((item) =>
         isRouteActive(pathname, item.href),
     );
-
-    if (!isClient) return null;
 
     return (
         <nav
@@ -60,7 +48,7 @@ export const BottomNav = () => {
                         },
                     )}
 
-                    <BottomNavOverflowDrawer
+                    <BottomNavOverflowSheet
                         items={overflowItems}
                         navState={navState}
                         isActive={isOverflowActive}

@@ -12,14 +12,14 @@ import { CalendarDays, Clock3, Info, UserRound } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import {
-    Drawer,
-    DrawerContent,
-    DrawerDescription,
-    DrawerFooter,
-    DrawerHeader,
-    DrawerTitle,
-    DrawerTrigger,
-} from '@/components/ui/drawer';
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetFooter,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
 
 import { cn } from '@/lib/cn';
 
@@ -94,30 +94,28 @@ interface ScheduleCalendarEventDisclosureProps {
     /**
      * Extra nodes rendered inside the timeline card button (a positioned
      * ancestor), e.g. resize handles or a live drag time badge. Unlike
-     * `children` - which render in the details drawer footer - these overlay the
+     * `children` - which render in the details sheet footer - these overlay the
      * card itself.
      */
     overlay?: ReactNode;
     /**
-     * Called before the drawer opens. When this returns `true` the open is
-     * suppressed - used to prevent the drawer from opening right after a drag.
+     * Called before the sheet opens. When this returns `true` the open is
+     * suppressed - used to prevent the sheet from opening right after a drag.
      */
     suppressOpen?: () => boolean;
 }
 
 /**
- * Opens a Drawer with full details for one calendar event.
+ * Opens a Sheet with full details for one calendar event.
  *
  * Timeline rectangles are intentionally compact and can become very narrow on
  * laptops and tablets. Rendering every detail directly inside the rectangle
  * makes text overlap and forces aggressive truncation. This client component
  * keeps the timeline card minimal, then exposes the complete event information
- * inside a Drawer optimized for bottom-up inspection on mobile screens.
+ * inside a Sheet optimized for bottom-up inspection on mobile screens.
  *
- * The scroll container is intentionally placed inside the drawer content, not
- * on the Vaul content element itself. Vaul measures and animates the outer
- * content node, so adding overflow directly there can create a tall empty
- * scroll area even when the event details are short.
+ * The scroll container sits inside the sheet content rather than on the content
+ * element itself, so a short event does not open a tall empty scroll area.
  */
 export const ScheduleCalendarEventDisclosure = ({
     event,
@@ -143,14 +141,14 @@ export const ScheduleCalendarEventDisclosure = ({
     };
 
     const handleOpenChange = (nextOpen: boolean) => {
-        // Block opening the drawer immediately after a drag.
+        // Block opening the sheet immediately after a drag.
         if (nextOpen && suppressOpen?.()) return;
         setOpen(nextOpen);
     };
 
     return (
-        <Drawer open={open} onOpenChange={handleOpenChange}>
-            <DrawerTrigger asChild>
+        <Sheet open={open} onOpenChange={handleOpenChange}>
+            <SheetTrigger asChild>
                 <button
                     type="button"
                     className={cn(
@@ -235,10 +233,13 @@ export const ScheduleCalendarEventDisclosure = ({
                     </span>
                     {overlay}
                 </button>
-            </DrawerTrigger>
-            <DrawerContent className="mx-auto w-full max-w-2xl overflow-hidden px-0">
+            </SheetTrigger>
+            <SheetContent
+                side="bottom"
+                className="mx-auto max-h-[80vh] w-full max-w-2xl overflow-hidden px-0"
+            >
                 <div className="max-h-[calc(80vh-2rem)] overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">
-                    <DrawerHeader className="px-0 text-left">
+                    <SheetHeader className="px-0 pr-12 text-left">
                         <div className="flex flex-wrap items-center gap-2">
                             {event.kindLabel && (
                                 <Badge variant="default" showIcon={false}>
@@ -257,13 +258,13 @@ export const ScheduleCalendarEventDisclosure = ({
                                 {event.startTime}-{event.endTime}
                             </Badge>
                         </div>
-                        <DrawerTitle>{event.title}</DrawerTitle>
+                        <SheetTitle>{event.title}</SheetTitle>
                         {event.subtitle && (
-                            <DrawerDescription>
+                            <SheetDescription>
                                 {event.subtitle}
-                            </DrawerDescription>
+                            </SheetDescription>
                         )}
-                    </DrawerHeader>
+                    </SheetHeader>
 
                     <div className="grid gap-3 py-4">
                         <div className="grid gap-2 rounded-md border border-blue-600/10 bg-blue-600/10 p-3 text-sm">
@@ -342,12 +343,12 @@ export const ScheduleCalendarEventDisclosure = ({
                     </div>
 
                     {children ? (
-                        <DrawerFooter className="border-t px-0 pt-4 pb-0">
+                        <SheetFooter className="border-t px-0 pt-4 pb-0">
                             {children}
-                        </DrawerFooter>
+                        </SheetFooter>
                     ) : null}
                 </div>
-            </DrawerContent>
-        </Drawer>
+            </SheetContent>
+        </Sheet>
     );
 };
