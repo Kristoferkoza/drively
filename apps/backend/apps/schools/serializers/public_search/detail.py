@@ -108,7 +108,9 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     def get_reviews(self, school):
         reviews = school.reviews.filter(
             status=SchoolReviewStatus.PUBLIC,
-        ).select_related("category")[:5]
+        ).select_related(
+            "category"
+        )[:5]
         return PublicReviewSerializer(reviews, many=True).data
 
     def get_courses(self, school):
