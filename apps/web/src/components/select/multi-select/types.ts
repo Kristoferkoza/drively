@@ -19,19 +19,8 @@ export interface MultiSelectBaseProps extends TriggerProps {
     triggerClassName?: string;
 }
 
-interface StringValuesProps {
+export type MultiSelectProps = MultiSelectBaseProps & {
     value?: string[];
     /** Called once when the popover closes with a changed selection, not on each toggle */
     onValueChange?: (value: string[]) => void;
-    allowedValues?: never;
-}
-
-interface RestrictedValuesProps<T extends readonly string[]> {
-    value?: T[number][];
-    /** Called once when the popover closes with a changed selection, not on each toggle */
-    onValueChange?: (value: T[number][]) => void;
-    allowedValues: T;
-}
-
-export type MultiSelectProps<T extends readonly string[]> =
-    MultiSelectBaseProps & (StringValuesProps | RestrictedValuesProps<T>);
+};

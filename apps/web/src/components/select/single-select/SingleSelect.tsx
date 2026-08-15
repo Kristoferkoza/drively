@@ -18,7 +18,7 @@ import type { SingleSelectProps } from './types';
 
 const CLEAR_SELECT_VALUE = '__CLEAR__';
 
-export const SingleSelect = <T extends readonly string[]>({
+export const SingleSelect = ({
     id,
     label,
     showLabel = true,
@@ -27,7 +27,6 @@ export const SingleSelect = <T extends readonly string[]>({
     value,
     defaultValue = '',
     onValueChange,
-    allowedValues,
     disabled,
     clearOptionText = '-',
     showClearOption = true,
@@ -35,7 +34,7 @@ export const SingleSelect = <T extends readonly string[]>({
     triggerClassName,
     ref,
     ...props
-}: SingleSelectProps<T>) => {
+}: SingleSelectProps) => {
     const uniqueId = useId();
     const selectId = id ?? uniqueId;
     const [localValue, setLocalValue] = useState(defaultValue);
@@ -61,16 +60,10 @@ export const SingleSelect = <T extends readonly string[]>({
             const normalizedValue =
                 nextValue === CLEAR_SELECT_VALUE ? '' : nextValue;
 
-            if (allowedValues && !allowedValues.includes(normalizedValue)) {
-                if (value === undefined) setLocalValue('');
-                onValueChange?.(null!);
-                return;
-            }
-
             if (value === undefined) setLocalValue(normalizedValue);
             onValueChange?.(normalizedValue);
         },
-        [disabled, onValueChange, allowedValues, value],
+        [disabled, onValueChange, value],
     );
 
     return (

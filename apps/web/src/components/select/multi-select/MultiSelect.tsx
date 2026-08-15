@@ -20,7 +20,7 @@ import type { MultiSelectProps } from './types';
 import { useLocalValue } from './useLocalValue';
 import { useRovingFocus } from './useRovingFocus';
 
-export const MultiSelect = <T extends readonly string[]>({
+export const MultiSelect = ({
     id,
     label,
     name,
@@ -29,19 +29,18 @@ export const MultiSelect = <T extends readonly string[]>({
     options: optionsInput,
     value: initialValue = [],
     onValueChange,
-    allowedValues: _,
     disabled,
     maxItemsDisplayed = 1,
     containerClassName,
     triggerClassName,
     ...props
-}: MultiSelectProps<T>) => {
+}: MultiSelectProps) => {
     const uniqueId = useId();
     const triggerId = id ?? uniqueId;
     const contentId = `${uniqueId}-content`;
 
     const { open, value, setLocalValue, handleOpenChange } = useLocalValue(
-        initialValue as string[],
+        initialValue,
         onValueChange,
     );
 

@@ -28,19 +28,8 @@ export interface SingleSelectBaseProps extends SelectProps {
     ref?: React.Ref<HTMLButtonElement>;
 }
 
-interface StringValuesProps {
+export type SingleSelectProps = SingleSelectBaseProps & {
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
-    allowedValues?: never;
-}
-
-interface RestrictedValuesProps<T extends readonly string[]> {
-    value?: T[number] | '';
-    defaultValue?: T[number] | '';
-    onValueChange?: (value: T[number]) => void;
-    allowedValues: T;
-}
-
-export type SingleSelectProps<T extends readonly string[]> =
-    SingleSelectBaseProps & (StringValuesProps | RestrictedValuesProps<T>);
+};

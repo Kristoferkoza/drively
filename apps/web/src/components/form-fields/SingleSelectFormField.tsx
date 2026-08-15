@@ -1,7 +1,5 @@
 'use client';
 
-import type { ComponentType } from 'react';
-
 import type { FieldPath, FieldValues } from 'react-hook-form';
 
 import { SingleSelect } from '@/components/select/single-select';
@@ -15,14 +13,6 @@ import {
 } from '@/components/ui/form';
 
 import type { SelectFormFieldProps } from './types';
-
-type ControlledSingleSelectProps = SingleSelectBaseProps & {
-    value?: string;
-    onValueChange?: (value: string) => void;
-};
-
-const ControlledSingleSelect =
-    SingleSelect as ComponentType<ControlledSingleSelectProps>;
 
 type SingleSelectFormFieldProps<
     TFieldValues extends FieldValues,
@@ -54,7 +44,7 @@ export const SingleSelectFormField = <
         render={({ field }) => (
             <FormItem className={className}>
                 <FormControl>
-                    <ControlledSingleSelect
+                    <SingleSelect
                         {...selectProps}
                         label={label}
                         name={field.name}

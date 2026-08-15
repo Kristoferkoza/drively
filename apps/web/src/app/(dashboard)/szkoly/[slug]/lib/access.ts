@@ -135,39 +135,6 @@ const hasSchoolAccessRequirement = (
     requirement: SchoolAccessRequirement,
 ): boolean => hasPermission(access, requirement);
 
-const canAccessSchool = (
-    access: SchoolAccess,
-    options: SchoolAccessOptions = {},
-): boolean => {
-    if (
-        options.requireAny?.length &&
-        !options.requireAny.some((requirement) =>
-            hasSchoolAccessRequirement(access, requirement),
-        )
-    ) {
-        return false;
-    }
-
-    if (
-        options.requireCapabilitiesAny?.length &&
-        !options.requireCapabilitiesAny.some((capability) =>
-            hasCapability(access.capabilities, capability),
-        )
-    ) {
-        return false;
-    }
-
-    return true;
-};
-
-const requireSchoolPermission = (
-    access: SchoolAccess,
-    options: SchoolAccessOptions = {},
-): SchoolAccess => {
-    if (!canAccessSchool(access, options)) notFound();
-    return access;
-};
-
 /**
  * The requirement a membership failed, so the screen can name it.
  *
@@ -263,12 +230,11 @@ export const getSchoolAccessOrForbidden = async (
  */
 export const getSchoolAccessOrNotFound = async (
     slug: string,
-    options: SchoolAccessOptions = {},
 ): Promise<SchoolAccess> => {
     if (isSchoolUuidSpelling(slug)) schoolNotFound(slug, 'uuid-spelling');
 
     const schoolDetails = await getWorkSchoolDetails(slug);
     if (!schoolDetails) schoolNotFound(slug, 'no-membership');
 
-    return requireSchoolPermission(buildSchoolAccess(schoolDetails), options);
+    return buildSchoolAccess(schoolDetails);
 };

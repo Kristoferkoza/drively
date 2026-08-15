@@ -1,7 +1,5 @@
 'use client';
 
-import type { ComponentType } from 'react';
-
 import type { FieldPath, FieldValues } from 'react-hook-form';
 
 import { MultiSelect } from '@/components/select/multi-select';
@@ -15,15 +13,6 @@ import {
 } from '@/components/ui/form';
 
 import type { SelectFormFieldProps } from './types';
-
-type ControlledMultiSelectProps = MultiSelectBaseProps & {
-    name?: string;
-    value?: string[];
-    onValueChange?: (value: string[]) => void;
-};
-
-const ControlledMultiSelect =
-    MultiSelect as ComponentType<ControlledMultiSelectProps>;
 
 type MultiSelectFormFieldProps<
     TFieldValues extends FieldValues,
@@ -52,7 +41,7 @@ export const MultiSelectFormField = <
         render={({ field }) => (
             <FormItem className={className}>
                 <FormControl>
-                    <ControlledMultiSelect
+                    <MultiSelect
                         {...selectProps}
                         label={label}
                         name={field.name}
