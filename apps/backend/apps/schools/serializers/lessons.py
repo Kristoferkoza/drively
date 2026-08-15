@@ -5,9 +5,10 @@ from rest_framework import serializers
 
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
+from .lesson_fields import LessonDisplayFieldsMixin
 
 
-class DrivingLessonSerializer(serializers.ModelSerializer):
+class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSerializer):
     status = serializers.SerializerMethodField()
     date = serializers.SerializerMethodField()
     startTime = serializers.SerializerMethodField()
@@ -94,30 +95,6 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
             "canDeclineProposal",
         )
 
-    def _local_start(self, lesson):
-        return timezone.localtime(lesson.starts_at)
-
-    def _local_end(self, lesson):
-        return timezone.localtime(lesson.ends_at)
-
-    def get_status(self, lesson):
-        return lesson.status.lower()
-
-    def get_date(self, lesson):
-        return self._local_start(lesson).date().isoformat()
-
-    def get_startTime(self, lesson):
-        return self._local_start(lesson).strftime("%H:%M:%S")
-
-    def get_endTime(self, lesson):
-        return self._local_end(lesson).strftime("%H:%M:%S")
-
-    def get_studentName(self, lesson):
-        student = lesson.get_student()
-        if student is None:
-            return "Kursant nieprzypisany"
-        return get_user_display_name(student)
-
     def get_studentEmail(self, lesson):
         student = lesson.get_student()
         return student.email if student is not None else ""
@@ -125,18 +102,6 @@ class DrivingLessonSerializer(serializers.ModelSerializer):
     def get_studentPhone(self, lesson):
         student = lesson.get_student()
         return student.phone if student is not None else ""
-
-    def get_instructorName(self, lesson):
-        if lesson.instructor_id:
-            return get_user_display_name(lesson.instructor.user)
-        if lesson.enrollment_id:
-            return lesson.enrollment.instructor_name or "Instruktor nieprzypisany"
-        return "Instruktor nieprzypisany"
-
-    def get_vehicleName(self, lesson):
-        if lesson.vehicle_id:
-            return f"{lesson.vehicle.brand} {lesson.vehicle.model}"
-        return "Pojazd nieprzypisany"
 
     def get_sourceType(self, lesson):
         return lesson.source_type

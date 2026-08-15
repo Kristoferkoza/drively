@@ -1,6 +1,5 @@
 from decimal import Decimal
 
-from django.utils import timezone
 from rest_framework import serializers
 
 from ..models import (
@@ -12,9 +11,10 @@ from ..models import (
     LessonTeachingNoteVisibility,
 )
 from ..presenters.users import get_user_display_name
+from .lesson_fields import LessonDisplayFieldsMixin
 
 
-class LessonDocumentationLessonSerializer(serializers.Serializer):
+class LessonDocumentationLessonSerializer(LessonDisplayFieldsMixin, serializers.Serializer):
     uuid = serializers.UUIDField()
     status = serializers.SerializerMethodField()
     date = serializers.SerializerMethodField()
@@ -26,42 +26,6 @@ class LessonDocumentationLessonSerializer(serializers.Serializer):
     category = serializers.CharField(source="category.code")
     schoolUuid = serializers.UUIDField(source="school.uuid")
     schoolName = serializers.CharField(source="school.name")
-
-    def _local_start(self, lesson):
-        return timezone.localtime(lesson.starts_at)
-
-    def _local_end(self, lesson):
-        return timezone.localtime(lesson.ends_at)
-
-    def get_status(self, lesson):
-        return lesson.status.lower()
-
-    def get_date(self, lesson):
-        return self._local_start(lesson).date().isoformat()
-
-    def get_startTime(self, lesson):
-        return self._local_start(lesson).strftime("%H:%M:%S")
-
-    def get_endTime(self, lesson):
-        return self._local_end(lesson).strftime("%H:%M:%S")
-
-    def get_studentName(self, lesson):
-        student = lesson.get_student()
-        if student is None:
-            return "Kursant nieprzypisany"
-        return get_user_display_name(student)
-
-    def get_instructorName(self, lesson):
-        if lesson.instructor_id:
-            return get_user_display_name(lesson.instructor.user)
-        if lesson.enrollment_id:
-            return lesson.enrollment.instructor_name or "Instruktor nieprzypisany"
-        return "Instruktor nieprzypisany"
-
-    def get_vehicleName(self, lesson):
-        if lesson.vehicle_id:
-            return f"{lesson.vehicle.brand} {lesson.vehicle.model}"
-        return "Pojazd nieprzypisany"
 
 
 class LessonOfficialEntrySerializer(serializers.ModelSerializer):
