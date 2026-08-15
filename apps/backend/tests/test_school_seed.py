@@ -217,7 +217,6 @@ def test_seed_school_course_offers_creates_seed_dataset():
         ).count()
         == 0
     )
-    assert all(school.review_count == 0 for school in active_schools)
     assert all(school.pass_rate == 0 for school in active_schools)
     assert not active_schools.filter(is_registry_verified=True).exists()
     assert (
@@ -532,8 +531,7 @@ def test_seed_school_course_offers_adds_real_skill_profile_only():
     assert school.phone == "+48 500 100 300"
     assert school.email == ""
     assert school.website == ""
-    assert school.rating == 0
-    assert school.review_count == 0
+    assert school.reviews.count() == 0
     assert school.pass_rate == 0
     assert not school.is_registry_verified
 
@@ -555,8 +553,7 @@ def test_seed_school_course_offers_adds_real_mdk_profile_only():
     assert school.phone == "+48 500 100 300"
     assert school.email == ""
     assert school.website == ""
-    assert school.rating == 0
-    assert school.review_count == 0
+    assert school.reviews.count() == 0
     assert school.pass_rate == 0
     assert not school.is_registry_verified
 
@@ -578,8 +575,7 @@ def test_seed_school_course_offers_adds_real_bosk_profile_only():
     assert school.phone == "+48 500 100 300"
     assert school.email == ""
     assert school.website == ""
-    assert school.rating == 0
-    assert school.review_count == 0
+    assert school.reviews.count() == 0
     assert school.pass_rate == 0
     assert not school.is_registry_verified
 

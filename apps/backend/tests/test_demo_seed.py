@@ -1392,9 +1392,11 @@ def test_seed_demo_data_command_reset_removes_synthetic_school_workflow(seeded_q
     output = stdout.getvalue()
     assert "Removed" in output
     assert "registry-tracked synthetic object" in output
-    # KNOWN_RESET_GAPS is now empty: the "Known gaps" header still prints
-    # (see write_demo_school_reset_summary), but no gap lines follow it.
-    assert "Known gaps NOT yet covered" in output
+    # The summary used to print "Known gaps NOT yet covered by this cleanup"
+    # above an empty list, because KNOWN_RESET_GAPS emptied out once every
+    # creation path was registered and the header stayed. That told whoever ran
+    # a reset that something had survived it, which was the opposite of true.
+    assert "Known gaps" not in output
     assert "background-layer fleet" not in output
 
 

@@ -10,13 +10,6 @@ key.
 from .registry import delete_scenario
 from .schools import DEMO_MANAGED_SCHOOL_SLUG
 
-# Object types created transitively by the synthetic school workflow that are
-# NOT yet covered by the registry, and therefore survive a reset. Recorded
-# here (and echoed in the command summary) so a human running the reset isn't
-# misled into thinking cleanup is exhaustive. Empty now that every known
-# creation path (curated workflow and background volume) is registered.
-KNOWN_RESET_GAPS: tuple[str, ...] = ()
-
 
 def scenario_key_for_demo_school(demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG) -> str:
     return f"demo:school:{demo_school_slug}"
@@ -50,6 +43,3 @@ def write_demo_school_reset_summary(stdout, style, *, demo_school_slug: str, del
         "this school were never touched: only rows explicitly registered by the "
         "seeder are ever eligible for deletion."
     )
-    stdout.write("\nKnown gaps NOT yet covered by this cleanup (tracked as future work):")
-    for gap in KNOWN_RESET_GAPS:
-        stdout.write(f"- {gap}")
