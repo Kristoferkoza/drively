@@ -4,13 +4,12 @@ import { Link, useLocalSearchParams } from 'expo-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { KeyRound, ShieldCheck } from 'lucide-react-native';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
 import {
     Button,
-    Field,
+    FormField,
     Heading,
-    Input,
     Screen,
     SignTile,
     Text,
@@ -145,52 +144,26 @@ export default function PasswordResetConfirmScreen() {
                     </View>
 
                     <View className="gap-4">
-                        <Controller
+                        <FormField
                             control={control}
                             name="newPassword"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Field
-                                    label="Nowe hasło"
-                                    error={errors.newPassword?.message}
-                                >
-                                    <Input
-                                        placeholder="Minimum 10 znaków"
-                                        secureTextEntry
-                                        autoCapitalize="none"
-                                        autoComplete="new-password"
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        accessibilityLabel="Nowe hasło"
-                                    />
-                                </Field>
-                            )}
+                            label="Nowe hasło"
+                            error={errors.newPassword?.message}
+                            placeholder="Minimum 10 znaków"
+                            secureTextEntry
+                            autoCapitalize="none"
+                            autoComplete="new-password"
                         />
 
-                        <Controller
+                        <FormField
                             control={control}
                             name="confirmPassword"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Field
-                                    label="Powtórz hasło"
-                                    error={errors.confirmPassword?.message}
-                                >
-                                    <Input
-                                        placeholder="Powtórz hasło"
-                                        secureTextEntry
-                                        autoCapitalize="none"
-                                        autoComplete="new-password"
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        accessibilityLabel="Powtórz hasło"
-                                    />
-                                </Field>
-                            )}
+                            label="Powtórz hasło"
+                            error={errors.confirmPassword?.message}
+                            placeholder="Powtórz hasło"
+                            secureTextEntry
+                            autoCapitalize="none"
+                            autoComplete="new-password"
                         />
 
                         {formError && (

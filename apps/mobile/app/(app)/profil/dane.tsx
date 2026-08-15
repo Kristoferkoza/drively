@@ -4,13 +4,12 @@ import { Stack, router } from 'expo-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
 import {
     Button,
     Card,
-    Field,
-    Input,
+    FormField,
     QueryState,
     Screen,
     Text,
@@ -107,89 +106,43 @@ export default function PersonalDataScreen() {
                     className="gap-6"
                 >
                     <Card className="gap-4">
-                        <Field label="Imię" error={errors.firstName?.message}>
-                            <Controller
-                                control={control}
-                                name="firstName"
-                                render={({
-                                    field: { onChange, onBlur, value },
-                                }) => (
-                                    <Input
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        autoComplete="given-name"
-                                        textContentType="givenName"
-                                        accessibilityLabel="Imię"
-                                    />
-                                )}
-                            />
-                        </Field>
+                        <FormField
+                            control={control}
+                            name="firstName"
+                            label="Imię"
+                            error={errors.firstName?.message}
+                            autoComplete="given-name"
+                            textContentType="givenName"
+                        />
 
-                        <Field
+                        <FormField
+                            control={control}
+                            name="lastName"
                             label="Nazwisko"
                             error={errors.lastName?.message}
-                        >
-                            <Controller
-                                control={control}
-                                name="lastName"
-                                render={({
-                                    field: { onChange, onBlur, value },
-                                }) => (
-                                    <Input
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        autoComplete="family-name"
-                                        textContentType="familyName"
-                                        accessibilityLabel="Nazwisko"
-                                    />
-                                )}
-                            />
-                        </Field>
+                            autoComplete="family-name"
+                            textContentType="familyName"
+                        />
 
-                        <Field label="Telefon" error={errors.phone?.message}>
-                            <Controller
-                                control={control}
-                                name="phone"
-                                render={({
-                                    field: { onChange, onBlur, value },
-                                }) => (
-                                    <Input
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        keyboardType="phone-pad"
-                                        autoComplete="tel"
-                                        textContentType="telephoneNumber"
-                                        accessibilityLabel="Telefon"
-                                    />
-                                )}
-                            />
-                        </Field>
+                        <FormField
+                            control={control}
+                            name="phone"
+                            label="Telefon"
+                            error={errors.phone?.message}
+                            keyboardType="phone-pad"
+                            autoComplete="tel"
+                            textContentType="telephoneNumber"
+                        />
 
-                        <Field
+                        <FormField
+                            control={control}
+                            name="birthDate"
                             label="Data urodzenia"
                             error={errors.birthDate?.message}
-                        >
-                            <Controller
-                                control={control}
-                                name="birthDate"
-                                render={({
-                                    field: { onChange, onBlur, value },
-                                }) => (
-                                    <Input
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        placeholder="DD.MM.RRRR"
-                                        keyboardType="number-pad"
-                                        maxLength={10}
-                                        accessibilityLabel="Data urodzenia"
-                                    />
-                                )}
-                            />
-                        </Field>
+                            placeholder="DD.MM.RRRR"
+                            keyboardType="number-pad"
+                            maxLength={10}
+                        />
                     </Card>
 
                     <View className="gap-2">

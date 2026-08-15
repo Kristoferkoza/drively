@@ -7,6 +7,7 @@ export { DateTimeField } from './DateTimeField';
 export { DetailRow } from './DetailRow';
 export { EmptyState } from './EmptyState';
 export { Field } from './Field';
+export { FormField } from './FormField';
 export { Input } from './Input';
 export { ListTruncationNotice } from './ListTruncationNotice';
 export { MetricTile } from './MetricTile';

@@ -9,9 +9,8 @@ import { Controller, useForm } from 'react-hook-form';
 import {
     Button,
     Checkbox,
-    Field,
+    FormField,
     Heading,
-    Input,
     Screen,
     SignTile,
     Text,
@@ -171,167 +170,76 @@ export default function RegisterScreen() {
                     </View>
 
                     <View className="gap-4">
-                        <Controller
+                        <FormField
                             control={control}
                             name="firstName"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Field
-                                    label="Imię"
-                                    error={errors.firstName?.message}
-                                >
-                                    <Input
-                                        placeholder="Jan"
-                                        autoComplete="given-name"
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        accessibilityLabel="Imię"
-                                    />
-                                </Field>
-                            )}
+                            label="Imię"
+                            error={errors.firstName?.message}
+                            placeholder="Jan"
+                            autoComplete="given-name"
                         />
 
-                        <Controller
+                        <FormField
                             control={control}
                             name="lastName"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Field
-                                    label="Nazwisko"
-                                    error={errors.lastName?.message}
-                                >
-                                    <Input
-                                        placeholder="Kowalski"
-                                        autoComplete="family-name"
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        accessibilityLabel="Nazwisko"
-                                    />
-                                </Field>
-                            )}
+                            label="Nazwisko"
+                            error={errors.lastName?.message}
+                            placeholder="Kowalski"
+                            autoComplete="family-name"
                         />
 
-                        <Controller
+                        <FormField
                             control={control}
                             name="birthDate"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Field
-                                    label="Data urodzenia"
-                                    error={errors.birthDate?.message}
-                                >
-                                    <Input
-                                        placeholder="RRRR-MM-DD"
-                                        autoCapitalize="none"
-                                        keyboardType="numbers-and-punctuation"
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        accessibilityLabel="Data urodzenia"
-                                    />
-                                </Field>
-                            )}
+                            label="Data urodzenia"
+                            error={errors.birthDate?.message}
+                            placeholder="RRRR-MM-DD"
+                            autoCapitalize="none"
+                            keyboardType="numbers-and-punctuation"
                         />
 
-                        <Controller
+                        <FormField
                             control={control}
                             name="email"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Field
-                                    label="E-mail"
-                                    error={errors.email?.message}
-                                >
-                                    <Input
-                                        placeholder="jan@przyklad.pl"
-                                        autoCapitalize="none"
-                                        autoComplete="email"
-                                        keyboardType="email-address"
-                                        inputMode="email"
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        accessibilityLabel="E-mail"
-                                    />
-                                </Field>
-                            )}
+                            label="E-mail"
+                            error={errors.email?.message}
+                            placeholder="jan@przyklad.pl"
+                            autoCapitalize="none"
+                            autoComplete="email"
+                            keyboardType="email-address"
+                            inputMode="email"
                         />
 
-                        <Controller
+                        <FormField
                             control={control}
                             name="phone"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Field
-                                    label="Telefon"
-                                    error={errors.phone?.message}
-                                >
-                                    <Input
-                                        placeholder="+48 600 100 200"
-                                        autoComplete="tel"
-                                        keyboardType="phone-pad"
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        accessibilityLabel="Telefon"
-                                    />
-                                </Field>
-                            )}
+                            label="Telefon"
+                            error={errors.phone?.message}
+                            placeholder="+48 600 100 200"
+                            autoComplete="tel"
+                            keyboardType="phone-pad"
                         />
 
-                        <Controller
+                        <FormField
                             control={control}
                             name="password"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Field
-                                    label="Hasło"
-                                    error={errors.password?.message}
-                                >
-                                    <Input
-                                        placeholder="Minimum 10 znaków"
-                                        secureTextEntry
-                                        autoCapitalize="none"
-                                        autoComplete="new-password"
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        accessibilityLabel="Hasło"
-                                    />
-                                </Field>
-                            )}
+                            label="Hasło"
+                            error={errors.password?.message}
+                            placeholder="Minimum 10 znaków"
+                            secureTextEntry
+                            autoCapitalize="none"
+                            autoComplete="new-password"
                         />
 
-                        <Controller
+                        <FormField
                             control={control}
                             name="confirmPassword"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Field
-                                    label="Powtórz hasło"
-                                    error={errors.confirmPassword?.message}
-                                >
-                                    <Input
-                                        placeholder="Powtórz hasło"
-                                        secureTextEntry
-                                        autoCapitalize="none"
-                                        autoComplete="new-password"
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        accessibilityLabel="Powtórz hasło"
-                                    />
-                                </Field>
-                            )}
+                            label="Powtórz hasło"
+                            error={errors.confirmPassword?.message}
+                            placeholder="Powtórz hasło"
+                            secureTextEntry
+                            autoCapitalize="none"
+                            autoComplete="new-password"
                         />
                     </View>
 

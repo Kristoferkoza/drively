@@ -4,13 +4,12 @@ import { Link } from 'expo-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Car } from 'lucide-react-native';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
 import {
     Button,
-    Field,
+    FormField,
     Heading,
-    Input,
     Screen,
     SignTile,
     Text,
@@ -72,48 +71,28 @@ export default function LoginScreen() {
                     </View>
 
                     <View className="gap-4">
-                        <Field label="E-mail" error={errors.email?.message}>
-                            <Controller
-                                control={control}
-                                name="email"
-                                render={({
-                                    field: { onChange, onBlur, value },
-                                }) => (
-                                    <Input
-                                        placeholder="jan@przyklad.pl"
-                                        autoCapitalize="none"
-                                        autoComplete="email"
-                                        keyboardType="email-address"
-                                        inputMode="email"
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        accessibilityLabel="E-mail"
-                                    />
-                                )}
-                            />
-                        </Field>
+                        <FormField
+                            control={control}
+                            name="email"
+                            label="E-mail"
+                            error={errors.email?.message}
+                            placeholder="jan@przyklad.pl"
+                            autoCapitalize="none"
+                            autoComplete="email"
+                            keyboardType="email-address"
+                            inputMode="email"
+                        />
 
-                        <Field label="Hasło" error={errors.password?.message}>
-                            <Controller
-                                control={control}
-                                name="password"
-                                render={({
-                                    field: { onChange, onBlur, value },
-                                }) => (
-                                    <Input
-                                        placeholder="Twoje hasło"
-                                        secureTextEntry
-                                        autoCapitalize="none"
-                                        autoComplete="current-password"
-                                        value={value}
-                                        onChangeText={onChange}
-                                        onBlur={onBlur}
-                                        accessibilityLabel="Hasło"
-                                    />
-                                )}
-                            />
-                        </Field>
+                        <FormField
+                            control={control}
+                            name="password"
+                            label="Hasło"
+                            error={errors.password?.message}
+                            placeholder="Twoje hasło"
+                            secureTextEntry
+                            autoCapitalize="none"
+                            autoComplete="current-password"
+                        />
 
                         {formError && (
                             <Text

@@ -5,14 +5,13 @@ import { Stack, router } from 'expo-router';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Monitor, ShieldAlert } from 'lucide-react-native';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
 import {
     Badge,
     Button,
     Card,
-    Field,
-    Input,
+    FormField,
     NavRow,
     QueryState,
     Screen,
@@ -107,74 +106,35 @@ export default function SecurityScreen() {
             >
                 <Text weight="bold">Zmiana hasła</Text>
                 <Card className="gap-4">
-                    <Field
+                    <FormField
+                        control={control}
+                        name="currentPassword"
                         label="Obecne hasło"
                         error={errors.currentPassword?.message}
-                    >
-                        <Controller
-                            control={control}
-                            name="currentPassword"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Input
-                                    value={value}
-                                    onChangeText={onChange}
-                                    onBlur={onBlur}
-                                    secureTextEntry
-                                    autoCapitalize="none"
-                                    autoComplete="current-password"
-                                    accessibilityLabel="Obecne hasło"
-                                />
-                            )}
-                        />
-                    </Field>
+                        secureTextEntry
+                        autoCapitalize="none"
+                        autoComplete="current-password"
+                    />
 
-                    <Field
+                    <FormField
+                        control={control}
+                        name="newPassword"
                         label="Nowe hasło"
                         error={errors.newPassword?.message}
-                    >
-                        <Controller
-                            control={control}
-                            name="newPassword"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Input
-                                    value={value}
-                                    onChangeText={onChange}
-                                    onBlur={onBlur}
-                                    secureTextEntry
-                                    autoCapitalize="none"
-                                    autoComplete="new-password"
-                                    accessibilityLabel="Nowe hasło"
-                                />
-                            )}
-                        />
-                    </Field>
+                        secureTextEntry
+                        autoCapitalize="none"
+                        autoComplete="new-password"
+                    />
 
-                    <Field
+                    <FormField
+                        control={control}
+                        name="confirmPassword"
                         label="Powtórz nowe hasło"
                         error={errors.confirmPassword?.message}
-                    >
-                        <Controller
-                            control={control}
-                            name="confirmPassword"
-                            render={({
-                                field: { onChange, onBlur, value },
-                            }) => (
-                                <Input
-                                    value={value}
-                                    onChangeText={onChange}
-                                    onBlur={onBlur}
-                                    secureTextEntry
-                                    autoCapitalize="none"
-                                    autoComplete="new-password"
-                                    accessibilityLabel="Powtórz nowe hasło"
-                                />
-                            )}
-                        />
-                    </Field>
+                        secureTextEntry
+                        autoCapitalize="none"
+                        autoComplete="new-password"
+                    />
 
                     <Text className="text-sm text-muted-foreground">
                         Zmiana hasła wyloguje wszystkie pozostałe urządzenia. To
