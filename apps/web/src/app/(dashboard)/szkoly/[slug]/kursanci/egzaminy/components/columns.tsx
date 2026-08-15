@@ -1,4 +1,5 @@
 import { createColumn } from '@/components/static-table';
+import { ExamStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 
 import type { CourseExam } from '@/lib/course-exams/schemas';
@@ -9,7 +10,6 @@ import {
 
 import type { SchoolStudent } from '../../lib/schemas';
 import { ExamDialog } from './ExamDialog';
-import { ExamStatusBadge } from './ExamStatusBadge';
 
 interface ExamColumnsParams {
     schoolSlug: string;

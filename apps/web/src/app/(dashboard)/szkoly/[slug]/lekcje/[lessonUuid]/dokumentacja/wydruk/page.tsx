@@ -4,6 +4,7 @@ import { AlertCircle } from 'lucide-react';
 
 import { EmptyStateAction } from '@/components/EmptyState';
 import { ForbiddenState } from '@/components/ForbiddenState';
+import { PrintPageActions } from '@/components/PrintPageActions';
 import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
@@ -12,7 +13,6 @@ import { isForbidden } from '@/server';
 
 import { getSchoolLessonDocumentationExportPayload } from '../../../../lib/api';
 import { LessonDocumentationPrintDocument } from '../../../nadchodzace/components/lesson-documentation/LessonDocumentationPrintDocument';
-import { LessonDocumentationPrintPageActions } from './LessonDocumentationPrintPageActions';
 import { LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES } from './lesson-documentation-print-route-styles';
 
 export const metadata = privatePageMetadata(
@@ -81,7 +81,12 @@ const LessonDocumentationPrintPage = async ({
     return (
         <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
             <style>{LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES}</style>
-            <LessonDocumentationPrintPageActions backHref={backHref} />
+            <PrintPageActions
+                title="Widok wydruku dokumentacji lekcji"
+                description="Ten ekran pokazuje wyłącznie oficjalną dokumentację lekcji, bez notatek instruktorskich i prywatnych zapisków."
+                backHref={backHref}
+                backLabel="Wróć do lekcji"
+            />
             <LessonDocumentationPrintDocument
                 payload={exportPayload}
                 className="lesson-documentation-print-page-document rounded-lg border bg-white p-6"

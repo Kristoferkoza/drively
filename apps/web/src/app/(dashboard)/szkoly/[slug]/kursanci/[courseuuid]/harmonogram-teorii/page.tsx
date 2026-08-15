@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 
+import { PrintPageActions } from '@/components/PrintPageActions';
+
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
@@ -11,7 +13,6 @@ import {
 } from '../../../lib/access';
 import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
 import { TheoryScheduleDocument } from './TheoryScheduleDocument';
-import { TheorySchedulePageActions } from './TheorySchedulePageActions';
 import { THEORY_SCHEDULE_PRINT_STYLES } from './theory-schedule-print-styles';
 import { rawTheoryScheduleSchema } from './theory-schedule-schemas';
 
@@ -51,7 +52,10 @@ const SchoolTheorySchedulePage = async ({
     return (
         <main className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
             <style>{THEORY_SCHEDULE_PRINT_STYLES}</style>
-            <TheorySchedulePageActions
+            <PrintPageActions
+                chromeAttr="data-theory-schedule-print-chrome"
+                title="Harmonogram zajęć teoretycznych kursu"
+                description="Dokument wymagany ustawą: terminy, miejsce i godziny zajęć teoretycznych tego kursu wraz z odnotowaną obecnością."
                 backHref={schoolRoutes.student.format({
                     schoolSlug: slug,
                     courseUuid: courseuuid,

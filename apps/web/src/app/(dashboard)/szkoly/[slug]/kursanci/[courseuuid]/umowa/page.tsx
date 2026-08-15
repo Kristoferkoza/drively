@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 
+import { PrintPageActions } from '@/components/PrintPageActions';
+
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
@@ -11,7 +13,6 @@ import {
 } from '../../../lib/access';
 import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
 import { ContractDocument } from './ContractDocument';
-import { ContractPageActions } from './ContractPageActions';
 import { CONTRACT_PRINT_STYLES } from './contract-print-styles';
 import { rawStudentContractSchema } from './contract-schemas';
 
@@ -51,7 +52,10 @@ const SchoolStudentContractPage = async ({
     return (
         <main className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
             <style>{CONTRACT_PRINT_STYLES}</style>
-            <ContractPageActions
+            <PrintPageActions
+                chromeAttr="data-contract-print-chrome"
+                title="Umowa o szkolenie"
+                description="Ustawa nie wymaga pisemnej umowy, ten dokument porządkuje to, co szkoła i kursant i tak ustalili. Wydruk podpisują obie strony."
                 backHref={schoolRoutes.student.format({
                     schoolSlug: slug,
                     courseUuid: courseuuid,

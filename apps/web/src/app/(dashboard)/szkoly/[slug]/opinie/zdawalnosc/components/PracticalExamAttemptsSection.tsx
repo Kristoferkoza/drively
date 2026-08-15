@@ -4,7 +4,7 @@ import { useTransition } from 'react';
 
 import { ClipboardCheck } from 'lucide-react';
 
-import { EntityListEmptyState } from '@/components/entity';
+import { EmptyState } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 import { StaticTable } from '@/components/static-table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -59,7 +59,8 @@ export const PracticalExamAttemptsSection = ({
                         />
                     </>
                 ) : (
-                    <EntityListEmptyState
+                    <EmptyState
+                        variant="card"
                         icon={ClipboardCheck}
                         title="Brak podejść WORD"
                         description="Po dodaniu terminu egzaminu praktycznego WORD pojawi się tutaj."

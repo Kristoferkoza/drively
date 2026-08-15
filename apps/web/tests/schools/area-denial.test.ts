@@ -62,6 +62,13 @@ const gatedRequirements = (): { requirement: string; file: string }[] => {
         for (const literal of source.matchAll(/denied="([^"]+)"/g)) {
             found.push({ requirement: literal[1], file });
         }
+
+        // The third family: the same check, hoisted into the options object of
+        // a page factory. The gate did not move out of the panel, only out of
+        // the JSX, so the finder follows it rather than the copy going unused.
+        for (const literal of source.matchAll(/denied:\s*'([^']+)'/g)) {
+            found.push({ requirement: literal[1], file });
+        }
     }
 
     return found;

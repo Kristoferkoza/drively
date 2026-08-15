@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 
+import { PrintPageActions } from '@/components/PrintPageActions';
+
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
@@ -11,7 +13,6 @@ import {
 } from '../../../lib/access';
 import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
 import { CertificateDocument } from './CertificateDocument';
-import { CertificatePageActions } from './CertificatePageActions';
 import { CERTIFICATE_PRINT_STYLES } from './certificate-print-styles';
 import { rawCompletionCertificateDocumentSchema } from './certificate-schemas';
 
@@ -53,7 +54,10 @@ const SchoolCompletionCertificatePage = async ({
     return (
         <main className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
             <style>{CERTIFICATE_PRINT_STYLES}</style>
-            <CertificatePageActions
+            <PrintPageActions
+                chromeAttr="data-certificate-print-chrome"
+                title="Zaświadczenie o ukończeniu szkolenia"
+                description="Ustawa dopuszcza elektroniczną dokumentację kursu z wyłączeniem zaświadczenia, ten wydruk jest formą, którą kursant otrzymuje."
                 backHref={schoolRoutes.student.format({
                     schoolSlug: slug,
                     courseUuid: courseuuid,

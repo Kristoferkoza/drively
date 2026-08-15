@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 
+import { PrintPageActions } from '@/components/PrintPageActions';
 import { DateTime } from '@/components/time/DateTime';
 
 import { printTemplateLine } from '@/lib/print/template-version';
@@ -14,7 +15,6 @@ import {
     isSchoolAreaDenied,
 } from '../../../../lib/access';
 import { SchoolAreaForbidden } from '../../../../shared/components/SchoolAreaForbidden';
-import { ExamSheetPageActions } from './ExamSheetPageActions';
 import { EXAM_SHEET_PRINT_STYLES } from './exam-sheet-print-styles';
 import {
     EXAM_SHEET_STATUS_LABELS,
@@ -63,7 +63,10 @@ const SchoolInternalExamSheetPage = async ({
     return (
         <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
             <style>{EXAM_SHEET_PRINT_STYLES}</style>
-            <ExamSheetPageActions
+            <PrintPageActions
+                chromeAttr="data-exam-sheet-print-chrome"
+                title="Arkusz egzaminu wewnętrznego"
+                description="Dokument przebiegu egzaminu z miejscem na podpis egzaminatora i osoby szkolonej."
                 backHref={schoolRoutes.student.format({
                     schoolSlug: slug,
                     courseUuid: courseuuid,

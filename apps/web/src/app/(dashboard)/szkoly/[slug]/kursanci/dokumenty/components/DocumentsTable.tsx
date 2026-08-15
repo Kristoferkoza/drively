@@ -1,6 +1,6 @@
 import { FileText } from 'lucide-react';
 
-import { EntityListEmptyState } from '@/components/entity';
+import { EmptyState } from '@/components/EmptyState';
 import { StaticTable } from '@/components/static-table';
 
 import type { SchoolCourseDocument } from '../lib/schemas';
@@ -19,7 +19,8 @@ export const DocumentsTable = ({
 }: DocumentsTableProps) => {
     if (documents.length === 0) {
         return (
-            <EntityListEmptyState
+            <EmptyState
+                variant="card"
                 icon={FileText}
                 title="Brak dokumentów"
                 description="Nie znaleziono dokumentów dla wybranych filtrów."

@@ -4,6 +4,7 @@ import { AlertCircle } from 'lucide-react';
 
 import { EmptyStateAction } from '@/components/EmptyState';
 import { ForbiddenState } from '@/components/ForbiddenState';
+import { PrintPageActions } from '@/components/PrintPageActions';
 import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
@@ -12,7 +13,6 @@ import { isForbidden } from '@/server';
 
 import { getSchoolEnrollmentDocumentationCard } from '../../../../lib/api';
 import { EnrollmentDocumentationCardDocument } from './EnrollmentDocumentationCardDocument';
-import { EnrollmentDocumentationCardPrintPageActions } from './EnrollmentDocumentationCardPrintPageActions';
 import { ENROLLMENT_DOCUMENTATION_CARD_PRINT_ROUTE_STYLES } from './enrollment-documentation-card-print-route-styles';
 
 export const metadata = privatePageMetadata(
@@ -78,7 +78,11 @@ const EnrollmentDocumentationCardPrintPage = async ({
     return (
         <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
             <style>{ENROLLMENT_DOCUMENTATION_CARD_PRINT_ROUTE_STYLES}</style>
-            <EnrollmentDocumentationCardPrintPageActions backHref={backHref} />
+            <PrintPageActions
+                title="Widok wydruku dokumentacji jazd kursanta"
+                description="Ten ekran pokazuje zbiorczy dokument oficjalnej dokumentacji jazd, gotowy do wydruku lub zapisu jako PDF."
+                backHref={backHref}
+            />
             <EnrollmentDocumentationCardDocument
                 card={card}
                 // The filed document is a surface of the page, a sibling of the

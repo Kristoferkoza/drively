@@ -1,4 +1,5 @@
 import { createColumn } from '@/components/static-table';
+import { DocumentStatusBadge } from '@/components/status';
 import { Badge } from '@/components/ui/badge';
 
 import { attachmentHref } from '@/lib/documents/attachment-href';
@@ -6,7 +7,6 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { SchoolCourseDocument } from '../lib/schemas';
 import { DocumentActionsDialog } from './DocumentActionsDialog';
-import { DocumentStatusBadge } from './DocumentStatusBadge';
 
 interface DocumentColumnsParams {
     schoolSlug: string;

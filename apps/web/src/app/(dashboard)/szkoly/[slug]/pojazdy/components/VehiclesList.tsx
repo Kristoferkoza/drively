@@ -1,6 +1,6 @@
 import { Car } from 'lucide-react';
 
-import { EntityListEmptyState } from '@/components/entity';
+import { EmptyState } from '@/components/EmptyState';
 import { StaticTable } from '@/components/static-table';
 
 import type { LicenseCategory } from '@/lib/category';
@@ -24,7 +24,8 @@ export const VehiclesList = ({
 }: VehiclesListProps) => {
     if (vehicles.length === 0) {
         return (
-            <EntityListEmptyState
+            <EmptyState
+                variant="card"
                 icon={Car}
                 title="Brak pojazdów"
                 description="Dodaj pojazdy szkoły, aby można było wybierać je przy planowaniu jazd i kontrolować konflikty terminów."

@@ -1,6 +1,6 @@
 import { ReceiptText } from 'lucide-react';
 
-import { EntityListEmptyState } from '@/components/entity';
+import { EmptyState } from '@/components/EmptyState';
 import { StaticTable } from '@/components/static-table';
 
 import type { FinancePayment } from '../lib/schemas';
@@ -15,7 +15,8 @@ export const FinancePaymentsTable = ({
 }: FinancePaymentsTableProps) => {
     if (payments.length === 0) {
         return (
-            <EntityListEmptyState
+            <EmptyState
+                variant="card"
                 icon={ReceiptText}
                 title="Brak płatności"
                 description="Nie znaleziono płatności dla wybranych filtrów."

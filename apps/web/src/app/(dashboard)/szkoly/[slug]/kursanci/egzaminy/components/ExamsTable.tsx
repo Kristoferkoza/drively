@@ -1,14 +1,14 @@
 import { ClipboardCheck } from 'lucide-react';
 
-import { EntityListEmptyState } from '@/components/entity';
+import { EmptyState } from '@/components/EmptyState';
 import { StaticTable } from '@/components/static-table';
+import { ExamStatusBadge } from '@/components/status';
 import { Card, CardContent } from '@/components/ui/card';
 
 import type { CourseExam } from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../lib/schemas';
 import { ExamDialog } from './ExamDialog';
-import { ExamStatusBadge } from './ExamStatusBadge';
 import {
     ExamKindAndType,
     ExamResult,
@@ -97,7 +97,8 @@ export const ExamsTable = ({
 }: ExamsTableProps) => {
     if (exams.length === 0) {
         return (
-            <EntityListEmptyState
+            <EmptyState
+                variant="card"
                 icon={ClipboardCheck}
                 title="Brak egzaminów"
                 description="Po dodaniu egzaminu wewnętrznego pojawi się tutaj. Terminy WORD będą widoczne, gdy zostaną zapisane poza panelem szkoły."

@@ -1,9 +1,8 @@
 import { createColumn } from '@/components/static-table';
+import { ExamStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
 
 import type { CourseExam } from '@/lib/course-exams/schemas';
-
-import { ExamStatusBadge } from '../../../kursanci/egzaminy/components/ExamStatusBadge';
 
 export const practicalExamAttemptColumns = [
     createColumn<CourseExam>({
