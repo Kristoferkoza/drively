@@ -24,9 +24,9 @@ const getExamResultLabel = (exam: CourseExam) => {
     return '-';
 };
 
-export const canEditExam = (exam: CourseExam) => exam.examKind === 'INTERNAL';
+const canEditExam = (exam: CourseExam) => exam.examKind === 'INTERNAL';
 
-export const ExamResult = ({ exam }: { exam: CourseExam }) => (
+const ExamResult = ({ exam }: { exam: CourseExam }) => (
     <div className="space-y-1">
         <div className="text-sm">{getExamResultLabel(exam)}</div>
         {exam.resultNote && (
@@ -37,14 +37,14 @@ export const ExamResult = ({ exam }: { exam: CourseExam }) => (
     </div>
 );
 
-export const ExamTerm = ({ exam }: { exam: CourseExam }) =>
+const ExamTerm = ({ exam }: { exam: CourseExam }) =>
     exam.scheduledAt ? (
         <DateTime date={exam.scheduledAt} format="datetime" />
     ) : (
         <span className="text-muted-foreground">Bez terminu</span>
     );
 
-export const ExamKindAndType = ({ exam }: { exam: CourseExam }) => (
+const ExamKindAndType = ({ exam }: { exam: CourseExam }) => (
     <span>
         {getCourseExamKindLabel(exam.examKind)} ·{' '}
         {getCourseExamTypeLabel(exam.examType)}
@@ -58,6 +58,7 @@ export const getExamColumns = ({
 }: ExamColumnsParams) => [
     createColumn<CourseExam>({
         header: 'Kursant',
+        role: 'title',
         cell: (exam) => (
             <div>
                 <div className="font-bold">{exam.studentName}</div>
@@ -77,6 +78,7 @@ export const getExamColumns = ({
     }),
     createColumn<CourseExam>({
         header: 'Status',
+        role: 'meta',
         cell: (exam) => <ExamStatusBadge status={exam.status} />,
     }),
     createColumn<CourseExam>({
@@ -87,6 +89,7 @@ export const getExamColumns = ({
         ? [
               createColumn<CourseExam>({
                   header: 'Akcje',
+                  role: 'action',
                   headerClassName: 'w-0 text-right',
                   cellClassName: 'text-right',
                   cell: (exam) =>
