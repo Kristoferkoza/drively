@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useWatch } from 'react-hook-form';
@@ -13,6 +13,12 @@ import { createNextPathHref } from '@/lib/auth/next-path';
 
 import { register } from '../lib/actions';
 import { WIZARD_STEPS } from '../lib/constants';
+import {
+    REGISTER_DRAFT_KEY,
+    isDraftEmpty,
+    readDraft,
+    toDraft,
+} from '../lib/draft';
 import {
     registerSchema,
     stepSchemas,
@@ -60,6 +66,31 @@ export const RegisterWizard = ({ nextPath }: RegisterWizardProps) => {
 
     const allValues = useWatch({ control: form.control });
     const payload = JSON.stringify(allValues ?? defaultValues);
+
+    // Restore after mount, never through defaultValues: the server renders this
+    // form too, and seeding it from storage would not match what it sent. Only
+    // the answers come back, not the step: putting the reader back on step
+    // three would mean setting state from an effect, and the wizard reopens on
+    // step one with everything already filled in, which costs one click.
+    useEffect(() => {
+        const draft = readDraft(sessionStorage.getItem(REGISTER_DRAFT_KEY));
+        if (!draft) return;
+
+        form.reset({ ...defaultValues, ...draft.values });
+    }, [form]);
+
+    // Leaving this page drops the wizard's state, which lives in memory only.
+    // Keep the answers so coming back is not starting over.
+    useEffect(() => {
+        const draft = toDraft(form.getValues());
+        if (isDraftEmpty(draft)) return;
+
+        sessionStorage.setItem(REGISTER_DRAFT_KEY, JSON.stringify(draft));
+    }, [form, allValues]);
+
+    useEffect(() => {
+        if (state.success) sessionStorage.removeItem(REGISTER_DRAFT_KEY);
+    }, [state.success]);
 
     const handleBack = () => {
         if (stepIndex === 0) {

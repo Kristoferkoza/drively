@@ -14,6 +14,25 @@ export interface LegalConsentValues {
 const labelClassName = 'cursor-pointer text-sm leading-relaxed';
 
 /**
+ * A consent link opens in a new tab.
+ *
+ * Reading the terms is part of answering the question, not a way out of it. In
+ * the same tab the form unmounts, and the reader comes back to an empty one
+ * having lost everything they typed.
+ */
+const LegalLink = ({ href, children }: { href: string; children: string }) => (
+    <Link
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-primary-text hover:underline"
+    >
+        {children}
+        <span className="sr-only"> (otwiera się w nowej karcie)</span>
+    </Link>
+);
+
+/**
  * Shown at the end of both ways into an account: the registration wizard and
  * social onboarding. The consents are a legal requirement, so they read the
  * same on both, and the shared field names are what keeps them that way. The
@@ -41,13 +60,7 @@ export const LegalConsentFields = <
             name={'acceptTerms' as FieldPath<TFieldValues>}
             label={
                 <>
-                    Akceptuję{' '}
-                    <Link
-                        href="/regulamin"
-                        className="text-primary-text hover:underline"
-                    >
-                        regulamin
-                    </Link>
+                    Akceptuję <LegalLink href="/regulamin">regulamin</LegalLink>
                 </>
             }
             labelClassName={labelClassName}
@@ -60,12 +73,9 @@ export const LegalConsentFields = <
             label={
                 <>
                     Akceptuję{' '}
-                    <Link
-                        href="/polityka-prywatnosci"
-                        className="text-primary-text hover:underline"
-                    >
+                    <LegalLink href="/polityka-prywatnosci">
                         politykę prywatności
-                    </Link>
+                    </LegalLink>
                 </>
             }
             labelClassName={labelClassName}

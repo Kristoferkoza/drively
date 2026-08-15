@@ -146,7 +146,22 @@ const InputGroupButton = ({
             type={type}
             data-size={size}
             variant={variant}
-            className={cn(inputGroupButtonVariants({ size }), className)}
+            className={cn(
+                inputGroupButtonVariants({ size }),
+                /*
+                 * The ring goes inside the button, because the group clips it.
+                 *
+                 * `InputGroup` is `overflow-hidden` so the control cannot spill
+                 * past the rounded corners, and the shared `focus-ring` recipe
+                 * paints 4px outside the element (`ring-2 ring-offset-2`). A
+                 * 48px button in a 50px group leaves 1px, so the outer ring was
+                 * sliced off top and bottom and read as a broken indicator.
+                 * Shrinking the button would fix the geometry and break the
+                 * touch target instead.
+                 */
+                'focus-visible:ring-offset-0 focus-visible:ring-inset',
+                className,
+            )}
             {...props}
         />
     );
