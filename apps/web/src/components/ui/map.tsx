@@ -7,8 +7,6 @@ import type {
     Marker,
     MarkerCluster,
     PointExpression,
-    TileLayer,
-    Tooltip,
 } from 'leaflet';
 
 import { Button } from '@/components/ui/button';
@@ -44,7 +42,6 @@ import {
     useMapEvents,
     type MapContainerProps,
     type MarkerProps,
-    type TileLayerProps,
     type TooltipProps,
 } from 'react-leaflet';
 import type { MarkerClusterGroupProps } from 'react-leaflet-markercluster';
@@ -123,47 +120,25 @@ const Map = ({
     );
 };
 
-// The layer-switcher context is gone with `MapLayers`, its only provider, so
-// the branches that read it were unreachable: `useContext` returned null on
-// every render, the registration effect never ran, and the early return that
-// hid a tile layer for a non-selected name could not fire (L26-HYG-03).
-const MapTileLayer = ({
-    url,
-    attribution,
-    darkUrl,
-    darkAttribution,
-    ...props
-}: Partial<TileLayerProps> & {
-    darkUrl?: string;
-    darkAttribution?: string;
-    ref?: Ref<TileLayer>;
-}) => {
+const TILE_URL = {
+    light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+    dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+};
+const TILE_ATTRIBUTION =
+    '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>';
+
+const MapTileLayer = () => {
     const map = useMap();
     if (map.attributionControl) {
         map.attributionControl.setPrefix('');
     }
 
-    const DEFAULT_URL =
-        'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png';
-    const DEFAULT_DARK_URL =
-        'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png';
-
     const { resolvedTheme } = useTheme();
-    const resolvedUrl =
-        resolvedTheme === 'dark'
-            ? (darkUrl ?? url ?? DEFAULT_DARK_URL)
-            : (url ?? DEFAULT_URL);
-    const resolvedAttribution =
-        resolvedTheme === 'dark' && darkAttribution
-            ? darkAttribution
-            : (attribution ??
-              '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>');
 
     return (
         <LeafletTileLayer
-            url={resolvedUrl}
-            attribution={resolvedAttribution}
-            {...props}
+            url={resolvedTheme === 'dark' ? TILE_URL.dark : TILE_URL.light}
+            attribution={TILE_ATTRIBUTION}
         />
     );
 };
@@ -237,75 +212,28 @@ const MapMarkerClusterGroup = ({
         />
     );
 };
-type MapTooltipSide = 'top' | 'right' | 'bottom' | 'left';
-
-function getTooltipArrowPositionClass(side: MapTooltipSide): string {
-    switch (side) {
-        case 'bottom':
-            return 'top-0.5 left-1/2 -translate-x-1/2 -translate-y-1/2';
-        case 'left':
-            return 'right-0.5 top-1/2 translate-x-1/2 -translate-y-1/2';
-        case 'right':
-            return 'left-0.5 top-1/2 -translate-x-1/2 -translate-y-1/2';
-        case 'top':
-        default:
-            return 'bottom-0.5 left-1/2 -translate-x-1/2 translate-y-1/2';
-    }
-}
-
-function getTooltipOffset(
-    side: MapTooltipSide,
-    sideOffset: number,
-): PointExpression {
-    switch (side) {
-        case 'bottom':
-            return [0, sideOffset];
-        case 'left':
-            return [-sideOffset, 0];
-        case 'right':
-            return [sideOffset, 0];
-        case 'top':
-        default:
-            return [0, -sideOffset];
-    }
-}
+/** The tooltip sits above its marker, so the arrow points down from its foot. */
+const TOOLTIP_OFFSET: PointExpression = [0, -15];
 
 const MapTooltip = ({
     className,
     children,
-    side = 'top',
-    sideOffset = 15,
     ...props
-}: Omit<TooltipProps, 'offset'> & {
-    side?: MapTooltipSide;
-    sideOffset?: number;
-    ref?: Ref<Tooltip>;
-}) => {
-    const arrowPositionClass = getTooltipArrowPositionClass(side);
-    const offset = getTooltipOffset(side, sideOffset);
-
-    return (
-        <LeafletTooltip
-            className={cn(
-                'animate-in fade-in-0 zoom-in-95 fade-out-0 zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 relative z-50 w-fit text-xs text-balance transition-opacity',
-                className,
-            )}
-            data-side={side}
-            direction={side}
-            offset={offset}
-            opacity={1}
-            {...props}
-        >
-            {children}
-            <div
-                className={cn(
-                    'bg-foreground fill-foreground absolute z-50 size-2.5 rotate-45 rounded-sm',
-                    arrowPositionClass,
-                )}
-            />
-        </LeafletTooltip>
-    );
-};
+}: Omit<TooltipProps, 'offset'>) => (
+    <LeafletTooltip
+        className={cn(
+            'animate-in fade-in-0 zoom-in-95 fade-out-0 zoom-out-95 slide-in-from-bottom-2 relative z-50 w-fit text-xs text-balance transition-opacity',
+            className,
+        )}
+        direction="top"
+        offset={TOOLTIP_OFFSET}
+        opacity={1}
+        {...props}
+    >
+        {children}
+        <div className="bg-foreground fill-foreground absolute bottom-0.5 left-1/2 z-50 size-2.5 -translate-x-1/2 translate-y-1/2 rotate-45 rounded-sm" />
+    </LeafletTooltip>
+);
 
 const MapZoomControl = ({
     position = 'top-1 left-1',

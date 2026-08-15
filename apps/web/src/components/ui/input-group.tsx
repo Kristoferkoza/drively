@@ -59,18 +59,13 @@ const inputGroupAddonVariants = cva(
                  * form asking the same question twice at two different sizes.
                  *
                  * The button keeps its full-height hit area; only the padding
-                 * that grew the row is gone. `items-center` still centres a small
-                 * icon, and the block variants below set their own padding, so
-                 * they are untouched.
+                 * that grew the row is gone. `items-center` still centres a
+                 * small icon.
                  */
                 'inline-start':
                     'order-first py-0 pl-3 has-[>button]:ml-[-0.45rem] has-[>kbd]:ml-[-0.35rem]',
                 'inline-end':
                     'order-last py-0 pr-3 has-[>button]:mr-[-0.45rem] has-[>kbd]:mr-[-0.35rem]',
-                'block-start':
-                    'order-first w-full justify-start px-3 pt-3 [.border-b]:pb-3 group-has-[>input]/input-group:pt-2.5',
-                'block-end':
-                    'order-last w-full justify-start px-3 pb-3 [.border-t]:pt-3 group-has-[>input]/input-group:pb-2.5',
             },
         },
         defaultVariants: {
@@ -129,8 +124,6 @@ const inputGroupButtonVariants = cva(
         variants: {
             size: {
                 xs: "h-6 gap-1 px-2 rounded-md [&>svg:not([class*='size-'])]:size-3.5 has-[>svg]:px-2",
-                sm: 'h-8 px-2.5 gap-1.5 rounded-md has-[>svg]:px-2.5',
-                'icon-xs': 'size-6 rounded-md p-0 has-[>svg]:p-0',
                 'icon-sm': 'size-8 p-0 has-[>svg]:p-0',
             },
         },
