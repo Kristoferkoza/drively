@@ -2,8 +2,6 @@
 
 import * as React from 'react';
 
-import { Slot as SlotPrimitive } from 'radix-ui';
-
 import { useAsRef } from '@/hooks/use-as-ref';
 import { useLazyRef } from '@/hooks/use-lazy-ref';
 import { cn } from '@/lib/cn';
@@ -141,44 +139,24 @@ interface FileUploadProps extends Omit<
     React.ComponentProps<'div'>,
     'defaultValue' | 'onChange'
 > {
-    value?: File[];
-    defaultValue?: File[];
+    value: File[];
     onValueChange?: (files: File[]) => void;
-    onAccept?: (files: File[]) => void;
-    onFileAccept?: (file: File) => void;
     onFileReject?: (file: File, message: string) => void;
-    onFileValidate?: (file: File) => string | null | undefined;
     accept?: string;
     maxFiles?: number;
     maxSize?: number;
-    label?: string;
-    name?: string;
-    asChild?: boolean;
     disabled?: boolean;
-    invalid?: boolean;
-    multiple?: boolean;
-    required?: boolean;
 }
 
 const FileUpload = (props: FileUploadProps) => {
     const {
         value,
-        defaultValue,
         onValueChange,
-        onAccept,
-        onFileAccept,
         onFileReject,
-        onFileValidate,
         accept,
         maxFiles,
         maxSize,
-        label,
-        name,
-        asChild,
         disabled = false,
-        invalid = false,
-        multiple = false,
-        required = false,
         children,
         className,
         ...rootProps
@@ -193,20 +171,16 @@ const FileUpload = (props: FileUploadProps) => {
     const files = useLazyRef<Map<File, FileState>>(() => new Map()).current;
     const urlCache = useLazyRef(() => new WeakMap<File, string>()).current;
     const inputRef = React.useRef<HTMLInputElement>(null);
-    const isControlled = value !== undefined;
 
     const propsRef = useAsRef({
         onValueChange,
-        onAccept,
-        onFileAccept,
         onFileReject,
-        onFileValidate,
     });
 
     const stateRef = React.useRef<StoreState>({
         files,
         dragOver: false,
-        invalid,
+        invalid: false,
     });
 
     const store = React.useMemo<Store>(() => {
@@ -305,26 +279,14 @@ const FileUpload = (props: FileUploadProps) => {
         };
     }, [listeners, files, propsRef, stateRef, urlCache]);
 
-    React.useEffect(() => {
-        store.dispatch({ type: 'SET_INVALID', invalid });
-    }, [invalid, store]);
-
     const acceptTypes = React.useMemo(
         () => accept?.split(',').map((t) => t.trim()) ?? null,
         [accept],
     );
 
     React.useEffect(() => {
-        if (isControlled) {
-            store.dispatch({ type: 'SET_FILES', files: value });
-        } else if (
-            defaultValue &&
-            defaultValue.length > 0 &&
-            !store.getState().files.size
-        ) {
-            store.dispatch({ type: 'SET_FILES', files: defaultValue });
-        }
-    }, [value, defaultValue, isControlled, store]);
+        store.dispatch({ type: 'SET_FILES', files: value });
+    }, [value, store]);
 
     React.useEffect(() => {
         return () => {
@@ -359,17 +321,10 @@ const FileUpload = (props: FileUploadProps) => {
                     );
 
                     for (const file of rejectedFiles) {
-                        let rejectionMessage = `Można wybrać maksymalnie ${maxFiles} ${maxFiles === 1 ? 'plik' : 'pliki'}`;
-
-                        if (propsRef.current.onFileValidate) {
-                            const validationMessage =
-                                propsRef.current.onFileValidate(file);
-                            if (validationMessage) {
-                                rejectionMessage = validationMessage;
-                            }
-                        }
-
-                        propsRef.current.onFileReject?.(file, rejectionMessage);
+                        propsRef.current.onFileReject?.(
+                            file,
+                            `Można wybrać maksymalnie ${maxFiles} ${maxFiles === 1 ? 'plik' : 'pliki'}`,
+                        );
                     }
                 }
             }
@@ -380,18 +335,6 @@ const FileUpload = (props: FileUploadProps) => {
             for (const file of filesToProcess) {
                 let rejected = false;
                 let rejectionMessage = '';
-
-                if (propsRef.current.onFileValidate) {
-                    const validationMessage =
-                        propsRef.current.onFileValidate(file);
-                    if (validationMessage) {
-                        rejectionMessage = validationMessage;
-                        propsRef.current.onFileReject?.(file, rejectionMessage);
-                        rejected = true;
-                        invalid = true;
-                        continue;
-                    }
-                }
 
                 if (acceptTypes) {
                     const fileType = file.type;
@@ -439,31 +382,15 @@ const FileUpload = (props: FileUploadProps) => {
             if (acceptedFiles.length > 0) {
                 store.dispatch({ type: 'ADD_FILES', files: acceptedFiles });
 
-                if (isControlled && propsRef.current.onValueChange) {
+                if (propsRef.current.onValueChange) {
                     const currentFiles = Array.from(
                         store.getState().files.values(),
                     ).map((f) => f.file);
                     propsRef.current.onValueChange([...currentFiles]);
                 }
-
-                if (propsRef.current.onAccept) {
-                    propsRef.current.onAccept(acceptedFiles);
-                }
-
-                for (const file of acceptedFiles) {
-                    propsRef.current.onFileAccept?.(file);
-                }
             }
         },
-        [
-            store,
-            isControlled,
-            propsRef,
-            maxFiles,
-            acceptTypes,
-            maxSize,
-            disabled,
-        ],
+        [store, propsRef, maxFiles, acceptTypes, maxSize, disabled],
     );
 
     const onInputChange = React.useCallback(
@@ -488,7 +415,7 @@ const FileUpload = (props: FileUploadProps) => {
         [dropzoneId, inputId, listId, labelId, disabled, urlCache],
     );
 
-    const RootPrimitive = asChild ? SlotPrimitive.Slot : 'div';
+    const RootPrimitive = 'div';
 
     return (
         <StoreContext.Provider value={store}>
@@ -508,15 +435,12 @@ const FileUpload = (props: FileUploadProps) => {
                         ref={inputRef}
                         tabIndex={-1}
                         accept={accept}
-                        name={name}
                         className="sr-only"
                         disabled={disabled}
-                        multiple={multiple}
-                        required={required}
                         onChange={onInputChange}
                     />
                     <div id={labelId} className="sr-only">
-                        {label ?? 'Wybór pliku'}
+                        Wybór pliku
                     </div>
                 </RootPrimitive>
             </FileUploadContext.Provider>
@@ -524,13 +448,8 @@ const FileUpload = (props: FileUploadProps) => {
     );
 };
 
-interface FileUploadDropzoneProps extends React.ComponentProps<'div'> {
-    asChild?: boolean;
-}
-
-const FileUploadDropzone = (props: FileUploadDropzoneProps) => {
+const FileUploadDropzone = (props: React.ComponentProps<'div'>) => {
     const {
-        asChild,
         className,
         onClick: onClickProp,
         onDragOver: onDragOverProp,
@@ -678,7 +597,7 @@ const FileUploadDropzone = (props: FileUploadDropzoneProps) => {
         [context.inputRef, propsRef],
     );
 
-    const DropzonePrimitive = asChild ? SlotPrimitive.Slot : 'div';
+    const DropzonePrimitive = 'div';
 
     return (
         <DropzonePrimitive
@@ -708,7 +627,6 @@ const FileUploadDropzone = (props: FileUploadDropzoneProps) => {
 
 interface FileUploadListProps extends React.ComponentProps<'div'> {
     orientation?: 'horizontal' | 'vertical';
-    asChild?: boolean;
     forceMount?: boolean;
 }
 
@@ -716,7 +634,6 @@ const FileUploadList = (props: FileUploadListProps) => {
     const {
         className,
         orientation = 'vertical',
-        asChild,
         forceMount,
         ...listProps
     } = props;
@@ -727,7 +644,7 @@ const FileUploadList = (props: FileUploadListProps) => {
 
     if (!shouldRender) return null;
 
-    const ListPrimitive = asChild ? SlotPrimitive.Slot : 'div';
+    const ListPrimitive = 'div';
 
     return (
         <ListPrimitive
@@ -770,11 +687,10 @@ function useFileUploadItemContext(consumerName: string) {
 
 interface FileUploadItemProps extends React.ComponentProps<'div'> {
     value: File;
-    asChild?: boolean;
 }
 
 const FileUploadItem = (props: FileUploadItemProps) => {
-    const { value, asChild, className, ...itemProps } = props;
+    const { value, className, ...itemProps } = props;
 
     const id = React.useId();
     const statusId = `${id}-status`;
@@ -801,7 +717,7 @@ const FileUploadItem = (props: FileUploadItemProps) => {
 
     if (!fileState) return null;
 
-    const ItemPrimitive = asChild ? SlotPrimitive.Slot : 'div';
+    const ItemPrimitive = 'div';
 
     return (
         <FileUploadItemContext.Provider value={itemContext}>
@@ -830,11 +746,10 @@ const FileUploadItem = (props: FileUploadItemProps) => {
 
 interface FileUploadItemPreviewProps extends React.ComponentProps<'div'> {
     render?: (file: File, fallback: () => React.ReactNode) => React.ReactNode;
-    asChild?: boolean;
 }
 
 const FileUploadItemPreview = (props: FileUploadItemPreviewProps) => {
-    const { render, asChild, children, className, ...previewProps } = props;
+    const { render, children, className, ...previewProps } = props;
 
     const itemContext = useFileUploadItemContext(ITEM_PREVIEW_NAME);
     const context = useFileUploadContext(ITEM_PREVIEW_NAME);
@@ -878,7 +793,7 @@ const FileUploadItemPreview = (props: FileUploadItemPreviewProps) => {
 
     if (!itemContext.fileState) return null;
 
-    const ItemPreviewPrimitive = asChild ? SlotPrimitive.Slot : 'div';
+    const ItemPreviewPrimitive = 'div';
 
     return (
         <ItemPreviewPrimitive
@@ -897,24 +812,17 @@ const FileUploadItemPreview = (props: FileUploadItemPreviewProps) => {
 };
 
 interface FileUploadItemMetadataProps extends React.ComponentProps<'div'> {
-    asChild?: boolean;
     size?: 'default' | 'sm';
 }
 
 const FileUploadItemMetadata = (props: FileUploadItemMetadataProps) => {
-    const {
-        asChild,
-        size = 'default',
-        children,
-        className,
-        ...metadataProps
-    } = props;
+    const { size = 'default', children, className, ...metadataProps } = props;
 
     const itemContext = useFileUploadItemContext(ITEM_METADATA_NAME);
 
     if (!itemContext.fileState) return null;
 
-    const ItemMetadataPrimitive = asChild ? SlotPrimitive.Slot : 'div';
+    const ItemMetadataPrimitive = 'div';
 
     return (
         <ItemMetadataPrimitive
@@ -948,12 +856,8 @@ const FileUploadItemMetadata = (props: FileUploadItemMetadataProps) => {
         </ItemMetadataPrimitive>
     );
 };
-interface FileUploadItemDeleteProps extends React.ComponentProps<'button'> {
-    asChild?: boolean;
-}
-
-const FileUploadItemDelete = (props: FileUploadItemDeleteProps) => {
-    const { asChild, onClick: onClickProp, ...deleteProps } = props;
+const FileUploadItemDelete = (props: React.ComponentProps<'button'>) => {
+    const { onClick: onClickProp, ...deleteProps } = props;
 
     const store = useStoreContext(ITEM_DELETE_NAME);
     const itemContext = useFileUploadItemContext(ITEM_DELETE_NAME);
@@ -974,7 +878,7 @@ const FileUploadItemDelete = (props: FileUploadItemDeleteProps) => {
 
     if (!itemContext.fileState) return null;
 
-    const ItemDeletePrimitive = asChild ? SlotPrimitive.Slot : 'button';
+    const ItemDeletePrimitive = 'button';
 
     return (
         <ItemDeletePrimitive
