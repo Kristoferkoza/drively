@@ -5,6 +5,7 @@ import { useTransition } from 'react';
 import { SearchIcon } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
+import { ServiceOrderFilters } from '@/components/ServiceOrderFilters';
 import { EntityListContent } from '@/components/entity';
 import { Pagination } from '@/components/pagination';
 
@@ -12,7 +13,6 @@ import { searchRoutes } from '@/lib/routes';
 
 import type { MyServiceOrder } from '../../lib/service-orders';
 import { MyServiceOrderCard } from './MyServiceOrderCard';
-import { MyServiceOrderFilters } from './MyServiceOrderFilters';
 
 interface MyServiceOrdersSectionProps {
     orders: MyServiceOrder[];
@@ -37,7 +37,12 @@ export const MyServiceOrdersSection = ({
 
     return (
         <div className="space-y-4" aria-busy={pending}>
-            <MyServiceOrderFilters startTransition={startTransition} />
+            <ServiceOrderFilters
+                startTransition={startTransition}
+                searchId="my-service-order-search"
+                searchLabel="Szukaj usługi lub szkoły"
+                searchPlaceholder="Szukaj usługi, szkoły albo opisu..."
+            />
             <EntityListContent pending={pending}>
                 {sortedOrders.length > 0 ? (
                     <div className="space-y-3">

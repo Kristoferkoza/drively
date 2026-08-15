@@ -3,8 +3,8 @@
 import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { submitPracticeAnswer } from '../lib/practice-answer-actions';
-import type { QuickReviewAnswerKey } from '../lib/quick-review';
 import type { SubmitPracticeAnswerState } from '../lib/practice-answer-types';
+import type { QuickReviewAnswerKey } from '../lib/quick-review';
 
 export const submitQuickReviewAnswerAction = async (
     sourceQuestionId: string,

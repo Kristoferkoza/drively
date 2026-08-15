@@ -21,12 +21,12 @@ import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import { formatNumber } from '@/lib/formatters/number';
 import { myCourseRoutes, searchRoutes } from '@/lib/routes';
-
 import {
-    getMyServiceOrderFulfillmentTypeLabel,
-    getMyServiceOrderServiceTypeLabel,
-    type MyServiceOrder,
-} from '../../lib/service-orders';
+    getServiceOrderFulfillmentTypeLabel,
+    getServiceOrderServiceTypeLabel,
+} from '@/lib/school-services/service-orders';
+
+import type { MyServiceOrder } from '../../lib/service-orders';
 import {
     MyServiceOrderFulfillmentStatusBadge,
     MyServiceOrderPaymentStatusBadge,
@@ -95,13 +95,13 @@ export const MyServiceOrderCard = ({ order }: MyServiceOrderCardProps) => (
                 <MetricTile
                     variant="bordered"
                     label="Typ usługi"
-                    value={getMyServiceOrderServiceTypeLabel(order.serviceType)}
+                    value={getServiceOrderServiceTypeLabel(order.serviceType)}
                     valueClassName="text-sm font-bold"
                 />
                 <MetricTile
                     variant="bordered"
                     label="Sposób realizacji"
-                    value={getMyServiceOrderFulfillmentTypeLabel(
+                    value={getServiceOrderFulfillmentTypeLabel(
                         order.fulfillmentType,
                     )}
                     valueClassName="text-sm font-bold"

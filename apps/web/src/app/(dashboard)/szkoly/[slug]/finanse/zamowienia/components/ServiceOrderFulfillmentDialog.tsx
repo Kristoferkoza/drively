@@ -21,12 +21,13 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
+import {
+    serviceOrderFulfillmentStatusOptions,
+    type ServiceOrderFulfillmentStatus,
+} from '@/lib/school-services/service-orders';
+
 import { updateSchoolServiceOrderFulfillment } from '../lib/actions';
-import { schoolServiceOrderFulfillmentStatusOptions } from '../lib/constants';
-import type {
-    SchoolServiceOrder,
-    SchoolServiceOrderFulfillmentStatus,
-} from '../lib/schemas';
+import type { SchoolServiceOrder } from '../lib/schemas';
 
 interface ServiceOrderFulfillmentDialogProps {
     schoolSlug: string;
@@ -41,7 +42,7 @@ export const ServiceOrderFulfillmentDialog = ({
     const [open, setOpen] = useState(false);
     const [pending, startTransition] = useTransition();
     const [fulfillmentStatus, setFulfillmentStatus] =
-        useState<SchoolServiceOrderFulfillmentStatus>(order.fulfillmentStatus);
+        useState<ServiceOrderFulfillmentStatus>(order.fulfillmentStatus);
     const [fulfillmentNote, setFulfillmentNote] = useState(
         order.fulfillmentNote,
     );
@@ -104,11 +105,11 @@ export const ServiceOrderFulfillmentDialog = ({
                 >
                     <SingleSelect
                         label="Status realizacji"
-                        options={schoolServiceOrderFulfillmentStatusOptions}
+                        options={serviceOrderFulfillmentStatusOptions}
                         value={fulfillmentStatus}
                         onValueChange={(value: string) => {
                             setFulfillmentStatus(
-                                value as SchoolServiceOrderFulfillmentStatus,
+                                value as ServiceOrderFulfillmentStatus,
                             );
                         }}
                         showClearOption={false}

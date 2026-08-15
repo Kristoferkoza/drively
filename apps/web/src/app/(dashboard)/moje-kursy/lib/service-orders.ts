@@ -1,24 +1,14 @@
 import { z } from 'zod';
 
-import type { SelectOption } from '@/components/select';
-import type { BadgeVariant } from '@/components/ui/badge';
-
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import {
-    SCHOOL_SERVICE_FULFILLMENT_OPTIONS,
-    SCHOOL_SERVICE_TYPE_OPTIONS,
     schoolServiceFulfillmentTypeSchema,
     schoolServiceTypeSchema,
 } from '@/lib/school-services';
-
-const myServiceOrderStatusSchema = z.enum(['PAID', 'CANCELLED', 'REFUNDED']);
-
-const myServiceOrderFulfillmentStatusSchema = z.enum([
-    'PENDING',
-    'IN_PROGRESS',
-    'COMPLETED',
-    'CANCELLED',
-]);
+import {
+    serviceOrderFulfillmentStatusSchema,
+    serviceOrderStatusSchema,
+} from '@/lib/school-services/service-orders';
 
 const myServiceOrderSchema = z.object({
     uuid: z.uuid(),
@@ -26,10 +16,10 @@ const myServiceOrderSchema = z.object({
     schoolName: z.string().min(1),
     serviceUuid: z.uuid(),
     serviceName: z.string().min(1),
-    status: myServiceOrderStatusSchema,
+    status: serviceOrderStatusSchema,
     serviceType: schoolServiceTypeSchema,
     fulfillmentType: schoolServiceFulfillmentTypeSchema,
-    fulfillmentStatus: myServiceOrderFulfillmentStatusSchema,
+    fulfillmentStatus: serviceOrderFulfillmentStatusSchema,
     quantity: z.number().int().positive(),
     unitLabel: z.string().min(1),
     unitPrice: z.number().int().nonnegative(),
@@ -52,66 +42,7 @@ const myServiceOrdersResponseSchema = z.object({
 export const rawMyServiceOrdersResponseSchema = createRawSchema(
     myServiceOrdersResponseSchema,
 );
-export const myServiceOrderStatusOptions: SelectOption[] = [
-    { value: 'PAID', label: 'Opłacone' },
-    { value: 'CANCELLED', label: 'Anulowane' },
-    { value: 'REFUNDED', label: 'Zwrócone' },
-];
 
-export const myServiceOrderFulfillmentStatusOptions: SelectOption[] = [
-    { value: 'PENDING', label: 'Do realizacji' },
-    { value: 'IN_PROGRESS', label: 'W realizacji' },
-    { value: 'COMPLETED', label: 'Zrealizowane' },
-    { value: 'CANCELLED', label: 'Anulowane' },
-];
-
-export const myServiceOrderServiceTypeOptions = SCHOOL_SERVICE_TYPE_OPTIONS;
-
-export const myServiceOrderFulfillmentTypeOptions =
-    SCHOOL_SERVICE_FULFILLMENT_OPTIONS;
-
-const getOptionLabel = <TValue extends string>(
-    options: readonly SelectOption[],
-    value: TValue,
-): string => options.find((option) => option.value === value)?.label ?? value;
-
-export const getMyServiceOrderStatusLabel = (
-    status: MyServiceOrderStatus,
-): string => getOptionLabel(myServiceOrderStatusOptions, status);
-
-export const getMyServiceOrderFulfillmentStatusLabel = (
-    status: MyServiceOrderFulfillmentStatus,
-): string => getOptionLabel(myServiceOrderFulfillmentStatusOptions, status);
-
-export const getMyServiceOrderServiceTypeLabel = (
-    type: MyServiceOrder['serviceType'],
-): string => getOptionLabel(myServiceOrderServiceTypeOptions, type);
-
-export const getMyServiceOrderFulfillmentTypeLabel = (
-    type: MyServiceOrder['fulfillmentType'],
-): string => getOptionLabel(myServiceOrderFulfillmentTypeOptions, type);
-
-export const getMyServiceOrderStatusVariant = (
-    status: MyServiceOrderStatus,
-): BadgeVariant => {
-    if (status === 'PAID') return 'success';
-    if (status === 'REFUNDED') return 'warning';
-    return 'destructive';
-};
-
-export const getMyServiceOrderFulfillmentStatusVariant = (
-    status: MyServiceOrderFulfillmentStatus,
-): BadgeVariant => {
-    if (status === 'COMPLETED') return 'success';
-    if (status === 'IN_PROGRESS') return 'warning';
-    if (status === 'CANCELLED') return 'destructive';
-    return 'pending';
-};
-
-export type MyServiceOrderStatus = z.infer<typeof myServiceOrderStatusSchema>;
-export type MyServiceOrderFulfillmentStatus = z.infer<
-    typeof myServiceOrderFulfillmentStatusSchema
->;
 export type MyServiceOrder = z.infer<typeof myServiceOrderSchema>;
 export type MyServiceOrdersResponse = z.infer<
     typeof myServiceOrdersResponseSchema

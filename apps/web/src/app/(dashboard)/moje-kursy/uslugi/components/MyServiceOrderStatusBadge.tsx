@@ -1,34 +1,34 @@
 import { Badge } from '@/components/ui/badge';
 
 import {
-    getMyServiceOrderFulfillmentStatusLabel,
-    getMyServiceOrderFulfillmentStatusVariant,
-    getMyServiceOrderStatusLabel,
-    getMyServiceOrderStatusVariant,
-    type MyServiceOrderFulfillmentStatus,
-    type MyServiceOrderStatus,
-} from '../../lib/service-orders';
+    getServiceOrderFulfillmentStatusLabel,
+    getServiceOrderFulfillmentStatusVariant,
+    getServiceOrderStatusLabel,
+    getServiceOrderStatusVariant,
+    type ServiceOrderFulfillmentStatus,
+    type ServiceOrderStatus,
+} from '@/lib/school-services/service-orders';
 
 interface MyServiceOrderPaymentStatusBadgeProps {
-    status: MyServiceOrderStatus;
+    status: ServiceOrderStatus;
 }
 
 interface MyServiceOrderFulfillmentStatusBadgeProps {
-    status: MyServiceOrderFulfillmentStatus;
+    status: ServiceOrderFulfillmentStatus;
 }
 
 export const MyServiceOrderPaymentStatusBadge = ({
     status,
 }: MyServiceOrderPaymentStatusBadgeProps) => (
-    <Badge variant={getMyServiceOrderStatusVariant(status)}>
-        {getMyServiceOrderStatusLabel(status)}
+    <Badge variant={getServiceOrderStatusVariant(status)}>
+        {getServiceOrderStatusLabel(status)}
     </Badge>
 );
 
 export const MyServiceOrderFulfillmentStatusBadge = ({
     status,
 }: MyServiceOrderFulfillmentStatusBadgeProps) => (
-    <Badge variant={getMyServiceOrderFulfillmentStatusVariant(status)}>
-        {getMyServiceOrderFulfillmentStatusLabel(status)}
+    <Badge variant={getServiceOrderFulfillmentStatusVariant(status)}>
+        {getServiceOrderFulfillmentStatusLabel(status)}
     </Badge>
 );

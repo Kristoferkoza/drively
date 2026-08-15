@@ -12,19 +12,33 @@ import {
 import { SingleSelect } from '@/components/select';
 
 import {
-    myServiceOrderFulfillmentStatusOptions,
-    myServiceOrderFulfillmentTypeOptions,
-    myServiceOrderServiceTypeOptions,
-    myServiceOrderStatusOptions,
-} from '../../lib/service-orders';
+    serviceOrderFulfillmentStatusOptions,
+    serviceOrderFulfillmentTypeOptions,
+    serviceOrderServiceTypeOptions,
+    serviceOrderStatusOptions,
+} from '@/lib/school-services/service-orders';
 
-interface MyServiceOrderFiltersProps {
+/**
+ * Filters for a list of service orders.
+ *
+ * The student's own orders and the school's order list ask the same four
+ * questions of the same model, so they share the controls and differ only in
+ * whose name the search box invites: a student searches for a service, a school
+ * searches for a client.
+ */
+interface ServiceOrderFiltersProps {
     startTransition: TransitionStartFunction;
+    searchId: string;
+    searchLabel: string;
+    searchPlaceholder: string;
 }
 
-export const MyServiceOrderFilters = ({
+export const ServiceOrderFilters = ({
     startTransition,
-}: MyServiceOrderFiltersProps) => {
+    searchId,
+    searchLabel,
+    searchPlaceholder,
+}: ServiceOrderFiltersProps) => {
     const [filters, setFilters] = useQueryStates(
         {
             szukaj: parseAsString.withDefault(''),
@@ -61,9 +75,9 @@ export const MyServiceOrderFilters = ({
 
     return (
         <EntitySearchFilters
-            searchId="my-service-order-search"
-            searchLabel="Szukaj usługi lub szkoły"
-            searchPlaceholder="Szukaj usługi, szkoły albo opisu..."
+            searchId={searchId}
+            searchLabel={searchLabel}
+            searchPlaceholder={searchPlaceholder}
             searchValue={filters.szukaj}
             onSearchChange={setSearch}
             onSearchClear={() => setSearch(null)}
@@ -75,7 +89,7 @@ export const MyServiceOrderFilters = ({
                     <SingleSelect
                         label="Status płatności"
                         placeholder="Status płatności"
-                        options={myServiceOrderStatusOptions}
+                        options={serviceOrderStatusOptions}
                         value={filters.status}
                         onValueChange={setPaymentStatus}
                         containerClassName="w-full"
@@ -83,7 +97,7 @@ export const MyServiceOrderFilters = ({
                     <SingleSelect
                         label="Sposób realizacji"
                         placeholder="Sposób realizacji"
-                        options={myServiceOrderFulfillmentTypeOptions}
+                        options={serviceOrderFulfillmentTypeOptions}
                         value={filters.sposob}
                         onValueChange={setFulfillmentType}
                         containerClassName="w-full"
@@ -95,7 +109,7 @@ export const MyServiceOrderFilters = ({
                 label="Status realizacji"
                 placeholder="Realizacja"
                 showLabel={false}
-                options={myServiceOrderFulfillmentStatusOptions}
+                options={serviceOrderFulfillmentStatusOptions}
                 value={filters.realizacja}
                 onValueChange={setFulfillmentStatus}
                 containerClassName="w-full min-w-0 sm:flex-1"
@@ -105,7 +119,7 @@ export const MyServiceOrderFilters = ({
                 label="Typ usługi"
                 placeholder="Typ usługi"
                 showLabel={false}
-                options={myServiceOrderServiceTypeOptions}
+                options={serviceOrderServiceTypeOptions}
                 value={filters.typ}
                 onValueChange={setServiceType}
                 containerClassName="w-full min-w-0 sm:flex-1"

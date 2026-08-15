@@ -14,13 +14,13 @@ import { TheoryPracticeResultSummary } from '../components/TheoryPracticeResultS
 import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionView';
 import { useTheoryPracticeFlow } from '../hooks/useTheoryPracticeFlow';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
+import type { PracticeAnswerResult } from '../lib/practice-answer-types';
 import { theoryQuestionScopeLabels } from '../lib/question-format';
 import type {
     QuickReviewAnswerKey,
     QuickReviewQuestion,
 } from '../lib/quick-review';
 import { submitQuickReviewAnswerAction } from './actions';
-import type { PracticeAnswerResult } from '../lib/practice-answer-types';
 
 interface QuickReviewQuizClientProps {
     initialQuestions: QuickReviewQuestion[];

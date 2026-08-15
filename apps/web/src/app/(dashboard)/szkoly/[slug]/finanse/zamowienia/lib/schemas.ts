@@ -9,19 +9,10 @@ import {
     schoolServiceFulfillmentTypeSchema,
     schoolServiceTypeSchema,
 } from '@/lib/school-services';
-
-const schoolServiceOrderStatusSchema = z.enum([
-    'PAID',
-    'CANCELLED',
-    'REFUNDED',
-]);
-
-const schoolServiceOrderFulfillmentStatusSchema = z.enum([
-    'PENDING',
-    'IN_PROGRESS',
-    'COMPLETED',
-    'CANCELLED',
-]);
+import {
+    serviceOrderFulfillmentStatusSchema,
+    serviceOrderStatusSchema,
+} from '@/lib/school-services/service-orders';
 
 const schoolServiceOrderSchema = z.object({
     uuid: z.uuid(),
@@ -31,10 +22,10 @@ const schoolServiceOrderSchema = z.object({
     schoolUuid: z.uuid(),
     serviceUuid: z.uuid(),
     serviceName: z.string(),
-    status: schoolServiceOrderStatusSchema,
+    status: serviceOrderStatusSchema,
     serviceType: schoolServiceTypeSchema,
     fulfillmentType: schoolServiceFulfillmentTypeSchema,
-    fulfillmentStatus: schoolServiceOrderFulfillmentStatusSchema,
+    fulfillmentStatus: serviceOrderFulfillmentStatusSchema,
     quantity: z.number().int().positive(),
     unitLabel: z.string(),
     unitPrice: z.number().int().nonnegative(),
@@ -61,16 +52,10 @@ export const rawSchoolServiceOrdersResponseSchema = createRawSchema(
 export const schoolServiceOrderFulfillmentFormSchema = z.object({
     schoolSlug: schoolSlugSchema,
     orderUuid: z.uuid(),
-    fulfillmentStatus: schoolServiceOrderFulfillmentStatusSchema,
+    fulfillmentStatus: serviceOrderFulfillmentStatusSchema,
     fulfillmentNote: z.string().trim().max(1000).default(''),
 });
 
-export type SchoolServiceOrderStatus = z.infer<
-    typeof schoolServiceOrderStatusSchema
->;
-export type SchoolServiceOrderFulfillmentStatus = z.infer<
-    typeof schoolServiceOrderFulfillmentStatusSchema
->;
 export type SchoolServiceOrder = z.infer<typeof schoolServiceOrderSchema>;
 export type SchoolServiceOrdersResponse = z.infer<
     typeof schoolServiceOrdersResponseSchema

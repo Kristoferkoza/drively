@@ -17,9 +17,9 @@ import type {
     TheoryCategoryQuestion,
 } from '../../lib/category-questions';
 import { getTheoryHrefWithLicenseCategory } from '../../lib/license-category-url';
+import type { PracticeAnswerResult } from '../../lib/practice-answer-types';
 import { theoryQuestionScopeLabels } from '../../lib/question-format';
 import { submitCategoryPracticeAnswerAction } from './actions';
-import type { PracticeAnswerResult } from '../../lib/practice-answer-types';
 
 interface CategoryQuizClientProps {
     categoryId: string;

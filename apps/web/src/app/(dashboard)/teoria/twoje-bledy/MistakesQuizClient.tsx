@@ -15,9 +15,9 @@ import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionVi
 import { useTheoryPracticeFlow } from '../hooks/useTheoryPracticeFlow';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import type { AnswerKey, MistakeQuestion } from '../lib/mistakes';
+import type { PracticeAnswerResult } from '../lib/practice-answer-types';
 import { theoryQuestionScopeLabels } from '../lib/question-format';
 import { submitMistakeAnswerAction } from './actions';
-import type { PracticeAnswerResult } from '../lib/practice-answer-types';
 
 interface MistakesQuizClientProps {
     initialMistakes: MistakeQuestion[];

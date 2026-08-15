@@ -2,11 +2,11 @@
 
 import { useTransition } from 'react';
 
+import { ServiceOrderFilters } from '@/components/ServiceOrderFilters';
 import { EntityListContent } from '@/components/entity';
 import { Pagination } from '@/components/pagination';
 
 import type { SchoolServiceOrder } from '../lib/schemas';
-import { ServiceOrderFilters } from './ServiceOrderFilters';
 import { ServiceOrdersTable } from './ServiceOrdersTable';
 
 interface ServiceOrdersSectionProps {
@@ -26,7 +26,12 @@ export const ServiceOrdersSection = ({
 
     return (
         <div className="space-y-4" aria-busy={pending}>
-            <ServiceOrderFilters startTransition={startTransition} />
+            <ServiceOrderFilters
+                startTransition={startTransition}
+                searchId="service-order-search"
+                searchLabel="Szukaj klienta lub usługi"
+                searchPlaceholder="Szukaj klienta, maila albo usługi..."
+            />
             <EntityListContent pending={pending}>
                 <ServiceOrdersTable
                     schoolSlug={schoolSlug}
