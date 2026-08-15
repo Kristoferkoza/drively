@@ -24,9 +24,7 @@ export default function ExamHistoryScreen() {
 
     return (
         <Screen edges={[]}>
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Historia egzaminów' }}
-            />
+            <Stack.Screen options={{ title: 'Historia egzaminów' }} />
             {isLoading ? (
                 <View className="flex-1 items-center justify-center">
                     <ActivityIndicator />

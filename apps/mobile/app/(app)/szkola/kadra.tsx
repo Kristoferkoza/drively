@@ -36,7 +36,7 @@ export default function SchoolStaffScreen() {
 
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Kadra' }} />
+            <Stack.Screen options={{ title: 'Kadra' }} />
 
             <SchoolGate
                 access={access}

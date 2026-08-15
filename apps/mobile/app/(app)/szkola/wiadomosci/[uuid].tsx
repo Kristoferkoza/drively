@@ -65,9 +65,7 @@ export default function SchoolConversationScreen() {
             className="flex-1"
         >
             <Screen scroll edges={['bottom']} className="gap-4 p-6">
-                <Stack.Screen
-                    options={{ headerShown: true, title: 'Rozmowa' }}
-                />
+                <Stack.Screen options={{ title: 'Rozmowa' }} />
 
                 <SchoolGate
                     access={access}

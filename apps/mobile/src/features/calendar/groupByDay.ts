@@ -1,6 +1,8 @@
+import { groupByDay } from '@/lib/groupByDay';
+
 import { type CalendarEvent, type CalendarLegendItem } from './api';
 
-export type CalendarDay = { date: string; events: CalendarEvent[] };
+export { groupByDay };
 
 /**
  * The types the calendar shows unless somebody asks for more (L26-MOB-D01).
@@ -25,24 +27,6 @@ export function defaultVisibleTypes(
  * says nothing happens until then, and printing "wtorek" over a gap makes the
  * list longer without making it say more.
  */
-export function groupByDay(events: readonly CalendarEvent[]): CalendarDay[] {
-    const days = new Map<string, CalendarEvent[]>();
-
-    for (const event of events) {
-        const day = days.get(event.date);
-        if (day) day.push(event);
-        else days.set(event.date, [event]);
-    }
-
-    return [...days.entries()]
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([date, dayEvents]) => ({
-            date,
-            events: [...dayEvents].sort((a, b) =>
-                a.startTime.localeCompare(b.startTime),
-            ),
-        }));
-}
 
 /**
  * Which course a row belongs to, or null when it belongs to none.

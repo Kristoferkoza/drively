@@ -82,7 +82,7 @@ export default function CheckoutHandoffScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Płatność' }} />
+            <Stack.Screen options={{ title: 'Płatność' }} />
 
             <QueryState
                 isLoading={payment.isLoading}

@@ -29,7 +29,7 @@ export default function CourseDetailScreen() {
     return (
         // The native stack header owns the top inset, so only guard the bottom.
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title }} />
+            <Stack.Screen options={{ title }} />
 
             <QueryState
                 skeleton="detail"

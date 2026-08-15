@@ -65,9 +65,7 @@ export default function SchoolOfficeTasksScreen() {
 
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Zadania biura' }}
-            />
+            <Stack.Screen options={{ title: 'Zadania biura' }} />
 
             <SchoolGate
                 access={access}

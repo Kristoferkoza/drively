@@ -126,9 +126,7 @@ export default function SchoolSlotsScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Wystaw terminy' }}
-            />
+            <Stack.Screen options={{ title: 'Wystaw terminy' }} />
 
             <SchoolGate
                 access={access}

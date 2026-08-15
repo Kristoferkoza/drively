@@ -40,7 +40,7 @@ export default function AppLayout() {
         <ActiveSchoolProvider>
             <Stack
                 screenOptions={{
-                    headerShown: false,
+                    headerShown: true,
                     headerStyle: { backgroundColor: colors.surface },
                     headerTintColor: colors.foreground,
                     headerShadowVisible: false,

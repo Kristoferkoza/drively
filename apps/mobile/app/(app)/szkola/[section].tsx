@@ -45,7 +45,6 @@ export default function SchoolWorkSectionPlaceholder() {
         <Screen edges={['bottom']} className="p-6">
             <Stack.Screen
                 options={{
-                    headerShown: true,
                     title: section?.label ?? 'Sekcja',
                 }}
             />

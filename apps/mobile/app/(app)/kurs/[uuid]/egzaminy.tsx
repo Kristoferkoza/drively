@@ -37,9 +37,7 @@ export default function CourseExamsScreen() {
         >
             {/* The native stack header owns the top inset, so only guard the bottom. */}
             <Screen edges={['bottom']} className="p-6">
-                <Stack.Screen
-                    options={{ headerShown: true, title: 'Egzaminy' }}
-                />
+                <Stack.Screen options={{ title: 'Egzaminy' }} />
 
                 <QueryState
                     isLoading={isLoading}

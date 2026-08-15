@@ -74,9 +74,7 @@ export default function PaymentComplaintScreen() {
             className="flex-1"
         >
             <Screen scroll edges={['bottom']} className="gap-4 p-6">
-                <Stack.Screen
-                    options={{ headerShown: true, title: 'Reklamacja' }}
-                />
+                <Stack.Screen options={{ title: 'Reklamacja' }} />
 
                 <Card className="gap-3">
                     <Text weight="bold">Czego dotyczy zgłoszenie?</Text>

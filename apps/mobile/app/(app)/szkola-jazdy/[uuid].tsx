@@ -44,9 +44,7 @@ export default function PublicSchoolScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="gap-6 p-6">
-            <Stack.Screen
-                options={{ headerShown: true, title: data?.name ?? 'Szkoła' }}
-            />
+            <Stack.Screen options={{ title: data?.name ?? 'Szkoła' }} />
 
             <QueryState
                 isLoading={school.isLoading}

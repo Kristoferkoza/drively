@@ -33,7 +33,7 @@ export default function PaymentsScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="gap-6 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Płatności' }} />
+            <Stack.Screen options={{ title: 'Płatności' }} />
 
             {error && (
                 <Text

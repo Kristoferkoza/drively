@@ -124,9 +124,7 @@ export default function LessonDocumentationScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Karta zajęć' }}
-            />
+            <Stack.Screen options={{ title: 'Karta zajęć' }} />
 
             <SchoolGate
                 access={access}

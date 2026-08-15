@@ -59,7 +59,6 @@ export default function StaffMemberScreen() {
         <Screen scroll edges={['bottom']} className="gap-6 p-6">
             <Stack.Screen
                 options={{
-                    headerShown: true,
                     title: fullName || 'Pracownik',
                 }}
             />

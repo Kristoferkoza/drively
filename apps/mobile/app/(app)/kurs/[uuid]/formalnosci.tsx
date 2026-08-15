@@ -61,9 +61,7 @@ export default function CourseFormalitiesScreen() {
 
     return (
         <Screen scroll className="gap-6 p-6" edges={['bottom']}>
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Formalności' }}
-            />
+            <Stack.Screen options={{ title: 'Formalności' }} />
 
             <QueryState
                 isLoading={isLoading}

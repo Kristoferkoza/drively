@@ -129,7 +129,6 @@ export default function CourseBookingScreen() {
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
             <Stack.Screen
                 options={{
-                    headerShown: true,
                     title: isReschedule ? 'Przełóż jazdę' : 'Umów jazdę',
                 }}
             />

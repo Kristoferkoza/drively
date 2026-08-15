@@ -57,9 +57,7 @@ export default function ServicesScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="gap-6 p-6">
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Usługi i godziny' }}
-            />
+            <Stack.Screen options={{ title: 'Usługi i godziny' }} />
 
             {/* Both queries feed one section, so both belong in one state: an
                 orders failure used to leave the page looking merely empty

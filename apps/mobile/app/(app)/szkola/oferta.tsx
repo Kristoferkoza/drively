@@ -35,7 +35,7 @@ export default function SchoolOffersScreen() {
 
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Oferta' }} />
+            <Stack.Screen options={{ title: 'Oferta' }} />
 
             <SchoolGate
                 access={access}

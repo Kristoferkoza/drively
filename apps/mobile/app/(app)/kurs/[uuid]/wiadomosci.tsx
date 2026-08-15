@@ -78,9 +78,7 @@ export default function CourseChatScreen() {
     return (
         // The native stack header owns the top inset, so only guard the bottom.
         <Screen edges={['bottom']}>
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Wiadomości' }}
-            />
+            <Stack.Screen options={{ title: 'Wiadomości' }} />
 
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}

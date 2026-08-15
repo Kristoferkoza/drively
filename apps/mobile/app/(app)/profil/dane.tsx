@@ -93,7 +93,7 @@ export default function PersonalDataScreen() {
 
     return (
         <Screen scroll className="gap-6 p-6" edges={['bottom']}>
-            <Stack.Screen options={{ headerShown: true, title: 'Dane' }} />
+            <Stack.Screen options={{ title: 'Dane' }} />
 
             <QueryState
                 isLoading={isLoading}

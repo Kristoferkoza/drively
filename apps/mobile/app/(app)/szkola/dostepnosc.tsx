@@ -129,9 +129,7 @@ export default function MyAvailabilityScreen() {
             className="flex-1"
         >
             <Screen scroll edges={['bottom']} className="gap-6 p-6">
-                <Stack.Screen
-                    options={{ headerShown: true, title: 'Moja dostępność' }}
-                />
+                <Stack.Screen options={{ title: 'Moja dostępność' }} />
 
                 <SchoolGate
                     access={access}

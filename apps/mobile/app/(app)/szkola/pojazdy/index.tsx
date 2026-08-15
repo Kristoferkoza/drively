@@ -26,7 +26,7 @@ export default function SchoolVehiclesScreen() {
 
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Pojazdy' }} />
+            <Stack.Screen options={{ title: 'Pojazdy' }} />
 
             <SchoolGate
                 access={access}

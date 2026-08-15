@@ -40,9 +40,7 @@ export default function SchoolWaitingStudentsScreen() {
 
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Kolejka do instruktora' }}
-            />
+            <Stack.Screen options={{ title: 'Kolejka do instruktora' }} />
 
             <SchoolGate
                 access={access}

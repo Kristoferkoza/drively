@@ -102,9 +102,7 @@ export default function PreferencesScreen() {
 
     return (
         <Screen scroll className="gap-6 p-6" edges={['bottom']}>
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Powiadomienia' }}
-            />
+            <Stack.Screen options={{ title: 'Powiadomienia' }} />
 
             <QueryState
                 isLoading={isLoading}

@@ -118,9 +118,7 @@ export default function SchoolSettingsScreen() {
             className="flex-1"
         >
             <Screen scroll edges={['bottom']} className="gap-6 p-6">
-                <Stack.Screen
-                    options={{ headerShown: true, title: 'Ustawienia szkoły' }}
-                />
+                <Stack.Screen options={{ title: 'Ustawienia szkoły' }} />
 
                 <SchoolGate
                     access={access}

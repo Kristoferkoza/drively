@@ -42,7 +42,7 @@ export default function DriverZonePostScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Artykuł' }} />
+            <Stack.Screen options={{ title: 'Artykuł' }} />
 
             <QueryState
                 isLoading={post.isLoading}

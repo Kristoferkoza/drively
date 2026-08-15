@@ -1,4 +1,5 @@
 import { formatDate, toISODate } from '@/lib/date';
+import { groupByDay } from '@/lib/groupByDay';
 
 import { type CalendarEvent } from './calendarApi';
 
@@ -25,31 +26,4 @@ export function formatWeekRange(weekStart: Date): string {
     )}`;
 }
 
-export type CalendarDay = {
-    date: string;
-    events: CalendarEvent[];
-};
-
-// Group events into day buckets, ascending by date then start time. Only days
-// with events are returned (empty days are simply absent from the agenda).
-export function groupEventsByDay(events: CalendarEvent[]): CalendarDay[] {
-    const byDate = new Map<string, CalendarEvent[]>();
-    for (const event of events) {
-        const bucket = byDate.get(event.date);
-        if (bucket) {
-            bucket.push(event);
-        } else {
-            byDate.set(event.date, [event]);
-        }
-    }
-
-    return [...byDate.entries()]
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([date, dayEvents]) => ({
-            date,
-            // dayEvents is a fresh array owned here, so sort in place.
-            events: dayEvents.sort((a, b) =>
-                a.startTime.localeCompare(b.startTime),
-            ),
-        }));
-}
+export { groupByDay as groupEventsByDay };

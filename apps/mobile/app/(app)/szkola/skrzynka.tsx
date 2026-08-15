@@ -91,9 +91,7 @@ export default function SchoolInboxScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Do zrobienia' }}
-            />
+            <Stack.Screen options={{ title: 'Do zrobienia' }} />
 
             <SchoolGate
                 access={access}

@@ -26,7 +26,7 @@ export default function VehicleDetailScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Pojazd' }} />
+            <Stack.Screen options={{ title: 'Pojazd' }} />
 
             <SchoolGate
                 access={access}

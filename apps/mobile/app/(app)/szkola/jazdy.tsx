@@ -41,7 +41,7 @@ export default function SchoolLessonListScreen() {
 
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Jazdy' }} />
+            <Stack.Screen options={{ title: 'Jazdy' }} />
 
             <SchoolGate
                 access={access}

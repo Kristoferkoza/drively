@@ -64,9 +64,7 @@ export default function DeleteAccountScreen() {
 
     return (
         <Screen scroll className="gap-6 p-6" edges={['bottom']}>
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Usuń konto' }}
-            />
+            <Stack.Screen options={{ title: 'Usuń konto' }} />
 
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}

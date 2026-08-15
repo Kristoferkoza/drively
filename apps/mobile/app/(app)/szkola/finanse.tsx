@@ -46,7 +46,7 @@ export default function SchoolFinancesScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="gap-6 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Finanse' }} />
+            <Stack.Screen options={{ title: 'Finanse' }} />
 
             <SchoolGate
                 access={access}

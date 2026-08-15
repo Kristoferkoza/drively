@@ -6,7 +6,7 @@ import { PostList } from '@/features/driverZone/PostList';
 export default function DriverZoneMaterialsScreen() {
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Materiały' }} />
+            <Stack.Screen options={{ title: 'Materiały' }} />
 
             <PostList
                 kind="EDUCATIONAL_MATERIAL"

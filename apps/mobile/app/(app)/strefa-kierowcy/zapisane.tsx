@@ -30,7 +30,7 @@ export default function SavedMaterialsScreen() {
 
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Zapisane' }} />
+            <Stack.Screen options={{ title: 'Zapisane' }} />
 
             <QueryState
                 isLoading={saved.isLoading}

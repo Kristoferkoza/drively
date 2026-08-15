@@ -53,7 +53,7 @@ export default function CourseLessonsScreen() {
     return (
         // The native stack header owns the top inset, so only guard the bottom.
         <Screen edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Jazdy' }} />
+            <Stack.Screen options={{ title: 'Jazdy' }} />
 
             <MonthSwitch
                 label={month.label}

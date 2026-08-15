@@ -81,9 +81,7 @@ export default function LearnerCalendarScreen() {
 
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Mój kalendarz' }}
-            />
+            <Stack.Screen options={{ title: 'Mój kalendarz' }} />
 
             {/*
              * The backend marks free slots and school availability as hidden by

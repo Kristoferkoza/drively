@@ -96,9 +96,7 @@ export default function SecurityScreen() {
 
     return (
         <Screen scroll className="gap-6 p-6" edges={['bottom']}>
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Bezpieczeństwo' }}
-            />
+            <Stack.Screen options={{ title: 'Bezpieczeństwo' }} />
 
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}

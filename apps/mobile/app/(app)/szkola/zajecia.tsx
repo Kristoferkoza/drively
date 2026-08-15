@@ -63,7 +63,7 @@ export default function SchoolLessonsCalendarScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen options={{ headerShown: true, title: 'Zajęcia' }} />
+            <Stack.Screen options={{ title: 'Zajęcia' }} />
 
             <SchoolGate
                 access={access}

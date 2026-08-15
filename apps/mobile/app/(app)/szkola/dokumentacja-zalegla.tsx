@@ -54,9 +54,7 @@ export default function OutstandingDocumentationScreen() {
 
     return (
         <Screen edges={['bottom']} className="gap-4 p-6">
-            <Stack.Screen
-                options={{ headerShown: true, title: 'Do uzupełnienia' }}
-            />
+            <Stack.Screen options={{ title: 'Do uzupełnienia' }} />
 
             <SchoolGate
                 access={access}
