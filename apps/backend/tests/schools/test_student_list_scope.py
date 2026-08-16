@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
+from django.utils import timezone
 
 from apps.schools.models import (
     Branch,
@@ -211,3 +212,27 @@ def test_instructor_does_not_see_the_unassigned_queue():
 
     assert response.status_code == 200
     assert response.data["totalCount"] == 0
+
+
+def test_a_lesson_nobody_settled_stops_being_the_next_one():
+    """The column is fed by a snapshot that keeps pointing at a past lesson.
+
+    `next_lesson_at` is written when a lesson is closed, so a lesson nobody
+    settled leaves it behind: the roster read "najbliższa lekcja 13.08" on
+    16 August, which is the one thing that column must never say. An unsettled
+    lesson belongs to the "do uzupełnienia" queue, not to the future.
+    """
+    school = create_school("OSK Przeterminowana")
+    manager = _staff(school, "manager-stale", MANAGER_WORK_PERMISSIONS)
+    past = _enrollment(school, "stale", "Zalegly")
+    past.next_lesson_at = timezone.now() - timedelta(days=3)
+    past.save(update_fields=["next_lesson_at"])
+    upcoming = _enrollment(school, "fresh", "Nadchodzacy")
+    upcoming.next_lesson_at = timezone.now() + timedelta(days=2)
+    upcoming.save(update_fields=["next_lesson_at"])
+
+    response = _list_students(manager.user, school)
+
+    by_name = {row["lastName"]: row["nextLessonAt"] for row in response.data["items"]}
+    assert by_name["Zalegly"] is None
+    assert by_name["Nadchodzacy"] is not None

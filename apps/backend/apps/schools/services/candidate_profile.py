@@ -18,6 +18,26 @@ class CandidateProfileTransitionError(Exception):
     """A move the profile's current state does not allow."""
 
 
+def read_for(requirement_status) -> CandidateProfile | None:
+    """The profile behind a course, or None when the reader may not see it.
+
+    The profile is row-level secured: it is reachable through its owner, or
+    through an active course of theirs in the current school. An office listing
+    documents walks every enrollment it has, finished ones included, so for some
+    of them the descriptor raises `DoesNotExist` instead of handing back a row
+    the reader is not scoped for. One such course answered the whole document
+    list with a 500. Not seeing the profile is an answer in itself: the number
+    is simply not shown.
+    """
+    if getattr(requirement_status, "candidate_profile_id", None) is None:
+        return None
+
+    try:
+        return requirement_status.candidate_profile
+    except CandidateProfile.DoesNotExist:
+        return None
+
+
 def _refuse_if_archived(profile: CandidateProfile) -> None:
     if profile.status == CandidateProfileStatus.ARCHIVED:
         raise CandidateProfileTransitionError(

@@ -11,6 +11,7 @@ import pytest
 from django.db import IntegrityError
 
 from apps.schools.models import CandidateProfile, CandidateProfileStatus
+from apps.schools.services import candidate_profile as candidate_profile_service
 from tests.helpers.schools import create_user
 
 
@@ -51,3 +52,40 @@ def test_an_archived_profile_frees_the_pair_for_a_new_one():
     CandidateProfile.objects.create(user=user, category="B")
 
     assert CandidateProfile.objects.filter(user=user, category="B").count() == 2
+
+
+def test_a_profile_the_reader_may_not_see_reads_as_absent():
+    """Row level security answers DoesNotExist, not None.
+
+    The office lists documents across every enrollment it has, finished ones
+    included, and for those the profile is out of scope. Reading the descriptor
+    straight made the whole document list answer 500.
+    """
+
+    class OutOfScope:
+        candidate_profile_id = 4321
+
+        @property
+        def candidate_profile(self):
+            raise CandidateProfile.DoesNotExist
+
+    assert candidate_profile_service.read_for(OutOfScope()) is None
+
+
+@pytest.mark.django_db
+def test_a_profile_in_scope_is_returned_as_it_is():
+    user = create_user("pkk-readable@example.com")
+    profile = CandidateProfile.objects.create(user=user, category="B", pkk_number="123")
+
+    class InScope:
+        candidate_profile_id = profile.pk
+        candidate_profile = profile
+
+    assert candidate_profile_service.read_for(InScope()) is profile
+
+
+def test_a_course_without_a_profile_needs_no_query():
+    class Empty:
+        candidate_profile_id = None
+
+    assert candidate_profile_service.read_for(Empty()) is None

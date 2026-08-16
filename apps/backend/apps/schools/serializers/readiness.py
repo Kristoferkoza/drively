@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from ..models import CourseRequirementStatus
+from ..services.candidate_profile import read_for as read_candidate_profile_for
 from ..services.readiness import update_manual_readiness
 from .documents import CourseDocumentSerializer
 
@@ -28,13 +29,16 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
     pkkReturnedAt = serializers.SerializerMethodField()
 
     def get_pkkNumber(self, status) -> str:
-        return status.candidate_profile.pkk_number if status.candidate_profile else ""
+        profile = read_candidate_profile_for(status)
+        return profile.pkk_number if profile else ""
 
     def get_pkkDownloadedAt(self, status):
-        return status.candidate_profile.blocked_at if status.candidate_profile else None
+        profile = read_candidate_profile_for(status)
+        return profile.blocked_at if profile else None
 
     def get_pkkReturnedAt(self, status):
-        return status.candidate_profile.released_at if status.candidate_profile else None
+        profile = read_candidate_profile_for(status)
+        return profile.released_at if profile else None
 
     medicalCertificateCompleted = serializers.BooleanField(source="medical_certificate_completed")
     guardianConsentCompleted = serializers.BooleanField(source="guardian_consent_completed")

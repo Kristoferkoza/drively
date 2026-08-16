@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from ..models import (
@@ -98,12 +99,28 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
     courseLabel = serializers.CharField(source="course_label", allow_blank=True)
     startedAt = serializers.DateField(source="started_at")
     lastLessonAt = serializers.DateTimeField(source="last_lesson_at", allow_null=True)
-    nextLessonAt = serializers.DateTimeField(source="next_lesson_at", allow_null=True)
+    nextLessonAt = serializers.SerializerMethodField()
     instructor = serializers.SerializerMethodField()
     totalPrice = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
     payment = serializers.SerializerMethodField()
     lessons = serializers.SerializerMethodField()
+
+    def get_nextLessonAt(self, enrollment):
+        """The next lesson, or nothing once that date has gone by.
+
+        `next_lesson_at` is a snapshot written when a lesson is closed or marked
+        a no-show, so a lesson nobody settled leaves the column pointing at it
+        for good. The office read "najbliższa lekcja 13.08" on 16 August, which
+        is the one thing this column must never say. A stale value answers
+        empty; the lesson itself is still in the "do uzupełnienia" queue, which
+        is where an unsettled lesson belongs.
+        """
+        next_lesson_at = enrollment.next_lesson_at
+        if next_lesson_at is None or next_lesson_at < timezone.now():
+            return None
+
+        return next_lesson_at
 
     def _can_read_money(self) -> bool:
         """ABAC-03: money needs the finance capability, not merely students:view.

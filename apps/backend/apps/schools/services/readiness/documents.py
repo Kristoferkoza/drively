@@ -6,6 +6,7 @@ from apps.schools.models import (
 from apps.schools.services.candidate_profile import (
     assign_number,
     get_or_create_for_enrollment,
+    read_for as read_profile_for,
 )
 
 from .requirements import (
@@ -57,7 +58,7 @@ def get_initial_document_defaults(document_type, requirement_status):
 
     if document_type == CourseDocumentType.PKK and requirement_status.pkk_completed:
         status = CourseDocumentStatus.ACCEPTED
-        profile = requirement_status.candidate_profile
+        profile = read_profile_for(requirement_status)
         document_number = profile.pkk_number if profile else ""
     elif (
         document_type == CourseDocumentType.MEDICAL_CERTIFICATE

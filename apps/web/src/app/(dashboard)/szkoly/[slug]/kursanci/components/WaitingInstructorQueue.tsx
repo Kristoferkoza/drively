@@ -234,11 +234,15 @@ export const WaitingInstructorQueue = ({
                     value={withActiveProposalCount}
                     helper="Wysłane do decyzji kursanta"
                 />
+                {/* Counted only among learners waiting for a named instructor:
+                    the estimate needs a queue position, and there is no queue
+                    without one. Said plainly, because the tile read zero next
+                    to a row that had been waiting 83 days for anybody. */}
                 <MetricTile
                     variant="summary"
-                    label="Długie oczekiwanie"
+                    label="Długo u wybranego"
                     value={longWaitCount}
-                    helper="Warto rozważyć alternatywnego instruktora"
+                    helper="Z preferencją, czekają najdłużej: warto zaproponować innego instruktora"
                 />
             </MetricTileGrid>
 

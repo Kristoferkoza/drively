@@ -9,6 +9,7 @@ from apps.schools.services.candidate_profile import (
     apply_borrow_flags,
     assign_number,
     get_or_create_for_enrollment,
+    read_for as read_profile_for,
 )
 
 from .requirements import get_or_create_requirement_status
@@ -107,7 +108,7 @@ def update_manual_readiness(enrollment, validated_data, *, updated_by):
         )
         document.status = document_status
         if input_key == "pkkCompleted":
-            profile = requirement_status.candidate_profile
+            profile = read_profile_for(requirement_status)
             document.document_number = profile.pkk_number if profile else ""
         document.verified_by = updated_by if completed else None
         document.verified_at = timezone.now() if completed else None
