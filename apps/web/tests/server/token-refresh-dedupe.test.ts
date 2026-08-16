@@ -30,6 +30,25 @@ describe('refreshAuthTokens', () => {
         assert.match(client, /import \{ cache \} from 'react'/);
     });
 
+    it('refuses to rotate where the result cannot be stored', () => {
+        // The backend blacklists the previous refresh token, so a rotation a
+        // render cannot persist ends the session on the next navigation. The
+        // guard runs before the request, and the write that follows it is no
+        // longer allowed to fail quietly.
+        assert.match(
+            client,
+            /if \(!\(await canPersistAuthCookies\(\)\)\) return null;/,
+        );
+        assert.doesNotMatch(client, /Cookie update skipped/);
+
+        const guardIndex = client.indexOf('canPersistAuthCookies()');
+        const requestIndex = client.indexOf('getRefreshedAuthTokens(refresh)');
+        assert.ok(
+            guardIndex > 0 && guardIndex < requestIndex,
+            'the guard has to run before the refresh request',
+        );
+    });
+
     it('keeps the unwrapped request private', () => {
         assert.match(client, /^const getRefreshedAuthTokens = /m);
         assert.doesNotMatch(client, /export const getRefreshedAuthTokens/);

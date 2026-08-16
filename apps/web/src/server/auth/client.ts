@@ -6,7 +6,12 @@ import { z } from 'zod';
 
 import { authApiPaths } from '../api-paths/auth';
 import { backendUrl } from '../env';
-import { getRefreshToken, setAuthCookies, type AuthTokens } from './tokens';
+import {
+    canPersistAuthCookies,
+    getRefreshToken,
+    setAuthCookies,
+    type AuthTokens,
+} from './tokens';
 
 const authTokenSchema = z.object({
     access: z.string().min(1),
@@ -82,7 +87,8 @@ const getRefreshedAuthTokens = async (
  * `proxy.ts` refreshes first on an ordinary navigation and is the only place
  * that can reliably write cookies, which leaves this path covering the window
  * where a token passes the proxy and expires while the page is still
- * rendering. Narrow, but nothing else guards it.
+ * rendering. In that window a server action or a route handler can still
+ * rotate, because both may store the result; a render may not, and says so.
  *
  * A null answer is cached on purpose: if the refresh token is dead, it stays
  * dead for the rest of the request.
@@ -91,19 +97,18 @@ export const refreshAuthTokens = cache(async (): Promise<string | null> => {
     const refresh = await getRefreshToken();
     if (!refresh) return null;
 
+    // Rotation is refused where its result cannot be stored. The refresh used
+    // to run anyway and swallow the failed cookie write, which served that one
+    // render and left the browser holding the token the backend blacklisted in
+    // the same breath: the next navigation signed a live session out. A render
+    // that reaches here answers "not signed in" instead, and the middleware,
+    // which can write cookies, refreshes on the request after it.
+    if (!(await canPersistAuthCookies())) return null;
+
     const tokens = await getRefreshedAuthTokens(refresh);
     if (!tokens) return null;
 
-    try {
-        await setAuthCookies({
-            access: tokens.access,
-            refresh: tokens.refresh,
-        });
-    } catch (error) {
-        // A render cannot set cookies. Server actions and route handlers can,
-        // and there the rotated refresh token has to be written back.
-        console.error('[refreshAuthTokens] Cookie update skipped:', error);
-    }
+    await setAuthCookies({ access: tokens.access, refresh: tokens.refresh });
 
     return tokens.access;
 });
