@@ -3,6 +3,8 @@ import uuid
 from django.conf import settings
 from django.db import models
 
+from apps.common.db_scope import TenantScopedManager
+
 from .choices import CandidateProfileStatus, DataSensitivity
 
 
@@ -52,6 +54,12 @@ class CandidateProfile(models.Model):
     archived_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    # Two floors, like every other table holding a person's paperwork: row level
+    # security inside a request, and this manager outside one, where there is no
+    # request to have proved anything. A command that reads every school has to
+    # say so through `global_scope()`.
+    objects = TenantScopedManager()
 
     class Meta:
         verbose_name = "candidate profile"
