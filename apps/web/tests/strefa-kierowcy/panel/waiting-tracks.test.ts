@@ -193,6 +193,28 @@ describe('getDriverZoneWaitingTracks', () => {
         assert.deepEqual(tracks, []);
     });
 
+    it('stops waiting on the WORD once the exam is passed, not only scheduled', () => {
+        // Readiness stays true after the exam and a passed exam is not
+        // SCHEDULED, so the graduate used to be told they wait for a date.
+        const tracks = getDriverZoneWaitingTracks({
+            readiness: readiness({ practicalExamReady: true }),
+            course: {
+                exams: [
+                    {
+                        uuid: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+                        examKind: 'STATE',
+                        examType: 'PRACTICAL',
+                        status: 'PASSED',
+                        scheduledAt: new Date('2026-07-14T08:00:00Z'),
+                    },
+                ],
+            } as unknown as MyCourse,
+            now: NOW,
+        });
+
+        assert.deepEqual(tracks, []);
+    });
+
     it('says nothing about the WORD before the school marks the learner ready', () => {
         const tracks = getDriverZoneWaitingTracks({
             readiness: readiness({ practicalExamReady: false }),

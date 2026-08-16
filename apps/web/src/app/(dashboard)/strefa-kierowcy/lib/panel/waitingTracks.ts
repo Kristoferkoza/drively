@@ -1,6 +1,7 @@
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 
+import { hasPassedStatePracticalExam } from './stateExam';
 import { WAITING_WINDOWS, type WaitingWindow } from './waitingCopy';
 
 /**
@@ -130,7 +131,10 @@ export const getDriverZoneWaitingTracks = ({
     }
 
     // A date already granted is not a wait: it lives in the deadlines axis.
-    // The wait is the gap between being ready and having a date at all.
+    // The wait is the gap between being ready and having a date at all. It also
+    // ends for good once the exam is passed: readiness stays true afterwards,
+    // and a passed exam is not SCHEDULED, so without this the graduate was told
+    // they are still waiting for a date they already used.
     const hasStateExamDate = (course?.exams ?? []).some(
         (exam) =>
             exam.examKind === 'STATE' &&
@@ -139,7 +143,11 @@ export const getDriverZoneWaitingTracks = ({
     );
     const isReadyForStateExam = Boolean(readiness?.practicalExamReady);
 
-    if (isReadyForStateExam && !hasStateExamDate) {
+    if (
+        isReadyForStateExam &&
+        !hasStateExamDate &&
+        !hasPassedStatePracticalExam(course)
+    ) {
         tracks.push(
             buildTrack(
                 'exam:word-date',

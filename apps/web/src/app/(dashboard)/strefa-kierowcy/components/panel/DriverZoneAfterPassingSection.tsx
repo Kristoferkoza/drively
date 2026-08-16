@@ -27,6 +27,9 @@ export const DriverZoneAfterPassingSection = ({
     if (!temporaryLicence) return null;
 
     const isExpired = temporaryLicence.daysLeft === 0;
+    const expiryDate = (
+        <DateTime date={temporaryLicence.expiresAt} format="date" />
+    );
 
     return (
         <Card>
@@ -47,16 +50,21 @@ export const DriverZoneAfterPassingSection = ({
                             ? 'Okres minął'
                             : formatDaysPl(temporaryLicence.daysLeft)}
                     </p>
+                    {/* The date belongs to the temporary licence. Kept after it
+                        expired, it read as the expiry of the document from the
+                        office: the one thing a fresh driver must not misread. */}
                     <p className="text-muted-foreground text-sm">
-                        {isExpired
-                            ? 'Jeździsz na dokumencie odebranym w urzędzie.'
-                            : 'Do tego czasu jeździsz w kraju bez plastikowego dokumentu.'}{' '}
-                        Ważne do{' '}
-                        <DateTime
-                            date={temporaryLicence.expiresAt}
-                            format="date"
-                        />
-                        .
+                        {isExpired ? (
+                            <>
+                                Tymczasowe uprawnienie wygasło {expiryDate}.
+                                Jeździsz na dokumencie odebranym w urzędzie.
+                            </>
+                        ) : (
+                            <>
+                                Do tego czasu jeździsz w kraju bez plastikowego
+                                dokumentu. Ważne do {expiryDate}.
+                            </>
+                        )}
                     </p>
                 </div>
 

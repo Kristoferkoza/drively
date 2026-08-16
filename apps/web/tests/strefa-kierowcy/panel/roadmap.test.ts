@@ -120,6 +120,35 @@ describe('getDriverZoneRoadmap', () => {
         assert.ok(exam?.blockedReason.length > 0);
     });
 
+    it('never tells an enrolled learner to enroll', () => {
+        const rows = getDriverZoneRoadmap({
+            readiness: readiness({ documents: [document()] }),
+            course: course(),
+        });
+        const practice = rowFor(rows, 'practice');
+
+        assert.equal(practice?.status, 'BLOCKED');
+        assert.doesNotMatch(
+            practice?.blockedReason ?? '',
+            /po zapisie na kurs/,
+        );
+        assert.match(practice?.blockedReason ?? '', /dokument/i);
+    });
+
+    it('sends a candidate without a course to their own paperwork', () => {
+        // The medical exam and the PKK application happen at the office, before
+        // any school exists, and this step carries the learner's declarations.
+        const rows = getDriverZoneRoadmap({ readiness: null, course: null });
+        const formalities = rowFor(rows, 'formalities');
+
+        assert.equal(formalities?.status, 'IN_PROGRESS');
+        assert.equal(formalities?.blockedReason, '');
+        assert.equal(
+            rowFor(rows, 'practice')?.blockedReason,
+            'Jazdy zaczynają się po zapisie na kurs.',
+        );
+    });
+
     it('closes the road on a passed state practical exam', () => {
         const rows = getDriverZoneRoadmap({
             readiness: null,

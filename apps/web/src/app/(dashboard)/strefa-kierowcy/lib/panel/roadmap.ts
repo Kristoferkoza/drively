@@ -2,6 +2,7 @@ import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 
 import { learnerJourneySteps } from '../../components/learner-journey/learnerJourneyStaticData';
+import { hasPassedStatePracticalExam } from './stateExam';
 
 /**
  * The whole road, with the learner's real position on it.
@@ -46,11 +47,12 @@ interface RoadmapInput {
 const getFormalitiesStatus = (
     readiness: CourseReadiness | null,
 ): { status: RoadmapStatus; reason: string } => {
+    // Before a course exists the paperwork is the candidate's own: the medical
+    // exam is booked and the PKK applied for at the office, months before any
+    // school is chosen. This step even carries their declarations, so calling
+    // it blocked told them to wait for something that waits for them.
     if (!readiness) {
-        return {
-            status: 'BLOCKED',
-            reason: 'Formalności prowadzi szkoła, więc zaczynają się razem z kursem.',
-        };
+        return { status: 'IN_PROGRESS', reason: '' };
     }
 
     const required = readiness.documents.filter(
@@ -95,21 +97,13 @@ const getPracticeStatus = (course: MyCourse | null): RoadmapStatus => {
 };
 
 const getExamStatus = (course: MyCourse | null): RoadmapStatus => {
-    const stateExams = (course?.exams ?? []).filter(
+    if (hasPassedStatePracticalExam(course)) return 'DONE';
+
+    const hasStateExam = (course?.exams ?? []).some(
         (exam) => exam.examKind === 'STATE',
     );
 
-    if (
-        stateExams.some(
-            (exam) => exam.examType === 'PRACTICAL' && exam.status === 'PASSED',
-        )
-    ) {
-        return 'DONE';
-    }
-
-    if (stateExams.length > 0) return 'IN_PROGRESS';
-
-    return 'BLOCKED';
+    return hasStateExam ? 'IN_PROGRESS' : 'BLOCKED';
 };
 
 const getStepStatus = (
@@ -142,12 +136,24 @@ const getStepStatus = (
         }
         case 'practice': {
             const status = getPracticeStatus(course);
+            if (status !== 'BLOCKED') return { status, reason: '' };
+
+            // An enrolled learner was told to enroll. What actually holds the
+            // driving back is the paperwork: no school starts training before
+            // the documents are in, and after that it is the first date.
+            if (!course) {
+                return {
+                    status,
+                    reason: 'Jazdy zaczynają się po zapisie na kurs.',
+                };
+            }
+
             return {
                 status,
                 reason:
-                    status === 'BLOCKED'
-                        ? 'Jazdy zaczynają się po zapisie na kurs i pierwszym terminie.'
-                        : '',
+                    getFormalitiesStatus(readiness).status === 'DONE'
+                        ? 'Pierwszy termin ustala szkoła, pojawi się tutaj po umówieniu.'
+                        : 'Jazdy ruszą, gdy szkoła będzie miała komplet dokumentów.',
             };
         }
         case 'exam': {
