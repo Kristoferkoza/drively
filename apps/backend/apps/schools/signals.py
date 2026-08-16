@@ -19,12 +19,22 @@ a service-level delete could never cover (SEC-02).
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models.signals import m2m_changed, post_delete
+from django.db.models.signals import m2m_changed, post_delete, post_save
 from django.dispatch import receiver
 
 from apps.payments.signals import payment_refund_succeeded
 
-from .models import Branch, CourseDocumentAttachment, SchoolStaffMembership
+from .models import (
+    Branch,
+    CandidateProfile,
+    CandidateProfileStatus,
+    CourseDocumentAttachment,
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
+    CourseExamType,
+    SchoolStaffMembership,
+)
 
 _CROSS_SCHOOL_BRANCH_ERROR = "Oddział musi należeć do tej samej szkoły co członkostwo."
 
@@ -83,3 +93,36 @@ def sync_course_payment_after_refund(sender, session, **kwargs):
 
     sync_course_payment_refund_state(session)
     unwind_school_service_fulfilment_after_refund(session)
+
+
+@receiver(post_save, sender=CourseExam)
+def archive_candidate_profile_after_passed_state_exam(sender, instance, **kwargs):
+    """A passed state practical exam closes the candidate profile (art. 10c).
+
+    A receiver rather than a call in the views: an exam result is recorded from
+    four places today, and the profile has to close whichever one did it. That
+    is the same property the m2m receiver above relies on.
+
+    Only the state practical exam ends the case. An internal exam is the
+    school's own, and a passed theory exam is a step on the way.
+    """
+    if instance.status != CourseExamStatus.PASSED:
+        return
+    if instance.kind != CourseExamKind.STATE:
+        return
+    if instance.type != CourseExamType.PRACTICAL:
+        return
+
+    from .services.candidate_profile import archive
+
+    enrollment = instance.enrollment
+    profile = (
+        CandidateProfile.objects.filter(user_id=enrollment.user_id, category=enrollment.category)
+        .exclude(status=CandidateProfileStatus.ARCHIVED)
+        .first()
+    )
+
+    # A course with no profile recorded is normal: the number is typed in by a
+    # person and may never have arrived. Passing has to work regardless.
+    if profile is not None:
+        archive(profile)

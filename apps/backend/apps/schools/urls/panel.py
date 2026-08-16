@@ -37,6 +37,7 @@ from ..api.calendar import (
     SchoolCalendarInstructorPreferencesView,
     SchoolCalendarRangeView,
 )
+from ..api.candidate_profiles import SchoolCandidateProfileActionView
 from ..api.completion_certificates import (
     SchoolStudentCompletionCertificateDocumentView,
     SchoolStudentCompletionCertificateView,
@@ -362,6 +363,13 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/readiness/",
         SchoolStudentReadinessView.as_view(),
         name="school-student-readiness",
+    ),
+    # Keyed by the profile, not by a course: one profile serves the person, and
+    # the school reaches it through whichever course makes it theirs (§ 8).
+    path(
+        "memberships/<slug:school_uuid>/candidate-profiles/<uuid:profile_uuid>/<str:action>/",
+        SchoolCandidateProfileActionView.as_view(),
+        name="school-candidate-profile-action",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/theory-schedule/",
