@@ -186,8 +186,8 @@ export const StudentCourseCalendar = ({
                         </IconText>
                         <CardDescription>
                             Wybierz wolny termin przygotowany przez instruktora{' '}
-                            {calendar.instructorName}. Rezerwujesz konkretny
-                            slot, bez ręcznego wpisywania godziny.
+                            {calendar.instructorName}. Rezerwujesz gotową
+                            godzinę, bez wpisywania jej ręcznie.
                         </CardDescription>
                     </div>
                     <Badge variant="secondary" showIcon={false}>

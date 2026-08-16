@@ -14,6 +14,20 @@ from .requirements import (
 )
 
 
+def format_hours_pl(value) -> str:
+    """Hours as a Polish reader writes them: "12", "12,5", never "12.00".
+
+    The counters are Decimal, and putting one straight into a sentence produced
+    "Zrealizowano 12.00 z 30.00 wymaganych godzin": an English decimal point in
+    Polish copy, with two zeros nobody reads.
+    """
+    quantized = Decimal(value).quantize(Decimal("0.01")).normalize()
+    if quantized == quantized.to_integral_value():
+        quantized = quantized.to_integral_value()
+
+    return f"{quantized:f}".replace(".", ",")
+
+
 def _profile_number(requirement_status) -> str:
     """The number from the candidate profile, or nothing if there is none yet."""
     profile = requirement_status.candidate_profile
@@ -82,7 +96,9 @@ def build_theory_attendance_item(enrollment):
             f"Odnotowano obecność na {present} z {total} zajęć ({percent}%). "
             "Ustawa wymaga co najmniej 80%."
             if total
-            else "Szkoła nie odnotowała jeszcze zajęć teoretycznych tego kursanta."
+            # The learner reads this card too, so it does not talk about them
+            # in the third person.
+            else "Szkoła nie odnotowała jeszcze obecności na zajęciach teoretycznych."
         ),
     )
 
@@ -179,8 +195,8 @@ def build_readiness_payload(enrollment):
                 practice_completed,
                 automatic=True,
                 description=(
-                    f"Zrealizowano {enrollment.practice_done} z "
-                    f"{enrollment.practice_required} wymaganych godzin."
+                    f"Zrealizowano {format_hours_pl(enrollment.practice_done)} z "
+                    f"{format_hours_pl(enrollment.practice_required)} wymaganych godzin."
                 ),
             ),
             build_requirement_item(

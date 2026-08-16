@@ -41,8 +41,8 @@ export const StudentSlotRescheduleAction = ({
                     aria-hidden="true"
                 />
                 <p>
-                    Ten slot jest dłuższy niż liczba godzin praktyki dostępna po
-                    przełożeniu. Wybierz krótszy termin.
+                    Ten termin jest dłuższy niż liczba godzin praktyki dostępna
+                    po przełożeniu. Wybierz krótszy.
                 </p>
             </div>
         );

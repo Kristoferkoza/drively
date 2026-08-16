@@ -5,9 +5,16 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
+import { formatCountPl, type PluralForms } from '@/utils/pluralizePl';
 
 import type { DriverZoneMove } from '../../lib/panel/nextMoves';
 import type { DriverZoneWaitingTrack } from '../../lib/panel/waitingTracks';
+
+const ACTIVE_COURSE_FORMS: PluralForms = {
+    one: 'aktywny kurs',
+    few: 'aktywne kursy',
+    many: 'aktywnych kursów',
+};
 
 interface DriverZoneStateHeaderProps {
     course: MyCourse | null;
@@ -78,8 +85,9 @@ export const DriverZoneStateHeader = ({
 
                 {activeCourseCount > 1 && (
                     <p className="text-muted-foreground text-xs">
-                        Masz {activeCourseCount} aktywne kursy. Pokazujemy ten
-                        rozpoczęty najwcześniej.
+                        Masz{' '}
+                        {formatCountPl(activeCourseCount, ACTIVE_COURSE_FORMS)}.
+                        Pokazujemy ten rozpoczęty najwcześniej.
                     </p>
                 )}
             </div>

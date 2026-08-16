@@ -36,9 +36,12 @@ export const CourseReadinessCard = ({
                     <IconText icon={ClipboardCheck} iconTone="default">
                         <CardTitle>Wymagania formalne</CardTitle>
                     </IconText>
+                    {/* The same card serves the learner and the office, and it
+                        used to speak about "the learner" to the learner. */}
                     <p className="text-muted-foreground text-sm">
-                        Checklistę można traktować jako praktyczny tracker
-                        gotowości kursanta do egzaminów.
+                        {editable
+                            ? 'Lista pokazuje, czego kursantowi brakuje do egzaminu i co szkoła już potwierdziła.'
+                            : 'Lista pokazuje, czego brakuje Ci do egzaminu i co szkoła już potwierdziła.'}
                     </p>
                 </div>
                 <CourseReadinessBadge

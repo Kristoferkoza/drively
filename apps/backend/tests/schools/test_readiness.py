@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 
 import pytest
 from django.utils import timezone
@@ -56,6 +57,29 @@ def test_my_course_readiness_marks_missing_documents_and_lessons():
     assert response.data["practicalExamReady"] is False
     assert response.data["manual"]["internalExamRequired"] is True
     assert {item["key"]: item["status"] for item in response.data["items"]}["practice"] == "MISSING"
+
+
+def test_the_hours_read_as_polish_not_as_a_decimal_dump():
+    """An English decimal point had been sitting in Polish copy: 12.00 z 30.00."""
+    user = create_user("readiness-hours@example.com", birth_date=date(1998, 1, 1))
+    school = create_school("OSK Godziny")
+    enrollment = CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        practice_done=Decimal("12.50"),
+        practice_required=30,
+    )
+
+    response = authenticated_client(user).get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/readiness/"
+    )
+
+    practice = next(item for item in response.data["items"] if item["key"] == "practice")
+    assert practice["description"] == "Zrealizowano 12,5 z 30 wymaganych godzin."
 
 
 def test_staff_can_update_course_readiness_and_documents():

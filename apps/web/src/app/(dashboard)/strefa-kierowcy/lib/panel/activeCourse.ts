@@ -5,6 +5,8 @@ import {
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 
+import { pickPanelCourse } from './panelCourse';
+
 export interface DriverZonePanelData {
     course: MyCourse | null;
     readiness: CourseReadiness | null;
@@ -14,14 +16,6 @@ export interface DriverZonePanelData {
     failed: boolean;
 }
 
-/**
- * The one course the panel speaks about.
- *
- * A learner can hold more than one (a second category, a change of school), and
- * the panel deliberately shows the active one rather than a switcher: every
- * block here answers "what now", and two answers at once is not an answer. The
- * view says so out loud when there is more than one course.
- */
 export const getDriverZonePanelData =
     async (): Promise<DriverZonePanelData> => {
         try {
@@ -29,7 +23,7 @@ export const getDriverZonePanelData =
             const activeCourses = courses.filter(
                 (course) => course.status === 'ACTIVE',
             );
-            const course = activeCourses[0] ?? courses[0] ?? null;
+            const course = pickPanelCourse(courses);
 
             if (!course) {
                 return {
