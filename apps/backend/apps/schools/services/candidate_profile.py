@@ -166,6 +166,5 @@ def archive(profile: CandidateProfile) -> CandidateProfile:
     """The case is closed: the exam is passed and the document is issued."""
     profile.status = CandidateProfileStatus.ARCHIVED
     profile.blocked_by_school = None
-    profile.archived_at = timezone.now()
-    profile.save(update_fields=("status", "blocked_by_school", "archived_at", "updated_at"))
+    profile.save(update_fields=("status", "blocked_by_school", "updated_at"))
     return profile

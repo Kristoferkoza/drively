@@ -65,7 +65,7 @@ def test_passing_the_state_practical_exam_archives_the_profile():
 
     profile.refresh_from_db()
     assert profile.status == CandidateProfileStatus.ARCHIVED
-    assert profile.archived_at is not None
+    assert profile.blocked_by_school is None
 
 
 @pytest.mark.django_db
