@@ -20,8 +20,15 @@ Parse `FormData` with `src/lib/forms/formData.ts` (`getStringValue`,
 then map the typed error to a `FormState`. Map backend field errors to RHF with
 `applyFieldErrors` (`src/lib/forms/applyFieldErrors.ts`).
 
-Canonical action shape (keep the factory in a non-exported `*Mutation` const and
-expose an async wrapper, or Turbopack rejects the module):
+A `'use server'` module may export only async functions, and
+`createMutationAction` returns one, so exporting its result directly is legal:
+`branches/actions.ts` and `seller-account-actions.ts` do exactly that and are
+imported by client components. Most actions still wrap the factory in a named
+async function, which is worth keeping where the extra name says something (a
+different argument order, a log label, a comment about the call). Both shapes
+build.
+
+Canonical action shape:
 
 ```ts
 const saveEntityMutation = createMutationAction<Input, Result, FormState>({
@@ -58,6 +65,39 @@ Rules:
 - Hard rule (lint-enforced): no native `<select>`, `input type="date"`,
   `input type="time"` or `input type="datetime-local"` in feature code. Use
   `SingleSelect`/`MultiSelect`, `DatePicker` and `TimeInput` instead.
+
+## Reading what a mutation answered
+
+A feature module that writes through `api.post` / `api.patch` reads the response
+with `readMutation` (`src/server/read-mutation.ts`), which decides the three
+outcomes once:
+
+```ts
+export const reserveMyCourseLesson = async (
+    input: ReserveMyCourseLesson,
+): Promise<MyCourseLessonReservationMutationResult> => {
+    const response = await api.post(path, payload);
+
+    return readMutation(response, {
+        key: 'lesson',
+        parse: (raw) => rawDrivingLessonSchema.parse(raw),
+        fallbackMessage: 'Nie udało się zarezerwować jazdy.',
+        failureCode: 'MY_COURSE_LESSON_RESERVATION_FAILED',
+    });
+};
+```
+
+- 400, 403 and 404 are refusals the person can act on, so they come back as
+  `errorMessage` next to a null record, worded by the backend where it said
+  something and by `fallbackMessage` where it did not.
+- Anything else throws `failureCode`: the caller cannot fix it, and an expired
+  session (401) has to reach the error boundary rather than be rendered as a
+  polite "nie udało się".
+- `key` names the record the feature calls it by, so the result reads as
+  `{ lesson }`, `{ exam }` or `{ message }` at the call site.
+
+Server actions still shape their own `FormState`; `readMutation` is for the data
+layer underneath them.
 
 ## Date picker
 

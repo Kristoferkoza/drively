@@ -3,7 +3,6 @@ import { routePath } from '@/lib/routes/path';
 export const driverZoneApiPaths = {
     posts: routePath('/api/v1/driver-zone/posts/'),
     postDetail: routePath('/api/v1/driver-zone/posts/{postUuid}/'),
-    postKinds: routePath('/api/v1/driver-zone/post-kinds/'),
     postFilters: routePath('/api/v1/driver-zone/post-filters/'),
     glossary: routePath('/api/v1/driver-zone/glossary/'),
     examMistakes: routePath('/api/v1/driver-zone/exam-mistakes/'),
@@ -14,9 +13,6 @@ export const driverZoneApiPaths = {
     completedMaterials: routePath('/api/v1/driver-zone/completed-materials/'),
     completedMaterial: routePath(
         '/api/v1/driver-zone/posts/{postUuid}/completed-material/',
-    ),
-    materialRating: routePath(
-        '/api/v1/driver-zone/posts/{postUuid}/material-rating/',
     ),
     moderationStats: routePath('/api/v1/driver-zone/moderation/stats/'),
     moderationSubmissions: routePath(
