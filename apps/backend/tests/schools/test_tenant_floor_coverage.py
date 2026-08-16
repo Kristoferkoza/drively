@@ -28,8 +28,9 @@ from apps.schools.models import DrivingSchool
 # Tables that pointed at a school before this gate existed (2026-08-01). Every
 # one of them is reachable today by any query that forgets its school filter,
 # which is the debt `L26-SEC-09` slice 2/2 starts paying off, beginning with the
-# personal data: leads, enrollments, learners, staff.  left
-# the list in slice 2/3, through a policy rather than a manager.
+# personal data: leads, enrollments, learners, staff. `schools_studentlead` left
+# the list in slice 2/3 and `schools_officetask` in #582, both through a policy
+# rather than a manager.
 #
 # The list is allowed to get shorter and nothing else. Adding a name here means
 # a new table shipped without a floor, and that is the thing this file exists to
@@ -50,7 +51,6 @@ TABLES_WITHOUT_A_TENANT_FLOOR = frozenset(
         "schools_lessonentryamendment",
         "schools_lessonofficialentry",
         "schools_lessonteachingnote",
-        "schools_officetask",
         "schools_schoolannouncement",
         "schools_schoolcourseoffer",
         "schools_schoolmessagetemplate",

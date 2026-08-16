@@ -19,6 +19,8 @@ import uuid
 from django.conf import settings
 from django.db import models
 
+from apps.common.db_scope import TenantScopedManager
+
 from .choices import DataSensitivity, OfficeTaskStatus
 
 
@@ -67,6 +69,12 @@ class OfficeTask(models.Model):
     completed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    # The policy from migration 0102 is the floor inside a request; this is the
+    # floor outside one, where no request has proved anything. Both, like every
+    # other school-scoped table: a policy alone leaves commands and scripts
+    # reading every school, and the coverage gate asks for exactly this pair.
+    objects = TenantScopedManager()
 
     class Meta:
         ordering = ("status", "due_on", "-created_at", "-id")
