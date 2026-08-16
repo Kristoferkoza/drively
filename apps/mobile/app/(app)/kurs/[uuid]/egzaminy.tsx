@@ -5,7 +5,12 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { GraduationCap } from 'lucide-react-native';
 
-import { EmptyState, QueryState, Screen } from '@/components/ui';
+import {
+    EmptyState,
+    KeyboardAvoiding,
+    QueryState,
+    Screen,
+} from '@/components/ui';
 import { CourseExamCard } from '@/features/courses/CourseExamCard';
 import { StateExamForm } from '@/features/courses/StateExamForm';
 import { fetchCourseExams, type CourseExam } from '@/features/courses/api';
@@ -31,10 +36,7 @@ export default function CourseExamsScreen() {
     useAuthErrorSignOut(error);
 
     return (
-        <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            className="flex-1"
-        >
+        <KeyboardAvoiding className="flex-1">
             {/* The native stack header owns the top inset, so only guard the bottom. */}
             <Screen edges={['bottom']} className="p-6">
                 <Stack.Screen options={{ title: 'Egzaminy' }} />
@@ -79,6 +81,6 @@ export default function CourseExamsScreen() {
                     />
                 </QueryState>
             </Screen>
-        </KeyboardAvoidingView>
+        </KeyboardAvoiding>
     );
 }

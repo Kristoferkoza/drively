@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,6 +10,7 @@ import {
     Button,
     Card,
     FormField,
+    KeyboardAvoiding,
     QueryState,
     Screen,
     Text,
@@ -101,10 +102,7 @@ export default function PersonalDataScreen() {
                 onRetry={refetch}
                 errorText="Nie udało się wczytać danych."
             >
-                <KeyboardAvoidingView
-                    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                    className="gap-6"
-                >
+                <KeyboardAvoiding className="gap-6">
                     <Card className="gap-4">
                         <FormField
                             control={control}
@@ -174,7 +172,7 @@ export default function PersonalDataScreen() {
                     >
                         Zapisz zmiany
                     </Button>
-                </KeyboardAvoidingView>
+                </KeyboardAvoiding>
             </QueryState>
         </Screen>
     );

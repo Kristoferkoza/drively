@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Card, Text } from '@/components/ui';
+import { Card, ProgressBar, Text } from '@/components/ui';
 
 import { type TheorySummary } from './api';
 
@@ -10,16 +10,6 @@ const MAX_EXAM_SCORE = 74;
 // Progress card on the theory hub: overall answered/total bar, accuracy, and a
 // row of the headline counters (mirrors the web ProgressCard).
 export function TheoryProgressCard({ summary }: { summary: TheorySummary }) {
-    const pct =
-        summary.totalQuestions > 0
-            ? Math.min(
-                  100,
-                  Math.round(
-                      (summary.answeredQuestions / summary.totalQuestions) *
-                          100,
-                  ),
-              )
-            : 0;
     return (
         <Card className="gap-4">
             <View className="flex-row items-center justify-between">
@@ -36,12 +26,10 @@ export function TheoryProgressCard({ summary }: { summary: TheorySummary }) {
                         {summary.answeredQuestions}/{summary.totalQuestions}
                     </Text>
                 </View>
-                <View className="h-2 overflow-hidden rounded-full bg-muted">
-                    <View
-                        className="h-full rounded-full bg-primary"
-                        style={{ width: `${pct}%` }}
-                    />
-                </View>
+                <ProgressBar
+                    done={summary.answeredQuestions}
+                    total={summary.totalQuestions}
+                />
             </View>
 
             <View className="flex-row gap-3">

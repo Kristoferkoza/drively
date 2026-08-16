@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-    ActivityIndicator,
-    FlatList,
-    KeyboardAvoidingView,
-    Platform,
-    View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageCircle } from 'lucide-react-native';
 
-import { Button, EmptyState, Input, Screen, Text } from '@/components/ui';
+import {
+    Button,
+    EmptyState,
+    Input,
+    KeyboardAvoiding,
+    Screen,
+    Text,
+} from '@/components/ui';
 import { ChatMessage } from '@/features/courses/ChatMessage';
 import {
     fetchCourseChat,
@@ -80,11 +81,7 @@ export default function CourseChatScreen() {
         <Screen edges={['bottom']}>
             <Stack.Screen options={{ title: 'Wiadomości' }} />
 
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                keyboardVerticalOffset={Platform.OS === 'ios' ? 96 : 0}
-                className="flex-1"
-            >
+            <KeyboardAvoiding verticalOffset={96} className="flex-1">
                 {isLoading ? (
                     <View className="flex-1 items-center justify-center">
                         <ActivityIndicator />
@@ -159,7 +156,7 @@ export default function CourseChatScreen() {
                         Wysyłanie wiadomości jest niedostępne dla tego kursu.
                     </Text>
                 )}
-            </KeyboardAvoidingView>
+            </KeyboardAvoiding>
         </Screen>
     );
 }

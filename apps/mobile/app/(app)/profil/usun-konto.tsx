@@ -1,10 +1,18 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack } from 'expo-router';
 
 import { TriangleAlert } from 'lucide-react-native';
 
-import { Button, Card, Field, Input, Screen, Text } from '@/components/ui';
+import {
+    Button,
+    Card,
+    Field,
+    Input,
+    KeyboardAvoiding,
+    Screen,
+    Text,
+} from '@/components/ui';
 import {
     DELETE_ACCOUNT_CONFIRM_PHRASE,
     deleteAccount,
@@ -66,10 +74,7 @@ export default function DeleteAccountScreen() {
         <Screen scroll className="gap-6 p-6" edges={['bottom']}>
             <Stack.Screen options={{ title: 'Usuń konto' }} />
 
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                className="gap-6"
-            >
+            <KeyboardAvoiding className="gap-6">
                 <Card className="gap-3 border-destructive">
                     <View className="flex-row items-center gap-2">
                         <TriangleAlert size={20} color={colors.destructive} />
@@ -130,7 +135,7 @@ export default function DeleteAccountScreen() {
                 >
                     Usuń konto na zawsze
                 </Button>
-            </KeyboardAvoidingView>
+            </KeyboardAvoiding>
         </Screen>
     );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,6 +12,7 @@ import {
     Button,
     Card,
     FormField,
+    KeyboardAvoiding,
     NavRow,
     QueryState,
     Screen,
@@ -98,10 +99,7 @@ export default function SecurityScreen() {
         <Screen scroll className="gap-6 p-6" edges={['bottom']}>
             <Stack.Screen options={{ title: 'Bezpieczeństwo' }} />
 
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                className="gap-3"
-            >
+            <KeyboardAvoiding className="gap-3">
                 <Text weight="bold">Zmiana hasła</Text>
                 <Card className="gap-4">
                     <FormField
@@ -163,7 +161,7 @@ export default function SecurityScreen() {
                         Zmień hasło
                     </Button>
                 </Card>
-            </KeyboardAvoidingView>
+            </KeyboardAvoiding>
 
             <View className="gap-3">
                 <Text weight="bold">Ostatnie logowania</Text>

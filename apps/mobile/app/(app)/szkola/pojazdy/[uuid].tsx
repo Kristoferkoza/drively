@@ -3,7 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 
-import { Card, QueryState, Screen, Text } from '@/components/ui';
+import { Card, DetailRow, QueryState, Screen, Text } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { VehicleCard } from '@/features/vehicles/VehicleCard';
 import { fetchSchoolVehicle } from '@/features/vehicles/api';
@@ -77,14 +77,5 @@ export default function VehicleDetailScreen() {
                 </QueryState>
             </SchoolGate>
         </Screen>
-    );
-}
-
-function DetailRow({ label, value }: { label: string; value: string }) {
-    return (
-        <View className="flex-row justify-between gap-3">
-            <Text className="text-sm text-muted-foreground">{label}</Text>
-            <Text className="text-sm">{value}</Text>
-        </View>
     );
 }

@@ -11,6 +11,7 @@ import {
     Checkbox,
     FormField,
     Heading,
+    KeyboardAvoiding,
     Screen,
     SignTile,
     Text,
@@ -153,10 +154,7 @@ export default function RegisterScreen() {
 
     return (
         <Screen>
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                className="flex-1"
-            >
+            <KeyboardAvoiding className="flex-1">
                 <ScrollView
                     contentContainerClassName="gap-8 px-6 py-10"
                     keyboardShouldPersistTaps="handled"
@@ -314,7 +312,7 @@ export default function RegisterScreen() {
                         </Link>
                     </View>
                 </ScrollView>
-            </KeyboardAvoidingView>
+            </KeyboardAvoiding>
         </Screen>
     );
 }

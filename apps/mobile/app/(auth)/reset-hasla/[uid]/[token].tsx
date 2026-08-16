@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Link, useLocalSearchParams } from 'expo-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,6 +10,7 @@ import {
     Button,
     FormField,
     Heading,
+    KeyboardAvoiding,
     Screen,
     SignTile,
     Text,
@@ -130,10 +131,7 @@ export default function PasswordResetConfirmScreen() {
 
     return (
         <Screen>
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                className="flex-1"
-            >
+            <KeyboardAvoiding className="flex-1">
                 <View className="flex-1 justify-center gap-8 px-6">
                     <View className="gap-3">
                         <SignTile icon={KeyRound} variant="solid" size="lg" />
@@ -183,7 +181,7 @@ export default function PasswordResetConfirmScreen() {
                         </Button>
                     </View>
                 </View>
-            </KeyboardAvoidingView>
+            </KeyboardAvoiding>
         </Screen>
     );
 }

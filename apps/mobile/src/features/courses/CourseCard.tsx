@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 
 import { CalendarClock } from 'lucide-react-native';
 
-import { Badge, Card, Text } from '@/components/ui';
+import { Badge, Card, ProgressBar, Text } from '@/components/ui';
 import { formatDateTime } from '@/lib/date';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -23,8 +23,6 @@ export function CourseCard({ course }: { course: MyCourse }) {
     const colors = useThemeColors();
     const title = course.courseLabel?.trim() || `Kategoria ${course.category}`;
     const { done, required } = course.progress.practice;
-    const pct =
-        required > 0 ? Math.min(100, Math.round((done / required) * 100)) : 0;
     const status = COURSE_STATUS[course.status];
 
     return (
@@ -66,12 +64,7 @@ export function CourseCard({ course }: { course: MyCourse }) {
                     <Text className="text-sm text-muted-foreground">
                         Praktyka: {done}/{required} godz.
                     </Text>
-                    <View className="h-2 overflow-hidden rounded-full bg-muted">
-                        <View
-                            className="h-full rounded-full bg-primary"
-                            style={{ width: `${pct}%` }}
-                        />
-                    </View>
+                    <ProgressBar done={done} total={required} />
                 </View>
 
                 {course.nextLessonAt && (

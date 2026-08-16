@@ -1,6 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 
 import { ApiError, apiUpload } from '@/lib/api/client';
+import { firstApiMessage } from '@/lib/api/errorMessage';
 
 /**
  * The backend caps a document at 10 MB and accepts PDF, JPG, PNG and WEBP
@@ -89,23 +90,13 @@ export class PermissionDeniedError extends Error {
  * The upload serializer answers with `{"file": ["Plik dokumentu może mieć
  * maksymalnie 10 MB."]}`, not with `detail`, so the generic client message
  * would swallow the one sentence that tells the learner what went wrong.
+ * Which shapes count as an error body is `firstApiMessage`'s business.
  */
 export function uploadErrorMessage(error: unknown): string {
     if (error instanceof PermissionDeniedError) return error.message;
 
     if (error instanceof ApiError) {
-        const data = error.data;
-        if (data && typeof data === 'object') {
-            for (const value of Object.values(
-                data as Record<string, unknown>,
-            )) {
-                if (typeof value === 'string') return value;
-                if (Array.isArray(value) && typeof value[0] === 'string') {
-                    return value[0];
-                }
-            }
-        }
-        return error.message;
+        return firstApiMessage(error.data) ?? error.message;
     }
 
     return 'Nie udało się wysłać dokumentu. Spróbuj ponownie.';

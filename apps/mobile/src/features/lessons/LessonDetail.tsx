@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { router } from 'expo-router';
 
-import { Badge, Button, Card, Heading, Text } from '@/components/ui';
+import { Badge, Button, Card, DetailRow, Heading, Text } from '@/components/ui';
 import { formatDayHeader } from '@/lib/date';
 
 import { LessonCloseCard } from './LessonCloseCard';
@@ -92,15 +92,6 @@ export function LessonDetail({
                     )}
                 </Card>
             )}
-        </View>
-    );
-}
-
-function DetailRow({ label, value }: { label: string; value: string }) {
-    return (
-        <View className="flex-row justify-between gap-3">
-            <Text className="text-sm text-muted-foreground">{label}</Text>
-            <Text className="flex-1 text-right text-sm">{value}</Text>
         </View>
     );
 }

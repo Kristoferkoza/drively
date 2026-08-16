@@ -1,10 +1,18 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { Button, Card, Input, QueryState, Screen, Text } from '@/components/ui';
+import {
+    Button,
+    Card,
+    Input,
+    KeyboardAvoiding,
+    QueryState,
+    Screen,
+    Text,
+} from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import {
     fetchSchoolConversation,
@@ -60,10 +68,7 @@ export default function SchoolConversationScreen() {
     });
 
     return (
-        <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            className="flex-1"
-        >
+        <KeyboardAvoiding className="flex-1">
             <Screen scroll edges={['bottom']} className="gap-4 p-6">
                 <Stack.Screen options={{ title: 'Rozmowa' }} />
 
@@ -119,7 +124,7 @@ export default function SchoolConversationScreen() {
                     </View>
                 </SchoolGate>
             </Screen>
-        </KeyboardAvoidingView>
+        </KeyboardAvoiding>
     );
 }
 

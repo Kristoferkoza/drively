@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,6 +12,7 @@ import {
     Field,
     Heading,
     Input,
+    KeyboardAvoiding,
     QueryState,
     Screen,
     Text,
@@ -113,10 +114,7 @@ export default function SchoolSettingsScreen() {
     });
 
     return (
-        <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            className="flex-1"
-        >
+        <KeyboardAvoiding className="flex-1">
             <Screen scroll edges={['bottom']} className="gap-6 p-6">
                 <Stack.Screen options={{ title: 'Ustawienia szkoły' }} />
 
@@ -302,6 +300,6 @@ export default function SchoolSettingsScreen() {
                     </QueryState>
                 </SchoolGate>
             </Screen>
-        </KeyboardAvoidingView>
+        </KeyboardAvoiding>
     );
 }

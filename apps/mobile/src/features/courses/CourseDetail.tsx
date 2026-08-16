@@ -12,7 +12,15 @@ import {
     User,
 } from 'lucide-react-native';
 
-import { Badge, Button, Card, Heading, SignTile, Text } from '@/components/ui';
+import {
+    Badge,
+    Button,
+    Card,
+    Heading,
+    ProgressBar,
+    SignTile,
+    Text,
+} from '@/components/ui';
 import { formatDate, formatDateTime } from '@/lib/date';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -266,10 +274,6 @@ function ProgressRow({
     label: string;
     part: { done: number; required: number };
 }) {
-    const pct =
-        part.required > 0
-            ? Math.min(100, Math.round((part.done / part.required) * 100))
-            : 0;
     return (
         <View className="gap-1.5">
             <View className="flex-row items-center justify-between">
@@ -278,12 +282,7 @@ function ProgressRow({
                     {part.done}/{part.required}
                 </Text>
             </View>
-            <View className="h-2 overflow-hidden rounded-full bg-muted">
-                <View
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${pct}%` }}
-                />
-            </View>
+            <ProgressBar done={part.done} total={part.required} />
         </View>
     );
 }

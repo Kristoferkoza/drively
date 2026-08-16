@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { ChevronRight } from 'lucide-react-native';
 
-import { Text } from '@/components/ui';
+import { ProgressBar, Text } from '@/components/ui';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
 import { type TheoryCategory } from './api';
@@ -27,16 +27,6 @@ export function CategoryCard({
 }) {
     const colors = useThemeColors();
     const accent = colors[ACCENT[category.iconColor ?? 'navy'] ?? 'secondary'];
-    const pct =
-        category.totalQuestions > 0
-            ? Math.min(
-                  100,
-                  Math.round(
-                      (category.completedQuestions / category.totalQuestions) *
-                          100,
-                  ),
-              )
-            : 0;
 
     return (
         <Pressable
@@ -60,12 +50,12 @@ export function CategoryCard({
             <Text className="text-sm text-muted-foreground">
                 {category.description}
             </Text>
-            <View className="h-1.5 overflow-hidden rounded-full bg-muted">
-                <View
-                    className="h-full rounded-full"
-                    style={{ width: `${pct}%`, backgroundColor: accent }}
-                />
-            </View>
+            <ProgressBar
+                done={category.completedQuestions}
+                total={category.totalQuestions}
+                size="sm"
+                color={accent}
+            />
         </Pressable>
     );
 }

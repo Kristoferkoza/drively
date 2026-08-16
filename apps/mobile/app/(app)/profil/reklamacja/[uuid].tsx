@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -10,6 +10,7 @@ import {
     Chip,
     Field,
     Input,
+    KeyboardAvoiding,
     Screen,
     Text,
 } from '@/components/ui';
@@ -69,10 +70,7 @@ export default function PaymentComplaintScreen() {
         message.trim().length === 0;
 
     return (
-        <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            className="flex-1"
-        >
+        <KeyboardAvoiding className="flex-1">
             <Screen scroll edges={['bottom']} className="gap-4 p-6">
                 <Stack.Screen options={{ title: 'Reklamacja' }} />
 
@@ -135,6 +133,6 @@ export default function PaymentComplaintScreen() {
                     przy tej płatności.
                 </Text>
             </Screen>
-        </KeyboardAvoidingView>
+        </KeyboardAvoiding>
     );
 }

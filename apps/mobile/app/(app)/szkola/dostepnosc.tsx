@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,6 +14,7 @@ import {
     Field,
     Heading,
     Input,
+    KeyboardAvoiding,
     QueryState,
     Screen,
     Text,
@@ -124,10 +125,7 @@ export default function MyAvailabilityScreen() {
     const busy = create.isPending || remove.isPending;
 
     return (
-        <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            className="flex-1"
-        >
+        <KeyboardAvoiding className="flex-1">
             <Screen scroll edges={['bottom']} className="gap-6 p-6">
                 <Stack.Screen options={{ title: 'Moja dostępność' }} />
 
@@ -276,7 +274,7 @@ export default function MyAvailabilityScreen() {
                     </View>
                 </SchoolGate>
             </Screen>
-        </KeyboardAvoidingView>
+        </KeyboardAvoiding>
     );
 }
 
