@@ -41,8 +41,6 @@ export const SchoolPreferencesSettingsForm = ({
 
     return (
         <SchoolSettingsFormCard
-            title="Preferencje szkoły"
-            description="Kontroluj podstawowe zachowanie profilu szkoły i widoczność w publicznych częściach aplikacji."
             schoolSlug={schoolSlug}
             section="preferences"
             canEdit={canEdit}

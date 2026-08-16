@@ -11,7 +11,7 @@ export const metadata = privatePageMetadata(
 export default renderSchoolSettingsPage({
     title: 'Dane szkoły',
     description:
-        'Edytuj podstawowe dane publicznego profilu szkoły, adres, kontakt i widoczność oferty.',
+        'Dane publiczne, adresowe i kontaktowe: widać je w profilu szkoły i korzysta z nich panel pracy.',
     render: (settings, { schoolSlug, canEdit }) => (
         <SchoolDataSettingsForm
             schoolSlug={schoolSlug}

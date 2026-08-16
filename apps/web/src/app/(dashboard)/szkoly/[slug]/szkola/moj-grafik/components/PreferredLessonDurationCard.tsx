@@ -57,7 +57,7 @@ const PreferredLessonDurationCardForm = ({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Ustawienia generatora slotów</CardTitle>
+                <CardTitle as="h3">Ustawienia generatora slotów</CardTitle>
                 <p className="text-muted-foreground text-sm">
                     Wybierz najczęściej używaną długość jazdy. Generator slotów
                     rezerwacyjnych użyje jej jako domyślnej wartości w

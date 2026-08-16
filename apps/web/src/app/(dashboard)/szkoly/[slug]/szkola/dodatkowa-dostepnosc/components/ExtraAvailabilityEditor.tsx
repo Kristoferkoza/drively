@@ -264,7 +264,7 @@ export const ExtraAvailabilityEditor = ({
         <div className="space-y-4">
             <Card>
                 <CardHeader>
-                    <CardTitle>Dodaj dodatkowy termin</CardTitle>
+                    <CardTitle as="h4">Dodaj dodatkowy termin</CardTitle>
                     <CardDescription>
                         Wybierz dzień i godziny pracy poza standardowym
                         grafikiem instruktora. Jeśli część zakresu jest już w
@@ -367,7 +367,7 @@ export const ExtraAvailabilityEditor = ({
             </Card>
 
             <PlannedDateExceptionsList
-                title="Dodatkowe terminy"
+                title="Zaplanowane dodatkowe terminy"
                 description="Jednorazowe godziny pracy poza standardowym grafikiem instruktora."
                 emptyMessage="Brak zaplanowanych dodatkowych terminów pracy."
                 exceptions={plannedExtraAvailability}

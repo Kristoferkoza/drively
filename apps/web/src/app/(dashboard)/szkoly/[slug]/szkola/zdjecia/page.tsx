@@ -11,7 +11,7 @@ export const metadata = privatePageMetadata(
 export default renderSchoolSettingsPage({
     title: 'Logo i zdjęcia',
     description:
-        'Obrazy, którymi szkoła przedstawia się w wyszukiwarce i na swoim profilu. Zmiana jest widoczna publicznie od razu po zapisaniu.',
+        'Obrazy, którymi szkoła przedstawia się w wyszukiwarce i na swoim profilu. Zmiana jest widoczna publicznie od razu po zapisaniu, a każdy typ obrazu zmieniasz raz na 12 godzin.',
     render: (settings, { schoolSlug, canEdit }) => (
         <SchoolMediaSettingsSection
             schoolSlug={schoolSlug}

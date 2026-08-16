@@ -351,7 +351,7 @@ export const AvailabilityWeeklyEditor = ({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>{title}</CardTitle>
+                <CardTitle as="h3">{title}</CardTitle>
                 <p className="text-muted-foreground text-sm">{description}</p>
             </CardHeader>
             <CardContent>

@@ -79,7 +79,7 @@ const SchoolWorkingHoursPage = async ({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Podgląd godzin szkoły</CardTitle>
+                        <CardTitle as="h3">Podgląd godzin szkoły</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <WeeklyAvailabilityHours

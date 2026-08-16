@@ -45,8 +45,6 @@ export const SchoolOrganizationSettingsForm = ({
     return (
         <div className="space-y-4">
             <SchoolSettingsFormCard
-                title="Organizacja szkoły"
-                description="Zarządzaj danymi rejestrowymi szkoły i sprawdzaj podstawowe liczniki operacyjne."
                 schoolSlug={schoolSlug}
                 section="organization"
                 canEdit={canEdit}

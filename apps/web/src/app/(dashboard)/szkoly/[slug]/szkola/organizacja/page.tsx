@@ -11,7 +11,7 @@ export const metadata = privatePageMetadata(
 export default renderSchoolSettingsPage({
     title: 'Organizacja',
     description:
-        'Uzupełnij dane rejestrowe i organizacyjne potrzebne do prowadzenia szkoły w Drively.',
+        'Uzupełnij dane rejestrowe szkoły i sprawdź liczniki: ilu macie pracowników i pojazdów.',
     render: (settings, { schoolSlug, canEdit }) => (
         <SchoolOrganizationSettingsForm
             schoolSlug={schoolSlug}

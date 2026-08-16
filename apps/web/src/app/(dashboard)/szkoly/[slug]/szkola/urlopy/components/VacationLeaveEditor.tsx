@@ -200,7 +200,7 @@ export const VacationLeaveEditor = ({
         <div className="space-y-4">
             <Card>
                 <CardHeader>
-                    <CardTitle>Zaplanuj urlop</CardTitle>
+                    <CardTitle as="h4">Zaplanuj urlop</CardTitle>
                     <CardDescription>
                         Wybierz dni, w których instruktor nie prowadzi zajęć.
                         Kolejne całodniowe wpisy z tym samym opisem pokażemy
@@ -268,7 +268,7 @@ export const VacationLeaveEditor = ({
             </Card>
 
             <PlannedDateExceptionsList
-                title="Urlopy"
+                title="Zaplanowane urlopy"
                 description="Kolejne całodniowe urlopy z tym samym opisem są pokazane jako jeden zakres."
                 emptyMessage="Brak zaplanowanych urlopów instruktora."
                 exceptions={plannedVacations}

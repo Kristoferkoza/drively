@@ -42,7 +42,7 @@ export const SchoolBranchForm = ({ schoolSlug }: SchoolBranchFormProps) => {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Dodaj oddział</CardTitle>
+                <CardTitle as="h3">Dodaj oddział</CardTitle>
                 <CardDescription>
                     Oddział to fizyczna lokalizacja szkoły. Pojazdy, jazdy i
                     kursanci należą do jednego oddziału, a pracownikom można

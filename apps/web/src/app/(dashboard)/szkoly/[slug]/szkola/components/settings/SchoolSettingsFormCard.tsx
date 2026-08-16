@@ -6,13 +6,7 @@ import { Save } from 'lucide-react';
 import type { FieldPath, FieldValues, UseFormReturn } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
 import { SettingsFormNotice } from './SettingsFormNotice';
@@ -27,11 +21,15 @@ interface SchoolSettingsFormValues {
     section: string;
 }
 
+/**
+ * The card carries no heading of its own. The settings page above it already
+ * names the section, with the same words the tab the reader clicked uses, so a
+ * title here printed that name a second time and a description here said the
+ * page description over again in different words.
+ */
 interface SchoolSettingsFormCardProps<
     TFieldValues extends FieldValues & SchoolSettingsFormValues,
 > {
-    title: string;
-    description: string;
     schoolSlug: string;
     section: string;
     canEdit: boolean;
@@ -46,8 +44,6 @@ interface SchoolSettingsFormCardProps<
 export const SchoolSettingsFormCard = <
     TFieldValues extends FieldValues & SchoolSettingsFormValues,
 >({
-    title,
-    description,
     schoolSlug,
     section,
     canEdit,
@@ -59,10 +55,6 @@ export const SchoolSettingsFormCard = <
     children,
 }: SchoolSettingsFormCardProps<TFieldValues>) => (
     <Card>
-        <CardHeader>
-            <CardTitle>{title}</CardTitle>
-            <CardDescription>{description}</CardDescription>
-        </CardHeader>
         <CardContent>
             <Form {...form}>
                 <form

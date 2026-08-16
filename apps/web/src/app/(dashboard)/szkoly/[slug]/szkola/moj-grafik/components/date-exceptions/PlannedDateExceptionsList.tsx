@@ -233,7 +233,7 @@ export const PlannedDateExceptionsList = ({
                 <CardHeader>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="space-y-1">
-                            <CardTitle>{title}</CardTitle>
+                            <CardTitle as="h4">{title}</CardTitle>
                             {description && (
                                 <CardDescription>{description}</CardDescription>
                             )}

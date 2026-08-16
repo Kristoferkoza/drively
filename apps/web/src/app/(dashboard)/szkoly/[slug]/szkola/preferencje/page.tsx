@@ -11,7 +11,7 @@ export const metadata = privatePageMetadata(
 export default renderSchoolSettingsPage({
     title: 'Preferencje',
     description:
-        'Ustaw zachowanie profilu szkoły i domyślne decyzje widoczne w panelu administracyjnym.',
+        'Ustaw zachowanie profilu szkoły i jej widoczność w publicznej części aplikacji.',
     render: (settings, { schoolSlug, canEdit }) => (
         <SchoolPreferencesSettingsForm
             schoolSlug={schoolSlug}

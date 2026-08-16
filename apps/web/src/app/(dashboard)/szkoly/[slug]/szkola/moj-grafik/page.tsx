@@ -104,7 +104,7 @@ const MySchedulePage = async ({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Aktualny podgląd</CardTitle>
+                            <CardTitle as="h3">Aktualny podgląd</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <WeeklyAvailabilityHours

@@ -41,8 +41,6 @@ export const SchoolDataSettingsForm = ({
 
     return (
         <SchoolSettingsFormCard
-            title="Dane szkoły"
-            description="Aktualizuj dane publiczne, adresowe i kontaktowe widoczne w profilu szkoły oraz używane w panelu pracy."
             schoolSlug={schoolSlug}
             section="data"
             canEdit={canEdit}

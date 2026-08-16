@@ -11,13 +11,7 @@ import {
     schoolCoverUploadConfig,
     schoolLogoUploadConfig,
 } from '@/components/image-upload/imageUploadConfig';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 import { resolveMediaUrl } from '@/lib/media-url';
@@ -63,14 +57,6 @@ export const SchoolMediaSettingsSection = ({
 
     return (
         <Card>
-            <CardHeader>
-                <CardTitle>Media szkoły</CardTitle>
-                <CardDescription>
-                    Zarządzaj zdjęciem w tle i logo widocznymi w wyszukiwarce
-                    oraz na publicznym profilu szkoły. Każdy typ obrazu można
-                    zmienić raz na 12 godzin.
-                </CardDescription>
-            </CardHeader>
             <CardContent className="space-y-6">
                 <SettingsFormNotice canEdit={canEdit} />
 
