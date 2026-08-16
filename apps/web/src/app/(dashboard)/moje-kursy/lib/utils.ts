@@ -13,7 +13,11 @@ export const sortMyCourses = (courses: MyCourse[]): MyCourse[] =>
         return b.startedAt.getTime() - a.startedAt.getTime();
     });
 
-export const toLessonDateTime = (lesson: DrivingLesson, time: string): Date => {
+/** Only the day is read off the lesson, so anything carrying a date fits. */
+export const toLessonDateTime = (
+    lesson: Pick<DrivingLesson, 'date'>,
+    time: string,
+): Date => {
     const [hours = '0', minutes = '0', seconds = '0'] = time.split(':');
     const date = new Date(lesson.date);
     date.setHours(Number(hours), Number(minutes), Number(seconds), 0);

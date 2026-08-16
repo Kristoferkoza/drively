@@ -29,7 +29,7 @@ export const ProfileReadOnlyFields = ({
             id={`${idPrefix}-email`}
             label="Adres e-mail"
             value={profile.email}
-            helpText="Zmiana adresu e-mail będzie dostępna po dodaniu weryfikacji"
+            helpText="Adresu e-mail nie da się na razie zmienić samodzielnie"
             displayClassName="text-muted-foreground"
         />
 

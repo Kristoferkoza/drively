@@ -13,6 +13,7 @@ import {
 import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { toLessonDateTime } from '@/app/(dashboard)/moje-kursy/lib/utils';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import {
     getCourseStatusLabel,
@@ -30,7 +31,7 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
         category,
         instructor,
         lastLessonAt,
-        nextLessonAt,
+        nextLesson,
         progress,
         school,
         startedAt,
@@ -93,7 +94,14 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                     <CourseStat
                         icon={Calendar}
                         label="Kolejne"
-                        value={formatDateTime(nextLessonAt)}
+                        value={formatDateTime(
+                            nextLesson
+                                ? toLessonDateTime(
+                                      nextLesson,
+                                      nextLesson.startTime,
+                                  )
+                                : null,
+                        )}
                     />
                 </div>
 

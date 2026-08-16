@@ -47,10 +47,10 @@ export const ProfileAvatarTab = ({
     const uploadLockedDescription = `Kolejna zmiana zdjęcia profilowego będzie możliwa ${
         uploadAvailableAt ?? 'po upływie limitu 12 godzin'
     }.`;
-    const uploadReadyDescription = [
-        'Przeciągnij plik do pola poniżej albo wybierz go z dysku.',
-        'Po zapisaniu kolejna zmiana zdjęcia będzie możliwa po 12 godzinach.',
-    ].join(' ');
+    // The 12-hour limit is on the badge above and in the dropzone helper text;
+    // a third copy in the same card was the screen repeating itself.
+    const uploadReadyDescription =
+        'Przeciągnij plik do pola poniżej albo wybierz go z dysku.';
     const uploadDescription = uploadLocked
         ? uploadLockedDescription
         : uploadReadyDescription;
@@ -84,7 +84,7 @@ export const ProfileAvatarTab = ({
                 <CardHeader className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1">
-                            <CardTitle>Aktualny avatar</CardTitle>
+                            <CardTitle>Aktualne zdjęcie</CardTitle>
                             <CardDescription>
                                 Zdjęcie przycinamy do kwadratu 512 × 512 px.
                             </CardDescription>

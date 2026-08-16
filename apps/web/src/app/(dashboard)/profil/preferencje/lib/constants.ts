@@ -73,8 +73,12 @@ export const UI_ROWS: ToggleRowConfig[] = [
     {
         id: 'show-learning-section',
         key: 'showLearningSection',
-        title: 'Pokaż sekcję edukacyjną',
-        description: 'Wyświetla element edukacyjny w menu bocznym',
+        title: 'Pokaż sekcję nauki',
+        // The switch hides three entries at once, so it names them: turning it
+        // off used to take "Moje kursy" out of the menu under the description
+        // "element edukacyjny".
+        description:
+            'Trzyma w menu Moje kursy, Naukę teorii i Wyszukiwarkę szkół',
         icon: GraduationCap,
         iconColor: 'gray',
     },

@@ -13,13 +13,28 @@ const authTokenSchema = z.object({
     refresh: z.string().min(1).optional(),
 });
 
+/**
+ * Signs in against the backend, carrying the browser that is actually signing
+ * in.
+ *
+ * The backend names the device in the login history from the user agent of the
+ * request it receives, and the request it receives comes from this server. Every
+ * entry therefore read "Przeglądarka na urządzeniu", which is the same answer
+ * for a phone, a stolen session and a laptop: a security screen that cannot
+ * tell them apart is not one. The address stays out of it on purpose, because
+ * the backend derives the throttling identity from the same request.
+ */
 export const requestAuthTokens = async (
     email: string,
     password: string,
+    userAgent?: string | null,
 ): Promise<Response> => {
     return fetch(backendUrl(authApiPaths.token.format()), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            ...(userAgent ? { 'User-Agent': userAgent } : {}),
+        },
         body: JSON.stringify({ email, password }),
         cache: 'no-store',
     });

@@ -32,7 +32,15 @@ const studentCourseSchema = z.object({
 
     startedAt: dateSchema,
     lastLessonAt: dateTimeSchema.nullable(),
-    nextLessonAt: dateTimeSchema.nullable(),
+    /**
+     * `nextLessonAt` on the enrollment is a snapshot written when a lesson is
+     * closed, so it keeps pointing at a lesson nobody settled: this card showed
+     * "Kolejne: 15.08" on 16 August. `nextLesson` is resolved per request from
+     * the lessons still ahead, which is the same source the course list uses.
+     */
+    nextLesson: z
+        .object({ date: dateSchema, startTime: z.string().min(1) })
+        .nullable(),
 
     progress: z.object({
         theory: progressPartSchema,

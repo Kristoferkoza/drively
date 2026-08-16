@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import {
@@ -58,9 +59,10 @@ export const loginService = async (
     nextPath: string | null = null,
 ) => {
     let response: Response;
+    const userAgent = (await headers()).get('user-agent');
 
     try {
-        response = await requestAuthTokens(email, password);
+        response = await requestAuthTokens(email, password, userAgent);
     } catch (error) {
         console.error('[loginService] API error:', error);
         const message = error instanceof Error ? error.message : String(error);
