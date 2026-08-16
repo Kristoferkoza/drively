@@ -57,7 +57,10 @@ export const getModerationPrimaryStats = (
     {
         label: 'Śr. czas decyzji',
         value: formatModerationReviewTime(stats.averageReviewHours),
-        description: 'Na podstawie ostatnich 30 dni',
+        // The window is the decision date, not the length being averaged: the
+        // tile read "64 dni" under "ostatnich 30 dni", which looks like an
+        // error until you know a submission can wait longer than the window.
+        description: 'Zgłoszenia rozpatrzone w ostatnich 30 dniach',
         icon: Clock3,
     },
 ];
