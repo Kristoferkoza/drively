@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
 
@@ -84,6 +85,13 @@ export const SchoolsList = ({
     const [isComparisonOpen, setIsComparisonOpen] = useState(false);
     const comparison = useSchoolComparison(categoryName);
 
+    // Read from the address rather than from every filter hook: the empty state
+    // only needs to know that the learner narrowed the search somehow.
+    const searchParams = useSearchParams();
+    const hasFiltersBeyondCategory = [...searchParams.keys()].some(
+        (key) => key !== 'kategoria' && key !== 'strona',
+    );
+
     return (
         <>
             <SchoolListFilters
@@ -105,13 +113,30 @@ export const SchoolsList = ({
                     }
                 />
             ) : schools.length === 0 ? (
+                // Blaming the category for an empty page sent the learner to
+                // change it, when what actually matched nothing was a name, a
+                // city or a price they had typed themselves.
                 <EmptyState
                     title="Nie znaleźliśmy pasujących szkół"
-                    description={`Brak aktywnych, zweryfikowanych ofert dla kategorii ${categoryName}.`}
+                    description={
+                        hasFiltersBeyondCategory
+                            ? `Żadna szkoła w kategorii ${categoryName} nie pasuje do pozostałych filtrów.`
+                            : `Brak aktywnych, zweryfikowanych ofert dla kategorii ${categoryName}.`
+                    }
                     action={
-                        <EmptyStateAction onClick={() => setCategoryName(null)}>
-                            Zmień kategorię
-                        </EmptyStateAction>
+                        hasFiltersBeyondCategory ? (
+                            <EmptyStateAction
+                                href={`${searchRoutes.schools.format()}?kategoria=${categoryName}`}
+                            >
+                                Wyczyść pozostałe filtry
+                            </EmptyStateAction>
+                        ) : (
+                            <EmptyStateAction
+                                onClick={() => setCategoryName(null)}
+                            >
+                                Zmień kategorię
+                            </EmptyStateAction>
+                        )
                     }
                 />
             ) : (
