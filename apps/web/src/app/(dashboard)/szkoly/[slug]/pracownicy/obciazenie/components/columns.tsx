@@ -1,6 +1,8 @@
 import { createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
 
+import { formatNumber } from '@/lib/formatters/number';
+
 import type { StaffWorkloadRow } from '../../lib/schemas';
 
 export const staffWorkloadColumns = [
@@ -29,17 +31,20 @@ export const staffWorkloadColumns = [
                 <span className="text-muted-foreground">Brak</span>
             ),
     }),
-    createColumn<StaffWorkloadRow, number>({
-        accessorKey: 'availableHours',
+    // Rendered through the shared number formatter, not as a raw Number: half
+    // an hour printed itself as "0.5" here, with an English decimal point in a
+    // Polish table (L26-KON-01 spells hours one way).
+    createColumn<StaffWorkloadRow>({
         header: 'Dostępność (h)',
+        cell: (row) => formatNumber(row.availableHours),
     }),
-    createColumn<StaffWorkloadRow, number>({
-        accessorKey: 'scheduledHours',
+    createColumn<StaffWorkloadRow>({
         header: 'Zaplanowane (h)',
+        cell: (row) => formatNumber(row.scheduledHours),
     }),
-    createColumn<StaffWorkloadRow, number>({
-        accessorKey: 'freeHours',
+    createColumn<StaffWorkloadRow>({
         header: 'Wolne godziny',
+        cell: (row) => formatNumber(row.freeHours),
     }),
     createColumn<StaffWorkloadRow, number>({
         accessorKey: 'queueCount',

@@ -18,9 +18,11 @@ export const StaffAreaShell = ({
     children,
 }: StaffAreaShellProps) => (
     <div className="space-y-6">
+        {/* The list holds the office, the pricing clerk and the documents clerk
+            as well, so the heading cannot say "Instruktorzy". */}
         <DashboardHeader
-            title="Instruktorzy"
-            description="Zespół szkoły, zgłoszenia pracowników i dostęp do szczegółów pracy instruktorów"
+            title="Pracownicy"
+            description="Zespół szkoły, zgłoszenia pracowników i obciążenie instruktorów"
             backLinkHref={schoolRoutes.dashboard.format({
                 schoolSlug: schoolDetails.slug,
             })}
