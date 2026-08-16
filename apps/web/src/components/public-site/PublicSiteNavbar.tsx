@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
+import { PublicSiteAuthActions } from './PublicSiteAuthActions';
 import { PublicSiteLink } from './PublicSiteLink';
 import type { PublicSiteNavItem } from './navigation';
 
@@ -37,50 +38,6 @@ const NavItem = ({ href, label }: PublicSiteNavItem) => (
         </PublicSiteLink>
     </li>
 );
-
-const AuthActions = ({
-    size,
-    variant,
-}: {
-    size: 'xs' | 'sm' | 'default';
-    variant: PublicSiteNavbarVariant;
-}) => {
-    const buttonSize = size === 'default' ? undefined : size;
-
-    return (
-        <>
-            <Button
-                asChild
-                variant="ghost"
-                size={buttonSize}
-                className="hidden whitespace-nowrap sm:inline-flex"
-            >
-                <Link href="/logowanie">
-                    <span className="sm:hidden">Logowanie</span>
-                    <span className="hidden sm:inline">Zaloguj się</span>
-                </Link>
-            </Button>
-
-            <Button asChild size={buttonSize} className="whitespace-nowrap">
-                <Link href="/rejestracja">
-                    {variant === 'landing' ? (
-                        <>
-                            {/* Full "darmowe" CTA only from xl; on mid widths the
-                                nav links plus the longer label would overflow the
-                                header, so below xl fall back to the short label. */}
-                            <span className="xl:hidden">Załóż konto</span>
-                            <span className="hidden xl:inline">
-                                Załóż darmowe konto
-                            </span>
-                        </>
-                    ) : (
-                        'Załóż konto'
-                    )}
-                </Link>
-            </Button>
-        </>
-    );
-};
 
 const getHeaderPositionClassName = (variant: PublicSiteNavbarVariant) => {
     switch (variant) {
@@ -143,7 +100,7 @@ export const PublicSiteNavbar = ({
                 )}
 
                 {showAuthActions && (
-                    <AuthActions
+                    <PublicSiteAuthActions
                         size={
                             variant === 'landing' || variant === 'public'
                                 ? 'sm'

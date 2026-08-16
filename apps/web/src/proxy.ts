@@ -6,7 +6,9 @@ import {
     ACCESS_TOKEN_MAX_AGE_SECONDS,
     REFRESH_TOKEN_COOKIE,
     REFRESH_TOKEN_MAX_AGE_SECONDS,
+    SESSION_FLAG_COOKIE,
     authCookieOptions,
+    sessionFlagCookieOptions,
     type AuthTokens,
 } from '@/lib/auth/cookies';
 import {
@@ -99,6 +101,13 @@ const setResponseAuthCookies = (
             maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS,
         });
     }
+
+    // Renewed with the session, or a week-old flag would outlive nothing and
+    // start lying: the header would offer the panel to somebody logged out.
+    response.cookies.set(SESSION_FLAG_COOKIE, '1', {
+        ...sessionFlagCookieOptions,
+        maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS,
+    });
 };
 
 export async function proxy(request: NextRequest) {

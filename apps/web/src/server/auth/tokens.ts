@@ -7,7 +7,9 @@ import {
     ACCESS_TOKEN_MAX_AGE_SECONDS,
     REFRESH_TOKEN_COOKIE,
     REFRESH_TOKEN_MAX_AGE_SECONDS,
+    SESSION_FLAG_COOKIE,
     authCookieOptions,
+    sessionFlagCookieOptions,
     type AuthTokens,
 } from '@/lib/auth/cookies';
 
@@ -40,10 +42,18 @@ export const setAuthCookies = async ({
             maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS,
         });
     }
+
+    // Lives as long as the session itself, so the prerendered public header can
+    // tell a signed-in reader from a visitor without reading a token.
+    cookieStore.set(SESSION_FLAG_COOKIE, '1', {
+        ...sessionFlagCookieOptions,
+        maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS,
+    });
 };
 
 export const clearAuthCookies = async (): Promise<void> => {
     const cookieStore = await cookies();
     cookieStore.delete(ACCESS_TOKEN_COOKIE);
     cookieStore.delete(REFRESH_TOKEN_COOKIE);
+    cookieStore.delete(SESSION_FLAG_COOKIE);
 };
