@@ -2,6 +2,10 @@
 
 from django.urls import path
 
+from ..api.candidate_profiles import (
+    MyCandidateProfileDetailView,
+    MyCandidateProfileListView,
+)
 from ..api.connections import UserConnectionsView
 from ..api.course_chat import (
     MyCourseChatMessageCreateView,
@@ -44,6 +48,17 @@ urlpatterns = [
         "join-requests/",
         SchoolStaffJoinRequestCreateView.as_view(),
         name="school-staff-join-request-create",
+    ),
+    # No course in the path on purpose: a profile exists before a school does.
+    path(
+        "my-candidate-profiles/",
+        MyCandidateProfileListView.as_view(),
+        name="my-candidate-profile-list",
+    ),
+    path(
+        "my-candidate-profiles/<str:category>/",
+        MyCandidateProfileDetailView.as_view(),
+        name="my-candidate-profile-detail",
     ),
     path("my-courses/", MyCourseEnrollmentListView.as_view(), name="my-course-list"),
     path(
