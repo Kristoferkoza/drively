@@ -371,6 +371,22 @@ def _lock_documentation_url(school, lesson):
     return f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}" "/documentation/lock/"
 
 
+def _sign_and_lock(client, school, lesson):
+    """Take the entry to `locked`, the state these tests start from.
+
+    Two tests spelled this out to reach the state their subject needs: the audit
+    trail, and what a manager may do to a closed entry. The signatures are
+    asserted where they are the subject, in the signature flow test; a test that
+    must stay unlocked signs by hand and says why.
+    """
+    for url, payload in (
+        (_instructor_signature_url(school, lesson), {"signatureMethod": "session_confirmation"}),
+        (_student_signature_url(school, lesson), {"signatureMethod": "paper"}),
+        (_lock_documentation_url(school, lesson), {}),
+    ):
+        assert client.post(url, payload, format="json").status_code == 200
+
+
 def _prepare_signable_lesson_documentation(lesson, instructor):
     instructor.instructor_record_number = "INS/1234/WA"
     instructor.save(update_fields=["instructor_record_number", "updated_at"])
@@ -539,24 +555,7 @@ def test_signature_and_lock_actions_create_audit_log_entries():
     _complete_lesson_with_documentation(lesson, instructor_user)
 
     client = authenticated_client(instructor_user)
-    assert (
-        client.post(
-            _instructor_signature_url(school, lesson),
-            {"signatureMethod": "session_confirmation"},
-            format="json",
-        ).status_code
-        == 200
-    )
-    assert (
-        client.post(
-            _student_signature_url(school, lesson),
-            {"signatureMethod": "paper"},
-            format="json",
-        ).status_code
-        == 200
-    )
-    lock_response = client.post(_lock_documentation_url(school, lesson), {}, format="json")
-    assert lock_response.status_code == 200
+    _sign_and_lock(client, school, lesson)
 
     actions = list(
         LessonDocumentationAuditLog.objects.filter(lesson=lesson)
@@ -746,25 +745,7 @@ def test_manager_can_request_amendment_for_locked_official_entry():
     _complete_lesson_with_documentation(lesson, instructor_user)
 
     client = authenticated_client(instructor_user)
-    assert (
-        client.post(
-            _instructor_signature_url(school, lesson),
-            {"signatureMethod": "session_confirmation"},
-            format="json",
-        ).status_code
-        == 200
-    )
-    assert (
-        client.post(
-            _student_signature_url(school, lesson),
-            {"signatureMethod": "paper"},
-            format="json",
-        ).status_code
-        == 200
-    )
-    assert (
-        client.post(_lock_documentation_url(school, lesson), {}, format="json").status_code == 200
-    )
+    _sign_and_lock(client, school, lesson)
 
     manager = create_user("lesson-doc-api-amendment-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -829,6 +810,8 @@ def test_office_staff_without_correction_permission_cannot_request_amendment():
     _complete_lesson_with_documentation(lesson, instructor_user)
 
     client = authenticated_client(instructor_user)
+    # Signed, deliberately not locked: this test is about the permission, and a
+    # locked entry would refuse the amendment for a different reason.
     assert (
         client.post(
             _instructor_signature_url(school, lesson),

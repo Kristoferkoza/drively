@@ -1,21 +1,14 @@
 import pytest
-from django.contrib.auth import get_user_model
 
-from apps.payments.choices import PaymentCheckoutConsentType
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
 from apps.payments.refunds import create_refund_for_session
 from tests.helpers.api import authenticated_client
-from tests.payments.helpers import grant_payment_admin
+from tests.payments.helpers import (
+    SUBSCRIPTION_CHECKOUT_CONSENTS,
+    create_payment_admin_user,
+)
 
 pytestmark = pytest.mark.django_db
-
-
-SUBSCRIPTION_CHECKOUT_CONSENTS = [
-    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
-    PaymentCheckoutConsentType.REFUND_POLICY,
-    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
-    PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
-]
 
 
 ADMIN_LIST_ENDPOINTS = [
@@ -27,16 +20,6 @@ ADMIN_LIST_ENDPOINTS = [
     "/api/v1/payments/admin/refunds/",
     "/api/v1/payments/admin/provider-events/",
 ]
-
-
-def create_staff_user():
-    return grant_payment_admin(
-        get_user_model().objects.create_user(
-            email="payment-list-admin@example.com",
-            password="StrongPass123!",
-            is_staff=True,
-        )
-    )
 
 
 def create_checkout(client, **overrides):
@@ -68,7 +51,7 @@ def test_staff_can_read_payment_operational_lists(user):
         amount=refund_amount,
         reason="Zwrot testowy dla list operacyjnych.",
     )
-    staff_client = authenticated_client(create_staff_user())
+    staff_client = authenticated_client(create_payment_admin_user("payment-list-admin@example.com"))
 
     checkout_response = staff_client.get(
         "/api/v1/payments/admin/checkout-sessions/",

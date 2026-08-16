@@ -4,7 +4,6 @@ import pytest
 from django.utils import timezone
 
 from apps.payments.choices import (
-    PaymentCheckoutConsentType,
     PaymentComplaintStatus,
     PaymentProvider,
     PaymentProviderEventStatus,
@@ -20,17 +19,12 @@ from apps.payments.models import (
     PaymentSubscription,
 )
 from tests.helpers.api import authenticated_client
-from tests.payments.helpers import create_payment_admin_user
+from tests.payments.helpers import (
+    SUBSCRIPTION_CHECKOUT_CONSENTS,
+    create_payment_admin_user,
+)
 
 pytestmark = pytest.mark.django_db
-
-
-SUBSCRIPTION_CHECKOUT_CONSENTS = [
-    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
-    PaymentCheckoutConsentType.REFUND_POLICY,
-    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
-    PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
-]
 
 
 def create_checkout(client, **overrides):

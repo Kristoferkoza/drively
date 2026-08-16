@@ -1,9 +1,7 @@
 import pytest
-from django.contrib.auth import get_user_model
 
 from apps.payments.choices import (
     CheckoutSessionStatus,
-    PaymentCheckoutConsentType,
     PaymentOrderStatus,
     PaymentProvider,
     PaymentProviderEventType,
@@ -19,27 +17,12 @@ from apps.payments.models import (
     PaymentRefund,
 )
 from tests.helpers.api import authenticated_client
-from tests.payments.helpers import grant_payment_admin
+from tests.payments.helpers import (
+    SUBSCRIPTION_CHECKOUT_CONSENTS,
+    create_payment_admin_user,
+)
 
 pytestmark = pytest.mark.django_db
-
-
-SUBSCRIPTION_CHECKOUT_CONSENTS = [
-    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
-    PaymentCheckoutConsentType.REFUND_POLICY,
-    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
-    PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
-]
-
-
-def create_staff_user():
-    return grant_payment_admin(
-        get_user_model().objects.create_user(
-            email="payment-admin@example.com",
-            password="StrongPass123!",
-            is_staff=True,
-        )
-    )
 
 
 def create_checkout(client, **overrides):
@@ -76,7 +59,7 @@ def test_staff_can_mark_pending_checkout_as_paid(user):
         authenticated_client(user),
         paymentScenario="pending",
     )
-    staff_client = authenticated_client(create_staff_user())
+    staff_client = authenticated_client(create_payment_admin_user("payment-admin@example.com"))
 
     response = staff_client.post(
         f"/api/v1/payments/admin/checkout-sessions/{checkout_session.uuid}/resolve/",
@@ -119,7 +102,7 @@ def test_staff_can_mark_pending_checkout_as_failed(user):
         paymentScenario="requires_action",
     )
 
-    response = authenticated_client(create_staff_user()).post(
+    response = authenticated_client(create_payment_admin_user("payment-admin@example.com")).post(
         f"/api/v1/payments/admin/checkout-sessions/{checkout_session.uuid}/resolve/",
         {
             "targetStatus": CheckoutSessionStatus.FAILED,
@@ -141,7 +124,7 @@ def test_staff_can_mark_pending_checkout_as_failed(user):
 def test_staff_cannot_resolve_terminal_checkout(user):
     checkout_session = create_checkout(authenticated_client(user))
 
-    response = authenticated_client(create_staff_user()).post(
+    response = authenticated_client(create_payment_admin_user("payment-admin@example.com")).post(
         f"/api/v1/payments/admin/checkout-sessions/{checkout_session.uuid}/resolve/",
         {
             "targetStatus": CheckoutSessionStatus.FAILED,
@@ -158,7 +141,7 @@ def test_staff_can_create_direct_demo_refund(user):
     checkout_session = create_checkout(authenticated_client(user))
     refund_amount = max(1, checkout_session.amount // 2)
 
-    response = authenticated_client(create_staff_user()).post(
+    response = authenticated_client(create_payment_admin_user("payment-admin@example.com")).post(
         f"/api/v1/payments/admin/checkout-sessions/{checkout_session.uuid}/refunds/",
         {
             "amount": refund_amount,

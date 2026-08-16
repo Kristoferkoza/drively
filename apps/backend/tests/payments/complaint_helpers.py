@@ -1,11 +1,4 @@
-from apps.payments.choices import PaymentCheckoutConsentType
-
-SUBSCRIPTION_CHECKOUT_CONSENTS = [
-    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
-    PaymentCheckoutConsentType.REFUND_POLICY,
-    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
-    PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
-]
+from tests.payments.helpers import SUBSCRIPTION_CHECKOUT_CONSENTS
 
 
 def create_checkout(client):

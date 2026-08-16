@@ -1,5 +1,4 @@
 import pytest
-from django.contrib.auth import get_user_model
 
 from apps.payments.choices import (
     PaymentPromotionDiscountType,
@@ -11,7 +10,7 @@ from apps.payments.models import (
     PaymentPromotionRedemption,
 )
 from tests.helpers.api import authenticated_client
-from tests.payments.helpers import grant_payment_admin
+from tests.payments.helpers import create_payment_admin_user
 
 pytestmark = pytest.mark.django_db
 
@@ -20,16 +19,6 @@ ADMIN_PROMOTION_ENDPOINTS = [
     "/api/v1/payments/admin/promotion-codes/",
     "/api/v1/payments/admin/promotion-redemptions/",
 ]
-
-
-def create_staff_user():
-    return grant_payment_admin(
-        get_user_model().objects.create_user(
-            email="payment-promotion-admin@example.com",
-            password="StrongPass123!",
-            is_staff=True,
-        )
-    )
 
 
 @pytest.mark.parametrize("endpoint", ADMIN_PROMOTION_ENDPOINTS)
@@ -41,7 +30,7 @@ def test_payment_admin_promotion_endpoints_require_staff(user, endpoint):
 
 def test_staff_can_create_list_and_deactivate_promotion_code(user):
     product = PaymentProduct.objects.get(code="theory-access")
-    client = authenticated_client(create_staff_user())
+    client = authenticated_client(create_payment_admin_user("payment-promotion-admin@example.com"))
 
     create_response = client.post(
         "/api/v1/payments/admin/promotion-codes/",
@@ -120,7 +109,9 @@ def test_staff_can_filter_promotion_redemptions(user, django_user_model):
         final_amount=900,
     )
 
-    response = authenticated_client(create_staff_user()).get(
+    response = authenticated_client(
+        create_payment_admin_user("payment-promotion-admin@example.com")
+    ).get(
         "/api/v1/payments/admin/promotion-redemptions/",
         {
             "promotionCode": "ops",

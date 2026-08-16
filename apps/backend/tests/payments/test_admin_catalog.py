@@ -2,7 +2,6 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from django.contrib.auth import get_user_model
 
 from apps.payments.choices import (
     PaymentAccessMode,
@@ -19,7 +18,7 @@ from apps.payments.models import (
     PaymentProviderFeePolicy,
 )
 from tests.helpers.api import authenticated_client
-from tests.payments.helpers import grant_payment_admin
+from tests.payments.helpers import create_payment_admin_user
 
 pytestmark = pytest.mark.django_db
 
@@ -34,16 +33,6 @@ ADMIN_CATALOG_ENDPOINTS = [
 ]
 
 
-def create_staff_user():
-    return grant_payment_admin(
-        get_user_model().objects.create_user(
-            email="payment-catalog-admin@example.com",
-            password="StrongPass123!",
-            is_staff=True,
-        )
-    )
-
-
 @pytest.mark.parametrize("endpoint", ADMIN_CATALOG_ENDPOINTS)
 def test_payment_admin_catalog_endpoints_require_staff(user, endpoint):
     response = authenticated_client(user).get(endpoint)
@@ -52,7 +41,7 @@ def test_payment_admin_catalog_endpoints_require_staff(user, endpoint):
 
 
 def test_staff_can_create_product_and_price():
-    client = authenticated_client(create_staff_user())
+    client = authenticated_client(create_payment_admin_user("payment-catalog-admin@example.com"))
 
     product_response = client.post(
         "/api/v1/payments/admin/products/",
@@ -103,7 +92,7 @@ def test_staff_can_create_product_and_price():
 
 
 def test_staff_can_manage_commission_and_provider_fee_policies():
-    client = authenticated_client(create_staff_user())
+    client = authenticated_client(create_payment_admin_user("payment-catalog-admin@example.com"))
 
     commission_response = client.post(
         "/api/v1/payments/admin/commission-policies/",
@@ -155,7 +144,7 @@ def test_staff_can_manage_commission_and_provider_fee_policies():
 
 
 def test_staff_can_manage_seller_accounts_and_provider_payout_snapshots():
-    client = authenticated_client(create_staff_user())
+    client = authenticated_client(create_payment_admin_user("payment-catalog-admin@example.com"))
 
     seller_response = client.post(
         "/api/v1/payments/admin/seller-accounts/",

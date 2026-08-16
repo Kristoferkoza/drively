@@ -8,7 +8,6 @@ from apps.payments.checkout_lifecycle import (
     process_demo_checkout_webhook_event,
 )
 from apps.payments.choices import (
-    PaymentCheckoutConsentType,
     PaymentProviderEventType,
 )
 from apps.payments.models import (
@@ -22,16 +21,9 @@ from apps.payments.refunds import create_refund_for_session
 from apps.payments.subscriptions import expire_payment_subscriptions
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
+from tests.payments.helpers import SUBSCRIPTION_CHECKOUT_CONSENTS
 
 pytestmark = pytest.mark.django_db
-
-
-SUBSCRIPTION_CHECKOUT_CONSENTS = [
-    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
-    PaymentCheckoutConsentType.REFUND_POLICY,
-    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
-    PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
-]
 
 
 def checkout_payload(price_code: str = "theory-monthly", **overrides):
