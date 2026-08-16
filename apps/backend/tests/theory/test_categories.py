@@ -1,19 +1,18 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.theory.constants import THEORY_CATEGORY_CONFIG
 from apps.theory.models import TheoryPracticeAnswer
 from apps.theory.services import (
     get_theory_categories,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.theory import get_wrong_option_key, grant_theory_access
 
 pytestmark = pytest.mark.django_db
 
 
 def test_theory_categories_endpoint_returns_backend_categories(user, seeded_questions):
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/theory/categories/")
 
@@ -68,8 +67,7 @@ def test_theory_categories_do_not_count_latest_wrong_answer_as_completed(user, s
 
 def test_theory_category_questions_endpoint_filters_by_category(user, seeded_questions):
     grant_theory_access(user)
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/theory/categories/road-rules/questions/")
 
@@ -92,8 +90,7 @@ def test_theory_category_questions_endpoint_returns_only_uncompleted_questions(
         is_correct=True,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/theory/categories/road-rules/questions/")
 
@@ -104,8 +101,7 @@ def test_theory_category_questions_endpoint_returns_only_uncompleted_questions(
 
 def test_theory_category_questions_endpoint_returns_404_for_unknown_category(user):
     grant_theory_access(user)
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/theory/categories/unknown/questions/")
 
@@ -117,8 +113,7 @@ def test_category_quiz_answer_is_saved_as_practice_answer(user, seeded_questions
     question = seeded_questions.filter(category="road-rules").prefetch_related("options").first()
     assert question is not None
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         f"/api/v1/theory/categories/road-rules/questions/{question.external_id}/answer/",
@@ -145,8 +140,7 @@ def test_category_quiz_answer_returns_404_for_question_from_other_category(user,
     question = seeded_questions.filter(category="driving-technique").first()
     assert question is not None
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         f"/api/v1/theory/categories/road-rules/questions/{question.external_id}/answer/",

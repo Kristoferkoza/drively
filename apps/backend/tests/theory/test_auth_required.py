@@ -5,6 +5,7 @@ from rest_framework.test import APIClient
 
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
 from apps.payments.models import PaymentEntitlement, PaymentProduct
+from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -30,8 +31,7 @@ def test_unauthenticated_request_is_rejected(method, url):
 
 def test_question_list_requires_subscription(seeded_questions):
     user = create_user()
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/theory/questions/")
 
@@ -48,8 +48,7 @@ def test_question_list_accessible_with_subscription(seeded_questions):
         code=THEORY_ACCESS_ENTITLEMENT,
         label="Dostęp do teorii",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/theory/questions/")
 

@@ -16,9 +16,9 @@ from unittest import mock
 import pytest
 from django.conf import settings
 from django.core.cache import cache
-from rest_framework.test import APIClient
 from rest_framework.throttling import SimpleRateThrottle
 
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_user
 
 pytestmark = pytest.mark.django_db
@@ -40,8 +40,7 @@ def test_authenticated_burst_limit_is_per_minute_not_per_day():
 def test_second_request_is_throttled_and_says_how_long_to_wait():
     cache.clear()
     user = create_user(email="burst@drively.com")
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     first = client.get(_ME)
     assert first.status_code == 200
@@ -61,11 +60,9 @@ def test_one_account_hitting_the_limit_does_not_throttle_another():
     busy = create_user(email="busy@drively.com")
     other = create_user(email="other@drively.com")
 
-    busy_client = APIClient()
-    busy_client.force_authenticate(user=busy)
+    busy_client = authenticated_client(busy)
     assert busy_client.get(_ME).status_code == 200
     assert busy_client.get(_ME).status_code == 429
 
-    other_client = APIClient()
-    other_client.force_authenticate(user=other)
+    other_client = authenticated_client(other)
     assert other_client.get(_ME).status_code == 200

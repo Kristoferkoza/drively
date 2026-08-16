@@ -11,6 +11,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.driver_zone.models import LearnerDeclaration
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -30,13 +31,6 @@ def create_user(email="learner@example.com"):
         data_confirmed_at=now,
         email_verified_at=now,
     )
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-
-    return client
 
 
 def test_a_guest_cannot_read_declarations():

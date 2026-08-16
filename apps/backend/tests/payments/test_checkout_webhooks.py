@@ -21,8 +21,8 @@ from apps.payments.models import (
     PaymentSubscription,
     PaymentTransaction,
 )
+from tests.helpers.api import authenticated_client
 from tests.payments.helpers import (
-    authenticated_client,
     post_demo_webhook,
     subscription_checkout_payload,
 )

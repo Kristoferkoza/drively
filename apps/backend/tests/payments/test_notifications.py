@@ -2,7 +2,6 @@ from datetime import timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.payments.checkout_lifecycle import (
     expire_stale_checkout_sessions,
@@ -22,6 +21,7 @@ from apps.payments.notifications import notify_payment_subscriptions_ending_soon
 from apps.payments.refunds import create_refund_for_session
 from apps.payments.subscriptions import expire_payment_subscriptions
 from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -32,12 +32,6 @@ SUBSCRIPTION_CHECKOUT_CONSENTS = [
     PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
     PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
 ]
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
 
 
 def checkout_payload(price_code: str = "theory-monthly", **overrides):

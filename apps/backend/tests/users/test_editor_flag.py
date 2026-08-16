@@ -9,7 +9,8 @@ rather than that the page is not for them.
 import pytest
 from django.contrib.auth import get_user_model
 from django.utils import timezone
-from rest_framework.test import APIClient
+
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -30,13 +31,6 @@ def create_user(**overrides):
     password = defaults.pop("password")
 
     return User.objects.create_user(password=password, **defaults)
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-
-    return client
 
 
 def test_a_learner_is_not_an_editor():

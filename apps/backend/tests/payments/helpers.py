@@ -45,12 +45,6 @@ MATERIAL_CHECKOUT_CONSENTS = [
 ]
 
 
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
-
-
 def post_demo_webhook(payload, *, timestamp=None, body=None, signature=None):
     """Send a demo webhook the way a provider does: signed over the exact bytes.
 

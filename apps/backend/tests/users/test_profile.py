@@ -12,6 +12,7 @@ from rest_framework.test import APIClient
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD
 from apps.users.models import UserLoginEvent
 from apps.users.serializers.birth_date import MAX_BIRTH_AGE_YEARS
+from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -26,8 +27,7 @@ def test_authenticated_user_can_update_profile_details():
         phone="+48 600 111 222",
         birth_date="2000-01-20",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.patch(
         "/api/v1/auth/me/",
@@ -69,8 +69,7 @@ def test_authenticated_user_cannot_set_birth_date_older_than_typo_guard():
         phone="+48 600 111 222",
         birth_date="2000-01-20",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     too_old_birth_date = date(
         timezone.localdate().year - MAX_BIRTH_AGE_YEARS - 1,
         1,
@@ -99,8 +98,7 @@ def test_authenticated_user_can_read_account_overview():
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/auth/account/")
 
@@ -118,8 +116,7 @@ def test_authenticated_user_can_erase_account():
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.delete(
         "/api/v1/auth/account/",
@@ -142,8 +139,7 @@ def test_account_deactivation_requires_current_password_for_password_users():
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.delete(
         "/api/v1/auth/account/",
@@ -163,8 +159,7 @@ def test_account_deactivation_rejects_wrong_password():
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.delete(
         "/api/v1/auth/account/",
@@ -186,8 +181,7 @@ def test_social_account_without_password_can_deactivate_without_password():
     )
     user.set_unusable_password()
     user.save(update_fields=["password"])
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.delete(
         "/api/v1/auth/account/",
@@ -206,8 +200,7 @@ def test_account_deactivation_requires_confirmation_phrase():
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.delete(
         "/api/v1/auth/account/",
@@ -227,8 +220,7 @@ def test_account_overview_reports_verified_email():
         password="StrongPass123!",
         email_verified_at=timezone.now(),
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/auth/account/")
 
@@ -252,8 +244,7 @@ def test_authenticated_user_can_read_profile_security_overview():
         device="Chrome na Windows",
         location="Lokalizacja niedostępna",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/auth/profile/security/")
 
@@ -366,8 +357,7 @@ def create_uploaded_image(name="avatar.png", size=(700, 700), content_type="imag
 def test_authenticated_user_can_upload_profile_avatar():
     cache.clear()
     user = create_user(email="avatar@example.com", password="StrongPass123!")
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         "/api/v1/auth/me/avatar/",
@@ -389,8 +379,7 @@ def test_authenticated_user_can_upload_profile_avatar():
 def test_profile_avatar_upload_rejects_non_image_file():
     cache.clear()
     user = create_user(email="avatar-invalid@example.com", password="StrongPass123!")
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         "/api/v1/auth/me/avatar/",
@@ -406,8 +395,7 @@ def test_profile_avatar_upload_rejects_non_image_file():
 def test_profile_avatar_upload_rejects_oversized_file():
     cache.clear()
     user = create_user(email="avatar-too-large@example.com", password="StrongPass123!")
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         "/api/v1/auth/me/avatar/",
@@ -429,8 +417,7 @@ def test_profile_avatar_upload_rejects_oversized_file():
 def test_profile_avatar_upload_rejects_corrupted_image():
     cache.clear()
     user = create_user(email="avatar-corrupted@example.com", password="StrongPass123!")
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         "/api/v1/auth/me/avatar/",
@@ -452,8 +439,7 @@ def test_profile_avatar_upload_rejects_corrupted_image():
 def test_profile_avatar_upload_is_limited_to_one_change_per_12_hours():
     cache.clear()
     user = create_user(email="avatar-throttle@example.com", password="StrongPass123!")
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     first_response = client.post(
         "/api/v1/auth/me/avatar/",
@@ -488,8 +474,7 @@ def test_authenticated_user_can_delete_profile_avatar():
         password="StrongPass123!",
         avatar_url="/media/profile-avatars/demo/avatar.webp",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.delete("/api/v1/auth/me/avatar/")
 

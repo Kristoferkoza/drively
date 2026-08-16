@@ -3,7 +3,6 @@ from decimal import Decimal
 
 import pytest
 from django.contrib.auth import get_user_model
-from rest_framework.test import APIClient
 
 from apps.payments.choices import (
     PaymentAccessMode,
@@ -19,6 +18,7 @@ from apps.payments.models import (
     PaymentPayout,
     PaymentProviderFeePolicy,
 )
+from tests.helpers.api import authenticated_client
 from tests.payments.helpers import grant_payment_admin
 
 pytestmark = pytest.mark.django_db
@@ -32,12 +32,6 @@ ADMIN_CATALOG_ENDPOINTS = [
     "/api/v1/payments/admin/seller-accounts/",
     "/api/v1/payments/admin/payouts/",
 ]
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
 
 
 def create_staff_user():

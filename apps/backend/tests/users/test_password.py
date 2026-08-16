@@ -1,6 +1,7 @@
 import pytest
 from rest_framework.test import APIClient
 
+from tests.helpers.api import authenticated_client
 from tests.helpers.email import FAILING_EMAIL_BACKEND
 from tests.helpers.users import create_user
 
@@ -12,8 +13,7 @@ def test_authenticated_user_can_change_password():
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         "/api/v1/auth/password/change/",
@@ -36,8 +36,7 @@ def test_change_password_rejects_invalid_current_password():
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         "/api/v1/auth/password/change/",
@@ -61,8 +60,7 @@ def test_change_password_requires_matching_confirmation():
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         "/api/v1/auth/password/change/",
@@ -86,8 +84,7 @@ def test_password_change_updates_last_password_change_timestamp():
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         "/api/v1/auth/password/change/",

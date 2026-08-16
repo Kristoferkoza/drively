@@ -1,7 +1,7 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.theory.models import TheoryPracticeAnswer
+from tests.helpers.api import authenticated_client
 from tests.helpers.theory import get_wrong_option_key, grant_theory_access
 
 pytestmark = pytest.mark.django_db
@@ -9,8 +9,7 @@ pytestmark = pytest.mark.django_db
 
 def test_quick_review_endpoint_returns_five_questions_without_answers(user, seeded_questions):
     grant_theory_access(user)
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/theory/quick-review/")
 
@@ -37,8 +36,7 @@ def test_quick_review_randomizes_mistakes_and_unanswered_pool(user, seeded_quest
 
     monkeypatch.setattr("apps.theory.services.progress.random.shuffle", move_first_item_to_end)
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/theory/quick-review/")
 
@@ -51,8 +49,7 @@ def test_quick_review_answer_is_saved_as_practice_answer(user, seeded_questions)
     question = seeded_questions.prefetch_related("options").first()
     assert question is not None
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         f"/api/v1/theory/quick-review/{question.external_id}/answer/",

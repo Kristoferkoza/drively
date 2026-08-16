@@ -7,6 +7,7 @@ from rest_framework.test import APIClient
 
 from apps.users.models import UserLoginEvent
 from apps.users.services.data_export import SECRET_FIELD_MARKERS, SECTIONS
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -27,8 +28,7 @@ def _create_person(email: str):
 
 
 def _export(user) -> dict:
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.get(EXPORT_URL)
 
     assert response.status_code == 200, response.content

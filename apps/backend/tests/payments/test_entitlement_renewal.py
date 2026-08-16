@@ -5,8 +5,9 @@ from django.utils import timezone
 
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
 from apps.payments.models import PaymentEntitlement
+from tests.helpers.api import authenticated_client
 
-from .helpers import authenticated_client, subscription_checkout_payload
+from .helpers import subscription_checkout_payload
 
 pytestmark = pytest.mark.django_db
 

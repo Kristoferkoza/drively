@@ -7,7 +7,8 @@ from apps.payments.choices import (
     PaymentPromotionRedemptionStatus,
 )
 from apps.payments.models import PaymentPrice, PaymentPromotionCode, PaymentPromotionRedemption
-from tests.payments.helpers import authenticated_client, subscription_checkout_payload
+from tests.helpers.api import authenticated_client
+from tests.payments.helpers import subscription_checkout_payload
 
 pytestmark = pytest.mark.django_db
 

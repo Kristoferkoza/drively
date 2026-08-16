@@ -1,17 +1,11 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
 from apps.payments.models import PaymentEntitlement, PaymentProduct
 from apps.theory.services import create_exam_session, finish_exam_session
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
 
 
 def test_free_user_can_create_one_exam_session_per_day(user, seeded_questions):

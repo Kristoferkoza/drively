@@ -1,6 +1,7 @@
 import pytest
 from rest_framework.test import APIClient
 
+from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -36,8 +37,7 @@ def test_authenticated_user_can_request_email_verification_link(settings):
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post("/api/v1/auth/email/verification/request/", {}, format="json")
 
@@ -55,8 +55,7 @@ def test_user_can_confirm_email_with_token(settings):
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     request_response = client.post("/api/v1/auth/email/verification/request/", {}, format="json")
     reset_path = request_response.data["debugEmailVerificationUrl"].split("/potwierdz-email/", 1)[1]

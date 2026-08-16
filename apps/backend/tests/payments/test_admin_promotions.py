@@ -1,6 +1,5 @@
 import pytest
 from django.contrib.auth import get_user_model
-from rest_framework.test import APIClient
 
 from apps.payments.choices import (
     PaymentPromotionDiscountType,
@@ -11,6 +10,7 @@ from apps.payments.models import (
     PaymentPromotionCode,
     PaymentPromotionRedemption,
 )
+from tests.helpers.api import authenticated_client
 from tests.payments.helpers import grant_payment_admin
 
 pytestmark = pytest.mark.django_db
@@ -20,12 +20,6 @@ ADMIN_PROMOTION_ENDPOINTS = [
     "/api/v1/payments/admin/promotion-codes/",
     "/api/v1/payments/admin/promotion-redemptions/",
 ]
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
 
 
 def create_staff_user():

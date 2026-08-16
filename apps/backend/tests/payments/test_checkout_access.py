@@ -28,10 +28,10 @@ from apps.schools.models import (
     DrivingSchool,
     SchoolCourseOffer,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import get_category
 from tests.payments.checkout_materials import create_paid_driver_zone_material
 from tests.payments.helpers import (
-    authenticated_client,
     material_checkout_payload,
     subscription_checkout_payload,
 )

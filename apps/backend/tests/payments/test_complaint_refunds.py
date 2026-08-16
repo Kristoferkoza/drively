@@ -2,7 +2,8 @@ import pytest
 
 from apps.payments.choices import PaymentComplaintStatus, PaymentProviderEventType
 from apps.payments.models import PaymentProviderEvent
-from tests.payments.complaint_helpers import authenticated_client, create_checkout
+from tests.helpers.api import authenticated_client
+from tests.payments.complaint_helpers import create_checkout
 from tests.payments.helpers import create_payment_admin_user
 
 pytestmark = pytest.mark.django_db

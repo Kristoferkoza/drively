@@ -18,8 +18,9 @@ from apps.schools.models import (
     SchoolServiceOrder,
     SchoolServiceOrderStatus,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_selling_school
-from tests.payments.helpers import authenticated_client, school_service_checkout_payload
+from tests.payments.helpers import school_service_checkout_payload
 from tests.payments.test_school_service_checkout import create_standalone_driving_service
 
 pytestmark = pytest.mark.django_db

@@ -1,5 +1,3 @@
-from rest_framework.test import APIClient
-
 from apps.payments.choices import PaymentCheckoutConsentType
 
 SUBSCRIPTION_CHECKOUT_CONSENTS = [
@@ -8,12 +6,6 @@ SUBSCRIPTION_CHECKOUT_CONSENTS = [
     PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
     PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
 ]
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
 
 
 def create_checkout(client):

@@ -1,6 +1,6 @@
 import pytest
-from rest_framework.test import APIClient
 
+from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -11,8 +11,7 @@ def test_authenticated_user_can_read_default_notification_preferences():
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/auth/preferences/")
 
@@ -34,8 +33,7 @@ def test_authenticated_user_can_update_notification_preferences():
         email="driver@example.com",
         password="StrongPass123!",
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.patch(
         "/api/v1/auth/preferences/",

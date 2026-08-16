@@ -1,10 +1,10 @@
 import pytest
 from django.contrib.auth import get_user_model
-from rest_framework.test import APIClient
 
 from apps.payments.choices import PaymentCheckoutConsentType
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
 from apps.payments.refunds import create_refund_for_session
+from tests.helpers.api import authenticated_client
 from tests.payments.helpers import grant_payment_admin
 
 pytestmark = pytest.mark.django_db
@@ -27,12 +27,6 @@ ADMIN_LIST_ENDPOINTS = [
     "/api/v1/payments/admin/refunds/",
     "/api/v1/payments/admin/provider-events/",
 ]
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
 
 
 def create_staff_user():

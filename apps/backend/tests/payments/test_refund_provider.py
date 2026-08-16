@@ -17,7 +17,8 @@ from apps.payments.providers.base import RefundIntent
 from apps.payments.providers.demo import DemoProviderAdapter
 from apps.payments.providers.przelewy24 import Przelewy24Adapter
 from apps.payments.refunds import create_refund_for_session
-from tests.payments.helpers import authenticated_client, subscription_checkout_payload
+from tests.helpers.api import authenticated_client
+from tests.payments.helpers import subscription_checkout_payload
 
 pytestmark = pytest.mark.django_db
 

@@ -9,8 +9,9 @@ from apps.schools.models import (
     SchoolServiceType,
     SchoolStaffMembership,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_selling_school, create_user
-from tests.payments.helpers import authenticated_client, school_service_checkout_payload
+from tests.payments.helpers import school_service_checkout_payload
 
 pytestmark = pytest.mark.django_db
 

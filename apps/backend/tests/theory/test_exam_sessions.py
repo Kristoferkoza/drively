@@ -22,6 +22,7 @@ from apps.theory.services import (
     serialize_session_payload,
     submit_exam_answer,
 )
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -119,8 +120,7 @@ def test_exam_attempt_list_returns_compact_history(user, seeded_questions):
     )
     finish_exam_session(user=user, session_id=session.id)
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/theory/exam-attempts/")
 
@@ -176,8 +176,7 @@ def test_exam_attempt_list_hides_other_users_attempts(user, seeded_questions):
     )
     finish_exam_session(user=other_user, session_id=create_exam_session(other_user).id)
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/theory/exam-attempts/")
 

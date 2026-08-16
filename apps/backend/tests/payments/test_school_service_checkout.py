@@ -20,9 +20,9 @@ from apps.schools.models import (
     SchoolServiceOrder,
     SchoolServiceType,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_selling_school, get_category
 from tests.payments.helpers import (
-    authenticated_client,
     school_service_bundle_checkout_payload,
     school_service_checkout_payload,
 )

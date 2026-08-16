@@ -7,7 +7,8 @@ from apps.payments.choices import (
 )
 from apps.payments.models import PaymentComplaint, PaymentProviderEvent
 from apps.users.models import UserNotification, UserNotificationType
-from tests.payments.complaint_helpers import authenticated_client, create_checkout
+from tests.helpers.api import authenticated_client
+from tests.payments.complaint_helpers import create_checkout
 
 pytestmark = pytest.mark.django_db
 

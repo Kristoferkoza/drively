@@ -1,6 +1,5 @@
 import pytest
 from django.contrib.auth import get_user_model
-from rest_framework.test import APIClient
 
 from apps.payments.choices import (
     CheckoutSessionStatus,
@@ -19,6 +18,7 @@ from apps.payments.models import (
     PaymentProviderEvent,
     PaymentRefund,
 )
+from tests.helpers.api import authenticated_client
 from tests.payments.helpers import grant_payment_admin
 
 pytestmark = pytest.mark.django_db
@@ -30,12 +30,6 @@ SUBSCRIPTION_CHECKOUT_CONSENTS = [
     PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
     PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
 ]
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
 
 
 def create_staff_user():

@@ -1,6 +1,5 @@
 from django.contrib.auth import get_user_model
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.driver_zone.choices import (
     DriverZoneCourseStage,
@@ -12,6 +11,7 @@ from apps.driver_zone.choices import (
     DriverZonePostStatus,
 )
 from apps.driver_zone.models import DriverZonePost, DriverZoneTag
+from tests.helpers.api import authenticated_client as shared_authenticated_client
 
 
 def create_user(email="driver-zone@example.com", **extra_fields):
@@ -68,6 +68,5 @@ def create_post(**overrides):
 
 
 def authenticated_client(user=None):
-    client = APIClient()
-    client.force_authenticate(user=user or create_user())
-    return client
+    """A client for a driver-zone reader, inventing one when the test does not care."""
+    return shared_authenticated_client(user or create_user())

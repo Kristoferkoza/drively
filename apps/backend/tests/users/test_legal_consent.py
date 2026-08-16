@@ -4,6 +4,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.users import legal
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -34,12 +35,6 @@ def create_accepted_user(**overrides):
         "email_verified_at": now,
     }
     return User.objects.create_user(**{**defaults, **overrides})
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
 
 
 def test_registration_records_the_version_next_to_the_timestamp(settings):

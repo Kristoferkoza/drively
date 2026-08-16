@@ -29,8 +29,8 @@ from apps.payments.models import (
     PaymentProviderFeePolicy,
     PaymentTransaction,
 )
+from tests.helpers.api import authenticated_client
 from tests.payments.helpers import (
-    authenticated_client,
     material_checkout_payload,
     subscription_checkout_payload,
 )

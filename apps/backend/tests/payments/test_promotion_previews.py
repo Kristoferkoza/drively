@@ -11,7 +11,7 @@ from apps.payments.models import (
     PaymentPromotionCode,
     PaymentPromotionRedemption,
 )
-from tests.payments.helpers import authenticated_client
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 

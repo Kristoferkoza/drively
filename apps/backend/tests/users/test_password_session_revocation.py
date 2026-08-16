@@ -10,6 +10,7 @@ import pytest
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_user
 
 pytestmark = pytest.mark.django_db
@@ -33,8 +34,7 @@ def test_password_change_revokes_an_existing_refresh_token():
     user = _user()
     stolen = str(RefreshToken.for_user(user))
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         CHANGE_URL,
         {

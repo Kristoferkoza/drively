@@ -1,6 +1,5 @@
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.payments.choices import (
     PaymentCheckoutConsentType,
@@ -21,6 +20,7 @@ from apps.payments.models import (
     PaymentSubscription,
 )
 from apps.payments.subscriptions import expire_payment_subscriptions
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -39,12 +39,6 @@ def subscription_checkout_payload(price_code: str, **overrides):
         "acceptedConsents": SUBSCRIPTION_CHECKOUT_CONSENTS,
         **overrides,
     }
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
 
 
 def create_theory_subscription(client):

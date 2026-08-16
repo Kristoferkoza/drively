@@ -2,7 +2,6 @@ from datetime import timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.payments.choices import (
     PaymentCheckoutConsentType,
@@ -20,6 +19,7 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentSubscription,
 )
+from tests.helpers.api import authenticated_client
 from tests.payments.helpers import create_payment_admin_user
 
 pytestmark = pytest.mark.django_db
@@ -31,12 +31,6 @@ SUBSCRIPTION_CHECKOUT_CONSENTS = [
     PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
     PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
 ]
-
-
-def authenticated_client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
 
 
 def create_checkout(client, **overrides):

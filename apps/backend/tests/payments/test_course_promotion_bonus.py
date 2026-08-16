@@ -15,8 +15,8 @@ from apps.payments.models import (
 )
 from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import CoursePayment, DrivingSchool, SchoolCourseOffer
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import get_category
-from tests.payments.helpers import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
