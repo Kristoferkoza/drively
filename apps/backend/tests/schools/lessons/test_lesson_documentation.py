@@ -5,11 +5,14 @@ from apps.schools.models import (
     LessonOfficialEntryStatus,
     LessonTeachingNote,
     LessonTeachingNoteVisibility,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_lesson_fixture, create_user
+from tests.helpers.schools import (
+    create_lesson_fixture,
+    create_membership,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -22,11 +25,7 @@ def test_completion_creates_structured_lesson_documentation():
     lesson.vehicle.save(update_fields=["registration_number"])
 
     manager = create_user("lesson-docs-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -61,11 +60,7 @@ def test_completion_creates_structured_lesson_documentation():
 def test_lesson_official_entry_can_be_locked_once():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-docs-lock-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",

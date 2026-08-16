@@ -10,14 +10,15 @@ from apps.schools.models import (
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
     SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     create_weekly_availability,
     get_category,
     get_next_available_lesson_start,
@@ -39,15 +40,11 @@ def _create_calendar_fixture():
         last_name="Nowak",
     )
     school = create_school("OSK Kalendarz")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     category = get_category("B")
@@ -77,13 +74,7 @@ def _create_calendar_fixture():
         end=time(9, 30),
         note="Poranny slot",
     )
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, category)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -232,20 +223,14 @@ def test_manager_calendar_scopes_events_to_default_instructor():
         first_name="Bartek",
         last_name="Zielinski",
     )
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=other_instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_instructor = create_membership(
+        other_instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     category = get_category("B")
-    other_vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Skoda",
-        model="Fabia",
-        year=2025,
-    )
+    other_vehicle = create_vehicle(school, category, brand="Skoda", model="Fabia")
     other_enrollment = CourseEnrollment.objects.create(
         user=create_user("calendar-other-student@example.com"),
         school=school,
@@ -299,11 +284,7 @@ def test_manager_calendar_scopes_events_to_default_instructor():
 def test_calendar_range_rejects_too_long_period():
     manager = create_user("calendar-range-manager@example.com")
     school = create_school("OSK Długi Kalendarz")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     date_from = timezone.localdate()
     client = authenticated_client(manager)
 
@@ -443,10 +424,10 @@ def test_instructor_cannot_hide_another_instructors_bookable_slot():
         _create_calendar_fixture()
     )
     other_user = create_user("calendar-other-instructor@example.com")
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=other_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_instructor = create_membership(
+        other_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     other_slot = create_bookable_lesson_slot(
@@ -644,10 +625,10 @@ def test_instructor_cannot_reschedule_another_instructors_slot_but_manager_can()
         _create_calendar_fixture()
     )
     other_user = create_user("calendar-other-reschedule@example.com")
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=other_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_instructor = create_membership(
+        other_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, other_instructor, start=time(8, 0), end=time(16, 0))

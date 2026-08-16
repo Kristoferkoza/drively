@@ -4,14 +4,18 @@ import pytest
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from apps.schools.models import InstructorAvailabilitySlot, SchoolStaffMembership
+from apps.schools.models import InstructorAvailabilitySlot
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.availability import (
     create_availability_date_exception,
     replace_availability_slots,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -45,10 +49,10 @@ def _empty_weekly_availability():
 def test_availability_service_rejects_overlapping_weekly_ranges():
     instructor_user = create_user("availability-service-weekly-overlap@example.com")
     school = create_school("OSK Walidacja Tygodnia")
-    membership = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    membership = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     weekly_availability = _empty_weekly_availability()
@@ -79,10 +83,10 @@ def test_availability_service_rejects_overlapping_date_exceptions():
 
     instructor_user = create_user("availability-service-date-overlap@example.com")
     school = create_school("OSK Walidacja Wyjątków")
-    membership = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    membership = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     InstructorAvailabilitySlot.objects.create(
@@ -122,10 +126,10 @@ def test_availability_service_rejects_overlapping_date_exceptions():
 def test_my_instructor_availability_can_be_updated():
     instructor_user = create_user("availability-instructor@example.com")
     school = create_school("OSK Dostępność Instruktora")
-    membership = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    membership = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(instructor_user)
@@ -177,15 +181,11 @@ def test_manager_can_update_instructor_availability():
     manager = create_user("availability-manager@example.com")
     instructor_user = create_user("availability-managed-instructor@example.com")
     school = create_school("OSK Dostępność Kadry")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(manager)
@@ -229,11 +229,7 @@ def test_school_date_exception_cannot_conflict_with_scheduled_lesson():
 
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("availability-school-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.patch(
@@ -289,10 +285,10 @@ def test_instructor_date_exception_can_add_available_range():
 
     instructor_user = create_user("availability-extra-date@example.com")
     school = create_school("OSK Dodatkowy Termin")
-    SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(instructor_user)
@@ -365,10 +361,10 @@ def test_my_instructor_availability_preview_suggests_extra_range_after_weekly_ov
 
     instructor_user = create_user("availability-preview-extra@example.com")
     school = create_school("OSK Preview Dodatkowy Termin")
-    membership = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    membership = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(
@@ -413,10 +409,10 @@ def test_my_instructor_date_exception_create_preserves_existing_exceptions():
 
     instructor_user = create_user("availability-create-date-exception@example.com")
     school = create_school("OSK Dodawanie Wyjątków")
-    membership = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    membership = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     InstructorAvailabilitySlot.objects.create(
@@ -576,10 +572,10 @@ def test_my_instructor_date_exception_create_rejects_overlapping_exception():
 
     instructor_user = create_user("availability-overlap-date-exception@example.com")
     school = create_school("OSK Nakładające Wyjątki")
-    membership = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    membership = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     InstructorAvailabilitySlot.objects.create(
@@ -614,10 +610,10 @@ def test_my_instructor_date_exception_can_be_deleted_without_replacing_others():
 
     instructor_user = create_user("availability-delete-date-exception@example.com")
     school = create_school("OSK Usuwanie Wyjątków")
-    membership = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    membership = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     removed_slot = InstructorAvailabilitySlot.objects.create(

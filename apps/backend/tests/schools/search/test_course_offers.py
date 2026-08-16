@@ -10,8 +10,8 @@ from apps.schools.models import (
     SchoolService,
     SchoolServiceFulfillmentType,
     SchoolServiceType,
-    SchoolVehicle,
 )
+from tests.helpers.schools import create_vehicle
 
 pytestmark = pytest.mark.django_db
 
@@ -75,13 +75,7 @@ def test_course_offer_detail_includes_legal_requirements_and_school_assets():
         available_standalone=True,
     )
     standalone_only_service.categories.add(category_b)
-    SchoolVehicle.objects.create(
-        school=school,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-        license_category=category_b,
-    )
+    create_vehicle(school, category_b)
 
     response = APIClient().get(f"/api/v1/schools/course-offers/{offer.uuid}/")
 

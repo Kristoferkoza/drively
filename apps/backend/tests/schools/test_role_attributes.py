@@ -8,7 +8,6 @@ memberships stay deny-by-default until a consumer slice sets them.
 
 import pytest
 
-from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -16,7 +15,11 @@ from apps.schools.permissions import (
     get_role_attributes,
     resolve_role_attributes,
 )
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -79,10 +82,10 @@ def test_role_attributes_follow_a_membership_permissions():
     classification rule that trusted them, so a role is now read from
     ``permissions`` and cannot lag behind it.
     """
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user("role-attrs@example.com"),
-        school=create_school("OSK Role"),
-        permissions=MANAGER_WORK_PERMISSIONS,
+    membership = create_membership(
+        create_user("role-attrs@example.com"),
+        create_school("OSK Role"),
+        MANAGER_WORK_PERMISSIONS,
     )
 
     assert get_role_attributes(membership)["is_manager"] is True

@@ -13,7 +13,7 @@ from django.core.cache import cache
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
-from apps.schools.models import CourseEnrollment, SchoolStaffMembership
+from apps.schools.models import CourseEnrollment
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.analytics import build_school_analytics
 from apps.schools.selectors.analytics_cache import (
@@ -21,7 +21,11 @@ from apps.schools.selectors.analytics_cache import (
     get_analytics_version,
     payload_cache_key,
 )
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -50,11 +54,11 @@ def _enroll(school, email="analytics-student@example.com"):
 def school_with_owner():
     school = create_school("OSK Analityka")
     owner = create_user("analytics-owner@example.com")
-    membership = SchoolStaffMembership.objects.create(
-        user=owner,
-        school=school,
+    membership = create_membership(
+        owner,
+        school,
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     _enroll(school)
@@ -94,11 +98,11 @@ def test_a_reader_without_finances_never_sees_a_cached_money_block(school_with_o
     build_school_analytics(owner_membership)
 
     instructor = create_user("analytics-instructor@example.com")
-    instructor_membership = SchoolStaffMembership.objects.create(
-        user=instructor,
-        school=school,
+    instructor_membership = create_membership(
+        instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
 
@@ -113,11 +117,11 @@ def test_the_owner_still_sees_money_after_an_instructor_warmed_the_cache(school_
     school, _owner, owner_membership = school_with_owner
 
     instructor = create_user("analytics-instructor-2@example.com")
-    instructor_membership = SchoolStaffMembership.objects.create(
-        user=instructor,
-        school=school,
+    instructor_membership = create_membership(
+        instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     build_school_analytics(instructor_membership)

@@ -14,8 +14,6 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.lesson_reminders import generate_lesson_reminders
@@ -25,7 +23,13 @@ from apps.users.models.notifications import (
     UserNotificationType,
 )
 from apps.users.models.users import UserNotificationPreferences
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -40,24 +44,18 @@ def _lesson(school, *, starts_in, status=DrivingLessonStatus.SCHEDULED, slug="a"
         status="ACTIVE",
         started_at=timezone.localdate(),
     )
-    instructor = SchoolStaffMembership.objects.create(
-        user=create_user(
+    instructor = create_membership(
+        create_user(
             f"reminder-instructor-{slug}-{school.pk}@example.com",
             first_name="Jan",
             last_name="Instruktor",
         ),
-        school=school,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=get_category("B"),
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, get_category("B"))
     starts_at = timezone.now() + starts_in
     return DrivingLesson.objects.create(
         school=school,

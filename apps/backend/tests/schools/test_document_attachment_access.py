@@ -16,9 +16,12 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from rest_framework.test import APIClient
 
-from apps.schools.models import CourseDocumentAttachment, SchoolStaffMembership
+from apps.schools.models import CourseDocumentAttachment
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_user,
+)
 from tests.schools.test_document_uploads import create_document_fixture
 
 pytestmark = pytest.mark.django_db
@@ -103,11 +106,7 @@ def test_employee_without_the_document_capability_is_refused_by_name():
     # answer has to name the missing permission rather than pretend the file is
     # not there - the object is inside their school, only out of their reach.
     clerk = create_user(email="clerk@drively.com")
-    SchoolStaffMembership.objects.create(
-        user=clerk,
-        school=school,
-        permissions={},
-    )
+    create_membership(clerk, school, {})
     client = authenticated_client(clerk)
 
     response = client.get(_staff_url(school, document, attachment))

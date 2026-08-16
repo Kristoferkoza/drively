@@ -11,7 +11,11 @@ from apps.schools.models import Branch, SchoolStaffMembership
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -20,11 +24,7 @@ def _setup(permissions=MANAGER_WORK_PERMISSIONS):
     school = create_school()
     ensure_default_branch(school)
     manager = create_user("branch-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=permissions,
-    )
+    create_membership(manager, school, permissions)
     client = authenticated_client(manager)
     return client, school
 
@@ -107,9 +107,10 @@ def test_another_schools_branch_is_not_reachable():
 def test_assigning_a_membership_to_branches_narrows_its_scope():
     client, school = _setup()
     branch = Branch.objects.create(school=school, name="Praga")
-    colleague = SchoolStaffMembership.objects.create(
-        user=create_user("branch-colleague@example.com"),
-        school=school,
+    colleague = create_membership(
+        create_user("branch-colleague@example.com"),
+        school,
+        {},
     )
 
     response = client.patch(
@@ -153,9 +154,10 @@ def test_the_school_wide_marker_clears_a_stale_assignment():
     able to reappear if the marker is ever flipped back."""
     client, school = _setup()
     branch = Branch.objects.create(school=school, name="Praga")
-    colleague = SchoolStaffMembership.objects.create(
-        user=create_user("branch-wide@example.com"),
-        school=school,
+    colleague = create_membership(
+        create_user("branch-wide@example.com"),
+        school,
+        {},
         all_branches=False,
     )
     colleague.branches.set([branch])
@@ -177,15 +179,17 @@ def test_staff_detail_reports_the_branch_access_the_editor_renders():
     marker overrides, matching the write path."""
     client, school = _setup()
     branch = Branch.objects.create(school=school, name="Praga")
-    pinned = SchoolStaffMembership.objects.create(
-        user=create_user("branch-pinned@example.com"),
-        school=school,
+    pinned = create_membership(
+        create_user("branch-pinned@example.com"),
+        school,
+        {},
         all_branches=False,
     )
     pinned.branches.set([branch])
-    wide = SchoolStaffMembership.objects.create(
-        user=create_user("branch-everywhere@example.com"),
-        school=school,
+    wide = create_membership(
+        create_user("branch-everywhere@example.com"),
+        school,
+        {},
         all_branches=True,
     )
     wide.branches.set([branch])  # stale list the marker must hide

@@ -1,10 +1,14 @@
 import pytest
 
-from apps.schools.models import SchoolStaffMembership, SchoolStaffMembershipStatus
+from apps.schools.models import SchoolStaffMembershipStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.selectors.common import get_active_staff_memberships
 from apps.schools.services.student_instructors import get_assignable_instructors
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -16,21 +20,24 @@ def test_get_active_staff_memberships_excludes_suspended_and_other_states():
     suspended_school = create_school("OSK Zawieszona")
     invited_school = create_school("OSK Zaproszenie")
 
-    active_membership = SchoolStaffMembership.objects.create(
-        user=user,
-        school=active_school,
+    active_membership = create_membership(
+        user,
+        active_school,
+        {},
         position="Instruktor",
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=suspended_school,
+    create_membership(
+        user,
+        suspended_school,
+        {},
         position="Instruktor",
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=invited_school,
+    create_membership(
+        user,
+        invited_school,
+        {},
         position="Instruktor",
         status=SchoolStaffMembershipStatus.INVITED,
     )
@@ -46,18 +53,18 @@ def test_get_assignable_instructors_excludes_suspended_membership():
     active_user = create_user("assignable-active@example.com")
     suspended_user = create_user("assignable-suspended@example.com")
 
-    active_instructor = SchoolStaffMembership.objects.create(
-        user=active_user,
-        school=school,
+    active_instructor = create_membership(
+        active_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
-    SchoolStaffMembership.objects.create(
-        user=suspended_user,
-        school=school,
+    create_membership(
+        suspended_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
 

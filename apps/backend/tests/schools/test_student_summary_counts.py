@@ -6,14 +6,17 @@ from django.utils import timezone
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -41,11 +44,7 @@ def enroll(school, email, **overrides):
 
 def manager_client(school, email="counts-manager@example.com"):
     manager = create_user(email)
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     return authenticated_client(manager)
 
 
@@ -98,10 +97,10 @@ def test_roster_tiles_follow_the_filter_that_built_the_list():
 def test_queue_tiles_count_the_whole_queue():
     school = create_school("OSK Kolejka")
     instructor = create_user("queue-instructor@example.com", first_name="Adam")
-    instructor_membership = SchoolStaffMembership.objects.create(
-        user=instructor,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    instructor_membership = create_membership(
+        instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
     )
     for index in range(4):
         enroll(

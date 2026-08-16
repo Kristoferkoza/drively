@@ -10,7 +10,6 @@ from apps.schools.models import (
     LessonOfficialEntry,
     LessonTeachingNote,
     LessonTeachingNoteVisibility,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -22,7 +21,11 @@ from apps.schools.services.lesson_documentation import (
     get_lesson_entry_amendment_fields,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_lesson_fixture, create_user
+from tests.helpers.schools import (
+    create_lesson_fixture,
+    create_membership,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -85,11 +88,7 @@ def _amendment_reject_url(school, lesson, amendment):
 def test_manager_can_read_lesson_documentation_without_extra_pii():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -114,11 +113,7 @@ def test_lesson_documentation_reflects_lesson_start_location():
     lesson.start_location = "WORD Warszawa Bemowo"
     lesson.save(update_fields=["start_location"])
     manager = create_user("lesson-doc-api-start-location-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -131,22 +126,18 @@ def test_lesson_documentation_reflects_lesson_start_location():
 def test_office_staff_can_read_official_entry_without_teaching_note():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-office-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-office@example.com")
-    SchoolStaffMembership.objects.create(
-        user=office_user,
-        school=school,
-        position="Biuro",
-        permissions={
+    create_membership(
+        office_user,
+        school,
+        {
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
         },
+        position="Biuro",
     )
 
     client = authenticated_client(office_user)
@@ -164,11 +155,7 @@ def test_office_staff_can_read_official_entry_without_teaching_note():
 def test_instructor_can_read_own_lesson_documentation_and_teaching_note():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-instructor-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
     note = LessonTeachingNote.objects.get(lesson=lesson)
     note.visibility = LessonTeachingNoteVisibility.STAFF_ONLY
@@ -189,19 +176,15 @@ def test_instructor_can_read_own_lesson_documentation_and_teaching_note():
 def test_instructor_cannot_read_other_instructors_lesson_documentation():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-other-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     other_instructor_user = create_user("lesson-doc-api-other-instructor@example.com")
-    SchoolStaffMembership.objects.create(
-        user=other_instructor_user,
-        school=school,
+    create_membership(
+        other_instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
 
@@ -214,11 +197,7 @@ def test_instructor_cannot_read_other_instructors_lesson_documentation():
 def test_manager_can_update_lesson_documentation_draft_fields():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -260,11 +239,7 @@ def test_manager_can_update_lesson_documentation_draft_fields():
 def test_instructor_can_update_own_lesson_documentation_notes():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-instructor-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(instructor_user)
@@ -294,23 +269,19 @@ def test_instructor_can_update_own_lesson_documentation_notes():
 def test_office_staff_cannot_update_teaching_note_without_permission():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-office-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-update-office@example.com")
-    SchoolStaffMembership.objects.create(
-        user=office_user,
-        school=school,
-        position="Biuro",
-        permissions={
+    create_membership(
+        office_user,
+        school,
+        {
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
             "canEditLessonDocumentation": True,
         },
+        position="Biuro",
     )
 
     client = authenticated_client(office_user)
@@ -326,11 +297,7 @@ def test_office_staff_cannot_update_teaching_note_without_permission():
 def test_signed_official_entry_cannot_be_updated():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-signed-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, manager)
     official_entry.instructor_signed_at = lesson.ends_at
     official_entry.save(update_fields=["instructor_signed_at", "updated_at"])
@@ -349,11 +316,7 @@ def test_signed_official_entry_cannot_be_updated():
 def test_locked_official_entry_cannot_be_updated():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-locked-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, manager)
     official_entry.lock(locked_by=manager)
 
@@ -371,11 +334,7 @@ def test_locked_official_entry_cannot_be_updated():
 def test_official_entry_update_validates_end_after_start():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-validation-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -480,22 +439,18 @@ def test_office_staff_cannot_sign_lesson_documentation_without_sign_permission()
     _student, _instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
     _prepare_signable_lesson_documentation(lesson, instructor)
     manager = create_user("lesson-doc-api-sign-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-sign-office@example.com")
-    SchoolStaffMembership.objects.create(
-        user=office_user,
-        school=school,
-        position="Biuro",
-        permissions={
+    create_membership(
+        office_user,
+        school,
+        {
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
         },
+        position="Biuro",
     )
 
     client = authenticated_client(office_user)
@@ -523,11 +478,7 @@ def test_official_entry_cannot_be_locked_before_both_signatures():
 def test_reading_lesson_documentation_creates_metadata_only_audit_log():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-read-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -555,11 +506,7 @@ def test_reading_lesson_documentation_creates_metadata_only_audit_log():
 def test_lesson_documentation_update_audit_log_stores_changed_fields_not_values():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-update-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -626,11 +573,7 @@ def test_signature_and_lock_actions_create_audit_log_entries():
 def test_manager_can_list_lesson_documentation_audit_log():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-list-manager@example.com")
-    membership = SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     official_entry, teaching_note = _complete_lesson_with_documentation(lesson, manager)
     LessonDocumentationAuditLog.objects.create(
         school=school,
@@ -690,11 +633,7 @@ def test_manager_can_export_official_lesson_documentation_payload():
         resolved_at=lesson.ends_at,
     )
     manager = create_user("lesson-doc-api-export-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     response = client.get(_export_url(school, lesson))
@@ -731,22 +670,18 @@ def test_manager_can_export_official_lesson_documentation_payload():
 def test_office_staff_without_export_permission_cannot_export_documentation():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-export-office-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-export-office@example.com")
-    SchoolStaffMembership.objects.create(
-        user=office_user,
-        school=school,
-        position="Biuro",
-        permissions={
+    create_membership(
+        office_user,
+        school,
+        {
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
         },
+        position="Biuro",
     )
 
     client = authenticated_client(office_user)
@@ -758,23 +693,19 @@ def test_office_staff_without_export_permission_cannot_export_documentation():
 def test_office_staff_with_export_permission_can_export_official_entry_only():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-export-permission-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-export-permission-office@example.com")
-    SchoolStaffMembership.objects.create(
-        user=office_user,
-        school=school,
-        position="Biuro",
-        permissions={
+    create_membership(
+        office_user,
+        school,
+        {
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
             "canExportLessonDocumentation": True,
         },
+        position="Biuro",
     )
 
     client = authenticated_client(office_user)
@@ -789,22 +720,18 @@ def test_office_staff_with_export_permission_can_export_official_entry_only():
 def test_office_staff_without_audit_permission_cannot_list_audit_log():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-office-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-audit-office@example.com")
-    SchoolStaffMembership.objects.create(
-        user=office_user,
-        school=school,
-        position="Biuro",
-        permissions={
+    create_membership(
+        office_user,
+        school,
+        {
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
         },
+        position="Biuro",
     )
 
     client = authenticated_client(office_user)
@@ -840,11 +767,7 @@ def test_manager_can_request_amendment_for_locked_official_entry():
     )
 
     manager = create_user("lesson-doc-api-amendment-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client.force_authenticate(user=manager)
     response = client.post(
         _amendments_url(school, lesson),
@@ -882,11 +805,7 @@ def test_manager_can_request_amendment_for_locked_official_entry():
 def test_amendment_cannot_be_requested_for_unfrozen_official_entry():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-amendment-draft-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -928,14 +847,14 @@ def test_office_staff_without_correction_permission_cannot_request_amendment():
     )
 
     office_user = create_user("lesson-doc-api-amendment-office@example.com")
-    SchoolStaffMembership.objects.create(
-        user=office_user,
-        school=school,
-        position="Biuro",
-        permissions={
+    create_membership(
+        office_user,
+        school,
+        {
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
         },
+        position="Biuro",
     )
 
     client.force_authenticate(user=office_user)
@@ -968,11 +887,7 @@ def test_manager_can_list_lesson_entry_amendments():
         ]
     )
     manager = create_user("lesson-doc-api-amendment-list-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=school,
@@ -1022,11 +937,7 @@ def test_manager_can_approve_lesson_entry_amendment():
         ]
     )
     manager = create_user("lesson-doc-api-amendment-approve-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     amendment = LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=school,
@@ -1090,11 +1001,7 @@ def test_manager_can_reject_lesson_entry_amendment_without_changing_entry():
         ]
     )
     manager = create_user("lesson-doc-api-amendment-reject-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     amendment = LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=school,
@@ -1135,11 +1042,7 @@ def test_approved_amendment_cannot_be_resolved_again():
     _prepare_signable_lesson_documentation(lesson, instructor)
     official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, instructor_user)
     manager = create_user("lesson-doc-api-amendment-repeat-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     amendment = LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=school,
@@ -1183,11 +1086,7 @@ def test_amendment_approval_detects_stale_official_entry_value():
         ]
     )
     manager = create_user("lesson-doc-api-amendment-stale-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     amendment = LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=school,

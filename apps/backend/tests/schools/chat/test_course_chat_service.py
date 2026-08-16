@@ -5,7 +5,6 @@ from rest_framework.exceptions import ValidationError
 from apps.schools.models import (
     CourseChatMessage,
     CourseEnrollmentStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.course_chat import (
@@ -15,7 +14,10 @@ from apps.schools.services.course_chat import (
     send_course_chat_message,
 )
 from apps.users.models import UserNotification, UserNotificationType
-from tests.helpers.schools import create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_user,
+)
 from tests.schools.lessons.test_student_booking import _create_student_booking_fixture
 
 pytestmark = pytest.mark.django_db
@@ -138,10 +140,10 @@ def test_school_chat_threads_scope_by_permission():
         first_name="Ola",
         last_name="Niezwiazana",
     )
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=other_instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_instructor = create_membership(
+        other_instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     assert get_school_chat_threads(other_instructor) == []
@@ -151,10 +153,10 @@ def test_school_chat_threads_scope_by_permission():
         first_name="Ela",
         last_name="Biurowa",
     )
-    office_staff = SchoolStaffMembership.objects.create(
-        user=office_user,
-        school=school,
-        permissions={**INSTRUCTOR_WORK_PERMISSIONS, "canManageStudents": True},
+    office_staff = create_membership(
+        office_user,
+        school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canManageStudents": True},
         categories=["B"],
     )
     threads = get_school_chat_threads(office_staff)

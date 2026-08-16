@@ -16,10 +16,12 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from rest_framework.throttling import SimpleRateThrottle
 
-from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_user,
+)
 from tests.schools.test_document_uploads import create_document_fixture
 
 pytestmark = pytest.mark.django_db
@@ -70,9 +72,7 @@ def test_document_upload_throttle_is_isolated_per_user():
     cache.clear()
     _student, manager, school, _enrollment, document = create_document_fixture()
     other = create_user("doc-throttle-other-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=other, school=school, permissions=MANAGER_WORK_PERMISSIONS
-    )
+    create_membership(other, school, MANAGER_WORK_PERMISSIONS)
     url = f"/api/v1/schools/memberships/{school.uuid}/documents/{document.uuid}/upload/"
 
     first_client = authenticated_client(manager)

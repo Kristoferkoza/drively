@@ -13,12 +13,15 @@ from django.utils import timezone
 from apps.schools.models import (
     CourseEnrollment,
     CourseRequirementStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.theory.models import ExamSession, ExamSessionStatus, LicenseCategory
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -26,11 +29,11 @@ PRACTICE_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/theory-
 
 
 def _manager_client(school, slug):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(f"practice-{slug}-{school.pk}@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user(f"practice-{slug}-{school.pk}@example.com"),
+        school,
+        MANAGER_WORK_PERMISSIONS,
         position="Kierownik",
-        permissions=MANAGER_WORK_PERMISSIONS,
     )
     return authenticated_client(membership.user)
 

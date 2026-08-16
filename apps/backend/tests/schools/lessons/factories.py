@@ -10,7 +10,11 @@ from django.utils import timezone
 
 from apps.schools.models.choices import LessonOfficialEntryStatus
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
-from tests.helpers.schools import create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_user,
+    create_vehicle,
+)
 
 _counter = itertools.count(1)
 
@@ -66,8 +70,6 @@ def _make_fixture(n):
         DrivingLesson,
         DrivingLessonStatus,
         DrivingSchool,
-        SchoolStaffMembership,
-        SchoolVehicle,
     )
     from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
     from tests.helpers.schools import create_weekly_availability
@@ -89,21 +91,15 @@ def _make_fixture(n):
         practice_done=5,
         practice_required=30,
     )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, instructor)
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, category)
     now = timezone.now()
     starts_at = now - timedelta(hours=2)
     ends_at = now - timedelta(hours=1)

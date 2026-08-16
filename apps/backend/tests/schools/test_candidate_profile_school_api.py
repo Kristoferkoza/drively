@@ -15,23 +15,21 @@ from apps.schools.models import (
     CandidateProfile,
     CandidateProfileStatus,
     CourseEnrollment,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 ACTION_URL = "/api/v1/schools/memberships/{school}/candidate-profiles/{profile}/{action}/"
 
 
 def _manager(school):
     user = create_user(f"pkk-manager-{school.uuid}@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        position="Manager",
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS, position="Manager")
     return authenticated_client(user)
 
 

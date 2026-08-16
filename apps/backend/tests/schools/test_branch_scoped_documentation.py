@@ -17,11 +17,15 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -33,11 +37,11 @@ def _branch(school, name):
 
 
 def _office(school, branch):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user("branch-office@example.com", first_name="Ola", last_name="Biuro"),
-        school=school,
+    membership = create_membership(
+        create_user("branch-office@example.com", first_name="Ola", last_name="Biuro"),
+        school,
+        OFFICE_WORK_PERMISSIONS,
         position="Biuro",
-        permissions=OFFICE_WORK_PERMISSIONS,
         all_branches=False,
     )
     membership.branches.set([branch])
@@ -73,11 +77,11 @@ def _lesson(school, branch, *, instructor, student_slug):
 def test_branch_scoped_office_can_open_the_outstanding_documentation_list():
     school = create_school("OSK Oddzialowa Dokumentacja")
     mokotow = _branch(school, "Mokotów")
-    instructor = SchoolStaffMembership.objects.create(
-        user=create_user("branch-instructor@example.com", first_name="Adam", last_name="I"),
-        school=school,
+    instructor = create_membership(
+        create_user("branch-instructor@example.com", first_name="Adam", last_name="I"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
         all_branches=True,
     )

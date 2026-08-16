@@ -31,7 +31,10 @@ from apps.schools.services.seed_course_offers import (
     SCHOOLS as SEEDED_SCHOOLS,
     delete_seed_schools,
 )
-from tests.helpers.schools import create_user
+from tests.helpers.schools import (
+    create_user,
+    create_vehicle,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -54,14 +57,7 @@ def test_delete_seed_schools_tears_down_branch_scoped_resources():
         registry_authority="Starosta",
     )
     branch = Branch.objects.create(school=school, name="Oddział główny")
-    SchoolVehicle.objects.create(
-        school=school,
-        branch=branch,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-        license_category=LicenseCategory.objects.get(code="B"),
-    )
+    create_vehicle(school, LicenseCategory.objects.get(code="B"), branch=branch)
     CourseEnrollment.objects.create(
         user=create_user("seed-branch-teardown-student@example.com"),
         school=school,

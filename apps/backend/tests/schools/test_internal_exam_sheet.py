@@ -15,11 +15,14 @@ from apps.schools.models import (
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -29,11 +32,11 @@ SHEET_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/exams/{exa
 def _setup(status=CourseExamStatus.PASSED, kind=CourseExamKind.INTERNAL):
     school = create_school(f"OSK Arkusz {status}{kind}")
     manager_user = create_user(f"sheet-manager-{school.pk}@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager_user,
-        school=school,
+    create_membership(
+        manager_user,
+        school,
+        MANAGER_WORK_PERMISSIONS,
         position="Kierownik",
-        permissions=MANAGER_WORK_PERMISSIONS,
     )
     enrollment = CourseEnrollment.objects.create(
         user=create_user(f"sheet-student-{school.pk}@example.com", last_name="Kursant"),

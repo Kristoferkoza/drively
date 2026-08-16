@@ -16,16 +16,20 @@ from apps.schools.models import (
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
     LessonOfficialEntryStatus,
-    SchoolStaffMembership,
     SchoolStaffMembershipStatus,
-    SchoolVehicle,
 )
 from apps.schools.models.choices import OperationsInboxEventType
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.operations_inbox import PROVIDERS, bucket_for_due_at
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, create_weekly_availability
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    create_weekly_availability,
+)
 from tests.schools.lessons.factories import LessonOfficialEntryFactory
 
 pytestmark = pytest.mark.django_db
@@ -33,11 +37,11 @@ pytestmark = pytest.mark.django_db
 
 def _make_manager(school):
     manager = create_user(f"inbox-manager-{school.pk}@example.com")
-    return manager, SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
+    return manager, create_membership(
+        manager,
+        school,
+        MANAGER_WORK_PERMISSIONS,
         position="Kierownik",
-        permissions=MANAGER_WORK_PERMISSIONS,
     )
 
 
@@ -101,17 +105,15 @@ def _draft_entry_in_school(school):
         practice_done=5,
         practice_required=30,
     )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, instructor)
-    vehicle = SchoolVehicle.objects.create(
-        school=school, license_category=category, brand="Toyota", model="Yaris", year=2025
-    )
+    vehicle = create_vehicle(school, category)
     now = timezone.now()
     lesson = DrivingLesson.objects.create(
         enrollment=enrollment,
@@ -181,11 +183,7 @@ def test_documentation_items_hidden_without_permission():
         ended_at=now - timedelta(hours=200),
     )
     user = create_user("inbox-no-doc-access@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=entry.school,
-        permissions={"canViewStaff": True},
-    )
+    create_membership(user, entry.school, {"canViewStaff": True})
     client = authenticated_client(user)
 
     response = _inbox(client, entry.school)
@@ -232,10 +230,10 @@ def _create_proposal(
     instructor = create_user(
         f"proposal-instructor-{InstructorAssignmentProposal.objects.count()}@example.com"
     )
-    instructor_membership = SchoolStaffMembership.objects.create(
-        user=instructor,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    instructor_membership = create_membership(
+        instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -311,11 +309,7 @@ def test_instructor_proposal_pending_hidden_without_permission():
     manager, _ = _make_manager(school)
     _create_proposal(school, manager=manager, expires_at=timezone.now() + timedelta(days=1))
     user = create_user("inbox-no-proposal-access@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewStaff": True},
-    )
+    create_membership(user, school, {"canViewStaff": True})
     client = authenticated_client(user)
 
     response = _inbox(client, school)
@@ -342,10 +336,10 @@ def _create_lesson(school, *, status, ends_at, with_instructor=True):
         instructor_user = create_user(
             f"lesson-instructor-{DrivingLesson.objects.count()}@example.com"
         )
-        instructor = SchoolStaffMembership.objects.create(
-            user=instructor_user,
-            school=school,
-            permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        instructor = create_membership(
+            instructor_user,
+            school,
+            INSTRUCTOR_WORK_PERMISSIONS,
             categories=["B"],
         )
     return DrivingLesson.objects.create(
@@ -410,11 +404,7 @@ def test_lesson_requires_settlement_hidden_without_permission():
         school, status=DrivingLessonStatus.SCHEDULED, ends_at=timezone.now() - timedelta(hours=1)
     )
     user = create_user("inbox-no-settlement-access@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewStaff": True},
-    )
+    create_membership(user, school, {"canViewStaff": True})
     client = authenticated_client(user)
 
     response = _inbox(client, school)
@@ -426,10 +416,10 @@ def test_lesson_requires_settlement_hidden_without_permission():
 def _create_exam(school, *, status, scheduled_at):
     student = create_user(f"exam-student-{CourseExam.objects.count()}@example.com")
     instructor_user = create_user(f"exam-instructor-{CourseExam.objects.count()}@example.com")
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -480,11 +470,7 @@ def test_exam_upcoming_hidden_without_permission():
         school, status=CourseExamStatus.SCHEDULED, scheduled_at=timezone.now() + timedelta(days=2)
     )
     user = create_user("inbox-no-exam-access@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewStaff": True},
-    )
+    create_membership(user, school, {"canViewStaff": True})
     client = authenticated_client(user)
 
     response = _inbox(client, school)
@@ -501,9 +487,9 @@ def _create_vehicle(
     autocasco_valid_until=None,
 ):
     category = LicenseCategory.objects.get(code="B")
-    return SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
+    return create_vehicle(
+        school,
+        category,
         brand="Skoda",
         model="Fabia",
         year=2024,
@@ -610,11 +596,7 @@ def test_vehicle_document_expiring_hidden_without_permission():
     manager, _ = _make_manager(school)
     _create_vehicle(school, inspection_valid_until=timezone.localdate() - timedelta(days=1))
     user = create_user("inbox-no-vehicle-access@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewStaff": True},
-    )
+    create_membership(user, school, {"canViewStaff": True})
     client = authenticated_client(user)
 
     response = _inbox(client, school)
@@ -626,10 +608,10 @@ def test_vehicle_document_expiring_hidden_without_permission():
 def test_operations_inbox_excludes_inactive_membership():
     school = create_school("OSK Nieaktywna Skrzynka")
     user = create_user("inbox-inactive@example.com")
-    membership = SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
+    membership = create_membership(
+        user,
+        school,
+        MANAGER_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
     client = authenticated_client(user)
@@ -647,11 +629,11 @@ def test_staff_certificate_expiring_appears_and_disappears():
     school = create_school("OSK Waznosci Kadry")
     manager, _ = _make_manager(school)
     instructor_user = create_user("kad01-instructor@example.com")
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         medical_exam_valid_until=timezone.localdate() + timedelta(days=10),
     )
     client = authenticated_client(manager)
@@ -676,11 +658,11 @@ def test_staff_certificates_need_the_staff_capability():
     already requires staff:view, so every caller reaching it holds the
     capability. This gate is what keeps that true if the route ever widens."""
     school = create_school("OSK Waznosci Bez Kadry")
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user("kad01-no-staff@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user("kad01-no-staff@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         medical_exam_valid_until=timezone.localdate() + timedelta(days=5),
     )
 
@@ -703,11 +685,11 @@ def test_a_student_waiting_for_an_instructor_reaches_the_inbox_with_their_choice
         first_name="Ola",
         last_name="Instruktorka",
     )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
@@ -738,11 +720,11 @@ def test_the_waiting_row_vanishes_once_someone_teaches_the_student():
     manager, membership = _make_manager(school)
     client = authenticated_client(manager)
 
-    instructor = SchoolStaffMembership.objects.create(
-        user=create_user("inbox-assigned-instructor@example.com"),
-        school=school,
+    instructor = create_membership(
+        create_user("inbox-assigned-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
@@ -782,11 +764,11 @@ def test_waiting_students_are_out_of_reach_for_staff_who_cannot_manage_them():
         started_at=date(2026, 1, 10),
     )
     instructor_user = create_user("inbox-hidden-instructor@example.com")
-    SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
@@ -805,15 +787,15 @@ def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
     manager, membership = _make_manager(school)
     client = authenticated_client(manager)
 
-    instructor = SchoolStaffMembership.objects.create(
-        user=create_user(
+    instructor = create_membership(
+        create_user(
             "inbox-first-lesson-instructor@example.com",
             first_name="Adam",
             last_name="Prowadzacy",
         ),
-        school=school,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )

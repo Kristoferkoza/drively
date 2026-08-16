@@ -25,10 +25,14 @@ from apps.schools.models import (
     CoursePayment,
     CoursePaymentStatus,
     SchoolCourseOffer,
-    SchoolStaffMembership,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -92,10 +96,10 @@ def create_finance_fixture():
         theory_hours=30,
         practice_hours=30,
     )
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions={"canViewFinances": True, "canViewStudents": True},
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True, "canViewStudents": True},
     )
     payment_product = PaymentProduct.objects.create(
         code="refund-course-enrollment",

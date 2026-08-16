@@ -6,11 +6,15 @@ from apps.schools.models import (
     CourseEnrollment,
     SchoolReview,
     SchoolReviewStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -20,11 +24,7 @@ def test_school_reviews_list_supports_filters_summary_and_pagination():
     school = create_school("OSK Opinie")
     category_b = get_category("B")
     category_a = get_category("A")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     hidden_review = SchoolReview.objects.create(
         school=school,
         author_name="Ukryty kursant",
@@ -85,11 +85,7 @@ def test_school_reviews_list_supports_filters_summary_and_pagination():
 def test_school_reviews_list_requires_review_view_permission():
     user = create_user("reviews-no-access@example.com")
     school = create_school("OSK Bez opinii")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewLessons": True},
-    )
+    create_membership(user, school, {"canViewLessons": True})
 
     client = authenticated_client(user)
 
@@ -109,11 +105,7 @@ def test_school_reviews_are_read_only_for_school_staff():
         date=date(2026, 4, 1),
         comment="Szkoła nie powinna moderować tej opinii.",
     )
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     response = client.patch(

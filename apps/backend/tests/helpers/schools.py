@@ -57,6 +57,47 @@ def create_school(name="OSK AutoStart"):
     )
 
 
+def create_membership(user, school, permissions, **extra_fields):
+    """Put ``user`` on ``school``'s staff with exactly ``permissions``.
+
+    The permission list is positional on purpose. Nearly four hundred tests
+    wrote this call out, and in almost every one of them the role is the subject:
+    the same request answered differently for a manager, an instructor and an
+    office worker. A default would let a test ask about a role it never named.
+    """
+    return SchoolStaffMembership.objects.create(
+        user=user,
+        school=school,
+        permissions=permissions,
+        **extra_fields,
+    )
+
+
+def create_vehicle(
+    school,
+    license_category,
+    *,
+    brand="Toyota",
+    model="Yaris",
+    year=2025,
+    **extra_fields,
+):
+    """Put a car in ``school``'s fleet.
+
+    The make defaults to the one thirty tests already used, so a fixture says
+    something only when the car itself is what the test is about (a second
+    vehicle to tell apart, an expiring document, a branch).
+    """
+    return SchoolVehicle.objects.create(
+        school=school,
+        license_category=license_category,
+        brand=brand,
+        model=model,
+        year=year,
+        **extra_fields,
+    )
+
+
 def create_selling_school(name="OSK AutoStart"):
     """A school that has finished onboarding and may take money.
 

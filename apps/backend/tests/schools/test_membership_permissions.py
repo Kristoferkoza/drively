@@ -1,12 +1,15 @@
 import pytest
 
 from apps.schools.models import (
-    SchoolStaffMembership,
     SchoolStaffMembershipAudit,
     SchoolStaffMembershipAuditAction,
 )
 from apps.schools.services.membership import set_membership_permissions
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -14,11 +17,7 @@ pytestmark = pytest.mark.django_db
 def _membership(permissions=None):
     user = create_user("perm-member@example.com")
     school = create_school()
-    return SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=permissions or {},
-    )
+    return create_membership(user, school, permissions or {})
 
 
 def test_permissions_change_writes_audit_entry_with_before_and_after():

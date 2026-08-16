@@ -16,11 +16,14 @@ from apps.schools.models import (
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -28,11 +31,11 @@ ATTEMPTS_URL = "/api/v1/schools/memberships/{uuid}/practical-exam-attempts/"
 
 
 def _instructor(school, slug):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(f"passrate-instr-{slug}@example.com", last_name=slug),
-        school=school,
+    return create_membership(
+        create_user(f"passrate-instr-{slug}@example.com", last_name=slug),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
 
@@ -61,12 +64,7 @@ def _state_exam(enrollment, *, status):
 
 def _manager_client(school):
     user = create_user(f"passrate-manager-{school.pk}@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        position="Kierownik",
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS, position="Kierownik")
     return authenticated_client(user)
 
 

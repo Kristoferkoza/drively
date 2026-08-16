@@ -10,9 +10,12 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.payments.seller_accounts import approve_school_seller_account
-from apps.schools.models import SchoolStaffMembership
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -29,10 +32,10 @@ def seller_account_url(school):
 
 def make_manager(school, email="seller-manager@example.com", **permissions):
     manager = create_user(email)
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions={"canManageFinances": True, **permissions},
+    create_membership(
+        manager,
+        school,
+        {"canManageFinances": True, **permissions},
         categories=["B"],
     )
     return manager
@@ -76,12 +79,7 @@ def test_reading_shows_whether_the_school_may_sell():
     school = create_school("OSK Zatwierdzona")
     approve_school_seller_account(school)
     viewer = create_user("seller-viewer@example.com")
-    SchoolStaffMembership.objects.create(
-        user=viewer,
-        school=school,
-        permissions={"canViewFinances": True},
-        categories=["B"],
-    )
+    create_membership(viewer, school, {"canViewFinances": True}, categories=["B"])
 
     client = authenticated_client(viewer)
 
@@ -95,12 +93,7 @@ def test_reading_shows_whether_the_school_may_sell():
 def test_viewing_finances_is_not_enough_to_submit():
     school = create_school("OSK Tylko Podglad")
     viewer = create_user("submit-viewer@example.com")
-    SchoolStaffMembership.objects.create(
-        user=viewer,
-        school=school,
-        permissions={"canViewFinances": True},
-        categories=["B"],
-    )
+    create_membership(viewer, school, {"canViewFinances": True}, categories=["B"])
 
     client = authenticated_client(viewer)
 

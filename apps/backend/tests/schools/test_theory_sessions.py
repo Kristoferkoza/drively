@@ -12,7 +12,6 @@ from django.utils import timezone
 
 from apps.schools.models import (
     CourseEnrollment,
-    SchoolStaffMembership,
     TheoryAttendance,
     TheoryAttendanceStatus,
     TheorySession,
@@ -22,7 +21,11 @@ from apps.schools.permissions import (
     MANAGER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -31,11 +34,11 @@ SESSION_URL = "/api/v1/schools/memberships/{uuid}/theory-sessions/{session}/"
 
 
 def _staff(school, slug, permissions, position="Kierownik"):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(f"theory-{slug}@example.com", first_name="Imie", last_name=slug),
-        school=school,
+    return create_membership(
+        create_user(f"theory-{slug}@example.com", first_name="Imie", last_name=slug),
+        school,
+        permissions,
         position=position,
-        permissions=permissions,
         categories=["B"],
     )
 

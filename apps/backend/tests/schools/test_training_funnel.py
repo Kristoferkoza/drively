@@ -21,12 +21,15 @@ from apps.schools.models import (
     CourseExamType,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
     StudentLead,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -34,11 +37,11 @@ URL = "/api/v1/schools/memberships/{uuid}/analytics/training-funnel/"
 
 
 def _panel_client(school):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(f"szkolenie-{school.pk}@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user(f"szkolenie-{school.pk}@example.com"),
+        school,
+        MANAGER_WORK_PERMISSIONS,
         position="office",
-        permissions=MANAGER_WORK_PERMISSIONS,
     )
     return authenticated_client(membership.user)
 

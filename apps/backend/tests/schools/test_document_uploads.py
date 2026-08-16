@@ -9,11 +9,14 @@ from apps.schools.models import (
     CourseDocumentStatus,
     CourseDocumentType,
     CourseEnrollment,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -26,11 +29,7 @@ def create_document_fixture():
     )
     manager = create_user("document-upload-manager@example.com")
     school = create_school("OSK Dokumenty Upload")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,

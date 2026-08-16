@@ -22,7 +22,11 @@ from apps.schools.permissions import (
     OFFICE_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -31,11 +35,7 @@ def _setup(approver_permissions=MANAGER_WORK_PERMISSIONS):
     school = create_school()
     approver = create_user("grant-approver@example.com")
     candidate = create_user("grant-candidate@example.com")
-    SchoolStaffMembership.objects.create(
-        user=approver,
-        school=school,
-        permissions=approver_permissions,
-    )
+    create_membership(approver, school, approver_permissions)
     join_request = SchoolStaffJoinRequest.objects.create(user=candidate, school=school)
 
     client = authenticated_client(approver)
@@ -140,10 +140,10 @@ def test_a_pending_membership_reaches_nothing():
     , and a membership stuck in `pending` for any other reason is too."""
     school = create_school()
     user = create_user("pending-member@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
+    create_membership(
+        user,
+        school,
+        MANAGER_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.PENDING,
     )
 

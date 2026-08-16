@@ -16,14 +16,17 @@ from apps.schools.models import (
     CourseEnrollment,
     CourseInstallment,
     CourseRequirementStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -31,11 +34,11 @@ PACKAGE_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/completi
 
 
 def _client(school, slug, permissions):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(f"package-{slug}-{school.pk}@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user(f"package-{slug}-{school.pk}@example.com"),
+        school,
+        permissions,
         position=slug,
-        permissions=permissions,
         categories=["B"],
     )
     client = authenticated_client(membership.user)

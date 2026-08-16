@@ -21,7 +21,6 @@ from django.utils import timezone
 from apps.schools.models import (
     CourseEnrollment,
     CourseInstallment,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.receivables_aging import (
@@ -32,7 +31,11 @@ from apps.schools.selectors.receivables_aging import (
     resolve_bucket_code,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -226,11 +229,11 @@ def test_a_school_owed_nothing_still_reports_every_bucket(school):
 
 def test_the_endpoint_answers_for_a_finance_reader(school):
     owner = create_user("aging-owner@example.com")
-    SchoolStaffMembership.objects.create(
-        user=owner,
-        school=school,
+    create_membership(
+        owner,
+        school,
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     _installment(_enroll(school), days_overdue=15, amount=400)
@@ -251,11 +254,11 @@ def test_a_reader_who_may_see_the_roster_but_not_the_money_is_refused(school):
     """
 
     instructor = create_user("aging-instructor@example.com")
-    SchoolStaffMembership.objects.create(
-        user=instructor,
-        school=school,
+    create_membership(
+        instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(instructor)
@@ -267,11 +270,11 @@ def test_a_reader_who_may_see_the_roster_but_not_the_money_is_refused(school):
 
 def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
     outsider = create_user("aging-outsider@example.com")
-    SchoolStaffMembership.objects.create(
-        user=outsider,
-        school=create_school("OSK Cudza"),
+    create_membership(
+        outsider,
+        create_school("OSK Cudza"),
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(outsider)

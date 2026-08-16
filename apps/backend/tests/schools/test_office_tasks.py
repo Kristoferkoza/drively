@@ -13,14 +13,17 @@ from apps.schools.models import (
     CourseEnrollment,
     OfficeTask,
     OfficeTaskStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -29,11 +32,11 @@ TASK_URL = "/api/v1/schools/memberships/{uuid}/office-tasks/{task}/"
 
 
 def _client(school, slug, permissions):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(f"task-{slug}-{school.pk}@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user(f"task-{slug}-{school.pk}@example.com"),
+        school,
+        permissions,
         position=slug,
-        permissions=permissions,
     )
     client = authenticated_client(membership.user)
     return client, membership

@@ -15,14 +15,18 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
     SchoolVehicleStatus,
 )
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.fleet_report import build_fleet_report, resolve_window_days
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -32,13 +36,12 @@ _counter = {"n": 0}
 
 def _car(school, *, category="B", status=SchoolVehicleStatus.ACTIVE, **dates):
     _counter["n"] += 1
-    return SchoolVehicle.objects.create(
-        school=school,
-        brand="Toyota",
+    return create_vehicle(
+        school,
+        get_category(category),
         model=f"Yaris {_counter['n']}",
         year=2024,
         registration_number=f"KR{_counter['n']:05d}",
-        license_category=get_category(category),
         status=status,
         **dates,
     )
@@ -277,11 +280,11 @@ def test_a_school_with_no_cars_reports_zeros_rather_than_failing(school):
 
 def test_the_endpoint_answers_for_a_reader_of_vehicles(school):
     owner = create_user("fleet-owner@example.com")
-    SchoolStaffMembership.objects.create(
-        user=owner,
-        school=school,
+    create_membership(
+        owner,
+        school,
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     _lesson(school, _car(school), hours=2)
@@ -297,11 +300,11 @@ def test_the_endpoint_answers_for_a_reader_of_vehicles(school):
 
 def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
     outsider = create_user("fleet-outsider@example.com")
-    SchoolStaffMembership.objects.create(
-        user=outsider,
-        school=create_school("OSK Cudza"),
+    create_membership(
+        outsider,
+        create_school("OSK Cudza"),
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(outsider)

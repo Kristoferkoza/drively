@@ -16,7 +16,6 @@ from django.utils import timezone
 from apps.schools.models import (
     CourseEnrollment,
     CourseRequirementStatus,
-    SchoolStaffMembership,
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
 )
@@ -26,7 +25,11 @@ from apps.schools.permissions import (
     OFFICE_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -71,12 +74,7 @@ def _enrollment(
 
 def _staff_client(school, permissions, slug):
     user = create_user(f"cert-{slug}@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        position=slug,
-        permissions=permissions,
-    )
+    create_membership(user, school, permissions, position=slug)
     return authenticated_client(user)
 
 

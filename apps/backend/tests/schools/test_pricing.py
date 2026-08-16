@@ -1,9 +1,14 @@
 import pytest
 
-from apps.schools.models import SchoolCourseOffer, SchoolStaffMembership
+from apps.schools.models import SchoolCourseOffer
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -12,11 +17,7 @@ def test_school_course_offers_can_be_listed_by_pricing_staff():
     user = create_user("pricing-view@example.com")
     school = create_school("OSK Cennik")
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewPricing": True},
-    )
+    create_membership(user, school, {"canViewPricing": True})
     offer = SchoolCourseOffer.objects.create(
         school=school,
         category=category,
@@ -41,16 +42,8 @@ def test_school_course_offer_crud_requires_management_permission():
     manager = create_user("pricing-manager@example.com")
     viewer = create_user("pricing-viewer@example.com")
     school = create_school("OSK CRUD Cennika")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    SchoolStaffMembership.objects.create(
-        user=viewer,
-        school=school,
-        permissions={"canViewPricing": True},
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(viewer, school, {"canViewPricing": True})
 
     client = authenticated_client(viewer)
     forbidden_response = client.post(

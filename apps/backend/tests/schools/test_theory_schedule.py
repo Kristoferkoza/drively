@@ -12,14 +12,17 @@ from django.utils import timezone
 
 from apps.schools.models import (
     CourseEnrollment,
-    SchoolStaffMembership,
     TheoryAttendance,
     TheoryAttendanceStatus,
     TheorySession,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -28,12 +31,7 @@ SCHEDULE_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/theory-
 
 def _manager_client(school):
     user = create_user(f"schedule-manager-{school.pk}@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        position="Kierownik",
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS, position="Kierownik")
     return authenticated_client(user)
 
 
@@ -136,11 +134,11 @@ def test_an_instructor_cannot_read_the_schedule_of_a_student_they_do_not_teach()
     school = create_school("OSK Harmonogram Scope")
     enrollment = _enrollment(school)
     instructor_user = create_user("schedule-instructor@example.com")
-    SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
     )
     client = authenticated_client(instructor_user)
 

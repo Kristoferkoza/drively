@@ -12,7 +12,6 @@ import pytest
 from apps.schools.models import (
     CourseEnrollment,
     GeneratedDocumentSnapshot,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.document_snapshots import (
@@ -20,7 +19,11 @@ from apps.schools.services.document_snapshots import (
     payload_hash,
     record_document_snapshot,
 )
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -37,11 +40,11 @@ def _enrollment(school, slug="a"):
 
 
 def _user(school):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(f"snapshot-manager-{school.pk}@example.com"),
-        school=school,
+    return create_membership(
+        create_user(f"snapshot-manager-{school.pk}@example.com"),
+        school,
+        MANAGER_WORK_PERMISSIONS,
         position="Kierownik",
-        permissions=MANAGER_WORK_PERMISSIONS,
     ).user
 
 

@@ -8,12 +8,16 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -38,19 +42,13 @@ def test_my_course_progress_reports_used_and_reserved_practice_units():
     instructor_user = create_user("progress-instructor@example.com")
     school = create_school("OSK Postep Praktyki")
     category = get_category("B")
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, category)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,

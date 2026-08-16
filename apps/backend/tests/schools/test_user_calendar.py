@@ -15,8 +15,10 @@ from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.user_calendar import build_user_calendar_range
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     create_weekly_availability,
     get_category,
     get_next_available_lesson_start,
@@ -38,22 +40,22 @@ def _create_multi_role_fixture():
     school_b = create_school("OSK B")
     category = get_category("B")
 
-    viewer_membership = SchoolStaffMembership.objects.create(
-        user=viewer,
-        school=school_a,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    viewer_membership = create_membership(
+        viewer,
+        school_a,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    other_membership = SchoolStaffMembership.objects.create(
-        user=other_instructor_user,
-        school=school_a,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_membership = create_membership(
+        other_instructor_user,
+        school_a,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    learn_membership = SchoolStaffMembership.objects.create(
-        user=learn_instructor_user,
-        school=school_b,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    learn_membership = create_membership(
+        learn_instructor_user,
+        school_b,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school_a, start=time(8, 0), end=time(16, 0))
@@ -62,12 +64,8 @@ def _create_multi_role_fixture():
     start = get_next_available_lesson_start(days_ahead=3)
     target_date = start.date()
 
-    vehicle_a = SchoolVehicle.objects.create(
-        school=school_a, license_category=category, brand="Toyota", model="Yaris", year=2025
-    )
-    vehicle_b = SchoolVehicle.objects.create(
-        school=school_b, license_category=category, brand="Skoda", model="Fabia", year=2025
-    )
+    vehicle_a = create_vehicle(school_a, category)
+    vehicle_b = create_vehicle(school_b, category, brand="Skoda", model="Fabia")
 
     # Enrollment of someone the viewer teaches at school A.
     taught_enrollment = CourseEnrollment.objects.create(

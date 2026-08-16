@@ -20,9 +20,9 @@ from apps.schools.models import (
     InstructorBookableLessonSlot,
     SchoolCourseOffer,
     SchoolCourseTheoryOption,
-    SchoolStaffMembership,
 )
 from apps.users.models import User
+from tests.helpers.schools import create_membership
 
 pytestmark = pytest.mark.django_db
 
@@ -57,11 +57,7 @@ def _weekend_slot(school: DrivingSchool, *, weekend: bool) -> None:
         email=f"i.{school.slug}@example.com",
         password="StrongPass123!",
     )
-    instructor = SchoolStaffMembership.objects.create(
-        school=school,
-        user=user,
-        position="Instruktor",
-    )
+    instructor = create_membership(user, school, {}, position="Instruktor")
     # Walk forward to the next Saturday (or the next Tuesday), so the test does
     # not depend on which day it runs.
     wanted = 5 if weekend else 1

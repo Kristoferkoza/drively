@@ -17,15 +17,15 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     get_category,
     get_next_available_lesson_start,
 )
@@ -38,12 +38,7 @@ def _setup(permissions=MANAGER_WORK_PERMISSIONS):
     default_branch = ensure_default_branch(school)
     other_branch = Branch.objects.create(school=school, name="Praga")
     manager = create_user("branch-detail-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=permissions,
-        all_branches=True,
-    )
+    create_membership(manager, school, permissions, all_branches=True)
     client = authenticated_client(manager)
     return client, school, default_branch, other_branch
 
@@ -53,21 +48,19 @@ def _branch_url(school, branch):
 
 
 def _vehicle(school, branch, registration):
-    return SchoolVehicle.objects.create(
-        school=school,
+    return create_vehicle(
+        school,
+        get_category("B"),
         branch=branch,
-        license_category=get_category("B"),
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
         registration_number=registration,
     )
 
 
 def _pinned_membership(school, branch, email):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(email),
-        school=school,
+    membership = create_membership(
+        create_user(email),
+        school,
+        {},
         position="Instruktor",
         all_branches=False,
     )
@@ -166,9 +159,10 @@ def test_the_staff_list_narrows_to_the_people_posted_at_a_branch():
     """
     client, school, _, branch = _setup()
     pinned = _pinned_membership(school, branch, "branch-pinned@example.com")
-    SchoolStaffMembership.objects.create(
-        user=create_user("branch-wide@example.com"),
-        school=school,
+    create_membership(
+        create_user("branch-wide@example.com"),
+        school,
+        {},
         all_branches=True,
     )
 

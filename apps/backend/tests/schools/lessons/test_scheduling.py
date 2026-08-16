@@ -7,16 +7,16 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLessonTopic,
     InstructorAvailabilitySlot,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     create_weekly_availability,
     get_category,
     get_next_available_lesson_start,
@@ -32,25 +32,15 @@ def test_school_lesson_schedule_blocks_instructor_vacation():
     school = create_school("OSK Urlopy")
     create_weekly_availability(school)
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, instructor)
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, category)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -96,25 +86,15 @@ def test_school_lesson_can_be_scheduled_by_manager():
     school = create_school("OSK Planowanie Lekcji")
     create_weekly_availability(school)
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, instructor)
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, category)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -161,22 +141,18 @@ def test_school_lesson_can_be_scheduled_by_manager():
 def test_school_lesson_schedule_blocks_student_conflict():
     student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-conflict-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     category = get_category("B")
-    second_instructor = SchoolStaffMembership.objects.create(
-        user=create_user("lesson-conflict-instructor@example.com"),
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    second_instructor = create_membership(
+        create_user("lesson-conflict-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, second_instructor)
-    second_vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
+    second_vehicle = create_vehicle(
+        school,
+        category,
         brand="Hyundai",
         model="i20",
         year=2024,
@@ -212,21 +188,17 @@ def test_school_lesson_options_can_be_filtered_by_category():
     school = create_school("OSK Opcje Lekcji")
     category_b = get_category("B")
     category_a = get_category("A")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor_b = SchoolStaffMembership.objects.create(
-        user=create_user("lesson-options-b-instructor@example.com"),
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor_b = create_membership(
+        create_user("lesson-options-b-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    SchoolStaffMembership.objects.create(
-        user=create_user("lesson-options-a-instructor@example.com"),
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(
+        create_user("lesson-options-a-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["A"],
     )
     student_b = create_user("lesson-options-b-student@example.com")
@@ -246,20 +218,8 @@ def test_school_lesson_options_can_be_filtered_by_category():
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    vehicle_b = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category_b,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
-    SchoolVehicle.objects.create(
-        school=school,
-        license_category=category_a,
-        brand="Yamaha",
-        model="MT-07",
-        year=2024,
-    )
+    vehicle_b = create_vehicle(school, category_b)
+    create_vehicle(school, category_a, brand="Yamaha", model="MT-07", year=2024)
 
     client = authenticated_client(manager)
     response = client.get(
@@ -294,25 +254,15 @@ def test_school_lesson_can_be_scheduled_outside_school_hours():
     # School hours 08:00-18:00, instructor available wider 06:00-22:00.
     create_weekly_availability(school, start=time(8, 0), end=time(18, 0))
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, instructor, start=time(6, 0), end=time(22, 0))
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, category)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,

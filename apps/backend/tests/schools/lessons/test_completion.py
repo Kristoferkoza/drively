@@ -2,7 +2,6 @@ import pytest
 
 from apps.schools.models import (
     DrivingLessonStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -13,6 +12,7 @@ from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
+    create_membership,
     create_user,
 )
 
@@ -22,11 +22,7 @@ pytestmark = pytest.mark.django_db
 def test_school_lesson_can_be_cancelled_by_manager():
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-cancel-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     response = client.post(
@@ -52,11 +48,7 @@ def test_school_lesson_can_be_cancelled_by_manager():
 def test_school_lesson_completion_updates_enrollment_progress():
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-complete-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -88,11 +80,7 @@ def test_school_lesson_completion_updates_enrollment_progress():
 def test_school_lesson_can_be_marked_as_no_show_by_manager():
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-noshow-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -123,11 +111,7 @@ def test_school_lesson_can_be_marked_as_no_show_by_manager():
 def test_no_show_lesson_cannot_be_completed_later():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-noshow-complete-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     lesson.status = DrivingLessonStatus.NO_SHOW
     lesson.no_show_marked_by = instructor_user
     lesson.save(update_fields=["status", "no_show_marked_by", "updated_at"])
@@ -190,11 +174,11 @@ def test_instructor_cannot_close_a_lesson_taught_by_somebody_else():
     lessons they actually teach."""
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     other_instructor = create_user("lesson-other-instructor@example.com")
-    SchoolStaffMembership.objects.create(
-        user=other_instructor,
-        school=school,
+    create_membership(
+        other_instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
 
@@ -216,11 +200,11 @@ def test_clerk_who_only_reads_lessons_cannot_close_one():
     check is the one doing the work."""
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     clerk = create_user("lesson-clerk@example.com")
-    SchoolStaffMembership.objects.create(
-        user=clerk,
-        school=school,
+    create_membership(
+        clerk,
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canViewLessons": True},
         position="Recepcja",
-        permissions={**EMPTY_WORK_PERMISSIONS, "canViewLessons": True},
     )
 
     client = authenticated_client(clerk)
@@ -238,11 +222,11 @@ def test_clerk_who_only_reads_lessons_cannot_close_one():
 def test_membership_without_lesson_view_permission_cannot_close_a_lesson():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     outsider = create_user("lesson-outsider@example.com")
-    SchoolStaffMembership.objects.create(
-        user=outsider,
-        school=school,
+    create_membership(
+        outsider,
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canViewStaff": True},
         position="Marketing",
-        permissions={**EMPTY_WORK_PERMISSIONS, "canViewStaff": True},
     )
 
     client = authenticated_client(outsider)

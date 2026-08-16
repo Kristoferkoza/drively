@@ -33,12 +33,16 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     SchoolCourseOffer,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.selectors.leakage import build_leakage_report
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -188,15 +192,9 @@ def test_panel_only_school_is_active_with_zero_marketplace_sales():
     for school in (panel_only, selling):
         student = create_user(f"student-{school.pk}@example.com")
         instructor = create_user(f"instructor-{school.pk}@example.com")
-        membership = SchoolStaffMembership.objects.create(user=instructor, school=school)
+        membership = create_membership(instructor, school, {})
         enrollment = _enrollment(student, school, CourseEnrollmentSource.SCHOOL_DIRECT)
-        vehicle = SchoolVehicle.objects.create(
-            school=school,
-            license_category=get_category("B"),
-            brand="Toyota",
-            model="Yaris",
-            year=2025,
-        )
+        vehicle = create_vehicle(school, get_category("B"))
         DrivingLesson.objects.create(
             enrollment=enrollment,
             school=school,

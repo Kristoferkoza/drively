@@ -12,10 +12,14 @@ from datetime import date
 
 import pytest
 
-from apps.schools.models import CourseEnrollment, SchoolStaffMembership
+from apps.schools.models import CourseEnrollment
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -40,7 +44,7 @@ def school_with_student():
 
 def _export(school, permissions, email):
     member = create_user(email)
-    SchoolStaffMembership.objects.create(user=member, school=school, permissions=permissions)
+    create_membership(member, school, permissions)
     client = authenticated_client(member)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/export/")
     assert response.status_code == 200

@@ -14,14 +14,17 @@ from rest_framework.test import APIClient
 from apps.schools.models import (
     DrivingSchool,
     SchoolStaffJoinRequest,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -30,11 +33,7 @@ INVALID_CODE_MESSAGE = "Nie znaleziono aktywnej szkoły o podanym kodzie."
 
 def _manager_client(school, permissions=MANAGER_WORK_PERMISSIONS):
     manager = create_user("join-code-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=permissions,
-    )
+    create_membership(manager, school, permissions)
     return authenticated_client(manager)
 
 

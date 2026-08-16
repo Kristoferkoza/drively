@@ -15,21 +15,20 @@ import pytest
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.schools.models import SchoolStaffMembership, SchoolStaffMembershipStatus
+from apps.schools.models import SchoolStaffMembershipStatus
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.membership import transition_membership_status
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
 
 def _membership(user, school):
-    return SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-        position="Manager",
-    )
+    return create_membership(user, school, MANAGER_WORK_PERMISSIONS, position="Manager")
 
 
 def _tokens(user):

@@ -7,10 +7,13 @@ from django.test import override_settings
 from PIL import Image
 
 from apps.common.image_uploads import SCHOOL_COVER_UPLOAD
-from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -18,11 +21,7 @@ pytestmark = pytest.mark.django_db
 def test_school_settings_can_be_read_by_settings_viewer():
     user = create_user("settings-viewer@example.com")
     school = create_school("OSK Ustawienia")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewSchoolSettings": True},
-    )
+    create_membership(user, school, {"canViewSchoolSettings": True})
 
     client = authenticated_client(user)
 
@@ -39,11 +38,7 @@ def test_school_settings_can_be_read_by_settings_viewer():
 def test_school_settings_update_requires_edit_permission():
     viewer = create_user("settings-readonly@example.com")
     school = create_school("OSK Tylko podgląd")
-    SchoolStaffMembership.objects.create(
-        user=viewer,
-        school=school,
-        permissions={"canViewSchoolSettings": True},
-    )
+    create_membership(viewer, school, {"canViewSchoolSettings": True})
 
     client = authenticated_client(viewer)
 
@@ -61,11 +56,7 @@ def test_school_settings_update_requires_edit_permission():
 def test_school_settings_can_be_updated_by_settings_manager():
     manager = create_user("settings-manager@example.com")
     school = create_school("OSK Przed zmianą")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
 
@@ -109,11 +100,7 @@ def test_school_settings_can_be_updated_by_settings_manager():
 def test_school_settings_expose_and_update_cancellation_policy_hours():
     manager = create_user("settings-policy@example.com")
     school = create_school("OSK Polityka")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
     settings_url = f"/api/v1/schools/memberships/{school.uuid}/settings/"
 
@@ -149,11 +136,7 @@ def test_school_cover_image_can_be_uploaded_by_settings_manager():
     cache.clear()
     manager = create_user("settings-cover@example.com")
     school = create_school("OSK Okładka")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -175,11 +158,7 @@ def test_school_logo_can_be_uploaded_by_settings_manager():
     cache.clear()
     manager = create_user("settings-logo@example.com")
     school = create_school("OSK Logo")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -202,11 +181,7 @@ def test_school_media_upload_requires_edit_permission():
     cache.clear()
     viewer = create_user("settings-media-readonly@example.com")
     school = create_school("OSK Media Readonly")
-    SchoolStaffMembership.objects.create(
-        user=viewer,
-        school=school,
-        permissions={"canViewSchoolSettings": True},
-    )
+    create_membership(viewer, school, {"canViewSchoolSettings": True})
     client = authenticated_client(viewer)
 
     response = client.post(
@@ -225,11 +200,7 @@ def test_school_cover_upload_rejects_oversized_file():
     cache.clear()
     manager = create_user("settings-cover-too-large@example.com")
     school = create_school("OSK Za Duża Okładka")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -253,11 +224,7 @@ def test_school_logo_upload_rejects_corrupted_image():
     cache.clear()
     manager = create_user("settings-logo-corrupted@example.com")
     school = create_school("OSK Uszkodzone Logo")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -281,11 +248,7 @@ def test_school_cover_upload_is_limited_to_one_change_per_12_hours():
     cache.clear()
     manager = create_user("settings-cover-throttle@example.com")
     school = create_school("OSK Limit Okładki")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     first_response = client.post(
@@ -322,11 +285,7 @@ def test_media_limits_report_the_same_budget_under_slug_and_uuid():
     cache.clear()
     manager = create_user("settings-cover-slug@example.com")
     school = create_school("OSK Limit Slug")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     upload = client.post(
@@ -353,11 +312,7 @@ def test_school_logo_can_be_deleted_by_settings_manager():
     school = create_school("OSK Usuń Logo")
     school.logo_url = "/media/school-logos/demo/logo.webp"
     school.save(update_fields=["logo_url"])
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.delete(f"/api/v1/schools/memberships/{school.uuid}/settings/logo/")

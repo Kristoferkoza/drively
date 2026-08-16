@@ -1,32 +1,35 @@
 import pytest
 
-from apps.schools.models import Branch, SchoolStaffMembership, SchoolVehicle
+from apps.schools.models import Branch, SchoolVehicle
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.branch_scope import apply_branch_scope
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
 
 def _vehicle(school, branch, registration):
-    return SchoolVehicle.objects.create(
-        school=school,
+    return create_vehicle(
+        school,
+        get_category("B"),
         branch=branch,
-        license_category=get_category("B"),
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
         registration_number=registration,
     )
 
 
 def _branch_limited_membership(school, branches, email):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(email),
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
+    membership = create_membership(
+        create_user(email),
+        school,
+        MANAGER_WORK_PERMISSIONS,
         all_branches=False,
     )
     membership.branches.set(branches)
@@ -42,9 +45,10 @@ def test_apply_branch_scope_is_noop_for_all_branches():
     other_branch = Branch.objects.create(school=school, name="Podgórze")
     _vehicle(school, default_branch, "KR ALL 1")
     _vehicle(school, other_branch, "KR ALL 2")
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user("all-branches@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user("all-branches@example.com"),
+        school,
+        {},
         all_branches=True,
     )
 
@@ -70,9 +74,10 @@ def test_apply_branch_scope_without_branches_is_fail_closed():
     school = create_school("OSK Empty scope")
     default_branch = ensure_default_branch(school)
     _vehicle(school, default_branch, "KR EMPTY")
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user("no-branches@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user("no-branches@example.com"),
+        school,
+        {},
         all_branches=False,
     )
 
@@ -106,12 +111,7 @@ def test_all_branches_member_sees_whole_school_vehicles():
     _vehicle(school, default_branch, "KR A")
     _vehicle(school, other_branch, "KR B")
     member = create_user("regression-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=member,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-        all_branches=True,
-    )
+    create_membership(member, school, MANAGER_WORK_PERMISSIONS, all_branches=True)
 
     client = authenticated_client(member)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/vehicles/")
@@ -160,12 +160,7 @@ def test_created_vehicle_defaults_to_school_default_branch_for_all_branches_crea
     school = create_school("OSK Create default")
     default_branch = ensure_default_branch(school)
     member = create_user("all-creator@example.com")
-    SchoolStaffMembership.objects.create(
-        user=member,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-        all_branches=True,
-    )
+    create_membership(member, school, MANAGER_WORK_PERMISSIONS, all_branches=True)
 
     client = authenticated_client(member)
     create = client.post(

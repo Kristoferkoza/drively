@@ -23,14 +23,14 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.lesson_mutations import create_school_driving_lesson
 from tests.helpers.schools import (
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     create_weekly_availability,
     get_category,
     get_next_available_lesson_start,
@@ -63,15 +63,15 @@ def test_concurrent_lesson_creation_for_same_instructor_slot_yields_one_conflict
     school = create_school("OSK Wyścig")
     create_weekly_availability(school)
     category = get_category("B")
-    manager = SchoolStaffMembership.objects.create(
-        user=create_user("race-manager@example.com"),
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
+    manager = create_membership(
+        create_user("race-manager@example.com"),
+        school,
+        MANAGER_WORK_PERMISSIONS,
     )
-    instructor = SchoolStaffMembership.objects.create(
-        user=create_user("race-instructor@example.com"),
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    instructor = create_membership(
+        create_user("race-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, instructor)
@@ -92,11 +92,13 @@ def test_concurrent_lesson_creation_for_same_instructor_slot_yields_one_conflict
         started_at=date(2026, 1, 10),
     )
     # Distinct vehicles so the only contended resource is the instructor slot.
-    vehicle_1 = SchoolVehicle.objects.create(
-        school=school, license_category=category, brand="Toyota", model="Yaris", year=2025
-    )
-    vehicle_2 = SchoolVehicle.objects.create(
-        school=school, license_category=category, brand="Hyundai", model="i20", year=2024
+    vehicle_1 = create_vehicle(school, category)
+    vehicle_2 = create_vehicle(
+        school,
+        category,
+        brand="Hyundai",
+        model="i20",
+        year=2024,
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
     ends_at = starts_at + timedelta(minutes=90)

@@ -11,7 +11,7 @@ from datetime import date, timedelta
 import pytest
 from django.utils import timezone
 
-from apps.schools.models import CourseEnrollment, SchoolStaffMembership
+from apps.schools.models import CourseEnrollment
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
@@ -21,7 +21,11 @@ from apps.schools.services.document_bulk_export import (
     build_export_file_name,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -29,11 +33,11 @@ EXPORT_URL = "/api/v1/schools/memberships/{uuid}/documents/bulk-export/"
 
 
 def _membership(school, slug, permissions):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(f"bulk-{slug}-{school.pk}@example.com"),
-        school=school,
+    return create_membership(
+        create_user(f"bulk-{slug}-{school.pk}@example.com"),
+        school,
+        permissions,
         position=slug,
-        permissions=permissions,
         categories=["B"],
     )
 

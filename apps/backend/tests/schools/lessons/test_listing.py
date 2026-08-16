@@ -7,11 +7,11 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingLessonTopic,
-    SchoolStaffMembership,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
+    create_membership,
     create_school,
     create_user,
 )
@@ -38,11 +38,7 @@ def test_my_upcoming_lessons_returns_student_lessons():
 def test_school_lessons_require_lesson_view_permission():
     user = create_user("lesson-no-permission@example.com")
     school = create_school("OSK Bez Uprawnień")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewStaff": True},
-    )
+    create_membership(user, school, {"canViewStaff": True})
     client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/lessons/")

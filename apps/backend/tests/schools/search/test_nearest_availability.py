@@ -14,6 +14,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.users.models import User
+from tests.helpers.schools import create_membership
 
 pytestmark = pytest.mark.django_db
 
@@ -38,11 +39,7 @@ def _school(name: str) -> DrivingSchool:
 
 def _instructor(school: DrivingSchool, email: str) -> SchoolStaffMembership:
     user = User.objects.create_user(email=email, password="StrongPass123!")
-    return SchoolStaffMembership.objects.create(
-        school=school,
-        user=user,
-        position="Instruktor",
-    )
+    return create_membership(user, school, {}, position="Instruktor")
 
 
 def _slot(school, instructor, on_date: date, at: time) -> InstructorBookableLessonSlot:

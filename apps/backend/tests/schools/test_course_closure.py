@@ -14,14 +14,14 @@ import pytest
 from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     create_weekly_availability,
     get_category,
     get_next_available_lesson_start,
@@ -34,11 +34,11 @@ LESSONS_URL = "/api/v1/schools/memberships/{uuid}/lessons/"
 
 
 def _staff(school, slug, permissions):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(f"closure-{slug}@example.com"),
-        school=school,
+    return create_membership(
+        create_user(f"closure-{slug}@example.com"),
+        school,
+        permissions,
         position=slug,
-        permissions=permissions,
         categories=["B"],
     )
 
@@ -143,13 +143,7 @@ def test_a_closed_course_refuses_new_lessons():
     instructor = _staff(school, "instructor", MANAGER_WORK_PERMISSIONS)
     create_weekly_availability(school, instructor)
     enrollment = _enrollment(school, instructor=instructor)
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=get_category("B"),
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, get_category("B"))
     client = _client(manager)
     client.post(
         CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),

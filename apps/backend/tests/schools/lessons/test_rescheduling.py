@@ -6,13 +6,13 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
+    create_membership,
     create_user,
     get_next_available_lesson_start,
 )
@@ -23,11 +23,7 @@ pytestmark = pytest.mark.django_db
 def test_school_lesson_reschedule_returns_structured_conflicts():
     _student, _instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-reschedule-conflict-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     second_student = create_user("lesson-reschedule-conflict-student@example.com")
     second_enrollment = CourseEnrollment.objects.create(
         user=second_student,
@@ -78,11 +74,7 @@ def test_school_lesson_reschedule_returns_structured_conflicts():
 def test_school_lesson_can_be_rescheduled_by_manager():
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-reschedule-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     starts_at = get_next_available_lesson_start(days_ahead=3)
 
     client = authenticated_client(manager)

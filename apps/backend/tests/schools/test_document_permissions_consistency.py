@@ -13,13 +13,17 @@ from datetime import date
 
 import pytest
 
-from apps.schools.models import CourseEnrollment, SchoolStaffMembership
+from apps.schools.models import CourseEnrollment
 from apps.schools.permissions import (
     DOCUMENT_MANAGE_PERMISSION_KEYS,
     DOCUMENT_VIEW_PERMISSION_KEYS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -27,11 +31,11 @@ DOCUMENTS_URL = "/api/v1/schools/memberships/{uuid}/documents/"
 
 
 def _member(school, slug, permissions):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(f"docperm-{slug}-{school.pk}@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user(f"docperm-{slug}-{school.pk}@example.com"),
+        school,
+        permissions,
         position=slug,
-        permissions=permissions,
     )
     return authenticated_client(membership.user)
 

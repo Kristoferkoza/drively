@@ -9,11 +9,14 @@ from apps.schools.models import (
     CourseDocumentType,
     CourseEnrollment,
     CourseRequirementStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -59,11 +62,7 @@ def test_staff_can_update_course_readiness_and_documents():
     manager = create_user("readiness-manager@example.com")
     student = create_user("readiness-managed-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school("OSK Readiness Staff")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -117,11 +116,7 @@ def test_staff_readiness_update_requires_student_management_permission():
     user = create_user("readiness-viewer@example.com")
     student = create_user("readiness-viewed-student@example.com")
     school = create_school("OSK Readiness No Manage")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewStudents": True},
-    )
+    create_membership(user, school, {"canViewStudents": True})
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -150,11 +145,7 @@ def _managed_enrollment(prefix: str):
     manager = create_user(f"{prefix}-manager@example.com")
     student = create_user(f"{prefix}-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school(f"OSK {prefix}")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,

@@ -20,11 +20,14 @@ from apps.schools.models import (
     CourseExamStatus,
     CourseExamType,
     CourseInstallment,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -38,11 +41,11 @@ EXAMS_URL = "/api/v1/schools/memberships/{uuid}/exams/"
 
 
 def _membership(school, slug, permissions):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(f"{slug}@example.com", first_name="Osoba", last_name=slug),
-        school=school,
+    return create_membership(
+        create_user(f"{slug}@example.com", first_name="Osoba", last_name=slug),
+        school,
+        permissions,
         position=slug,
-        permissions=permissions,
         categories=["B"],
         all_branches=True,
     )

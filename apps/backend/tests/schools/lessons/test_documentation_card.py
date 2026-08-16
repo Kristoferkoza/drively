@@ -16,8 +16,6 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -32,8 +30,10 @@ from apps.schools.services.lesson_documentation import (
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     create_weekly_availability,
     get_category,
     get_next_available_lesson_start,
@@ -112,11 +112,7 @@ def _add_lesson(*, enrollment, school, instructor, vehicle, days_ahead, practice
 
 def _authorized_manager_client(school):
     manager = create_user(f"doc-card-manager-{school.pk}@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
     return client, manager
 
@@ -146,21 +142,15 @@ def _create_other_school_fixture():
         practice_done=0,
         practice_required=30,
     )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, instructor)
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, category)
     starts_at = get_next_available_lesson_start(3)
     lesson = DrivingLesson.objects.create(
         enrollment=enrollment,
@@ -236,16 +226,16 @@ def test_card_aggregates_multiple_instructors_and_vehicles_without_duplicates():
         first_name="Beata",
         last_name="Druga",
     )
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=other_instructor_user,
-        school=school,
+    other_instructor = create_membership(
+        other_instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    other_vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=LicenseCategory.objects.get(code="B"),
+    other_vehicle = create_vehicle(
+        school,
+        LicenseCategory.objects.get(code="B"),
         brand="Skoda",
         model="Fabia",
         year=2024,
@@ -363,20 +353,11 @@ def test_card_completeness_is_blocked_when_completed_lesson_has_no_official_entr
 def test_card_denies_user_without_lesson_documentation_permission():
     _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("doc-card-setup-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete(lesson, manager)
 
     office_user = create_user("doc-card-no-permission@example.com")
-    SchoolStaffMembership.objects.create(
-        user=office_user,
-        school=school,
-        position="Biuro",
-        permissions=EMPTY_WORK_PERMISSIONS,
-    )
+    create_membership(office_user, school, EMPTY_WORK_PERMISSIONS, position="Biuro")
 
     client = authenticated_client(office_user)
     response = client.get(_card_url(school, enrollment))
@@ -386,11 +367,11 @@ def test_card_denies_user_without_lesson_documentation_permission():
 
 def _membership_client(school, *, permissions, email):
     user = create_user(email)
-    membership = SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
+    membership = create_membership(
+        user,
+        school,
+        permissions,
         position="Instruktor",
-        permissions=permissions,
         categories=["B"],
     )
     client = authenticated_client(user)
@@ -447,21 +428,19 @@ def test_card_shows_whole_course_to_instructor_who_teaches_any_lesson():
     # the requesting instructor's own lessons. Locks that decision against drift.
     _student, teaching_user, school, enrollment, _teacher, lesson = create_lesson_fixture()
     manager = create_user("doc-card-whole-course-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager, school=school, permissions=MANAGER_WORK_PERMISSIONS
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete(lesson, manager, sign=True)  # lesson taught by the fixture instructor
 
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=create_user("doc-card-whole-course-other@example.com"),
-        school=school,
+    other_instructor = create_membership(
+        create_user("doc-card-whole-course-other@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    other_vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=LicenseCategory.objects.get(code="B"),
+    other_vehicle = create_vehicle(
+        school,
+        LicenseCategory.objects.get(code="B"),
         brand="Skoda",
         model="Fabia",
         year=2024,
@@ -527,11 +506,7 @@ def test_card_excludes_cancelled_expired_and_no_show_lessons_even_with_stray_ent
 def test_card_returns_404_for_enrollment_from_another_school():
     _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("doc-card-owner-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     _complete(lesson, manager)
 
     (
@@ -543,11 +518,7 @@ def test_card_returns_404_for_enrollment_from_another_school():
         _other_lesson,
     ) = _create_other_school_fixture()
     outsider = create_user("doc-card-outsider-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=outsider,
-        school=other_school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(outsider, other_school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(outsider)
     response = client.get(_card_url(other_school, enrollment))

@@ -16,14 +16,18 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.models.choices import LessonOfficialEntryStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, create_weekly_availability
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    create_weekly_availability,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -57,21 +61,15 @@ def _make_completed_entry(school, *, status=LessonOfficialEntryStatus.COMPLETED,
         practice_done=5,
         practice_required=30,
     )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, instructor)
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, category)
     now = timezone.now()
     starts_at = now - timedelta(hours=3)
     ends_at = now - timedelta(hours=2)
@@ -125,11 +123,7 @@ def test_outstanding_endpoint_lists_unsigned_entries():
     create_weekly_availability(school)
 
     manager = create_user("outstanding-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     now = timezone.now()
     _make_completed_entry(
@@ -153,11 +147,7 @@ def test_outstanding_endpoint_instructor_filter_returns_only_matching_entries():
     create_weekly_availability(school)
 
     manager = create_user("outstanding-filter-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     entry_a = _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
     _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
@@ -178,11 +168,7 @@ def test_outstanding_endpoint_invalid_instructor_uuid_returns_400():
     create_weekly_availability(school)
 
     manager = create_user("outstanding-baduuid-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school), {"instructor": "not-a-uuid"})
@@ -199,14 +185,14 @@ def test_outstanding_endpoint_denies_staff_without_documentation_permission():
     create_weekly_availability(school)
 
     unauthorized_user = create_user("outstanding-no-perm@example.com")
-    SchoolStaffMembership.objects.create(
-        user=unauthorized_user,
-        school=school,
-        position="Biuro",
-        permissions={
+    create_membership(
+        unauthorized_user,
+        school,
+        {
             **EMPTY_WORK_PERMISSIONS,
             "canViewStudents": True,
         },
+        position="Biuro",
     )
 
     client = authenticated_client(unauthorized_user)
@@ -241,11 +227,7 @@ def test_outstanding_list_manager_sees_every_instructor():
     _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
     _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
     manager = create_user("outstanding-scope-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school))
@@ -262,11 +244,7 @@ def test_outstanding_payload_carries_enrollment_uuid_for_student_card_link():
     entry = _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
 
     manager = create_user("outstanding-enrollment-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school))
@@ -292,11 +270,7 @@ def test_outstanding_due_level_filter_returns_only_matching_entries():
     )
 
     manager = create_user("outstanding-due-filter-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school), {"due_level": "manager_escalation"})
@@ -310,11 +284,7 @@ def test_outstanding_invalid_due_level_returns_400():
     school = create_school("OSK Outstanding Due Invalid")
     create_weekly_availability(school)
     manager = create_user("outstanding-due-invalid-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school), {"due_level": "nonsense"})

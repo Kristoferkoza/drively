@@ -14,15 +14,15 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.lessons import apply_instructor_lesson_scope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     get_category,
     get_next_available_lesson_start,
 )
@@ -33,11 +33,11 @@ LESSONS_URL = "/api/v1/schools/memberships/{uuid}/lessons/"
 
 
 def _instructor_with_lesson(school, slug, student_last_name):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(f"instructor-{slug}@example.com", first_name="Inst", last_name=slug),
-        school=school,
+    membership = create_membership(
+        create_user(f"instructor-{slug}@example.com", first_name="Inst", last_name=slug),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     student = create_user(
@@ -53,13 +53,7 @@ def _instructor_with_lesson(school, slug, student_last_name):
         practice_done=Decimal("5.00"),
         practice_required=Decimal("30.00"),
     )
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=get_category("B"),
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, get_category("B"))
     starts_at = get_next_available_lesson_start()
     lesson = DrivingLesson.objects.create(
         enrollment=enrollment,
@@ -76,11 +70,11 @@ def _instructor_with_lesson(school, slug, student_last_name):
 
 
 def _manager(school):
-    return SchoolStaffMembership.objects.create(
-        user=create_user("manager@example.com"),
-        school=school,
+    return create_membership(
+        create_user("manager@example.com"),
+        school,
+        MANAGER_WORK_PERMISSIONS,
         position="Manager",
-        permissions=MANAGER_WORK_PERMISSIONS,
     )
 
 

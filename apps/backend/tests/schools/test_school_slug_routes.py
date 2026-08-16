@@ -7,10 +7,13 @@ user is not a member of.
 
 import pytest
 
-from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -18,12 +21,7 @@ pytestmark = pytest.mark.django_db
 def _member(email="slug-routes@example.com", school_name="OSK Łódź Centrum"):
     user = create_user(email)
     school = create_school(school_name)
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-        categories=["B"],
-    )
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS, categories=["B"])
     client = authenticated_client(user)
     return client, school
 

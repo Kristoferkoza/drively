@@ -15,12 +15,12 @@ from apps.schools.models import (
     DrivingLessonStatus,
     InstructorAssignmentProposal,
     SchoolCourseOffer,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_membership,
     create_school,
     create_user,
     get_category,
@@ -34,10 +34,10 @@ def test_user_connections_include_courses_and_staff_affiliations():
     user = create_user()
     school = create_school()
     next_lesson_at = timezone.now() + timedelta(days=1)
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(
+        user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
         next_lesson_at=next_lesson_at,
     )
@@ -167,10 +167,10 @@ def test_my_course_detail_includes_instructor_assignment_proposals():
         last_name="Szybka",
     )
     school = create_school("OSK Propozycja Dla Kursanta")
-    proposed_instructor = SchoolStaffMembership.objects.create(
-        user=proposed_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    proposed_instructor = create_membership(
+        proposed_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -214,10 +214,10 @@ def test_my_course_detail_expires_stale_instructor_assignment_proposal():
         last_name="Wygasla",
     )
     school = create_school("OSK Wygasla Propozycja Kursanta")
-    proposed_instructor = SchoolStaffMembership.objects.create(
-        user=proposed_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    proposed_instructor = create_membership(
+        proposed_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -268,10 +268,10 @@ def test_student_can_accept_instructor_assignment_proposal():
         phone="+48 600 700 800",
     )
     school = create_school("OSK Akceptacja Instruktora")
-    proposed_instructor = SchoolStaffMembership.objects.create(
-        user=proposed_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    proposed_instructor = create_membership(
+        proposed_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -343,10 +343,10 @@ def test_student_can_decline_instructor_assignment_proposal():
         last_name="Alternatywna",
     )
     school = create_school("OSK Odrzucenie Instruktora")
-    proposed_instructor = SchoolStaffMembership.objects.create(
-        user=proposed_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    proposed_instructor = create_membership(
+        proposed_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -442,11 +442,7 @@ def test_school_membership_detail_includes_public_profile_data():
             status=status,
             practice_passed=status == CourseExamStatus.PASSED,
         )
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
-    )
+    create_membership(user, school, INSTRUCTOR_WORK_PERMISSIONS)
     client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/")
@@ -476,11 +472,7 @@ def test_school_membership_detail_is_limited_to_current_user():
     owner = create_user("owner@example.com")
     other = create_user("other@example.com")
     school = create_school()
-    SchoolStaffMembership.objects.create(
-        user=owner,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
-    )
+    create_membership(owner, school, INSTRUCTOR_WORK_PERMISSIONS)
     client = authenticated_client(other)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/")

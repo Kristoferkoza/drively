@@ -9,7 +9,6 @@ the audit trail it leaves, and the two things it must refuse.
 import pytest
 
 from apps.schools.models import (
-    SchoolStaffMembership,
     SchoolStaffMembershipAudit,
     SchoolStaffMembershipAuditAction,
 )
@@ -21,7 +20,11 @@ from apps.schools.permissions import (
     normalize_work_permissions,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -30,16 +33,8 @@ def _setup(admin_permissions=MANAGER_WORK_PERMISSIONS):
     school = create_school()
     admin = create_user("permissions-admin@example.com")
     colleague = create_user("permissions-colleague@example.com")
-    admin_membership = SchoolStaffMembership.objects.create(
-        user=admin,
-        school=school,
-        permissions=admin_permissions,
-    )
-    target = SchoolStaffMembership.objects.create(
-        user=colleague,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
-    )
+    admin_membership = create_membership(admin, school, admin_permissions)
+    target = create_membership(colleague, school, INSTRUCTOR_WORK_PERMISSIONS)
 
     client = authenticated_client(admin)
     return client, school, admin_membership, target
@@ -167,10 +162,10 @@ def test_an_admin_cannot_edit_their_own_permissions():
 def test_a_membership_from_another_school_is_not_reachable():
     client, _, _, _ = _setup()
     other_school = create_school("OSK Obca")
-    outsider = SchoolStaffMembership.objects.create(
-        user=create_user("outsider@example.com"),
-        school=other_school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    outsider = create_membership(
+        create_user("outsider@example.com"),
+        other_school,
+        INSTRUCTOR_WORK_PERMISSIONS,
     )
 
     response = client.patch(

@@ -134,6 +134,7 @@ from apps.users.models import (
     UserNotificationDelivery,
     UserNotificationType,
 )
+from tests.helpers.schools import create_membership
 
 pytestmark = pytest.mark.django_db
 
@@ -2112,7 +2113,7 @@ def test_reset_demo_users_removes_protected_staff_membership():
     """
     school = DrivingSchool.objects.create(name="OSK Reset", city="Toruń")
     user = create_user(INSTRUCTOR_USER_EMAIL, "Adam", "Instruktor")
-    SchoolStaffMembership.objects.create(user=user, school=school, position="Instruktor")
+    create_membership(user, school, {}, position="Instruktor")
 
     reset_demo_users()
 

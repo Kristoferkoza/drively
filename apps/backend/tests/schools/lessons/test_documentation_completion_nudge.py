@@ -2,12 +2,15 @@ import pytest
 
 from apps.schools.models import (
     LessonDocumentationReminder,
-    SchoolStaffMembership,
 )
 from apps.schools.models.choices import LessonDocumentationReminderLevel
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_lesson_fixture, create_user
+from tests.helpers.schools import (
+    create_lesson_fixture,
+    create_membership,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -16,11 +19,7 @@ def test_completion_creates_instructor_nudge():
     """Completing a lesson fires an INSTRUCTOR_NUDGE reminder for the official entry."""
     student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("nudge-completion-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     response = client.post(

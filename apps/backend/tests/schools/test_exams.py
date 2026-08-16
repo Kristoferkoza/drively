@@ -9,12 +9,15 @@ from apps.schools.models import (
     CourseExamStatus,
     CourseExamType,
     CourseRequirementStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -23,11 +26,7 @@ def test_school_course_exams_can_be_managed_and_sync_readiness():
     manager = create_user("exam-manager@example.com")
     student = create_user("exam-student@example.com", first_name="Jan", last_name="Egzamin")
     school = create_school("OSK Egzaminy")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -81,11 +80,7 @@ def test_school_staff_can_not_manage_state_exams():
     manager = create_user("word-school-manager@example.com")
     student = create_user("word-school-student@example.com")
     school = create_school("OSK Bez WORD")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -188,11 +183,7 @@ def test_practical_exam_attempts_summary_uses_state_practical_results_only():
     manager = create_user("attempt-manager@example.com")
     student = create_user("attempt-student@example.com", first_name="Anna", last_name="WORD")
     school = create_school("OSK Zdawalnosc")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -257,11 +248,7 @@ def test_state_practical_exam_result_can_not_be_set_through_school_or_student_ap
     manager = create_user("word-result-manager@example.com")
     student = create_user("word-result-student@example.com")
     school = create_school("OSK Wynik WORD")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -335,10 +322,10 @@ def test_an_instructor_lists_exams_only_for_their_own_students():
     bypassed by a caller building its own queryset.
     """
     school = create_school("OSK Zakres egzaminów")
-    instructor = SchoolStaffMembership.objects.create(
-        user=create_user("exam-scope-instructor@example.com"),
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    instructor = create_membership(
+        create_user("exam-scope-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
     )
     mine = CourseEnrollment.objects.create(
         user=create_user("exam-scope-mine@example.com", first_name="Moja", last_name="Kursantka"),
@@ -386,12 +373,12 @@ def test_the_pass_rate_stays_school_wide_while_the_attempts_follow_the_scope():
     the roster scope.
     """
     school = create_school("OSK Zdawalność")
-    instructor = SchoolStaffMembership.objects.create(
-        user=create_user("rate-scope-instructor@example.com"),
-        school=school,
-        # The instructor preset alone cannot open this route: reading the pass
-        # rate is the quality module's key, not the exam module's.
-        permissions={**INSTRUCTOR_WORK_PERMISSIONS, "canViewReviews": True},
+    # The instructor preset alone cannot open this route: reading the pass
+    # rate is the quality module's key, not the exam module's.
+    instructor = create_membership(
+        create_user("rate-scope-instructor@example.com"),
+        school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canViewReviews": True},
     )
     mine = CourseEnrollment.objects.create(
         user=create_user("rate-mine@example.com"),

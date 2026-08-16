@@ -12,14 +12,19 @@ from datetime import date, timedelta
 import pytest
 from django.utils import timezone
 
-from apps.schools.models import Branch, CourseEnrollment, DrivingLesson, SchoolStaffMembership
+from apps.schools.models import Branch, CourseEnrollment, DrivingLesson
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
 from apps.schools.selectors.object_scope import has_school_wide_scope, visible_to
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -32,10 +37,10 @@ def school():
 
 
 def _membership(school, permissions, *, email, all_branches=True, branches=()):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(email),
-        school=school,
-        permissions=permissions,
+    membership = create_membership(
+        create_user(email),
+        school,
+        permissions,
         all_branches=all_branches,
     )
     if branches:

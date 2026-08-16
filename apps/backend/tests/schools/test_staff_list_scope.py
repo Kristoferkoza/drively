@@ -15,7 +15,11 @@ from apps.schools.permissions import (
 )
 from apps.schools.selectors.staff import apply_staff_scope
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -25,11 +29,11 @@ WORKLOAD_URL = "/api/v1/schools/memberships/{uuid}/staff/workload/"
 
 
 def _member(school, slug, permissions, *, position="Instruktor"):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(f"staff-{slug}@example.com", first_name="Imie", last_name=slug),
-        school=school,
+    return create_membership(
+        create_user(f"staff-{slug}@example.com", first_name="Imie", last_name=slug),
+        school,
+        permissions,
         position=position,
-        permissions=permissions,
         categories=["B"],
     )
 

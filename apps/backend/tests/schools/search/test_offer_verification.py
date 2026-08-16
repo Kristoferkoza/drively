@@ -18,12 +18,15 @@ from apps.schools.models import (
     CourseOfferScopeItem,
     SchoolCourseOffer,
     SchoolCourseOfferScope,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.offer_verification import is_offer_comparable, verify_offer
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -57,11 +60,7 @@ def _offer_url(school, offer=None):
 
 def _manager_client(school, email):
     user = create_user(email)
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
     return authenticated_client(user)
 
 

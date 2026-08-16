@@ -13,7 +13,6 @@ from django.utils import timezone
 from apps.schools.models import (
     CourseEnrollment,
     CourseInstallment,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -21,7 +20,11 @@ from apps.schools.permissions import (
     OFFICE_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -33,11 +36,11 @@ PAYMENT_URL = (
 
 
 def _staff(school, slug, permissions):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(f"instalment-{slug}-{school.pk}@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user(f"instalment-{slug}-{school.pk}@example.com"),
+        school,
+        permissions,
         position=slug,
-        permissions=permissions,
         categories=["B"],
     )
     client = authenticated_client(membership.user)

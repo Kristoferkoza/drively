@@ -13,12 +13,15 @@ from django.utils import timezone
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     LessonOfficialEntryStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+)
 from tests.schools.lessons.factories import LessonOfficialEntryFactory
 
 pytestmark = pytest.mark.django_db
@@ -28,12 +31,7 @@ INBOX_URL = "/api/v1/schools/memberships/{uuid}/operations/inbox/"
 
 def _manager_client(school):
     user = create_user(f"inbox-filter-manager-{school.pk}@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        position="Kierownik",
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS, position="Kierownik")
     return authenticated_client(user)
 
 
@@ -44,9 +42,9 @@ def _school_with_mixed_inbox():
         status=LessonOfficialEntryStatus.DRAFT,
         ended_at=timezone.now() - timedelta(hours=300),
     )
-    SchoolVehicle.objects.create(
-        school=overdue.school,
-        license_category=LicenseCategory.objects.get(code="B"),
+    create_vehicle(
+        overdue.school,
+        LicenseCategory.objects.get(code="B"),
         brand="Skoda",
         model="Fabia",
         year=2024,

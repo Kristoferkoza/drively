@@ -18,12 +18,16 @@ import pytest
 from apps.schools.models import (
     SchoolReview,
     SchoolReviewStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.review_quality import build_review_quality
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -178,11 +182,11 @@ def test_one_school_never_reads_another_schools_reviews(school):
 
 def test_the_endpoint_answers_for_a_reader_of_reviews(school):
     owner = create_user("rq-owner@example.com")
-    SchoolStaffMembership.objects.create(
-        user=owner,
-        school=school,
+    create_membership(
+        owner,
+        school,
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     _review(school, rating=4, comment="Dobrze")
@@ -198,11 +202,11 @@ def test_the_endpoint_answers_for_a_reader_of_reviews(school):
 
 def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
     outsider = create_user("rq-outsider@example.com")
-    SchoolStaffMembership.objects.create(
-        user=outsider,
-        school=create_school("OSK Cudza"),
+    create_membership(
+        outsider,
+        create_school("OSK Cudza"),
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(outsider)

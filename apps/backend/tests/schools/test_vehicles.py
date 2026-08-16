@@ -1,9 +1,15 @@
 import pytest
 
-from apps.schools.models import SchoolStaffMembership, SchoolVehicle, SchoolVehicleStatus
+from apps.schools.models import SchoolVehicle, SchoolVehicleStatus
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -12,12 +18,7 @@ def test_school_vehicles_can_be_managed_by_manager():
     manager = create_user("vehicles-manager@example.com")
     school = create_school("OSK Flota")
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-        position="Manager",
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
 
     client = authenticated_client(manager)
 
@@ -72,15 +73,10 @@ def test_school_vehicle_deactivate_retires_vehicle():
     manager = create_user("vehicles-retire-manager@example.com")
     school = create_school("OSK Wycofanie")
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-        position="Manager",
-    )
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    vehicle = create_vehicle(
+        school,
+        category,
         brand="Hyundai",
         model="i20",
         year=2024,

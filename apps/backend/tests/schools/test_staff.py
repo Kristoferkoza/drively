@@ -8,7 +8,11 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -26,17 +30,12 @@ def test_school_staff_list_returns_staff_members_and_pending_count():
     )
     candidate = create_user("staff-candidate@example.com")
     school = create_school()
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        position="Manager",
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    SchoolStaffMembership.objects.create(
-        user=instructor,
-        school=school,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    create_membership(
+        instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
     )
     SchoolStaffJoinRequest.objects.create(user=candidate, school=school)
 
@@ -69,23 +68,18 @@ def test_school_staff_list_supports_search_filters_and_pagination():
         last_name="Szkoły",
     )
     school = create_school()
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        position="Manager",
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    SchoolStaffMembership.objects.create(
-        user=instructor,
-        school=school,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    create_membership(
+        instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
     )
-    SchoolStaffMembership.objects.create(
-        user=office,
-        school=school,
+    create_membership(
+        office,
+        school,
+        {"canViewStaff": True},
         position="Biuro",
-        permissions={"canViewStaff": True},
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
 
@@ -112,11 +106,7 @@ def test_school_staff_list_supports_search_filters_and_pagination():
 def test_school_staff_list_requires_staff_view_permission():
     user = create_user("no-staff-view@example.com")
     school = create_school()
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewLessons": True},
-    )
+    create_membership(user, school, {"canViewLessons": True})
     client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
@@ -158,11 +148,7 @@ def test_pending_staff_requests_can_be_listed_and_approved_by_manager():
     manager = create_user("manager@example.com")
     candidate = create_user("candidate@example.com")
     school = create_school()
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     join_request = SchoolStaffJoinRequest.objects.create(
         user=candidate,
         school=school,
@@ -199,14 +185,11 @@ def test_approving_join_request_does_not_reactivate_revoked_membership():
     manager = create_user("revoked-manager@example.com")
     candidate = create_user("revoked-candidate@example.com")
     school = create_school()
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    revoked_membership = SchoolStaffMembership.objects.create(
-        user=candidate,
-        school=school,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    revoked_membership = create_membership(
+        candidate,
+        school,
+        {},
         status=SchoolStaffMembershipStatus.REVOKED,
     )
     join_request = SchoolStaffJoinRequest.objects.create(
@@ -232,11 +215,7 @@ def test_approving_join_request_does_not_reactivate_revoked_membership():
 def test_pending_staff_requests_require_staff_management_permission():
     user = create_user("viewer@example.com")
     school = create_school()
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
-    )
+    create_membership(user, school, INSTRUCTOR_WORK_PERMISSIONS)
     client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/join-requests/")
@@ -248,11 +227,7 @@ def test_pending_staff_request_can_be_rejected_by_manager():
     manager = create_user("reject-manager@example.com")
     candidate = create_user("reject-candidate@example.com")
     school = create_school()
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     join_request = SchoolStaffJoinRequest.objects.create(
         user=candidate,
         school=school,

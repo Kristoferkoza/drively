@@ -2,12 +2,15 @@ import pytest
 from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import (
-    SchoolStaffMembership,
     SchoolStaffMembershipAudit,
     SchoolStaffMembershipStatus,
 )
 from apps.schools.services.membership import transition_membership_status
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -15,7 +18,7 @@ pytestmark = pytest.mark.django_db
 def _membership(status):
     user = create_user(f"{status}-member@example.com")
     school = create_school()
-    return SchoolStaffMembership.objects.create(user=user, school=school, status=status)
+    return create_membership(user, school, {}, status=status)
 
 
 @pytest.mark.parametrize(

@@ -16,12 +16,12 @@ from apps.schools.models import (
     SchoolReview,
     SchoolReviewStatus,
     SchoolStaffJoinRequest,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationPreferences
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_membership,
     create_school,
     create_user,
     create_weekly_availability,
@@ -34,12 +34,7 @@ pytestmark = pytest.mark.django_db
 def test_dashboard_nav_state_reflects_user_school_and_course_data():
     user = create_user()
     school = create_school()
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
-        categories=["B"],
-    )
+    create_membership(user, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
     CourseEnrollment.objects.create(
         user=user,
         school=school,
@@ -84,10 +79,10 @@ def test_school_dashboard_returns_card_data_for_manager():
     create_weekly_availability(school)
     category = get_category("B")
     category_a = get_category("A")
-    membership = SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
+    membership = create_membership(
+        manager,
+        school,
+        MANAGER_WORK_PERMISSIONS,
         position="Manager",
     )
     CourseEnrollment.objects.create(
@@ -227,10 +222,10 @@ def test_school_dashboard_returns_tomorrow_lessons_for_school_team():
     )
     school = create_school("OSK Jutro")
     category = get_category("B")
-    membership = SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
+    membership = create_membership(
+        manager,
+        school,
+        MANAGER_WORK_PERMISSIONS,
         position="Manager",
     )
     enrollment = CourseEnrollment.objects.create(
@@ -318,22 +313,17 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
         last_name="Alternatywny",
     )
     school = create_school("OSK Kolejka Dashboard")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-        position="Manager",
-    )
-    preferred_membership = SchoolStaffMembership.objects.create(
-        user=preferred_instructor,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    preferred_membership = create_membership(
+        preferred_instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    proposed_membership = SchoolStaffMembership.objects.create(
-        user=proposed_instructor,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    proposed_membership = create_membership(
+        proposed_instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     waiting_enrollment = CourseEnrollment.objects.create(
@@ -389,12 +379,7 @@ def test_dashboard_waiting_count_is_the_real_total_not_the_capped_preview():
     # needs attention.
     manager = create_user("waiting-count-manager@example.com")
     school = create_school("OSK Kolejka Licznik")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-        position="Manager",
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
     for index in range(7):
         student = create_user(f"waiting-count-student-{index}@example.com")
         CourseEnrollment.objects.create(
@@ -432,18 +417,13 @@ def test_school_dashboard_returns_students_without_first_lesson():
     unassigned_student = create_user("first-lesson-unassigned@example.com")
     school = create_school("OSK Pierwsze Jazdy")
     assigned_at = timezone.now() - timedelta(days=4)
-    instructor_membership = SchoolStaffMembership.objects.create(
-        user=instructor,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    instructor_membership = create_membership(
+        instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-        position="Manager",
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
     missing_first_lesson = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -523,22 +503,17 @@ def test_school_dashboard_returns_pending_instructor_proposals():
     accepted_student = create_user("proposal-accepted-student@example.com")
     expired_student = create_user("proposal-expired-student@example.com")
     school = create_school("OSK Propozycji")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-        position="Manager",
-    )
-    current_membership = SchoolStaffMembership.objects.create(
-        user=current_instructor,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    current_membership = create_membership(
+        current_instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    proposed_membership = SchoolStaffMembership.objects.create(
-        user=proposed_instructor,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    proposed_membership = create_membership(
+        proposed_instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -631,16 +606,16 @@ def test_school_dashboard_returns_instructor_today_lessons():
     )
     school = create_school("OSK Dzisiaj")
     category = get_category("B")
-    membership = SchoolStaffMembership.objects.create(
-        user=instructor,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    membership = create_membership(
+        instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    other_membership = SchoolStaffMembership.objects.create(
-        user=other_instructor,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_membership = create_membership(
+        other_instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     today_at_10 = timezone.make_aware(
@@ -745,11 +720,7 @@ def test_school_dashboard_requires_school_membership():
 def test_school_dashboard_includes_announcement_preview():
     user = create_user("dashboard-ann@example.com")
     school = create_school("OSK Dashboard Ogłoszeń")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
     SchoolAnnouncement.objects.create(
         school=school,
         author=user,

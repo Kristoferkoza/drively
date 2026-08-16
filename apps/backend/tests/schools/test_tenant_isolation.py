@@ -29,13 +29,17 @@ from apps.schools.models import (
     SchoolService,
     SchoolServiceFulfillmentType,
     SchoolServiceType,
-    SchoolStaffMembership,
-    SchoolVehicle,
     SchoolVehicleStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -50,11 +54,7 @@ def _manager_client(school, email):
 
 def _role_client(school, email, permissions):
     user = create_user(email)
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=permissions,
-    )
+    create_membership(user, school, permissions)
     return authenticated_client(user)
 
 
@@ -76,13 +76,7 @@ _READ_ROLES = [
 
 
 def _vehicle(school):
-    return SchoolVehicle.objects.create(
-        school=school,
-        license_category=get_category("B"),
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    return create_vehicle(school, get_category("B"))
 
 
 def _enrollment(school, email):
@@ -118,11 +112,7 @@ def _service(school):
 
 def _staff_user(school, email):
     user = create_user(email)
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
-    )
+    create_membership(user, school, INSTRUCTOR_WORK_PERMISSIONS)
     return user
 
 

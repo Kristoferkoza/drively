@@ -16,7 +16,6 @@ from apps.schools.models import (
     DrivingLessonTopic,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -24,7 +23,12 @@ from apps.schools.permissions import (
 )
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -39,11 +43,7 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
     )
     school = create_school("OSK Kursanci")
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -115,11 +115,7 @@ def test_school_students_list_supports_filters_and_pagination():
         last_name="Kowalski",
     )
     school = create_school("OSK Filtry Kursantów")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     first_enrollment = CourseEnrollment.objects.create(
         user=first_student,
         school=school,
@@ -181,29 +177,25 @@ def test_school_waiting_instructor_list_returns_queue_context():
         last_name="Instruktor",
     )
     school = create_school("OSK Kolejka Instruktora")
-    preferred_instructor = SchoolStaffMembership.objects.create(
-        user=create_user(
+    preferred_instructor = create_membership(
+        create_user(
             "marta.preferowana@example.com",
             first_name="Marta",
             last_name="Preferowana",
         ),
-        school=school,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    proposed_instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    proposed_instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     waiting_enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -282,40 +274,36 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
     other_student = create_user("students-preferred-queue-other@example.com")
     assigned_student = create_user("students-preferred-queue-assigned@example.com")
     school = create_school("OSK Kolejka Preferowanego")
-    preferred_instructor = SchoolStaffMembership.objects.create(
-        user=create_user(
+    preferred_instructor = create_membership(
+        create_user(
             "students-preferred-queue-marta@example.com",
             first_name="Marta",
             last_name="Preferowana",
         ),
-        school=school,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=create_user(
+    other_instructor = create_membership(
+        create_user(
             "students-preferred-queue-adam@example.com",
             first_name="Adam",
             last_name="Inny",
         ),
-        school=school,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    assigned_instructor = SchoolStaffMembership.objects.create(
-        user=create_user("students-preferred-queue-staff@example.com"),
-        school=school,
+    assigned_instructor = create_membership(
+        create_user("students-preferred-queue-staff@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     first_enrollment = CourseEnrollment.objects.create(
         user=first_student,
         school=school,
@@ -386,11 +374,7 @@ def test_school_student_detail_returns_recent_lessons():
     student = create_user("students-detail@example.com")
     school = create_school("OSK Szczegóły Kursanta")
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -442,11 +426,7 @@ def test_school_student_detail_returns_practice_balance():
     student = create_user("students-balance-student@example.com")
     school = create_school("OSK Saldo Kursanta")
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -521,16 +501,12 @@ def test_school_can_assign_instructor_to_student_course():
     )
     student = create_user("students-assign-student@example.com")
     school = create_school("OSK Przypisanie Instruktora")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -609,23 +585,19 @@ def test_school_can_track_instructor_change_and_unassignment_history():
     )
     student = create_user("students-change-student@example.com")
     school = create_school("OSK Historia Instruktora")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    first_instructor = SchoolStaffMembership.objects.create(
-        user=first_instructor_user,
-        school=school,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    first_instructor = create_membership(
+        first_instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    second_instructor = SchoolStaffMembership.objects.create(
-        user=second_instructor_user,
-        school=school,
+    second_instructor = create_membership(
+        second_instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktorka",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -677,23 +649,19 @@ def test_school_can_create_instructor_assignment_proposal():
     )
     student = create_user("students-proposal-student@example.com")
     school = create_school("OSK Propozycja Instruktora")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    preferred_membership = SchoolStaffMembership.objects.create(
-        user=preferred_user,
-        school=school,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    preferred_membership = create_membership(
+        preferred_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    proposed_membership = SchoolStaffMembership.objects.create(
-        user=proposed_user,
-        school=school,
+    proposed_membership = create_membership(
+        proposed_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktorka",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -750,16 +718,12 @@ def test_school_can_cancel_instructor_assignment_proposal():
     proposed_user = create_user("students-proposal-cancel-instructor@example.com")
     student = create_user("students-proposal-cancel-student@example.com")
     school = create_school("OSK Anulowanie Propozycji")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    proposed_membership = SchoolStaffMembership.objects.create(
-        user=proposed_user,
-        school=school,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    proposed_membership = create_membership(
+        proposed_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -807,23 +771,19 @@ def test_school_rejects_second_pending_instructor_assignment_proposal():
     second_user = create_user("students-proposal-second-second@example.com")
     student = create_user("students-proposal-second-student@example.com")
     school = create_school("OSK Jedna Propozycja")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    first_membership = SchoolStaffMembership.objects.create(
-        user=first_user,
-        school=school,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    first_membership = create_membership(
+        first_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    second_membership = SchoolStaffMembership.objects.create(
-        user=second_user,
-        school=school,
+    second_membership = create_membership(
+        second_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -867,23 +827,19 @@ def test_school_can_create_new_proposal_after_previous_one_expired():
     second_user = create_user("students-proposal-expired-second@example.com")
     student = create_user("students-proposal-expired-student@example.com")
     school = create_school("OSK Wygasla Propozycja")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    first_membership = SchoolStaffMembership.objects.create(
-        user=first_user,
-        school=school,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    first_membership = create_membership(
+        first_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    second_membership = SchoolStaffMembership.objects.create(
-        user=second_user,
-        school=school,
+    second_membership = create_membership(
+        second_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -946,16 +902,12 @@ def test_school_student_instructor_assignment_rejects_wrong_category():
     instructor_user = create_user("students-assign-category-instructor@example.com")
     student = create_user("students-assign-category-student@example.com")
     school = create_school("OSK Przypisanie Kategorii")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["A"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -989,15 +941,11 @@ def test_school_student_detail_returns_operational_timeline():
     student = create_user("students-timeline@example.com")
     school = create_school("OSK Timeline Kursanta")
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -1103,15 +1051,11 @@ def test_school_student_detail_returns_operational_risks():
     student = create_user("students-risks@example.com")
     school = create_school("OSK Ryzyka Kursanta")
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -1193,11 +1137,7 @@ def test_school_student_detail_returns_operational_risks():
 def test_school_students_require_student_view_permission():
     user = create_user("no-student-view@example.com")
     school = create_school("OSK Bez Dostępu Do Kursantów")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewStaff": True},
-    )
+    create_membership(user, school, {"canViewStaff": True})
     client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/")

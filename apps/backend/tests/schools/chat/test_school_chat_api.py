@@ -7,13 +7,15 @@ from apps.schools.models import (
     CourseChatMessage,
     CourseEnrollment,
     CourseEnrollmentStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.course_chat import send_course_chat_message
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_user,
+)
 from tests.schools.lessons.test_student_booking import _create_student_booking_fixture
 
 pytestmark = pytest.mark.django_db
@@ -42,10 +44,10 @@ def test_manager_can_view_inbox_thread_and_send_message_notifying_student():
     manager_user = create_user(
         "manager-chat-inbox@example.com", first_name="Marek", last_name="Kierownik"
     )
-    SchoolStaffMembership.objects.create(
-        user=manager_user,
-        school=school,
-        permissions={**INSTRUCTOR_WORK_PERMISSIONS, "canManageStudents": True},
+    create_membership(
+        manager_user,
+        school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canManageStudents": True},
         categories=["B"],
     )
 
@@ -83,10 +85,10 @@ def test_assigned_instructor_sees_only_own_threads():
     other_instructor_user = create_user(
         "other-instructor-chat@example.com", first_name="Ela", last_name="Druga"
     )
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=other_instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_instructor = create_membership(
+        other_instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     other_enrollment = CourseEnrollment.objects.create(
@@ -131,10 +133,10 @@ def test_unassigned_instructor_without_manage_permission_sees_empty_inbox_and_40
     bystander_user = create_user(
         "bystander-instructor-chat@example.com", first_name="Kuba", last_name="Boczny"
     )
-    SchoolStaffMembership.objects.create(
-        user=bystander_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(
+        bystander_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
 
@@ -157,10 +159,10 @@ def test_membership_without_chat_permissions_gets_403():
     limited_user = create_user(
         "limited-staff-chat@example.com", first_name="Zosia", last_name="Bezuprawnien"
     )
-    SchoolStaffMembership.objects.create(
-        user=limited_user,
-        school=school,
-        permissions={**EMPTY_WORK_PERMISSIONS, "canViewStudents": True},
+    create_membership(
+        limited_user,
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canViewStudents": True},
         categories=["B"],
     )
 
@@ -189,10 +191,10 @@ def test_school_chat_inbox_sorts_by_last_message_desc_and_shows_unread_count():
     manager_user = create_user(
         "manager-chat-sort@example.com", first_name="Maria", last_name="Kierowniczka"
     )
-    SchoolStaffMembership.objects.create(
-        user=manager_user,
-        school=school,
-        permissions={**INSTRUCTOR_WORK_PERMISSIONS, "canManageStudents": True},
+    create_membership(
+        manager_user,
+        school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canManageStudents": True},
         categories=["B"],
     )
 

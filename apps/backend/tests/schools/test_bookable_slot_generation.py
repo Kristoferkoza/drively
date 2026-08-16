@@ -10,7 +10,6 @@ from apps.schools.models import (
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -22,6 +21,7 @@ from apps.schools.services.bookable_slot_generation import (
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
+    create_membership,
     create_school,
     create_user,
     get_category,
@@ -59,10 +59,10 @@ def _create_instructor_with_availability(
         first_name="Adam",
         last_name="Instruktor",
     )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     InstructorAvailabilitySlot.objects.create(
@@ -377,10 +377,10 @@ def test_bookable_slot_generation_preview_returns_typed_warning_codes():
         first_name="Ewa",
         last_name="Instruktorka",
     )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
 
@@ -509,11 +509,7 @@ def test_bookable_slot_generation_preview_api_returns_preview_without_saving_slo
         instructor_end=time(12, 0),
     )
     manager = create_user("slot-generator-preview-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -574,10 +570,10 @@ def test_bookable_slot_generation_preview_api_rejects_other_instructor():
         weekday=target_date.weekday(),
     )
     other_user = create_user("slot-generator-other-instructor@example.com")
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=other_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_instructor = create_membership(
+        other_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(instructor.user)
@@ -845,10 +841,10 @@ def test_bookable_slot_generation_commit_api_rejects_other_instructor():
         weekday=target_date.weekday(),
     )
     other_user = create_user("slot-generator-commit-other-instructor@example.com")
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=other_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_instructor = create_membership(
+        other_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(instructor.user)
@@ -968,11 +964,7 @@ def test_manager_can_update_instructor_bookable_slot_generation_preferences():
         weekday=target_date.weekday(),
     )
     manager = create_user("slot-generator-preferences-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.patch(
@@ -995,10 +987,10 @@ def test_instructor_cannot_update_other_instructor_generation_preferences():
         weekday=target_date.weekday(),
     )
     other_user = create_user("slot-generator-preferences-other@example.com")
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=other_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_instructor = create_membership(
+        other_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(instructor.user)

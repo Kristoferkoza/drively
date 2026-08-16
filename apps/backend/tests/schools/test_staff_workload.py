@@ -8,13 +8,13 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
-    SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.staff_workload import week_start_for
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_membership,
     create_school,
     create_user,
     create_weekly_availability,
@@ -33,11 +33,11 @@ def _make_instructor(school, *, active_students_count=3, categories=None):
     instructor_user = create_user(
         "workload-instructor@example.com", first_name="Adam", last_name="Instruktor"
     )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=categories or ["B"],
     )
     # The queue count is derived from the assignments themselves, so the
@@ -57,12 +57,7 @@ def _make_instructor(school, *, active_students_count=3, categories=None):
 
 def _make_manager(school):
     manager = create_user("workload-manager@example.com")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        position="Manager",
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
     return manager
 
 
@@ -165,11 +160,7 @@ def test_workload_defaults_to_the_current_week_when_no_param_given():
 def test_workload_requires_staff_view_permission():
     school = create_school()
     user = create_user("workload-no-access@example.com")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewLessons": True},
-    )
+    create_membership(user, school, {"canViewLessons": True})
     client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/workload/")

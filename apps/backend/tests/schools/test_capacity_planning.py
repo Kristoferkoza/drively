@@ -16,8 +16,6 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
-    SchoolStaffMembership,
-    SchoolVehicle,
     SchoolVehicleStatus,
 )
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
@@ -29,7 +27,13 @@ from apps.schools.selectors.capacity_planning import (
 )
 from apps.schools.selectors.staff_workload import week_start_for
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -41,11 +45,11 @@ _counter = {"n": 0}
 def _instructor(school, *, categories=("B",), hours_per_week=10):
     _counter["n"] += 1
     index = _counter["n"]
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(f"cap-instructor-{index}@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user(f"cap-instructor-{index}@example.com"),
+        school,
+        {"canViewStudents": True},
         position="Instruktor",
-        permissions={"canViewStudents": True},
         categories=list(categories),
     )
     if hours_per_week:
@@ -62,11 +66,11 @@ def _instructor(school, *, categories=("B",), hours_per_week=10):
 
 
 def _owner(school):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(f"cap-owner-{school.pk}@example.com"),
-        school=school,
+    return create_membership(
+        create_user(f"cap-owner-{school.pk}@example.com"),
+        school,
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
 
@@ -99,13 +103,11 @@ def _lesson(school, enrollment, *, status, days_ago):
 
 def _car(school, *, category="B", status=SchoolVehicleStatus.ACTIVE):
     _counter["n"] += 1
-    return SchoolVehicle.objects.create(
-        school=school,
-        brand="Toyota",
-        model="Yaris",
+    return create_vehicle(
+        school,
+        get_category(category),
         year=2024,
         registration_number=f"KR{_counter['n']:05d}",
-        license_category=get_category(category),
         status=status,
     )
 
@@ -360,11 +362,11 @@ def test_the_endpoint_answers_for_a_member_of_the_school(school):
 
 def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
     outsider = create_user("cap-outsider@example.com")
-    SchoolStaffMembership.objects.create(
-        user=outsider,
-        school=create_school("OSK Cudza"),
+    create_membership(
+        outsider,
+        create_school("OSK Cudza"),
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(outsider)

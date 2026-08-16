@@ -34,13 +34,17 @@ from apps.schools.models import (
     CourseDocumentStatus,
     CourseDocumentType,
     CourseEnrollment,
-    SchoolStaffMembership,
     StudentLead,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.document_retention import purge_expired_document_attachments
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
 
 pytestmark = [
     pytest.mark.django_db,
@@ -121,11 +125,7 @@ class World:
 
     def manager_client(self, school, email):
         user = create_user(email)
-        SchoolStaffMembership.objects.create(
-            user=user,
-            school=school,
-            permissions=MANAGER_WORK_PERMISSIONS,
-        )
+        create_membership(user, school, MANAGER_WORK_PERMISSIONS)
         return authenticated_client(user)
 
     def student_client(self):

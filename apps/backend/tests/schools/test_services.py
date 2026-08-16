@@ -5,11 +5,15 @@ from apps.schools.models import (
     SchoolServiceFulfillmentType,
     SchoolServicePurchaseContext,
     SchoolServiceType,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -18,11 +22,7 @@ def test_school_services_can_be_listed_by_pricing_staff():
     user = create_user("services-view@example.com")
     school = create_school("OSK Usługi")
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        permissions={"canViewPricing": True},
-    )
+    create_membership(user, school, {"canViewPricing": True})
     service = SchoolService.objects.create(
         school=school,
         name="Jazda doszkalająca B",
@@ -62,16 +62,8 @@ def test_school_service_crud_requires_management_permission():
     manager = create_user("services-manager@example.com")
     viewer = create_user("services-viewer@example.com")
     school = create_school("OSK Usługi CRUD")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    SchoolStaffMembership.objects.create(
-        user=viewer,
-        school=school,
-        permissions={"canViewPricing": True},
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(viewer, school, {"canViewPricing": True})
 
     client = authenticated_client(viewer)
     forbidden_response = client.post(
@@ -140,11 +132,7 @@ def test_school_service_crud_requires_management_permission():
 def test_school_service_validation_rejects_hidden_or_inconsistent_service():
     manager = create_user("services-validation@example.com")
     school = create_school("OSK Walidacja Usług")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     hidden_response = client.post(
@@ -248,11 +236,7 @@ def test_school_service_validation_rejects_hidden_or_inconsistent_service():
 def test_school_service_discount_rules_are_saved_in_deterministic_order():
     manager = create_user("services-discounts-order@example.com")
     school = create_school("OSK Kolejność Rabatów")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(

@@ -22,10 +22,10 @@ from apps.schools.models import (
     SchoolServiceFulfillmentType,
     SchoolServiceOrder,
     SchoolServiceType,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
+from tests.helpers.schools import create_membership
 
 pytestmark = pytest.mark.django_db
 
@@ -64,16 +64,16 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
         theory_hours=30,
         practice_hours=30,
     )
-    instructor = SchoolStaffMembership.objects.create(
-        user=django_user_model.objects.create_user(
+    instructor = create_membership(
+        django_user_model.objects.create_user(
             email="checkout-instructor@example.com",
             password="testpass123",
             birth_date=timezone.datetime(1990, 1, 1).date(),
             first_name="Anna",
             last_name="Instruktor",
         ),
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
 

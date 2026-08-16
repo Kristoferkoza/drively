@@ -10,24 +10,28 @@ import pytest
 from django.core.management import call_command
 from django.utils import timezone
 
-from apps.schools.models import CourseEnrollment, SchoolStaffMembership
+from apps.schools.models import CourseEnrollment
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.weekly_analytics_report import (
     notify_school_weekly_reports,
     week_start,
 )
 from apps.users.models.notifications import UserNotification, UserNotificationType
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
 
 def _manager(school, email="report-owner@example.com", permissions=None):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(email),
-        school=school,
+    return create_membership(
+        create_user(email),
+        school,
+        permissions or OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=permissions or OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
 
@@ -76,11 +80,11 @@ def test_a_second_run_in_the_same_week_sends_nothing():
 
 def test_an_instructor_speaks_for_a_room_and_gets_nothing():
     school = create_school("OSK Raport")
-    instructor = SchoolStaffMembership.objects.create(
-        user=create_user("report-instructor@example.com"),
-        school=school,
+    instructor = create_membership(
+        create_user("report-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
 

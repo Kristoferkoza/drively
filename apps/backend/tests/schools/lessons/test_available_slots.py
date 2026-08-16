@@ -8,14 +8,14 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     create_weekly_availability,
     get_category,
     get_next_available_lesson_start,
@@ -31,15 +31,11 @@ def _create_slot_fixture():
     school = create_school("OSK Sloty Lekcji")
     create_weekly_availability(school, start=time(9, 0), end=time(14, 0))
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(
@@ -48,13 +44,7 @@ def _create_slot_fixture():
         start=time(9, 0),
         end=time(14, 0),
     )
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, category)
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -123,10 +113,10 @@ def test_school_lesson_available_slots_skip_scheduled_vehicle_lessons_when_vehic
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=create_user("slot-vehicle-instructor@example.com"),
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_instructor = create_membership(
+        create_user("slot-vehicle-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(
@@ -190,10 +180,10 @@ def test_school_lesson_available_slots_skip_scheduled_student_lessons_when_sourc
     manager, _instructor_user, school, enrollment, instructor, vehicle, category = (
         _create_slot_fixture()
     )
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=create_user("slot-student-instructor@example.com"),
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_instructor = create_membership(
+        create_user("slot-student-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(
@@ -292,25 +282,15 @@ def test_school_lesson_available_slots_ignore_school_hours():
     # School hours 09:00-14:00, instructor available wider 09:00-18:00.
     create_weekly_availability(school, start=time(9, 0), end=time(14, 0))
     category = get_category("B")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    instructor = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, instructor, start=time(9, 0), end=time(18, 0))
-    SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    create_vehicle(school, category)
     CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -343,10 +323,10 @@ def test_instructor_can_only_fetch_own_available_slots_without_lesson_management
     _manager, instructor_user, school, _enrollment, instructor, _vehicle, _category = (
         _create_slot_fixture()
     )
-    other_instructor = SchoolStaffMembership.objects.create(
-        user=create_user("slot-other-instructor@example.com"),
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
+    other_instructor = create_membership(
+        create_user("slot-other-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, other_instructor)

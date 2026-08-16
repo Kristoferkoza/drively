@@ -21,11 +21,14 @@ from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     FunnelEvent,
     SchoolCourseOffer,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -95,11 +98,11 @@ def walk_the_public_funnel(school, session=SESSION):
 
 
 def read_report(school):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(f"lejek-{school.pk}@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user(f"lejek-{school.pk}@example.com"),
+        school,
+        MANAGER_WORK_PERMISSIONS,
         position="office",
-        permissions=MANAGER_WORK_PERMISSIONS,
     )
     client = authenticated_client(membership.user)
     response = client.get(REPORT_URL.format(uuid=school.uuid))

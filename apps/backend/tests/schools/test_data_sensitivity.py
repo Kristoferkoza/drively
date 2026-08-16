@@ -26,7 +26,11 @@ from apps.schools.sensitivity import (
     get_model_sensitivity,
     readable_fields,
 )
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -36,10 +40,10 @@ _sequence = count()
 
 def _membership(permissions, **attributes):
     unique = next(_sequence)
-    return SchoolStaffMembership.objects.create(
-        user=create_user(f"sensitivity-{unique}@example.com"),
-        school=create_school(f"OSK Klasyfikacja {unique}"),
-        permissions=permissions,
+    return create_membership(
+        create_user(f"sensitivity-{unique}@example.com"),
+        create_school(f"OSK Klasyfikacja {unique}"),
+        permissions,
         **attributes,
     )
 

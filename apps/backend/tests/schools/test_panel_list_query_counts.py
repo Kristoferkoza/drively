@@ -34,7 +34,13 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -47,13 +53,13 @@ def panel():
     """A school, an owner who can see everything, and a client acting as them."""
     school = create_school("OSK Zapytania")
     owner = create_user("owner-queries@example.com", first_name="Ola", last_name="Wlascicielka")
-    SchoolStaffMembership.objects.create(
-        user=owner,
-        school=school,
+    # Owner set alone: dict | dict lets the right operand win, so merging the
+    # instructor set on top switched the finance permissions back off.
+    create_membership(
+        owner,
+        school,
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        # Owner set alone: dict | dict lets the right operand win, so merging the
-        # instructor set on top switched the finance permissions back off.
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(owner)
@@ -78,11 +84,11 @@ def _add_students(school, count, offset=0):
 def _add_staff(school, count, offset=0):
     for index in range(offset, offset + count):
         user = create_user(f"instructor-{index}@example.com", first_name=f"Instruktor{index}")
-        SchoolStaffMembership.objects.create(
-            user=user,
-            school=school,
+        create_membership(
+            user,
+            school,
+            INSTRUCTOR_WORK_PERMISSIONS,
             position="Instruktor",
-            permissions=INSTRUCTOR_WORK_PERMISSIONS,
             categories=["B"],
         )
 
@@ -90,12 +96,9 @@ def _add_staff(school, count, offset=0):
 def _add_lessons(school, count, offset=0):
     category = get_category("B")
     instructor = SchoolStaffMembership.objects.filter(school=school).first()
-    vehicle = SchoolVehicle.objects.filter(school=school).first() or SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
+    vehicle = SchoolVehicle.objects.filter(school=school).first() or create_vehicle(
+        school,
+        category,
     )
     enrollment = CourseEnrollment.objects.filter(school=school).first()
     start = timezone.now() + timedelta(days=1)

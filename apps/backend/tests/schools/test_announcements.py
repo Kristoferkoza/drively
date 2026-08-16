@@ -1,9 +1,13 @@
 import pytest
 
-from apps.schools.models import SchoolAnnouncement, SchoolStaffMembership
+from apps.schools.models import SchoolAnnouncement
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -11,11 +15,7 @@ pytestmark = pytest.mark.django_db
 def test_school_announcements_can_be_listed_by_staff_member():
     author = create_user("ann-author@example.com", first_name="Anna", last_name="Admin")
     school = create_school("OSK Ogłoszenia")
-    SchoolStaffMembership.objects.create(
-        user=author,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
+    create_membership(author, school, MANAGER_WORK_PERMISSIONS)
     announcement = SchoolAnnouncement.objects.create(
         school=school,
         author=author,
@@ -40,16 +40,8 @@ def test_school_announcement_crud_requires_manage_permission():
     manager = create_user("ann-manager@example.com")
     instructor = create_user("ann-instructor@example.com")
     school = create_school("OSK CRUD Ogłoszeń")
-    SchoolStaffMembership.objects.create(
-        user=manager,
-        school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
-    )
-    SchoolStaffMembership.objects.create(
-        user=instructor,
-        school=school,
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
-    )
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
 
     client = authenticated_client(instructor)
     forbidden_response = client.post(

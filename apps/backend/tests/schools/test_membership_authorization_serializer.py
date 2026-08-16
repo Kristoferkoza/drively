@@ -21,7 +21,11 @@ from apps.schools.serializers.membership import (
     SchoolMembershipDetailSerializer,
     SchoolMembershipSerializer,
 )
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 # permission map -> expected Polish role label. Mirrors the web heuristic
 # getMembershipAccessLabel (work-permissions/utils.ts); the web test pins the
@@ -107,12 +111,11 @@ def test_membership_serializer_emits_the_module_registry():
 
 
 def _membership(permissions, email="session-authz@example.com"):
-    from apps.schools.models import SchoolStaffMembership
 
-    return SchoolStaffMembership.objects.create(
-        user=create_user(email),
-        school=create_school("OSK Authz"),
-        permissions=permissions,
+    return create_membership(
+        create_user(email),
+        create_school("OSK Authz"),
+        permissions,
     )
 
 

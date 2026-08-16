@@ -15,17 +15,21 @@ import pytest
 from apps.schools.models import CourseEnrollment, SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.selectors.staff_counts import with_active_students_count
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
 
 def _instructor(school):
-    return SchoolStaffMembership.objects.create(
-        user=create_user("counted-instructor@example.com", first_name="Adam", last_name="I"),
-        school=school,
+    return create_membership(
+        create_user("counted-instructor@example.com", first_name="Adam", last_name="I"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
         all_branches=True,
     )
@@ -80,11 +84,11 @@ def test_inactive_and_closed_courses_do_not_count():
 def test_another_instructors_students_do_not_count():
     school = create_school("OSK Licznik Cudzy")
     instructor = _instructor(school)
-    other = SchoolStaffMembership.objects.create(
-        user=create_user("other-instructor@example.com", first_name="Ewa", last_name="I"),
-        school=school,
+    other = create_membership(
+        create_user("other-instructor@example.com", first_name="Ewa", last_name="I"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
         all_branches=True,
     )

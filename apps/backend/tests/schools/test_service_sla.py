@@ -22,7 +22,6 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     LessonOfficialEntry,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.service_sla import (
@@ -32,7 +31,12 @@ from apps.schools.selectors.service_sla import (
     resolve_window_days,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -437,11 +441,11 @@ def test_a_school_with_nothing_to_measure_says_so(school):
 
 def test_the_endpoint_answers_for_a_member_of_the_school(school):
     owner = create_user("sla-owner@example.com")
-    SchoolStaffMembership.objects.create(
-        user=owner,
-        school=school,
+    create_membership(
+        owner,
+        school,
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     _enroll(school, created_at=NOW - timedelta(days=2))
@@ -459,11 +463,11 @@ def test_the_endpoint_answers_for_a_member_of_the_school(school):
 
 def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
     outsider = create_user("sla-outsider@example.com")
-    SchoolStaffMembership.objects.create(
-        user=outsider,
-        school=create_school("OSK Cudza"),
+    create_membership(
+        outsider,
+        create_school("OSK Cudza"),
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(outsider)

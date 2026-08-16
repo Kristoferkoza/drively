@@ -14,15 +14,19 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user, get_category
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    create_vehicle,
+    get_category,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -30,11 +34,11 @@ SETTLEMENTS_URL = "/api/v1/schools/memberships/{uuid}/instructor-settlements/"
 
 
 def _staff(school, slug, permissions, **extra):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(f"settle-{slug}-{school.pk}@example.com", **extra),
-        school=school,
+    return create_membership(
+        create_user(f"settle-{slug}-{school.pk}@example.com", **extra),
+        school,
+        permissions,
         position=slug,
-        permissions=permissions,
         categories=["B"],
     )
 
@@ -53,13 +57,7 @@ def _completed_lesson(school, instructor, *, hours=2, slug="a", days_ago=1):
         status="ACTIVE",
         started_at=timezone.localdate(),
     )
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=get_category("B"),
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, get_category("B"))
     starts_at = timezone.now() - timedelta(days=days_ago)
     return DrivingLesson.objects.create(
         school=school,

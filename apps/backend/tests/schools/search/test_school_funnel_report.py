@@ -17,7 +17,6 @@ from apps.schools.models import (
     FunnelEvent,
     FunnelEventType,
     SchoolCourseOffer,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.funnel_events import record_funnel_event
@@ -26,7 +25,11 @@ from apps.schools.services.funnel_retention import (
     purge_expired_funnel_events,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -35,11 +38,11 @@ EVENTS_URL = "/api/v1/schools/public/funnel-events/"
 
 
 def _panel_client(school, slug, permissions):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(f"funnel-{slug}-{school.pk}@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user(f"funnel-{slug}-{school.pk}@example.com"),
+        school,
+        permissions,
         position=slug,
-        permissions=permissions,
     )
     client = authenticated_client(membership.user)
     return client, membership

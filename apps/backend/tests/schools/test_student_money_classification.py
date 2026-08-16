@@ -16,13 +16,17 @@ from datetime import date
 import pytest
 from django.utils import timezone
 
-from apps.schools.models import CourseEnrollment, CoursePayment, SchoolStaffMembership
+from apps.schools.models import CourseEnrollment, CoursePayment
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -54,9 +58,7 @@ def school_with_paid_student():
 
 
 def _roster(school, permissions, email, *, assign_to_enrollment=False):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(email), school=school, permissions=permissions
-    )
+    membership = create_membership(create_user(email), school, permissions)
     if assign_to_enrollment:
         CourseEnrollment.objects.filter(school=school).update(assigned_instructor=membership)
     client = authenticated_client(membership.user)

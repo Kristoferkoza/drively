@@ -16,8 +16,6 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -27,8 +25,10 @@ from apps.schools.permissions import (
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     get_category,
     get_next_available_lesson_start,
 )
@@ -44,21 +44,21 @@ def _detail(user, school, lesson):
 
 
 def _manager(school, email="lesson-detail-manager@example.com"):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(email),
-        school=school,
+    return create_membership(
+        create_user(email),
+        school,
+        MANAGER_WORK_PERMISSIONS,
         position="Manager",
-        permissions=MANAGER_WORK_PERMISSIONS,
     )
 
 
 def _second_instructor_lesson(school):
     """A lesson taught by a different instructor of the same school."""
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user("lesson-detail-other@example.com", last_name="Drugi"),
-        school=school,
+    membership = create_membership(
+        create_user("lesson-detail-other@example.com", last_name="Drugi"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     student = create_user("lesson-detail-other-student@example.com", last_name="Nowak")
@@ -72,13 +72,7 @@ def _second_instructor_lesson(school):
         practice_done=Decimal("5.00"),
         practice_required=Decimal("30.00"),
     )
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=get_category("B"),
-        brand="Skoda",
-        model="Fabia",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, get_category("B"), brand="Skoda", model="Fabia")
     starts_at = get_next_available_lesson_start() + timedelta(days=1)
     return DrivingLesson.objects.create(
         enrollment=enrollment,
@@ -140,11 +134,11 @@ def test_lesson_of_another_school_is_not_reachable():
 
 def test_membership_without_lesson_view_permission_is_rejected():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
-    clerk = SchoolStaffMembership.objects.create(
-        user=create_user("lesson-detail-clerk@example.com"),
-        school=school,
+    clerk = create_membership(
+        create_user("lesson-detail-clerk@example.com"),
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canViewStaff": True},
         position="Recepcja",
-        permissions={**EMPTY_WORK_PERMISSIONS, "canViewStaff": True},
     )
 
     response = _detail(clerk.user, school, lesson)

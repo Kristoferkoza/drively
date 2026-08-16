@@ -16,13 +16,13 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.schools import (
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     create_weekly_availability,
     get_category,
     get_next_available_lesson_start,
@@ -54,11 +54,11 @@ def instructor_user():
 @pytest.fixture()
 def instructor_membership(school, instructor_user):
     """Instructor membership with individual availability Mon-Fri 08:00-20:00."""
-    membership = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    membership = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, membership)
@@ -73,11 +73,11 @@ def staff_membership(school, instructor_user):
     when we reference the same instructor in lesson payloads.  The membership
     has both manager and instructor permissions.
     """
-    membership = SchoolStaffMembership.objects.create(
-        user=instructor_user,
-        school=school,
+    membership = create_membership(
+        instructor_user,
+        school,
+        MANAGER_WORK_PERMISSIONS | INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor / Manager",
-        permissions=MANAGER_WORK_PERMISSIONS | INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, membership)
@@ -87,13 +87,7 @@ def staff_membership(school, instructor_user):
 @pytest.fixture()
 def vehicle(school):
     category = get_category("B")
-    return SchoolVehicle.objects.create(
-        school=school,
-        license_category=category,
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    return create_vehicle(school, category)
 
 
 @pytest.fixture()

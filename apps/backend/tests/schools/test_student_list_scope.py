@@ -15,8 +15,6 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolStaffMembership,
-    SchoolVehicle,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -25,8 +23,10 @@ from apps.schools.permissions import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_membership,
     create_school,
     create_user,
+    create_vehicle,
     get_category,
     get_next_available_lesson_start,
 )
@@ -39,11 +39,11 @@ WAITING_URL = "/api/v1/schools/memberships/{uuid}/students/waiting-instructor/"
 
 
 def _instructor(school, slug, *, branch=None):
-    return SchoolStaffMembership.objects.create(
-        user=create_user(f"instructor-{slug}@example.com", first_name="Inst", last_name=slug),
-        school=school,
+    return create_membership(
+        create_user(f"instructor-{slug}@example.com", first_name="Inst", last_name=slug),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
         position="Instruktor",
-        permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
         all_branches=branch is None,
     )
@@ -65,11 +65,11 @@ def _enrollment(school, slug, last_name, *, instructor=None, branch=None):
 
 
 def _staff(school, slug, permissions, *, branches=()):
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user(f"{slug}@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user(f"{slug}@example.com"),
+        school,
+        permissions,
         position=slug,
-        permissions=permissions,
         all_branches=not branches,
     )
     if branches:
@@ -161,13 +161,7 @@ def test_instructor_standing_in_for_a_colleague_sees_that_student():
     instructor_a = _instructor(school, "a")
     instructor_b = _instructor(school, "b")
     enrollment = _enrollment(school, "b", "Nowak", instructor=instructor_b)
-    vehicle = SchoolVehicle.objects.create(
-        school=school,
-        license_category=get_category("B"),
-        brand="Toyota",
-        model="Yaris",
-        year=2025,
-    )
+    vehicle = create_vehicle(school, get_category("B"))
     starts_at = get_next_available_lesson_start()
     DrivingLesson.objects.create(
         enrollment=enrollment,

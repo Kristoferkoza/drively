@@ -2,9 +2,13 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
-from apps.schools.models import Branch, SchoolStaffMembership
+from apps.schools.models import Branch
 from apps.schools.services.branches import DEFAULT_BRANCH_NAME, ensure_default_branch
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -51,11 +55,7 @@ def test_membership_defaults_to_all_branches_fail_closed():
     user = create_user("branch-scope@example.com")
     school = create_school("OSK Scope")
 
-    membership = SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
-        position="Instruktor",
-    )
+    membership = create_membership(user, school, {}, position="Instruktor")
 
     assert membership.all_branches is True
     assert list(membership.branches.all()) == []
@@ -67,9 +67,10 @@ def test_membership_can_be_scoped_to_specific_branches():
     default_branch = ensure_default_branch(school)
     second_branch = Branch.objects.create(school=school, name="Oddział Podgórze")
 
-    membership = SchoolStaffMembership.objects.create(
-        user=user,
-        school=school,
+    membership = create_membership(
+        user,
+        school,
+        {},
         position="Sekretariat",
         all_branches=False,
     )
@@ -86,9 +87,10 @@ def test_membership_cannot_be_scoped_to_another_schools_branch():
     school = create_school("OSK Tenant A")
     other_school = create_school("OSK Tenant B")
     other_branch = ensure_default_branch(other_school)
-    membership = SchoolStaffMembership.objects.create(
-        user=create_user("cross-tenant-branch@example.com"),
-        school=school,
+    membership = create_membership(
+        create_user("cross-tenant-branch@example.com"),
+        school,
+        {},
         position="Sekretariat",
         all_branches=False,
     )

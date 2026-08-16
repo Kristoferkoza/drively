@@ -29,7 +29,6 @@ from apps.schools.models import (
     CoursePayment,
     CoursePaymentStatus,
     CourseRequirementStatus,
-    SchoolStaffMembership,
 )
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.student_pipeline import (
@@ -42,7 +41,11 @@ from apps.schools.selectors.student_pipeline import (
     resolve_stage_code,
 )
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -432,11 +435,11 @@ def test_the_report_does_not_grow_a_query_per_course(school):
 
 def test_the_endpoint_answers_for_a_member_of_the_school(school):
     owner = create_user("pipeline-owner@example.com")
-    SchoolStaffMembership.objects.create(
-        user=owner,
-        school=school,
+    create_membership(
+        owner,
+        school,
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     _enroll(school, practice_done=Decimal("12.00"))
@@ -452,11 +455,11 @@ def test_the_endpoint_answers_for_a_member_of_the_school(school):
 
 def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
     outsider = create_user("pipeline-outsider@example.com")
-    SchoolStaffMembership.objects.create(
-        user=outsider,
-        school=create_school("OSK Cudza"),
+    create_membership(
+        outsider,
+        create_school("OSK Cudza"),
+        OWNER_WORK_PERMISSIONS,
         position="Właścicielka",
-        permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     client = authenticated_client(outsider)
