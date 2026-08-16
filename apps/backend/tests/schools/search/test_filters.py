@@ -7,6 +7,7 @@ from apps.schools.models import (
     DrivingSchool,
     SchoolCourseOffer,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.school_search import create_practical_exam_results
 from tests.helpers.schools import give_public_reviews
 
@@ -154,8 +155,7 @@ def test_public_school_search_filters_courses_available_for_current_user(
         birth_date=timezone.localdate(),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=adult_user)
+    client = authenticated_client(adult_user)
     adult_response = client.get(
         "/api/v1/schools/search/",
         {"category": "B", "availableNow": "true"},
@@ -196,8 +196,7 @@ def test_public_school_detail_marks_unavailable_course_offers_for_user(
         base_price=3900,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.get(f"/api/v1/schools/public/{school.uuid}/")
 
     assert response.status_code == 200

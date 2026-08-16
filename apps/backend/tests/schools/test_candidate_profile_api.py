@@ -11,6 +11,7 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from apps.schools.models import CandidateProfile, CandidateProfileStatus
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_user
 
 LIST_URL = "/api/v1/schools/my-candidate-profiles/"
@@ -18,9 +19,7 @@ DETAIL_URL = "/api/v1/schools/my-candidate-profiles/{category}/"
 
 
 def _client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
+    return authenticated_client(user)
 
 
 @pytest.mark.django_db

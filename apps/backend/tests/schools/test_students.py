@@ -2,7 +2,6 @@ from datetime import date, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseDocument,
@@ -24,6 +23,7 @@ from apps.schools.permissions import (
     MANAGER_WORK_PERMISSIONS,
 )
 from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -78,8 +78,7 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
         ends_at=timezone.now() - timedelta(days=1, minutes=-90),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/")
 
@@ -147,8 +146,7 @@ def test_school_students_list_supports_filters_and_pagination():
         status="FAILED",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/students/",
@@ -241,8 +239,7 @@ def test_school_waiting_instructor_list_returns_queue_context():
         created_by=manager,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/waiting-instructor/")
 
@@ -358,8 +355,7 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
         started_at=date(2026, 1, 2),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/students/"
@@ -418,8 +414,7 @@ def test_school_student_detail_returns_recent_lessons():
         ends_at=timezone.now() + timedelta(days=1, minutes=90),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
 
@@ -493,8 +488,7 @@ def test_school_student_detail_returns_practice_balance():
         hours_forfeited=True,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
 
@@ -548,8 +542,7 @@ def test_school_can_assign_instructor_to_student_course():
         started_at=date(2026, 1, 10),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/instructor/",
@@ -646,8 +639,7 @@ def test_school_can_track_instructor_change_and_unassignment_history():
         started_at=date(2026, 1, 10),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     change_response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/instructor/",
@@ -715,8 +707,7 @@ def test_school_can_create_instructor_assignment_proposal():
         started_at=date(2026, 1, 10),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     proposal_url = (
         f"/api/v1/schools/memberships/{school.uuid}/students/"
@@ -789,8 +780,7 @@ def test_school_can_cancel_instructor_assignment_proposal():
         expires_at=timezone.now() + timedelta(days=3),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     cancel_url = (
         f"/api/v1/schools/memberships/{school.uuid}/students/"
@@ -852,8 +842,7 @@ def test_school_rejects_second_pending_instructor_assignment_proposal():
         expires_at=timezone.now() + timedelta(days=3),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     proposal_url = (
         f"/api/v1/schools/memberships/{school.uuid}/students/"
@@ -913,8 +902,7 @@ def test_school_can_create_new_proposal_after_previous_one_expired():
         expires_at=timezone.now() - timedelta(hours=1),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         (
@@ -979,8 +967,7 @@ def test_school_student_instructor_assignment_rejects_wrong_category():
         started_at=date(2026, 1, 10),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/instructor/",
@@ -1080,8 +1067,7 @@ def test_school_student_detail_returns_operational_timeline():
         updated_by=manager,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
 
@@ -1190,8 +1176,7 @@ def test_school_student_detail_returns_operational_risks():
         ends_at=timezone.now() - timedelta(days=1, minutes=-90),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
 
@@ -1213,8 +1198,7 @@ def test_school_students_require_student_view_permission():
         school=school,
         permissions={"canViewStaff": True},
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/")
 

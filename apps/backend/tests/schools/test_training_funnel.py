@@ -9,7 +9,6 @@ from datetime import date, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
@@ -26,6 +25,7 @@ from apps.schools.models import (
     StudentLead,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -40,9 +40,7 @@ def _panel_client(school):
         position="office",
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
-    return client
+    return authenticated_client(membership.user)
 
 
 def _enroll(school, email, **overrides):

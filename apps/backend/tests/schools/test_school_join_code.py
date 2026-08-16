@@ -20,6 +20,7 @@ from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -34,9 +35,7 @@ def _manager_client(school, permissions=MANAGER_WORK_PERMISSIONS):
         school=school,
         permissions=permissions,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
-    return client
+    return authenticated_client(manager)
 
 
 _joiners = count()

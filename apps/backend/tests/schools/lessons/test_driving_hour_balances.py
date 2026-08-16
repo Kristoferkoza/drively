@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     DrivingHourBalance,
@@ -90,8 +89,7 @@ def test_school_can_schedule_lesson_from_driving_hour_balance():
         create_standalone_balance_fixture(quantity=4)
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
@@ -139,8 +137,7 @@ def test_standalone_lesson_completion_consumes_driving_hour_balance():
         ends_at=starts_at + timedelta(minutes=90),
         practice_units=2,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/"
@@ -170,8 +167,7 @@ def test_school_lesson_schedule_rejects_overbooking_driving_hour_balance():
         practice_units=1,
     )
     second_start = get_next_available_lesson_start(days_ahead=3)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
@@ -209,8 +205,7 @@ def test_my_upcoming_lessons_include_standalone_balance_lessons():
         ends_at=starts_at + timedelta(minutes=90),
         practice_units=1,
     )
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.get("/api/v1/schools/my-lessons/upcoming/")
 

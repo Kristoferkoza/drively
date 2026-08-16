@@ -2,7 +2,6 @@ from datetime import date, datetime, time, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -21,6 +20,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationPreferences
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_school,
     create_user,
@@ -63,8 +63,7 @@ def test_dashboard_nav_state_reflects_user_school_and_course_data():
         message="To powiadomienie nie powinno zwiększać licznika.",
         read_at=timezone.now(),
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/dashboard/nav/")
 
@@ -171,8 +170,7 @@ def test_school_dashboard_returns_card_data_for_manager():
         accepts_enrollments=False,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
 
@@ -288,8 +286,7 @@ def test_school_dashboard_returns_tomorrow_lessons_for_school_team():
         ends_at=day_after_tomorrow_at_9 + timedelta(minutes=90),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
 
@@ -366,8 +363,7 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
         started_at=timezone.localdate() - timedelta(days=12),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
 
@@ -409,8 +405,7 @@ def test_dashboard_waiting_count_is_the_real_total_not_the_capped_preview():
             started_at=timezone.localdate() - timedelta(days=index + 1),
         )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
 
@@ -487,8 +482,7 @@ def test_school_dashboard_returns_students_without_first_lesson():
         started_at=timezone.localdate() - timedelta(days=6),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
 
@@ -601,8 +595,7 @@ def test_school_dashboard_returns_pending_instructor_proposals():
         expires_at=timezone.now() - timedelta(hours=1),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
 
@@ -709,8 +702,7 @@ def test_school_dashboard_returns_instructor_today_lessons():
         ends_at=today_at_10 + timedelta(minutes=90),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=instructor)
+    client = authenticated_client(instructor)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
 
@@ -743,8 +735,7 @@ def test_school_dashboard_returns_instructor_today_lessons():
 def test_school_dashboard_requires_school_membership():
     user = create_user("dashboard-outside@example.com")
     school = create_school("OSK Dashboard Private")
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
 
@@ -767,8 +758,7 @@ def test_school_dashboard_includes_announcement_preview():
         pinned=True,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
 

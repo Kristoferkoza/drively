@@ -5,11 +5,11 @@ from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from PIL import Image
-from rest_framework.test import APIClient
 
 from apps.common.image_uploads import SCHOOL_COVER_UPLOAD
 from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -24,8 +24,7 @@ def test_school_settings_can_be_read_by_settings_viewer():
         permissions={"canViewSchoolSettings": True},
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/settings/")
 
@@ -46,8 +45,7 @@ def test_school_settings_update_requires_edit_permission():
         permissions={"canViewSchoolSettings": True},
     )
 
-    client = APIClient()
-    client.force_authenticate(user=viewer)
+    client = authenticated_client(viewer)
 
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/settings/",
@@ -69,8 +67,7 @@ def test_school_settings_can_be_updated_by_settings_manager():
         permissions=MANAGER_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/settings/",
@@ -117,8 +114,7 @@ def test_school_settings_expose_and_update_cancellation_policy_hours():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     settings_url = f"/api/v1/schools/memberships/{school.uuid}/settings/"
 
     read_response = client.get(settings_url)
@@ -158,8 +154,7 @@ def test_school_cover_image_can_be_uploaded_by_settings_manager():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/settings/cover-image/",
@@ -185,8 +180,7 @@ def test_school_logo_can_be_uploaded_by_settings_manager():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/settings/logo/",
@@ -213,8 +207,7 @@ def test_school_media_upload_requires_edit_permission():
         school=school,
         permissions={"canViewSchoolSettings": True},
     )
-    client = APIClient()
-    client.force_authenticate(user=viewer)
+    client = authenticated_client(viewer)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/settings/logo/",
@@ -237,8 +230,7 @@ def test_school_cover_upload_rejects_oversized_file():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/settings/cover-image/",
@@ -266,8 +258,7 @@ def test_school_logo_upload_rejects_corrupted_image():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/settings/logo/",
@@ -295,8 +286,7 @@ def test_school_cover_upload_is_limited_to_one_change_per_12_hours():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     first_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/settings/cover-image/",
@@ -337,8 +327,7 @@ def test_media_limits_report_the_same_budget_under_slug_and_uuid():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     upload = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/settings/cover-image/",
@@ -369,8 +358,7 @@ def test_school_logo_can_be_deleted_by_settings_manager():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.delete(f"/api/v1/schools/memberships/{school.uuid}/settings/logo/")
 

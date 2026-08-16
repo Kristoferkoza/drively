@@ -17,7 +17,6 @@ from decimal import Decimal
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -32,6 +31,7 @@ from apps.schools.selectors.receivables_aging import (
     build_receivables_aging,
     resolve_bucket_code,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -234,8 +234,7 @@ def test_the_endpoint_answers_for_a_finance_reader(school):
         categories=["B"],
     )
     _installment(_enroll(school), days_overdue=15, amount=400)
-    client = APIClient()
-    client.force_authenticate(user=owner)
+    client = authenticated_client(owner)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/receivables-aging/")
 
@@ -259,8 +258,7 @@ def test_a_reader_who_may_see_the_roster_but_not_the_money_is_refused(school):
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor)
+    client = authenticated_client(instructor)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/receivables-aging/")
 
@@ -276,8 +274,7 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
         permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/receivables-aging/")
 

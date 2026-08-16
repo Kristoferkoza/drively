@@ -9,7 +9,6 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     Branch,
@@ -24,6 +23,7 @@ from apps.schools.permissions import (
     MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_school,
     create_user,
@@ -78,8 +78,7 @@ def _staff(school, slug, permissions, *, branches=()):
 
 
 def _list_students(user, school):
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     return client.get(STUDENTS_URL.format(uuid=school.uuid))
 
 
@@ -105,8 +104,7 @@ def test_instructor_search_does_not_leak_other_students_pii():
     _enrollment(school, "a", "Kowalski", instructor=instructor_a)
     _enrollment(school, "b", "Nowak", instructor=instructor_b)
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_a.user)
+    client = authenticated_client(instructor_a.user)
     response = client.get(STUDENTS_URL.format(uuid=school.uuid), {"search": "Nowak"})
 
     assert response.status_code == 200
@@ -119,8 +117,7 @@ def test_instructor_cannot_open_other_students_card():
     instructor_b = _instructor(school, "b")
     other = _enrollment(school, "b", "Nowak", instructor=instructor_b)
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_a.user)
+    client = authenticated_client(instructor_a.user)
     response = client.get(
         STUDENT_DETAIL_URL.format(uuid=school.uuid, enrollment=other.uuid),
     )
@@ -215,8 +212,7 @@ def test_instructor_does_not_see_the_unassigned_queue():
     _enrollment(school, "a", "Kowalski", instructor=instructor_a)
     _enrollment(school, "waiting", "Czekajaca")
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_a.user)
+    client = authenticated_client(instructor_a.user)
     response = client.get(WAITING_URL.format(uuid=school.uuid))
 
     assert response.status_code == 200

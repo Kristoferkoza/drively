@@ -2,7 +2,6 @@ from unittest import mock
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.payments.models import PaymentCheckoutSession, PaymentOrder
@@ -26,6 +25,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -77,8 +77,7 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
         categories=["B"],
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
@@ -148,8 +147,7 @@ def test_course_offer_enrollment_uses_selected_theory_mode(django_user_model):
         sort_order=1,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
@@ -198,8 +196,7 @@ def test_course_offer_enrollment_rejects_no_theory_for_theory_variant(
         practice_hours=30,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
@@ -232,8 +229,7 @@ def test_course_offer_enrollment_forces_no_theory_for_practice_only_variant(
         practice_hours=15,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
@@ -280,8 +276,7 @@ def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_
         started_at=timezone.localdate(),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{new_offer.uuid}/enroll/",
         {
@@ -313,8 +308,7 @@ def test_course_offer_enrollment_requires_eligible_user(django_user_model):
         base_price=3900,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
@@ -346,8 +340,7 @@ def test_course_offer_enrollment_rejects_failed_demo_payment(django_user_model):
         base_price=3900,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
@@ -385,8 +378,7 @@ def test_course_offer_enrollment_rolls_back_charge_when_enrollment_fails(
         practice_hours=30,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     client.raise_request_exception = False
 
     with mock.patch(
@@ -435,8 +427,7 @@ def test_course_offer_enrollment_uses_selected_course_variant(django_user_model)
         is_default=False,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
@@ -480,8 +471,7 @@ def test_course_offer_enrollment_allows_be_course_without_existing_b_license(
         practice_hours=15,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
@@ -531,8 +521,7 @@ def test_course_offer_enrollment_accepts_catalog_service_addons(django_user_mode
     )
     service.categories.add(category_b)
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
@@ -645,8 +634,7 @@ def test_course_offer_enrollment_creates_multiple_service_orders_for_addons(
     driving_service.categories.add(category_b)
     medical_service.categories.add(category_b)
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {
@@ -713,8 +701,7 @@ def test_course_offer_enrollment_rejects_unmatched_service_addon_category(
     )
     service.categories.add(category_a)
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.post(
         f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
         {

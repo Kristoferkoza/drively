@@ -2,7 +2,6 @@ from datetime import date, time, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -13,6 +12,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
     create_school,
@@ -94,8 +94,7 @@ def test_my_course_available_slots_include_assigned_instructor_and_vehicle():
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     response = client.get(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
         {
@@ -140,8 +139,7 @@ def test_my_course_bookable_slots_use_instructor_availability_without_school_hou
         start=time(8, 0),
         end=time(9, 0),
     )
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     slots_response = client.get(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
@@ -172,8 +170,7 @@ def test_my_course_lesson_reservation_creates_lesson_and_notifies_people():
         _create_student_booking_fixture()
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/",
         {
@@ -225,8 +222,7 @@ def test_my_course_available_slots_do_not_split_broad_availability_without_booka
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     response = client.get(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
         {
@@ -247,8 +243,7 @@ def test_my_course_lesson_booking_requires_assigned_instructor():
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     response = client.get(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
         {
@@ -269,8 +264,7 @@ def test_my_course_lesson_reservation_respects_course_practice_capacity():
         )
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     slots_response = client.get(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
         {

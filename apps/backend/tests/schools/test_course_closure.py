@@ -10,7 +10,6 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -19,6 +18,7 @@ from apps.schools.models import (
     SchoolVehicle,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_school,
     create_user,
@@ -44,9 +44,7 @@ def _staff(school, slug, permissions):
 
 
 def _client(membership):
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
-    return client
+    return authenticated_client(membership.user)
 
 
 def _enrollment(school, slug="a", *, instructor=None):

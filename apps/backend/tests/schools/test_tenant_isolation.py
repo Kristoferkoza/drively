@@ -15,7 +15,6 @@ endpoint with a uuid that belongs to school B.
 from datetime import date
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseDocument,
@@ -35,6 +34,7 @@ from apps.schools.models import (
     SchoolVehicleStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -55,9 +55,7 @@ def _role_client(school, email, permissions):
         school=school,
         permissions=permissions,
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
+    return authenticated_client(user)
 
 
 # SEC-01 slice 2: the tenant scope must hold for EVERY role, not just a full

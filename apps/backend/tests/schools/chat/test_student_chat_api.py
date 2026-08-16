@@ -1,8 +1,8 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import CourseChatMessage, CourseEnrollmentStatus
 from apps.schools.services.course_chat import send_course_chat_message
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_user
 from tests.schools.lessons.test_student_booking import _create_student_booking_fixture
 
@@ -27,8 +27,7 @@ def _detail_url(enrollment):
 
 def test_student_can_send_message_and_it_persists_in_db():
     student, _school, enrollment, _instructor, *_ = _create_student_booking_fixture()
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.post(_messages_url(enrollment), {"body": "Dzien dobry"}, format="json")
 
@@ -44,8 +43,7 @@ def test_student_can_send_message_and_it_persists_in_db():
 def test_student_can_read_chat_payload():
     student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
     send_course_chat_message(enrollment=enrollment, sender=instructor.user, body="Odpowiedz szkoly")
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.get(_chat_url(enrollment))
 
@@ -60,8 +58,7 @@ def test_student_can_read_chat_payload():
 def test_student_can_mark_chat_read():
     student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
     send_course_chat_message(enrollment=enrollment, sender=instructor.user, body="Odpowiedz szkoly")
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.post(_read_url(enrollment), {}, format="json")
 
@@ -72,8 +69,7 @@ def test_student_can_mark_chat_read():
 
 def test_send_empty_body_returns_400():
     student, _school, enrollment, *_ = _create_student_booking_fixture()
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.post(_messages_url(enrollment), {"body": ""}, format="json")
 
@@ -84,8 +80,7 @@ def test_send_empty_body_returns_400():
 def test_stranger_cannot_access_someone_elses_course_chat():
     _student, _school, enrollment, *_ = _create_student_booking_fixture()
     stranger = create_user("obcy-kursant-chat@example.com")
-    stranger_client = APIClient()
-    stranger_client.force_authenticate(user=stranger)
+    stranger_client = authenticated_client(stranger)
 
     get_response = stranger_client.get(_chat_url(enrollment))
     post_response = stranger_client.post(_messages_url(enrollment), {"body": "Halo"}, format="json")
@@ -98,8 +93,7 @@ def test_inactive_course_blocks_send_but_allows_read():
     student, _school, enrollment, *_ = _create_student_booking_fixture()
     enrollment.status = CourseEnrollmentStatus.INACTIVE
     enrollment.save(update_fields=["status"])
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     post_response = client.post(_messages_url(enrollment), {"body": "Halo"}, format="json")
     get_response = client.get(_chat_url(enrollment))
@@ -111,8 +105,7 @@ def test_inactive_course_blocks_send_but_allows_read():
 
 def test_chat_unread_count_in_course_detail_rises_after_staff_message_and_resets_on_read():
     student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     baseline = client.get(_detail_url(enrollment))
     assert baseline.data["chatUnreadCount"] == 0

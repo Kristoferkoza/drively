@@ -6,11 +6,11 @@ These tests pin the door that opens it, and the two things it must refuse.
 """
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import Branch, SchoolStaffMembership
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -25,8 +25,7 @@ def _setup(permissions=MANAGER_WORK_PERMISSIONS):
         school=school,
         permissions=permissions,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     return client, school
 
 

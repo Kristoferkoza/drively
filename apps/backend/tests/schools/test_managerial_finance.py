@@ -11,7 +11,6 @@ from decimal import Decimal
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.payments.choices import (
     PaymentAccessMode,
@@ -42,6 +41,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.managerial_finance import build_managerial_finance
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -358,8 +358,7 @@ def test_the_endpoint_answers_for_a_finance_reader(school):
         categories=["B"],
     )
     _pay(_enroll(school), amount=2500)
-    client = APIClient()
-    client.force_authenticate(user=owner)
+    client = authenticated_client(owner)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/managerial/")
 
@@ -376,8 +375,7 @@ def test_a_reader_without_the_finance_permission_is_refused(school):
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor)
+    client = authenticated_client(instructor)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/managerial/")
 
@@ -393,8 +391,7 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
         permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/managerial/")
 

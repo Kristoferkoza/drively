@@ -12,7 +12,6 @@ from decimal import Decimal
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -24,6 +23,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -63,9 +63,7 @@ def _enrollment(school, slug, last_name, *, instructor=None):
 
 
 def _client(user):
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
+    return authenticated_client(user)
 
 
 def test_instructor_cannot_read_the_starosta_reports():

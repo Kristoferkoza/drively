@@ -33,6 +33,7 @@ from apps.schools.models import (
     SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -55,8 +56,7 @@ def panel():
         permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=owner)
+    client = authenticated_client(owner)
     return {"school": school, "owner": owner, "client": client}
 
 

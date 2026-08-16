@@ -2,7 +2,6 @@ from datetime import date, time, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -13,6 +12,7 @@ from apps.schools.models import (
     SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_school,
     create_user,
@@ -88,8 +88,7 @@ def test_school_lesson_available_slots_skip_scheduled_instructor_lessons():
         practice_units=1,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/available-slots/",
         {
@@ -154,8 +153,7 @@ def test_school_lesson_available_slots_skip_scheduled_vehicle_lessons_when_vehic
         practice_units=1,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     base_params = {
         "instructorUuid": str(instructor.user.uuid),
         "dateFrom": starts_at.date().isoformat(),
@@ -222,8 +220,7 @@ def test_school_lesson_available_slots_skip_scheduled_student_lessons_when_sourc
         practice_units=1,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     base_params = {
         "instructorUuid": str(instructor.user.uuid),
         "dateFrom": starts_at.date().isoformat(),
@@ -271,8 +268,7 @@ def test_school_lesson_available_slots_respect_instructor_vacation():
         note="Urlop",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/available-slots/",
         {
@@ -325,8 +321,7 @@ def test_school_lesson_available_slots_ignore_school_hours():
     )
     target = get_next_available_lesson_start(days_ahead=2)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/available-slots/",
         {
@@ -357,8 +352,7 @@ def test_instructor_can_only_fetch_own_available_slots_without_lesson_management
     create_weekly_availability(school, other_instructor)
     target_date = timezone.localdate(get_next_available_lesson_start(days_ahead=2))
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
     own_response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/available-slots/",
         {

@@ -9,7 +9,6 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -20,6 +19,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.lessons import apply_instructor_lesson_scope
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_school,
     create_user,
@@ -89,8 +89,7 @@ def test_instructor_sees_only_own_lessons():
     membership_a, _, _ = _instructor_with_lesson(school, "a", "Kowalski")
     _instructor_with_lesson(school, "b", "Nowak")
 
-    client = APIClient()
-    client.force_authenticate(user=membership_a.user)
+    client = authenticated_client(membership_a.user)
     response = client.get(LESSONS_URL.format(uuid=school.uuid))
 
     assert response.status_code == 200
@@ -103,8 +102,7 @@ def test_manager_sees_every_lesson():
     _instructor_with_lesson(school, "b", "Nowak")
     manager = _manager(school)
 
-    client = APIClient()
-    client.force_authenticate(user=manager.user)
+    client = authenticated_client(manager.user)
     response = client.get(LESSONS_URL.format(uuid=school.uuid))
 
     assert response.status_code == 200
@@ -118,8 +116,7 @@ def test_instructor_search_does_not_leak_other_students_pii():
     membership_a, _, _ = _instructor_with_lesson(school, "a", "Kowalski")
     _, student_b, _ = _instructor_with_lesson(school, "b", "Nowak")
 
-    client = APIClient()
-    client.force_authenticate(user=membership_a.user)
+    client = authenticated_client(membership_a.user)
     response = client.get(LESSONS_URL.format(uuid=school.uuid), {"search": student_b.last_name})
 
     assert response.status_code == 200

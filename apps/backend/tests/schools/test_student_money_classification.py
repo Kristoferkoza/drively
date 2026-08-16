@@ -15,13 +15,13 @@ from datetime import date
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import CourseEnrollment, CoursePayment, SchoolStaffMembership
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -59,8 +59,7 @@ def _roster(school, permissions, email, *, assign_to_enrollment=False):
     )
     if assign_to_enrollment:
         CourseEnrollment.objects.filter(school=school).update(assigned_instructor=membership)
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
+    client = authenticated_client(membership.user)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/")
     assert response.status_code == 200
     assert response.data["items"], "the roster must reach the student, or nothing is asserted"

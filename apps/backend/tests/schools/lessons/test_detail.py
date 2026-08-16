@@ -24,6 +24,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
     create_school,
@@ -38,8 +39,7 @@ DETAIL_URL = "/api/v1/schools/memberships/{school}/lessons/{lesson}/"
 
 
 def _detail(user, school, lesson):
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     return client.get(DETAIL_URL.format(school=school.uuid, lesson=lesson.uuid))
 
 

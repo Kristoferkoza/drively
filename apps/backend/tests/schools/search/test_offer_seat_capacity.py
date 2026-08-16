@@ -17,6 +17,7 @@ from apps.schools.models import (
     CourseEnrollmentStatus,
     SchoolCourseOffer,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_selling_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -48,9 +49,7 @@ def _enroll_someone(offer, email, *, status=CourseEnrollmentStatus.ACTIVE):
 
 def _buyer():
     user = create_user("kupujacy-miejsce@example.com", birth_date=date(2005, 1, 1))
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
+    return authenticated_client(user)
 
 
 def _checkout_payload():

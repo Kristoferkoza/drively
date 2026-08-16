@@ -11,7 +11,6 @@ widening it.
 from datetime import date, timedelta
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     Branch,
@@ -23,6 +22,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_school,
     create_user,
@@ -44,8 +44,7 @@ def _setup(permissions=MANAGER_WORK_PERMISSIONS):
         permissions=permissions,
         all_branches=True,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     return client, school, default_branch, other_branch
 
 

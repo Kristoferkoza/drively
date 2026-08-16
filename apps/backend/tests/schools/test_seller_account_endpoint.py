@@ -11,6 +11,7 @@ from rest_framework.test import APIClient
 
 from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import SchoolStaffMembership
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -41,8 +42,7 @@ def test_submitting_company_data_puts_the_school_in_the_queue_to_approve():
     school = create_school("OSK Onboarding")
     manager = make_manager(school)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.put(seller_account_url(school), VALID_COMPANY_DATA, format="json")
 
@@ -60,8 +60,7 @@ def test_a_number_with_a_typo_comes_back_as_a_field_error():
     school = create_school("OSK Literowka")
     manager = make_manager(school, email="typo-manager@example.com")
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.put(
         seller_account_url(school),
@@ -84,8 +83,7 @@ def test_reading_shows_whether_the_school_may_sell():
         categories=["B"],
     )
 
-    client = APIClient()
-    client.force_authenticate(user=viewer)
+    client = authenticated_client(viewer)
 
     response = client.get(seller_account_url(school))
 
@@ -104,8 +102,7 @@ def test_viewing_finances_is_not_enough_to_submit():
         categories=["B"],
     )
 
-    client = APIClient()
-    client.force_authenticate(user=viewer)
+    client = authenticated_client(viewer)
 
     response = client.put(seller_account_url(school), VALID_COMPANY_DATA, format="json")
 
@@ -117,8 +114,7 @@ def test_one_school_cannot_reach_another_schools_billing_account():
     other = create_school("OSK Obca")
     manager = make_manager(mine, email="cross-school@example.com")
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     # 404 rather than 403, the same answer the rest of the panel gives: a school
     # the caller has no membership in is a school that does not exist as far as

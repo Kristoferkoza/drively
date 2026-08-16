@@ -1,5 +1,4 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     DrivingLessonStatus,
@@ -11,6 +10,7 @@ from apps.schools.permissions import (
     MANAGER_WORK_PERMISSIONS,
 )
 from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
     create_user,
@@ -28,8 +28,7 @@ def test_school_lesson_can_be_cancelled_by_manager():
         permissions=MANAGER_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/cancel/",
         {"reason": "Instruktor jest niedostępny."},
@@ -58,8 +57,7 @@ def test_school_lesson_completion_updates_enrollment_progress():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
@@ -95,8 +93,7 @@ def test_school_lesson_can_be_marked_as_no_show_by_manager():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/no-show/",
@@ -135,8 +132,7 @@ def test_no_show_lesson_cannot_be_completed_later():
     lesson.no_show_marked_by = instructor_user
     lesson.save(update_fields=["status", "no_show_marked_by", "updated_at"])
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
         {},
@@ -159,8 +155,7 @@ def test_instructor_closes_their_own_lesson_without_manage_permission():
     """
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
         {"completionNote": "Parkowanie równoległe do powtórki."},
@@ -176,8 +171,7 @@ def test_instructor_closes_their_own_lesson_without_manage_permission():
 def test_instructor_marks_a_no_show_on_their_own_lesson():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/no-show/",
         {"note": "Kursant nie odbierał telefonu."},
@@ -204,8 +198,7 @@ def test_instructor_cannot_close_a_lesson_taught_by_somebody_else():
         categories=["B"],
     )
 
-    client = APIClient()
-    client.force_authenticate(user=other_instructor)
+    client = authenticated_client(other_instructor)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
         {},
@@ -230,8 +223,7 @@ def test_clerk_who_only_reads_lessons_cannot_close_one():
         permissions={**EMPTY_WORK_PERMISSIONS, "canViewLessons": True},
     )
 
-    client = APIClient()
-    client.force_authenticate(user=clerk)
+    client = authenticated_client(clerk)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/no-show/",
         {},
@@ -253,8 +245,7 @@ def test_membership_without_lesson_view_permission_cannot_close_a_lesson():
         permissions={**EMPTY_WORK_PERMISSIONS, "canViewStaff": True},
     )
 
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
         {},

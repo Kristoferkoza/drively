@@ -2,7 +2,6 @@ from datetime import date, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -20,6 +19,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_school,
     create_user,
@@ -59,8 +59,7 @@ def test_user_connections_include_courses_and_staff_affiliations():
         practice_done=5,
         practice_required=30,
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/schools/connections/")
 
@@ -113,8 +112,7 @@ def test_my_courses_include_payment_status_and_next_lesson():
         ends_at=timezone.now() + timedelta(days=2, minutes=90),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get("/api/v1/schools/my-courses/")
 
@@ -147,8 +145,7 @@ def test_my_course_detail_is_limited_to_current_user():
         started_at=date(2026, 1, 10),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=other)
+    client = authenticated_client(other)
 
     forbidden_response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/")
 
@@ -194,8 +191,7 @@ def test_my_course_detail_includes_instructor_assignment_proposals():
         expires_at=timezone.now() + timedelta(days=3),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/")
 
@@ -242,8 +238,7 @@ def test_my_course_detail_expires_stale_instructor_assignment_proposal():
         expires_at=timezone.now() - timedelta(hours=1),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/")
 
@@ -297,8 +292,7 @@ def test_student_can_accept_instructor_assignment_proposal():
         expires_at=timezone.now() + timedelta(days=3),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.patch(
         (
@@ -373,8 +367,7 @@ def test_student_can_decline_instructor_assignment_proposal():
         expires_at=timezone.now() + timedelta(days=3),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.patch(
         (
@@ -454,8 +447,7 @@ def test_school_membership_detail_includes_public_profile_data():
         school=school,
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/")
 
@@ -489,8 +481,7 @@ def test_school_membership_detail_is_limited_to_current_user():
         school=school,
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=other)
+    client = authenticated_client(other)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/")
 

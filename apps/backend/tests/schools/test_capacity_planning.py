@@ -10,7 +10,6 @@ from decimal import Decimal
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -29,6 +28,7 @@ from apps.schools.selectors.capacity_planning import (
     resolve_horizon_weeks,
 )
 from apps.schools.selectors.staff_workload import week_start_for
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -346,8 +346,7 @@ def test_the_endpoint_answers_for_a_member_of_the_school(school):
     owner = _owner(school)
     _instructor(school, hours_per_week=10)
     _enroll(school, required="30.00", done="0.00")
-    client = APIClient()
-    client.force_authenticate(user=owner.user)
+    client = authenticated_client(owner.user)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/analytics/capacity-plan/?tygodnie=2"
@@ -368,8 +367,7 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
         permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/capacity-plan/")
 

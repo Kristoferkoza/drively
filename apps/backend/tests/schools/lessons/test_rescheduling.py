@@ -1,7 +1,6 @@
 from datetime import date, timedelta
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -11,6 +10,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
     create_user,
@@ -50,8 +50,7 @@ def test_school_lesson_reschedule_returns_structured_conflicts():
         practice_units=2,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{second_lesson.uuid}/",
         {
@@ -86,8 +85,7 @@ def test_school_lesson_can_be_rescheduled_by_manager():
     )
     starts_at = get_next_available_lesson_start(days_ahead=3)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/",
         {

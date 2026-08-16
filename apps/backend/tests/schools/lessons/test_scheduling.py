@@ -2,7 +2,6 @@ from datetime import date, time, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -13,6 +12,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
     create_school,
@@ -70,8 +70,7 @@ def test_school_lesson_schedule_blocks_instructor_vacation():
         note="Urlop",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
         {
@@ -126,8 +125,7 @@ def test_school_lesson_can_be_scheduled_by_manager():
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
         {
@@ -184,8 +182,7 @@ def test_school_lesson_schedule_blocks_student_conflict():
         year=2024,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
         {
@@ -264,8 +261,7 @@ def test_school_lesson_options_can_be_filtered_by_category():
         year=2024,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/options/",
         {"category": "B"},
@@ -330,8 +326,7 @@ def test_school_lesson_can_be_scheduled_outside_school_hours():
         hour=19, minute=0, second=0, microsecond=0
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
         {

@@ -11,6 +11,7 @@ from apps.schools.models import (
     SchoolServiceFulfillmentType,
     SchoolServiceType,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -131,8 +132,7 @@ def test_public_school_detail_includes_student_pricing_for_school_students():
         available_standalone=True,
     )
     service.categories.add(category_b)
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/public/{school.uuid}/")
 
@@ -176,8 +176,7 @@ def test_public_school_detail_does_not_turn_free_course_addon_into_standalone_st
         available_standalone=True,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     response = client.get(f"/api/v1/schools/public/{school.uuid}/")
 
     assert response.status_code == 200

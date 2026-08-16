@@ -1,7 +1,6 @@
 from datetime import date
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -14,6 +13,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -37,8 +37,7 @@ def test_school_course_exams_can_be_managed_and_sync_readiness():
         started_at=date(2026, 1, 10),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/exams/",
@@ -96,8 +95,7 @@ def test_school_staff_can_not_manage_state_exams():
         started_at=date(2026, 1, 10),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     create_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/exams/",
@@ -148,8 +146,7 @@ def test_student_can_add_state_exam_date_to_own_course():
         started_at=date(2026, 1, 10),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/",
@@ -236,8 +233,7 @@ def test_practical_exam_attempts_summary_uses_state_practical_results_only():
         practice_passed=True,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/practical-exam-attempts/",
@@ -275,8 +271,7 @@ def test_state_practical_exam_result_can_not_be_set_through_school_or_student_ap
         started_at=date(2026, 1, 10),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     school_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/exams/",
         {
@@ -315,8 +310,7 @@ def test_student_cannot_add_exam_to_inactive_own_enrollment():
         started_at=date(2026, 1, 10),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.post(
         f"/api/v1/schools/my-courses/{inactive_enrollment.uuid}/exams/",
@@ -372,8 +366,7 @@ def test_an_instructor_lists_exams_only_for_their_own_students():
             status=CourseExamStatus.SCHEDULED,
         )
 
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/exams/")
 
     assert response.status_code == 200
@@ -427,8 +420,7 @@ def test_the_pass_rate_stays_school_wide_while_the_attempts_follow_the_scope():
             practice_passed=True,
         )
 
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/practical-exam-attempts/")
 
     assert response.status_code == 200

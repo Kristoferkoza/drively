@@ -1,7 +1,6 @@
 from datetime import date
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -10,6 +9,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -52,8 +52,7 @@ def test_school_reviews_list_supports_filters_summary_and_pagination():
         status=SchoolReviewStatus.PENDING,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/reviews/",
@@ -92,8 +91,7 @@ def test_school_reviews_list_requires_review_view_permission():
         permissions={"canViewLessons": True},
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/reviews/")
 
@@ -117,8 +115,7 @@ def test_school_reviews_are_read_only_for_school_staff():
         permissions=MANAGER_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/reviews/{review.uuid}/",
         {"status": SchoolReviewStatus.HIDDEN},
@@ -147,8 +144,7 @@ def test_student_can_create_one_public_review_for_own_course_after_progress():
         practice_done=1,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/review/",
         {"rating": 5, "comment": "Świetny instruktor i dobra organizacja."},
@@ -189,8 +185,7 @@ def test_student_cannot_review_course_without_progress_or_other_user_course():
         practice_done=0,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     too_early_response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/review/",
         {"rating": 5, "comment": "Jeszcze za wcześnie."},

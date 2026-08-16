@@ -1,8 +1,8 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import SchoolStaffMembership, SchoolVehicle, SchoolVehicleStatus
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -19,8 +19,7 @@ def test_school_vehicles_can_be_managed_by_manager():
         position="Manager",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     create_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/vehicles/",
@@ -88,8 +87,7 @@ def test_school_vehicle_deactivate_retires_vehicle():
         registration_number="KR 987CD",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/vehicles/{vehicle.uuid}/deactivate/"

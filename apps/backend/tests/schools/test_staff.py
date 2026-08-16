@@ -1,5 +1,4 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     SchoolStaffJoinRequest,
@@ -8,6 +7,7 @@ from apps.schools.models import (
     SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -40,8 +40,7 @@ def test_school_staff_list_returns_staff_members_and_pending_count():
     )
     SchoolStaffJoinRequest.objects.create(user=candidate, school=school)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
 
@@ -90,8 +89,7 @@ def test_school_staff_list_supports_search_filters_and_pagination():
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/staff/",
@@ -119,8 +117,7 @@ def test_school_staff_list_requires_staff_view_permission():
         school=school,
         permissions={"canViewLessons": True},
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
 
@@ -130,8 +127,7 @@ def test_school_staff_list_requires_staff_view_permission():
 def test_request_join_school_by_code_creates_pending_request():
     user = create_user("candidate@example.com")
     school = create_school()
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.post(
         "/api/v1/schools/join-requests/",
@@ -172,8 +168,7 @@ def test_pending_staff_requests_can_be_listed_and_approved_by_manager():
         school=school,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     list_response = client.get(f"/api/v1/schools/memberships/{school.uuid}/join-requests/")
 
@@ -219,8 +214,7 @@ def test_approving_join_request_does_not_reactivate_revoked_membership():
         school=school,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/join-requests/{join_request.uuid}/approve/",
@@ -243,8 +237,7 @@ def test_pending_staff_requests_require_staff_management_permission():
         school=school,
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/join-requests/")
 
@@ -265,8 +258,7 @@ def test_pending_staff_request_can_be_rejected_by_manager():
         school=school,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/join-requests/{join_request.uuid}/reject/",
     )

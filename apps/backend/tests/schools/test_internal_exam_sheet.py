@@ -8,7 +8,6 @@ exam used to be a flag and a score.
 from datetime import date
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -19,6 +18,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -52,8 +52,7 @@ def _setup(status=CourseExamStatus.PASSED, kind=CourseExamKind.INTERNAL):
         course_scope="Plac manewrowy i ruch miejski",
         remarks="Pewna jazda, drobne błędy przy parkowaniu.",
     )
-    client = APIClient()
-    client.force_authenticate(user=manager_user)
+    client = authenticated_client(manager_user)
     return school, enrollment, exam, client
 
 

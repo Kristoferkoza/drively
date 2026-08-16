@@ -1,8 +1,8 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import SchoolAnnouncement, SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -24,8 +24,7 @@ def test_school_announcements_can_be_listed_by_staff_member():
         pinned=True,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=author)
+    client = authenticated_client(author)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/announcements/")
 
@@ -52,8 +51,7 @@ def test_school_announcement_crud_requires_manage_permission():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=instructor)
+    client = authenticated_client(instructor)
     forbidden_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/announcements/",
         {

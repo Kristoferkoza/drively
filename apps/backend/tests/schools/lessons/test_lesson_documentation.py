@@ -1,5 +1,4 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     LessonOfficialEntry,
@@ -9,6 +8,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_lesson_fixture, create_user
 
 pytestmark = pytest.mark.django_db
@@ -27,8 +27,7 @@ def test_completion_creates_structured_lesson_documentation():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
@@ -67,8 +66,7 @@ def test_lesson_official_entry_can_be_locked_once():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
         {},

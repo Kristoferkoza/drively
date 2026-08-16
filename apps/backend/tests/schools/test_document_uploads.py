@@ -2,7 +2,6 @@ from datetime import date
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseDocument,
@@ -13,6 +12,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -50,8 +50,7 @@ def create_document_fixture():
 def test_student_can_upload_own_course_document(settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
     student, _manager, _school, enrollment, document = create_document_fixture()
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/documents/{document.uuid}/upload/",
@@ -80,8 +79,7 @@ def test_student_can_upload_own_course_document(settings, tmp_path):
 def test_staff_can_upload_course_document_for_student(settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
     _student, manager, school, _enrollment, document = create_document_fixture()
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/documents/{document.uuid}/upload/",
@@ -104,8 +102,7 @@ def test_staff_can_upload_course_document_for_student(settings, tmp_path):
 def test_document_upload_rejects_unsupported_file_type(settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
     student, _manager, _school, enrollment, document = create_document_fixture()
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/documents/{document.uuid}/upload/",
@@ -126,8 +123,7 @@ def test_document_upload_rejects_unsupported_file_type(settings, tmp_path):
 def test_document_upload_rejects_file_with_missing_content_type(settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
     student, _manager, _school, enrollment, document = create_document_fixture()
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/documents/{document.uuid}/upload/",

@@ -18,7 +18,6 @@ from decimal import Decimal
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseClosureReason,
@@ -42,6 +41,7 @@ from apps.schools.selectors.student_pipeline import (
     pipeline_scope,
     resolve_stage_code,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -440,8 +440,7 @@ def test_the_endpoint_answers_for_a_member_of_the_school(school):
         categories=["B"],
     )
     _enroll(school, practice_done=Decimal("12.00"))
-    client = APIClient()
-    client.force_authenticate(user=owner)
+    client = authenticated_client(owner)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/student-pipeline/")
 
@@ -460,8 +459,7 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
         permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/student-pipeline/")
 

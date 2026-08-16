@@ -8,7 +8,6 @@ checklist and its own row in the training register.
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.payments.seller_accounts import approve_school_seller_account
@@ -19,6 +18,7 @@ from apps.schools.models import (
     DrivingSchool,
     SchoolCourseOffer,
 )
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -62,8 +62,7 @@ def test_a_second_submit_is_refused_and_does_not_charge_again(django_user_model)
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     offer = _offer()
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     first = client.post(ENROLL_URL.format(uuid=offer.uuid), PAYLOAD, format="json")
     assert first.status_code == 201
@@ -83,8 +82,7 @@ def test_enrolling_again_after_the_course_closed_is_allowed(django_user_model):
         birth_date=timezone.datetime(2000, 1, 1).date(),
     )
     offer = _offer()
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     assert (
         client.post(ENROLL_URL.format(uuid=offer.uuid), PAYLOAD, format="json").status_code == 201

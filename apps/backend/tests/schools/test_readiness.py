@@ -2,7 +2,6 @@ from datetime import date
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseDocument,
@@ -13,6 +12,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -42,8 +42,7 @@ def test_my_course_readiness_marks_missing_documents_and_lessons():
         practice_required=30,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/readiness/")
 
@@ -80,8 +79,7 @@ def test_staff_can_update_course_readiness_and_documents():
         practice_required=30,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/readiness/",
@@ -133,8 +131,7 @@ def test_staff_readiness_update_requires_student_management_permission():
         started_at=date(2026, 1, 10),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     get_response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/readiness/"
@@ -166,8 +163,7 @@ def _managed_enrollment(prefix: str):
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     url = f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/readiness/"
     return client, url, enrollment
 

@@ -3,11 +3,11 @@ from decimal import Decimal
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import DrivingLesson, DrivingLessonStatus, SchoolVehicleStatus
 from apps.schools.services.lessons import get_used_course_practice_units
 from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_bookable_lesson_slot, create_user
 from tests.schools.lessons.test_student_booking import _create_student_booking_fixture
 
@@ -28,8 +28,7 @@ def test_student_reservation_links_lesson_to_booked_slot():
     student, _school, enrollment, _instructor, _vehicle, _category, bookable_slot = (
         _create_student_booking_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
 
@@ -40,8 +39,7 @@ def test_student_can_cancel_scheduled_lesson_and_slot_returns_to_pool():
     student, school, enrollment, instructor, _vehicle, _category, bookable_slot = (
         _create_student_booking_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
 
     response = client.post(
@@ -73,8 +71,7 @@ def test_student_cancel_uses_default_reason_when_blank():
     student, _school, enrollment, _instructor, _vehicle, _category, bookable_slot = (
         _create_student_booking_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
 
     response = client.post(
@@ -92,8 +89,7 @@ def test_student_late_cancel_succeeds_with_hours_forfeited():
     student, school, enrollment, instructor, _vehicle, _category, bookable_slot = (
         _create_student_booking_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
     # The slot is ~2 days ahead; a 96 h policy pushes it into the forfeiture window.
     school.cancellation_policy_hours = 96
@@ -137,8 +133,7 @@ def test_student_cannot_cancel_lesson_after_its_start():
         starts_at=timezone.now() - timedelta(hours=1),
         ends_at=timezone.now() + timedelta(hours=1),
     )
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/cancel/",
@@ -156,8 +151,7 @@ def test_student_cancel_requires_scheduled_status():
     student, _school, enrollment, _instructor, _vehicle, _category, bookable_slot = (
         _create_student_booking_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
     cancel_url = f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/cancel/"
     assert client.post(cancel_url, {}, format="json").status_code == 200
@@ -172,12 +166,10 @@ def test_student_cannot_cancel_someone_elses_lesson():
     student, _school, enrollment, _instructor, _vehicle, _category, bookable_slot = (
         _create_student_booking_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
     stranger = create_user("obcy-kursant@example.com")
-    stranger_client = APIClient()
-    stranger_client.force_authenticate(user=stranger)
+    stranger_client = authenticated_client(stranger)
 
     response = stranger_client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/cancel/",
@@ -215,8 +207,7 @@ def test_student_cancel_does_not_reactivate_past_slot():
         ends_at=timezone.now() + timedelta(days=3, hours=1),
         booked_slot=past_slot,
     )
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.post(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/cancel/",
@@ -247,8 +238,7 @@ def test_student_can_reschedule_lesson_to_another_slot():
         _create_student_booking_fixture()
     )
     new_slot = _create_second_slot(school, instructor)
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
 
     response = client.post(
@@ -285,8 +275,7 @@ def test_student_reschedule_blocked_inside_policy_window():
         _create_student_booking_fixture()
     )
     new_slot = _create_second_slot(school, instructor)
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
     school.cancellation_policy_hours = 96
     school.save(update_fields=["cancellation_policy_hours"])
@@ -311,8 +300,7 @@ def test_student_reschedule_fails_when_new_slot_is_taken_and_keeps_lesson():
     new_slot = _create_second_slot(school, instructor)
     new_slot.is_active = False
     new_slot.save(update_fields=["is_active"])
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
 
     response = client.post(
@@ -334,8 +322,7 @@ def test_student_reschedule_rolls_back_cancel_when_no_vehicle_available():
         _create_student_booking_fixture()
     )
     new_slot = _create_second_slot(school, instructor)
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, bookable_slot)
     vehicle.status = SchoolVehicleStatus.SERVICE
     vehicle.save(update_fields=["status"])
@@ -376,8 +363,7 @@ def test_student_reschedule_works_at_full_practice_capacity():
         start=time(9, 0),
         end=time(10, 0),
     )
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     lesson = _reserve_lesson(client, enrollment, one_hour_slot)
 
     response = client.post(
@@ -397,8 +383,7 @@ def test_my_course_calendar_range_exposes_cancellation_policy_hours():
     )
     school.cancellation_policy_hours = 48
     school.save(update_fields=["cancellation_policy_hours"])
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.get(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/calendar/range/",

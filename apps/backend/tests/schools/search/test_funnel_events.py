@@ -13,6 +13,7 @@ from apps.licensing.models import LicenseCategory
 from apps.schools.models import DrivingSchool, FunnelEvent, SchoolCourseOffer
 from apps.schools.services.funnel_events import record_funnel_event
 from apps.users.models import User
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -64,8 +65,7 @@ class TestRecording:
             email="kursant@example.com",
             password="StrongPass123!",
         )
-        client = APIClient()
-        client.force_authenticate(user=user)
+        client = authenticated_client(user)
 
         assert _post(client).status_code == 201
         assert FunnelEvent.objects.first().is_authenticated is True

@@ -29,6 +29,7 @@ from apps.schools.services.lesson_documentation import (
     ensure_lesson_completion_documentation,
     request_lesson_entry_amendment,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
     create_school,
@@ -116,8 +117,7 @@ def _authorized_manager_client(school):
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     return client, manager
 
 
@@ -378,8 +378,7 @@ def test_card_denies_user_without_lesson_documentation_permission():
         permissions=EMPTY_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=office_user)
+    client = authenticated_client(office_user)
     response = client.get(_card_url(school, enrollment))
 
     assert response.status_code == 403
@@ -394,8 +393,7 @@ def _membership_client(school, *, permissions, email):
         permissions=permissions,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     return client, membership
 
 
@@ -403,8 +401,7 @@ def test_card_allows_instructor_who_teaches_the_enrollment():
     # SEC-04: a teach-only instructor may open the aggregate card for a student
     # whose lesson they teach, the enrollment lift of the own-lessons scope.
     _student, instructor_user, school, enrollment, _instructor, _lesson = create_lesson_fixture()
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.get(_card_url(school, enrollment))
 
@@ -552,8 +549,7 @@ def test_card_returns_404_for_enrollment_from_another_school():
         permissions=MANAGER_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
     response = client.get(_card_url(other_school, enrollment))
 
     assert response.status_code == 404

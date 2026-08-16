@@ -22,6 +22,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.offer_verification import is_offer_comparable, verify_offer
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -61,9 +62,7 @@ def _manager_client(school, email):
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
+    return authenticated_client(user)
 
 
 def test_editing_a_compared_field_withdraws_the_verification():
@@ -171,8 +170,7 @@ def test_drively_staff_verifies_and_can_withdraw_it():
     _scope(offer)
     staff = create_user("offer-staff@example.com", is_staff=True)
 
-    client = APIClient()
-    client.force_authenticate(user=staff)
+    client = authenticated_client(staff)
     url = f"/api/v1/schools/admin/course-offers/{offer.uuid}/verification/"
 
     verified = client.post(url)

@@ -10,7 +10,6 @@ from datetime import date
 
 import pytest
 from rest_framework import status
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CandidateProfile,
@@ -19,6 +18,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 ACTION_URL = "/api/v1/schools/memberships/{school}/candidate-profiles/{profile}/{action}/"
@@ -32,9 +32,7 @@ def _manager(school):
         position="Manager",
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
+    return authenticated_client(user)
 
 
 def _learner_with_course(school, category="B"):

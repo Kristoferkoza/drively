@@ -11,7 +11,6 @@ from decimal import Decimal
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     Branch,
@@ -21,6 +20,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -84,8 +84,7 @@ def test_branch_scoped_office_can_open_the_outstanding_documentation_list():
     _lesson(school, mokotow, instructor=instructor, student_slug="branch-student")
     office = _office(school, mokotow)
 
-    client = APIClient()
-    client.force_authenticate(user=office.user)
+    client = authenticated_client(office.user)
     response = client.get(OUTSTANDING_URL.format(uuid=school.uuid))
 
     assert response.status_code == 200

@@ -3,7 +3,6 @@ from datetime import date, datetime, time, timedelta
 import pytest
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -20,6 +19,7 @@ from apps.schools.permissions import (
 from apps.schools.services.bookable_slot_generation import (
     generate_instructor_bookable_slot_preview,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
     create_school,
@@ -514,8 +514,7 @@ def test_bookable_slot_generation_preview_api_returns_preview_without_saving_slo
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         _bookable_slot_generation_url(school),
@@ -550,8 +549,7 @@ def test_bookable_slot_generation_preview_api_defaults_to_current_instructor():
         instructor_start=time(9, 0),
         instructor_end=time(11, 0),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.post(
         _bookable_slot_generation_url(school),
@@ -582,8 +580,7 @@ def test_bookable_slot_generation_preview_api_rejects_other_instructor():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.post(
         _bookable_slot_generation_url(school),
@@ -619,8 +616,7 @@ def test_bookable_slot_generation_commit_api_creates_slots_and_deletes_free_slot
         start=time(8, 0),
         end=time(9, 30),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.post(
         _bookable_slot_generation_commit_url(school),
@@ -702,8 +698,7 @@ def test_bookable_slot_generation_commit_api_refuses_to_delete_occupied_slot():
         starts_at=_aware(target_date, time(10, 0)),
         ends_at=_aware(target_date, time(11, 30)),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.post(
         _bookable_slot_generation_commit_url(school),
@@ -744,8 +739,7 @@ def test_bookable_slot_generation_commit_api_validates_against_instructor_availa
         instructor_start=time(8, 0),
         instructor_end=time(12, 0),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.post(
         _bookable_slot_generation_commit_url(school),
@@ -778,8 +772,7 @@ def test_bookable_slot_generation_commit_api_rejects_overlapping_payload_slots()
         instructor_start=time(8, 0),
         instructor_end=time(12, 0),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.post(
         _bookable_slot_generation_commit_url(school),
@@ -822,8 +815,7 @@ def test_bookable_slot_generation_commit_api_rejects_existing_slot_overlap():
         start=time(9, 30),
         end=time(11, 0),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.post(
         _bookable_slot_generation_commit_url(school),
@@ -859,8 +851,7 @@ def test_bookable_slot_generation_commit_api_rejects_other_instructor():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.post(
         _bookable_slot_generation_commit_url(school),
@@ -896,8 +887,7 @@ def test_calendar_range_exposes_instructor_preferred_lesson_duration():
     )
     instructor.preferred_lesson_duration_minutes = 120
     instructor.save(update_fields=["preferred_lesson_duration_minutes"])
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.get(
         _calendar_range_url(school),
@@ -931,8 +921,7 @@ def test_bookable_slot_generation_preview_api_uses_instructor_preferred_duration
     )
     instructor.preferred_lesson_duration_minutes = 120
     instructor.save(update_fields=["preferred_lesson_duration_minutes"])
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.post(
         _bookable_slot_generation_url(school),
@@ -956,8 +945,7 @@ def test_instructor_can_update_own_bookable_slot_generation_preferences():
     school, instructor = _create_instructor_with_availability(
         weekday=target_date.weekday(),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.patch(
         _bookable_slot_instructor_preferences_url(school),
@@ -985,8 +973,7 @@ def test_manager_can_update_instructor_bookable_slot_generation_preferences():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.patch(
         _bookable_slot_instructor_preferences_url(school),
@@ -1014,8 +1001,7 @@ def test_instructor_cannot_update_other_instructor_generation_preferences():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.patch(
         _bookable_slot_instructor_preferences_url(school),
@@ -1036,8 +1022,7 @@ def test_generation_preferences_reject_unsupported_duration():
     school, instructor = _create_instructor_with_availability(
         weekday=target_date.weekday(),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     response = client.patch(
         _bookable_slot_instructor_preferences_url(school),

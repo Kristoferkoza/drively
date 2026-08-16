@@ -2,7 +2,6 @@ from datetime import date, datetime, time, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -14,6 +13,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.staff_workload import week_start_for
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_school,
     create_user,
@@ -102,8 +102,7 @@ def test_workload_returns_available_scheduled_and_free_hours():
         ends_at=lesson_start + timedelta(hours=2),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/staff/workload/",
@@ -138,8 +137,7 @@ def test_workload_subtracts_full_day_absence_exception():
         note="Urlop",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/staff/workload/",
@@ -156,8 +154,7 @@ def test_workload_defaults_to_the_current_week_when_no_param_given():
     school = create_school()
     manager = _make_manager(school)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/workload/")
 
@@ -173,8 +170,7 @@ def test_workload_requires_staff_view_permission():
         school=school,
         permissions={"canViewLessons": True},
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/workload/")
 
@@ -188,8 +184,7 @@ def test_workload_excludes_inactive_staff():
     inactive_instructor.status = SchoolStaffMembershipStatus.SUSPENDED
     inactive_instructor.save(update_fields=["status"])
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/workload/")
 
@@ -204,8 +199,7 @@ def test_workload_excludes_non_instructor_staff():
     manager = _make_manager(school)
     instructor = _make_instructor(school)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/workload/")
 

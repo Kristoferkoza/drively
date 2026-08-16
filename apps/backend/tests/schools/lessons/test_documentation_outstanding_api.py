@@ -10,7 +10,6 @@ from datetime import date, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
@@ -23,6 +22,7 @@ from apps.schools.models import (
 from apps.schools.models.choices import LessonOfficialEntryStatus
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, create_weekly_availability
 
 pytestmark = pytest.mark.django_db
@@ -139,8 +139,7 @@ def test_outstanding_endpoint_lists_unsigned_entries():
     )
     _make_completed_entry(school, status=LessonOfficialEntryStatus.SIGNED)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school))
 
     assert resp.status_code == 200
@@ -165,8 +164,7 @@ def test_outstanding_endpoint_instructor_filter_returns_only_matching_entries():
 
     instructor_a_uuid = str(entry_a.lesson.instructor.user.uuid)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school), {"instructor": instructor_a_uuid})
 
     assert resp.status_code == 200
@@ -186,8 +184,7 @@ def test_outstanding_endpoint_invalid_instructor_uuid_returns_400():
         permissions=MANAGER_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school), {"instructor": "not-a-uuid"})
 
     assert resp.status_code == 400
@@ -212,8 +209,7 @@ def test_outstanding_endpoint_denies_staff_without_documentation_permission():
         },
     )
 
-    client = APIClient()
-    client.force_authenticate(user=unauthorized_user)
+    client = authenticated_client(unauthorized_user)
     resp = client.get(_outstanding_url(school))
 
     assert resp.status_code == 403
@@ -229,8 +225,7 @@ def test_outstanding_list_scoped_to_instructors_own_lessons():
     _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
     instructor_a = entry_a.lesson.instructor  # INSTRUCTOR_WORK_PERMISSIONS membership
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_a.user)
+    client = authenticated_client(instructor_a.user)
     resp = client.get(_outstanding_url(school))
 
     assert resp.status_code == 200
@@ -252,8 +247,7 @@ def test_outstanding_list_manager_sees_every_instructor():
         permissions=MANAGER_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school))
 
     assert resp.status_code == 200
@@ -274,8 +268,7 @@ def test_outstanding_payload_carries_enrollment_uuid_for_student_card_link():
         permissions=MANAGER_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school))
 
     assert resp.status_code == 200
@@ -305,8 +298,7 @@ def test_outstanding_due_level_filter_returns_only_matching_entries():
         permissions=MANAGER_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school), {"due_level": "manager_escalation"})
 
     assert resp.status_code == 200
@@ -324,8 +316,7 @@ def test_outstanding_invalid_due_level_returns_400():
         permissions=MANAGER_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school), {"due_level": "nonsense"})
 
     assert resp.status_code == 400

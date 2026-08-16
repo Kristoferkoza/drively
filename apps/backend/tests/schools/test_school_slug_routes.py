@@ -6,10 +6,10 @@ user is not a member of.
 """
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -24,8 +24,7 @@ def _member(email="slug-routes@example.com", school_name="OSK Łódź Centrum"):
         permissions=MANAGER_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     return client, school
 
 

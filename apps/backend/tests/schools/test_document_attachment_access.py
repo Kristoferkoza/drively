@@ -17,6 +17,7 @@ from django.test import override_settings
 from rest_framework.test import APIClient
 
 from apps.schools.models import CourseDocumentAttachment, SchoolStaffMembership
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_user
 from tests.schools.test_document_uploads import create_document_fixture
 
@@ -85,8 +86,7 @@ def test_anonymous_caller_gets_nothing():
 def test_employee_with_the_capability_reads_the_file():
     _student, manager, school, _enrollment, document = create_document_fixture()
     attachment = _attach(document, manager)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(_staff_url(school, document, attachment))
 
@@ -108,8 +108,7 @@ def test_employee_without_the_document_capability_is_refused_by_name():
         school=school,
         permissions={},
     )
-    client = APIClient()
-    client.force_authenticate(user=clerk)
+    client = authenticated_client(clerk)
 
     response = client.get(_staff_url(school, document, attachment))
 
@@ -121,8 +120,7 @@ def test_employee_of_another_school_gets_not_found():
     _student, manager, school, _enrollment, document = create_document_fixture()
     attachment = _attach(document, manager)
     outsider = create_user(email="outsider@drively.com")
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
 
     response = client.get(_staff_url(school, document, attachment))
 
@@ -135,8 +133,7 @@ def test_employee_of_another_school_gets_not_found():
 def test_student_reads_their_own_scan():
     student, manager, _school, enrollment, document = create_document_fixture()
     attachment = _attach(document, manager)
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.get(_student_url(enrollment, document, attachment))
 
@@ -149,8 +146,7 @@ def test_another_student_cannot_read_somebody_elses_scan():
     _student, manager, _school, enrollment, document = create_document_fixture()
     attachment = _attach(document, manager)
     stranger = create_user(email="stranger@drively.com")
-    client = APIClient()
-    client.force_authenticate(user=stranger)
+    client = authenticated_client(stranger)
 
     response = client.get(_student_url(enrollment, document, attachment))
 
@@ -162,8 +158,7 @@ def test_serialized_url_points_at_the_authorised_endpoint():
     """Whatever the API advertises has to be the address that checks permission."""
     _student, manager, school, _enrollment, document = create_document_fixture()
     attachment = _attach(document, manager)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.slug}/documents/")
 

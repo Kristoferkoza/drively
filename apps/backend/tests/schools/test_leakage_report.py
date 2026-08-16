@@ -12,7 +12,6 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.common.models import DemoSeedRecord
 from apps.payments.choices import (
@@ -38,6 +37,7 @@ from apps.schools.models import (
     SchoolVehicle,
 )
 from apps.schools.selectors.leakage import build_leakage_report
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -243,10 +243,8 @@ def test_leakage_report_endpoint_is_staff_only():
     )
 
     url = "/api/v1/schools/admin/leakage-report/"
-    member_client = APIClient()
-    member_client.force_authenticate(user=member)
-    staff_client = APIClient()
-    staff_client.force_authenticate(user=staff)
+    member_client = authenticated_client(member)
+    staff_client = authenticated_client(staff)
 
     assert member_client.get(url).status_code == 403
     staff_response = staff_client.get(url)

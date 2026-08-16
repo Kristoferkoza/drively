@@ -25,6 +25,7 @@ from apps.schools.services.funnel_retention import (
     FUNNEL_EVENT_RETENTION_DAYS,
     purge_expired_funnel_events,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -40,8 +41,7 @@ def _panel_client(school, slug, permissions):
         position=slug,
         permissions=permissions,
     )
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
+    client = authenticated_client(membership.user)
     return client, membership
 
 

@@ -9,7 +9,6 @@ from decimal import Decimal
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -22,6 +21,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -40,9 +40,7 @@ def _staff(school, slug, permissions, **extra):
 
 
 def _client(membership):
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
-    return client
+    return authenticated_client(membership.user)
 
 
 def _completed_lesson(school, instructor, *, hours=2, slug="a", days_ago=1):

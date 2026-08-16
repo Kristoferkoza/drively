@@ -17,7 +17,6 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import ProgrammingError, connection, transaction
 from django.http import HttpResponse
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.common.db_scope import (
     RESTRICTED_ROLE,
@@ -40,6 +39,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.services.document_retention import purge_expired_document_attachments
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = [
@@ -126,14 +126,10 @@ class World:
             school=school,
             permissions=MANAGER_WORK_PERMISSIONS,
         )
-        client = APIClient()
-        client.force_authenticate(user=user)
-        return client
+        return authenticated_client(user)
 
     def student_client(self):
-        client = APIClient()
-        client.force_authenticate(user=self.student)
-        return client
+        return authenticated_client(self.student)
 
 
 @pytest.fixture

@@ -1,5 +1,4 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     SchoolService,
@@ -9,6 +8,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -40,8 +40,7 @@ def test_school_services_can_be_listed_by_pricing_staff():
     )
     service.categories.add(category)
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/services/")
 
@@ -74,8 +73,7 @@ def test_school_service_crud_requires_management_permission():
         permissions={"canViewPricing": True},
     )
 
-    client = APIClient()
-    client.force_authenticate(user=viewer)
+    client = authenticated_client(viewer)
     forbidden_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/services/",
         {
@@ -147,8 +145,7 @@ def test_school_service_validation_rejects_hidden_or_inconsistent_service():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     hidden_response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/services/",
@@ -256,8 +253,7 @@ def test_school_service_discount_rules_are_saved_in_deterministic_order():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/services/",

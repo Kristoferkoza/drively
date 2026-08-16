@@ -1,10 +1,10 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import Branch, SchoolStaffMembership, SchoolVehicle
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.branch_scope import apply_branch_scope
 from apps.schools.services.branches import ensure_default_branch
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -92,8 +92,7 @@ def test_vehicle_list_respects_branch_scope():
     _vehicle(school, default_branch, "KR OTHER")
     membership = _branch_limited_membership(school, [other_branch], "scope-list@example.com")
 
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
+    client = authenticated_client(membership.user)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/vehicles/")
 
     assert response.status_code == 200
@@ -114,8 +113,7 @@ def test_all_branches_member_sees_whole_school_vehicles():
         all_branches=True,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=member)
+    client = authenticated_client(member)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/vehicles/")
 
     assert response.status_code == 200
@@ -129,8 +127,7 @@ def test_vehicle_detail_hidden_for_other_branch():
     hidden = _vehicle(school, default_branch, "KR HIDDEN")
     membership = _branch_limited_membership(school, [other_branch], "detail-scope@example.com")
 
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
+    client = authenticated_client(membership.user)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/vehicles/{hidden.uuid}/")
 
     assert response.status_code == 404
@@ -144,8 +141,7 @@ def test_created_vehicle_lands_in_branch_limited_creators_branch():
     branch = Branch.objects.create(school=school, name="Podgórze")
     membership = _branch_limited_membership(school, [branch], "creator@example.com")
 
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
+    client = authenticated_client(membership.user)
     create = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/vehicles/",
         {"brand": "Toyota", "model": "Corolla", "year": 2024, "licenseCategory": "B"},
@@ -171,8 +167,7 @@ def test_created_vehicle_defaults_to_school_default_branch_for_all_branches_crea
         all_branches=True,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=member)
+    client = authenticated_client(member)
     create = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/vehicles/",
         {"brand": "Toyota", "model": "Corolla", "year": 2024, "licenseCategory": "B"},

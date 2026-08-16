@@ -10,9 +10,9 @@ person is missing exactly the part a school keeps about them.
 import json
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import CourseDocument
+from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
 
@@ -31,8 +31,7 @@ def test_export_carries_school_data_that_sits_behind_policies(enrollment, studen
         document_number="PKK/2026/1",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=student_user)
+    client = authenticated_client(student_user)
     response = client.get(EXPORT_URL)
 
     assert response.status_code == 200, response.content

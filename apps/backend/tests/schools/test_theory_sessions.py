@@ -9,7 +9,6 @@ from datetime import date, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -22,6 +21,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -52,9 +52,7 @@ def _enrollment(school, slug, last_name="Kursant"):
 
 
 def _client(membership):
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
-    return client
+    return authenticated_client(membership.user)
 
 
 def _session(school, *, instructor=None, topic="Znaki drogowe"):
@@ -237,8 +235,7 @@ def test_a_school_outsider_reaches_nothing():
     school = create_school("OSK Teoria Obca")
     session = _session(school)
     outsider = create_user("theory-outsider@example.com")
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
 
     listing = client.get(SESSIONS_URL.format(uuid=school.uuid))
     detail = client.get(SESSION_URL.format(uuid=school.uuid, session=session.uuid))

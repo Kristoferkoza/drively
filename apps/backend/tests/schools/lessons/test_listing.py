@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -10,6 +9,7 @@ from apps.schools.models import (
     DrivingLessonTopic,
     SchoolStaffMembership,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
     create_school,
@@ -21,8 +21,7 @@ pytestmark = pytest.mark.django_db
 
 def test_my_upcoming_lessons_returns_student_lessons():
     student, _instructor_user, _school, _enrollment, _instructor, lesson = create_lesson_fixture()
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
 
     response = client.get("/api/v1/schools/my-lessons/upcoming/")
 
@@ -44,8 +43,7 @@ def test_school_lessons_require_lesson_view_permission():
         school=school,
         permissions={"canViewStaff": True},
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/lessons/")
 
@@ -54,8 +52,7 @@ def test_school_lessons_require_lesson_view_permission():
 
 def test_school_lessons_can_be_listed_by_instructor():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
@@ -92,8 +89,7 @@ def test_school_lessons_can_be_filtered_by_course_enrollment():
         ends_at=first_lesson.ends_at + timedelta(days=1),
         practice_units=2,
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
@@ -122,8 +118,7 @@ def test_school_lessons_return_paginated_response():
         ends_at=first_lesson.ends_at + timedelta(days=1),
         practice_units=2,
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",

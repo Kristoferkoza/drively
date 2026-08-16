@@ -7,7 +7,6 @@ the audit trail it leaves, and the two things it must refuse.
 """
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     SchoolStaffMembership,
@@ -21,6 +20,7 @@ from apps.schools.permissions import (
     OFFICE_WORK_PERMISSIONS,
     normalize_work_permissions,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -41,8 +41,7 @@ def _setup(admin_permissions=MANAGER_WORK_PERMISSIONS):
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=admin)
+    client = authenticated_client(admin)
     return client, school, admin_membership, target
 
 

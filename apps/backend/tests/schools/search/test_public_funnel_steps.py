@@ -24,6 +24,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -100,8 +101,7 @@ def read_report(school):
         position="office",
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
+    client = authenticated_client(membership.user)
     response = client.get(REPORT_URL.format(uuid=school.uuid))
     assert response.status_code == 200
     return {step["step"]: step["people"] for step in response.data["steps"]}

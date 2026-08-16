@@ -11,10 +11,10 @@ import io
 from datetime import date
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import CourseEnrollment, SchoolStaffMembership
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -41,8 +41,7 @@ def school_with_student():
 def _export(school, permissions, email):
     member = create_user(email)
     SchoolStaffMembership.objects.create(user=member, school=school, permissions=permissions)
-    client = APIClient()
-    client.force_authenticate(user=member)
+    client = authenticated_client(member)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/export/")
     assert response.status_code == 200
     return response.content.decode("utf-8")

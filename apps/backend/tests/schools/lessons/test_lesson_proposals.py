@@ -5,7 +5,6 @@ from io import StringIO
 import pytest
 from django.core.management import call_command
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -17,6 +16,7 @@ from apps.schools.models import (
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.lessons import expire_unconfirmed_lesson_proposals
 from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_school,
     create_user,
@@ -100,8 +100,7 @@ def test_school_lesson_can_be_proposed_to_student():
     )
     starts_at = get_next_available_lesson_start(days_ahead=3)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
         {
@@ -139,8 +138,7 @@ def test_school_cannot_propose_lesson_without_confirmation_window():
     )
     starts_at = timezone.now() + timedelta(hours=20)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
         {
@@ -162,8 +160,7 @@ def test_school_cannot_propose_lesson_without_confirmation_window():
 def test_student_can_accept_lesson_proposal():
     lesson, enrollment, instructor = _create_proposed_lesson()
 
-    client = APIClient()
-    client.force_authenticate(user=enrollment.user)
+    client = authenticated_client(enrollment.user)
     response = client.patch(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/response/",
         {"accepted": True},
@@ -185,8 +182,7 @@ def test_student_can_accept_lesson_proposal():
 def test_student_can_decline_lesson_proposal():
     lesson, enrollment, instructor = _create_proposed_lesson()
 
-    client = APIClient()
-    client.force_authenticate(user=enrollment.user)
+    client = authenticated_client(enrollment.user)
     response = client.patch(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/response/",
         {"accepted": False},
@@ -232,8 +228,7 @@ def test_late_lesson_proposal_response_persists_expiration():
     starts_at = timezone.now() + timedelta(hours=20)
     lesson, enrollment, _instructor = _create_proposed_lesson(starts_at=starts_at)
 
-    client = APIClient()
-    client.force_authenticate(user=enrollment.user)
+    client = authenticated_client(enrollment.user)
     response = client.patch(
         f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/{lesson.uuid}/response/",
         {"accepted": True},
@@ -260,8 +255,7 @@ def test_proposed_lesson_cannot_be_completed():
         .first()
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager_membership.user)
+    client = authenticated_client(manager_membership.user)
     response = client.post(
         f"/api/v1/schools/memberships/{enrollment.school.uuid}/lessons/{lesson.uuid}/complete/",
         {"completionNote": "Lekcja odbyła się."},

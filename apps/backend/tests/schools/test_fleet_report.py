@@ -10,7 +10,6 @@ from datetime import date, datetime, time, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -22,6 +21,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.fleet_report import build_fleet_report, resolve_window_days
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -285,8 +285,7 @@ def test_the_endpoint_answers_for_a_reader_of_vehicles(school):
         categories=["B"],
     )
     _lesson(school, _car(school), hours=2)
-    client = APIClient()
-    client.force_authenticate(user=owner)
+    client = authenticated_client(owner)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/fleet/?dni=30")
 
@@ -305,8 +304,7 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
         permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/fleet/")
 

@@ -3,7 +3,6 @@ from datetime import datetime, time, timedelta
 import pytest
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
-from rest_framework.test import APIClient
 
 from apps.schools.models import InstructorAvailabilitySlot, SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
@@ -11,6 +10,7 @@ from apps.schools.services.availability import (
     create_availability_date_exception,
     replace_availability_slots,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -128,8 +128,7 @@ def test_my_instructor_availability_can_be_updated():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/",
@@ -189,8 +188,7 @@ def test_manager_can_update_instructor_availability():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/"
@@ -236,8 +234,7 @@ def test_school_date_exception_cannot_conflict_with_scheduled_lesson():
         school=school,
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/availability/",
@@ -265,8 +262,7 @@ def test_instructor_date_exception_cannot_conflict_with_scheduled_lesson():
     from tests.helpers.schools import create_lesson_fixture
 
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/",
@@ -299,8 +295,7 @@ def test_instructor_date_exception_can_add_available_range():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/",
@@ -333,8 +328,7 @@ def test_my_instructor_availability_preview_reports_lesson_conflicts():
     from tests.helpers.schools import create_lesson_fixture
 
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/preview/",
@@ -383,8 +377,7 @@ def test_my_instructor_availability_preview_suggests_extra_range_after_weekly_ov
         start=time(9, 0),
         end=time(12, 0),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/preview/",
@@ -435,8 +428,7 @@ def test_my_instructor_date_exception_create_preserves_existing_exceptions():
         is_available=True,
         note="Dodatkowy termin",
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/date-exceptions/",
@@ -471,8 +463,7 @@ def test_my_instructor_unavailable_date_exception_create_rejects_overlapping_les
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     local_start = timezone.localtime(lesson.starts_at)
     local_end = timezone.localtime(lesson.ends_at)
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/date-exceptions/",
@@ -497,8 +488,7 @@ def test_my_instructor_available_date_exception_create_ignores_unrelated_invalid
     unrelated_date = _next_local_date_for_weekday(5)
     target_date = unrelated_date + timedelta(days=2)
     _move_lesson_to_date(lesson, unrelated_date)
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/date-exceptions/",
@@ -528,8 +518,7 @@ def test_my_instructor_unavailable_date_exception_create_ignores_unrelated_inval
     unrelated_date = _next_local_date_for_weekday(5)
     target_date = unrelated_date + timedelta(days=2)
     _move_lesson_to_date(lesson, unrelated_date)
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/date-exceptions/",
@@ -559,8 +548,7 @@ def test_my_instructor_availability_preview_ignores_unrelated_invalid_lesson():
     unrelated_date = _next_local_date_for_weekday(5)
     target_date = unrelated_date + timedelta(days=2)
     _move_lesson_to_date(lesson, unrelated_date)
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/preview/",
@@ -603,8 +591,7 @@ def test_my_instructor_date_exception_create_rejects_overlapping_exception():
         is_available=True,
         note="Dodatkowy termin",
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/date-exceptions/",
@@ -651,8 +638,7 @@ def test_my_instructor_date_exception_can_be_deleted_without_replacing_others():
         is_available=False,
         note="Urlop",
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.delete(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/"
@@ -690,8 +676,7 @@ def test_my_instructor_availability_preview_reports_conflict_after_extra_slot_re
         is_available=True,
         note="Dodatkowy termin",
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/preview/",
@@ -730,8 +715,7 @@ def test_my_instructor_date_exception_delete_rejects_if_lesson_depends_on_extra_
         is_available=True,
         note="Dodatkowy termin",
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.delete(
         f"/api/v1/schools/memberships/{school.uuid}/availability/me/"

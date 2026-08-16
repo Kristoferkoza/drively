@@ -4,7 +4,6 @@ from datetime import date
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.payments.choices import (
     CheckoutSessionStatus,
@@ -22,6 +21,7 @@ from apps.schools.models import (
     SchoolCourseOffer,
     SchoolStaffMembership,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -121,8 +121,7 @@ def test_school_finances_overview_lists_payments_and_summaries():
         total_price=2600,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/")
 
@@ -200,8 +199,7 @@ def test_school_finances_overview_paginates_payments_without_limiting_summary():
             total_price=3000 + index,
         )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/finances/",
@@ -262,8 +260,7 @@ def test_school_finances_export_requires_finance_permission():
         paid_at=timezone.now(),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=viewer)
+    client = authenticated_client(viewer)
     forbidden_response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/export/")
     assert forbidden_response.status_code == 403
 
@@ -328,8 +325,7 @@ def test_finance_csv_export_reconciles_with_overview_totals():
         total_price=2600,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     overview = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/")
     assert overview.status_code == 200
@@ -387,8 +383,7 @@ def test_school_finance_settlement_lists_provider_transactions_and_payouts():
         completed_at=timezone.now(),
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     details_response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/settlement/")
 
@@ -412,8 +407,7 @@ def test_school_finance_does_not_accept_drively_payout_requests():
         permissions={"canViewFinances": True},
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/finances/payout-request/",

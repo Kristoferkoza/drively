@@ -14,7 +14,6 @@ carrying its own count.
 from datetime import date
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     SchoolReview,
@@ -23,6 +22,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.review_quality import build_review_quality
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -186,8 +186,7 @@ def test_the_endpoint_answers_for_a_reader_of_reviews(school):
         categories=["B"],
     )
     _review(school, rating=4, comment="Dobrze")
-    client = APIClient()
-    client.force_authenticate(user=owner)
+    client = authenticated_client(owner)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/review-quality/")
 
@@ -206,8 +205,7 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
         permissions=OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/review-quality/")
 

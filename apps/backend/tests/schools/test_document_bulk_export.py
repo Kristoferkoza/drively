@@ -10,7 +10,6 @@ from datetime import date, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import CourseEnrollment, SchoolStaffMembership
 from apps.schools.permissions import (
@@ -21,6 +20,7 @@ from apps.schools.services.document_bulk_export import (
     MAX_COURSES_PER_EXPORT,
     build_export_file_name,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -39,9 +39,7 @@ def _membership(school, slug, permissions):
 
 
 def _client(membership):
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
-    return client
+    return authenticated_client(membership.user)
 
 
 def _closed_enrollment(school, slug="a", *, days_ago=1, instructor=None):

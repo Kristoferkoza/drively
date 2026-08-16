@@ -24,6 +24,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -47,8 +48,7 @@ def _panel_client(school, slug, permissions):
         position=slug,
         permissions=permissions,
     )
-    client = APIClient()
-    client.force_authenticate(user=membership.user)
+    client = authenticated_client(membership.user)
     return client, membership
 
 

@@ -8,7 +8,6 @@ admin's own access.
 """
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     SchoolStaffJoinRequest,
@@ -22,6 +21,7 @@ from apps.schools.permissions import (
     MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -38,8 +38,7 @@ def _setup(approver_permissions=MANAGER_WORK_PERMISSIONS):
     )
     join_request = SchoolStaffJoinRequest.objects.create(user=candidate, school=school)
 
-    client = APIClient()
-    client.force_authenticate(user=approver)
+    client = authenticated_client(approver)
     return client, school, candidate, join_request
 
 
@@ -148,8 +147,7 @@ def test_a_pending_membership_reaches_nothing():
         status=SchoolStaffMembershipStatus.PENDING,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     assert client.get(f"/api/v1/schools/memberships/{school.uuid}/").status_code == 404
     assert (

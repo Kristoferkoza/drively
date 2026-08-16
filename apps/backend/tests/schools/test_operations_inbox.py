@@ -3,7 +3,6 @@ from datetime import date, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
@@ -25,6 +24,7 @@ from apps.schools.models.choices import OperationsInboxEventType
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.operations_inbox import PROVIDERS, bucket_for_due_at
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, create_weekly_availability
 from tests.schools.lessons.factories import LessonOfficialEntryFactory
 
@@ -56,8 +56,7 @@ def test_lesson_documentation_missing_appears_and_vanishes_when_resolved():
         ended_at=now - timedelta(hours=200),
     )
     manager, _ = _make_manager(entry.school)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, entry.school)
 
@@ -146,8 +145,7 @@ def test_operations_inbox_documentation_scoped_to_own_lessons_for_instructor():
     instructor_a.permissions = {**INSTRUCTOR_WORK_PERMISSIONS, "canViewStaff": True}
     instructor_a.save(update_fields=["permissions", "updated_at"])
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_a.user)
+    client = authenticated_client(instructor_a.user)
     response = _inbox(client, school)
 
     assert response.status_code == 200
@@ -167,8 +165,7 @@ def test_lesson_signature_missing_uses_instructor_overdue_bucket():
         ended_at=now - timedelta(hours=80),
     )
     manager, _ = _make_manager(entry.school)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, entry.school)
 
@@ -189,8 +186,7 @@ def test_documentation_items_hidden_without_permission():
         school=entry.school,
         permissions={"canViewStaff": True},
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = _inbox(client, entry.school)
 
@@ -206,8 +202,7 @@ def test_counts_match_returned_items():
         ended_at=now - timedelta(hours=200),
     )
     manager, _ = _make_manager(entry.school)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, entry.school)
 
@@ -221,8 +216,7 @@ def test_counts_match_returned_items():
 def test_operations_inbox_requires_school_membership():
     user = create_user("inbox-outside@example.com")
     school = create_school("OSK Prywatna Skrzynka")
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = _inbox(client, school)
 
@@ -266,8 +260,7 @@ def test_instructor_proposal_pending_appears_with_soon_bucket():
     manager, _ = _make_manager(school)
     expires_at = timezone.now() + timedelta(hours=10)
     proposal = _create_proposal(school, manager=manager, expires_at=expires_at)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, school)
 
@@ -288,8 +281,7 @@ def test_instructor_proposal_pending_disappears_once_accepted():
     manager, _ = _make_manager(school)
     expires_at = timezone.now() + timedelta(days=2)
     proposal = _create_proposal(school, manager=manager, expires_at=expires_at)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, school)
     expected_bucket, _ = bucket_for_due_at(expires_at, now=timezone.now())
@@ -307,8 +299,7 @@ def test_instructor_proposal_pending_excludes_already_expired():
     school = create_school("OSK Propozycje Wygasle")
     manager, _ = _make_manager(school)
     _create_proposal(school, manager=manager, expires_at=timezone.now() - timedelta(hours=1))
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, school)
 
@@ -325,8 +316,7 @@ def test_instructor_proposal_pending_hidden_without_permission():
         school=school,
         permissions={"canViewStaff": True},
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = _inbox(client, school)
 
@@ -375,8 +365,7 @@ def test_lesson_requires_settlement_appears_and_vanishes_when_completed():
     lesson = _create_lesson(
         school, status=DrivingLessonStatus.SCHEDULED, ends_at=timezone.now() - timedelta(hours=5)
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, school)
 
@@ -404,8 +393,7 @@ def test_lesson_requires_settlement_handles_missing_instructor():
         ends_at=timezone.now() - timedelta(hours=1),
         with_instructor=False,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, school)
 
@@ -427,8 +415,7 @@ def test_lesson_requires_settlement_hidden_without_permission():
         school=school,
         permissions={"canViewStaff": True},
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = _inbox(client, school)
 
@@ -469,8 +456,7 @@ def test_exam_upcoming_appears_and_vanishes_once_passed():
     exam = _create_exam(
         school, status=CourseExamStatus.SCHEDULED, scheduled_at=timezone.now() + timedelta(days=2)
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, school)
 
@@ -499,8 +485,7 @@ def test_exam_upcoming_hidden_without_permission():
         school=school,
         permissions={"canViewStaff": True},
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = _inbox(client, school)
 
@@ -537,8 +522,7 @@ def test_vehicle_document_expiring_emits_two_items_for_both_dates():
         inspection_valid_until=today - timedelta(days=1),
         insurance_valid_until=today + timedelta(days=10),
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, school)
 
@@ -567,8 +551,7 @@ def test_vehicle_document_expiring_includes_autocasco():
         school,
         autocasco_valid_until=today - timedelta(days=2),
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, school)
 
@@ -590,8 +573,7 @@ def test_vehicle_document_expiring_emits_one_item_for_single_date():
         inspection_valid_until=timezone.localdate() + timedelta(days=5),
         insurance_valid_until=None,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, school)
 
@@ -611,8 +593,7 @@ def test_vehicle_document_expiring_disappears_once_date_cleared():
     vehicle = _create_vehicle(
         school, inspection_valid_until=timezone.localdate() - timedelta(days=1)
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, school)
     assert any(row["eventType"] == "VEHICLE_DOCUMENT_EXPIRING" for row in response.data["items"])
@@ -634,8 +615,7 @@ def test_vehicle_document_expiring_hidden_without_permission():
         school=school,
         permissions={"canViewStaff": True},
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = _inbox(client, school)
 
@@ -652,8 +632,7 @@ def test_operations_inbox_excludes_inactive_membership():
         permissions=MANAGER_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
 
     response = _inbox(client, school)
 
@@ -675,8 +654,7 @@ def test_staff_certificate_expiring_appears_and_disappears():
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         medical_exam_valid_until=timezone.localdate() + timedelta(days=10),
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = _inbox(client, school)
     items = [
@@ -718,8 +696,7 @@ def test_a_student_waiting_for_an_instructor_reaches_the_inbox_with_their_choice
     action would have nobody to assign in one click."""
     school = create_school("OSK Skrzynka Oczekujacy")
     manager, membership = _make_manager(school)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     instructor_user = create_user(
         "inbox-waiting-instructor@example.com",
@@ -759,8 +736,7 @@ def test_a_student_waiting_for_an_instructor_reaches_the_inbox_with_their_choice
 def test_the_waiting_row_vanishes_once_someone_teaches_the_student():
     school = create_school("OSK Skrzynka Przypisany")
     manager, membership = _make_manager(school)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     instructor = SchoolStaffMembership.objects.create(
         user=create_user("inbox-assigned-instructor@example.com"),
@@ -814,8 +790,7 @@ def test_waiting_students_are_out_of_reach_for_staff_who_cannot_manage_them():
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = _inbox(client, school)
 
@@ -828,8 +803,7 @@ def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
     """L26-OPS-03 slice 2/2: practice that never started is an operational case."""
     school = create_school("OSK Skrzynka Pierwsza Jazda")
     manager, membership = _make_manager(school)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     instructor = SchoolStaffMembership.objects.create(
         user=create_user(
@@ -876,8 +850,7 @@ def test_a_student_still_waiting_for_an_instructor_is_only_one_case():
     """Two rows for one problem would double-count the office's work."""
     school = create_school("OSK Skrzynka Bez Dublowania")
     manager, membership = _make_manager(school)
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     CourseEnrollment.objects.create(
         user=create_user("inbox-single-case-student@example.com"),

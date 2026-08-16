@@ -2,7 +2,6 @@ from datetime import date, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseChatMessage,
@@ -13,6 +12,7 @@ from apps.schools.models import (
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.course_chat import send_course_chat_message
 from apps.users.models import UserNotification, UserNotificationType
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_user
 from tests.schools.lessons.test_student_booking import _create_student_booking_fixture
 
@@ -49,8 +49,7 @@ def test_manager_can_view_inbox_thread_and_send_message_notifying_student():
         categories=["B"],
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager_user)
+    client = authenticated_client(manager_user)
 
     threads_response = client.get(_threads_url(school))
     assert threads_response.status_code == 200
@@ -104,8 +103,7 @@ def test_assigned_instructor_sees_only_own_threads():
         enrollment=other_enrollment, sender=other_student, body="Pytanie innego kursanta"
     )
 
-    client = APIClient()
-    client.force_authenticate(user=instructor.user)
+    client = authenticated_client(instructor.user)
 
     threads_response = client.get(_threads_url(school))
     assert threads_response.status_code == 200
@@ -140,8 +138,7 @@ def test_unassigned_instructor_without_manage_permission_sees_empty_inbox_and_40
         categories=["B"],
     )
 
-    client = APIClient()
-    client.force_authenticate(user=bystander_user)
+    client = authenticated_client(bystander_user)
 
     threads_response = client.get(_threads_url(school))
     assert threads_response.status_code == 200
@@ -167,8 +164,7 @@ def test_membership_without_chat_permissions_gets_403():
         categories=["B"],
     )
 
-    client = APIClient()
-    client.force_authenticate(user=limited_user)
+    client = authenticated_client(limited_user)
 
     threads_response = client.get(_threads_url(school))
     assert threads_response.status_code == 403
@@ -214,8 +210,7 @@ def test_school_chat_inbox_sorts_by_last_message_desc_and_shows_unread_count():
     )
     CourseChatMessage.objects.filter(pk=msg_b2.pk).update(created_at=now)
 
-    client = APIClient()
-    client.force_authenticate(user=manager_user)
+    client = authenticated_client(manager_user)
 
     response = client.get(_threads_url(school))
     assert response.status_code == 200

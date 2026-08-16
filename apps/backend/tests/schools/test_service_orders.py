@@ -1,5 +1,4 @@
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     SchoolService,
@@ -55,8 +54,7 @@ def test_school_service_orders_can_be_listed_by_finance_staff():
     )
     service, order = create_paid_service_order(customer, school)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/service-orders/")
 
     assert response.status_code == 200
@@ -95,8 +93,7 @@ def test_school_service_order_fulfillment_can_be_updated_by_finance_manager():
     )
     _service, order = create_paid_service_order(customer, school)
 
-    client = APIClient()
-    client.force_authenticate(user=viewer)
+    client = authenticated_client(viewer)
     forbidden_response = client.patch(
         f"/api/v1/schools/memberships/{school.uuid}/service-orders/{order.uuid}/",
         {"fulfillmentStatus": "COMPLETED"},
@@ -147,8 +144,7 @@ def test_school_service_order_list_filters_by_status_and_search_query():
     other_service.save(update_fields=("service_type", "updated_at"))
     matching_order.mark_fulfillment_status(SchoolServiceOrderFulfillmentStatus.IN_PROGRESS)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/service-orders/",
         {

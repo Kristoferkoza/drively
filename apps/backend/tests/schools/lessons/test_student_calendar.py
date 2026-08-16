@@ -2,7 +2,6 @@ from datetime import date, datetime, time, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -12,6 +11,7 @@ from apps.schools.models import (
     SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
     create_school,
@@ -102,8 +102,7 @@ def test_my_course_calendar_returns_lessons_and_bookable_slots():
         practice_units=1,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     response = client.get(
         _calendar_url(enrollment),
         {
@@ -145,8 +144,7 @@ def test_my_course_calendar_hides_inactive_bookable_slots():
     bookable_slot.save(update_fields=["is_active"])
     slot_date = get_next_available_lesson_start(days_ahead=2).date()
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     response = client.get(
         _calendar_url(enrollment),
         {
@@ -165,8 +163,7 @@ def test_my_course_calendar_requires_course_ownership():
     )
     other_user = create_user("intruder@example.com")
 
-    client = APIClient()
-    client.force_authenticate(user=other_user)
+    client = authenticated_client(other_user)
     response = client.get(_calendar_url(enrollment))
 
     assert response.status_code == 404
@@ -177,8 +174,7 @@ def test_my_course_calendar_requires_assigned_instructor():
         _create_student_calendar_fixture(assigned_instructor=None, instructor_name="")
     )
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     response = client.get(_calendar_url(enrollment))
 
     assert response.status_code == 400
@@ -191,8 +187,7 @@ def test_my_course_calendar_marks_slot_over_practice_capacity():
     )
     slot_date = get_next_available_lesson_start(days_ahead=2).date()
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     response = client.get(
         _calendar_url(enrollment),
         {
@@ -216,8 +211,7 @@ def test_my_course_calendar_rejects_range_over_31_days():
     )
     date_from = timezone.localdate()
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     response = client.get(
         _calendar_url(enrollment),
         {

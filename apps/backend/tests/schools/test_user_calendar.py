@@ -13,6 +13,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.user_calendar import build_user_calendar_range
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_school,
     create_user,
@@ -254,8 +255,7 @@ def test_endpoint_requires_authentication():
 
 def test_endpoint_returns_own_aggregated_events():
     data = _create_multi_role_fixture()
-    client = APIClient()
-    client.force_authenticate(user=data["viewer"])
+    client = authenticated_client(data["viewer"])
     response = client.get(
         "/api/v1/schools/calendar/range/",
         {

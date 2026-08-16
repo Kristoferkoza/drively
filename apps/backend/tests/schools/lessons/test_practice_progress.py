@@ -3,7 +3,6 @@ from decimal import Decimal
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -13,6 +12,7 @@ from apps.schools.models import (
     SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user, get_category
 
 pytestmark = pytest.mark.django_db
@@ -94,8 +94,7 @@ def test_my_course_progress_reports_used_and_reserved_practice_units():
         offset_days=-5,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=student)
+    client = authenticated_client(student)
     response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/")
 
     assert response.status_code == 200

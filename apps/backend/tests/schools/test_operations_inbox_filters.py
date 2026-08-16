@@ -9,7 +9,6 @@ from datetime import timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
@@ -18,6 +17,7 @@ from apps.schools.models import (
     SchoolVehicle,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 from tests.schools.lessons.factories import LessonOfficialEntryFactory
 
@@ -34,9 +34,7 @@ def _manager_client(school):
         position="Kierownik",
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client
+    return authenticated_client(user)
 
 
 def _school_with_mixed_inbox():
@@ -142,8 +140,7 @@ def test_filters_do_not_widen_scope_for_a_school_outsider():
     school = _school_with_mixed_inbox()
     outsider = create_user("inbox-filter-outsider@example.com")
     create_school("OSK Obca Skrzynka")
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
 
     response = client.get(INBOX_URL.format(uuid=school.uuid), {"bucket": "OVERDUE"})
 

@@ -1,7 +1,6 @@
 import hashlib
 
 import pytest
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     LessonDocumentationAuditAction,
@@ -22,6 +21,7 @@ from apps.schools.services.lesson_documentation import (
     ensure_lesson_completion_documentation,
     get_lesson_entry_amendment_fields,
 )
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_lesson_fixture, create_user
 
 pytestmark = pytest.mark.django_db
@@ -92,8 +92,7 @@ def test_manager_can_read_lesson_documentation_without_extra_pii():
     )
     _complete_lesson_with_documentation(lesson, manager)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(_documentation_url(school, lesson))
 
     assert response.status_code == 200
@@ -122,8 +121,7 @@ def test_lesson_documentation_reflects_lesson_start_location():
     )
     _complete_lesson_with_documentation(lesson, manager)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(_documentation_url(school, lesson))
 
     assert response.status_code == 200
@@ -151,8 +149,7 @@ def test_office_staff_can_read_official_entry_without_teaching_note():
         },
     )
 
-    client = APIClient()
-    client.force_authenticate(user=office_user)
+    client = authenticated_client(office_user)
     response = client.get(_documentation_url(school, lesson))
 
     assert response.status_code == 200
@@ -178,8 +175,7 @@ def test_instructor_can_read_own_lesson_documentation_and_teaching_note():
     note.private_note = "Kursant mocno się stresuje przy rondach."
     note.save(update_fields=["visibility", "private_note", "updated_at"])
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
     response = client.get(_documentation_url(school, lesson))
 
     assert response.status_code == 200
@@ -209,8 +205,7 @@ def test_instructor_cannot_read_other_instructors_lesson_documentation():
         categories=["B"],
     )
 
-    client = APIClient()
-    client.force_authenticate(user=other_instructor_user)
+    client = authenticated_client(other_instructor_user)
     response = client.get(_documentation_url(school, lesson))
 
     assert response.status_code == 403
@@ -226,8 +221,7 @@ def test_manager_can_update_lesson_documentation_draft_fields():
     )
     _complete_lesson_with_documentation(lesson, manager)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.patch(
         _documentation_url(school, lesson),
         {
@@ -273,8 +267,7 @@ def test_instructor_can_update_own_lesson_documentation_notes():
     )
     _complete_lesson_with_documentation(lesson, manager)
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
     response = client.patch(
         _documentation_url(school, lesson),
         {
@@ -320,8 +313,7 @@ def test_office_staff_cannot_update_teaching_note_without_permission():
         },
     )
 
-    client = APIClient()
-    client.force_authenticate(user=office_user)
+    client = authenticated_client(office_user)
     response = client.patch(
         _documentation_url(school, lesson),
         {"teachingNote": {"privateNote": "Nie powinno się zapisać."}},
@@ -343,8 +335,7 @@ def test_signed_official_entry_cannot_be_updated():
     official_entry.instructor_signed_at = lesson.ends_at
     official_entry.save(update_fields=["instructor_signed_at", "updated_at"])
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.patch(
         _documentation_url(school, lesson),
         {"officialEntry": {"kilometers": "12.0"}},
@@ -366,8 +357,7 @@ def test_locked_official_entry_cannot_be_updated():
     official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, manager)
     official_entry.lock(locked_by=manager)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.patch(
         _documentation_url(school, lesson),
         {"officialEntry": {"officialTopic": "Zmiana po blokadzie"}},
@@ -388,8 +378,7 @@ def test_official_entry_update_validates_end_after_start():
     )
     _complete_lesson_with_documentation(lesson, manager)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.patch(
         _documentation_url(school, lesson),
         {
@@ -435,8 +424,7 @@ def test_instructor_can_sign_student_confirm_and_lock_own_official_entry():
     _prepare_signable_lesson_documentation(lesson, instructor)
     _complete_lesson_with_documentation(lesson, instructor_user)
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     instructor_response = client.post(
         _instructor_signature_url(school, lesson),
@@ -475,8 +463,7 @@ def test_official_entry_with_missing_formal_data_cannot_be_signed():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_lesson_with_documentation(lesson, instructor_user)
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
     response = client.post(
         _instructor_signature_url(school, lesson),
         {"signatureMethod": "session_confirmation"},
@@ -511,8 +498,7 @@ def test_office_staff_cannot_sign_lesson_documentation_without_sign_permission()
         },
     )
 
-    client = APIClient()
-    client.force_authenticate(user=office_user)
+    client = authenticated_client(office_user)
     response = client.post(
         _instructor_signature_url(school, lesson),
         {"signatureMethod": "paper"},
@@ -527,8 +513,7 @@ def test_official_entry_cannot_be_locked_before_both_signatures():
     _prepare_signable_lesson_documentation(lesson, instructor)
     _complete_lesson_with_documentation(lesson, instructor_user)
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
     response = client.post(_lock_documentation_url(school, lesson), {}, format="json")
 
     assert response.status_code == 400
@@ -545,8 +530,7 @@ def test_reading_lesson_documentation_creates_metadata_only_audit_log():
     )
     _complete_lesson_with_documentation(lesson, manager)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(
         _documentation_url(school, lesson),
         HTTP_USER_AGENT="pytest-browser",
@@ -578,8 +562,7 @@ def test_lesson_documentation_update_audit_log_stores_changed_fields_not_values(
     )
     _complete_lesson_with_documentation(lesson, manager)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.patch(
         _documentation_url(school, lesson),
         {
@@ -608,8 +591,7 @@ def test_signature_and_lock_actions_create_audit_log_entries():
     _prepare_signable_lesson_documentation(lesson, instructor)
     _complete_lesson_with_documentation(lesson, instructor_user)
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
     assert (
         client.post(
             _instructor_signature_url(school, lesson),
@@ -661,8 +643,7 @@ def test_manager_can_list_lesson_documentation_audit_log():
         metadata={"fields": ["kilometers"]},
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(_audit_log_url(school, lesson))
 
     assert response.status_code == 200
@@ -715,8 +696,7 @@ def test_manager_can_export_official_lesson_documentation_payload():
         permissions=MANAGER_WORK_PERMISSIONS,
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(_export_url(school, lesson))
 
     assert response.status_code == 200
@@ -769,8 +749,7 @@ def test_office_staff_without_export_permission_cannot_export_documentation():
         },
     )
 
-    client = APIClient()
-    client.force_authenticate(user=office_user)
+    client = authenticated_client(office_user)
     response = client.get(_export_url(school, lesson))
 
     assert response.status_code == 403
@@ -798,8 +777,7 @@ def test_office_staff_with_export_permission_can_export_official_entry_only():
         },
     )
 
-    client = APIClient()
-    client.force_authenticate(user=office_user)
+    client = authenticated_client(office_user)
     response = client.get(_export_url(school, lesson))
 
     assert response.status_code == 200
@@ -829,8 +807,7 @@ def test_office_staff_without_audit_permission_cannot_list_audit_log():
         },
     )
 
-    client = APIClient()
-    client.force_authenticate(user=office_user)
+    client = authenticated_client(office_user)
     response = client.get(_audit_log_url(school, lesson))
 
     assert response.status_code == 403
@@ -841,8 +818,7 @@ def test_manager_can_request_amendment_for_locked_official_entry():
     _prepare_signable_lesson_documentation(lesson, instructor)
     _complete_lesson_with_documentation(lesson, instructor_user)
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
     assert (
         client.post(
             _instructor_signature_url(school, lesson),
@@ -913,8 +889,7 @@ def test_amendment_cannot_be_requested_for_unfrozen_official_entry():
     )
     _complete_lesson_with_documentation(lesson, manager)
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         _amendments_url(school, lesson),
         {
@@ -934,8 +909,7 @@ def test_office_staff_without_correction_permission_cannot_request_amendment():
     _prepare_signable_lesson_documentation(lesson, instructor)
     _complete_lesson_with_documentation(lesson, instructor_user)
 
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
     assert (
         client.post(
             _instructor_signature_url(school, lesson),
@@ -1011,8 +985,7 @@ def test_manager_can_list_lesson_entry_amendments():
         reason="Literówka w temacie.",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(_amendments_url(school, lesson))
 
     assert response.status_code == 200
@@ -1070,8 +1043,7 @@ def test_manager_can_approve_lesson_entry_amendment():
     ).hexdigest()
     amendment.save(update_fields=["old_value_hash", "updated_at"])
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         _amendment_approve_url(school, lesson, amendment),
         {"resolutionNote": "Zatwierdzono po weryfikacji dokumentów pojazdu."},
@@ -1135,8 +1107,7 @@ def test_manager_can_reject_lesson_entry_amendment_without_changing_entry():
         reason="Nieprecyzyjny opis tematu.",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         _amendment_reject_url(school, lesson, amendment),
         {"resolutionNote": "Temat w oryginalnym wpisie jest zgodny z kartą jazd."},
@@ -1183,8 +1154,7 @@ def test_approved_amendment_cannot_be_resolved_again():
         reason="Literówka.",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         _amendment_reject_url(school, lesson, amendment),
         {},
@@ -1230,8 +1200,7 @@ def test_amendment_approval_detects_stale_official_entry_value():
         reason="Korekta po sprawdzeniu licznika.",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.post(
         _amendment_approve_url(school, lesson, amendment),
         {},

@@ -10,7 +10,6 @@ from datetime import date, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseClosureReason,
@@ -23,6 +22,7 @@ from apps.schools.models import (
     TheorySession,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_school, create_user
 
 pytestmark = pytest.mark.django_db
@@ -42,8 +42,7 @@ def _school_with_manager(name):
         position="Kierownik",
         permissions=MANAGER_WORK_PERMISSIONS,
     )
-    client = APIClient()
-    client.force_authenticate(user=user)
+    client = authenticated_client(user)
     return school, client
 
 
@@ -143,8 +142,7 @@ def test_the_reports_name_their_layout_version_and_claim_no_compliance():
 def test_a_school_outsider_gets_nothing():
     school, _ = _school_with_manager("OSK Starosta Obca")
     outsider = create_user("authority-outsider@example.com")
-    client = APIClient()
-    client.force_authenticate(user=outsider)
+    client = authenticated_client(outsider)
 
     response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid))
 

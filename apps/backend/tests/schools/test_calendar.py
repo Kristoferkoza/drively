@@ -2,7 +2,6 @@ from datetime import date, time, timedelta
 
 import pytest
 from django.utils import timezone
-from rest_framework.test import APIClient
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -14,6 +13,7 @@ from apps.schools.models import (
     SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
     create_school,
@@ -113,8 +113,7 @@ def test_school_calendar_range_returns_calendar_layers():
     manager, _instructor_user, school, instructor, target_date, bookable_slot, lesson = (
         _create_calendar_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
@@ -181,8 +180,7 @@ def test_school_calendar_range_hides_inactive_bookable_slots():
     )
     bookable_slot.is_active = False
     bookable_slot.save(update_fields=["is_active", "updated_at"])
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
@@ -201,8 +199,7 @@ def test_instructor_calendar_defaults_to_own_calendar():
     _manager, instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
         _create_calendar_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
@@ -271,8 +268,7 @@ def test_manager_calendar_scopes_events_to_default_instructor():
         ends_at=lesson.ends_at,
         practice_units=1.5,
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
@@ -309,8 +305,7 @@ def test_calendar_range_rejects_too_long_period():
         permissions=MANAGER_WORK_PERMISSIONS,
     )
     date_from = timezone.localdate()
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
@@ -328,8 +323,7 @@ def test_manager_can_create_bookable_lesson_slots_from_calendar():
     manager, _instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
         _create_calendar_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
@@ -353,8 +347,7 @@ def test_bookable_slot_creation_rejects_window_with_leftover_time():
     manager, _instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
         _create_calendar_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
@@ -376,8 +369,7 @@ def test_bookable_slot_creation_rejects_range_overlapping_existing_slot():
     manager, _instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
         _create_calendar_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
 
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
@@ -426,8 +418,7 @@ def test_school_calendar_range_marks_school_date_exceptions():
         note="Zamknięte rano",
     )
 
-    client = APIClient()
-    client.force_authenticate(user=manager)
+    client = authenticated_client(manager)
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
         {
@@ -465,8 +456,7 @@ def test_instructor_cannot_hide_another_instructors_bookable_slot():
         start=time(14, 0),
         end=time(15, 0),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.delete(
         f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/{other_slot.uuid}/"
@@ -494,8 +484,7 @@ def test_instructor_can_reschedule_own_bookable_slot():
     _manager, instructor_user, school, _instructor, _date, bookable_slot, _lesson = (
         _create_calendar_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.patch(
         _reschedule_url(school, bookable_slot),
@@ -515,8 +504,7 @@ def test_reschedule_bookable_slot_resizes_to_valid_duration():
     _manager, instructor_user, school, _instructor, _date, bookable_slot, _lesson = (
         _create_calendar_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.patch(
         _reschedule_url(school, bookable_slot),
@@ -534,8 +522,7 @@ def test_reschedule_bookable_slot_rejects_invalid_duration():
     _manager, instructor_user, school, _instructor, _date, bookable_slot, _lesson = (
         _create_calendar_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.patch(
         _reschedule_url(school, bookable_slot),
@@ -551,8 +538,7 @@ def test_reschedule_bookable_slot_rejects_overlap_with_lesson():
     _manager, instructor_user, school, _instructor, _date, bookable_slot, _lesson = (
         _create_calendar_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     # Fixture lesson sits at 10:00-11:30 on the target date.
     response = client.patch(
@@ -569,8 +555,7 @@ def test_reschedule_bookable_slot_rejects_range_outside_availability():
     _manager, instructor_user, school, _instructor, _date, bookable_slot, _lesson = (
         _create_calendar_fixture()
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     # Instructor availability is 08:00-16:00; 06:00-07:30 falls outside it.
     response = client.patch(
@@ -594,8 +579,7 @@ def test_reschedule_bookable_slot_rejects_overlap_with_other_slot():
         start=time(13, 0),
         end=time(14, 0),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.patch(
         _reschedule_url(school, bookable_slot),
@@ -618,8 +602,7 @@ def test_reschedule_bookable_slot_rejects_past_slot():
         start=time(8, 0),
         end=time(9, 0),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.patch(
         _reschedule_url(school, past_slot),
@@ -644,8 +627,7 @@ def test_reschedule_bookable_slot_rejects_hidden_slot():
     )
     hidden_slot.is_active = False
     hidden_slot.save(update_fields=["is_active"])
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     response = client.patch(
         _reschedule_url(school, hidden_slot),
@@ -676,8 +658,7 @@ def test_instructor_cannot_reschedule_another_instructors_slot_but_manager_can()
         start=time(14, 0),
         end=time(15, 0),
     )
-    client = APIClient()
-    client.force_authenticate(user=instructor_user)
+    client = authenticated_client(instructor_user)
 
     forbidden = client.patch(
         _reschedule_url(school, other_slot),
