@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-LEX-02: the contract is reached from the completion package, prints
 // cleanly and never claims a legal review nobody has done.
@@ -39,9 +39,5 @@ test("the training contract opens from the package and prints", async ({
   await expect(page.getByText("§ 1. Strony umowy")).toBeVisible();
   await page.emulateMedia({ media: "screen" });
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

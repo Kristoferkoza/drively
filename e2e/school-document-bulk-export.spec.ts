@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-DOC-09: the count comes first and the documents second, which is the
 // whole point of the preview. This walks that order in a real browser.
@@ -29,9 +29,5 @@ test("the bulk export shows the count first and the documents on request", async
   await page.waitForURL(/pelny=1/);
   await expect(fullList).toBeDisabled();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

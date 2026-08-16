@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-MKT-04: an offer that states a capacity counts its seats down, and one
 // that states nothing says nothing. Both are on the same demo profile, because
@@ -27,9 +27,5 @@ test("the school profile counts seats down only where a capacity was stated", as
   await page.waitForURL("**/kursy/**");
   await expect(page.getByText("Zostało ostatnie miejsce")).toBeVisible();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

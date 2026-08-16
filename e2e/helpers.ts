@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import type { ConsoleMessage, Page, Request } from "@playwright/test";
 
 export type PageTelemetry = {
@@ -30,6 +31,42 @@ export function trackPageTelemetry(page: Page): PageTelemetry {
   return telemetry;
 }
 
+/**
+ * Asserts the page finished without shouting: no console error, no failed or
+ * 4xx/5xx request.
+ *
+ * Thirty two specs closed with these two assertions and re-filtered
+ * `ERR_ABORTED` first, which `trackPageTelemetry` had already dropped. A filter
+ * that removes nothing still tells the next reader that the noise is expected
+ * here, so it belongs nowhere. Pass `allow` for a spec where a failing request
+ * is the subject, such as an anonymous call that must answer 401.
+ */
+export function expectNoPageErrors(
+  telemetry: PageTelemetry,
+  { allow = [] }: { allow?: string[] } = {},
+): void {
+  const failures = telemetry.failedRequests.filter(
+    (entry) => !allow.some((expected) => entry.includes(expected)),
+  );
+
+  expect(failures, failures.join("\n")).toEqual([]);
+  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+}
+
+/**
+ * Opens the school list and answers with the slug of the first school the
+ * signed-in account can see. Four specs walked this path by hand, each with its
+ * own way of splitting the href, so a route change meant four edits.
+ */
+export async function firstSchoolSlug(page: Page, who = "demo"): Promise<string> {
+  await page.goto("/szkoly");
+  const href = await page.locator('a[href^="/szkoly/"]').first().getAttribute("href");
+  const slug = href?.split("/")[2] ?? "";
+
+  expect(slug, `brak szkoły ${who}`).toBeTruthy();
+  return slug;
+}
+
 export async function hasHorizontalOverflow(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
 }
@@ -43,5 +80,10 @@ export const demoStudent = {
 
 export const demoOwner = {
   email: process.env.DRIVELY_E2E_OWNER_EMAIL ?? "owner@drively.com",
+  password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
+};
+
+export const demoInstructor = {
+  email: process.env.DRIVELY_E2E_INSTRUCTOR_EMAIL ?? "instructor@drively.com",
   password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
 };

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-TEO-02: practice in the question bank is information for the school, not
 // statutory readiness, and the card has to say so.
@@ -25,9 +25,5 @@ test("the theory practice card is explicitly informational", async ({ page }) =>
     page.getByText(/nie wpływa na checklistę gotowości/),
   ).toBeVisible();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

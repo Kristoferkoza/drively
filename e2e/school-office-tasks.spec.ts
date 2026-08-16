@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-OPS-04: work the inbox cannot derive, because it exists only because
 // somebody said so.
@@ -27,9 +27,5 @@ test("the office task board accepts a task and lists it", async ({ page }) => {
   await page.reload();
   await expect(page.getByText(title)).toBeVisible();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

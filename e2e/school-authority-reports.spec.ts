@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-LEX-04: the school reaches both art. 27 documents from the operations
 // module and can print them. The product generates; the school files.
@@ -34,9 +34,5 @@ test("the starosta reports render and print", async ({ page }) => {
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: /Drukuj/ })).toBeHidden();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

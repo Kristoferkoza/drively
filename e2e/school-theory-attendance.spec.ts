@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-TEO-01: the office schedules a theory class and marks who attended.
 // Runs against the seeded demo school, so it also proves the tab reaches real
@@ -65,11 +65,7 @@ test("schedules a theory class and records attendance", async ({ page }) => {
 
   // Next.js aborts in-flight prefetches and action posts on navigation, so an
   // aborted request says nothing about this flow. A 4xx/5xx response does.
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });
 
 test("the theory tab has no horizontal overflow on a phone viewport", async ({ page }) => {

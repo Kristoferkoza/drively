@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-FIN-02: the instalment schedule warns about arrears and never blocks the
 // lesson, the school decides whether to keep teaching.
@@ -36,9 +36,5 @@ test("the instalment card states arrears without blocking anything", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Anuluj" }).click();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-DZ-07: a moderator corrects a draft filed by the source watcher and does
 // it from the panel. "Request changes" is the wrong verb for this author: an
@@ -62,9 +62,5 @@ test("a moderator corrects an automated draft from the queue", async ({ page }) 
   await page.reload();
   await expect(revisionForm().getByLabel("Tytuł")).toHaveValue(next);
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

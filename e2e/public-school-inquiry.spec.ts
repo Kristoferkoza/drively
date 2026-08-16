@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-MKT-01: a learner asks one school a question without enrolling, and the
 // front desk answers it from the panel.
@@ -33,9 +33,5 @@ test("an inquiry sent from a public profile lands in the school queue", async ({
   ).toBeVisible();
   await expect(page.getByText(name)).toBeVisible();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

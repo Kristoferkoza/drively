@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-AN-04: the school's own funnel. Walking the search and the profile first
 // is the point - the report has to be fed by the same steps a learner takes,
@@ -34,9 +34,5 @@ test("browsing the search feeds the school's own funnel report", async ({
     page.getByText(/benchmark|konkurenc|na tle|inne szkoły|średnia rynkow/i),
   ).toHaveCount(0);
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

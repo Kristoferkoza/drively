@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-AN-07: the operational funnel and churn, next to the discovery one.
 test("the analytics page shows the training funnel and churn", async ({
@@ -22,9 +22,5 @@ test("the analytics page shows the training funnel and churn", async ({
   // The inquiry step is a separate counter, not part of the cohort below it.
   await expect(page.getByText("osobny licznik")).toBeVisible();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-KOM-02: e-mail has a delivery path; SMS and push do not. A switch that
 // promises a channel nobody drains is worse than no switch.
@@ -18,9 +18,5 @@ test("the preferences screen only offers channels the product delivers on", asyn
   await expect(page.getByText("Powiadomienia push")).toHaveCount(0);
   await expect(page.getByText("Ważne powiadomienia przez SMS")).toHaveCount(0);
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

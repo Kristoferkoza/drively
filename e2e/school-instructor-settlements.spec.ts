@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-FIN-03 + L26-FIN-04: hours per instructor on their own tab, so that
 // "rozliczenie" stops meaning three different things at once.
@@ -22,9 +22,5 @@ test("the instructor payouts tab reports hours and amounts", async ({ page }) =>
     page.getByRole("columnheader", { name: "Do wypłaty" }),
   ).toBeVisible();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { signInAs } from "./auth-state";
+import { firstSchoolSlug } from "./helpers";
 
 // Regresja kontrastu WCAG AA (axe color-contrast) po fali audytu 2026-07-15:
 // tekstowe użycia koloru marki dostały dark-aware token --primary-text,
@@ -28,14 +29,10 @@ for (const theme of ["light", "dark"] as const) {
 test("dashboard szkoły właściciela bez naruszeń kontrastu w ciemnym motywie", async ({ page }) => {
   test.setTimeout(60000);
   await signInAs(page, "student");
-
-  await page.goto("/szkoly");
-  const href = await page.locator('a[href^="/szkoly/"]').first().getAttribute("href");
-  const schoolUuid = href?.split("/")[2];
-  expect(schoolUuid, "brak szkoły demo właściciela").toBeTruthy();
+  const schoolSlug = await firstSchoolSlug(page, "demo tego konta");
 
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto(`/szkoly/${schoolUuid}`);
+  await page.goto(`/szkoly/${schoolSlug}`);
   await page.waitForLoadState("networkidle");
   await expectNoColorContrastViolations(page, "dashboard-szkoly/dark");
 });

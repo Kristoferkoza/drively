@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-FUNNEL-02: the first three funnel steps are produced by anonymous
 // traffic, from the public tree, without anybody signing in. Until this row
@@ -45,11 +45,7 @@ test("the public city, profile and offer pages each send their funnel step", asy
     .poll(() => beacons.find((b) => b.eventType === "OFFER_OPENED")?.schoolUuid)
     .toBeTruthy();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });
 
 // The same step on the signed-in tree, which is where it was broken: the row

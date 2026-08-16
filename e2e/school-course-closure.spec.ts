@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-KUR-03: the manager can close a course from the student's formalities tab,
 // and the confirmation names the consequence instead of asking "are you sure".
@@ -28,9 +28,5 @@ test("the closure card offers both reasons and warns before closing", async ({ p
   await expect(page.getByText("Zamknąć kurs bez możliwości cofnięcia?")).toBeVisible();
   await page.getByRole("button", { name: "Anuluj" }).click();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

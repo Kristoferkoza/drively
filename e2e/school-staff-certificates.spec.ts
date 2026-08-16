@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-KAD-01: an instructor's certificate deadlines are visible on their card,
 // and a school that tracks none of them sees that stated rather than implied.
@@ -19,9 +19,5 @@ test("the staff card shows certificate validity", async ({ page }) => {
   await expect(page.getByText("Badania lekarskie")).toBeVisible();
   await expect(page.getByText("Legitymacja instruktora")).toBeVisible();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

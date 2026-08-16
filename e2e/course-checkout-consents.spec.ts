@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-OPER-02: the course checkout asked buyers to accept "warunki uczestnictwa
 // w kursie" while the route behind that link returned 404. A mandatory consent
@@ -63,9 +63,5 @@ test("zgody w checkoucie kursu prowadzą do dokumentów, które da się otworzy�
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("401") && !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry, { allow: ["401"] });
 });

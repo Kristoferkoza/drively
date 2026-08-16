@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-MKT-03: the public profile renders the same location card and the same
 // review rows as the signed-in one, instead of a drifted copy of both.
@@ -43,9 +43,5 @@ test("the public school profile uses the shared location card and review rows", 
   // public copy wrote "kat. B".
   await expect(page.getByText(/^Kat\. /).first()).toBeVisible();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-AN-05: the analytics page used to say "reports are coming". It now answers
 // four questions, with the numbers readable as text next to every chart.
@@ -26,9 +26,5 @@ test("the analytics page shows real numbers, not a placeholder", async ({
   ).toBeVisible();
   await expect(page.getByText("Aktywni kursanci")).toBeVisible();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

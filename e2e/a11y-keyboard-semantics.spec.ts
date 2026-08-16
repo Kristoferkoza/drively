@@ -1,16 +1,12 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { signInAs } from "./auth-state";
-import { demoStudent } from "./helpers";
+import { firstSchoolSlug } from "./helpers";
 
 // Regresje a11y naprawione w fali audytu 2026-07-15: skip link (WCAG 2.4.1),
 // semantyka osi czasu kalendarza (aria-required-children na role="grid"),
 // aria-invalid na polach checkbox/switch (aria-allowed-attr) i fokusowalność
 // poziomo przewijalnych tabel (scrollable-region-focusable).
-
-async function login(page: Page, email: string, password: string) {
-  await signInAs(page, "owner");
-}
 
 test("skip link jest pierwszym fokusowalnym elementem i przenosi fokus do treści", async ({
   page,
@@ -27,7 +23,7 @@ test("skip link jest pierwszym fokusowalnym elementem i przenosi fokus do treśc
 test("kalendarz kursanta bez krytycznych naruszeń axe (semantyka osi czasu)", async ({
   page,
 }) => {
-  await login(page, demoStudent.email, demoStudent.password);
+  await signInAs(page, "student");
   await page.goto("/kalendarz");
   await page.waitForLoadState("networkidle");
   const results = await new AxeBuilder({ page })
@@ -47,14 +43,10 @@ test("edytor dostępności instruktora nie ustawia aria-invalid na przełącznik
 }) => {
   // Logowanie + pełny skan axe na dev serwerze bywa wolniejsze niż domyślne 30 s.
   test.setTimeout(60000);
-  await login(page, "instructor@drively.com", demoStudent.password);
-  await page.goto("/szkoly");
-  const schoolLink = page.locator('a[href^="/szkoly/"]').first();
-  const href = await schoolLink.getAttribute("href");
-  const schoolUuid = href?.split("/")[2];
-  expect(schoolUuid, "brak szkoły demo instruktora").toBeTruthy();
+  await signInAs(page, "instructor");
+  const schoolSlug = await firstSchoolSlug(page, "demo instruktora");
 
-  await page.goto(`/szkoly/${schoolUuid}/szkola/moj-grafik`);
+  await page.goto(`/szkoly/${schoolSlug}/szkola/moj-grafik`);
   await page.waitForLoadState("networkidle");
   const switchesWithAriaInvalid = page.locator(
     '[role="switch"][aria-invalid], [role="checkbox"][aria-invalid]',
@@ -78,17 +70,22 @@ test("poziomo przewijalna tabela płatności szkoły jest osiągalna klawiaturą
 }) => {
   // Logowanie + pełny skan axe na dev serwerze bywa wolniejsze niż domyślne 30 s.
   test.setTimeout(60000);
-  await login(page, "owner@drively.com", demoStudent.password);
-  await page.goto("/szkoly");
-  const href = await page
-    .locator('a[href^="/szkoly/"]')
-    .first()
-    .getAttribute("href");
-  const schoolUuid = href?.split("/")[2];
-  expect(schoolUuid, "brak szkoły demo właściciela").toBeTruthy();
+  await signInAs(page, "owner");
+  const schoolSlug = await firstSchoolSlug(page, "demo właścicielki");
 
-  await page.goto(`/szkoly/${schoolUuid}/finanse/platnosci`);
+  await page.goto(`/szkoly/${schoolSlug}/finanse/platnosci`);
   await page.waitForLoadState("networkidle");
+  // The table adds its tabstop only after it has measured its own overflow, so
+  // a scan that arrives before that measurement reports a violation the user
+  // never meets. Wait until every container either does not scroll or already
+  // carries the tabstop, and only then ask axe.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('[data-slot="table-container"]')].every(
+      (container) =>
+        container.scrollWidth <= container.clientWidth ||
+        container.hasAttribute("tabindex"),
+    ),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa"])
     .analyze();
@@ -108,7 +105,7 @@ test("poziomo przewijalna tabela płatności szkoły jest osiągalna klawiaturą
 test("przycisk zamykania panelu bocznego ma polską nazwę i 44 px celu dotyku", async ({
   page,
 }) => {
-  await login(page, demoStudent.email, demoStudent.password);
+  await signInAs(page, "student");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/wyszukiwarka/szkoly");
   await page
@@ -127,7 +124,7 @@ test("przycisk zamykania panelu bocznego ma polską nazwę i 44 px celu dotyku",
 test("licznik nieprzeczytanych jest częścią nazwy pozycji nawigacji, a nie tylko obrazkiem", async ({
   page,
 }) => {
-  await login(page, demoStudent.email, demoStudent.password);
+  await signInAs(page, "student");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/strona-glowna");
 
@@ -171,7 +168,7 @@ test("sekcje landingu wskazują aria-labelledby na istniejące nagłówki", asyn
 test("lista wiadomości jest osiągalna klawiaturą i ma nazwę", async ({
   page,
 }) => {
-  await login(page, demoStudent.email, demoStudent.password);
+  await signInAs(page, "student");
   await page.goto("/moje-kursy");
   const courseLink = page.locator('a[href^="/moje-kursy/"]').first();
   if ((await courseLink.count()) === 0) {

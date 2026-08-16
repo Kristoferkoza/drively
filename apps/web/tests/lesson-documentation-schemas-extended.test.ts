@@ -16,64 +16,60 @@ import {
     rawLessonEntryAmendmentSchema,
 } from '@/lib/lesson/documentation-schemas';
 
-describe('lessonOfficialEntryStatusSchema', () => {
-    it('normalizes a known status to lowercase', () => {
-        const parsed = lessonOfficialEntryStatusSchema.parse('LOCKED');
+// The panel receives these values screaming from the backend and stores them
+// lowercase. Five schemas answered the same two questions, so they answer them
+// from one table: every input and every expectation is the one it had.
+const LOWERCASED_ENUMS = [
+    {
+        name: 'lessonOfficialEntryStatusSchema',
+        schema: lessonOfficialEntryStatusSchema,
+        accepted: 'LOCKED',
+        normalized: 'locked',
+        rejected: 'archived',
+    },
+    {
+        name: 'lessonTeachingNoteVisibilitySchema',
+        schema: lessonTeachingNoteVisibilitySchema,
+        accepted: 'VISIBLE_TO_STUDENT',
+        normalized: 'visible_to_student',
+        rejected: 'public',
+    },
+    {
+        name: 'lessonSignatureMethodSchema',
+        schema: lessonSignatureMethodSchema,
+        accepted: 'TRUSTED_PROFILE',
+        normalized: 'trusted_profile',
+        rejected: 'sms_code',
+    },
+    {
+        name: 'lessonDocumentationAuditActionSchema',
+        schema: lessonDocumentationAuditActionSchema,
+        accepted: 'STUDENT_SIGNATURE_CONFIRMED',
+        normalized: 'student_signature_confirmed',
+        rejected: 'deleted',
+    },
+    {
+        name: 'lessonEntryAmendmentStatusSchema',
+        schema: lessonEntryAmendmentStatusSchema,
+        accepted: 'REJECTED',
+        normalized: 'rejected',
+        rejected: 'withdrawn',
+    },
+] as const;
 
-        assert.equal(parsed, 'locked');
-    });
-
-    it('rejects an unknown status', () => {
-        const parsed = lessonOfficialEntryStatusSchema.safeParse('archived');
-
-        assert.equal(parsed.success, false);
-    });
-});
-
-describe('lessonTeachingNoteVisibilitySchema', () => {
-    it('normalizes a known visibility value to lowercase', () => {
-        const parsed =
-            lessonTeachingNoteVisibilitySchema.parse('VISIBLE_TO_STUDENT');
-
-        assert.equal(parsed, 'visible_to_student');
-    });
-
-    it('rejects an unknown visibility value', () => {
-        const parsed = lessonTeachingNoteVisibilitySchema.safeParse('public');
-
-        assert.equal(parsed.success, false);
-    });
-});
-
-describe('lessonSignatureMethodSchema', () => {
-    it('normalizes a known signature method to lowercase', () => {
-        const parsed = lessonSignatureMethodSchema.parse('TRUSTED_PROFILE');
-
-        assert.equal(parsed, 'trusted_profile');
-    });
-
-    it('rejects an unknown signature method', () => {
-        const parsed = lessonSignatureMethodSchema.safeParse('sms_code');
-
-        assert.equal(parsed.success, false);
-    });
-});
-
-describe('lessonDocumentationAuditActionSchema', () => {
-    it('normalizes a known audit action to lowercase', () => {
-        const parsed = lessonDocumentationAuditActionSchema.parse(
-            'STUDENT_SIGNATURE_CONFIRMED',
-        );
-
-        assert.equal(parsed, 'student_signature_confirmed');
-    });
-
-    it('rejects an unknown audit action', () => {
-        const parsed =
-            lessonDocumentationAuditActionSchema.safeParse('deleted');
-
-        assert.equal(parsed.success, false);
-    });
+describe('enums the panel lowercases', () => {
+    for (const {
+        name,
+        schema,
+        accepted,
+        normalized,
+        rejected,
+    } of LOWERCASED_ENUMS) {
+        it(`${name} lowercases ${accepted} and refuses ${rejected}`, () => {
+            assert.equal(schema.parse(accepted), normalized);
+            assert.equal(schema.safeParse(rejected).success, false);
+        });
+    }
 });
 
 describe('lessonDocumentationAuditMetadataSchema', () => {
@@ -86,20 +82,6 @@ describe('lessonDocumentationAuditMetadataSchema', () => {
     it('rejects a non-object metadata value', () => {
         const parsed =
             lessonDocumentationAuditMetadataSchema.safeParse('not-an-object');
-
-        assert.equal(parsed.success, false);
-    });
-});
-
-describe('lessonEntryAmendmentStatusSchema', () => {
-    it('normalizes a known amendment status to lowercase', () => {
-        const parsed = lessonEntryAmendmentStatusSchema.parse('REJECTED');
-
-        assert.equal(parsed, 'rejected');
-    });
-
-    it('rejects an unknown amendment status', () => {
-        const parsed = lessonEntryAmendmentStatusSchema.safeParse('withdrawn');
 
         assert.equal(parsed.success, false);
     });

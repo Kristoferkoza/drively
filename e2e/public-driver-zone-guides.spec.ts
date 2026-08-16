@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-DZ-04 slice 1/3: the driver zone guides are readable without an account.
 // Owner's ruling of 2026-08-01 (decision A3). Every one of these used to sit
@@ -32,11 +32,7 @@ for (const guide of GUIDES) {
     // whose only possible answer is "sign in first" is a wall with a label.
     await expect(page.getByRole("button", { name: /^Zapisz$|^Zapisano$/ })).toHaveCount(0);
 
-    const realFailures = telemetry.failedRequests.filter(
-      (entry) => !entry.includes("ERR_ABORTED"),
-    );
-    expect(realFailures, realFailures.join("\n")).toEqual([]);
-    expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+    expectNoPageErrors(telemetry);
   });
 }
 
@@ -69,11 +65,7 @@ for (const archive of ARCHIVES) {
     // Reporting content belongs to somebody who can be written back to.
     await expect(page.getByRole("button", { name: /Zgłoś/ })).toHaveCount(0);
 
-    const realFailures = telemetry.failedRequests.filter(
-      (entry) => !entry.includes("ERR_ABORTED"),
-    );
-    expect(realFailures, realFailures.join("\n")).toEqual([]);
-    expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+    expectNoPageErrors(telemetry);
   });
 }
 
@@ -123,11 +115,7 @@ for (const guide of STEP_GUIDES) {
     await expect(page.getByRole("heading", { name: "Czego potrzebujesz" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Co dalej" })).toBeVisible();
 
-    const realFailures = telemetry.failedRequests.filter(
-      (entry) => !entry.includes("ERR_ABORTED"),
-    );
-    expect(realFailures, realFailures.join("\n")).toEqual([]);
-    expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+    expectNoPageErrors(telemetry);
   });
 }
 

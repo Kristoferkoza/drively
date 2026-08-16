@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-RUN-01 slice 4/4: the third thing the acceptance run has to pass, and the
 // only one nothing covered. Landing and search are in public-smoke, login is in
@@ -36,9 +36,5 @@ test("kursant demo kupuje dostęp do teorii i widzi potwierdzenie", async ({ pag
     page.getByText("Płatność zakończona sukcesem"),
   ).toBeVisible({ timeout: 20000 });
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("401") && !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry, { allow: ["401"] });
 });

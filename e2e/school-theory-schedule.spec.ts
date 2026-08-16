@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-TEO-03: the course's theory schedule is a document the school can print.
 // The route is reached the way a user reaches it, from the student's card.
@@ -33,9 +33,5 @@ test("the theory schedule renders as a printable document", async ({ page }) => 
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /Drukuj/ })).toBeHidden();
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

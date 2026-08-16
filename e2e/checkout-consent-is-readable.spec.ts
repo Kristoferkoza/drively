@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // Launch blockers 3 and 4. The consent at checkout named a regulamin nobody
 // could open from the screen where money leaves the account, and the pricing
@@ -53,9 +53,5 @@ test("the pricing page opens what it asks you to accept, and says what a purchas
   const response = await page.request.get("/regulamin");
   expect(response.status()).toBe(200);
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-DOC-07 slice 2/2: art. 27 allows electronic course records except the
 // certificate, so the printed sheet is the only form the law recognises. The
@@ -42,9 +42,5 @@ test("an issued certificate opens as a printable document", async ({ page }) => 
   await expect(page.getByText("art. 27 ust. 4-5")).toBeVisible();
   await page.emulateMedia({ media: "screen" });
 
-  const realFailures = telemetry.failedRequests.filter(
-    (entry) => !entry.includes("ERR_ABORTED"),
-  );
-  expect(telemetry.consoleErrors, telemetry.consoleErrors.join("\n")).toEqual([]);
-  expect(realFailures, realFailures.join("\n")).toEqual([]);
+  expectNoPageErrors(telemetry);
 });

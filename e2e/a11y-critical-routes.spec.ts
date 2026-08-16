@@ -3,7 +3,7 @@ import { expect, test, type Cookie, type Page } from "@playwright/test";
 
 import { KNOWN_A11Y_VIOLATIONS, violationKey } from "./a11y-baseline";
 import { signInAs } from "./auth-state";
-import { demoOwner, demoStudent } from "./helpers";
+import { firstSchoolSlug } from "./helpers";
 
 /**
  * L26-DOST-01 slice 1/2: the twelve routes that carry the product, scanned in
@@ -83,20 +83,9 @@ const CRITICAL_ROUTES: CriticalRoute[] = [
   },
 ];
 
-async function login(page: Page, email: string, password: string) {
-  await signInAs(page, "owner");
-}
-
 async function resolveContext(page: Page): Promise<RouteContext> {
-  await login(page, demoOwner.email, demoOwner.password);
-
-  await page.goto("/szkoly");
-  const schoolHref = await page
-    .locator('a[href^="/szkoly/"]')
-    .first()
-    .getAttribute("href");
-  const schoolSlug = schoolHref?.split("/")[2] ?? "";
-  expect(schoolSlug, "brak szkoły demo właściciela").toBeTruthy();
+  await signInAs(page, "owner");
+  const schoolSlug = await firstSchoolSlug(page, "demo właścicielki");
 
   await page.goto(`/szkoly/${schoolSlug}/kursanci`);
   const courseHref = await page
@@ -152,7 +141,7 @@ test.describe("skan dostępności tras krytycznych", () => {
     // twenty-four scans walked straight into the auth throttle and produced
     // timeouts that said nothing about accessibility.
     const studentPage = await browser.newPage();
-    await login(studentPage, demoStudent.email, demoStudent.password);
+    await signInAs(studentPage, "student");
     sessions.student = await studentPage.context().cookies();
     await studentPage.close();
   });
