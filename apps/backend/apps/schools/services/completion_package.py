@@ -68,7 +68,9 @@ def build_completion_package(enrollment, membership) -> dict:
     # ends. It is not a document the product prints, it is a thing the office
     # physically returns, and the package is where that is remembered.
     requirements = getattr(enrollment, "requirement_status", None)
-    returned_at = getattr(requirements, "pkk_returned_at", None)
+    # When the profile came back is a state of the profile, not of the course.
+    profile = getattr(requirements, "candidate_profile", None)
+    returned_at = profile.released_at if profile else None
     documents.append(
         _document(
             "pkkReturn",

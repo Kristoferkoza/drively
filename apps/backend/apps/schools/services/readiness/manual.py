@@ -5,11 +5,15 @@ from apps.schools.models import (
     CourseDocumentStatus,
     CourseDocumentType,
 )
+from apps.schools.services.candidate_profile import (
+    apply_borrow_flags,
+    assign_number,
+    get_or_create_for_enrollment,
+)
 
 from .requirements import get_or_create_requirement_status
 
 READINESS_MANUAL_FIELD_MAP = {
-    "pkkNumber": "pkk_number",
     "pkkCompleted": "pkk_completed",
     "medicalCertificateCompleted": "medical_certificate_completed",
     "guardianConsentCompleted": "guardian_consent_completed",
@@ -27,10 +31,11 @@ READINESS_MANUAL_FIELD_MAP = {
 # PKK" had no way to become true - the fields existed and nothing wrote to them,
 # so the completion package showed a gap nobody could close. The office ticks a
 # box; the server decides the moment.
-READINESS_TIMESTAMP_FIELD_MAP = {
-    "pkkDownloaded": "pkk_downloaded_at",
-    "pkkReturned": "pkk_returned_at",
-}
+#
+# The boxes keep their names in the payload, so the panel is unchanged, but they
+# now steer the candidate profile: collecting a profile is a state of the
+# profile (§ 8), not of one course.
+READINESS_BORROW_KEYS = ("pkkDownloaded", "pkkReturned")
 
 READINESS_DOCUMENT_FIELD_MAP = {
     "pkkCompleted": CourseDocumentType.PKK,
@@ -40,22 +45,50 @@ READINESS_DOCUMENT_FIELD_MAP = {
 }
 
 
+def _sync_candidate_profile(enrollment, validated_data):
+    """Route the PKK part of the form to the profile that owns it.
+
+    Returns the profile when the form said anything about it, so the caller can
+    link the course to it, and None when it did not, so an unrelated edit does
+    not create an empty profile for every learner.
+    """
+    touches_profile = "pkkNumber" in validated_data or any(
+        key in validated_data for key in READINESS_BORROW_KEYS
+    )
+    if not touches_profile:
+        return None
+
+    profile = get_or_create_for_enrollment(enrollment)
+
+    if "pkkNumber" in validated_data:
+        assign_number(
+            profile,
+            number=validated_data["pkkNumber"],
+            issued_at=profile.issued_at,
+        )
+        profile.refresh_from_db()
+
+    if any(key in validated_data for key in READINESS_BORROW_KEYS):
+        apply_borrow_flags(
+            profile,
+            school=enrollment.school,
+            downloaded=validated_data.get("pkkDownloaded"),
+            returned=validated_data.get("pkkReturned"),
+        )
+        profile.refresh_from_db()
+
+    return profile
+
+
 def update_manual_readiness(enrollment, validated_data, *, updated_by):
     requirement_status = get_or_create_requirement_status(enrollment)
     for input_key, model_field in READINESS_MANUAL_FIELD_MAP.items():
         if input_key in validated_data:
             setattr(requirement_status, model_field, validated_data[input_key])
 
-    for input_key, model_field in READINESS_TIMESTAMP_FIELD_MAP.items():
-        if input_key not in validated_data:
-            continue
-        # Ticking again does not move the date: the profile came back when it
-        # came back, and a reopened form must not rewrite that.
-        if validated_data[input_key]:
-            if getattr(requirement_status, model_field) is None:
-                setattr(requirement_status, model_field, timezone.now())
-        else:
-            setattr(requirement_status, model_field, None)
+    profile = _sync_candidate_profile(enrollment, validated_data)
+    if profile is not None:
+        requirement_status.candidate_profile = profile
 
     requirement_status.updated_by = updated_by
     requirement_status.save()
@@ -74,7 +107,8 @@ def update_manual_readiness(enrollment, validated_data, *, updated_by):
         )
         document.status = document_status
         if input_key == "pkkCompleted":
-            document.document_number = requirement_status.pkk_number
+            profile = requirement_status.candidate_profile
+            document.document_number = profile.pkk_number if profile else ""
         document.verified_by = updated_by if completed else None
         document.verified_at = timezone.now() if completed else None
         document.save()

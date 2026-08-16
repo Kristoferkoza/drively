@@ -1,4 +1,6 @@
 from apps.schools.models import (
+    CandidateProfile,
+    CandidateProfileStatus,
     CourseDocument,
     CourseDocumentStatus,
     CourseDocumentType,
@@ -253,12 +255,36 @@ def set_demo_document(enrollment, document_data, *, verified_by, verified_at):
     return document
 
 
+def _demo_candidate_profile(enrollment, pkk_number, now):
+    """A profile for the learner and category, when the demo gives them a number.
+
+    The number belongs to the person, not to the course, so the seed creates it
+    here and the requirement status only points at it.
+    """
+    if not pkk_number:
+        return None
+
+    profile, _ = CandidateProfile.objects.update_or_create(
+        user=enrollment.user,
+        category=enrollment.category,
+        defaults={
+            "pkk_number": pkk_number,
+            "status": CandidateProfileStatus.BLOCKED,
+            "blocked_by_school": enrollment.school,
+            "blocked_at": now,
+        },
+    )
+    return profile
+
+
 def create_demo_readiness(*, enrollments, manager, now):
     for enrollment_key, defaults in READINESS_BY_ENROLLMENT.items():
         enrollment = enrollments[enrollment_key]
+        values = dict(defaults)
+        profile = _demo_candidate_profile(enrollment, values.pop("pkk_number", ""), now)
         CourseRequirementStatus.objects.update_or_create(
             enrollment=enrollment,
-            defaults={**defaults, "updated_by": manager},
+            defaults={**values, "candidate_profile": profile, "updated_by": manager},
         )
         CourseDocument.objects.filter(enrollment=enrollment).exclude(
             type__in=[document["type"] for document in DOCUMENT_SCENARIOS[enrollment_key]],

@@ -210,14 +210,18 @@ class CourseRequirementStatus(models.Model):
         related_name="requirement_status",
         on_delete=models.CASCADE,
     )
-    pkk_number = models.CharField(max_length=32, blank=True)
+    # The number and the whereabouts of the profile belong to the profile, not
+    # to this course: one profile serves a person and a category, and it
+    # survives a change of school (§ 8). What stays here is the school's own
+    # question, whether this course has the paperwork it needs.
+    candidate_profile = models.ForeignKey(
+        "schools.CandidateProfile",
+        related_name="course_requirements",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
     pkk_completed = models.BooleanField(default=False)
-    # L26-FRM-02: the profile physically travels, the office collects it from
-    # the starostwo before training and hands it back after. Two booleans could
-    # not say where it is now, and "where is this student PKK" is the question
-    # the front desk actually asks.
-    pkk_downloaded_at = models.DateTimeField(null=True, blank=True)
-    pkk_returned_at = models.DateTimeField(null=True, blank=True)
     medical_certificate_completed = models.BooleanField(default=False)
     guardian_consent_completed = models.BooleanField(default=False)
     psychological_certificate_completed = models.BooleanField(default=False)

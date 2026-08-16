@@ -12,6 +12,8 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
+    CandidateProfile,
+    CandidateProfileStatus,
     CourseEnrollment,
     CourseInstallment,
     CourseRequirementStatus,
@@ -134,7 +136,14 @@ def test_a_returned_pkk_is_marked_done():
     school = create_school("OSK Pakiet PKK Zwrocony")
     client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "pkk-done")
-    CourseRequirementStatus.objects.create(enrollment=enrollment, pkk_returned_at=timezone.now())
+    profile = CandidateProfile.objects.create(
+        user=enrollment.user,
+        category=enrollment.category,
+        pkk_number="PKK-ZWROT",
+        status=CandidateProfileStatus.AVAILABLE,
+        released_at=timezone.now(),
+    )
+    CourseRequirementStatus.objects.create(enrollment=enrollment, candidate_profile=profile)
 
     response = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
 

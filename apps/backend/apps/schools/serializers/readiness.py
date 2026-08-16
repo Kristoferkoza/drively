@@ -15,13 +15,27 @@ class CourseReadinessItemSerializer(serializers.Serializer):
 
 
 class CourseReadinessManualSerializer(serializers.ModelSerializer):
-    pkkNumber = serializers.CharField(source="pkk_number", allow_blank=True)
+    # The number and the whereabouts come from the candidate profile, which owns
+    # them (§ 8), but the payload keeps its shape so the panel is unchanged.
+    # Method fields, not dotted sources: the profile is null until the office
+    # issues one, and a dotted source walks into that null.
+    pkkNumber = serializers.SerializerMethodField()
     pkkCompleted = serializers.BooleanField(source="pkk_completed")
     # Read as timestamps, written as ticks (see CourseReadinessUpdateSerializer):
     # the office needs to see *when* the profile went back, and the front desk
     # asks "where is this PKK now" (L26-FRM-03).
-    pkkDownloadedAt = serializers.DateTimeField(source="pkk_downloaded_at", allow_null=True)
-    pkkReturnedAt = serializers.DateTimeField(source="pkk_returned_at", allow_null=True)
+    pkkDownloadedAt = serializers.SerializerMethodField()
+    pkkReturnedAt = serializers.SerializerMethodField()
+
+    def get_pkkNumber(self, status) -> str:
+        return status.candidate_profile.pkk_number if status.candidate_profile else ""
+
+    def get_pkkDownloadedAt(self, status):
+        return status.candidate_profile.blocked_at if status.candidate_profile else None
+
+    def get_pkkReturnedAt(self, status):
+        return status.candidate_profile.released_at if status.candidate_profile else None
+
     medicalCertificateCompleted = serializers.BooleanField(source="medical_certificate_completed")
     guardianConsentCompleted = serializers.BooleanField(source="guardian_consent_completed")
     psychologicalCertificateCompleted = serializers.BooleanField(

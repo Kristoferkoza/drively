@@ -43,7 +43,7 @@ class CourseRequirementStatusAdmin(admin.ModelAdmin):
         "enrollment__user__first_name",
         "enrollment__user__last_name",
         "enrollment__school__name",
-        "pkk_number",
+        "candidate_profile__pkk_number",
     )
     list_filter = (
         "pkk_completed",

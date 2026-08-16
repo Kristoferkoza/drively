@@ -15,6 +15,8 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
+    CandidateProfile,
+    CandidateProfileStatus,
     CourseClosureReason,
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -66,7 +68,13 @@ def _enrollment(school, slug, *, started_at, instructor=None, **extra):
         assigned_instructor=instructor,
         **extra,
     )
-    CourseRequirementStatus.objects.create(enrollment=enrollment, pkk_number=f"PKK-{slug}")
+    profile = CandidateProfile.objects.create(
+        user=enrollment.user,
+        category=enrollment.category,
+        pkk_number=f"PKK-{slug}",
+        status=CandidateProfileStatus.AVAILABLE,
+    )
+    CourseRequirementStatus.objects.create(enrollment=enrollment, candidate_profile=profile)
     return enrollment
 
 

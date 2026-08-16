@@ -7,6 +7,7 @@ The domain models are split into small modules, but existing imports should use
 from .announcements import SchoolAnnouncement
 from .availability import InstructorAvailabilitySlot, InstructorBookableLessonSlot
 from .branches import Branch
+from .candidate_profiles import CandidateProfile
 from .certificates import (
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
@@ -15,6 +16,7 @@ from .chat import CourseChatMessage, CourseChatReadState
 from .choices import (
     COURSE_PAYMENT_PAID_STATUSES,
     AvailabilityWeekday,
+    CandidateProfileStatus,
     CourseClosureReason,
     CourseDocumentStatus,
     CourseDocumentType,
@@ -120,6 +122,8 @@ __all__ = [
     "FunnelEventType",
     "AvailabilityWeekday",
     "Branch",
+    "CandidateProfile",
+    "CandidateProfileStatus",
     "CourseChatMessage",
     "CourseChatReadState",
     "CourseClosureReason",

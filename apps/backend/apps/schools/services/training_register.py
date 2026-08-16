@@ -35,6 +35,18 @@ LEGAL_BASIS = (
 _CLOSURE_LABELS = dict(CourseClosureReason.choices)
 
 
+def _pkk_number(enrollment) -> str:
+    """The number the register prints, read from the profile that owns it.
+
+    An entry without one is legitimate: the register is written for courses
+    that may still be waiting for the office.
+    """
+    requirements = getattr(enrollment, "requirement_status", None)
+    profile = getattr(requirements, "candidate_profile", None)
+
+    return profile.pkk_number if profile else ""
+
+
 def _entry(enrollment, ordinal, entry_year):
     user = enrollment.user
     instructor = enrollment.assigned_instructor
@@ -52,7 +64,7 @@ def _entry(enrollment, ordinal, entry_year):
             enrollment.student_name if user.anonymized_at else get_user_display_name(user)
         ),
         "birthDate": (enrollment.student_birth_date if user.anonymized_at else user.birth_date),
-        "pkkNumber": getattr(getattr(enrollment, "requirement_status", None), "pkk_number", ""),
+        "pkkNumber": _pkk_number(enrollment),
         "category": enrollment.category,
         "courseLabel": enrollment.course_label,
         "startedAt": enrollment.started_at,

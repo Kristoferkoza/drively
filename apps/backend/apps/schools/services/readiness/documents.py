@@ -3,6 +3,10 @@ from apps.schools.models import (
     CourseDocumentStatus,
     CourseDocumentType,
 )
+from apps.schools.services.candidate_profile import (
+    assign_number,
+    get_or_create_for_enrollment,
+)
 
 from .requirements import (
     get_or_create_requirement_status,
@@ -53,7 +57,8 @@ def get_initial_document_defaults(document_type, requirement_status):
 
     if document_type == CourseDocumentType.PKK and requirement_status.pkk_completed:
         status = CourseDocumentStatus.ACCEPTED
-        document_number = requirement_status.pkk_number
+        profile = requirement_status.candidate_profile
+        document_number = profile.pkk_number if profile else ""
     elif (
         document_type == CourseDocumentType.MEDICAL_CERTIFICATE
         and requirement_status.medical_certificate_completed
@@ -121,8 +126,16 @@ def sync_readiness_from_documents(enrollment, *, updated_by):
     requirement_status.psychological_certificate_completed = is_document_accepted(
         documents_by_type.get(CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE)
     )
-    if pkk_document is not None:
-        requirement_status.pkk_number = pkk_document.document_number
+    if pkk_document is not None and pkk_document.document_number:
+        # The number read off the document belongs to the person's profile, so
+        # it is recorded there and this course only keeps the link.
+        profile = get_or_create_for_enrollment(requirement_status.enrollment)
+        assign_number(
+            profile,
+            number=pkk_document.document_number,
+            issued_at=profile.issued_at,
+        )
+        requirement_status.candidate_profile = profile
     requirement_status.updated_by = updated_by
     requirement_status.save(
         update_fields=[
@@ -130,7 +143,7 @@ def sync_readiness_from_documents(enrollment, *, updated_by):
             "medical_certificate_completed",
             "guardian_consent_completed",
             "psychological_certificate_completed",
-            "pkk_number",
+            "candidate_profile",
             "updated_by",
             "updated_at",
         ]

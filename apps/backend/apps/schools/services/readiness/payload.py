@@ -14,6 +14,13 @@ from .requirements import (
 )
 
 
+def _profile_number(requirement_status) -> str:
+    """The number from the candidate profile, or nothing if there is none yet."""
+    profile = requirement_status.candidate_profile
+
+    return profile.pkk_number if profile else ""
+
+
 def build_requirement_item(
     key,
     label,
@@ -234,7 +241,7 @@ def build_readiness_payload(enrollment):
         "pkkNumber": (
             pkk_document.document_number
             if pkk_document is not None
-            else requirement_status.pkk_number
+            else _profile_number(requirement_status)
         ),
         "notes": requirement_status.notes,
         "updatedAt": requirement_status.updated_at,

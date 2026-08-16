@@ -255,6 +255,13 @@ class DrivingHourBalanceStatus(models.TextChoices):
     CANCELLED = "CANCELLED", "Anulowane"
 
 
+class CandidateProfileStatus(models.TextChoices):
+    AWAITING = "AWAITING", "Oczekuje na nadanie"
+    AVAILABLE = "AVAILABLE", "Wolny"
+    BLOCKED = "BLOCKED", "Zajęty przez szkołę"
+    ARCHIVED = "ARCHIVED", "Zarchiwizowany"
+
+
 class CourseDocumentType(models.TextChoices):
     PKK = "PKK", "Profil Kandydata na Kierowcę"
     MEDICAL_CERTIFICATE = "MEDICAL_CERTIFICATE", "Orzeczenie lekarskie"

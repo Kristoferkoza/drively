@@ -172,10 +172,25 @@ def _managed_enrollment(prefix: str):
     return client, url, enrollment
 
 
+def _profile(enrollment):
+    """The candidate profile this course points at, or None if none was made.
+
+    Where the profile physically is belongs to the profile (§ 8), so the dates
+    the office ticks are read from there rather than from the course.
+    """
+    return CourseRequirementStatus.objects.get(enrollment=enrollment).candidate_profile
+
+
+def _returned_at(enrollment):
+    profile = _profile(enrollment)
+
+    return profile.released_at if profile else None
+
+
 def test_the_office_can_record_that_the_pkk_travelled():
     """L26-FRM-03: the completion package asked a question nothing could answer.
 
-    `pkk_downloaded_at` and `pkk_returned_at` existed on the model and nothing
+    The dates existed on the model and nothing
     wrote to them, so "Zwrot profilu PKK do starostwa" was a package item no
     school could ever tick. Both are recorded from the same form the office
     already uses.
@@ -186,9 +201,9 @@ def test_the_office_can_record_that_the_pkk_travelled():
     response = client.patch(url, {"pkkDownloaded": True, "pkkReturned": True}, format="json")
 
     assert response.status_code == 200
-    requirement_status = CourseRequirementStatus.objects.get(enrollment=enrollment)
-    assert requirement_status.pkk_downloaded_at is not None
-    assert requirement_status.pkk_returned_at is not None
+    profile = _profile(enrollment)
+    assert profile.blocked_at is not None
+    assert profile.released_at is not None
     assert response.data["manual"]["pkkReturnedAt"] is not None
 
 
@@ -197,11 +212,11 @@ def test_the_date_the_profile_came_back_is_not_rewritten():
 
     client, url, enrollment = _managed_enrollment("pkk-stable")
     client.patch(url, {"pkkReturned": True}, format="json")
-    recorded = CourseRequirementStatus.objects.get(enrollment=enrollment).pkk_returned_at
+    recorded = _returned_at(enrollment)
 
     client.patch(url, {"pkkReturned": True, "pkkCompleted": True}, format="json")
 
-    assert CourseRequirementStatus.objects.get(enrollment=enrollment).pkk_returned_at == recorded
+    assert _returned_at(enrollment) == recorded
 
 
 def test_unticking_the_box_says_the_profile_is_not_back():
@@ -212,7 +227,7 @@ def test_unticking_the_box_says_the_profile_is_not_back():
 
     client.patch(url, {"pkkReturned": False}, format="json")
 
-    assert CourseRequirementStatus.objects.get(enrollment=enrollment).pkk_returned_at is None
+    assert _returned_at(enrollment) is None
 
 
 def test_a_form_that_says_nothing_about_the_profile_leaves_it_alone():
@@ -220,8 +235,8 @@ def test_a_form_that_says_nothing_about_the_profile_leaves_it_alone():
 
     client, url, enrollment = _managed_enrollment("pkk-silent")
     client.patch(url, {"pkkReturned": True}, format="json")
-    recorded = CourseRequirementStatus.objects.get(enrollment=enrollment).pkk_returned_at
+    recorded = _returned_at(enrollment)
 
     client.patch(url, {"notes": "Nic o profilu."}, format="json")
 
-    assert CourseRequirementStatus.objects.get(enrollment=enrollment).pkk_returned_at == recorded
+    assert _returned_at(enrollment) == recorded
