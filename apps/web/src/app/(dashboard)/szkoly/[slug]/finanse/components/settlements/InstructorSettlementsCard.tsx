@@ -19,6 +19,16 @@ import type { InstructorSettlements } from '../../lib/instructorSettlementSchema
 
 type SettlementRow = InstructorSettlements['rows'][number];
 
+/**
+ * Hours arrive as a decimal string from the backend (`"13.50"`), and printing
+ * it as it came put an English decimal point and two dead zeros in a Polish
+ * settlement table. Hours are spelled one way here (L26-KON-01).
+ */
+const formatSettlementHours = (hours: string): string => {
+    const value = Number(hours);
+    return Number.isFinite(value) ? `${formatNumber(value)} h` : `${hours} h`;
+};
+
 const baseColumns = [
     createColumn<SettlementRow>({
         header: 'Instruktor',

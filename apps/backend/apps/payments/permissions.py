@@ -1,6 +1,9 @@
 from rest_framework.permissions import IsAdminUser
 
 PAYMENT_ADMIN_PERMISSION = "payments.manage_payment_admin"
+# The group that carries the permission, created by migration 0030. Named here
+# so seeds and fixtures grant access the same way an administrator does.
+PAYMENT_ADMIN_GROUP = "Finanse"
 
 
 class IsPaymentAdmin(IsAdminUser):

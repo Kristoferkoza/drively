@@ -1,8 +1,10 @@
 from datetime import date
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.utils import timezone
 
+from apps.payments.permissions import PAYMENT_ADMIN_GROUP
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.models import SocialAccount, SocialAuthProvider
 
@@ -238,6 +240,20 @@ def create_demo_social_accounts(users):
         )
 
 
+def grant_payment_admin_group(user):
+    """Put the payments account in the group its screens actually ask for.
+
+    `IsPaymentAdmin` wants `is_staff` **and** `payments.manage_payment_admin`,
+    which is granted through the "Finanse" group (migration 0030). The seed set
+    only the flag, so the account the seed advertises as "staff płatności" was
+    redirected away from the complaints queue and the payment monitor: the one
+    pair of screens it exists for.
+    """
+    group = Group.objects.filter(name=PAYMENT_ADMIN_GROUP).first()
+    if group:
+        user.groups.add(group)
+
+
 def create_demo_users():
     users = {
         spec["key"]: create_demo_user(
@@ -250,6 +266,7 @@ def create_demo_users():
         )
         for spec in DEMO_USER_SPECS
     }
+    grant_payment_admin_group(users["payments_staff"])
     create_demo_social_accounts(users)
     return users
 
