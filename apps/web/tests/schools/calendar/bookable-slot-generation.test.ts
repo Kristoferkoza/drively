@@ -21,6 +21,21 @@ import {
     validateBookableSlotDrafts,
 } from '@/app/(dashboard)/szkoly/[slug]/calendar/lib/bookable-slot-generation';
 
+/**
+ * The five range arrays are required by the schema, so a fixture that cares
+ * about one of them still had to spell out the other four as empty. This fills
+ * them in, and a case states only what it is about (L26-HYG-34).
+ */
+const diagnostics = (overrides: Record<string, unknown> = {}) => ({
+    message: '',
+    warnings: [],
+    availabilityRanges: [],
+    remainingRanges: [],
+    replacementRanges: [],
+    blockedRanges: [],
+    ...overrides,
+});
+
 describe('bookable slot generation helpers', () => {
     it('parses and flattens generated preview days into editable drafts', () => {
         const preview = rawBookableSlotGenerationPreviewSchema.parse({
@@ -46,9 +61,8 @@ describe('bookable slot generation helpers', () => {
                             durationMinutes: 60,
                         },
                     ],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Generator znalazł propozycje dla tego dnia.',
-                        warnings: [],
                         availabilityRanges: [
                             {
                                 startTime: '08:00',
@@ -63,9 +77,7 @@ describe('bookable slot generation helpers', () => {
                                 durationMinutes: 240,
                             },
                         ],
-                        replacementRanges: [],
-                        blockedRanges: [],
-                    },
+                    }),
                 },
             ],
         });
@@ -415,27 +427,17 @@ describe('bookable slot generation helpers', () => {
                             durationMinutes: 90,
                         },
                     ],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Generator znalazł propozycje dla tego dnia.',
-                        warnings: [],
-                        availabilityRanges: [],
-                        remainingRanges: [],
-                        replacementRanges: [],
-                        blockedRanges: [],
-                    },
+                    }),
                 },
                 {
                     date: '2026-07-07',
                     weekday: 1,
                     slots: [],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Brak dostępności instruktora.',
-                        warnings: [],
-                        availabilityRanges: [],
-                        remainingRanges: [],
-                        replacementRanges: [],
-                        blockedRanges: [],
-                    },
+                    }),
                 },
                 {
                     date: '2026-07-08',
@@ -447,7 +449,7 @@ describe('bookable slot generation helpers', () => {
                             durationMinutes: 90,
                         },
                     ],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Generator znalazł propozycje z ostrzeżeniem.',
                         warnings: [
                             {
@@ -456,11 +458,7 @@ describe('bookable slot generation helpers', () => {
                                     'Pozostał zakres krótszy niż 60 minut.',
                             },
                         ],
-                        availabilityRanges: [],
-                        remainingRanges: [],
-                        replacementRanges: [],
-                        blockedRanges: [],
-                    },
+                    }),
                 },
             ],
         });
@@ -500,24 +498,16 @@ describe('bookable slot generation helpers', () => {
                             durationMinutes: 90,
                         },
                     ],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Generator znalazł propozycje.',
-                        warnings: [],
-                        availabilityRanges: [],
-                        remainingRanges: [],
-                        replacementRanges: [],
-                        blockedRanges: [],
-                    },
+                    }),
                 },
                 {
                     date: '2026-07-07',
                     weekday: 1,
                     slots: [],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Brak dostępności instruktora.',
-                        warnings: [],
-                        availabilityRanges: [],
-                        remainingRanges: [],
                         replacementRanges: [
                             {
                                 uuid: '22222222-2222-4222-8222-222222222222',
@@ -539,7 +529,7 @@ describe('bookable slot generation helpers', () => {
                                 durationMinutes: 60,
                             },
                         ],
-                    },
+                    }),
                 },
                 {
                     date: '2026-07-08',
@@ -551,7 +541,7 @@ describe('bookable slot generation helpers', () => {
                             durationMinutes: 60,
                         },
                     ],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Generator znalazł propozycje z ostrzeżeniem.',
                         warnings: [
                             {
@@ -560,9 +550,6 @@ describe('bookable slot generation helpers', () => {
                                     'Pozostał zakres krótszy niż 60 minut.',
                             },
                         ],
-                        availabilityRanges: [],
-                        remainingRanges: [],
-                        replacementRanges: [],
                         blockedRanges: [
                             {
                                 source: 'scheduled_lesson',
@@ -583,7 +570,7 @@ describe('bookable slot generation helpers', () => {
                                 durationMinutes: 30,
                             },
                         ],
-                    },
+                    }),
                 },
             ],
         });
@@ -617,12 +604,8 @@ describe('bookable slot generation helpers', () => {
                     date: '2026-07-06',
                     weekday: 0,
                     slots: [],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Generator nie znalazł propozycji.',
-                        warnings: [],
-                        availabilityRanges: [],
-                        remainingRanges: [],
-                        replacementRanges: [],
                         blockedRanges: [
                             {
                                 source: 'existing_bookable_slot',
@@ -661,7 +644,7 @@ describe('bookable slot generation helpers', () => {
                                 durationMinutes: 90,
                             },
                         ],
-                    },
+                    }),
                 },
             ],
         }).days[0].diagnostics.blockedRanges;
@@ -707,7 +690,7 @@ describe('bookable slot generation helpers', () => {
                     date: '2026-07-06',
                     weekday: 0,
                     slots: [],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Generator nie znalazł propozycji.',
                         warnings: [
                             {
@@ -724,8 +707,6 @@ describe('bookable slot generation helpers', () => {
                                     'Pozostał zakres krótszy niż 60 minut.',
                             },
                         ],
-                        availabilityRanges: [],
-                        remainingRanges: [],
                         replacementRanges: [
                             {
                                 uuid: '22222222-2222-4222-8222-222222222222',
@@ -765,7 +746,7 @@ describe('bookable slot generation helpers', () => {
                                 durationMinutes: 60,
                             },
                         ],
-                    },
+                    }),
                 },
             ],
         });
@@ -814,7 +795,7 @@ describe('bookable slot generation helpers', () => {
                     date: '2026-07-06',
                     weekday: 0,
                     slots: [],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Brak dostępności instruktora.',
                         warnings: [
                             {
@@ -822,11 +803,7 @@ describe('bookable slot generation helpers', () => {
                                 message: 'Brak dostępności instruktora.',
                             },
                         ],
-                        availabilityRanges: [],
-                        remainingRanges: [],
-                        replacementRanges: [],
-                        blockedRanges: [],
-                    },
+                    }),
                 },
                 {
                     date: '2026-07-07',
@@ -838,12 +815,8 @@ describe('bookable slot generation helpers', () => {
                             durationMinutes: 90,
                         },
                     ],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Generator znalazł propozycje.',
-                        warnings: [],
-                        availabilityRanges: [],
-                        remainingRanges: [],
-                        replacementRanges: [],
                         blockedRanges: [
                             {
                                 source: 'scheduled_lesson',
@@ -855,7 +828,7 @@ describe('bookable slot generation helpers', () => {
                                 durationMinutes: 90,
                             },
                         ],
-                    },
+                    }),
                 },
                 {
                     date: '2026-07-08',
@@ -867,7 +840,7 @@ describe('bookable slot generation helpers', () => {
                             durationMinutes: 90,
                         },
                     ],
-                    diagnostics: {
+                    diagnostics: diagnostics({
                         message: 'Pozostał za krótki zakres.',
                         warnings: [
                             {
@@ -876,11 +849,7 @@ describe('bookable slot generation helpers', () => {
                                     'Pozostał zakres krótszy niż 60 minut.',
                             },
                         ],
-                        availabilityRanges: [],
-                        remainingRanges: [],
-                        replacementRanges: [],
-                        blockedRanges: [],
-                    },
+                    }),
                 },
             ],
         });

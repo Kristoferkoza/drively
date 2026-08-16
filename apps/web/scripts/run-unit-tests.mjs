@@ -23,12 +23,9 @@ const walkFiles = (directory) => {
         return [];
     }
 
-    return readdirSync(directory).flatMap((entry) => {
-        const fullPath = path.join(directory, entry);
-        const stat = statSync(fullPath);
-
-        return stat.isDirectory() ? walkFiles(fullPath) : [fullPath];
-    });
+    return readdirSync(directory, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => path.join(entry.parentPath, entry.name));
 };
 
 const getCompiledAliasTarget = (aliasTarget) => {

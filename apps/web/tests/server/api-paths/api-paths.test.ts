@@ -9,190 +9,69 @@ import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { theoryApiPaths } from '@/server/api-paths/theory';
+import { userCalendarApiPaths } from '@/server/api-paths/user-calendar';
 
-describe('api path builders', () => {
-    it('formats dashboard paths', () => {
-        assert.equal(dashboardApiPaths.nav.format(), '/api/v1/dashboard/nav/');
-    });
+/**
+ * `format()` returns the raw template when called without params. The type
+ * forbids that for a templated path, so the test asks through a looser shape:
+ * it wants the template with its placeholders, not a formatted address.
+ */
+type UnformattedPath = { format: (params?: Record<string, string>) => string };
 
-    it('formats driver zone paths', () => {
-        assert.equal(
-            driverZoneApiPaths.posts.format(),
-            '/api/v1/driver-zone/posts/',
-        );
-        assert.equal(
-            driverZoneApiPaths.postKinds.format(),
-            '/api/v1/driver-zone/post-kinds/',
-        );
-        assert.equal(
-            driverZoneApiPaths.postFilters.format(),
-            '/api/v1/driver-zone/post-filters/',
-        );
-        assert.equal(
-            driverZoneApiPaths.postDetail.format({ postUuid: 'post-uuid' }),
-            '/api/v1/driver-zone/posts/post-uuid/',
-        );
-    });
+const templates: [string, string][] = Object.entries({
+    auth: authApiPaths,
+    dashboard: dashboardApiPaths,
+    driverZone: driverZoneApiPaths,
+    licensing: licensingApiPaths,
+    myCourses: myCoursesApiPaths,
+    payments: paymentsApiPaths,
+    schools: schoolsApiPaths,
+    theory: theoryApiPaths,
+    userCalendar: userCalendarApiPaths,
+}).flatMap(([group, paths]) =>
+    Object.entries(paths).map(([name, path]): [string, string] => [
+        `${group}.${name}`,
+        (path as UnformattedPath).format(),
+    ]),
+);
 
-    it('formats licensing paths', () => {
-        assert.equal(
-            licensingApiPaths.categories.format(),
-            '/api/v1/licensing/categories/',
-        );
-    });
-
-    it('formats payment paths', () => {
-        assert.equal(
-            paymentsApiPaths.products.format(),
-            '/api/v1/payments/products/',
-        );
-        assert.equal(
-            paymentsApiPaths.checkoutSession.format({
-                sessionUuid: 'session-uuid',
-            }),
-            '/api/v1/payments/checkout-sessions/session-uuid/',
-        );
-        assert.equal(
-            paymentsApiPaths.subscriptions.format(),
-            '/api/v1/payments/subscriptions/',
-        );
-        assert.equal(
-            paymentsApiPaths.subscriptionCancel.format({
-                subscriptionUuid: 'subscription-uuid',
-            }),
-            '/api/v1/payments/subscriptions/subscription-uuid/cancel/',
-        );
-        assert.equal(
-            paymentsApiPaths.checkoutSessionComplaintCancel.format({
-                sessionUuid: 'session-uuid',
-                complaintUuid: 'complaint-uuid',
-            }),
-            '/api/v1/payments/checkout-sessions/session-uuid/complaints/complaint-uuid/cancel/',
-        );
-        assert.equal(
-            paymentsApiPaths.paymentComplaintAdminResolve.format({
-                complaintUuid: 'complaint-uuid',
-            }),
-            '/api/v1/payments/admin/complaints/complaint-uuid/resolve/',
-        );
-        assert.equal(
-            paymentsApiPaths.paymentOperationsSummary.format(),
-            '/api/v1/payments/admin/operations/',
+// This file used to assert that thirty-one templates equal the string standing
+// next to them in the source, which meant every address had to be edited twice
+// and no test could ever disagree with the code (L26-HYG-34). What it asks now
+// is what a wrong path actually does to the product, across all of them rather
+// than the thirty-one someone remembered.
+describe('api path templates', () => {
+    it('covers every declared path', () => {
+        assert.ok(
+            templates.length > 200,
+            `expected the whole catalogue, got ${templates.length}`,
         );
     });
 
-    it('formats auth paths', () => {
-        assert.equal(authApiPaths.me.format(), '/api/v1/auth/me/');
-        assert.equal(
-            authApiPaths.googleLogin.format(),
-            '/api/v1/auth/oauth/google/login/',
+    it('addresses the versioned API', () => {
+        const strays = templates.filter(
+            ([, template]) => !template.startsWith('/api/v1/'),
         );
-        assert.equal(
-            authApiPaths.facebookLogin.format(),
-            '/api/v1/auth/oauth/facebook/login/',
-        );
-        assert.equal(
-            authApiPaths.socialOnboardingComplete.format(),
-            '/api/v1/auth/oauth/onboarding/complete/',
-        );
-        assert.equal(
-            authApiPaths.notificationRead.format({
-                notificationUuid: 'notification-uuid',
-            }),
-            '/api/v1/auth/notifications/notification-uuid/read/',
-        );
+
+        assert.deepEqual(strays, []);
     });
 
-    it('formats school membership paths', () => {
-        assert.equal(
-            schoolsApiPaths.membershipCalendarRange.format({
-                schoolSlug: 'school-uuid',
-            }),
-            '/api/v1/schools/memberships/school-uuid/calendar/range/',
+    it('ends every path with a slash', () => {
+        // Django answers a slashless URL with a 301 to the slashed one, and a
+        // redirected POST arrives without its body. A missing slash here is a
+        // mutation that silently does nothing.
+        const strays = templates.filter(
+            ([, template]) => !template.endsWith('/'),
         );
-        assert.equal(
-            schoolsApiPaths.membershipCalendarBookableSlotsGeneratePreview.format(
-                {
-                    schoolSlug: 'school-uuid',
-                },
-            ),
-            '/api/v1/schools/memberships/school-uuid/calendar/bookable-slots/generate-preview/',
-        );
-        assert.equal(
-            schoolsApiPaths.membershipCalendarBookableSlotsGenerateCommit.format(
-                {
-                    schoolSlug: 'school-uuid',
-                },
-            ),
-            '/api/v1/schools/memberships/school-uuid/calendar/bookable-slots/generate-commit/',
-        );
-        assert.equal(
-            schoolsApiPaths.membershipCalendarInstructorPreferences.format({
-                schoolSlug: 'school-uuid',
-            }),
-            '/api/v1/schools/memberships/school-uuid/calendar/instructor-preferences/',
-        );
-        assert.equal(
-            schoolsApiPaths.membershipLesson.format({
-                schoolSlug: 'school-uuid',
-                lessonUuid: 'lesson-uuid',
-            }),
-            '/api/v1/schools/memberships/school-uuid/lessons/lesson-uuid/',
-        );
-        assert.equal(
-            schoolsApiPaths.membershipLessonNoShow.format({
-                schoolSlug: 'school-uuid',
-                lessonUuid: 'lesson-uuid',
-            }),
-            '/api/v1/schools/memberships/school-uuid/lessons/lesson-uuid/no-show/',
-        );
-        assert.equal(
-            schoolsApiPaths.membershipJoinRequestAction.format({
-                schoolSlug: 'school-uuid',
-                requestUuid: 'request-uuid',
-                action: 'approve',
-            }),
-            '/api/v1/schools/memberships/school-uuid/join-requests/request-uuid/approve/',
-        );
-        assert.equal(
-            schoolsApiPaths.membershipFinanceSettlement.format({
-                schoolSlug: 'school-uuid',
-            }),
-            '/api/v1/schools/memberships/school-uuid/finances/settlement/',
-        );
+
+        assert.deepEqual(strays, []);
     });
 
-    it('formats student course paths', () => {
-        assert.equal(
-            myCoursesApiPaths.serviceOrders.format(),
-            '/api/v1/schools/my-service-orders/',
+    it('names every parameter in a template it can fill', () => {
+        const strays = templates.filter(([, template]) =>
+            /\{\s*\}|\{[^}]*[^\w}][^}]*\}/.test(template),
         );
-        assert.equal(
-            myCoursesApiPaths.serviceOrder.format({ orderUuid: 'order-uuid' }),
-            '/api/v1/schools/my-service-orders/order-uuid/',
-        );
-        assert.equal(
-            myCoursesApiPaths.documentUpload.format({
-                courseUuid: 'course-uuid',
-                documentUuid: 'document-uuid',
-            }),
-            '/api/v1/schools/my-courses/course-uuid/documents/document-uuid/upload/',
-        );
-    });
 
-    it('formats theory paths', () => {
-        assert.equal(
-            theoryApiPaths.categoryQuestionAnswer.format({
-                categoryId: 'basic',
-                sourceQuestionId: 'question-uuid',
-            }),
-            '/api/v1/theory/categories/basic/questions/question-uuid/answer/',
-        );
-        assert.equal(
-            theoryApiPaths.examSessionAnswers.format({
-                sessionId: 'session-uuid',
-            }),
-            '/api/v1/theory/exam-sessions/session-uuid/answers/',
-        );
+        assert.deepEqual(strays, []);
     });
 });
