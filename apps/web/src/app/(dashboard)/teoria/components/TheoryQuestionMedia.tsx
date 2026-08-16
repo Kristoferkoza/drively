@@ -48,7 +48,6 @@ export const TheoryQuestionMedia = ({
     const Icon = getMediaIcon(type);
     const captionsSrc = media?.captionsSrc ?? EMPTY_CAPTIONS_SRC;
     const captionsLabel = media?.captionsLabel ?? 'Polskie napisy';
-    const hasMediaSource = Boolean(media?.src);
     const badgeVariant = type === 'video' ? 'pending' : undefined;
 
     const frameClassName =
@@ -62,7 +61,6 @@ export const TheoryQuestionMedia = ({
                 'border-border bg-muted/60 relative self-start overflow-hidden rounded-lg border',
                 className,
             )}
-            aria-label={media?.title ?? 'Materiał do pytania'}
         >
             <div className="bg-card absolute top-3 left-3 z-10 rounded-md">
                 <Badge variant={badgeVariant} icon={Icon}>
@@ -121,26 +119,18 @@ export const TheoryQuestionMedia = ({
                             </div>
 
                             <figcaption className="space-y-1">
-                                <p className="font-bold">
-                                    {media?.title ?? 'Materiał do pytania'}
-                                </p>
+                                <p className="font-bold">Materiał do pytania</p>
 
                                 <p className="text-muted-foreground text-sm">
-                                    {media?.description ??
-                                        'Placeholder pod zdjęcie lub nagranie z sytuacją drogową.'}
+                                    {type === 'video'
+                                        ? 'Nagranie z sytuacją drogową pojawi się tutaj.'
+                                        : 'Zdjęcie z sytuacją drogową pojawi się tutaj.'}
                                 </p>
                             </figcaption>
                         </div>
                     </div>
                 )}
             </div>
-
-            {hasMediaSource && (
-                <figcaption className="sr-only">
-                    {media?.title ?? 'Materiał do pytania'}
-                    {media?.description && `: ${media.description}`}
-                </figcaption>
-            )}
         </figure>
     );
 };

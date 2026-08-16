@@ -79,14 +79,14 @@ const normalizeString = (value: string | null | undefined): string => {
 const toExamMedia = (media?: DjangoExamMedia | null): ExamMedia | undefined => {
     if (!media) return undefined;
 
-    const title = normalizeString(media.title) || 'Materiał do pytania';
-    const alt = normalizeString(media.alt) || title;
+    // `media.title` is the file name the importer keys on, so it is neither a
+    // caption nor a usable fallback for the alt text.
+    const alt = normalizeString(media.alt) || 'Materiał do pytania';
 
     return {
         type: media.type,
         src: normalizeString(media.url) || undefined,
         mimeType: normalizeString(media.mimeType) || undefined,
-        title,
         description: alt,
         alt,
     };

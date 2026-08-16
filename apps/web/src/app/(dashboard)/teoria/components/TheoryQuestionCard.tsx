@@ -56,9 +56,12 @@ export const TheoryQuestionCard = ({
                 )}
             >
                 {media && (
+                    // One question fills the screen, so Next reported this
+                    // picture as an LCP image being loaded lazily.
                     <TheoryQuestionMedia
                         media={media}
                         className="lg:self-center"
+                        priority
                     />
                 )}
 

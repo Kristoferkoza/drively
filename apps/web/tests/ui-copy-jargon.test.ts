@@ -17,8 +17,11 @@ import { describe, it } from 'node:test';
  * string counts as copy only when it contains a space and looks Polish, which
  * over 1759 files produced no false positives.
  */
+// `placeholder` is deliberately absent: it is a Tailwind variant
+// (`placeholder:text-muted-foreground`) long before it is a word in a sentence,
+// and the class lists read as Polish to the check below.
 const JARGON =
-    /\b(backend|frontend|payload|endpoint|API|serwer|cache|token|deploy)\b/i;
+    /\b(backend|frontend|payload|endpoint|API|serwer|cache|token|deploy|dashboard\w*|mock\w*)\b/i;
 const LOOKS_POLISH =
     /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]|\b(i|w|z|na|do|jest|nie|się|lub|albo|oraz|Twoj\w*)\b/i;
 

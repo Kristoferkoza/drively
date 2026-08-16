@@ -91,26 +91,30 @@ export const TheoryExamAttemptsSection = ({
         licenseCategoryCode,
     );
     const hasAttempts = visibleAttempts.length > 0;
-    const description = showFullHistoryLink
-        ? 'Na dashboardzie pokazujemy 3 ostatnie egzaminy próbne. Kliknij kartę, aby przejść do pełnej historii podejść.'
-        : 'Pełna lista zakończonych egzaminów próbnych dla wybranej kategorii prawa jazdy.';
+    const isLink = hasAttempts && showFullHistoryLink;
+    // The card only opens the history when there is something to open, so the
+    // sentence that promised it must not appear on a card nobody can click.
+    // On the history page itself the page header has already said all of this.
+    const description = isLink
+        ? 'Otwórz kartę, żeby zobaczyć całą historię podejść.'
+        : '';
 
     const card = (
         <Card
-            variant={
-                hasAttempts && showFullHistoryLink ? 'interactive' : undefined
-            }
-            className={cn(
-                hasAttempts && showFullHistoryLink && 'cursor-pointer',
-            )}
+            variant={isLink ? 'interactive' : undefined}
+            className={cn(isLink && 'cursor-pointer')}
         >
             <CardHeader className="gap-1">
                 <CardTitle>
                     <IconText icon={Trophy} iconTone="primary">
-                        Ostatnie podejścia
+                        {showFullHistoryLink
+                            ? 'Ostatnie podejścia'
+                            : 'Wszystkie podejścia'}
                     </IconText>
                 </CardTitle>
-                <CardDescription>{description}</CardDescription>
+                {description && (
+                    <CardDescription>{description}</CardDescription>
+                )}
             </CardHeader>
 
             <CardContent>
@@ -154,9 +158,12 @@ export const TheoryExamAttemptsSection = ({
 
     return (
         <section className="space-y-3">
-            <SectionHeader label="Historia egzaminów" />
+            {/* On the history page the page title already says this. */}
+            {showFullHistoryLink && (
+                <SectionHeader label="Historia egzaminów" />
+            )}
 
-            {hasAttempts && showFullHistoryLink ? (
+            {isLink ? (
                 <Link
                     href={historyHref}
                     className="focus-visible:focus-ring block rounded-md"
