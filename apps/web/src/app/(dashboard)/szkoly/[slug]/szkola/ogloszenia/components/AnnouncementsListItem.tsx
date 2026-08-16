@@ -32,6 +32,14 @@ export const AnnouncementsListItem = ({
                             <IconText icon={Pin} iconTone="danger" size="sm">
                                 <h3 className="text-foreground font-bold">
                                     {item.title}
+                                    {/* Pinning is what puts an older notice
+                                        above a newer one, and the pin icon is
+                                        decorative, so the reason was invisible
+                                        to a screen reader. */}
+                                    <span className="sr-only">
+                                        {' '}
+                                        (przypięte na górze listy)
+                                    </span>
                                 </h3>
                             </IconText>
                         ) : (

@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/card';
 
 import { formatMoney } from '@/lib/formatters/money';
+import { formatNumber } from '@/lib/formatters/number';
 
 import type { InstructorSettlements } from '../../lib/instructorSettlementSchemas';
 
@@ -43,7 +44,7 @@ const baseColumns = [
     }),
     createColumn<SettlementRow>({
         header: 'Godziny',
-        cell: (row) => `${row.hours} h`,
+        cell: (row) => formatSettlementHours(row.hours),
         cellClassName: 'tabular-nums',
     }),
 ];
@@ -109,7 +110,7 @@ export const InstructorSettlementsCard = ({
                 </CardDescription>
                 <CardAction>
                     <Badge variant="secondary" className="tabular-nums">
-                        Razem: {settlements.totalHours} h
+                        Razem: {formatSettlementHours(settlements.totalHours)}
                         {settlements.showAmounts &&
                         settlements.totalAmount !== null
                             ? ` · ${formatMoney(settlements.totalAmount)}`
