@@ -151,8 +151,9 @@ and test names, that is where this rule gets broken, not in identifiers.
 - User-facing web change in `apps/web`: `drively-web`.
 - Failing or flaky test batch during verification: `drively-test-triage`.
 - School-scoped data or role behavior: `drively-school-permissions`.
-- Web-to-mobile feature work: `drively-mobile-parity`.
-- Mobile animation or gesture: `drively-mobile-animation`.
+- Mobile feature or UI work in `apps/mobile`: the `expo:*` skills, `expo-router` for
+  navigation, `expo-native-ui` and `expo-design-system` for screens, `expo-ui` for
+  native components.
 - Bug/regression/flaky behavior: `drively-debug-investigate` before editing.
 - Selecting or starting a backlog task: `drively-task-intake`.
 - User-visible web change before completion: `drively-browser-qa`.
