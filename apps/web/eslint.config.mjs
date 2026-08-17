@@ -15,7 +15,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const customTailwindClassIgnorePatterns = [
-    '^animate-landing-in(?:-d[1-5])?$',
+    '^animate-landing-in(?:-d[1-3])?$',
     '^custom-scrollbar$',
     '^focus-ring$',
     '^h-safe-area-inset-bottom$',
