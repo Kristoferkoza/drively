@@ -415,12 +415,10 @@ const FileUpload = (props: FileUploadProps) => {
         [dropzoneId, inputId, listId, labelId, disabled, urlCache],
     );
 
-    const RootPrimitive = 'div';
-
     return (
         <StoreContext.Provider value={store}>
             <FileUploadContext.Provider value={contextValue}>
-                <RootPrimitive
+                <div
                     data-disabled={disabled ? '' : undefined}
                     data-slot="file-upload"
                     {...rootProps}
@@ -442,7 +440,7 @@ const FileUpload = (props: FileUploadProps) => {
                     <div id={labelId} className="sr-only">
                         Wybór pliku
                     </div>
-                </RootPrimitive>
+                </div>
             </FileUploadContext.Provider>
         </StoreContext.Provider>
     );
@@ -597,10 +595,8 @@ const FileUploadDropzone = (props: React.ComponentProps<'div'>) => {
         [context.inputRef, propsRef],
     );
 
-    const DropzonePrimitive = 'div';
-
     return (
-        <DropzonePrimitive
+        <div
             role="region"
             id={context.dropzoneId}
             aria-controls={`${context.inputId} ${context.listId}`}
@@ -625,39 +621,23 @@ const FileUploadDropzone = (props: React.ComponentProps<'div'>) => {
     );
 };
 
-interface FileUploadListProps extends React.ComponentProps<'div'> {
-    orientation?: 'horizontal' | 'vertical';
-    forceMount?: boolean;
-}
-
-const FileUploadList = (props: FileUploadListProps) => {
-    const {
-        className,
-        orientation = 'vertical',
-        forceMount,
-        ...listProps
-    } = props;
+const FileUploadList = (props: React.ComponentProps<'div'>) => {
+    const { className, ...listProps } = props;
 
     const context = useFileUploadContext(LIST_NAME);
     const fileCount = useStore((state) => state.files.size);
-    const shouldRender = forceMount || fileCount > 0;
 
-    if (!shouldRender) return null;
-
-    const ListPrimitive = 'div';
+    if (fileCount === 0) return null;
 
     return (
-        <ListPrimitive
+        <div
             role="list"
             id={context.listId}
-            data-orientation={orientation}
             data-slot="file-upload-list"
-            data-state={shouldRender ? 'active' : 'inactive'}
+            data-state="active"
             {...listProps}
             className={cn(
-                'data-[state=inactive]:fade-out-0 data-[state=active]:fade-in-0 data-[state=inactive]:slide-out-to-top-2 data-[state=active]:slide-in-from-top-2 data-[state=active]:animate-in data-[state=inactive]:animate-out flex flex-col gap-2',
-                orientation === 'horizontal' &&
-                    'flex-row overflow-x-auto p-1.5',
+                'data-[state=active]:fade-in-0 data-[state=active]:slide-in-from-top-2 data-[state=active]:animate-in flex flex-col gap-2',
                 className,
             )}
         />
@@ -717,11 +697,9 @@ const FileUploadItem = (props: FileUploadItemProps) => {
 
     if (!fileState) return null;
 
-    const ItemPrimitive = 'div';
-
     return (
         <FileUploadItemContext.Provider value={itemContext}>
-            <ItemPrimitive
+            <div
                 role="listitem"
                 id={id}
                 aria-setsize={fileCount}
@@ -739,17 +717,13 @@ const FileUploadItem = (props: FileUploadItemProps) => {
                 <span id={statusId} className="sr-only">
                     Plik wybrany
                 </span>
-            </ItemPrimitive>
+            </div>
         </FileUploadItemContext.Provider>
     );
 };
 
-interface FileUploadItemPreviewProps extends React.ComponentProps<'div'> {
-    render?: (file: File, fallback: () => React.ReactNode) => React.ReactNode;
-}
-
-const FileUploadItemPreview = (props: FileUploadItemPreviewProps) => {
-    const { render, children, className, ...previewProps } = props;
+const FileUploadItemPreview = (props: React.ComponentProps<'div'>) => {
+    const { children, className, ...previewProps } = props;
 
     const itemContext = useFileUploadItemContext(ITEM_PREVIEW_NAME);
     const context = useFileUploadContext(ITEM_PREVIEW_NAME);
@@ -780,23 +754,10 @@ const FileUploadItemPreview = (props: FileUploadItemPreviewProps) => {
         [itemContext.fileState?.file.type, context.urlCache],
     );
 
-    const onPreviewRender = React.useCallback(
-        (file: File) => {
-            if (render) {
-                return render(file, () => getDefaultRender(file));
-            }
-
-            return getDefaultRender(file);
-        },
-        [render, getDefaultRender],
-    );
-
     if (!itemContext.fileState) return null;
 
-    const ItemPreviewPrimitive = 'div';
-
     return (
-        <ItemPreviewPrimitive
+        <div
             aria-labelledby={itemContext.nameId}
             data-slot="file-upload-preview"
             {...previewProps}
@@ -805,27 +766,21 @@ const FileUploadItemPreview = (props: FileUploadItemPreviewProps) => {
                 className,
             )}
         >
-            {onPreviewRender(itemContext.fileState.file)}
+            {getDefaultRender(itemContext.fileState.file)}
             {children}
-        </ItemPreviewPrimitive>
+        </div>
     );
 };
 
-interface FileUploadItemMetadataProps extends React.ComponentProps<'div'> {
-    size?: 'default' | 'sm';
-}
-
-const FileUploadItemMetadata = (props: FileUploadItemMetadataProps) => {
-    const { size = 'default', children, className, ...metadataProps } = props;
+const FileUploadItemMetadata = (props: React.ComponentProps<'div'>) => {
+    const { children, className, ...metadataProps } = props;
 
     const itemContext = useFileUploadItemContext(ITEM_METADATA_NAME);
 
     if (!itemContext.fileState) return null;
 
-    const ItemMetadataPrimitive = 'div';
-
     return (
-        <ItemMetadataPrimitive
+        <div
             data-slot="file-upload-metadata"
             {...metadataProps}
             className={cn('flex min-w-0 flex-1 flex-col', className)}
@@ -834,26 +789,19 @@ const FileUploadItemMetadata = (props: FileUploadItemMetadataProps) => {
                 <>
                     <span
                         id={itemContext.nameId}
-                        className={cn(
-                            'truncate text-sm font-normal',
-                            size === 'sm' &&
-                                'text-[13px] leading-snug font-normal',
-                        )}
+                        className="truncate text-sm font-normal"
                     >
                         {itemContext.fileState.file.name}
                     </span>
                     <span
                         id={itemContext.sizeId}
-                        className={cn(
-                            'text-muted-foreground truncate text-xs',
-                            size === 'sm' && 'text-[11px] leading-snug',
-                        )}
+                        className="text-muted-foreground truncate text-xs"
                     >
                         {formatBytes(itemContext.fileState.file.size)}
                     </span>
                 </>
             )}
-        </ItemMetadataPrimitive>
+        </div>
     );
 };
 const FileUploadItemDelete = (props: React.ComponentProps<'button'>) => {
@@ -878,10 +826,8 @@ const FileUploadItemDelete = (props: React.ComponentProps<'button'>) => {
 
     if (!itemContext.fileState) return null;
 
-    const ItemDeletePrimitive = 'button';
-
     return (
-        <ItemDeletePrimitive
+        <button
             type="button"
             aria-controls={itemContext.id}
             aria-describedby={itemContext.nameId}
