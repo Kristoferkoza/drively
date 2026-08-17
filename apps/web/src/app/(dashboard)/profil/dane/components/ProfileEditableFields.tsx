@@ -2,7 +2,11 @@
 
 import type { Control } from 'react-hook-form';
 
-import { DateFieldFormField, InputFormField } from '@/components/form-fields';
+import {
+    DateFieldFormField,
+    InputFormField,
+    PhoneFormField,
+} from '@/components/form-fields';
 
 import type { UserProfileFormInput, UserProfileInput } from '../lib/schemas';
 import { ReadOnlyProfileField } from './ReadOnlyProfileField';
@@ -48,12 +52,6 @@ export const ProfileEditableFields = ({
             description="Podaj dzień, miesiąc i rok (np. 05.11.2001)"
         />
 
-        <InputFormField
-            control={control}
-            name="phone"
-            label="Numer telefonu"
-            autoComplete="tel"
-            inputMode="tel"
-        />
+        <PhoneFormField control={control} name="phone" label="Numer telefonu" />
     </>
 );

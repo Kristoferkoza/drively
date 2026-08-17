@@ -1,6 +1,10 @@
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
 
-import { DateFieldFormField, InputFormField } from '@/components/form-fields';
+import {
+    DateFieldFormField,
+    InputFormField,
+    PhoneFormField,
+} from '@/components/form-fields';
 
 /** What both ways into an account ask the person for, beyond the credentials. */
 export interface PersonalDetailsValues {
@@ -62,13 +66,10 @@ export const PersonalDetailsFields = <
                 description="Podaj dzień, miesiąc i rok (np. 05.11.2001)"
             />
 
-            <InputFormField
+            <PhoneFormField
                 control={control}
                 name={'phone' as FieldPath<TFieldValues>}
                 label="Numer telefonu"
-                type="tel"
-                placeholder="+48 123 456 789"
-                autoComplete="tel"
             />
         </>
     );

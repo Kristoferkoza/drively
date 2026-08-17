@@ -1,6 +1,6 @@
 'use client';
 
-import { InputFormField } from '@/components/form-fields';
+import { InputFormField, PhoneFormField } from '@/components/form-fields';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
@@ -59,7 +59,7 @@ export const SchoolDataSettingsForm = ({
                     control={form.control}
                     disabled={fieldsDisabled}
                 />
-                <InputFormField
+                <PhoneFormField
                     control={form.control}
                     name="phone"
                     label="Telefon"

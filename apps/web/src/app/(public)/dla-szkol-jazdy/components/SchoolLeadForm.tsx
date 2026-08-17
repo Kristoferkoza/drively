@@ -6,6 +6,7 @@ import { ErrorBox } from '@/components/ErrorBox';
 import {
     CheckboxFormField,
     InputFormField,
+    PhoneFormField,
     SingleSelectFormField,
 } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
@@ -129,12 +130,10 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
                         autoComplete="name"
                     />
 
-                    <InputFormField
+                    <PhoneFormField
                         control={form.control}
                         name="phone"
                         label="Telefon"
-                        type="tel"
-                        autoComplete="tel"
                     />
 
                     <InputFormField

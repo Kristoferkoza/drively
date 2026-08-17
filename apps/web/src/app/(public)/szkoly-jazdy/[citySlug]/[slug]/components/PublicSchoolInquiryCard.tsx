@@ -5,6 +5,7 @@ import { CheckCircle2Icon, MessageSquare } from 'lucide-react';
 import { ErrorBox } from '@/components/ErrorBox';
 import {
     InputFormField,
+    PhoneFormField,
     SingleSelectFormField,
     TextareaFormField,
 } from '@/components/form-fields';
@@ -166,12 +167,10 @@ export const PublicSchoolInquiryCard = ({
                                 />
                             )}
 
-                            <InputFormField
+                            <PhoneFormField
                                 control={form.control}
                                 name="phone"
                                 label="Telefon"
-                                type="tel"
-                                autoComplete="tel"
                             />
 
                             <InputFormField
