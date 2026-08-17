@@ -118,7 +118,7 @@ const getPricingPaths = (schoolSlug: string) => [
 const courseOfferMutationSucceeded = (result: CourseOfferMutationResult) =>
     result.success;
 
-const createCourseOfferMutation = createMutationAction<
+export const createCourseOffer = createMutationAction<
     CourseOfferFormData,
     CourseOfferMutationResult,
     FormState
@@ -133,7 +133,7 @@ const createCourseOfferMutation = createMutationAction<
     logLabel: 'createCourseOffer',
 });
 
-const updateCourseOfferMutation = createMutationAction<
+export const updateCourseOffer = createMutationAction<
     CourseOfferFormData & { offerUuid: string },
     CourseOfferMutationResult,
     FormState
@@ -150,16 +150,6 @@ const updateCourseOfferMutation = createMutationAction<
     errorMessage: UNEXPECTED_ERROR_MESSAGE,
     logLabel: 'updateCourseOffer',
 });
-
-export const createCourseOffer = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => createCourseOfferMutation(previousState, formData);
-
-export const updateCourseOffer = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => updateCourseOfferMutation(previousState, formData);
 
 export const deactivateCourseOffer = async (
     schoolSlug: string,

@@ -95,7 +95,7 @@ const getExamMutationErrorMessage = (result: {
     error?: { message: string };
 }): string => result.error?.message ?? UNEXPECTED_ERROR_MESSAGE;
 
-const createSchoolCourseExamMutation = createMutationAction<
+export const createSchoolCourseExam = createMutationAction<
     CourseExamWriteInput & { schoolSlug: string },
     Awaited<ReturnType<typeof createSchoolCourseExamService>>,
     FormState
@@ -115,7 +115,7 @@ const createSchoolCourseExamMutation = createMutationAction<
     logLabel: 'createSchoolCourseExam',
 });
 
-const updateSchoolCourseExamMutation = createMutationAction<
+export const updateSchoolCourseExam = createMutationAction<
     CourseExamWriteInput & { schoolSlug: string; examUuid: string },
     Awaited<ReturnType<typeof updateSchoolCourseExamService>>,
     FormState
@@ -137,15 +137,3 @@ const updateSchoolCourseExamMutation = createMutationAction<
     errorMessage: UNEXPECTED_ERROR_MESSAGE,
     logLabel: 'updateSchoolCourseExam',
 });
-
-export const createSchoolCourseExam = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> =>
-    createSchoolCourseExamMutation(previousState, formData);
-
-export const updateSchoolCourseExam = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> =>
-    updateSchoolCourseExamMutation(previousState, formData);

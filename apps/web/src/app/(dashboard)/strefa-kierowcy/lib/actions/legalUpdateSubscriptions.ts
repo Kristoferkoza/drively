@@ -33,7 +33,7 @@ const SUBSCRIPTION_FIELD_MAP: Partial<
     importantOnly: 'importantOnly',
 };
 
-const createLegalUpdateSubscriptionMutation = createMutationAction<
+export const createLegalUpdateSubscription = createMutationAction<
     LegalUpdateSubscriptionFormData,
     DriverZoneLegalUpdateSubscription,
     LegalUpdateSubscriptionFormState
@@ -55,13 +55,6 @@ const createLegalUpdateSubscriptionMutation = createMutationAction<
     errorMessage: UNEXPECTED_SUBSCRIPTION_ERROR_MESSAGE,
     logLabel: 'createLegalUpdateSubscription',
 });
-
-export const createLegalUpdateSubscription = async (
-    previousState: LegalUpdateSubscriptionFormState,
-    formData: FormData,
-): Promise<LegalUpdateSubscriptionFormState> => {
-    return await createLegalUpdateSubscriptionMutation(previousState, formData);
-};
 
 export const toggleLegalUpdateSubscription = async (
     subscriptionUuid: string,

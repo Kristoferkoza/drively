@@ -36,7 +36,7 @@ const getSchoolJoinCodeInput = (
     return { success: true, data: parsed.data };
 };
 
-const requestJoinSchoolMutation = createMutationAction<
+export const requestJoinSchoolAction = createMutationAction<
     SchoolJoinCodeInput,
     Response,
     FormState
@@ -64,8 +64,3 @@ const requestJoinSchoolMutation = createMutationAction<
     errorMessage: REQUEST_JOIN_SCHOOL_ERROR_MESSAGE,
     logLabel: 'requestJoinSchoolAction',
 });
-
-export const requestJoinSchoolAction = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => requestJoinSchoolMutation(previousState, formData);

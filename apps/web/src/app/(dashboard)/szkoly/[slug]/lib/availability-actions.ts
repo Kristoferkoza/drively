@@ -95,36 +95,35 @@ const updateMyAvailabilityMutation = createAvailabilityAction({
     logLabel: 'updateMyAvailabilityAction',
 });
 
-const updateInstructorPreferredLessonDurationMutation = createMutationAction<
-    InstructorPreferredLessonDurationInput,
-    Response
->({
-    parse: getInstructorPreferredLessonDurationInput,
-    mutate: ({ schoolSlug, ...payload }) =>
-        api.patch(
-            schoolsApiPaths.membershipCalendarInstructorPreferences.format({
-                schoolSlug,
-            }),
-            payload,
-        ),
-    isSuccess: responseSucceeded,
-    failure: async ({ result }) => ({
-        success: false,
-        message: await parseApiErrorMessage(
-            result,
-            INSTRUCTOR_PREFERENCES_ERROR_MESSAGE,
-        ),
-    }),
-    revalidate: ({ input }) => getInstructorPreferencePaths(input.schoolSlug),
-    success: ({ input }) => ({
-        success: true,
-        message: `Preferowana długość zajęć została ustawiona na ${input.preferredLessonDurationMinutes} minut.`,
-    }),
-    errorMessage: INSTRUCTOR_PREFERENCES_ERROR_MESSAGE,
-    logLabel: 'updateInstructorPreferredLessonDurationAction',
-});
+export const updateInstructorPreferredLessonDurationAction =
+    createMutationAction<InstructorPreferredLessonDurationInput, Response>({
+        parse: getInstructorPreferredLessonDurationInput,
+        mutate: ({ schoolSlug, ...payload }) =>
+            api.patch(
+                schoolsApiPaths.membershipCalendarInstructorPreferences.format({
+                    schoolSlug,
+                }),
+                payload,
+            ),
+        isSuccess: responseSucceeded,
+        failure: async ({ result }) => ({
+            success: false,
+            message: await parseApiErrorMessage(
+                result,
+                INSTRUCTOR_PREFERENCES_ERROR_MESSAGE,
+            ),
+        }),
+        revalidate: ({ input }) =>
+            getInstructorPreferencePaths(input.schoolSlug),
+        success: ({ input }) => ({
+            success: true,
+            message: `Preferowana długość zajęć została ustawiona na ${input.preferredLessonDurationMinutes} minut.`,
+        }),
+        errorMessage: INSTRUCTOR_PREFERENCES_ERROR_MESSAGE,
+        logLabel: 'updateInstructorPreferredLessonDurationAction',
+    });
 
-const createMyAvailabilityDateExceptionsMutation = createMutationAction({
+export const createMyAvailabilityDateExceptionsAction = createMutationAction({
     parse: getCreateDateExceptionsInput,
     mutate: async ({ schoolSlug, exceptions }) => {
         let lastResponse: Response | null = null;
@@ -163,7 +162,7 @@ const createMyAvailabilityDateExceptionsMutation = createMutationAction({
     logLabel: 'createMyAvailabilityDateExceptionsAction',
 });
 
-const deleteMyAvailabilityDateExceptionMutation = createMutationAction({
+export const deleteMyAvailabilityDateExceptionAction = createMutationAction({
     parse: getDeleteDateExceptionInput,
     mutate: async ({ schoolSlug, exceptionUuids }) => {
         let lastResponse: Response | null = null;
@@ -227,24 +226,6 @@ export const updateMyAvailabilityAction = async (
     previousState: FormState,
     formData: FormData,
 ): Promise<FormState> => updateMyAvailabilityMutation(previousState, formData);
-
-export const updateInstructorPreferredLessonDurationAction = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> =>
-    updateInstructorPreferredLessonDurationMutation(previousState, formData);
-
-export const createMyAvailabilityDateExceptionsAction = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> =>
-    createMyAvailabilityDateExceptionsMutation(previousState, formData);
-
-export const deleteMyAvailabilityDateExceptionAction = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> =>
-    deleteMyAvailabilityDateExceptionMutation(previousState, formData);
 
 export const updateSchoolAvailabilityAction = async (
     previousState: FormState,

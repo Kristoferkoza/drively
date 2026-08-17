@@ -344,7 +344,7 @@ const parseGeneratedBookableSlotsCommitInput = (
     };
 };
 
-const createBookableSlotsMutation = createMutationAction<
+export const createBookableSlotsAction = createMutationAction<
     CreateBookableSlotsInput,
     Response
 >({
@@ -381,7 +381,7 @@ const createBookableSlotsMutation = createMutationAction<
     logLabel: 'createBookableSlotsAction',
 });
 
-const hideBookableSlotMutation = createMutationAction<
+export const hideBookableSlotAction = createMutationAction<
     HideBookableSlotInput,
     Response
 >({
@@ -407,7 +407,7 @@ const hideBookableSlotMutation = createMutationAction<
     logLabel: 'hideBookableSlotAction',
 });
 
-const rescheduleBookableSlotMutation = createMutationAction<
+export const rescheduleBookableSlotAction = createMutationAction<
     RescheduleBookableSlotInput,
     Response
 >({
@@ -437,7 +437,7 @@ const rescheduleBookableSlotMutation = createMutationAction<
     logLabel: 'rescheduleBookableSlotAction',
 });
 
-const generateBookableSlotsPreviewMutation = createMutationAction<
+export const generateBookableSlotsPreviewAction = createMutationAction<
     GenerateBookableSlotsPreviewInput,
     Response,
     BookableSlotGenerationPreviewState
@@ -481,7 +481,7 @@ const generateBookableSlotsPreviewMutation = createMutationAction<
     logLabel: 'generateBookableSlotsPreviewAction',
 });
 
-const commitGeneratedBookableSlotsMutation = createMutationAction<
+export const commitGeneratedBookableSlotsAction = createMutationAction<
     GeneratedBookableSlotCommitInput,
     Response,
     BookableSlotGenerationCommitState
@@ -537,31 +537,3 @@ const commitGeneratedBookableSlotsMutation = createMutationAction<
     errorMessage: GENERATE_COMMIT_ERROR_MESSAGE,
     logLabel: 'commitGeneratedBookableSlotsAction',
 });
-
-export const createBookableSlotsAction = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => createBookableSlotsMutation(previousState, formData);
-
-export const hideBookableSlotAction = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => hideBookableSlotMutation(previousState, formData);
-
-export const rescheduleBookableSlotAction = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> =>
-    rescheduleBookableSlotMutation(previousState, formData);
-
-export const generateBookableSlotsPreviewAction = async (
-    previousState: BookableSlotGenerationPreviewState,
-    formData: FormData,
-): Promise<BookableSlotGenerationPreviewState> =>
-    generateBookableSlotsPreviewMutation(previousState, formData);
-
-export const commitGeneratedBookableSlotsAction = async (
-    previousState: BookableSlotGenerationCommitState,
-    formData: FormData,
-): Promise<BookableSlotGenerationCommitState> =>
-    commitGeneratedBookableSlotsMutation(previousState, formData);

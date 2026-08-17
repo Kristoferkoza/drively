@@ -43,7 +43,7 @@ const getDocumentPaths = (
         : []),
 ];
 
-const updateSchoolCourseDocumentMutation = createMutationAction<
+export const updateSchoolCourseDocument = createMutationAction<
     SchoolCourseDocumentUpdateInput,
     Awaited<ReturnType<typeof updateSchoolCourseDocumentService>>,
     FormState
@@ -65,12 +65,6 @@ const updateSchoolCourseDocumentMutation = createMutationAction<
     errorMessage: UNEXPECTED_ERROR_MESSAGE,
     logLabel: 'updateSchoolCourseDocument',
 });
-
-export const updateSchoolCourseDocument = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> =>
-    updateSchoolCourseDocumentMutation(previousState, formData);
 
 interface DocumentUploadInput {
     documentUuid: string;

@@ -3,8 +3,6 @@ import { pl } from 'date-fns/locale';
 
 const DAYS_PER_WEEK = 7;
 
-const pad = (value: number): string => String(value).padStart(2, '0');
-
 /** Parses a `yyyy-MM-dd` string into a local `Date` (no timezone shift). */
 export const parseIsoDate = (value: string): Date => {
     const [year, month, day] = value.split('-').map(Number);
@@ -12,8 +10,7 @@ export const parseIsoDate = (value: string): Date => {
 };
 
 /** Formats a local `Date` back into a `yyyy-MM-dd` string. */
-export const formatIsoDate = (date: Date): string =>
-    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+export const formatIsoDate = (date: Date): string => format(date, 'yyyy-MM-dd');
 
 /**
  * Shifts an ISO `weekStart` date by a number of whole weeks, used by the

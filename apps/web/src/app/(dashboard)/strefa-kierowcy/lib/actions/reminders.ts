@@ -30,7 +30,7 @@ const REMINDER_FIELD_MAP: Partial<Record<string, ReminderFormField>> = {
     note: 'note',
 };
 
-const createReminderMutation = createMutationAction<
+export const createReminder = createMutationAction<
     ReminderFormData,
     DriverZoneReminder,
     ReminderFormState
@@ -52,13 +52,6 @@ const createReminderMutation = createMutationAction<
     errorMessage: UNEXPECTED_REMINDER_ERROR_MESSAGE,
     logLabel: 'createReminder',
 });
-
-export const createReminder = async (
-    previousState: ReminderFormState,
-    formData: FormData,
-): Promise<ReminderFormState> => {
-    return await createReminderMutation(previousState, formData);
-};
 
 export const toggleReminder = async (
     reminderUuid: string,

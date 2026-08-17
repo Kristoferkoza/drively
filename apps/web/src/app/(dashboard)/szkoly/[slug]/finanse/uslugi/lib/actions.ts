@@ -111,7 +111,7 @@ const getServicePaths = (schoolSlug: string) => [
 const schoolServiceMutationSucceeded = (result: SchoolServiceMutationResult) =>
     result.success;
 
-const createSchoolServiceMutation = createMutationAction<
+export const createSchoolService = createMutationAction<
     SchoolServiceFormData,
     SchoolServiceMutationResult,
     FormState
@@ -126,7 +126,7 @@ const createSchoolServiceMutation = createMutationAction<
     logLabel: 'createSchoolService',
 });
 
-const updateSchoolServiceMutation = createMutationAction<
+export const updateSchoolService = createMutationAction<
     SchoolServiceFormData & { serviceUuid: string },
     SchoolServiceMutationResult,
     FormState
@@ -143,16 +143,6 @@ const updateSchoolServiceMutation = createMutationAction<
     errorMessage: UNEXPECTED_ERROR_MESSAGE,
     logLabel: 'updateSchoolService',
 });
-
-export const createSchoolService = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => createSchoolServiceMutation(previousState, formData);
-
-export const updateSchoolService = async (
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> => updateSchoolServiceMutation(previousState, formData);
 
 export const deactivateSchoolService = async (
     schoolSlug: string,
