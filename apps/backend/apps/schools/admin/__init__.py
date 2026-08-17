@@ -13,5 +13,6 @@ for module_name in (
     "reviews",
     "services",
     "leads",
+    "student_leads",
 ):
     import_module(f"{__name__}.{module_name}")
