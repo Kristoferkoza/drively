@@ -17,15 +17,8 @@ async function expectNoColorContrastViolations(page: Page, label: string) {
   expect(contrast, `${label}: naruszenia color-contrast:\n${details.join("\n")}`).toEqual([]);
 }
 
-for (const theme of ["light", "dark"] as const) {
-  test(`logowanie bez naruszeń kontrastu (${theme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: theme });
-    await page.goto("/logowanie");
-    await page.waitForLoadState("networkidle");
-    await expectNoColorContrastViolations(page, `logowanie/${theme}`);
-  });
-}
-
+// `/logowanie` in both themes is scanned by `a11y-critical-routes.spec.ts` with a
+// wider tag set. Only the school dashboard stays here, it is not on that route list.
 test("dashboard szkoły właściciela bez naruszeń kontrastu w ciemnym motywie", async ({ page }) => {
   test.setTimeout(60000);
   await signInAs(page, "student");

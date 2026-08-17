@@ -3,10 +3,13 @@ import { expect, test } from "@playwright/test";
 import { signInAs } from "./auth-state";
 import { firstSchoolSlug } from "./helpers";
 
-// Regresje a11y naprawione w fali audytu 2026-07-15: skip link (WCAG 2.4.1),
-// semantyka osi czasu kalendarza (aria-required-children na role="grid"),
-// aria-invalid na polach checkbox/switch (aria-allowed-attr) i fokusowalność
-// poziomo przewijalnych tabel (scrollable-region-focusable).
+// A11y regressions fixed in the 2026-07-15 audit wave: the skip link (WCAG 2.4.1),
+// aria-invalid on checkbox/switch fields (aria-allowed-attr) and focusability of
+// horizontally scrollable tables (scrollable-region-focusable).
+//
+// Calendar timeline semantics used to be guarded here too, by an axe scan of
+// `/kalendarz`. `a11y-critical-routes.spec.ts` runs that route in both themes with
+// a wider tag set, so the copy here was strictly weaker and is gone.
 
 test("skip link jest pierwszym fokusowalnym elementem i przenosi fokus do treści", async ({
   page,
@@ -18,24 +21,6 @@ test("skip link jest pierwszym fokusowalnym elementem i przenosi fokus do treśc
   await expect(skipLink).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.locator("main#main-content")).toBeFocused();
-});
-
-test("kalendarz kursanta bez krytycznych naruszeń axe (semantyka osi czasu)", async ({
-  page,
-}) => {
-  await signInAs(page, "student");
-  await page.goto("/kalendarz");
-  await page.waitForLoadState("networkidle");
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa"])
-    .analyze();
-  const critical = results.violations.filter(
-    (violation) => violation.impact === "critical",
-  );
-  expect(
-    critical,
-    `Krytyczne naruszenia axe:\n${critical.map((violation) => `${violation.id}: ${violation.help}`).join("\n")}`,
-  ).toEqual([]);
 });
 
 test("edytor dostępności instruktora nie ustawia aria-invalid na przełącznikach bez błędu", async ({
