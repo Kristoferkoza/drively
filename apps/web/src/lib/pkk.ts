@@ -40,6 +40,19 @@ export const formatPkkNumber = (value: string): string => {
 };
 
 /**
+ * What to show for a stored number: grouped when it is a real one, otherwise the
+ * stored value untouched.
+ *
+ * Grouping strips everything that is not a digit, which turns a value that was
+ * never a PKK number ("PKK-DEMO-001", left by an older import) into a plausible
+ * looking "001". Showing what is actually stored says "this is wrong" instead.
+ */
+export const displayPkkNumber = (value: string): string =>
+    toPkkDigits(value).length === PKK_DIGITS
+        ? formatPkkNumber(value)
+        : value.trim();
+
+/**
  * Empty is allowed: the profile number often arrives after the student is
  * already enrolled, and blocking the whole readiness form until then would
  * stop the office recording everything else it knows.

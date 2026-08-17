@@ -2,38 +2,24 @@
 
 import { useRouter } from 'next/navigation';
 
-import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { Save } from 'lucide-react';
 
-import { CheckboxFormField, TextareaFormField } from '@/components/form-fields';
+import {
+    CheckboxFormField,
+    PkkNumberFormField,
+    TextareaFormField,
+} from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
-import {
-    Form,
-    FormControl,
-    FormDescription,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from '@/components/ui/form';
-import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSlot,
-} from '@/components/ui/input-otp';
+import { Form } from '@/components/ui/form';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
-import {
-    PKK_DIGITS,
-    PKK_GROUPS,
-    toPkkDigits,
-} from '@/lib/course-readiness/pkk';
 import {
     courseReadinessUpdateSchema,
     type CourseReadiness,
 } from '@/lib/course-readiness/schemas';
 import { formatDate } from '@/lib/formatters/date';
+import { PKK_DIGITS, toPkkDigits } from '@/lib/pkk';
 import type { FormState } from '@/types/formState';
 
 interface CourseReadinessFormProps {
@@ -96,51 +82,10 @@ export const CourseReadinessForm = ({
                 className="space-y-4 rounded-md border p-4"
                 noValidate
             >
-                {/* Four boxes of five, the same shape as the school code
-                    field. The number is printed in those groups, so the office
-                    can check a block at a time instead of counting twenty
-                    characters in a row, and a slot that is still empty is
-                    visible without reading anything. */}
-                <FormField
+                <PkkNumberFormField
                     control={form.control}
                     name="pkkNumber"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Numer PKK</FormLabel>
-                            <FormControl>
-                                <InputOTP
-                                    maxLength={PKK_DIGITS}
-                                    pattern={REGEXP_ONLY_DIGITS}
-                                    inputMode="numeric"
-                                    autoComplete="off"
-                                    name={field.name}
-                                    value={toPkkDigits(
-                                        String(field.value ?? ''),
-                                    )}
-                                    onChange={field.onChange}
-                                    onBlur={field.onBlur}
-                                    containerClassName="flex-wrap gap-1.5"
-                                >
-                                    {PKK_GROUPS.map((group) => (
-                                        <InputOTPGroup key={group[0]}>
-                                            {group.map((index) => (
-                                                <InputOTPSlot
-                                                    key={index}
-                                                    index={index}
-                                                />
-                                            ))}
-                                        </InputOTPGroup>
-                                    ))}
-                                </InputOTP>
-                            </FormControl>
-                            <FormDescription>
-                                Numer z profilu kandydata na kierowcę:{' '}
-                                {PKK_DIGITS} cyfr. Zostaw puste, jeśli kursant
-                                jeszcze go nie ma.
-                            </FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+                    description={`Numer z profilu kandydata na kierowcę: ${PKK_DIGITS} cyfr. Zostaw puste, jeśli kursant jeszcze go nie ma.`}
                 />
 
                 <div className="grid gap-3 md:grid-cols-2">

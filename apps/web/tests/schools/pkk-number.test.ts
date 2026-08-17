@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    displayPkkNumber,
     formatPkkNumber,
     isPkkNumberComplete,
     toPkkDigits,
-} from '@/lib/course-readiness/pkk';
+} from '@/lib/pkk';
 
 describe('toPkkDigits', () => {
     it('keeps digits and drops whatever the office pasted around them', () => {
@@ -49,5 +50,23 @@ describe('isPkkNumberComplete', () => {
 
     it('rejects a number that is too short', () => {
         assert.equal(isPkkNumberComplete('93612 51232'), false);
+    });
+});
+
+describe('displayPkkNumber', () => {
+    it('groups a real number', () => {
+        assert.equal(
+            displayPkkNumber('93612512320007600056'),
+            '93612 51232 00076 00056',
+        );
+    });
+
+    it('shows a value that was never a number as it is stored', () => {
+        // Grouping would strip the letters and leave a plausible looking "001".
+        assert.equal(displayPkkNumber('PKK-DEMO-001'), 'PKK-DEMO-001');
+    });
+
+    it('leaves an empty value empty', () => {
+        assert.equal(displayPkkNumber(''), '');
     });
 });

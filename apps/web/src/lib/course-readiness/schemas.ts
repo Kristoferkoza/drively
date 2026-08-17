@@ -1,8 +1,7 @@
 import { z } from 'zod';
 
+import { PKK_DIGITS, isPkkNumberComplete } from '@/lib/pkk';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
-
-import { PKK_DIGITS, isPkkNumberComplete } from './pkk';
 
 const courseReadinessItemStatusSchema = z.enum([
     'COMPLETED',

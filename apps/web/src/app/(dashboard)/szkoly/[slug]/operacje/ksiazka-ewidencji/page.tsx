@@ -16,7 +16,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-import { formatPkkNumber } from '@/lib/course-readiness/pkk';
+import { formatPkkNumber } from '@/lib/pkk';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';

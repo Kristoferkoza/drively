@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { CandidateProfileSummary } from '@/components/candidate-profile';
+
+import { getMyCandidateProfiles } from '@/lib/candidate-profile/api';
 
 import { DriverZoneLegalAlertsSection } from './components/DriverZoneLegalAlertsSection';
 import { DriverZoneAfterPassingSection } from './components/panel/DriverZoneAfterPassingSection';
@@ -31,18 +34,20 @@ export const metadata: Metadata = {
 };
 
 const DriverZonePage = async () => {
-    const [legalAlerts, panel, reminders, declarations] = await Promise.all([
-        getDriverZonePosts({
-            kind: 'LEGAL_UPDATE',
-            legalAlertOnly: true,
-            sort: 'NEWEST',
-            limit: 2,
-            offset: 0,
-        }),
-        getDriverZonePanelData(),
-        getDriverZoneReminders(),
-        getLearnerDeclarations(),
-    ]);
+    const [legalAlerts, panel, reminders, declarations, candidateProfiles] =
+        await Promise.all([
+            getDriverZonePosts({
+                kind: 'LEGAL_UPDATE',
+                legalAlertOnly: true,
+                sort: 'NEWEST',
+                limit: 2,
+                offset: 0,
+            }),
+            getDriverZonePanelData(),
+            getDriverZoneReminders(),
+            getLearnerDeclarations(),
+            getMyCandidateProfiles(),
+        ]);
 
     const now = new Date();
     const moves = getDriverZoneMoves({
@@ -87,6 +92,8 @@ const DriverZonePage = async () => {
             <DriverZoneWaitingSection tracks={waiting} />
 
             <DriverZoneDeadlinesSection deadlines={deadlines} />
+
+            <CandidateProfileSummary profiles={candidateProfiles} />
 
             <DriverZoneAfterPassingSection window={temporaryLicence} />
 

@@ -9,7 +9,7 @@ from apps.schools.models import (
 
 READINESS_BY_ENROLLMENT = {
     "student_b": {
-        "pkk_number": "PKK-DEMO-001",
+        "pkk_number": "93612512320007600001",
         "pkk_completed": True,
         "medical_certificate_completed": True,
         "guardian_consent_completed": False,
@@ -22,7 +22,7 @@ READINESS_BY_ENROLLMENT = {
         "notes": "Kursant ma komplet dokumentów, ale musi dokończyć teorię i jazdy.",
     },
     "student_a": {
-        "pkk_number": "PKK-DEMO-002",
+        "pkk_number": "93612512320007600002",
         "pkk_completed": True,
         "medical_certificate_completed": True,
         "guardian_consent_completed": False,
@@ -61,7 +61,7 @@ READINESS_BY_ENROLLMENT = {
         "notes": "Kursant zatrzymany na formalnościach: PKK i orzeczenie wymagają poprawy.",
     },
     "exam_ready_b": {
-        "pkk_number": "PKK-DEMO-004",
+        "pkk_number": "93612512320007600004",
         "pkk_completed": True,
         "medical_certificate_completed": True,
         "guardian_consent_completed": False,
@@ -74,7 +74,7 @@ READINESS_BY_ENROLLMENT = {
         "notes": "Kursant gotowy do praktycznego egzaminu WORD.",
     },
     "failed_exam_b": {
-        "pkk_number": "PKK-DEMO-005",
+        "pkk_number": "93612512320007600005",
         "pkk_completed": True,
         "medical_certificate_completed": True,
         "guardian_consent_completed": False,
@@ -89,7 +89,7 @@ READINESS_BY_ENROLLMENT = {
         ),
     },
     "passed_b": {
-        "pkk_number": "PKK-DEMO-006",
+        "pkk_number": "93612512320007600006",
         "pkk_completed": True,
         "medical_certificate_completed": True,
         "guardian_consent_completed": False,
@@ -109,7 +109,7 @@ DOCUMENT_SCENARIOS = {
         {
             "type": CourseDocumentType.PKK,
             "status": CourseDocumentStatus.ACCEPTED,
-            "number": "PKK-DEMO-001",
+            "number": "93612512320007600001",
             "note": "PKK zweryfikowane przez biuro szkoły.",
         },
         {
@@ -127,7 +127,7 @@ DOCUMENT_SCENARIOS = {
         {
             "type": CourseDocumentType.PKK,
             "status": CourseDocumentStatus.ACCEPTED,
-            "number": "PKK-DEMO-002",
+            "number": "93612512320007600002",
             "note": "Historyczne PKK zaakceptowane przy zamknięciu kursu kat. A.",
         },
         {
@@ -179,7 +179,7 @@ DOCUMENT_SCENARIOS = {
         {
             "type": CourseDocumentType.PKK,
             "status": CourseDocumentStatus.ACCEPTED,
-            "number": "PKK-DEMO-004",
+            "number": "93612512320007600004",
             "note": "PKK gotowe do obsługi terminu WORD.",
         },
         {
@@ -197,7 +197,7 @@ DOCUMENT_SCENARIOS = {
         {
             "type": CourseDocumentType.PKK,
             "status": CourseDocumentStatus.ACCEPTED,
-            "number": "PKK-DEMO-005",
+            "number": "93612512320007600005",
             "note": "PKK aktywne po nieudanym egzaminie praktycznym.",
         },
         {
@@ -215,7 +215,7 @@ DOCUMENT_SCENARIOS = {
         {
             "type": CourseDocumentType.PKK,
             "status": CourseDocumentStatus.ACCEPTED,
-            "number": "PKK-DEMO-006",
+            "number": "93612512320007600006",
             "note": "PKK zamknięte po zdanym egzaminie praktycznym.",
         },
         {
