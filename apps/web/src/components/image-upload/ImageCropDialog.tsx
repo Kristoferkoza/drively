@@ -111,7 +111,6 @@ const ImageCropDialogContent = ({
                                                 ? 'circle'
                                                 : 'rectangle'
                                         }
-                                        objectFit="cover"
                                         withGrid
                                         zoomSpeed={0.75}
                                         aria-describedby={previewId}

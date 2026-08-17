@@ -45,7 +45,6 @@ interface MediaSize {
 }
 
 type Shape = 'rectangle' | 'circle';
-type ObjectFit = 'contain' | 'cover' | 'horizontal-cover' | 'vertical-cover';
 
 type DivProps = Omit<React.ComponentProps<'div'>, 'ref'>;
 
@@ -224,7 +223,6 @@ interface CropperContextValue {
     aspectRatio: number;
     zoomSpeed: number;
     shape: Shape;
-    objectFit: ObjectFit;
     rootRef: React.RefObject<RootElement | null>;
     withGrid: boolean;
 }
@@ -247,7 +245,6 @@ interface CropperProps extends DivProps {
     zoomSpeed?: number;
     aspectRatio?: number;
     shape?: Shape;
-    objectFit?: ObjectFit;
     withGrid?: boolean;
     onCropChange?: (crop: Point) => void;
     onCropAreaChange?: (croppedArea: Area, croppedAreaPixels: Area) => void;
@@ -262,7 +259,6 @@ const Cropper = (props: CropperProps) => {
         zoomSpeed = 1,
         aspectRatio = 4 / 3,
         shape = 'rectangle',
-        objectFit = 'contain',
         withGrid = false,
         onCropChange,
         onCropAreaChange,
@@ -519,11 +515,10 @@ const Cropper = (props: CropperProps) => {
             zoomSpeed,
             aspectRatio,
             shape,
-            objectFit,
             withGrid,
             rootRef,
         }),
-        [zoomSpeed, aspectRatio, shape, objectFit, withGrid],
+        [zoomSpeed, aspectRatio, shape, withGrid],
     );
 
     return (
@@ -1086,20 +1081,6 @@ const CropperImpl = (props: DivProps) => {
     );
 };
 
-const cropperMediaVariants = cva('will-change-transform', {
-    variants: {
-        objectFit: {
-            contain: 'absolute inset-0 m-auto max-h-full max-w-full',
-            cover: 'h-auto w-full',
-            'horizontal-cover': 'h-auto w-full',
-            'vertical-cover': 'h-full w-auto',
-        },
-    },
-    defaultVariants: {
-        objectFit: 'contain',
-    },
-});
-
 interface UseImageComputationProps {
     imageRef: React.RefObject<HTMLImageElement | null>;
     context: CropperContextValue;
@@ -1127,49 +1108,18 @@ function useImageComputation({
         let renderedMediaSize: Size;
 
         if (isScaledDown) {
-            const objectFitCallbacks = {
-                contain: () =>
-                    containerAspect > mediaAspect
-                        ? {
-                              width: contentRect.height * mediaAspect,
-                              height: contentRect.height,
-                          }
-                        : {
-                              width: contentRect.width,
-                              height: contentRect.width / mediaAspect,
-                          },
-                'horizontal-cover': () => ({
-                    width: contentRect.width,
-                    height: contentRect.width / mediaAspect,
-                }),
-                'vertical-cover': () => ({
-                    width: contentRect.height * mediaAspect,
-                    height: contentRect.height,
-                }),
-                cover: () =>
-                    containerAspect < mediaAspect
-                        ? {
-                              width: contentRect.width,
-                              height: contentRect.width / mediaAspect,
-                          }
-                        : {
-                              width: contentRect.height * mediaAspect,
-                              height: contentRect.height,
-                          },
-            } as const;
-
-            const callback = objectFitCallbacks[context.objectFit];
-            renderedMediaSize = callback
-                ? callback()
-                : containerAspect > mediaAspect
-                  ? {
-                        width: contentRect.height * mediaAspect,
-                        height: contentRect.height,
-                    }
-                  : {
-                        width: contentRect.width,
-                        height: contentRect.width / mediaAspect,
-                    };
+            // The media is laid out with `object-fit: cover`, so the rendered box
+            // is the one that fills the container on its narrower axis.
+            renderedMediaSize =
+                containerAspect < mediaAspect
+                    ? {
+                          width: contentRect.width,
+                          height: contentRect.width / mediaAspect,
+                      }
+                    : {
+                          width: contentRect.height * mediaAspect,
+                          height: contentRect.height,
+                      };
         } else {
             renderedMediaSize = {
                 width: media.offsetWidth,
@@ -1306,12 +1256,7 @@ const CropperImage = (props: CropperImageProps) => {
             data-slot="cropper-image"
             {...imageProps}
             ref={imageRef}
-            className={cn(
-                cropperMediaVariants({
-                    objectFit: context.objectFit,
-                    className,
-                }),
-            )}
+            className={cn('h-auto w-full will-change-transform', className)}
             style={{
                 transform: `translate(${crop.x}px, ${crop.y}px) scale(${zoom})`,
                 ...style,
