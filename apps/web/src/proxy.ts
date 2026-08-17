@@ -58,34 +58,6 @@ const refreshTokens = async (refresh: string): Promise<AuthTokens | null> => {
     }
 };
 
-const setRequestCookie = (
-    cookieHeader: string | null,
-    name: string,
-    value: string,
-): string => {
-    const cookies = new Map<string, string>();
-
-    cookieHeader
-        ?.split(';')
-        .map((cookie) => cookie.trim())
-        .filter(Boolean)
-        .forEach((cookie) => {
-            const separatorIndex = cookie.indexOf('=');
-            if (separatorIndex === -1) return;
-
-            cookies.set(
-                cookie.slice(0, separatorIndex).trim(),
-                cookie.slice(separatorIndex + 1).trim(),
-            );
-        });
-
-    cookies.set(name, value);
-
-    return Array.from(cookies.entries())
-        .map(([cookieName, cookieValue]) => `${cookieName}=${cookieValue}`)
-        .join('; ');
-};
-
 const setResponseAuthCookies = (
     response: NextResponse,
     tokens: AuthTokens,
@@ -151,21 +123,15 @@ export async function proxy(request: NextRequest) {
         return passThrough();
     }
 
-    let cookieHeader = setRequestCookie(
-        requestHeaders.get('cookie'),
-        ACCESS_TOKEN_COOKIE,
-        tokens.access,
-    );
-
+    // The render below has to see the fresh tokens, so they go onto the request,
+    // not only onto the response. `request.cookies.set` rewrites the request's own
+    // `Cookie` header; `requestHeaders` is a copy taken before that, so it gets the
+    // rewritten header copied back rather than a hand-assembled one.
+    request.cookies.set(ACCESS_TOKEN_COOKIE, tokens.access);
     if (tokens.refresh) {
-        cookieHeader = setRequestCookie(
-            cookieHeader,
-            REFRESH_TOKEN_COOKIE,
-            tokens.refresh,
-        );
+        request.cookies.set(REFRESH_TOKEN_COOKIE, tokens.refresh);
     }
-
-    requestHeaders.set('cookie', cookieHeader);
+    requestHeaders.set('cookie', request.headers.get('cookie') ?? '');
 
     const response = NextResponse.next({
         request: {
