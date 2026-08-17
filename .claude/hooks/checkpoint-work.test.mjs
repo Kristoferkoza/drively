@@ -22,9 +22,11 @@ function repo(branch) {
   return dir;
 }
 
-function runHook(dir, toolName = "Edit") {
+function runHook(dir, toolName = "Edit", filePath = null) {
+  const input = { tool_name: toolName, cwd: dir };
+  if (filePath) input.tool_input = { file_path: filePath };
   return spawnSync(process.execPath, [HOOK], {
-    input: JSON.stringify({ tool_name: toolName, cwd: dir }),
+    input: JSON.stringify(input),
     encoding: "utf8",
   });
 }
@@ -112,4 +114,52 @@ test("nie przepisuje checkpointu, który jest już na zdalnym", () => {
   assert.equal(commitCount(dir), 3, "wypchnięty checkpoint dostaje następny commit, nie amend");
   assert.notEqual(execFileSync("git", ["rev-parse", "HEAD"], { cwd: dir, encoding: "utf8" }).trim(), pushed);
   assert.equal(execFileSync("git", ["rev-parse", "HEAD~1"], { cwd: dir, encoding: "utf8" }).trim(), pushed);
+});
+
+test("stages only the edited file, not everything the tree happens to hold", () => {
+  const dir = repo("claude/x/01-y");
+  fs.writeFileSync(path.join(dir, "mine.py"), "x = 1\n");
+  fs.writeFileSync(path.join(dir, "qa-artifact.png"), "binary\n");
+
+  runHook(dir, "Edit", path.join(dir, "mine.py"));
+
+  const tracked = execFileSync("git", ["ls-files"], { cwd: dir, encoding: "utf8" });
+  assert.ok(tracked.includes("mine.py"), "the edited file belongs in the checkpoint");
+  assert.ok(
+    !tracked.includes("qa-artifact.png"),
+    "a file nobody edited must stay out: sweeping the tree once overwrote a parallel session",
+  );
+});
+
+test("falls back to the whole tree when no path is supplied", () => {
+  const dir = repo("claude/x/01-y");
+  fs.writeFileSync(path.join(dir, "a.py"), "a = 1\n");
+
+  runHook(dir);
+
+  assert.equal(commitCount(dir), 2);
+  assert.ok(execFileSync("git", ["ls-files"], { cwd: dir, encoding: "utf8" }).includes("a.py"));
+});
+
+test("an edit that changed nothing does not create a commit", () => {
+  const dir = repo("claude/x/01-y");
+  const seed = path.join(dir, "seed.txt");
+
+  runHook(dir, "Edit", seed);
+
+  assert.equal(commitCount(dir), 1);
+});
+
+test("reads the branch inside a worktree, where .git is a file", () => {
+  const dir = repo("main");
+  const linked = path.join(dir, "..", path.basename(dir) + "-wt");
+  execFileSync("git", ["worktree", "add", "-q", "-b", "claude/wt/01", linked], {
+    cwd: dir,
+    stdio: "ignore",
+  });
+
+  fs.writeFileSync(path.join(linked, "wt.py"), "x = 1\n");
+  runHook(linked, "Edit", path.join(linked, "wt.py"));
+
+  assert.equal(commitCount(linked), 2, "a worktree is where the parallel sessions run");
 });

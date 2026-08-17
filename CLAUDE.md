@@ -49,25 +49,11 @@ surface the conflict, and update the approved source of truth before coding.
 
 ## Commands from repository root
 
-```bash
-pnpm nx serve web
-pnpm nx check web
-pnpm nx test web
-pnpm nx build web
-
-pnpm nx serve backend
-pnpm nx check backend
-pnpm nx test backend
-
-pnpm nx serve mobile
-pnpm nx check mobile
-pnpm nx test mobile
-
-pnpm nx affected -t check
-pnpm nx affected -t test
-```
-
-Use Nx wrappers from the root unless a documented app-local command is required. `apps/backend` is not a pnpm package; its Nx targets execute Podman Compose.
+Targets are the usual Nx ones (`serve`, `check`, `test`, `build`) per app, plus
+`pnpm nx affected -t <target>`; `nx.json` and each `project.json` list what
+exists. Use the Nx wrappers from the root unless a documented app-local command
+is required. `apps/backend` is not a pnpm package; its Nx targets execute Podman
+Compose.
 
 ## Working method
 
@@ -99,11 +85,8 @@ not keep.
 - **A prop that is ignored is a bug, not a deprecation.** Remove it together
   with its call sites in one change; `@deprecated` on a prop that does nothing
   only postpones the same edit and misleads whoever reads the type.
-- **Check before finishing:** `pnpm nx knip web` lists unused files, exports,
-  types and dependencies. Read the report rather than trusting it blindly: a
-  symbol reached only from a config file outside the project graph (for example
-  a pre-commit hook) is a false positive and belongs in `apps/web/knip.json`
-  under `ignoreDependencies`, not in the bin.
+- **Check before finishing.** Each app names its own unused-code gate; for
+  `apps/web` it is `knip`, described in `apps/web/CLAUDE.md`.
 - **Un-exporting is the cheap half of the job.** Once a symbol is local, ESLint
   reports it if nothing uses it at all, that is the list worth deleting.
 

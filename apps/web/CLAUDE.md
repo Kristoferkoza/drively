@@ -16,6 +16,8 @@ pnpm nx knip web
 
 Use Playwright for meaningful user journeys, interaction regressions and accessibility checks. Never read `.env.local`; use `.env.example` and `docs/development/environment.md`.
 
+`pnpm nx knip web` is this app's unused-code gate: it lists unused files, exports, types and dependencies. Read the report rather than trusting it blindly. A symbol reached only from a config file outside the project graph (for example a pre-commit hook) is a false positive and belongs in `apps/web/knip.json` under `ignoreDependencies`, not in the bin.
+
 ## Architecture
 
 - Route features live under `src/app` with colocated `components/` and `lib/`.
