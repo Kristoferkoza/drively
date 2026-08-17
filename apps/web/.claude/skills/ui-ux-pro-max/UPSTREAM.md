@@ -28,7 +28,18 @@ required by this skill's `SKILL.md`.
 
 ## Local changes
 
-Whitespace and line-ending normalization only; no semantic changes.
+Whitespace and line-ending normalization, plus two removals under `L26-HYG-48`:
+
+1. The `--persist` layer (`design_system.py`, `search.py`, the `SKILL.md`
+   section) wrote a `MASTER.md` that later sessions were told to read as the
+   source of truth, i.e. this skill led the design. Both `SKILL.md` and
+   `apps/web/CLAUDE.md` restrict it to reference lookup, and `DESIGN.md` is this
+   repository's design authority.
+2. Six stacks in `core.py` had no `data/stacks/*.csv` file and always errored:
+   `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`.
+
+The next upstream sync of these three scripts is therefore a manual merge, not
+a copy.
 
 Notes for maintainers:
 
