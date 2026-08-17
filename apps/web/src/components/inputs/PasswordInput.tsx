@@ -13,7 +13,22 @@ import {
     InputGroupInput,
 } from '../ui/input-group';
 
-export const PasswordInput = ({ ...props }: React.ComponentProps<'input'>) => {
+/*
+ * Asterisks, not dots, and not nothing.
+ *
+ * An empty password box reads as unfinished next to a box that shows an example
+ * (owner's call, 2026-08-17). The usual guidance is against a placeholder here,
+ * because a field with something in it can be mistaken for a filled one, and in
+ * a password box that risk is real: the browser masks input with dots. So the
+ * placeholder uses asterisks, which no browser draws while masking, and stays
+ * visibly different from a password that is actually there.
+ */
+const MASKED_PLACEHOLDER = '********';
+
+export const PasswordInput = ({
+    placeholder = MASKED_PLACEHOLDER,
+    ...props
+}: React.ComponentProps<'input'>) => {
     const [showPassword, setShowPassword] = useState(false);
 
     const ToggleIcon = showPassword ? Eye : EyeOff;
@@ -24,6 +39,7 @@ export const PasswordInput = ({ ...props }: React.ComponentProps<'input'>) => {
             <InputGroup>
                 <InputGroupInput
                     type={showPassword ? 'text' : 'password'}
+                    placeholder={placeholder}
                     {...props}
                 />
 
