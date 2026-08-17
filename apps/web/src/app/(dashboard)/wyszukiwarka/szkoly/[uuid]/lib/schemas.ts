@@ -138,10 +138,10 @@ export const drivingSchoolDetailsSchema = z.object({
     city: z.string(),
     categories: z.array(licenseCategoryCodeSchema),
     description: z.string(),
-    // No `phone` and no `email` here, and that is the contract, not an omission
-    // (L26-MKT-05). The public endpoint stopped sending them, and Zod strips
-    // what it does not name, so a stray field cannot reach a component either.
-    website: z.string().nullable(),
+    // No `phone`, no `email` (L26-MKT-05) and no `website` (L26-MKT-07) here,
+    // and that is the contract, not an omission. The public endpoint stopped
+    // sending all three, and Zod strips what it does not name, so a stray field
+    // cannot reach a component either.
     openingHours: z.string(),
     location: schoolLocationSchema.nullable(),
     vehicles: z.array(vehicleSchema),

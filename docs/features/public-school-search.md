@@ -132,12 +132,17 @@ szkoly z zestawienia, ktore kursant sam zlozyl.
 
 Profil szkoly pokazuje oferty kursow, opinie i uslugi do samodzielnego zakupu.
 
-### Telefon i e-mail szkoły nie są publiczne
+### Telefon, e-mail i strona szkoły nie są publiczne
 
-Karta obok profilu nazywa się **„Adres i godziny"** i mówi, gdzie szkoła jest,
-kiedy jest otwarta i gdzie ma własną stronę. Nie ma w niej numeru telefonu ani
-adresu e-mail, i nie ma ich też w odpowiedzi API ani w danych strukturalnych
-dla wyszukiwarek (rozstrzygnięcie właściciela z 01.08.2026).
+Karta obok profilu nazywa się **„Adres i godziny"** i mówi tylko, gdzie szkoła
+jest i kiedy jest otwarta. Nie ma w niej numeru telefonu, adresu e-mail ani
+adresu strony internetowej, i nie ma ich też w odpowiedzi API ani w danych
+strukturalnych dla wyszukiwarek (rozstrzygnięcia właściciela z 01.08.2026
+i 06.08.2026).
+
+Adres WWW dołączył do tamtych dwóch później, bo sam w sobie był najsłabszym
+z trzech: strona szkoły zwykle drukuje ten sam numer, więc ukrywanie numeru
+przy jednoczesnym linkowaniu do strony, która go publikuje, nie ukrywało nic.
 
 Powód jest wprost handlowy. Drively bierze prowizję od ceny kursu, a numer na
 publicznym profilu jest zaproszeniem do ominięcia platformy przez obie strony

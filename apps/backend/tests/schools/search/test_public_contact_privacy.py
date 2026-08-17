@@ -1,4 +1,4 @@
-"""L26-MKT-05: the platform does not publish a school's phone number or e-mail.
+"""The platform does not publish a school's phone number, e-mail or website.
 
 Drively takes 5% of a deposit. A public profile that prints the school's number
 hands a learner the one thing needed to take the whole transaction elsewhere,
@@ -8,6 +8,11 @@ lead. `L26-AN-08` already measures that leakage; nothing limited it.
 The substitute path exists and is the point: an inquiry form the school answers
 on its own channel, after which the two of them have each other's details. What
 is withheld here is publication to a stranger, not contact itself.
+
+The website joined the two of them in `L26-MKT-07` (owner's decision of
+2026-08-06). It was the weakest of the three on its own: a school's page
+usually prints the same number, so withholding the number and linking to the
+page that publishes it withheld nothing.
 
 The test sweeps every anonymous read, not just the one serializer that carried
 the fields, because the interesting failure is the *next* endpoint someone adds
@@ -27,6 +32,7 @@ pytestmark = pytest.mark.django_db
 
 PHONE = "+48 601 700 800"
 EMAIL = "biuro@osk-kontaktowa.example.com"
+WEBSITE = "https://osk-kontaktowa.example.com"
 
 
 @pytest.fixture(autouse=True)
@@ -46,6 +52,7 @@ def school():
         city="Warszawa",
         phone=PHONE,
         email=EMAIL,
+        website=WEBSITE,
         latitude=52.2297,
         longitude=21.0122,
     )
@@ -79,10 +86,11 @@ def public_reads(school):
         yield path, response.content.decode()
 
 
-def test_no_public_read_carries_the_phone_number_or_the_e_mail(school):
+def test_no_public_read_carries_the_phone_number_the_e_mail_or_the_website(school):
     for path, body in public_reads(school):
         assert PHONE not in body, f"{path} published the phone number"
         assert EMAIL not in body, f"{path} published the e-mail address"
+        assert WEBSITE not in body, f"{path} published the website"
 
 
 def test_the_digits_alone_are_not_published_either(school):
@@ -104,5 +112,6 @@ def test_the_profile_still_answers_with_everything_else(school):
     # keep every consumer rendering a label with nothing under it.
     assert "phone" not in payload
     assert "email" not in payload
+    assert "website" not in payload
     assert payload["name"] == "OSK Kontaktowa"
     assert payload["city"] == "Warszawa"

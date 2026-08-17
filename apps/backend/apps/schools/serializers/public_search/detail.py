@@ -24,13 +24,25 @@ class PublicVehicleSerializer(serializers.ModelSerializer):
 
 
 class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
+    """The school as a visitor sees it, with no way off the platform.
+
+    No phone, no e-mail (decision D3 of 2026-08-01) and no website
+    (`L26-MKT-07`, owner's decision of 2026-08-06). The address was the last
+    one left, and it was the weakest of the three: a school's own page usually
+    carries the same number, so hiding the number and linking to the page that
+    prints it hid nothing. Contact runs through the inquiry form, which is what
+    lets the platform answer for the conversation it started.
+
+    The school keeps its website in the panel and in its own settings; this is
+    about what the public profile publishes.
+    """
+
     imageUrl = serializers.URLField(source="image_url", allow_blank=True)
     logoUrl = serializers.URLField(source="logo_url", allow_blank=True)
     rating = serializers.FloatField()
     reviewCount = serializers.IntegerField(source="review_count")
     passRate = serializers.SerializerMethodField()
     address = serializers.SerializerMethodField()
-    website = serializers.SerializerMethodField()
     openingHours = serializers.CharField(source="opening_hours", allow_blank=True)
     categories = serializers.SerializerMethodField()
     location = serializers.SerializerMethodField()
@@ -60,7 +72,6 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
             "city",
             "categories",
             "description",
-            "website",
             "openingHours",
             "location",
             "vehicles",
@@ -85,9 +96,6 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
 
     def get_address(self, school):
         return school.address or school.street
-
-    def get_website(self, school):
-        return school.website or None
 
     def get_categories(self, school):
         return [offer.category.code for offer in self._active_offers(school)]
