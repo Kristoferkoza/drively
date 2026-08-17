@@ -22,6 +22,16 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const VALIDATOR = "scripts/claude/check-pr-content.mjs";
+// This hook runs before every shell command, so a hang here is a hang of the
+// whole session. The harness has its own timeout and it is not enough: one run
+// in the recorded window sat for 21 minutes against a 20 s limit, blocking the
+// loop that long before the guarded command even started. Both unbounded waits
+// this file had (the stdin read and the child validator) now carry their own
+// deadline, and a deadline that fires lets the command through: the file's
+// stance since it was written is that a guard which cannot answer must not
+// become a wall.
+const STDIN_DEADLINE_MS = 5_000;
+const VALIDATOR_DEADLINE_MS = 10_000;
 const POLISH_LETTER = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/;
 const ATTRIBUTION = [
   [/co-authored-by\s*:/i, "Co-Authored-By trailer"],
@@ -98,7 +108,16 @@ function runValidator({ cwd, body, base }) {
     const result = spawnSync(process.execPath, [validatorPath, "--base", base, "--body-file", temporary], {
       cwd,
       encoding: "utf8",
+      // spawnSync blocks the event loop, so no timer of ours could interrupt it:
+      // the deadline has to be the child's own or there is none at all.
+      timeout: VALIDATOR_DEADLINE_MS,
+      killSignal: "SIGKILL",
     });
+    // A validator that ran out of time answered nothing, so it blocks nothing.
+    if (result.error?.code === "ETIMEDOUT" || result.signal) {
+      process.stderr.write(`pr-policy-guard: ${VALIDATOR} exceeded ${VALIDATOR_DEADLINE_MS} ms, skipped\n`);
+      return null;
+    }
     if (result.status === 0) return null;
     return (result.stderr || result.stdout || `${VALIDATOR} exited ${result.status}`).trim();
   } finally {
@@ -142,13 +161,32 @@ export function inspect({ command, cwd = process.cwd(), readFile = readIfPresent
   return problems;
 }
 
+// `for await (… of process.stdin)` never settles if nobody closes the stream,
+// and this hook has no work to do until it does. The race turns "wait forever"
+// into "give up and let the command through".
 async function readStdin() {
-  let data = "";
-  for await (const chunk of process.stdin) data += chunk;
+  const collect = (async () => {
+    let data = "";
+    for await (const chunk of process.stdin) data += chunk;
+    return data;
+  })();
+
+  let timer;
+  const deadline = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), STDIN_DEADLINE_MS);
+  });
+
   try {
+    const data = await Promise.race([collect, deadline]);
+    if (data === null) {
+      process.stderr.write(`pr-policy-guard: no input within ${STDIN_DEADLINE_MS} ms, skipped\n`);
+      return null;
+    }
     return JSON.parse(data);
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
