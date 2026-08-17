@@ -1,8 +1,9 @@
 """Lesson documentation (legally critical: signatures, audit, amendments, locking).
 
-The module was split from a single file into a package for readability. This is a facade
-preserving the existing API - imports `from apps.schools.services.lesson_documentation
-import X` keep working unchanged (including the private helpers used in tests).
+The module was split from a single file into a package for readability. This facade
+re-exports what consumers actually import through the package (including the private
+helpers the tests reach for); everything else is reached through its own submodule,
+e.g. `lesson_documentation.access.can_sign_lesson_official_entry`.
 
 Layers (no import cycles):
 - extractors  - reading fields off a lesson (leaf)
@@ -20,18 +21,10 @@ Layers (no import cycles):
 
 from .access import (
     apply_outstanding_documentation_scope,
-    can_correct_lesson_official_entry,
-    can_edit_lesson_official_entry,
-    can_edit_lesson_teaching_note,
-    can_export_lesson_official_entry,
     can_lock_lesson_official_entry,
-    can_sign_lesson_official_entry,
     can_view_lesson_documentation,
-    can_view_lesson_documentation_audit_log,
-    can_view_lesson_teaching_note,
 )
 from .amendments import (
-    LESSON_ENTRY_AMENDMENT_FIELDS,
     _hash_old_value,
     _normalize_value_for_hash,
     _parse_amendment_value,
@@ -72,7 +65,6 @@ from .purge import purge_lesson_documentation
 
 __all__ = [
     "CompletenessStatus",
-    "LESSON_ENTRY_AMENDMENT_FIELDS",
     "_build_signature_readiness_errors",
     "_get_duration_minutes_from_times",
     "_hash_old_value",
@@ -84,15 +76,8 @@ __all__ = [
     "build_enrollment_documentation_card_payload",
     "build_lesson_documentation_export_payload",
     "build_lesson_documentation_payload",
-    "can_correct_lesson_official_entry",
-    "can_edit_lesson_official_entry",
-    "can_edit_lesson_teaching_note",
-    "can_export_lesson_official_entry",
     "can_lock_lesson_official_entry",
-    "can_sign_lesson_official_entry",
     "can_view_lesson_documentation",
-    "can_view_lesson_documentation_audit_log",
-    "can_view_lesson_teaching_note",
     "confirm_lesson_official_entry_student_signature",
     "ensure_lesson_completion_documentation",
     "evaluate_enrollment_documentation_completeness",

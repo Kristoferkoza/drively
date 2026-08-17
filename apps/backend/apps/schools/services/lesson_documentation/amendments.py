@@ -21,6 +21,7 @@ from .audit import record_lesson_documentation_audit_event
 from .completion import ensure_lesson_completion_documentation
 from .entry_state import _is_official_entry_frozen
 from .extractors import _get_duration_minutes_from_times
+from .lookup import get_lesson_for_documentation_write
 
 LESSON_ENTRY_AMENDMENT_FIELDS = {
     "lessonDate": ("lesson_date", "Data lekcji"),
@@ -86,20 +87,7 @@ def get_lesson_entry_amendments_queryset(*, membership, lesson_uuid):
 
 @transaction.atomic
 def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_by):
-    lesson = get_object_or_404(
-        DrivingLesson.objects.select_for_update(of=("self",))
-        .select_related(
-            "category",
-            "enrollment",
-            "enrollment__user",
-            "school",
-            "instructor",
-            "instructor__user",
-            "vehicle",
-        )
-        .filter(school=membership.school),
-        uuid=lesson_uuid,
-    )
+    lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
         raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
@@ -199,20 +187,7 @@ def _parse_amendment_value(api_field, raw_value):
 
 
 def _get_lesson_entry_amendment_for_resolution(*, membership, lesson_uuid, amendment_uuid):
-    lesson = get_object_or_404(
-        DrivingLesson.objects.select_for_update(of=("self",))
-        .select_related(
-            "category",
-            "enrollment",
-            "enrollment__user",
-            "school",
-            "instructor",
-            "instructor__user",
-            "vehicle",
-        )
-        .filter(school=membership.school),
-        uuid=lesson_uuid,
-    )
+    lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
         raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")

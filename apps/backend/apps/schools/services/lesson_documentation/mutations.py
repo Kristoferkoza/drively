@@ -1,10 +1,8 @@
 from django.db import transaction
-from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from ...models import (
-    DrivingLesson,
     DrivingLessonStatus,
     LessonDocumentationAuditAction,
     LessonOfficialEntry,
@@ -26,25 +24,13 @@ from .entry_state import (
     _update_official_entry,
     _update_teaching_note,
 )
+from .lookup import get_lesson_for_documentation_write
 from .payload import _refresh_lesson_documentation_payload
 
 
 @transaction.atomic
 def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
-    lesson = get_object_or_404(
-        DrivingLesson.objects.select_for_update(of=("self",))
-        .select_related(
-            "category",
-            "enrollment",
-            "enrollment__user",
-            "school",
-            "instructor",
-            "instructor__user",
-            "vehicle",
-        )
-        .filter(school=membership.school),
-        uuid=lesson_uuid,
-    )
+    lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
         raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
@@ -94,20 +80,7 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
 def sign_lesson_official_entry_as_instructor(
     *, membership, lesson_uuid, signature_method, signed_by
 ):
-    lesson = get_object_or_404(
-        DrivingLesson.objects.select_for_update(of=("self",))
-        .select_related(
-            "category",
-            "enrollment",
-            "enrollment__user",
-            "school",
-            "instructor",
-            "instructor__user",
-            "vehicle",
-        )
-        .filter(school=membership.school),
-        uuid=lesson_uuid,
-    )
+    lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
         raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
@@ -155,20 +128,7 @@ def sign_lesson_official_entry_as_instructor(
 def confirm_lesson_official_entry_student_signature(
     *, membership, lesson_uuid, signature_method, confirmed_by
 ):
-    lesson = get_object_or_404(
-        DrivingLesson.objects.select_for_update(of=("self",))
-        .select_related(
-            "category",
-            "enrollment",
-            "enrollment__user",
-            "school",
-            "instructor",
-            "instructor__user",
-            "vehicle",
-        )
-        .filter(school=membership.school),
-        uuid=lesson_uuid,
-    )
+    lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
         raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
@@ -214,20 +174,7 @@ def confirm_lesson_official_entry_student_signature(
 
 @transaction.atomic
 def lock_lesson_official_entry(*, membership, lesson_uuid, locked_by):
-    lesson = get_object_or_404(
-        DrivingLesson.objects.select_for_update(of=("self",))
-        .select_related(
-            "category",
-            "enrollment",
-            "enrollment__user",
-            "school",
-            "instructor",
-            "instructor__user",
-            "vehicle",
-        )
-        .filter(school=membership.school),
-        uuid=lesson_uuid,
-    )
+    lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
 
     if not can_view_lesson_documentation(membership, lesson):
         raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
