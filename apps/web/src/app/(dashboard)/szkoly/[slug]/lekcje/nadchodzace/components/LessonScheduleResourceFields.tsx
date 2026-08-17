@@ -1,6 +1,6 @@
 import type { UseFormReturn } from 'react-hook-form';
 
-import { SingleSelectFormField } from '@/components/form-fields';
+import { SearchableSelectFormField } from '@/components/form-fields';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 import type {
@@ -77,7 +77,7 @@ export const LessonScheduleResourceFields = ({
                     />
                 </>
             ) : (
-                <SingleSelectFormField
+                <SearchableSelectFormField
                     key={`instructor-${selectedCategory}`}
                     control={form.control}
                     name="instructorUuid"
@@ -86,6 +86,8 @@ export const LessonScheduleResourceFields = ({
                         instructorOptions,
                     )}
                     placeholder={`Brak instruktora dla kat. ${selectedCategory}`}
+                    searchPlaceholder="Szukaj instruktora"
+                    emptyText="Nie znaleźliśmy takiego instruktora."
                     disabled={!hasMatchingInstructor}
                     showClearOption={false}
                     description={
@@ -96,13 +98,15 @@ export const LessonScheduleResourceFields = ({
                 />
             )}
 
-            <SingleSelectFormField
+            <SearchableSelectFormField
                 key={`vehicle-${selectedCategory}`}
                 control={form.control}
                 name="vehicleUuid"
                 label="Pojazd"
                 options={getLessonVehicleSelectOptions(vehicleOptions)}
                 placeholder={`Brak pojazdu dla kat. ${selectedCategory}`}
+                searchPlaceholder="Szukaj pojazdu"
+                emptyText="Nie znaleźliśmy takiego pojazdu."
                 disabled={!hasMatchingVehicle}
                 showClearOption={false}
                 description={

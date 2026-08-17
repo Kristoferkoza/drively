@@ -5,6 +5,7 @@ import { NoticeBox } from '@/components/NoticeBox';
 import {
     DatePickerFormField,
     InputFormField,
+    SearchableSelectFormField,
     SingleSelectFormField,
     TextareaFormField,
 } from '@/components/form-fields';
@@ -66,14 +67,15 @@ export const ExamFields = ({
             />
 
             <div className="grid gap-4 sm:grid-cols-2">
-                <SingleSelectFormField
+                <SearchableSelectFormField
                     control={form.control}
                     name="enrollmentUuid"
                     label="Kursant"
                     options={studentOptions}
                     placeholder="Wybierz kursanta"
+                    searchPlaceholder="Szukaj kursanta"
+                    emptyText="Nie znaleźliśmy takiego kursanta."
                     disabled={Boolean(exam)}
-                    required
                     showClearOption={!exam}
                 />
 

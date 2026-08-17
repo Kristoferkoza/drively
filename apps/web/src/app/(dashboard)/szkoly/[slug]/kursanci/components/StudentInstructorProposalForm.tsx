@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Send } from 'lucide-react';
 
 import {
+    SearchableSelectFormField,
     SingleSelectFormField,
     TextareaFormField,
 } from '@/components/form-fields';
@@ -117,11 +118,13 @@ export const StudentInstructorProposalForm = ({
                     value={courseUuid}
                     {...form.register('courseUuid')}
                 />
-                <SingleSelectFormField
+                <SearchableSelectFormField
                     control={form.control}
                     name="instructorUuid"
                     label="Proponowany instruktor"
                     placeholder="Wybierz instruktora"
+                    searchPlaceholder="Szukaj instruktora"
+                    emptyText="Nie znaleźliśmy takiego instruktora."
                     showClearOption={false}
                     options={instructorOptions}
                 />

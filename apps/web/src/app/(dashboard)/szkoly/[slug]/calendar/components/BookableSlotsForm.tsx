@@ -6,7 +6,7 @@ import { Info, PlusCircle } from 'lucide-react';
 
 import { DatePicker } from '@/components/date-picker';
 import { TimeInput } from '@/components/inputs/TimeInput';
-import { SingleSelect } from '@/components/select';
+import { SearchableSelect, SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -207,11 +207,13 @@ export const BookableSlotsForm = ({
                     </div>
                 </div>
             ) : (
-                <SingleSelect
+                <SearchableSelect
                     label="Instruktor"
                     value={instructorUuid}
                     onValueChange={setInstructorUuid}
                     options={instructorOptions}
+                    searchPlaceholder="Szukaj instruktora"
+                    emptyText="Nie znaleźliśmy takiego instruktora."
                     showClearOption={false}
                     containerClassName="min-w-0"
                     triggerClassName="min-w-0 overflow-hidden"

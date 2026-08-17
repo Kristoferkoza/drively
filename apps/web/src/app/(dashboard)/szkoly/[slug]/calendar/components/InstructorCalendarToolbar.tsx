@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import { SingleSelect } from '@/components/select';
+import { SearchableSelect } from '@/components/select';
 
 import type {
     SchoolCalendarEvent,
@@ -54,11 +54,13 @@ export const InstructorCalendarToolbar = ({
     return (
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div className="w-full max-w-sm">
-                <SingleSelect
+                <SearchableSelect
                     label="Instruktor"
                     value={defaultInstructorUuid}
                     onValueChange={(value: string) => setInstructorParam(value)}
                     options={instructorOptions}
+                    searchPlaceholder="Szukaj instruktora"
+                    emptyText="Nie znaleźliśmy takiego instruktora."
                     showClearOption={false}
                     containerClassName="min-w-0"
                     triggerClassName="min-w-0 overflow-hidden"

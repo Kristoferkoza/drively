@@ -5,7 +5,6 @@ import {
     DEFAULT_COUNTRY,
     PHONE_COUNTRIES,
     clipNationalDigits,
-    filterPhoneCountries,
     formatPhoneValue,
     parsePhoneValue,
 } from '@/lib/phone';
@@ -95,46 +94,6 @@ describe('clipNationalDigits', () => {
 
     it('drops anything that is not a digit before counting', () => {
         assert.equal(clipNationalDigits('12 34-56a', '48'), '123456');
-    });
-});
-
-describe('filterPhoneCountries', () => {
-    it('is not a filter when nothing was typed', () => {
-        assert.equal(filterPhoneCountries('  ').length, PHONE_COUNTRIES.length);
-    });
-
-    it('matches a name regardless of case', () => {
-        const matches = filterPhoneCountries('niemcy');
-
-        assert.deepEqual(
-            matches.map((country) => country.code),
-            ['DE'],
-        );
-    });
-
-    it('matches a name typed without Polish letters', () => {
-        const codes = filterPhoneCountries('lotwa').map(
-            (country) => country.code,
-        );
-
-        assert.ok(codes.includes('LV'));
-    });
-
-    it('matches a dialling code, with or without the plus', () => {
-        assert.ok(
-            filterPhoneCountries('+48')
-                .map((country) => country.code)
-                .includes('PL'),
-        );
-        assert.ok(
-            filterPhoneCountries('380')
-                .map((country) => country.code)
-                .includes('UA'),
-        );
-    });
-
-    it('finds nothing for a query that matches nothing', () => {
-        assert.deepEqual(filterPhoneCountries('zzzzz'), []);
     });
 });
 

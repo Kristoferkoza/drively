@@ -9,7 +9,7 @@ import {
     createClearFiltersHandler,
     createFilterValueSetter,
 } from '@/components/entity/filters';
-import { SingleSelect } from '@/components/select';
+import { SearchableSelect, SingleSelect } from '@/components/select';
 
 import {
     getLicenseCategoryShortOptions,
@@ -118,10 +118,12 @@ export const StudentListFilters = ({
                         onValueChange={setStatus}
                         containerClassName="w-full"
                     />
-                    <SingleSelect
+                    <SearchableSelect
                         label="Instruktor"
                         placeholder="Wybierz przypisanie"
                         options={studentInstructorOptions}
+                        searchPlaceholder="Szukaj instruktora"
+                        emptyText="Nie znaleźliśmy takiego instruktora."
                         value={instruktor}
                         onValueChange={setInstructor}
                         containerClassName="w-full"

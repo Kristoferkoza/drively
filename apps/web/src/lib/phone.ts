@@ -359,36 +359,3 @@ export const formatPhoneValue = (
 /** Keeps the whole number inside the E.164 budget, dialling code included. */
 export const clipNationalDigits = (digits: string, dialCode: string): string =>
     digits.replace(/\D/g, '').slice(0, MAX_E164_DIGITS - dialCode.length);
-
-// Folds the Polish alphabet down to ASCII so "lotwa" finds "Łotwa". The combining
-// marks fall out under NFD; the crossed L is a single code point and does not, so
-// it is replaced first.
-const foldForSearch = (text: string) =>
-    text
-        .toLowerCase()
-        .replace(/ł/g, 'l')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-
-/**
- * Countries matching what somebody typed into the search box, by name or by
- * dialling code. An empty query is not a filter.
- */
-export const filterPhoneCountries = (
-    query: string,
-): readonly PhoneCountry[] => {
-    const trimmed = query.trim();
-
-    if (!trimmed) {
-        return PHONE_COUNTRIES;
-    }
-
-    const digits = trimmed.replace(/\D/g, '');
-    const text = foldForSearch(trimmed);
-
-    return PHONE_COUNTRIES.filter(
-        (country) =>
-            foldForSearch(country.name).includes(text) ||
-            (digits !== '' && country.dial.startsWith(digits)),
-    );
-};
