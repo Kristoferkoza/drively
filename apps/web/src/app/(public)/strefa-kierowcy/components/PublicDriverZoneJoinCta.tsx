@@ -43,13 +43,7 @@ export const PublicDriverZoneJoinCta = async ({
                         : 'Po założeniu konta Strefa kierowcy pokazuje, na którym etapie jesteś, czego brakuje w Twoich dokumentach i na kogo aktualnie czekasz: na szkołę, urząd czy WORD.'}
                 </p>
 
-                <Button
-                    asChild
-                    size="sm"
-                    icon={ArrowRight}
-                    iconPosition="end"
-                    className="max-sm:min-h-11"
-                >
+                <Button asChild size="sm" icon={ArrowRight} iconPosition="end">
                     <Link
                         href={
                             viewer

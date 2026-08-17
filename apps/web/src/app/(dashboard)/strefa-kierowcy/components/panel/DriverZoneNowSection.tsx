@@ -69,8 +69,7 @@ export const DriverZoneNowSection = ({ moves }: DriverZoneNowSectionProps) => {
                             variant="outline"
                             icon={ArrowRight}
                             iconPosition="end"
-                            // The touch target stays 44px on a phone; the small size is for pointers.
-                            className="w-full shrink-0 max-sm:min-h-11 sm:w-auto"
+                            className="w-full shrink-0 sm:w-auto"
                         >
                             <Link href={move.href}>{move.actionLabel}</Link>
                         </Button>

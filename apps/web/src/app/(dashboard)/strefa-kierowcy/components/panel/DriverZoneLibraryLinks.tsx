@@ -51,7 +51,7 @@ export const DriverZoneLibraryLinks = () => (
                         variant="outline"
                         icon={ArrowRight}
                         iconPosition="end"
-                        className="w-full shrink-0 max-sm:min-h-11 sm:w-auto"
+                        className="w-full shrink-0 sm:w-auto"
                     >
                         <Link href={link.href}>Otwórz</Link>
                     </Button>

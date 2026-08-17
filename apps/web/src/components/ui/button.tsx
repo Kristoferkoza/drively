@@ -77,10 +77,16 @@ const buttonVariants = cva(baseButton, {
         // Heights are pinned with `min-h`, not with padding alone: a border no
         // longer changes the height, and a label that wraps can still grow the
         // button instead of overflowing it.
+        //
+        // The two small sizes grow to 44 px below the `sm` breakpoint, because
+        // that is the touch target `DESIGN.md` asks for and a finger does not
+        // care which size the layout chose. It belongs here rather than at the
+        // call sites: nine of them had already written `max-sm:min-h-11` by
+        // hand, which meant every other one silently broke the rule.
         size: {
             default: 'min-h-12 px-8 py-3 text-base has-[>svg]:px-6',
-            sm: 'min-h-10 px-6 py-2 text-sm has-[>svg]:px-4',
-            xs: 'min-h-9 px-4 py-2 text-sm has-[>svg]:px-4',
+            sm: 'min-h-10 max-sm:min-h-11 px-6 py-2 text-sm has-[>svg]:px-4',
+            xs: 'min-h-9 max-sm:min-h-11 px-4 py-2 text-sm has-[>svg]:px-4',
             circle: 'size-11 rounded-full p-0',
         },
     },

@@ -75,7 +75,6 @@ export const DriverZoneAfterPassingSection = ({
                         variant="outline"
                         icon={ArrowRight}
                         iconPosition="end"
-                        className="max-sm:min-h-11"
                     >
                         <Link href={driverZoneRoutes.probationPeriod.format()}>
                             Policz okres próbny
@@ -87,7 +86,6 @@ export const DriverZoneAfterPassingSection = ({
                         variant="outline"
                         icon={ArrowRight}
                         iconPosition="end"
-                        className="max-sm:min-h-11"
                     >
                         <Link href={driverZoneRoutes.driverReminders.format()}>
                             Ustaw przypomnienia

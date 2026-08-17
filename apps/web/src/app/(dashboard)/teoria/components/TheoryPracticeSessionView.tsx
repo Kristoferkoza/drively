@@ -139,20 +139,13 @@ export const TheoryPracticeSessionView = <
 
             <div className={cn('flex flex-wrap', actionsClassName)}>
                 {!result ? (
-                    <Button
-                        onClick={onSubmitAnswer}
-                        disabled={isPending}
-                        className="max-sm:min-h-11"
-                    >
+                    <Button onClick={onSubmitAnswer} disabled={isPending}>
                         {isPending
                             ? pendingSubmitButtonLabel
                             : submitButtonLabel}
                     </Button>
                 ) : (
-                    <Button
-                        onClick={onNextQuestion}
-                        className="max-sm:min-h-11"
-                    >
+                    <Button onClick={onNextQuestion}>
                         {getNextButtonContent(result, nextButtonLabel)}
                     </Button>
                 )}

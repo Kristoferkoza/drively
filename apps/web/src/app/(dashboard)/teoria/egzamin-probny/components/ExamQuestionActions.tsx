@@ -31,7 +31,7 @@ export const ExamQuestionActions = ({
             variant="outline"
             onClick={onClearAnswer}
             disabled={!canAnswer || submitting || !selectedAnswer}
-            className="w-full max-sm:min-h-11 sm:w-auto"
+            className="w-full sm:w-auto"
         >
             Wyczyść wybór
         </Button>
@@ -41,7 +41,7 @@ export const ExamQuestionActions = ({
             size={size}
             onClick={onSubmit}
             disabled={!canAnswer || submitting || !selectedAnswer}
-            className="w-full max-sm:min-h-11 sm:w-auto"
+            className="w-full sm:w-auto"
         >
             {submitButtonLabel}
         </Button>

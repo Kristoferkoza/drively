@@ -172,7 +172,10 @@ const TabNavLink = ({
                 onClick={() => startTransition(() => {})}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                    'group flex items-center gap-2 border-b-2 px-3 py-2.5 whitespace-nowrap',
+                    // 44 px below the `sm` breakpoint, the touch target
+                    // `DESIGN.md` asks for. Padding alone gave 43, and a tab
+                    // rail is the densest row of targets in the panel.
+                    'group flex items-center gap-2 border-b-2 px-3 py-2.5 whitespace-nowrap max-sm:min-h-11',
                     'focus-visible:focus-ring rounded-t-md text-sm transition-colors',
                     active
                         ? 'border-primary-text text-foreground font-bold'

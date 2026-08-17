@@ -77,7 +77,6 @@ export const DriverZoneDeclarationForm = ({
                     variant="ghost"
                     size="sm"
                     icon={NotebookPen}
-                    className="max-sm:min-h-11"
                 >
                     {happenedOn ? 'Zmień notatkę' : label}
                 </Button>
