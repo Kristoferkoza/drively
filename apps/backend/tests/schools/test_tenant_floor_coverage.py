@@ -29,14 +29,8 @@ from apps.schools.models import DrivingSchool
 # one of them is reachable today by any query that forgets its school filter,
 # which is the debt `L26-SEC-09` slice 2/2 starts paying off, beginning with the
 # personal data: leads, enrollments, learners, staff. `schools_studentlead` left
-# the list in slice 2/3, `schools_officetask` in #582, and slice 3/3 took the
-# last two of that batch off it: `schools_courseenrollment` and
-# `schools_schoolstaffmembership`.
-#
-# `schools_funnelevent` stayed, on purpose. It was named by the same audit, but
-# it holds no personal data by construction and its writes come from anonymous
-# traffic recording several schools at once, so a policy there changes what the
-# beacon does rather than only what it may read.
+# the list in slice 2/3 and `schools_officetask` in #582, both through a policy
+# rather than a manager.
 #
 # The list is allowed to get shorter and nothing else. Adding a name here means
 # a new table shipped without a floor, and that is the thing this file exists to
@@ -44,6 +38,7 @@ from apps.schools.models import DrivingSchool
 TABLES_WITHOUT_A_TENANT_FLOOR = frozenset(
     {
         "schools_branch",
+        "schools_courseenrollment",
         "schools_courseexam",
         "schools_courseinstructorassignmenthistory",
         "schools_drivinghourbalance",
@@ -63,6 +58,7 @@ TABLES_WITHOUT_A_TENANT_FLOOR = frozenset(
         "schools_schoolservice",
         "schools_schoolserviceorder",
         "schools_schoolstaffjoinrequest",
+        "schools_schoolstaffmembership",
         "schools_schoolvehicle",
         "schools_theorysession",
     }

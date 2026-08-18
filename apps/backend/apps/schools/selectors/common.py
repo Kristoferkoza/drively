@@ -1,7 +1,6 @@
 from datetime import date
 from uuid import UUID
 
-from apps.common.db_scope import scope_bootstrap
 from apps.users.models import UserNotificationPreferences
 
 from ..models import DrivingSchool, SchoolStaffMembership, SchoolStaffMembershipStatus
@@ -44,14 +43,7 @@ def get_user_learning_hidden(user) -> bool:
     return not preferences.show_learning_section
 
 
-def active_staff_membership_queryset(user):
-    """The caller's own active memberships, unevaluated.
-
-    Only the two bootstrap entry points below build on this, and both consume it
-    inside ``scope_bootstrap()``: the school scope does not exist yet at this
-    point, so the policy on ``schools_schoolstaffmembership`` would answer with
-    nothing (L26-SEC-09).
-    """
+def get_active_staff_memberships(user):
     return (
         with_active_students_count(
             SchoolStaffMembership.objects.filter(
@@ -63,17 +55,6 @@ def active_staff_membership_queryset(user):
         .select_related("school")
         .order_by("school__name", "school__city")
     )
-
-
-def get_active_staff_memberships(user):
-    """Every school this person works for, as a list.
-
-    A list rather than a queryset on purpose: the read runs outside the policies
-    and a queryset handed back lazily would be evaluated by the caller, one line
-    later, back inside the restricted role - which is where it returns nothing.
-    """
-    with scope_bootstrap():
-        return list(active_staff_membership_queryset(user))
 
 
 def parse_date_query_param(request, name):

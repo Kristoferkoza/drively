@@ -4,7 +4,6 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.db_scope import set_current_user
 from apps.users.models import UserNotification
 
 from ..models import CourseEnrollment, CourseEnrollmentStatus
@@ -23,11 +22,7 @@ from .memberships import resolve_active_membership
 @extend_schema(responses=DashboardNavStateSerializer)
 class DashboardNavStateView(APIView):
     def get(self, request):
-        schools = get_active_staff_memberships(request.user)
-        # Asking whether this person learns anywhere is a read of their own
-        # enrollments, so the request says whose paperwork it is about before
-        # the policy is asked (L26-SEC-09).
-        set_current_user(request.user.pk)
+        schools = list(get_active_staff_memberships(request.user))
         has_enrollments = CourseEnrollment.objects.filter(
             user=request.user,
             status__in=[

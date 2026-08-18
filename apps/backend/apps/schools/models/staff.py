@@ -4,8 +4,6 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from apps.common.db_scope import TenantScopedManager
-
 from .choices import (
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembershipAuditAction,
@@ -27,13 +25,6 @@ class SchoolStaffMembership(models.Model):
         SIXTY = 60, "60 minut"
         NINETY = 90, "90 minut"
         ONE_TWENTY = 120, "120 minut"
-
-    # The floor is the policy from migration 0109 inside a request and this
-    # manager outside one. The one read the policy cannot serve - the lookup
-    # that proves which school the request is in - goes through
-    # `db_scope.scope_bootstrap()` and is the single named exception
-    # (L26-SEC-09).
-    objects = TenantScopedManager()
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
