@@ -11,6 +11,10 @@ request proves what it is allowed to reach: ``app.current_school`` in
 ``get_user_course_enrollments``. Neither set means no rows - unscoped is empty,
 not everything.
 
+One read cannot work that way, because it is the read that proves the school:
+the caller's own staff memberships. It runs outside the policies through
+``scope_bootstrap`` below, which is the single exception and is named as one.
+
 Session-local rather than transaction-local on purpose: the project runs in
 autocommit, so a ``set_config(..., true)`` would be gone before the statement
 that needs it. Connections are per-request (``CONN_MAX_AGE`` unset), and the
@@ -45,6 +49,7 @@ USER_SETTING = "app.current_user"
 # ContextVar rather than threading.local: it is the one that survives async
 # views and does not bleed between tasks sharing a thread.
 _scope_declared: ContextVar[bool] = ContextVar("drively_scope_declared", default=False)
+_in_restricted_role: ContextVar[bool] = ContextVar("drively_in_restricted_role", default=False)
 
 
 def _row_level_security_available() -> bool:
@@ -73,10 +78,12 @@ def enter_restricted_role() -> None:
         cursor.execute(f'SET ROLE "{RESTRICTED_ROLE}"')
         _write_setting(cursor, SCHOOL_SETTING, None)
         _write_setting(cursor, USER_SETTING, None)
+    _in_restricted_role.set(True)
 
 
 def leave_restricted_role() -> None:
     """Return to the owner and forget the scope."""
+    _in_restricted_role.set(False)
     if not _row_level_security_available() or connection.connection is None:
         return
     with connection.cursor() as cursor:
@@ -118,6 +125,40 @@ def global_scope():
         yield
     finally:
         _scope_declared.reset(token)
+
+
+@contextmanager
+def scope_bootstrap():
+    """Run the read that establishes the scope, outside the policies it feeds.
+
+    Every policy answers "is this row inside the scope this request proved".
+    One read cannot: the lookup of the caller's own staff memberships, because
+    that lookup is *how* the school scope gets proved. Under a policy on
+    ``schools_schoolstaffmembership`` it would find nothing, and nobody would
+    ever enter a school panel again.
+
+    So it runs as the owner for the length of the query, and the role goes back
+    afterwards. Owner's ruling of 2026-08-11: one narrow, explicitly named path
+    outside the policies, rather than policies on the two bootstrap tables keyed
+    on ``app.current_user``, which would leave the school scope resolved by two
+    queries instead of one.
+
+    Two properties keep the exception honest. The block reads one table, by the
+    caller's own account and nothing else, and the queryset it opens has to be
+    consumed inside it: ``get_active_staff_memberships`` returns a list for
+    exactly that reason, because a queryset evaluated one line later would be
+    evaluated back inside the role.
+    """
+    if not _row_level_security_available() or not _in_restricted_role.get():
+        yield
+        return
+    with connection.cursor() as cursor:
+        cursor.execute("RESET ROLE")
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute(f'SET ROLE "{RESTRICTED_ROLE}"')
 
 
 class TenantScopedManager(models.Manager):

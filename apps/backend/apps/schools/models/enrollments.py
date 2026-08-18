@@ -5,6 +5,8 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from apps.common.db_scope import TenantScopedManager
+
 from .choices import (
     CourseClosureReason,
     CourseEnrollmentSource,
@@ -25,6 +27,12 @@ class CourseEnrollment(models.Model):
     the official entries and `user` is ``PROTECT``: once a card is destroyed
     there are no entries left to guard the account.
     """
+
+    # Two floors, like every other table holding a person's paperwork: the
+    # policy from migration 0109 inside a request, and this manager outside one,
+    # where nothing proved anything and a global read has to say so through
+    # `global_scope()` (L26-SEC-09).
+    objects = TenantScopedManager()
 
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     course_offer = models.ForeignKey(
