@@ -6,6 +6,8 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.common.db_scope import set_current_user
+
 from ..permissions import has_school_permission
 from ..selectors.lessons import get_driving_lesson_queryset
 from .lesson_slots import build_student_course_lesson_slot_days
@@ -24,6 +26,10 @@ from .student_lesson_booking import (
 
 
 def get_student_upcoming_driving_lessons(*, student_user, limit):
+    # Lessons are filtered through enrollment__user, so the join lands on a
+    # scoped table and an undeclared scope returns an empty list rather than
+    # an error: the shape that reads as "this learner has no lessons".
+    set_current_user(student_user.pk)
     expire_unconfirmed_lesson_proposals()
     return (
         get_driving_lesson_queryset()
@@ -84,6 +90,11 @@ def respond_to_student_course_lesson_proposal(
     lesson_uuid,
     accepted,
 ):
+    # Scope first, because the sweep below has to see this learner's own
+    # proposals. Sweep second and outside the transaction, because responding
+    # to a proposal that just expired raises, and a rollback would undo the
+    # expiry the caller is being told about.
+    set_current_user(student_user.pk)
     expire_unconfirmed_lesson_proposals()
     with transaction.atomic():
         enrollment = get_user_active_course_or_404(

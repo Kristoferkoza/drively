@@ -7,10 +7,10 @@ panel used before, so this is exact parity, no gate widens or narrows.
 
 from django.shortcuts import get_object_or_404
 
-from apps.common.db_scope import set_current_school
+from apps.common.db_scope import scope_bootstrap, set_current_school
 
 from ..capabilities import require_any_capability
-from ..selectors.common import build_school_lookup, get_active_staff_memberships
+from ..selectors.common import active_staff_membership_queryset, build_school_lookup
 
 
 def resolve_active_membership(user, school_uuid):
@@ -23,10 +23,14 @@ def resolve_active_membership(user, school_uuid):
     carries may be either identifier.
     """
 
-    membership = get_object_or_404(
-        get_active_staff_memberships(user),
-        **build_school_lookup(school_uuid, "school__"),
-    )
+    # The one read that cannot pass the policy it is about to feed: it runs
+    # outside it, and inside the block, because that is where the queryset is
+    # evaluated (L26-SEC-09).
+    with scope_bootstrap():
+        membership = get_object_or_404(
+            active_staff_membership_queryset(user),
+            **build_school_lookup(school_uuid, "school__"),
+        )
 
     # Row level security is scoped from the membership that was just proved,
     # never from the identifier in the URL (L26-SEC-07).

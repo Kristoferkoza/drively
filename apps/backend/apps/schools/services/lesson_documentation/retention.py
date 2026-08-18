@@ -21,6 +21,7 @@ from django.db import transaction
 from django.db.models import F, Max, Sum
 from django.utils import timezone
 
+from apps.common.db_scope import global_scope
 from apps.common.retention import months_before
 from apps.schools.models import CourseEnrollment, DrivingLesson, LessonOfficialEntry
 from apps.schools.models.choices import LessonDocumentationAuditAction
@@ -75,10 +76,13 @@ def destroy_expired_lesson_cards(*, now=None) -> int:
             lessons = list(DrivingLesson.objects.filter(official_entry__in=entries))
 
             # § 18 ust. 3: the hours reach the record book before the card dies.
-            CourseEnrollment.objects.filter(pk=enrollment_id).update(
-                record_book_practice_minutes=F("record_book_practice_minutes") + minutes,
-                hours_carried_over_at=now,
-            )
+            # Wrapped because this runs from destroy_expired_lesson_cards, with
+            # no request and no floor to inherit (L26-SEC-09).
+            with global_scope():
+                CourseEnrollment.objects.filter(pk=enrollment_id).update(
+                    record_book_practice_minutes=F("record_book_practice_minutes") + minutes,
+                    hours_carried_over_at=now,
+                )
             for lesson in lessons:
                 record_lesson_documentation_audit_event(
                     action=LessonDocumentationAuditAction.OFFICIAL_ENTRY_DESTROYED,

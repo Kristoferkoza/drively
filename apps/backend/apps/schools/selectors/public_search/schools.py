@@ -11,7 +11,7 @@ from ...models import (
     SchoolCourseVariant,
     SchoolService,
 )
-from ..course_offers import active_course_offers
+from ..course_offers import active_course_offers, attach_taken_seats
 from ..pass_rate import (
     annotate_practical_exam_pass_rate,
     get_school_practical_exam_pass_rate,
@@ -224,6 +224,17 @@ def get_public_school_search_page(*, query_params, user, offset, limit):
     nearest = get_nearest_availability_by_school(page_items)
     for school in page_items:
         school.nearest_availability = nearest.get(school.id)
+
+    # Seat counts are attached the same way and for the same reason. They used
+    # to be an annotation on the offers queryset, which the tenant floor turned
+    # into a constant zero, so "N places left" claimed every seat was free.
+    attach_taken_seats(
+        [
+            offer
+            for school in page_items
+            for offer in getattr(school, "prefetched_active_offers", [])
+        ]
+    )
 
     return PublicSchoolSearchPage(
         items=page_items,

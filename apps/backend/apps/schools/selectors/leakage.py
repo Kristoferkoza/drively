@@ -22,6 +22,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.db.models import Count
 from django.db.models.functions import TruncMonth
 
+from apps.common.db_scope import operator_scope
 from apps.common.models import DemoSeedRecord
 from apps.payments.choices import PaymentRefundStatus
 from apps.payments.models import PaymentRefund
@@ -292,11 +293,18 @@ WAITING_METRICS = [
 
 
 def build_leakage_report(reference_date):
-    """Assemble the internal leakage report for a given reference date."""
-    synthetic_ids = _synthetic_enrollment_ids()
-    return {
-        "sourceStructure": build_source_structure(synthetic_ids),
-        "cancelAndRebook": find_cancel_and_rebook(reference_date, synthetic_ids),
-        "panelOnlySchools": find_panel_only_schools(reference_date, synthetic_ids),
-        "waitingMetrics": WAITING_METRICS,
-    }
+    """Assemble the internal leakage report for a given reference date.
+
+    Wrapped in ``operator_scope`` as a whole rather than per query: every part
+    of it is a platform-wide aggregate, and a tenant floor here would not
+    protect a school from anything, it would report zero leakage everywhere
+    (L26-SEC-09). Authorization is the view's ``IsAdminUser``, unchanged.
+    """
+    with operator_scope():
+        synthetic_ids = _synthetic_enrollment_ids()
+        return {
+            "sourceStructure": build_source_structure(synthetic_ids),
+            "cancelAndRebook": find_cancel_and_rebook(reference_date, synthetic_ids),
+            "panelOnlySchools": find_panel_only_schools(reference_date, synthetic_ids),
+            "waitingMetrics": WAITING_METRICS,
+        }

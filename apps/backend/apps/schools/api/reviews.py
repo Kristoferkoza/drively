@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.db_scope import set_current_user
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..models import CourseEnrollment, SchoolReview, SchoolReviewStatus
@@ -147,6 +148,10 @@ class MyCourseReviewCreateView(APIView):
 
     @transaction.atomic
     def post(self, request, course_uuid):
+        # Any status, not just ACTIVE, because a finished course is the normal
+        # thing to review, so this cannot reuse get_user_active_course_or_404
+        # and declares the scope itself (L26-SEC-09).
+        set_current_user(request.user.pk)
         enrollment = get_object_or_404(
             CourseEnrollment.objects.select_for_update(of=("self",)).select_related(
                 "school",

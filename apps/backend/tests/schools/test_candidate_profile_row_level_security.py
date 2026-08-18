@@ -118,8 +118,10 @@ def test_a_school_with_no_course_at_all_reads_nothing(world, restricted):
 
 def test_a_closed_course_stops_giving_the_school_access(world, restricted):
     """Access follows the training, not the history of it."""
-    CourseEnrollment.objects.filter(pk=world.enrollment_b.pk).update(status="COMPLETED")
-
+    # Scope first, then close the course: since 0109 the enrollment itself is
+    # policied, so an update with nothing set matches no rows and the course
+    # would stay open without saying so.
     set_current_school(world.school_b.id)
+    CourseEnrollment.objects.filter(pk=world.enrollment_b.pk).update(status="COMPLETED")
 
     assert CandidateProfile.objects.count() == 0

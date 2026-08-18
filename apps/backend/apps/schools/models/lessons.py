@@ -168,10 +168,15 @@ class DrivingLesson(models.Model):
         return "course_enrollment"
 
     def get_student(self):
+        # The id column is on this row and always readable; the row it points at
+        # is not, because enrollments carry a tenant policy. A select_related
+        # join to a row outside the scope yields None, so "there is a student"
+        # and "I may read the student" are two different questions here
+        # (L26-SEC-09).
         if self.enrollment_id:
-            return self.enrollment.user
+            return self.enrollment.user if self.enrollment else None
         if self.driving_hour_balance_id:
-            return self.driving_hour_balance.user
+            return self.driving_hour_balance.user if self.driving_hour_balance else None
         return None
 
     def complete(self, *, completed_by=None, completion_note="") -> bool:

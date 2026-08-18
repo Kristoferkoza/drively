@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
-from ..models import CourseEnrollment, CourseEnrollmentStatus, CourseExamKind
+from ..models import CourseExamKind
 from ..selectors.exams import (
     apply_school_exam_filters,
     get_course_exam_counts,
@@ -31,6 +31,7 @@ from ..serializers.exams import (
     PracticalExamAttemptListResponseSerializer,
 )
 from ..services.exams import create_exam_notification
+from ..services.student_lesson_booking import get_user_active_course_or_404
 from .memberships import (
     get_school_exam_management_membership,
     get_school_exam_membership,
@@ -182,13 +183,11 @@ class MyCourseExamListCreateView(APIView):
 
     @transaction.atomic
     def post(self, request, course_uuid):
-        enrollment = get_object_or_404(
-            CourseEnrollment.objects.select_for_update().filter(
-                user=request.user,
-                status=CourseEnrollmentStatus.ACTIVE,
-            ),
-            uuid=course_uuid,
-        )
+        # Same lookup the lesson paths use, and the reason to share it is not
+        # brevity: that helper is where row level security is told whose course
+        # this is, and locking only the enrollment row rather than every joined
+        # table is its behaviour too (L26-SEC-09).
+        enrollment = get_user_active_course_or_404(request.user, course_uuid, for_update=True)
         payload = {**request.data}
         payload.setdefault("examKind", CourseExamKind.STATE)
         serializer = CourseExamWriteSerializer(data=payload)
@@ -209,13 +208,11 @@ class MyCourseExamDetailView(APIView):
 
     @transaction.atomic
     def patch(self, request, course_uuid, exam_uuid):
-        enrollment = get_object_or_404(
-            CourseEnrollment.objects.select_for_update().filter(
-                user=request.user,
-                status=CourseEnrollmentStatus.ACTIVE,
-            ),
-            uuid=course_uuid,
-        )
+        # Same lookup the lesson paths use, and the reason to share it is not
+        # brevity: that helper is where row level security is told whose course
+        # this is, and locking only the enrollment row rather than every joined
+        # table is its behaviour too (L26-SEC-09).
+        enrollment = get_user_active_course_or_404(request.user, course_uuid, for_update=True)
         exam = get_object_or_404(
             get_course_exam_queryset()
             .select_for_update(of=("self",))

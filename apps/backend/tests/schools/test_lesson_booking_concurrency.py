@@ -18,6 +18,7 @@ import pytest
 from django.db import connection, connections
 from rest_framework.exceptions import ValidationError
 
+from apps.common.db_scope import global_scope
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     CourseEnrollment,
@@ -120,7 +121,12 @@ def test_concurrent_lesson_creation_for_same_instructor_slot_yields_one_conflict
     def _attempt(enrollment, vehicle):
         try:
             barrier.wait(timeout=5)
-            create_school_driving_lesson(membership=manager, data=_payload(enrollment, vehicle))
+            # These threads stand in for two requests, so they declare what a
+            # request declares. The conftest fixture cannot do it for them: it
+            # opens the scope on the main thread and the ContextVar behind it is
+            # per-thread by design (L26-SEC-09).
+            with global_scope():
+                create_school_driving_lesson(membership=manager, data=_payload(enrollment, vehicle))
             with results_lock:
                 results.append((True, ""))
         except ValidationError as exc:

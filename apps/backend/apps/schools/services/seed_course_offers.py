@@ -8,6 +8,7 @@ from django.core.management.base import CommandError
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 
+from apps.common.db_scope import global_scope
 from apps.common.demo_seed.media import save_demo_school_cover, save_demo_school_logo
 from apps.common.demo_seed.school_profiles import SCHOOLS
 from apps.licensing.models import LicenseCategory
@@ -105,7 +106,10 @@ def delete_seed_school_operational_data(seed_schools) -> int:
     deleted, _ = SchoolVehicle.objects.filter(school__in=seed_schools).delete()
     deleted_count += deleted
 
-    deleted, _ = CourseEnrollment.objects.filter(school__in=seed_schools).delete()
+    # Seeding runs outside any request, so the cross-school delete says so
+    # (L26-SEC-09).
+    with global_scope():
+        deleted, _ = CourseEnrollment.objects.filter(school__in=seed_schools).delete()
     deleted_count += deleted
 
     deleted, _ = TheorySession.objects.filter(school__in=seed_schools).delete()

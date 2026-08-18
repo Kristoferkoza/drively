@@ -107,6 +107,15 @@ def expire_unconfirmed_lesson_proposals(*, now=None):
         .order_by("starts_at", "id")
     )
 
+    # Every read path calls this before listing, so in a request it sweeps
+    # schools the caller has nothing to do with. That was harmless until the
+    # tenant floor reached enrollments: the lesson row is readable, the learner
+    # behind it is not, and expiring a proposal whose student we cannot name
+    # means cancelling silently and notifying nobody. The global pass belongs
+    # to `manage.py expire_lesson_proposals`, which runs as the owner outside
+    # any request and sees all of them (L26-SEC-09).
+    lessons = [lesson for lesson in lessons if lesson.get_student() is not None]
+
     for lesson in lessons:
         lesson.status = DrivingLessonStatus.EXPIRED
         lesson.cancellation_reason = (

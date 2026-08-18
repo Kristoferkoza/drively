@@ -2,7 +2,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
-from apps.common.db_scope import set_current_user
+from apps.common.db_scope import public_scope, set_current_user
 from apps.licensing.services import build_eligibility
 from apps.payments.checkouts import (
     create_course_enrollment_checkout,
@@ -120,15 +120,20 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         selected_instructor_uuid = attrs.get("selectedInstructorUuid")
         instructor = None
         if selected_instructor_uuid:
-            instructor = (
-                offer.school.staff_memberships.filter(
-                    permissions__canTeachLessons=True,
-                    status=SchoolStaffMembershipStatus.ACTIVE,
-                    user__uuid=selected_instructor_uuid,
+            # The buyer has no membership and no enrollment yet, so under the
+            # tenant floor this reads another school's staff rows. It is the
+            # instructor list the school publishes with the offer, which is why
+            # it is public_scope and not a filter that could be tightened.
+            with public_scope():
+                instructor = (
+                    offer.school.staff_memberships.filter(
+                        permissions__canTeachLessons=True,
+                        status=SchoolStaffMembershipStatus.ACTIVE,
+                        user__uuid=selected_instructor_uuid,
+                    )
+                    .select_related("user")
+                    .first()
                 )
-                .select_related("user")
-                .first()
-            )
             if not instructor or offer.category.code not in (instructor.categories or []):
                 raise serializers.ValidationError(
                     {"selectedInstructorUuid": self.error_messages["invalid_instructor"]}
@@ -295,6 +300,14 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
     def create(self, validated_data):
         request = self.context["request"]
         offer = self.context["offer"]
+        # Signing up is the one student path that neither reads nor writes
+        # through get_user_course_enrollments, so the scope is declared here
+        # (L26-SEC-09). Before the guard below, not before the insert further
+        # down: a guard that cannot see the existing course lets the second
+        # submit through to the unique constraint, turning a sentence the
+        # student can act on into a 500. The insert needs it too, because
+        # WITH CHECK refuses a row the session cannot claim.
+        set_current_user(request.user.pk)
         # Checked before anything is charged. The unique constraint on the model
         # settles the race between two simultaneous submits; this is what turns
         # the ordinary case - a slow response and a second click - into a
@@ -395,11 +408,6 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                 )
                 payment.enrollment = enrollment
                 payment.save(update_fields=["enrollment"])
-                # Signing up is the one student write that does not go through
-                # get_user_course_enrollments, so row level security is told
-                # whose course this is before the required documents are created
-                # (L26-SEC-07).
-                set_current_user(request.user.pk)
                 sync_required_course_documents(enrollment)
 
         if payment_failed:

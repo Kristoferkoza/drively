@@ -11,6 +11,15 @@ request proves what it is allowed to reach: ``app.current_school`` in
 ``get_user_course_enrollments``. Neither set means no rows - unscoped is empty,
 not everything.
 
+One read cannot work that way, because it is the read that proves the school:
+the caller's own staff memberships. It runs outside the policies through
+``scope_bootstrap`` below.
+
+A second, different kind of read joins it: data the school publishes on purpose,
+where a policy does not protect anything and only makes the answer wrong. That
+one is ``public_scope``. Two named ways out, both narrow, both pinned by a
+test, rather than an exception added wherever a policy first hurts.
+
 Session-local rather than transaction-local on purpose: the project runs in
 autocommit, so a ``set_config(..., true)`` would be gone before the statement
 that needs it. Connections are per-request (``CONN_MAX_AGE`` unset), and the
@@ -45,6 +54,7 @@ USER_SETTING = "app.current_user"
 # ContextVar rather than threading.local: it is the one that survives async
 # views and does not bleed between tasks sharing a thread.
 _scope_declared: ContextVar[bool] = ContextVar("drively_scope_declared", default=False)
+_in_restricted_role: ContextVar[bool] = ContextVar("drively_in_restricted_role", default=False)
 
 
 def _row_level_security_available() -> bool:
@@ -73,10 +83,12 @@ def enter_restricted_role() -> None:
         cursor.execute(f'SET ROLE "{RESTRICTED_ROLE}"')
         _write_setting(cursor, SCHOOL_SETTING, None)
         _write_setting(cursor, USER_SETTING, None)
+    _in_restricted_role.set(True)
 
 
 def leave_restricted_role() -> None:
     """Return to the owner and forget the scope."""
+    _in_restricted_role.set(False)
     if not _row_level_security_available() or connection.connection is None:
         return
     with connection.cursor() as cursor:
@@ -118,6 +130,115 @@ def global_scope():
         yield
     finally:
         _scope_declared.reset(token)
+
+
+@contextmanager
+def scope_bootstrap():
+    """Run the read that establishes the scope, outside the policies it feeds.
+
+    Every policy answers "is this row inside the scope this request proved".
+    One read cannot: the lookup of the caller's own staff memberships, because
+    that lookup is *how* the school scope gets proved. Under a policy on
+    ``schools_schoolstaffmembership`` it would find nothing, and nobody would
+    ever enter a school panel again.
+
+    So it runs as the owner for the length of the query, and the role goes back
+    afterwards. Owner's ruling of 2026-08-11: one narrow, explicitly named path
+    outside the policies, rather than policies on the two bootstrap tables keyed
+    on ``app.current_user``, which would leave the school scope resolved by two
+    queries instead of one.
+
+    Two properties keep the exception honest. The block reads one table, by the
+    caller's own account and nothing else, and the queryset it opens has to be
+    consumed inside it: ``get_active_staff_memberships`` returns a list for
+    exactly that reason, because a queryset evaluated one line later would be
+    evaluated back inside the role.
+    """
+    if not _row_level_security_available() or not _in_restricted_role.get():
+        yield
+        return
+    with connection.cursor() as cursor:
+        cursor.execute("RESET ROLE")
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute(f'SET ROLE "{RESTRICTED_ROLE}"')
+
+
+@contextmanager
+def public_scope():
+    """Read data the school publishes on purpose, outside the policies.
+
+    The floor answers one question: may this request see rows belonging to
+    another school. For most tables the answer is no, and the policy is the
+    whole point. A small category of reads is different: the school published
+    the data itself, so the row is not a leak, it is the product.
+
+    Two of them exist today and both sit in the buying path, where a policy
+    turns a correct answer into a quietly wrong one rather than an error:
+
+    - the seat counter behind "N places left". It counts other schools'
+      enrollments by definition, and under a policy it counts zero, so the
+      catalogue shows every seat free and checkout stops enforcing capacity;
+    - the instructor picker in checkout, which lists the staff teaching at the
+      school being bought from, read before the buyer has any membership or
+      enrollment to prove.
+
+    Owner's ruling of 2026-08-18: this is a named category, not a second ad-hoc
+    exception. The difference shows at the third such read, which now has
+    somewhere to go instead of becoming exception number three. It supersedes
+    the "exactly one exception" wording of the 2026-08-11 ruling: one technical
+    bootstrap path, one named category.
+
+    The same two properties keep it honest as ``scope_bootstrap``. The block
+    reads published data and nothing else, and whatever it opens has to be
+    consumed inside it, because a queryset evaluated one line later is evaluated
+    back inside the role. ``tests/schools/test_scope_escape_call_sites.py``
+    pins the list of places allowed to say this, so a third one is a decision
+    rather than a habit.
+    """
+    if not _row_level_security_available() or not _in_restricted_role.get():
+        yield
+        return
+    with connection.cursor() as cursor:
+        cursor.execute("RESET ROLE")
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute(f'SET ROLE "{RESTRICTED_ROLE}"')
+
+
+@contextmanager
+def operator_scope():
+    """Read across every school as the platform operator, not as a tenant.
+
+    ``global_scope`` says the same thing to the Python half of this module,
+    but it cannot say it to PostgreSQL: the middleware opens it for every
+    request, so lifting the role there would mean no floor at all. An operator
+    report needs the role lifted and nothing else does, so it gets its own name.
+
+    One caller today, the internal leakage report, which measures how much
+    business schools take to their own channel. It is aggregate-only, staff-only
+    (``IsAdminUser`` on the view) and platform-wide by definition: a floor that
+    scoped it to one school would protect nobody, it would return zeros and read
+    as "no leakage", which is the worst way for that report to fail (L26-SEC-09).
+
+    Third of three named ways past the policies, and the list is meant to stay
+    that short: bootstrap, published data, operator. All three are pinned by
+    ``tests/schools/test_scope_escape_call_sites.py``.
+    """
+    if not _row_level_security_available() or not _in_restricted_role.get():
+        yield
+        return
+    with connection.cursor() as cursor:
+        cursor.execute("RESET ROLE")
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute(f'SET ROLE "{RESTRICTED_ROLE}"')
 
 
 class TenantScopedManager(models.Manager):

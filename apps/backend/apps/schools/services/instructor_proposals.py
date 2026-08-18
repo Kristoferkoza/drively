@@ -6,6 +6,8 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.common.db_scope import set_current_user
+
 from ..models import (
     CourseInstructorAssignmentHistoryAction,
     InstructorAssignmentProposal,
@@ -80,6 +82,13 @@ def expire_pending_instructor_assignment_proposals(**filters):
 
 
 def expire_user_instructor_assignment_proposals(user):
+    # Filters through enrollment__user, so the sweep reads a scoped table and
+    # every caller runs it before the view establishes anything. Declared here
+    # rather than at each of them: this function already knows whose proposals
+    # it is for, and an undeclared scope makes it sweep nothing at all, so the
+    # stale proposal stays PENDING and the learner is asked to answer it again
+    # (L26-SEC-09).
+    set_current_user(user.pk)
     return expire_pending_instructor_assignment_proposals(enrollment__user=user)
 
 

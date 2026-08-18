@@ -2,6 +2,8 @@ from datetime import datetime, timedelta
 
 from django.utils import timezone
 
+from apps.common.db_scope import set_current_user
+
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
 from .calendar import (
@@ -179,6 +181,7 @@ def build_student_course_calendar_range(*, student_user, course_uuid, query):
     final reservation. Reservation still happens through the existing
     `bookableSlotUuid` endpoint, so the calendar never invents arbitrary times.
     """
+    set_current_user(student_user.pk)
     expire_unconfirmed_lesson_proposals()
 
     enrollment = get_user_active_course_or_404(student_user, course_uuid)

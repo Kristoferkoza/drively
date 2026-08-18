@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.common.db_scope import set_current_user
 from apps.licensing.models import LicenseCategory
 from apps.users.models import UserNotificationType
 
@@ -31,6 +32,12 @@ from .lessons import (
 
 
 def get_user_active_course_or_404(user, course_uuid, *, for_update=False):
+    # Row level security is told whose courses these are before the first read.
+    # Declared per entry point rather than once at authentication, because the
+    # suite reaches these views through force_authenticate, which skips the
+    # authentication class entirely: a single declaration there would be correct
+    # in production and invisible to all 509 tests (L26-SEC-09).
+    set_current_user(user.pk)
     queryset = CourseEnrollment.objects.select_related(
         "school",
         "assigned_instructor",

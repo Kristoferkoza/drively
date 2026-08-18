@@ -2,6 +2,8 @@ from datetime import datetime, timedelta
 
 from django.utils import timezone
 
+from apps.common.db_scope import set_current_school, set_current_user
+
 from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -149,6 +151,10 @@ def build_user_calendar_range(*, user, date_from, date_to):
     """
     events = []
 
+    # Both halves below read tables the floor scopes, keyed on the caller, and
+    # nothing upstream has said who that is (L26-SEC-09).
+    set_current_user(user.pk)
+
     enrollments = (
         CourseEnrollment.objects.filter(user=user, status=CourseEnrollmentStatus.ACTIVE)
         .select_related("school", "assigned_instructor", "assigned_instructor__user")
@@ -168,7 +174,16 @@ def build_user_calendar_range(*, user, date_from, date_to):
     for membership in memberships:
         if not membership.permissions.get("canTeachLessons"):
             continue
+        # These lessons hang off other people's enrollments, so the floor has to
+        # hear this school named before it will show them. Declared inside the
+        # loop because the setting holds one school and an instructor can teach
+        # at several: this is the one read in the product that needs the school
+        # scope to move (L26-SEC-09).
+        set_current_school(membership.school_id)
         events.extend(_build_instructor_source_events(membership, date_from, date_to))
+
+    # Leaving the last school named would widen every query after this loop.
+    set_current_school(None)
 
     # Defensive dedupe by (uuid, role) before sorting.
     seen = set()

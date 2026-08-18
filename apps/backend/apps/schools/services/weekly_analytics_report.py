@@ -28,6 +28,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from apps.common.db_scope import global_scope
 from apps.common.panel_urls import school_analytics_url
 from apps.users.models.notifications import (
     UserNotification,
@@ -58,6 +59,15 @@ def week_start(now) -> object:
 
 
 def build_weekly_report(*, school, since, until, show_money: bool) -> dict:
+    # Runs from a management command, where there is no request and therefore
+    # no floor, so the read has to say out loud that it crosses schools. Same
+    # shape as student_lead_retention, which said it when slice 2/3 put the
+    # first personal-data table behind a manager (L26-SEC-09).
+    with global_scope():
+        return _build_weekly_report(school=school, since=since, until=until, show_money=show_money)
+
+
+def _build_weekly_report(*, school, since, until, show_money: bool) -> dict:
     enrollments = CourseEnrollment.objects.filter(
         school=school,
         started_at__gte=since,
