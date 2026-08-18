@@ -19,6 +19,8 @@ import uuid
 from django.conf import settings
 from django.db import models
 
+from apps.common.db_scope import TenantScopedManager
+
 from .choices import (
     SchoolLeadCity,
     SchoolLeadDeclineReason,
@@ -29,6 +31,15 @@ from .choices import (
 
 
 class SchoolLead(models.Model):
+    # An enquiry is Drively's own record about a school that has no account
+    # yet, so it is not tenant data in the usual sense. It gained a direct
+    # foreign key to DrivingSchool when the funnel started recording what a
+    # lead became, and the coverage gate is right to ask about it: reading
+    # leads crosses every school by nature, so code outside a request has to
+    # say global_scope() rather than get the whole table by forgetting
+    # (L26-SEC-09).
+    objects = TenantScopedManager()
+
     uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
 
     school_name = models.CharField(max_length=200)
@@ -70,6 +81,16 @@ class SchoolLead(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
+    )
+    # The school this enquiry became, so the funnel can be read backwards: a
+    # school that exists but no longer knows which lead brought it in is the
+    # reason conversion rates get argued about instead of measured.
+    created_school = models.ForeignKey(
+        "schools.DrivingSchool",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="originating_leads",
     )
     status_changed_at = models.DateTimeField(null=True, blank=True)
     status_changed_by = models.ForeignKey(

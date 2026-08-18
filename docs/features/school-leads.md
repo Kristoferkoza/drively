@@ -48,6 +48,32 @@ z wolnego tekstu nie da się go policzyć. Baza nie przyjmie odmowy bez powodu.
 Każda zmiana statusu zapisuje datę i osobę, która ją wykonała - dzięki temu
 czas od zgłoszenia do kontaktu jest mierzalny, a nie pamiętany.
 
+## Zakładanie konta szkoły
+
+Ostatni etap, **konto utworzone**, jest jedną akcją zespołu, a nie ręcznym
+wpisywaniem czterech rekordów. Zaznaczasz zgłoszenie na liście i wybierasz
+„Załóż konto szkoły dla zaznaczonych zgłoszeń". Powstaje wtedy szkoła
+z nazwą i miastem ze zgłoszenia, osoba kontaktowa dostaje członkostwo
+właściciela, a lead przechodzi na status końcowy i zapamiętuje, jaką szkołą
+się stał.
+
+**Szkoła powstaje jako niezweryfikowana w rejestrze OSK.** To nie jest
+niedopatrzenie, tylko bramka: dopóki wpisu nie potwierdzi ktoś inny niż osoba,
+która kwalifikowała lead, szkoła nie pojawia się w wyszukiwarce i nie może
+opublikować kupowalnej oferty. Wcześniej to pole było najczęściej zapominane
+przy zakładaniu szkoły ręcznie, i to jest główny powód, dla którego akcja
+istnieje.
+
+**Konta użytkownika akcja nie zakłada.** Osoba kontaktowa musi mieć już
+zwykłe konto, założone przez publiczny formularz rejestracji, a akcja
+podpina do niego szkołę. Gdy konta nie ma, akcja odmawia i mówi wprost, co
+zrobić. Powód jest praktyczny: nie mamy dziś czym dostarczyć hasła, bo zakup
+poczty transakcyjnej został odłożony, a hasło wypisane na ekranie do
+przepisania ręcznie jest gorsze niż jedna prośba o rejestrację.
+
+Akcja jest wszystko-albo-nic. Zgłoszenie już obsłużone, odrzucone albo bez
+odpowiedzi zostaje odrzucone z komunikatem zamiast zakładać drugą szkołę.
+
 ## Kto widzi leady
 
 Wyłącznie zespół Drively, w panelu administracyjnym. **Żadna szkoła nie widzi
@@ -68,5 +94,7 @@ na tyle luźny, że szkoła poprawiająca literówkę nigdy go nie dotknie.
 ## Czego tu świadomie nie ma
 
 Nie ma panelu CRM, wysyłki e-maili ani automatycznego scalania duplikatów.
+Nie ma też zakładania konta użytkownika za osobę kontaktową, z powodu opisanego
+wyżej.
 Przy skali testu (dziesiątki zgłoszeń) lista z filtrami wystarcza, a narzędzia
 buduje się wtedy, gdy wiadomo, że jest co obsługiwać.
