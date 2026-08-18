@@ -61,5 +61,6 @@
       "cache": true
     }
   },
+  "maxCacheSize": "20GB",
   "analytics": false
 }
