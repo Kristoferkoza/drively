@@ -13,8 +13,8 @@ from apps.schools.models import (
     SchoolCourseOffer,
     SchoolStaffMembership,
 )
-from apps.users.models import User
 from tests.helpers.schools import create_membership
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -38,7 +38,7 @@ def _school(name: str) -> DrivingSchool:
 
 
 def _instructor(school: DrivingSchool, email: str) -> SchoolStaffMembership:
-    user = User.objects.create_user(email=email, password="StrongPass123!")
+    user = create_user(email=email, password="StrongPass123!")
     return create_membership(user, school, {}, position="Instruktor")
 
 
@@ -89,7 +89,7 @@ def test_a_booked_slot_is_not_offered_as_free():
     taken = _slot(school, instructor, tomorrow, time(16, 0))
     free = _slot(school, instructor, tomorrow, time(18, 0))
 
-    student = User.objects.create_user(email="kursant@example.com", password="StrongPass123!")
+    student = create_user(email="kursant@example.com", password="StrongPass123!")
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,

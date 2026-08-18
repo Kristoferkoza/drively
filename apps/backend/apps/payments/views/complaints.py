@@ -1,7 +1,6 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -25,7 +24,6 @@ from ..serializers import (
     ),
 )
 class PaymentComplaintListCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get_checkout_session(self, request, session_uuid):
         return get_object_or_404(
@@ -59,7 +57,6 @@ class PaymentComplaintListCreateView(APIView):
 
 @extend_schema(request=None, responses=PaymentComplaintSerializer)
 class PaymentComplaintCancelView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, session_uuid, complaint_uuid):
         checkout_session = get_object_or_404(

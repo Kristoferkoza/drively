@@ -3,7 +3,6 @@ from django.db.models import F
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -50,7 +49,6 @@ def get_school_quality_membership(user, school_uuid):
 
 @extend_schema(responses=PracticalExamAttemptListResponseSerializer)
 class SchoolPracticalExamAttemptListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_quality_membership(request.user, school_uuid)
@@ -84,7 +82,6 @@ class SchoolPracticalExamAttemptListView(APIView):
     post=extend_schema(request=CourseExamWriteSerializer, responses={201: CourseExamSerializer}),
 )
 class SchoolCourseExamListCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_exam_membership(request.user, school_uuid)
@@ -129,7 +126,6 @@ class SchoolCourseExamListCreateView(APIView):
 
 @extend_schema(request=CourseExamUpdateSerializer, responses=CourseExamSerializer)
 class SchoolCourseExamDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def patch(self, request, school_uuid, exam_uuid):
@@ -162,7 +158,6 @@ class SchoolCourseExamDetailView(APIView):
     post=extend_schema(request=CourseExamWriteSerializer, responses={201: CourseExamSerializer}),
 )
 class MyCourseExamListCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, course_uuid):
         enrollment = get_object_or_404(
@@ -204,7 +199,6 @@ class MyCourseExamListCreateView(APIView):
 
 @extend_schema(request=CourseExamUpdateSerializer, responses=CourseExamSerializer)
 class MyCourseExamDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def patch(self, request, course_uuid, exam_uuid):

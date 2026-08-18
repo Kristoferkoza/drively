@@ -6,6 +6,7 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.licensing.services import ExistingLicenseInfo, build_eligibility
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -48,9 +49,8 @@ def test_category_a_can_use_lower_age_when_a2_has_been_held_for_two_years():
 
 
 def test_license_categories_endpoint_uses_authenticated_user_birth_date():
-    from django.contrib.auth import get_user_model
 
-    user = get_user_model().objects.create_user(
+    user = create_user(
         email="student@example.com",
         password="StrongPass123!",
         birth_date=date(2009, 8, 1),

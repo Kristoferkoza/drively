@@ -1,7 +1,6 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -23,7 +22,6 @@ from ..services.readiness import build_readiness_payload
 
 
 class MyCourseEnrollmentListView(generics.ListAPIView):
-    permission_classes = (IsAuthenticated,)
     serializer_class = CourseEnrollmentSerializer
 
     def list(self, request, *args, **kwargs):
@@ -36,7 +34,6 @@ class MyCourseEnrollmentListView(generics.ListAPIView):
 
 
 class MyCourseEnrollmentDetailView(generics.RetrieveAPIView):
-    permission_classes = (IsAuthenticated,)
     serializer_class = CourseEnrollmentSerializer
     lookup_field = "uuid"
     lookup_url_kwarg = "course_uuid"
@@ -55,7 +52,6 @@ class MyCourseEnrollmentDetailView(generics.RetrieveAPIView):
     responses=CourseEnrollmentSerializer,
 )
 class MyCourseInstructorProposalResponseView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def patch(self, request, course_uuid, proposal_uuid):
         enrollment = get_object_or_404(
@@ -94,7 +90,6 @@ class MyCourseInstructorProposalResponseView(APIView):
 
 @extend_schema(responses=CourseReadinessSerializer)
 class MyCourseReadinessView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, course_uuid):
         enrollment = get_object_or_404(
@@ -111,7 +106,6 @@ class MyCourseReadinessView(APIView):
     request=CourseEnrollmentCreateSerializer, responses={201: CourseEnrollmentSerializer}
 )
 class CourseOfferEnrollmentCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, course_uuid):
         offer = get_object_or_404(active_course_offers(), uuid=course_uuid)

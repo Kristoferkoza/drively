@@ -25,15 +25,27 @@ from apps.schools.models import (
     SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 
 
 def create_user(email="driver@example.com", **extra_fields):
-    """Create an email-verified user for API tests."""
+    """Create an email-verified user who has accepted the current documents.
+
+    Both halves are the same idea: the fixture is an account somebody could
+    really be signed in as. Without the consent versions the gate in
+    DEFAULT_PERMISSION_CLASSES refuses every request (L26-OPER-08).
+    """
+    defaults = {
+        "email_verified_at": timezone.now(),
+        "terms_accepted_at": timezone.now(),
+        "terms_accepted_version": CURRENT_TERMS_VERSION,
+        "privacy_accepted_at": timezone.now(),
+        "privacy_accepted_version": CURRENT_PRIVACY_VERSION,
+    }
+    defaults["password"] = "StrongPass123!"
     return get_user_model().objects.create_user(
         email=email,
-        password="StrongPass123!",
-        email_verified_at=timezone.now(),
-        **extra_fields,
+        **{**defaults, **extra_fields},
     )
 
 

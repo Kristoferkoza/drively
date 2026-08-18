@@ -1,6 +1,5 @@
 from django.db import transaction
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -56,7 +55,6 @@ def _build_instructor_availability_response(instructor):
 
 @extend_schema(request=None, responses={201: SchoolAvailabilitySerializer})
 class SchoolAvailabilityDateExceptionListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def post(self, request, school_uuid):
@@ -74,7 +72,6 @@ class SchoolAvailabilityDateExceptionListView(APIView):
 
 @extend_schema(responses={204: None})
 class SchoolAvailabilityDateExceptionDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def delete(self, request, school_uuid, exception_uuid):
@@ -88,7 +85,6 @@ class SchoolAvailabilityDateExceptionDetailView(APIView):
 
 @extend_schema(request=None, responses={201: MyInstructorAvailabilitySerializer})
 class MyInstructorAvailabilityDateExceptionListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def post(self, request, school_uuid):
@@ -106,7 +102,6 @@ class MyInstructorAvailabilityDateExceptionListView(APIView):
 
 @extend_schema(responses={204: None})
 class MyInstructorAvailabilityDateExceptionDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def delete(self, request, school_uuid, exception_uuid):
@@ -124,7 +119,6 @@ class MyInstructorAvailabilityDateExceptionDetailView(APIView):
 
 @extend_schema(request=None, responses={201: InstructorAvailabilityProfileSerializer})
 class InstructorAvailabilityDateExceptionListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def post(self, request, school_uuid, instructor_uuid):
@@ -146,7 +140,6 @@ class InstructorAvailabilityDateExceptionListView(APIView):
 
 @extend_schema(responses={204: None})
 class InstructorAvailabilityDateExceptionDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def delete(self, request, school_uuid, instructor_uuid, exception_uuid):
@@ -173,7 +166,6 @@ class InstructorAvailabilityDateExceptionDetailView(APIView):
     ),
 )
 class SchoolAvailabilityView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_availability_membership(request.user, school_uuid)
@@ -199,7 +191,6 @@ class SchoolAvailabilityView(APIView):
 
 @extend_schema(request=AvailabilityWriteSerializer, responses=AvailabilityChangePreviewSerializer)
 class SchoolAvailabilityPreviewView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid):
         membership = get_school_availability_management_membership(
@@ -225,7 +216,6 @@ class SchoolAvailabilityPreviewView(APIView):
     ),
 )
 class MyInstructorAvailabilityView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_instructor_availability_management_membership(
@@ -258,7 +248,6 @@ class MyInstructorAvailabilityView(APIView):
 
 @extend_schema(request=AvailabilityWriteSerializer, responses=AvailabilityChangePreviewSerializer)
 class MyInstructorAvailabilityPreviewView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid):
         membership = get_instructor_availability_management_membership(
@@ -284,7 +273,6 @@ class MyInstructorAvailabilityPreviewView(APIView):
     ),
 )
 class InstructorAvailabilityDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, instructor_uuid):
         membership = get_school_availability_membership(request.user, school_uuid)
@@ -322,7 +310,6 @@ class InstructorAvailabilityDetailView(APIView):
 
 @extend_schema(request=AvailabilityWriteSerializer, responses=AvailabilityChangePreviewSerializer)
 class InstructorAvailabilityPreviewView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, instructor_uuid):
         membership = get_school_availability_management_membership(

@@ -2,7 +2,6 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -22,7 +21,6 @@ from .memberships import get_school_vehicle_management_membership, get_school_ve
     ),
 )
 class SchoolVehicleListCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_vehicle_membership(request.user, school_uuid)
@@ -62,7 +60,6 @@ class SchoolVehicleListCreateView(APIView):
     patch=extend_schema(request=SchoolVehicleWriteSerializer, responses=SchoolVehicleSerializer),
 )
 class SchoolVehicleDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, vehicle_uuid):
         membership = get_school_vehicle_membership(request.user, school_uuid)
@@ -104,7 +101,6 @@ class SchoolVehicleDetailView(APIView):
 
 @extend_schema(request=None, responses=SchoolVehicleSerializer)
 class SchoolVehicleDeactivateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def post(self, request, school_uuid, vehicle_uuid):

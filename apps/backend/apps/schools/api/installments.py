@@ -1,6 +1,5 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -40,8 +39,6 @@ class SchoolStudentInstallmentsView(APIView):
     it deliberately has no finance capability.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def _enrollment(self, membership, enrollment_uuid):
         return get_object_or_404(
             get_school_student_enrollments(membership),
@@ -75,8 +72,6 @@ class SchoolStudentInstallmentsView(APIView):
 @extend_schema(request=None, responses=CourseInstallmentSummarySerializer)
 class SchoolStudentInstallmentPaymentView(APIView):
     """Record that an agreed instalment was actually paid (L26-FIN-02)."""
-
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, enrollment_uuid, installment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)

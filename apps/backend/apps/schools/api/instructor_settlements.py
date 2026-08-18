@@ -3,7 +3,6 @@ from datetime import date, timedelta
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -39,8 +38,6 @@ class SchoolInstructorSettlementsView(APIView):
     decides which of the two this membership gets, the panel only renders what
     it was given.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_lesson_membership(request.user, school_uuid)

@@ -13,6 +13,7 @@ from apps.payments.models import (
     PaymentPromotionRedemption,
 )
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -64,7 +65,7 @@ def test_user_can_list_own_promotion_redemptions(user, django_user_model):
         bonus_entitlement_label="Drively Premium - kod promocyjny",
         bonus_duration_days=3,
     )
-    other_user = django_user_model.objects.create_user(
+    other_user = create_user(
         email="promo-history-other@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),

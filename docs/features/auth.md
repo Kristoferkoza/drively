@@ -183,6 +183,26 @@ aplikacji byłoby dokładnie tym błędem, przed którym broni kontrola po stron
 serwera. Ekran zgody stoi poza grupą tras aplikacji, bo bramka do niego kieruje: w
 środku kierowałby sam na siebie.
 
+### Odmowa po stronie serwera
+
+Oba ekrany opisane wyżej to **przekierowania**, czyli uprzejmość wobec
+przeglądarki i wobec aplikacji. Właściwa odmowa stoi na backendzie: konto
+winne dokument dostaje z API **403 z kodem `terms_not_accepted`** i listą
+brakujących dokumentów, na każdym żądaniu, a nie tylko przy wejściu do panelu.
+Bez tego wystarczyłby ważny token i jedno żądanie z pominięciem interfejsu.
+
+Otwarte zostaje dokładnie tyle, ile potrzeba, żeby zgodę dać: endpoint
+akceptacji, profil (ekran czyta z niego, czego brakuje), wylogowanie
+i odświeżenie tokenu.
+
+**Eksport danych też zostaje otwarty i to jest rozstrzygnięcie, nie
+przeoczenie.** Dostęp do własnych danych z art. 15 RODO jest prawem, a prawa
+nie wolno warunkować zgodą na nową umowę. Osoba, która właśnie odmawia nowego
+regulaminu, jest zresztą tą, która najpewniej chce swoje dane zabrać.
+
+Konsole zespołu Drively i tor maszynowy stoją poza bramką, bo zamknięcie ich
+na zgodach odcięłoby nas od własnych narzędzi, a nie chroniłoby nikogo.
+
 ### Raport zgód
 
 `GET /api/v1/auth/legal/report/` odpowiada, ilu użytkowników zaakceptowało którą

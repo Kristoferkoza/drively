@@ -1,5 +1,4 @@
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -16,8 +15,6 @@ class SchoolDocumentBulkExportView(APIView):
     per-document permissions inside it: exporting in bulk is a faster way to ask
     the question, never a way around the answer.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)

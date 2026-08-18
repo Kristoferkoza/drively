@@ -1,6 +1,5 @@
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -29,8 +28,6 @@ from .memberships import get_school_student_management_membership
 class SchoolAuthorityParticipantsReportView(APIView):
     """Art. 27 ust. 1 pkt 1 report: participants and the first class (L26-LEX-04)."""
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
         payload = build_participants_report(membership)
@@ -40,8 +37,6 @@ class SchoolAuthorityParticipantsReportView(APIView):
 @extend_schema(responses=AuthorityInternalExamReportSerializer)
 class SchoolAuthorityInternalExamReportView(APIView):
     """Art. 27 ust. 1 pkt 3 report: upcoming internal exams (L26-LEX-04)."""
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
@@ -53,8 +48,6 @@ class SchoolAuthorityInternalExamReportView(APIView):
 class SchoolAuthorityCompletedParticipantsReportView(APIView):
     """Art. 27 ust. 1 pkt 4 report: participants of courses that ended (L26-LEX-04)."""
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
         payload = build_completed_participants_report(membership)
@@ -64,8 +57,6 @@ class SchoolAuthorityCompletedParticipantsReportView(APIView):
 @extend_schema(responses=AuthorityAnnualReportSerializer)
 class SchoolAuthorityAnnualReportView(APIView):
     """Art. 27 ust. 1 pkt 6 report: the courses run in one year (L26-LEX-03)."""
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)

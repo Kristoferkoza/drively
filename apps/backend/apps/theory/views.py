@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -135,7 +135,6 @@ def require_guest_exam_hash(request) -> str:
 
 @extend_schema(responses=TheoryLicenseCategorySerializer(many=True))
 class TheoryLicenseCategoryListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         return Response(get_license_categories())
@@ -143,7 +142,6 @@ class TheoryLicenseCategoryListView(APIView):
 
 @extend_schema(responses=TheoryCategorySerializer(many=True))
 class TheoryCategoryListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         return Response(
@@ -155,7 +153,6 @@ class TheoryCategoryListView(APIView):
 
 
 class TheoryCategoryQuestionListView(generics.ListAPIView):
-    permission_classes = (IsAuthenticated,)
     serializer_class = QuestionListSerializer
 
     def list(self, request, *args, **kwargs):
@@ -184,7 +181,6 @@ class TheoryCategoryQuestionListView(generics.ListAPIView):
     responses={201: TheoryPracticeAnswerResultSerializer},
 )
 class TheoryCategoryQuestionAnswerView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, category_id, question_external_id):
         ensure_theory_paid_access(request)
@@ -215,7 +211,6 @@ class TheoryCategoryQuestionAnswerView(APIView):
 
 @extend_schema(responses=TheoryPracticeQuestionSerializer(many=True))
 class TheoryQuickReviewListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         ensure_theory_paid_access(request)
@@ -233,7 +228,6 @@ class TheoryQuickReviewListView(APIView):
     responses={201: TheoryPracticeAnswerResultSerializer},
 )
 class TheoryQuickReviewAnswerView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, question_external_id):
         ensure_theory_paid_access(request)
@@ -260,7 +254,6 @@ class TheoryQuickReviewAnswerView(APIView):
 
 @extend_schema(responses=TheorySummarySerializer)
 class TheorySummaryView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         return Response(
@@ -273,7 +266,6 @@ class TheorySummaryView(APIView):
 
 @extend_schema(responses=TheoryPracticeQuestionSerializer(many=True))
 class TheoryMistakeListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         ensure_theory_paid_access(request)
@@ -291,7 +283,6 @@ class TheoryMistakeListView(APIView):
     responses={201: TheoryPracticeAnswerResultSerializer},
 )
 class TheoryMistakeAnswerView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, question_external_id):
         ensure_theory_paid_access(request)
@@ -317,7 +308,6 @@ class TheoryMistakeAnswerView(APIView):
 
 
 class QuestionListView(generics.ListAPIView):
-    permission_classes = (IsAuthenticated,)
     serializer_class = QuestionListSerializer
 
     def list(self, request, *args, **kwargs):
@@ -345,7 +335,6 @@ class QuestionListView(generics.ListAPIView):
     responses={201: ExamSessionSerializer},
 )
 class ExamSessionCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request):
         access_status = get_theory_access_status(request.user)
@@ -374,7 +363,6 @@ class ExamSessionCreateView(APIView):
 
 @extend_schema(responses=ExamSessionSerializer)
 class ExamSessionDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, session_id):
         session = get_object_or_404(
@@ -388,7 +376,6 @@ class ExamSessionDetailView(APIView):
 
 @extend_schema(request=SubmitAnswerSerializer, responses=ExamSessionSerializer)
 class ExamSessionAnswerView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, session_id):
         serializer = SubmitAnswerSerializer(data=request.data)
@@ -420,7 +407,6 @@ class ExamSessionAnswerView(APIView):
 
 @extend_schema(request=None, responses=ExamSessionSerializer)
 class ExamSessionFinishView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, session_id):
         try:
@@ -434,7 +420,6 @@ class ExamSessionFinishView(APIView):
 
 @extend_schema(responses=ExamAttemptSummarySerializer(many=True))
 class ExamAttemptListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         sessions = (
@@ -491,7 +476,6 @@ class GuestExamSessionCreateView(APIView):
 
 @extend_schema(request=None, responses=GuestExamClaimResultSerializer)
 class GuestExamSessionClaimView(APIView):
-    permission_classes = (IsAuthenticated,)
     throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "guest_exam_claim"
 

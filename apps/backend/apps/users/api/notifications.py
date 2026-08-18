@@ -2,7 +2,6 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -39,8 +38,6 @@ class NotificationInboxView(APIView):
     UI renders only platform notifications. This keeps the contract ready for
     later e-mail, SMS and push delivery processors.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         queryset = get_notification_queryset(request.user)
@@ -85,8 +82,6 @@ class NotificationInboxView(APIView):
 class NotificationReadView(APIView):
     """Mark one notification as read in the platform inbox."""
 
-    permission_classes = (IsAuthenticated,)
-
     def post(self, request, notification_uuid):
         notification = get_object_or_404(
             get_notification_queryset(request.user),
@@ -113,8 +108,6 @@ class NotificationReadView(APIView):
 class NotificationReadAllView(APIView):
     """Mark all platform inbox notifications as read for the current user."""
 
-    permission_classes = (IsAuthenticated,)
-
     def post(self, request):
         updated_count = UserNotification.objects.filter(
             user=request.user,
@@ -131,7 +124,6 @@ class NotificationReadAllView(APIView):
 
 class NotificationPreferencesView(generics.RetrieveUpdateAPIView):
     serializer_class = NotificationPreferencesSerializer
-    permission_classes = (IsAuthenticated,)
 
     def get_object(self):
         preferences, _ = UserNotificationPreferences.objects.get_or_create(

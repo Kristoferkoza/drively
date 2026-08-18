@@ -6,6 +6,7 @@ from apps.payments.choices import (
 )
 from apps.payments.models import PaymentBillingDocument, PaymentProviderEvent
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 from tests.payments.helpers import subscription_checkout_payload
 
 pytestmark = pytest.mark.django_db
@@ -40,7 +41,7 @@ def test_successful_checkout_issues_demo_billing_document(user):
 
 
 def test_billing_documents_list_is_scoped_to_authenticated_user(user):
-    other_user = user.__class__.objects.create_user(
+    other_user = create_user(
         email="other-driver@example.com",
         password="StrongPass123!",
     )

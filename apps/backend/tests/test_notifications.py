@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.models import (
     UserNotification,
     UserNotificationDelivery,
@@ -21,6 +22,8 @@ def create_user(email="notifications@example.com"):
     return get_user_model().objects.create_user(
         email=email,
         password="StrongPass123!",
+        terms_accepted_version=CURRENT_TERMS_VERSION,
+        privacy_accepted_version=CURRENT_PRIVACY_VERSION,
     )
 
 

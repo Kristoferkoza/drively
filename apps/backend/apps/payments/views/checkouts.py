@@ -1,6 +1,5 @@
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -19,7 +18,6 @@ from ..serializers import (
     ),
 )
 class PaymentCheckoutSessionListCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get_queryset(self):
         return get_user_checkout_session_queryset(self.request.user)
@@ -40,7 +38,6 @@ class PaymentCheckoutSessionListCreateView(APIView):
 
 
 class PaymentCheckoutSessionDetailView(generics.RetrieveAPIView):
-    permission_classes = (IsAuthenticated,)
     serializer_class = PaymentCheckoutSessionSerializer
     lookup_field = "uuid"
     lookup_url_kwarg = "session_uuid"

@@ -23,6 +23,7 @@ from apps.theory.services import (
     submit_exam_answer,
 )
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -170,7 +171,7 @@ def test_create_exam_session_defaults_to_pl_language(user, seeded_questions):
 
 
 def test_exam_attempt_list_hides_other_users_attempts(user, seeded_questions):
-    other_user = user.__class__.objects.create_user(
+    other_user = create_user(
         email="other@example.com",
         password="StrongPass123!",
     )

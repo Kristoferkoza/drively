@@ -1,5 +1,4 @@
 from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.driver_zone.models import LearnerDeclaration
@@ -17,7 +16,6 @@ class LearnerDeclarationListCreateView(generics.ListCreateAPIView):
     single source of what the school states.
     """
 
-    permission_classes = (IsAuthenticated,)
     serializer_class = LearnerDeclarationSerializer
 
     def get_queryset(self):
@@ -30,7 +28,6 @@ class LearnerDeclarationListCreateView(generics.ListCreateAPIView):
 
 
 class LearnerDeclarationDetailView(generics.DestroyAPIView):
-    permission_classes = (IsAuthenticated,)
     serializer_class = LearnerDeclarationSerializer
     lookup_field = "uuid"
     lookup_url_kwarg = "declaration_uuid"

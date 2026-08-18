@@ -1,6 +1,5 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -18,8 +17,6 @@ class SchoolStudentContractView(APIView):
     Managing students rather than merely viewing them: the contract carries the
     price and the payment terms, which is not part of an instructor's job.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)

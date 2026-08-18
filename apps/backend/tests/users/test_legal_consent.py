@@ -5,6 +5,7 @@ from rest_framework.test import APIClient
 
 from apps.users import legal
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -34,7 +35,7 @@ def create_accepted_user(**overrides):
         "privacy_accepted_version": legal.CURRENT_PRIVACY_VERSION,
         "email_verified_at": now,
     }
-    return User.objects.create_user(**{**defaults, **overrides})
+    return create_user(**{**defaults, **overrides})
 
 
 def test_registration_records_the_version_next_to_the_timestamp(settings):

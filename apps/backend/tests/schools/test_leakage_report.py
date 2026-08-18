@@ -9,7 +9,6 @@ anything registered as synthetic in DemoSeedRecord is excluded.
 from datetime import date, timedelta
 
 import pytest
-from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.utils import timezone
 
@@ -234,7 +233,7 @@ def test_leakage_report_endpoint_is_staff_only():
     )
 
     member = create_user("not-staff@example.com")
-    staff = get_user_model().objects.create_user(
+    staff = create_user(
         email="drively-staff@example.com",
         password="StrongPass123!",
         is_staff=True,

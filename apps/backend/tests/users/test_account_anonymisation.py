@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 
 from apps.users.services.anonymization import anonymize_user
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -14,7 +15,7 @@ PASSWORD = "StrongPass123!"
 
 
 def _create_person(email: str = "odchodzi@example.com"):
-    return User.objects.create_user(
+    return create_user(
         email=email,
         password=PASSWORD,
         first_name="Anna",

@@ -9,7 +9,6 @@ from django.db.models import F
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -43,8 +42,6 @@ class SchoolCandidateProfileActionView(APIView):
     business learning that a C profile exists.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def post(self, request, school_uuid, profile_uuid, action: str):
         membership = get_school_document_management_membership(request.user, school_uuid)
         school = membership.school
@@ -72,7 +69,6 @@ class SchoolCandidateProfileActionView(APIView):
 
 @extend_schema_view(get=extend_schema(responses=CandidateProfileSerializer(many=True)))
 class MyCandidateProfileListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         profiles = get_user_candidate_profiles(request.user)
@@ -86,7 +82,6 @@ class MyCandidateProfileListView(APIView):
     )
 )
 class MyCandidateProfileDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def put(self, request, category: str):
         payload = CandidateProfileWriteSerializer(data=request.data)

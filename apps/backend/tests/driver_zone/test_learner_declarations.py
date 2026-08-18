@@ -11,6 +11,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.driver_zone.models import LearnerDeclaration
+from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
@@ -27,7 +28,9 @@ def create_user(email="learner@example.com"):
         email=email,
         password="StrongPass123!",
         terms_accepted_at=now,
+        terms_accepted_version=CURRENT_TERMS_VERSION,
         privacy_accepted_at=now,
+        privacy_accepted_version=CURRENT_PRIVACY_VERSION,
         data_confirmed_at=now,
         email_verified_at=now,
     )

@@ -502,7 +502,13 @@ if not DEBUG:
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("apps.users.authentication.EmailVerifiedJWTAuthentication",),
-    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
+    # Two answers, both required. The second one is L26-OPER-08: an account
+    # owing an acceptance of the current terms reads nothing until it gives
+    # one, and that is decided here rather than in a client layout.
+    "DEFAULT_PERMISSION_CLASSES": (
+        "rest_framework.permissions.IsAuthenticated",
+        "apps.users.permissions.HasAcceptedCurrentLegalDocuments",
+    ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     # Not DRF's own classes: theirs rewrite a list of timestamps and lose most
     # of a burst. See apps/common/throttling.py and docs/development/rate-limiting.md.

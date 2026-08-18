@@ -1,6 +1,5 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -70,7 +69,6 @@ class SchoolMembershipDetailView(generics.RetrieveAPIView):
 
 @extend_schema(responses=SchoolDashboardSerializer)
 class SchoolDashboardView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = resolve_active_membership(request.user, school_uuid)

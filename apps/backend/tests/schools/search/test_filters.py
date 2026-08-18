@@ -10,6 +10,7 @@ from apps.schools.models import (
 from tests.helpers.api import authenticated_client
 from tests.helpers.school_search import create_practical_exam_results
 from tests.helpers.schools import give_public_reviews
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -144,12 +145,12 @@ def test_public_school_search_filters_courses_available_for_current_user(
         category=category_b,
         base_price=3900,
     )
-    adult_user = django_user_model.objects.create_user(
+    adult_user = create_user(
         email="adult-filter@example.com",
         password="testpass123",
         birth_date=timezone.datetime(1995, 1, 1).date(),
     )
-    too_young_user = django_user_model.objects.create_user(
+    too_young_user = create_user(
         email="young-filter@example.com",
         password="testpass123",
         birth_date=timezone.localdate(),
@@ -177,7 +178,7 @@ def test_public_school_search_filters_courses_available_for_current_user(
 def test_public_school_detail_marks_unavailable_course_offers_for_user(
     django_user_model,
 ):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="too-young-detail@example.com",
         password="testpass123",
         birth_date=timezone.localdate(),

@@ -8,6 +8,7 @@ from apps.payments.choices import (
 )
 from apps.payments.models import PaymentPrice, PaymentPromotionCode, PaymentPromotionRedemption
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 from tests.payments.helpers import subscription_checkout_payload
 
 pytestmark = pytest.mark.django_db
@@ -23,7 +24,7 @@ def test_pending_promotion_redemption_reserves_global_limit(user, django_user_mo
         applies_to_price=price,
         max_redemptions=1,
     )
-    other_user = django_user_model.objects.create_user(
+    other_user = create_user(
         email="promo-limit-other@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),

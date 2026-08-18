@@ -1,5 +1,4 @@
 import pytest
-from django.contrib.auth import get_user_model
 
 from apps.payments.choices import (
     PaymentComplaintStatus,
@@ -8,6 +7,7 @@ from apps.payments.choices import (
 from apps.payments.models import PaymentComplaint, PaymentProviderEvent
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 from tests.payments.complaint_helpers import create_checkout
 
 pytestmark = pytest.mark.django_db
@@ -45,7 +45,7 @@ def test_user_can_create_payment_complaint_for_own_checkout(user):
 
 
 def test_payment_complaint_creation_notifies_user_and_staff(user):
-    staff_user = get_user_model().objects.create_user(
+    staff_user = create_user(
         email="complaint-staff@example.com",
         password="StrongPass123!",
         is_staff=True,
@@ -104,7 +104,7 @@ def test_payment_checkout_detail_includes_complaints(user):
 def test_user_cannot_create_complaint_for_other_users_checkout(user):
     owner_client = authenticated_client(user)
     checkout = create_checkout(owner_client)
-    other_user = get_user_model().objects.create_user(
+    other_user = create_user(
         email="other@example.com",
         password="StrongPass123!",
     )

@@ -1,5 +1,4 @@
 from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.driver_zone.models import DriverZoneReminder
@@ -11,7 +10,6 @@ from apps.driver_zone.serializers import (
 
 
 class DriverZoneReminderListCreateView(generics.ListCreateAPIView):
-    permission_classes = (IsAuthenticated,)
     serializer_class = DriverZoneReminderSerializer
 
     def get_queryset(self):
@@ -23,7 +21,6 @@ class DriverZoneReminderListCreateView(generics.ListCreateAPIView):
 
 
 class DriverZoneReminderDetailView(generics.RetrieveUpdateDestroyAPIView):
-    permission_classes = (IsAuthenticated,)
     serializer_class = DriverZoneReminderSerializer
     lookup_field = "uuid"
     lookup_url_kwarg = "reminder_uuid"

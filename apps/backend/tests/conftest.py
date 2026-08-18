@@ -1,12 +1,12 @@
 import pytest
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.core.cache import caches
 
 from apps.common.db_scope import global_scope
 from apps.theory.constants import DEFAULT_LICENSE_CATEGORY_CODE
 from apps.theory.importers import ensure_license_categories
 from apps.theory.models import Question, QuestionOption
+from tests.helpers.users import create_user
 from tests.theory_question_seed import QUESTIONS
 
 
@@ -47,9 +47,11 @@ def _tenant_scope_declared():
 
 @pytest.fixture
 def user(db):
-    return get_user_model().objects.create_user(
+    # Through the shared helper so the account holds the current consent
+    # versions: without them the gate in DEFAULT_PERMISSION_CLASSES refuses
+    # every request this fixture is used for (L26-OPER-08).
+    return create_user(
         email="driver@example.com",
-        password="StrongPass123!",
         first_name="Jan",
         last_name="Kierowca",
     )

@@ -14,7 +14,6 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -43,7 +42,6 @@ def _branch_queryset(school):
     ),
 )
 class SchoolBranchListCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_settings_membership_for_branches(
@@ -90,7 +88,6 @@ class SchoolBranchListCreateView(APIView):
     delete=extend_schema(responses={204: None}),
 )
 class SchoolBranchDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, branch_uuid):
         """One branch, for the branch detail screen (AUD-03).
@@ -170,8 +167,6 @@ class SchoolStaffBranchesView(APIView):
     Narrowing someone's branch scope is narrowing their access, so this shares
     the gate with the permission editor rather than with reading settings.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def patch(self, request, school_uuid, staff_uuid):

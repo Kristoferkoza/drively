@@ -1,6 +1,5 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -46,8 +45,6 @@ def _may_manage(membership, session=None) -> bool:
 )
 class SchoolTheorySessionListView(APIView):
     """Theory classes of the school (L26-TEO-01)."""
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
@@ -109,8 +106,6 @@ class SchoolTheorySessionListView(APIView):
 )
 class SchoolTheorySessionDetailView(APIView):
     """One theory class with its attendance sheet (L26-TEO-01)."""
-
-    permission_classes = (IsAuthenticated,)
 
     def _get_session(self, membership, session_uuid):
         return get_object_or_404(

@@ -1,5 +1,4 @@
 from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.driver_zone.models import DriverZoneLegalUpdateSubscription
@@ -13,7 +12,6 @@ from apps.driver_zone.serializers import (
 
 
 class DriverZoneLegalUpdateSubscriptionListCreateView(generics.ListCreateAPIView):
-    permission_classes = (IsAuthenticated,)
     serializer_class = DriverZoneLegalUpdateSubscriptionSerializer
 
     def get_queryset(self):
@@ -27,7 +25,6 @@ class DriverZoneLegalUpdateSubscriptionListCreateView(generics.ListCreateAPIView
 class DriverZoneLegalUpdateSubscriptionDetailView(
     generics.RetrieveUpdateDestroyAPIView,
 ):
-    permission_classes = (IsAuthenticated,)
     serializer_class = DriverZoneLegalUpdateSubscriptionSerializer
     lookup_field = "uuid"
     lookup_url_kwarg = "subscription_uuid"

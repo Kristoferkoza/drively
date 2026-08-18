@@ -1,6 +1,5 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import ValidationError as DRFValidationError
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -49,8 +48,6 @@ class SchoolOperationsInboxView(APIView):
     parameter: an office that believes a filter is applied while the list shows
     everything is worse off than one that sees an error.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_staff_list_membership(request.user, school_uuid)

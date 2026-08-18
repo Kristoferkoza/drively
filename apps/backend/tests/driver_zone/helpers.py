@@ -1,4 +1,3 @@
-from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from apps.driver_zone.choices import (
@@ -12,12 +11,13 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import DriverZonePost, DriverZoneTag
 from tests.helpers.api import authenticated_client as shared_authenticated_client
+from tests.helpers.users import create_user as shared_create_user
 
 
 def create_user(email="driver-zone@example.com", **extra_fields):
-    return get_user_model().objects.create_user(
+    """Driver-zone flavour of the shared helper, same consent stamp."""
+    return shared_create_user(
         email=email,
-        password="StrongPass123!",
         first_name="Jan",
         last_name="Kierowca",
         **extra_fields,

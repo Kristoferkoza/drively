@@ -20,6 +20,7 @@ from apps.payments.models import (
 )
 from apps.payments.subscriptions import expire_payment_subscriptions
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 from tests.payments.helpers import SUBSCRIPTION_CHECKOUT_CONSENTS
 
 pytestmark = pytest.mark.django_db
@@ -126,7 +127,7 @@ def test_subscription_cancellation_keeps_access_without_refund(user):
 
 
 def test_subscription_cancel_endpoint_is_limited_to_owner(user, django_user_model):
-    owner = django_user_model.objects.create_user(
+    owner = create_user(
         email="owner@example.com",
         password="testpass123",
     )
@@ -191,7 +192,7 @@ def test_expire_payment_subscriptions_skips_future_period(user):
 
 
 def test_manual_entitlement_grant_is_audited_and_listed(user, django_user_model):
-    support_user = django_user_model.objects.create_user(
+    support_user = create_user(
         email="support@example.com",
         password="testpass123",
     )

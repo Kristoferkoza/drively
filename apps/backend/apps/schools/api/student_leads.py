@@ -9,7 +9,7 @@ addressed to.
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -91,8 +91,6 @@ class SchoolStudentLeadListView(APIView):
     rows name people the front desk is about to call.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
         include_closed = request.query_params.get("zamkniete") == "1"
@@ -102,7 +100,6 @@ class SchoolStudentLeadListView(APIView):
 
 @extend_schema(request=StudentLeadUpdateSerializer, responses=StudentLeadListSerializer)
 class SchoolStudentLeadDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def patch(self, request, school_uuid, lead_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)

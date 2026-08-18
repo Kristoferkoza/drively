@@ -1,7 +1,6 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -31,7 +30,6 @@ def _get_student_course_enrollment(request, course_uuid):
 
 @extend_schema(responses=MyCourseChatResponseSerializer)
 class MyCourseChatView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, course_uuid):
         enrollment = _get_student_course_enrollment(request, course_uuid)
@@ -41,7 +39,6 @@ class MyCourseChatView(APIView):
 
 @extend_schema(request=CourseChatSendSerializer, responses={201: CourseChatMessageSerializer})
 class MyCourseChatMessageCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, course_uuid):
         enrollment = _get_student_course_enrollment(request, course_uuid)
@@ -62,7 +59,6 @@ class MyCourseChatMessageCreateView(APIView):
 
 @extend_schema(request=None, responses={204: None})
 class MyCourseChatReadView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, course_uuid):
         enrollment = _get_student_course_enrollment(request, course_uuid)
@@ -80,7 +76,6 @@ def _get_staff_course_enrollment(request, school_uuid, enrollment_uuid):
 
 @extend_schema(responses=SchoolChatThreadSerializer(many=True))
 class SchoolChatThreadListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_chat_membership(request.user, school_uuid)
@@ -90,7 +85,6 @@ class SchoolChatThreadListView(APIView):
 
 @extend_schema(responses=MyCourseChatResponseSerializer)
 class SchoolCourseChatView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, enrollment_uuid):
         _membership, enrollment = _get_staff_course_enrollment(
@@ -102,7 +96,6 @@ class SchoolCourseChatView(APIView):
 
 @extend_schema(request=CourseChatSendSerializer, responses={201: CourseChatMessageSerializer})
 class SchoolCourseChatMessageCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, enrollment_uuid):
         _membership, enrollment = _get_staff_course_enrollment(
@@ -125,7 +118,6 @@ class SchoolCourseChatMessageCreateView(APIView):
 
 @extend_schema(request=None, responses={204: None})
 class SchoolCourseChatReadView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, enrollment_uuid):
         _membership, enrollment = _get_staff_course_enrollment(

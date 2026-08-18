@@ -8,7 +8,7 @@ from apps.schools.models import (
     CourseExamStatus,
     CourseExamType,
 )
-from apps.users.models import User
+from tests.helpers.users import create_user
 
 
 def create_practical_exam_results(school, *, passed: int, failed: int):
@@ -17,10 +17,7 @@ def create_practical_exam_results(school, *, passed: int, failed: int):
         [CourseExamStatus.PASSED] * passed + [CourseExamStatus.FAILED] * failed,
         start=1,
     ):
-        student = User.objects.create_user(
-            email=f"{school.uuid}-result-{index}@example.com",
-            password="testpass123",
-        )
+        student = create_user(email=f"{school.uuid}-result-{index}@example.com")
         enrollment = CourseEnrollment.objects.create(
             user=student,
             school=school,

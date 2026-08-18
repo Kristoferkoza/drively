@@ -12,8 +12,8 @@ from rest_framework.test import APIClient
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import DrivingSchool, FunnelEvent, SchoolCourseOffer
 from apps.schools.services.funnel_events import record_funnel_event
-from apps.users.models import User
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -61,7 +61,7 @@ class TestRecording:
         assert FunnelEvent.objects.first().is_authenticated is False
 
     def test_a_signed_in_learner_is_told_apart(self):
-        user = User.objects.create_user(
+        user = create_user(
             email="kursant@example.com",
             password="StrongPass123!",
         )

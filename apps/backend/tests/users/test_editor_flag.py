@@ -10,6 +10,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
+from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from tests.helpers.api import authenticated_client
 
 pytestmark = pytest.mark.django_db
@@ -24,6 +25,8 @@ def create_user(**overrides):
         "password": "StrongPass123!",
         "terms_accepted_at": now,
         "privacy_accepted_at": now,
+        "terms_accepted_version": CURRENT_TERMS_VERSION,
+        "privacy_accepted_version": CURRENT_PRIVACY_VERSION,
         "data_confirmed_at": now,
         "email_verified_at": now,
     }

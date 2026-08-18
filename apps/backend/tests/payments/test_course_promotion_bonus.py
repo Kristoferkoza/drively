@@ -17,12 +17,13 @@ from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import CoursePayment, DrivingSchool, SchoolCourseOffer
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import get_category
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
 
 def test_course_checkout_promotion_can_grant_theory_bonus(django_user_model):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="course-promo@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),

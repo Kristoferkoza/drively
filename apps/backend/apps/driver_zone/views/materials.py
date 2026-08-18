@@ -1,6 +1,5 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -28,7 +27,6 @@ from .helpers import (
 
 @extend_schema(responses=DriverZonePostListResponseSerializer)
 class DriverZoneSavedEducationalMaterialListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         offset = get_offset_query_param(request)
@@ -47,7 +45,6 @@ class DriverZoneSavedEducationalMaterialListView(APIView):
 
 @extend_schema(request=None, responses={200: DriverZonePostSerializer, 204: None})
 class DriverZoneSavedEducationalMaterialView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, post_uuid):
         post = get_published_educational_material_or_404(post_uuid)
@@ -62,7 +59,6 @@ class DriverZoneSavedEducationalMaterialView(APIView):
 
 @extend_schema(responses=DriverZonePostListResponseSerializer)
 class DriverZoneCompletedEducationalMaterialListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         offset = get_offset_query_param(request)
@@ -81,7 +77,6 @@ class DriverZoneCompletedEducationalMaterialListView(APIView):
 
 @extend_schema(request=None, responses={200: DriverZonePostSerializer, 204: None})
 class DriverZoneCompletedEducationalMaterialView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, post_uuid):
         post = get_published_educational_material_or_404(post_uuid)

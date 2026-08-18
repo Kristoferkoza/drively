@@ -19,6 +19,7 @@ from apps.schools.models import (
     SchoolCourseOffer,
 )
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -56,7 +57,7 @@ def _offer():
 
 
 def test_a_second_submit_is_refused_and_does_not_charge_again(django_user_model):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="podwojny@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -76,7 +77,7 @@ def test_a_second_submit_is_refused_and_does_not_charge_again(django_user_model)
 
 
 def test_enrolling_again_after_the_course_closed_is_allowed(django_user_model):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="wznowienie@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),

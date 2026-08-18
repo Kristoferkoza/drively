@@ -1,5 +1,4 @@
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -58,8 +57,6 @@ class SchoolAnalyticsView(APIView):
     anyone who may read the student list.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         payload = build_school_analytics(membership)
@@ -76,8 +73,6 @@ class SchoolFunnelView(APIView):
     single competitor, so there is no benchmark to leak in the first place.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         window_days = resolve_window_days(request.query_params.get("dni"))
@@ -93,8 +88,6 @@ class SchoolTrainingFunnelView(APIView):
     follows the school's own students. Same gate as the rest of the analytics
     module, and school-scoped like everything else in it.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
@@ -113,8 +106,6 @@ class SchoolStudentPipelineView(APIView):
     analytics module.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         payload = build_student_pipeline(membership.school)
@@ -130,8 +121,6 @@ class SchoolServiceSlaView(APIView):
     unmeasurable with its reason rather than dropped. Same school-scoped gate as
     the rest of the analytics module.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
@@ -150,8 +139,6 @@ class SchoolReceivablesAgingView(APIView):
     outstanding balances to anybody who may read the roster.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
         payload = build_receivables_aging(membership.school)
@@ -166,8 +153,6 @@ class SchoolCapacityPlanView(APIView):
     the spec asks for a first version somebody can check by hand, so the
     payload carries the inputs next to the answer.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
@@ -189,8 +174,6 @@ class SchoolReviewQualityView(APIView):
     module uses, because that is the gate the reviews module itself carries.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid):
         membership = get_school_review_membership(request.user, school_uuid)
         payload = build_review_quality(membership.school)
@@ -204,8 +187,6 @@ class SchoolFleetReportView(APIView):
     Slice 7/8. Gated on `vehicles:view`, the gate the fleet module already
     carries, rather than the student gate the rest of this module uses.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_vehicle_membership(request.user, school_uuid)
@@ -226,8 +207,6 @@ class SchoolDocumentationReportView(APIView):
     school-scoped endpoint. AN-015 forbids a public ranking in the same
     sentence that asks for the breakdown, and keeping it here is how that holds.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_document_membership(request.user, school_uuid)

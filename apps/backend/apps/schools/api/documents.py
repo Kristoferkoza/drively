@@ -5,7 +5,6 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -37,7 +36,6 @@ from .memberships import (
 
 @extend_schema(responses=SchoolCourseDocumentListResponseSerializer)
 class SchoolCourseDocumentListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_document_membership(request.user, school_uuid)
@@ -71,7 +69,6 @@ class SchoolCourseDocumentListView(APIView):
 
 @extend_schema(request=CourseDocumentUpdateSerializer, responses=SchoolCourseDocumentSerializer)
 class SchoolCourseDocumentDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def patch(self, request, school_uuid, document_uuid):
@@ -106,7 +103,6 @@ class SchoolCourseDocumentDetailView(APIView):
     responses=SchoolCourseDocumentSerializer,
 )
 class SchoolCourseDocumentUploadView(APIView):
-    permission_classes = (IsAuthenticated,)
     parser_classes = (MultiPartParser, FormParser)
     # SEC-02: cap document uploads per staff member (and school) so a compromised
     # or scripted account cannot flood storage. Rate lives in DEFAULT_THROTTLE_RATES.
@@ -144,7 +140,6 @@ class SchoolCourseDocumentUploadView(APIView):
     responses=SchoolCourseDocumentSerializer,
 )
 class MyCourseDocumentUploadView(APIView):
-    permission_classes = (IsAuthenticated,)
     parser_classes = (MultiPartParser, FormParser)
     # SEC-02: cap document uploads per student so an account cannot flood storage.
     throttle_classes = (UserScopedRateThrottle,)
@@ -207,8 +202,6 @@ class SchoolCourseDocumentAttachmentDownloadView(APIView):
     cookie - so the gate existed on the list and not on the file it pointed at.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid, document_uuid, attachment_uuid):
         # Resolves the membership first: that is also what scopes row level
         # security, so the two lookups below can only see this school.
@@ -231,8 +224,6 @@ class MyCourseDocumentAttachmentDownloadView(APIView):
     Scoped by the enrollment rather than by a capability: the only documents
     reachable here are the ones on a course this account is enrolled in.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, course_uuid, document_uuid, attachment_uuid):
         enrollment = get_object_or_404(

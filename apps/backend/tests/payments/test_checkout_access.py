@@ -30,6 +30,7 @@ from apps.schools.models import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import get_category
+from tests.helpers.users import create_user
 from tests.payments.checkout_materials import create_paid_driver_zone_material
 from tests.payments.helpers import (
     material_checkout_payload,
@@ -138,7 +139,7 @@ def test_driver_zone_material_checkout_grants_lifetime_access(user):
 
 
 def test_course_enrollment_uses_central_checkout_session(django_user_model):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="central-course@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),

@@ -10,6 +10,7 @@ from apps.payments.models import (
     PaymentPromotionRedemption,
 )
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 from tests.payments.helpers import create_payment_admin_user
 
 pytestmark = pytest.mark.django_db
@@ -82,7 +83,7 @@ def test_staff_can_create_list_and_deactivate_promotion_code(user):
 
 
 def test_staff_can_filter_promotion_redemptions(user, django_user_model):
-    other_user = django_user_model.objects.create_user(
+    other_user = create_user(
         email="other-promo@example.com",
         password="StrongPass123!",
     )

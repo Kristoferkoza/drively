@@ -1,5 +1,4 @@
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -17,8 +16,6 @@ class SchoolTrainingRegisterView(APIView):
     school trains, so it needs the capability to manage students rather than the
     scoped view an instructor has over their own group (L26-KUR-01).
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)

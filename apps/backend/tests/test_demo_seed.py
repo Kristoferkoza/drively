@@ -129,6 +129,7 @@ from apps.schools.selectors.review_stats import get_public_review_stats
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
 from apps.theory.services import get_theory_summary
+from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.models import (
     UserNotification,
     UserNotificationDelivery,
@@ -172,6 +173,8 @@ def create_user(email: str, first_name: str, last_name: str):
     return get_user_model().objects.create_user(
         email=email,
         password="StrongPass123!",
+        terms_accepted_version=CURRENT_TERMS_VERSION,
+        privacy_accepted_version=CURRENT_PRIVACY_VERSION,
         first_name=first_name,
         last_name=last_name,
         birth_date=date(1997, 1, 1),

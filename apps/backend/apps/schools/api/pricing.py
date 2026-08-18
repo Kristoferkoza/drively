@@ -2,7 +2,6 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -22,7 +21,6 @@ from .memberships import get_school_pricing_management_membership, get_school_pr
     ),
 )
 class SchoolCourseOfferListCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get_queryset(self, school):
         return (
@@ -65,7 +63,6 @@ class SchoolCourseOfferListCreateView(APIView):
     delete=extend_schema(responses={204: None}),
 )
 class SchoolCourseOfferDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get_object(self, school, offer_uuid):
         return get_object_or_404(
@@ -114,7 +111,6 @@ class SchoolCourseOfferDetailView(APIView):
 
 @extend_schema(request=None, responses=SchoolCourseOfferManagementSerializer)
 class SchoolCourseOfferDeactivateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     @transaction.atomic
     def post(self, request, school_uuid, offer_uuid):

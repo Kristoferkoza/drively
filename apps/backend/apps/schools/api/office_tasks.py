@@ -1,6 +1,5 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -31,8 +30,6 @@ class SchoolOfficeTaskListView(APIView):
     what the front desk works from, and its rows name students.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
         include_done = request.query_params.get("zrobione") == "1"
@@ -58,8 +55,6 @@ class SchoolOfficeTaskListView(APIView):
 @extend_schema(request=OfficeTaskUpdateSerializer, responses=OfficeTaskListSerializer)
 class SchoolOfficeTaskDetailView(APIView):
     """Close or reopen one task (L26-OPS-04)."""
-
-    permission_classes = (IsAuthenticated,)
 
     def patch(self, request, school_uuid, task_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)

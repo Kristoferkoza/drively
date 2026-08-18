@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 from apps.users.models import UserLoginEvent
 from apps.users.services.data_export import SECRET_FIELD_MARKERS, SECTIONS
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -17,7 +18,7 @@ EXPORT_URL = "/api/v1/auth/account/export/"
 
 
 def _create_person(email: str):
-    return User.objects.create_user(
+    return create_user(
         email=email,
         password="StrongPass123!",
         first_name="Anna",

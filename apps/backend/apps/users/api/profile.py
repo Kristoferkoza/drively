@@ -4,7 +4,6 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.parsers import MultiPartParser
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
@@ -32,8 +31,10 @@ from apps.users.services.data_export import build_user_data_export, export_file_
 
 
 class MeView(generics.RetrieveUpdateAPIView):
+    # The consent screen reads pendingLegalDocuments from here (L26-OPER-08).
+    legal_acceptance_exempt = True
+
     serializer_class = UserSerializer
-    permission_classes = (IsAuthenticated,)
 
     def get_object(self):
         return self.request.user
@@ -44,7 +45,6 @@ class MeView(generics.RetrieveUpdateAPIView):
     responses=UserSerializer,
 )
 class ProfileAvatarView(APIView):
-    permission_classes = (IsAuthenticated,)
     parser_classes = (MultiPartParser,)
     throttle_classes = (UserScopedRateThrottle,)
     upload_throttle_scope = "profile_avatar_upload"
@@ -95,7 +95,6 @@ class ProfileAvatarView(APIView):
 
 class AccountOverviewView(generics.RetrieveAPIView):
     serializer_class = AccountOverviewSerializer
-    permission_classes = (IsAuthenticated,)
 
     def get_object(self):
         return self.request.user
@@ -130,7 +129,12 @@ class AccountDataExportView(APIView):
     would ask the database for the same broad set of rows over and over.
     """
 
-    permission_classes = (IsAuthenticated,)
+    # Article 15 GDPR is a right, not a feature of the product, and a right
+    # cannot be made conditional on agreeing to a new contract. Somebody who
+    # refuses the updated terms is exactly the person most likely to want their
+    # data out, and the gate must not stand in that doorway (L26-OPER-08).
+    legal_acceptance_exempt = True
+
     throttle_classes = (UserScopedRateThrottle,)
     throttle_scope = "account_data_export"
 
@@ -152,7 +156,6 @@ class AccountDataExportView(APIView):
 
 @extend_schema(responses=ProfileSecurityResponseSerializer)
 class ProfileSecurityView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         events = list(

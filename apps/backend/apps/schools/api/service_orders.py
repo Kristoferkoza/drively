@@ -3,7 +3,6 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -23,7 +22,6 @@ from .memberships import (
 
 @extend_schema(responses=DrivingHourBalanceSerializer(many=True))
 class MyDrivingHourBalanceListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get_queryset(self):
         return (
@@ -40,7 +38,6 @@ class MyDrivingHourBalanceListView(APIView):
 
 @extend_schema(responses=MySchoolServiceOrderListResponseSerializer)
 class MySchoolServiceOrderListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get_queryset(self):
         queryset = (
@@ -92,7 +89,6 @@ class MySchoolServiceOrderListView(APIView):
 
 @extend_schema(responses=MySchoolServiceOrderSerializer)
 class MySchoolServiceOrderDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get_queryset(self):
         return SchoolServiceOrder.objects.filter(user=self.request.user).select_related(
@@ -108,7 +104,6 @@ class MySchoolServiceOrderDetailView(APIView):
 
 @extend_schema(responses=SchoolServiceOrderManagementSerializer(many=True))
 class SchoolServiceOrderListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get_queryset(self, school):
         queryset = (
@@ -169,7 +164,6 @@ class SchoolServiceOrderListView(APIView):
     ),
 )
 class SchoolServiceOrderDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get_object(self, school, order_uuid, *, lock=False):
         queryset = SchoolServiceOrder.objects.filter(school=school).select_related(

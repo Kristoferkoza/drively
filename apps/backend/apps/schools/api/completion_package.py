@@ -1,6 +1,5 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -19,8 +18,6 @@ class SchoolStudentCompletionPackageView(APIView):
     someone whose access is limited to lesson records, and a document that
     cannot be issued yet has to say why instead of quietly disappearing.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_membership(request.user, school_uuid)

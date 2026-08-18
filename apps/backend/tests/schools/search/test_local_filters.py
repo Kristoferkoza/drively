@@ -21,8 +21,8 @@ from apps.schools.models import (
     SchoolCourseOffer,
     SchoolCourseTheoryOption,
 )
-from apps.users.models import User
 from tests.helpers.schools import create_membership
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -53,7 +53,7 @@ def _names(**params) -> set[str]:
 
 
 def _weekend_slot(school: DrivingSchool, *, weekend: bool) -> None:
-    user = User.objects.create_user(
+    user = create_user(
         email=f"i.{school.slug}@example.com",
         password="StrongPass123!",
     )

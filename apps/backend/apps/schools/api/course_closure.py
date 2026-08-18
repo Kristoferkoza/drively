@@ -1,6 +1,5 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -52,8 +51,6 @@ class SchoolStudentCourseClosureView(APIView):
     entry is written and the 14-day clock towards the starosta starts, and it
     cannot be undone.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_membership(request.user, school_uuid)

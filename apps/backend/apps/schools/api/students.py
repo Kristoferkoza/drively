@@ -2,7 +2,6 @@ from django.db import transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -58,7 +57,6 @@ from .memberships import get_school_student_management_membership, get_school_st
 
 @extend_schema(responses=SchoolStudentListResponseSerializer)
 class SchoolStudentListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
@@ -87,7 +85,6 @@ class SchoolStudentListView(APIView):
 
 @extend_schema(responses=SchoolStudentWaitingInstructorResponseSerializer)
 class SchoolStudentWaitingInstructorListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
@@ -112,7 +109,6 @@ class SchoolStudentWaitingInstructorListView(APIView):
 
 @extend_schema(responses=SchoolPreferredInstructorQueueResponseSerializer)
 class SchoolPreferredInstructorQueueView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, instructor_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
@@ -148,7 +144,6 @@ class SchoolPreferredInstructorQueueView(APIView):
 
 @extend_schema(responses=SchoolStudentDetailSerializer)
 class SchoolStudentDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
@@ -227,7 +222,6 @@ class SchoolStudentDetailView(APIView):
     ),
 )
 class SchoolStudentInstructorAssignmentView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def _get_enrollment(self, membership, enrollment_uuid, *, lock=False):
         if lock:
@@ -289,7 +283,6 @@ class SchoolStudentInstructorAssignmentView(APIView):
     request=SchoolStudentInstructorProposalSerializer, responses=SchoolStudentDetailSerializer
 )
 class SchoolStudentInstructorProposalView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def _get_enrollment(self, membership, enrollment_uuid):
         return get_object_or_404(
@@ -328,7 +321,6 @@ class SchoolStudentInstructorProposalView(APIView):
     responses=SchoolStudentDetailSerializer,
 )
 class SchoolStudentInstructorProposalCancelView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def patch(self, request, school_uuid, enrollment_uuid, proposal_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
@@ -374,7 +366,6 @@ class SchoolStudentInstructorProposalCancelView(APIView):
     ),
 )
 class SchoolStudentReadinessView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_membership(request.user, school_uuid)

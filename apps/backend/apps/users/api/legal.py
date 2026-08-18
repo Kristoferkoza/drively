@@ -1,6 +1,6 @@
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -28,7 +28,8 @@ class LegalAcceptanceView(APIView):
     never saw, which is the failure this whole row exists to prevent.
     """
 
-    permission_classes = (IsAuthenticated,)
+    # The way out of the gate cannot be behind it (L26-OPER-08).
+    legal_acceptance_exempt = True
 
     def post(self, request):
         serializer = LegalAcceptanceSerializer(data=request.data)

@@ -4,7 +4,6 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied, ValidationError as DRFValidationError
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -115,8 +114,6 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
     signature, or retention data is mutated.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
         qs = outstanding_official_entries().filter(school=membership.school)
@@ -173,8 +170,6 @@ class SchoolStudentDocumentationCardView(APIView):
     view yet (DOC-003).
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
         payload = build_enrollment_documentation_card_payload(
@@ -190,7 +185,6 @@ class SchoolStudentDocumentationCardView(APIView):
 
 @extend_schema(responses=DrivingLessonSerializer(many=True))
 class MyUpcomingDrivingLessonListView(generics.ListAPIView):
-    permission_classes = (IsAuthenticated,)
     serializer_class = DrivingLessonSerializer
 
     def get_queryset(self):
@@ -202,7 +196,6 @@ class MyUpcomingDrivingLessonListView(generics.ListAPIView):
 
 @extend_schema(responses=MyCourseLessonSlotResponseSerializer)
 class MyCourseLessonAvailableSlotListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, course_uuid):
         serializer = MyCourseLessonSlotQuerySerializer(data=request.query_params)
@@ -219,7 +212,6 @@ class MyCourseLessonAvailableSlotListView(APIView):
 
 @extend_schema(responses=MyCourseCalendarRangeResponseSerializer)
 class MyCourseCalendarRangeView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, course_uuid):
         serializer = MyCourseCalendarRangeQuerySerializer(data=request.query_params)
@@ -238,7 +230,6 @@ class MyCourseCalendarRangeView(APIView):
     request=MyCourseLessonReservationSerializer, responses={201: DrivingLessonSerializer}
 )
 class MyCourseLessonReservationView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, course_uuid):
         serializer = MyCourseLessonReservationSerializer(data=request.data)
@@ -258,7 +249,6 @@ class MyCourseLessonReservationView(APIView):
 
 @extend_schema(request=MyCourseLessonProposalResponseSerializer, responses=DrivingLessonSerializer)
 class MyCourseLessonProposalResponseView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def patch(self, request, course_uuid, lesson_uuid):
         serializer = MyCourseLessonProposalResponseSerializer(data=request.data)
@@ -280,7 +270,6 @@ class MyCourseLessonProposalResponseView(APIView):
 
 @extend_schema(request=MyCourseLessonCancelSerializer, responses=DrivingLessonSerializer)
 class MyCourseLessonCancelView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, course_uuid, lesson_uuid):
         serializer = MyCourseLessonCancelSerializer(data=request.data)
@@ -301,7 +290,6 @@ class MyCourseLessonCancelView(APIView):
 
 @extend_schema(request=MyCourseLessonRescheduleSerializer, responses=DrivingLessonSerializer)
 class MyCourseLessonRescheduleView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, course_uuid, lesson_uuid):
         serializer = MyCourseLessonRescheduleSerializer(data=request.data)
@@ -322,7 +310,6 @@ class MyCourseLessonRescheduleView(APIView):
 
 @extend_schema(responses=SchoolLessonOptionsSerializer)
 class SchoolDrivingLessonOptionsView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
@@ -342,7 +329,6 @@ class SchoolDrivingLessonOptionsView(APIView):
     ),
 )
 class SchoolDrivingLessonListView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_lesson_membership(request.user, school_uuid)
@@ -391,7 +377,6 @@ class SchoolDrivingLessonListView(APIView):
     patch=extend_schema(request=DrivingLessonWriteSerializer, responses=DrivingLessonSerializer),
 )
 class SchoolDrivingLessonDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_membership(request.user, school_uuid)
@@ -437,7 +422,6 @@ class SchoolDrivingLessonDetailView(APIView):
     ),
 )
 class SchoolDrivingLessonDocumentationView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
@@ -504,7 +488,6 @@ class SchoolDrivingLessonDocumentationView(APIView):
     ),
 )
 class SchoolDrivingLessonDocumentationAmendmentView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
@@ -559,7 +542,6 @@ class SchoolDrivingLessonDocumentationAmendmentView(APIView):
     responses=LessonEntryAmendmentSerializer,
 )
 class SchoolDrivingLessonDocumentationAmendmentApproveView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid, amendment_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
@@ -584,7 +566,6 @@ class SchoolDrivingLessonDocumentationAmendmentApproveView(APIView):
     responses=LessonEntryAmendmentSerializer,
 )
 class SchoolDrivingLessonDocumentationAmendmentRejectView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid, amendment_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
@@ -606,7 +587,6 @@ class SchoolDrivingLessonDocumentationAmendmentRejectView(APIView):
 
 @extend_schema(responses=LessonDocumentationAuditLogListSerializer)
 class SchoolDrivingLessonDocumentationAuditLogView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
@@ -630,7 +610,6 @@ class SchoolDrivingLessonDocumentationAuditLogView(APIView):
 
 @extend_schema(responses=LessonDocumentationExportPayloadSerializer)
 class SchoolDrivingLessonDocumentationExportView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
@@ -668,7 +647,6 @@ class SchoolDrivingLessonDocumentationExportView(APIView):
     responses=LessonDocumentationResponseSerializer,
 )
 class SchoolDrivingLessonInstructorSignatureView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
@@ -693,7 +671,6 @@ class SchoolDrivingLessonInstructorSignatureView(APIView):
     responses=LessonDocumentationResponseSerializer,
 )
 class SchoolDrivingLessonStudentSignatureView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
@@ -715,7 +692,6 @@ class SchoolDrivingLessonStudentSignatureView(APIView):
 
 @extend_schema(request=None, responses=LessonDocumentationResponseSerializer)
 class SchoolDrivingLessonDocumentationLockView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
@@ -733,7 +709,6 @@ class SchoolDrivingLessonDocumentationLockView(APIView):
 
 @extend_schema(request=DrivingLessonCancelSerializer, responses=DrivingLessonSerializer)
 class SchoolDrivingLessonCancelView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_management_membership(request.user, school_uuid)
@@ -755,7 +730,6 @@ class SchoolDrivingLessonCancelView(APIView):
 
 @extend_schema(request=DrivingLessonCompleteSerializer, responses=DrivingLessonSerializer)
 class SchoolDrivingLessonCompleteView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid):
         # Closing a lesson is the instructor's own job, so the coarse gate is
@@ -783,7 +757,6 @@ class SchoolDrivingLessonCompleteView(APIView):
 
 @extend_schema(request=DrivingLessonNoShowSerializer, responses=DrivingLessonSerializer)
 class SchoolDrivingLessonNoShowView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid, lesson_uuid):
         # Same reasoning as completion: the instructor standing at the meeting

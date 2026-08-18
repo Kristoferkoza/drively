@@ -2,7 +2,7 @@ from django.conf import settings
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -79,7 +79,6 @@ class PasswordResetConfirmView(APIView):
 
 @extend_schema(request=PasswordChangeSerializer, responses={204: None})
 class PasswordChangeView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request):
         serializer = PasswordChangeSerializer(

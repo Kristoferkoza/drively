@@ -8,6 +8,7 @@ from apps.theory.services import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.theory import get_wrong_snapshot_option_key, grant_theory_access
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -87,7 +88,7 @@ def test_correct_mistake_quiz_answer_removes_question_from_active_mistakes(user,
 
 def test_theory_mistakes_endpoint_hides_other_users_mistakes(user, seeded_questions):
     grant_theory_access(user)
-    other_user = user.__class__.objects.create_user(
+    other_user = create_user(
         email="other-mistakes@example.com",
         password="StrongPass123!",
     )

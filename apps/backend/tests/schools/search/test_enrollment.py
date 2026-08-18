@@ -26,6 +26,7 @@ from apps.schools.models import (
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -44,7 +45,7 @@ def _selling_school(**fields):
 def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
     django_user_model,
 ):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="kursant@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -65,7 +66,7 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
         practice_hours=30,
     )
     instructor = create_membership(
-        django_user_model.objects.create_user(
+        create_user(
             email="checkout-instructor@example.com",
             password="testpass123",
             birth_date=timezone.datetime(1990, 1, 1).date(),
@@ -116,7 +117,7 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
 
 
 def test_course_offer_enrollment_uses_selected_theory_mode(django_user_model):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="teoria@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -181,7 +182,7 @@ def test_course_offer_enrollment_uses_selected_theory_mode(django_user_model):
 def test_course_offer_enrollment_rejects_no_theory_for_theory_variant(
     django_user_model,
 ):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="bez-teorii@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -214,7 +215,7 @@ def test_course_offer_enrollment_rejects_no_theory_for_theory_variant(
 def test_course_offer_enrollment_forces_no_theory_for_practice_only_variant(
     django_user_model,
 ):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="praktyka-only@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -246,7 +247,7 @@ def test_course_offer_enrollment_forces_no_theory_for_practice_only_variant(
 
 
 def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_model):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="aktywny@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -292,7 +293,7 @@ def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_
 
 
 def test_course_offer_enrollment_requires_eligible_user(django_user_model):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="mlody@example.com",
         password="testpass123",
         birth_date=timezone.localdate(),
@@ -324,7 +325,7 @@ def test_course_offer_enrollment_requires_eligible_user(django_user_model):
 
 
 def test_course_offer_enrollment_rejects_failed_demo_payment(django_user_model):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="platnosc@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -363,7 +364,7 @@ def test_course_offer_enrollment_rolls_back_charge_when_enrollment_fails(
 ):
     """A crash after a successful charge must roll back the payment as well, so a
     student is never billed for a course that was not actually created."""
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="rollback@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -399,7 +400,7 @@ def test_course_offer_enrollment_rolls_back_charge_when_enrollment_fails(
 
 
 def test_course_offer_enrollment_uses_selected_course_variant(django_user_model):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="wariant@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -452,7 +453,7 @@ def test_course_offer_enrollment_uses_selected_course_variant(django_user_model)
 def test_course_offer_enrollment_allows_be_course_without_existing_b_license(
     django_user_model,
 ):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="be@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -488,7 +489,7 @@ def test_course_offer_enrollment_allows_be_course_without_existing_b_license(
 
 
 def test_course_offer_enrollment_accepts_catalog_service_addons(django_user_model):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="service-addon@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -594,7 +595,7 @@ def test_course_offer_enrollment_accepts_catalog_service_addons(django_user_mode
 def test_course_offer_enrollment_creates_multiple_service_orders_for_addons(
     django_user_model,
 ):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="multiple-service-addons@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),
@@ -673,7 +674,7 @@ def test_course_offer_enrollment_creates_multiple_service_orders_for_addons(
 def test_course_offer_enrollment_rejects_unmatched_service_addon_category(
     django_user_model,
 ):
-    user = django_user_model.objects.create_user(
+    user = create_user(
         email="invalid-service-addon@example.com",
         password="testpass123",
         birth_date=timezone.datetime(2000, 1, 1).date(),

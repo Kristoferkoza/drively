@@ -2,7 +2,6 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -123,7 +122,6 @@ def resolve_calendar_instructor_preferences_target(
 
 @extend_schema(responses=SchoolCalendarRangeResponseSerializer)
 class SchoolCalendarRangeView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         expire_unconfirmed_lesson_proposals()
@@ -186,7 +184,6 @@ class SchoolCalendarRangeView(APIView):
     responses={201: SchoolCalendarBookableSlotCreateResponseSerializer},
 )
 class SchoolCalendarBookableSlotListCreateView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid):
         membership = get_school_calendar_membership(request.user, school_uuid)
@@ -212,7 +209,6 @@ class SchoolCalendarBookableSlotListCreateView(APIView):
     responses=SchoolCalendarBookableSlotGenerationPreviewResponseSerializer,
 )
 class SchoolCalendarBookableSlotGenerationPreviewView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid):
         membership = get_school_calendar_membership(request.user, school_uuid)
@@ -247,7 +243,6 @@ class SchoolCalendarBookableSlotGenerationPreviewView(APIView):
     responses=SchoolCalendarBookableSlotGenerationCommitResponseSerializer,
 )
 class SchoolCalendarBookableSlotGenerationCommitView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def post(self, request, school_uuid):
         membership = get_school_calendar_membership(request.user, school_uuid)
@@ -279,7 +274,6 @@ class SchoolCalendarBookableSlotGenerationCommitView(APIView):
     ),
 )
 class SchoolCalendarInstructorPreferencesView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_calendar_membership(request.user, school_uuid)
@@ -325,7 +319,6 @@ class SchoolCalendarInstructorPreferencesView(APIView):
     delete=extend_schema(responses={204: None}),
 )
 class SchoolCalendarBookableSlotDetailView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def patch(self, request, school_uuid, slot_uuid):
         membership = get_school_calendar_membership(request.user, school_uuid)

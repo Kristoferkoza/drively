@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import generics, serializers, status
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
@@ -92,6 +92,9 @@ class EmailTokenObtainPairView(TokenObtainPairView):
 
 
 class EmailVerifiedTokenRefreshView(TokenRefreshView):
+    # A session that outlives its access token still has to reach the screen (L26-OPER-08).
+    legal_acceptance_exempt = True
+
     serializer_class = EmailVerifiedTokenRefreshSerializer
     throttle_classes = (AtomicScopedRateThrottle,)
     throttle_scope = "token_refresh"
@@ -99,7 +102,8 @@ class EmailVerifiedTokenRefreshView(TokenRefreshView):
 
 @extend_schema(request=LogoutSerializer, responses={204: None})
 class LogoutView(APIView):
-    permission_classes = (IsAuthenticated,)
+    # Leaving is always allowed, whatever is owed (L26-OPER-08).
+    legal_acceptance_exempt = True
 
     def post(self, request):
         serializer = LogoutSerializer(data=request.data)

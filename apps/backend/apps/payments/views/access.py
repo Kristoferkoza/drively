@@ -1,6 +1,5 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -13,7 +12,6 @@ from ..serializers import (
 
 
 class PaymentEntitlementListView(generics.ListAPIView):
-    permission_classes = (IsAuthenticated,)
     serializer_class = PaymentEntitlementSerializer
 
     def get_queryset(self):
@@ -26,7 +24,6 @@ class PaymentEntitlementListView(generics.ListAPIView):
 
 @extend_schema(responses=PaymentAccessSummaryResponseSerializer)
 class PaymentAccessSummaryView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request):
         serializer = PaymentAccessSummaryResponseSerializer(

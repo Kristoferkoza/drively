@@ -1,6 +1,5 @@
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -28,7 +27,6 @@ from .memberships import (
 
 @extend_schema(responses=SchoolFinanceOverviewSerializer)
 class SchoolFinanceOverviewView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
@@ -40,7 +38,6 @@ class SchoolFinanceOverviewView(APIView):
 
 @extend_schema(responses={(200, "text/csv"): OpenApiTypes.STR})
 class SchoolFinanceExportView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
@@ -49,7 +46,6 @@ class SchoolFinanceExportView(APIView):
 
 @extend_schema(responses=SchoolFinanceSettlementDetailSerializer)
 class SchoolFinanceSettlementView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
@@ -70,8 +66,6 @@ class SchoolManagerialFinanceView(APIView):
     dashboard revenue widget and the finances one.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
         payload = build_managerial_finance(membership.school)
@@ -87,8 +81,6 @@ class SchoolSellerAccountView(APIView):
     membership helper, so the identifier in the URL only ever reaches a school
     the caller belongs to.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)

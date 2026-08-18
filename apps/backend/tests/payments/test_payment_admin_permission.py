@@ -1,7 +1,7 @@
 import pytest
-from django.contrib.auth import get_user_model
 
 from tests.helpers.api import authenticated_client
+from tests.helpers.users import create_user
 from tests.payments.helpers import create_payment_admin_user
 
 pytestmark = pytest.mark.django_db
@@ -13,7 +13,7 @@ ENDPOINT = "/api/v1/payments/admin/products/"
 def test_staff_without_the_finance_permission_is_blocked():
     # is_staff alone is no longer enough: this is exactly the blanket gate the
     # finance sub-role replaces.
-    user = get_user_model().objects.create_user(
+    user = create_user(
         email="plain-staff@example.com",
         password="StrongPass123!",
         is_staff=True,
@@ -29,7 +29,7 @@ def test_staff_with_the_finance_permission_is_allowed():
 
 
 def test_a_superuser_is_allowed_without_an_explicit_grant():
-    user = get_user_model().objects.create_user(
+    user = create_user(
         email="root@example.com",
         password="StrongPass123!",
         is_staff=True,
@@ -40,7 +40,7 @@ def test_a_superuser_is_allowed_without_an_explicit_grant():
 
 
 def test_a_non_staff_user_is_blocked():
-    user = get_user_model().objects.create_user(
+    user = create_user(
         email="member@example.com",
         password="StrongPass123!",
     )

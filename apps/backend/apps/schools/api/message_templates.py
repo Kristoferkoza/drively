@@ -1,5 +1,4 @@
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -24,8 +23,6 @@ class SchoolMessageTemplateView(APIView):
     school says to its students. A separate capability for one screen would be
     a permission nobody knows they have.
     """
-
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_announcement_management_membership(request.user, school_uuid)

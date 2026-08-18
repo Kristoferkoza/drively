@@ -2,7 +2,6 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.parsers import MultiPartParser
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -50,7 +49,6 @@ def get_school_settings_management_membership(user, school_uuid):
     patch=extend_schema(request=SchoolSettingsUpdateSerializer, responses=SchoolSettingsSerializer),
 )
 class SchoolSettingsView(APIView):
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, school_uuid):
         membership = get_school_settings_membership(request.user, school_uuid)
@@ -93,8 +91,6 @@ class SchoolJoinCodeRotateView(APIView):
     row and there is only ever one.
     """
 
-    permission_classes = (IsAuthenticated,)
-
     @transaction.atomic
     def post(self, request, school_uuid):
         membership = get_school_settings_management_membership(request.user, school_uuid)
@@ -110,7 +106,6 @@ class SchoolJoinCodeRotateView(APIView):
     responses={200: SchoolSettingsSerializer, 204: None},
 )
 class SchoolMediaUploadView(APIView):
-    permission_classes = (IsAuthenticated,)
     parser_classes = (MultiPartParser,)
     throttle_classes = (SchoolUserScopedRateThrottle,)
     media_spec = None
