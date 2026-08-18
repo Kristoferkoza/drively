@@ -36,6 +36,7 @@ OPERATIONS_WITHOUT_REQUEST_BODY = frozenset(
         "POST /api/v1/schools/memberships/{school_uuid}/availability/date-exceptions/",
         "POST /api/v1/schools/memberships/{school_uuid}/availability/instructors/{instructor_uuid}/date-exceptions/",
         "POST /api/v1/schools/memberships/{school_uuid}/availability/me/date-exceptions/",
+        "POST /api/v1/schools/memberships/{school_uuid}/candidate-profiles/{profile_uuid}/{action}/",
         "POST /api/v1/schools/memberships/{school_uuid}/course-offers/{offer_uuid}/deactivate/",
         "POST /api/v1/schools/memberships/{school_uuid}/join-requests/{request_uuid}/reject/",
         "POST /api/v1/schools/memberships/{school_uuid}/lessons/{lesson_uuid}/documentation/lock/",
