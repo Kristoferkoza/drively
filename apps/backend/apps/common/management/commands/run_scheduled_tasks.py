@@ -101,6 +101,11 @@ MANUAL_COMMANDS: frozenset[str] = frozenset(
         "import_theory_questions",
         "sync_theory_question_media",
         "convert_theory_question_videos",
+        # Onboarding a school that is moving in, driven by a file the school
+        # sends once. It writes a roster and refuses to run twice on the same
+        # rows, so a clock would have nothing to do but re-read a file that is
+        # not there (L26-SUPPLY-02).
+        "import_school_roster",
     }
 )
 

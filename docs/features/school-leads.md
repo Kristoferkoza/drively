@@ -74,6 +74,38 @@ przepisania ręcznie jest gorsze niż jedna prośba o rejestrację.
 Akcja jest wszystko-albo-nic. Zgłoszenie już obsłużone, odrzucone albo bez
 odpowiedzi zostaje odrzucone z komunikatem zamiast zakładać drugą szkołę.
 
+## Przeniesienie kursantów i instruktorów
+
+Szkoła, która się przenosi, ma zwykle kilkudziesięciu kursantów w połowie
+kursu. Dopóki jedyną drogą było wpisanie ich ręcznie, panel za zero złotych
+i tak kosztował tydzień pracy biura. Import czyta dwa pliki CSV, osobno
+kursantów i osobno instruktorów, bo te dwie listy nie mają wspólnych kolumn
+poza kontaktem, a jeden plik z kolumną roli sprawdzałby sumę obu.
+
+**Najpierw podgląd, zawsze.** Komenda domyślnie niczego nie zapisuje: mówi,
+ilu ludzi utworzy, ilu pominie jako już obecnych, i wypisuje każdy błędny
+wiersz z jego numerem takim, jaki widać w arkuszu. Zapisuje dopiero z flagą
+`--apply`. Flaga, o której się zapomina, ma być tą nieszkodliwą.
+
+**Plik z jednym złym wierszem nie wchodzi w ogóle.** Import wpuszczony do
+połowy jest awarią, z której nikt nie wychodzi: lista przestaje być i starą,
+i nową, a sprawdzenie, co weszło, oznacza przeczytanie wszystkiego. Poprawia
+się plik i uruchamia ponownie, a ponowne uruchomienie tego samego pliku nie
+tworzy nikogo drugi raz.
+
+**Konta kursantów powstają bez zgód i bez hasła.** Osoba z importu niczego
+nie zaakceptowała, więc jej konto nie niesie żadnej akceptacji, a bramka zgód
+nie wyda jej z API ani bajtu, dopóki tego nie zrobi. Zalogować się i tak nie
+może: konto nie ma używalnego hasła ani potwierdzonego adresu. Szkoła dostaje
+pierwszego dnia swój panel, czyli listę, godziny i grafik. Kursant dostaje
+konto, które na niego czeka, a nie hasło wysłane kanałem, którego nie mamy.
+
+**Instruktorzy dostają aktywne członkostwo z uprawnieniem do prowadzenia**
+zajęć, kategoriami z pliku i numerem ewidencyjnym.
+
+Zaimportowane kursy są oznaczone źródłem „import", więc raport wycieku widzi
+je jako przeniesione, a nie jako sprzedaż marketplace ani kanał własny.
+
 ## Kto widzi leady
 
 Wyłącznie zespół Drively, w panelu administracyjnym. **Żadna szkoła nie widzi
