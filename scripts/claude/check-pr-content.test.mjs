@@ -120,6 +120,29 @@ try {
     infraAttributed.status === 2 && infraAttributed.stderr.includes("Co-Authored-By"),
     infraAttributed.stderr || infraAttributed.stdout,
   );
+
+  // The remote base wins over a stale local one. GitHub stamps every squash
+  // merge with a Co-authored-by trailer naming the human it squashed, so a
+  // local `main` left behind by one merge drags that trailer into the range
+  // and rejects a branch that carries nothing of the sort. Worktrees make the
+  // lag ordinary: `main` is checked out elsewhere and simply does not move.
+  run("git", ["switch", "-q", "main"]);
+  run("git", ["switch", "-qc", "already-merged"]);
+  run("git", ["commit", "--allow-empty", "-qm", "feat: cudzy squash", "-m", "Co-authored-by: Ktos <ktos@example.invalid>"]);
+  run("git", ["update-ref", "refs/remotes/origin/main", "HEAD"]);
+  run("git", ["switch", "-qc", "claude/na-swiezym-main"]);
+  fs.appendFileSync(path.join(repo, "source.txt"), "four\n");
+  fs.writeFileSync(queue, "| L26-TEST-01 | P0 | 🟡 (2/2) |\n");
+  run("git", ["add", "."]);
+  run("git", ["commit", "-qm", "test: czysty commit"]);
+  fs.writeFileSync(bodyPath, validBody);
+  const staleLocalBase = run(process.execPath, [script, "--base", "main", "--body-file", bodyPath]);
+  check(
+    "reads the remote base, so a stale local main does not import somebody else's trailer",
+    staleLocalBase.status === 0,
+    staleLocalBase.stderr || staleLocalBase.stdout,
+  );
+
 } finally {
   fs.rmSync(repo, { recursive: true, force: true });
 }

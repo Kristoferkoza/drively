@@ -28,7 +28,15 @@ function resolves(ref) {
 if (!base || !bodyFile) fail("Usage: check-pr-content.mjs --base <pr_base> --body-file <path>");
 if (!fs.existsSync(bodyFile)) fail(`PR body file does not exist: ${bodyFile}`);
 
-const candidates = base.startsWith("origin/") ? [base] : [base, `origin/${base}`];
+// The remote branch first, the local one only as a fallback. A local `main`
+// that has not been pulled since the last merge puts commits into
+// `main..HEAD` that the pull request does not introduce, and GitHub stamps
+// every squash merge with a Co-authored-by trailer naming the human whose
+// commits it squashed. Reading the local ref therefore rejected a clean
+// branch for a trailer somebody else's merge carried, which is the opposite
+// of what this check is for. Worktrees make the lag normal rather than rare:
+// `main` is checked out somewhere else and does not move.
+const candidates = base.startsWith("origin/") ? [base] : [`origin/${base}`, base];
 const resolvedBase = candidates.find(resolves);
 if (!resolvedBase) fail(`Cannot resolve PR base: ${base}`);
 
