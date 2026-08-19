@@ -51,6 +51,7 @@ def _enrollment(
     practice_required="30.00",
     internal_theory=True,
     internal_practical=True,
+    theory_passed_in_word=False,
 ):
     enrollment = CourseEnrollment.objects.create(
         user=create_user(f"cert-student-{slug}@example.com", first_name="Lena", last_name="K"),
@@ -68,6 +69,7 @@ def _enrollment(
         enrollment=enrollment,
         internal_theory_exam_passed=internal_theory,
         internal_practical_exam_passed=internal_practical,
+        theory_passed_in_word=theory_passed_in_word,
     )
     return enrollment
 
@@ -222,6 +224,51 @@ def test_the_state_lists_every_statutory_condition():
         "internal_exam_passed": True,
     }
     assert response.data["certificate"] is None
+
+
+def test_art23a_exemption_issues_a_certificate_without_theory_attendance_or_internal_theory_exam():
+    """L26-LEX-05: a passed state theory exam exempts the student from the
+    80% attendance condition and from the internal exam's theory part, by
+    force of art. 23a, no theory hours or internal theory exam needed."""
+    school = create_school("OSK Zwolnienie 23a")
+    enrollment = _enrollment(
+        school,
+        slug="zwolnienie",
+        theory_done=0,
+        theory_required=26,
+        internal_theory=False,
+        theory_passed_in_word=True,
+    )
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-23a")
+
+    response = _issue(client, school, enrollment)
+
+    assert response.status_code == 201
+    assert response.data["eligible"] is True
+    assert response.data["snapshot"]["theoryExemptStateExam"] is True
+    assert response.data["snapshot"]["theoryAttendancePercent"] == 0
+
+
+def test_art23a_exemption_still_requires_the_internal_practical_exam():
+    """The exemption covers the theory half only; art. 27's practical
+    condition is untouched."""
+    school = create_school("OSK Zwolnienie Bez Praktyki")
+    enrollment = _enrollment(
+        school,
+        slug="zwolnienie-bez-praktyki",
+        theory_done=0,
+        theory_required=26,
+        internal_theory=False,
+        internal_practical=False,
+        theory_passed_in_word=True,
+    )
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-23a-praktyka")
+
+    response = _issue(client, school, enrollment)
+
+    assert response.status_code == 400
+    refusal = TrainingCompletionCertificateRefusal.objects.get(enrollment=enrollment)
+    assert refusal.missing_requirements == ["internal_exam_passed"]
 
 
 def test_the_printable_document_states_what_the_certificate_has_to_say():

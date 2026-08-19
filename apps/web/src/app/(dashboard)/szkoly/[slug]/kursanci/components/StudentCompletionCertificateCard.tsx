@@ -167,6 +167,14 @@ export const StudentCompletionCertificateCard = ({
                 {snapshot.practiceDone} z {snapshot.practiceRequired} godzin.
             </p>
 
+            {snapshot.theoryExemptStateExam && (
+                <p className="text-muted-foreground text-xs">
+                    Kursant ma zdaną teoretyczną część egzaminu państwowego,
+                    więc frekwencja na teorii i teoretyczny egzamin wewnętrzny
+                    nie są wymagane (art. 23a ustawy o kierujących pojazdami).
+                </p>
+            )}
+
             <Link
                 href={schoolRoutes.studentTheorySchedule.format({
                     schoolSlug,

@@ -129,6 +129,10 @@ def build_readiness_payload(enrollment):
     internal_theory_ready = (
         not requirement_status.internal_exam_required
         or requirement_status.internal_theory_exam_passed
+        # L26-LEX-05, art. 23a: a passed state theory exam exempts the
+        # student from the internal exam's theory part too, no staff toggle
+        # needed.
+        or requirement_status.theory_passed_in_word
     )
     internal_practical_ready = (
         not requirement_status.internal_exam_required

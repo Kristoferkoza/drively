@@ -29,6 +29,7 @@ const buildRawState = (overrides: Record<string, unknown> = {}) => ({
         theory_done: '10',
         theory_required: '30',
         theory_attendance_percent: 33,
+        theory_exempt_state_exam: false,
         practice_done: '30.00',
         practice_required: '30.00',
         internal_theory_exam_passed: true,
@@ -49,6 +50,27 @@ describe('completion certificate state schema', () => {
         assert.equal(parsed.requirements.length, 3);
         assert.equal(parsed.requirements[0].met, false);
         assert.equal(parsed.snapshot.theoryAttendancePercent, 33);
+        assert.equal(parsed.snapshot.theoryExemptStateExam, false);
+    });
+
+    it('reads an art. 23a exemption alongside low theory attendance', () => {
+        const parsed = rawCompletionCertificateStateSchema.parse(
+            buildRawState({
+                snapshot: {
+                    theory_done: '0',
+                    theory_required: '26',
+                    theory_attendance_percent: 0,
+                    theory_exempt_state_exam: true,
+                    practice_done: '30.00',
+                    practice_required: '30.00',
+                    internal_theory_exam_passed: false,
+                    internal_practical_exam_passed: true,
+                },
+            }),
+        );
+
+        assert.equal(parsed.snapshot.theoryExemptStateExam, true);
+        assert.equal(parsed.snapshot.theoryAttendancePercent, 0);
     });
 
     it('reads an issued certificate with its number and date', () => {

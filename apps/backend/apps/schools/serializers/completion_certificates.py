@@ -27,6 +27,7 @@ class TrainingCompletionSnapshotSerializer(serializers.Serializer):
     theoryDone = serializers.CharField()
     theoryRequired = serializers.CharField()
     theoryAttendancePercent = serializers.IntegerField()
+    theoryExemptStateExam = serializers.BooleanField()
     practiceDone = serializers.CharField()
     practiceRequired = serializers.CharField()
     internalTheoryExamPassed = serializers.BooleanField()

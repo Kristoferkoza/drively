@@ -136,6 +136,55 @@ def test_staff_can_update_course_readiness_and_documents():
     )
 
 
+def test_art23a_exemption_makes_the_practical_exam_ready_without_an_internal_theory_exam():
+    """L26-LEX-05: a passed state theory exam exempts the student from the
+    internal exam's theory part, the checklist self-corrects without a staff
+    toggle."""
+    manager = create_user("readiness-23a-manager@example.com")
+    student = create_user("readiness-23a-student@example.com", birth_date=date(1998, 1, 1))
+    school = create_school("OSK Readiness 23a")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        theory_done=0,
+        theory_required=26,
+        first_aid_done=4,
+        first_aid_required=4,
+        practice_done=30,
+        practice_required=30,
+    )
+    client = authenticated_client(manager)
+    url = f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/readiness/"
+
+    client.patch(
+        url,
+        {
+            "pkkCompleted": True,
+            "medicalCertificateCompleted": True,
+            "guardianConsentCompleted": False,
+            "theoryCompleted": True,
+            "firstAidCompleted": True,
+            "internalTheoryExamPassed": False,
+            "internalPracticalExamPassed": True,
+        },
+        format="json",
+    )
+    requirement_status = CourseRequirementStatus.objects.get(enrollment=enrollment)
+    requirement_status.theory_passed_in_word = True
+    requirement_status.save(update_fields=["theory_passed_in_word"])
+
+    response = client.get(url)
+
+    assert response.status_code == 200
+    assert response.data["manual"]["internalTheoryExamPassed"] is False
+    assert response.data["practicalExamReady"] is True
+
+
 def test_staff_readiness_update_requires_student_management_permission():
     user = create_user("readiness-viewer@example.com")
     student = create_user("readiness-viewed-student@example.com")

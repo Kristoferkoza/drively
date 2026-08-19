@@ -12,6 +12,14 @@ enrollment's own numbers, and a refused attempt is written down, the criterion
 is a refusal gate, not a hidden button, so "we never issued it" has to leave a
 record of why.
 
+L26-LEX-05: a student who passed the state theory exam before or independent
+of enrollment is exempt from condition 1 and from the theory half of
+condition 3, by force of art. 23a, not by a school decision (art. 27 ust. 4a
+gives this person a separate, relaxed certificate condition). The exemption
+is read from ``theory_passed_in_word``, already set whenever a passed
+``CourseExam(kind=STATE, type=THEORY)`` exists for this enrollment, whatever
+its date.
+
 Out of scope for this slice, deliberately: the printed layout of the document.
 Art. 27 allows electronic course records **except** the certificate itself, so
 the required form still needs a human decision (backlog note, §17). Nothing here
@@ -61,9 +69,12 @@ def evaluate_completion_eligibility(enrollment) -> dict:
     Returns the measured values plus the list of unmet condition keys. The
     internal exam is required regardless of the school's ``internal_exam_required``
     switch: that flag governs the school's own readiness checklist, and a school
-    setting cannot waive a condition the act puts on the certificate.
+    setting cannot waive a condition the act puts on the certificate. An
+    art. 23a exemption is not a school setting either, it is read straight
+    from the state exam result.
     """
     requirement_status = get_or_create_requirement_status(enrollment)
+    theory_exempt_state_exam = requirement_status.theory_passed_in_word
 
     theory_present, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
     if theory_total:
@@ -77,10 +88,11 @@ def evaluate_completion_eligibility(enrollment) -> dict:
     practice_ratio = _ratio(enrollment.practice_done, enrollment.practice_required)
 
     checks = {
-        "theory_attendance": theory_ratio >= THEORY_ATTENDANCE_THRESHOLD,
+        "theory_attendance": theory_exempt_state_exam
+        or theory_ratio >= THEORY_ATTENDANCE_THRESHOLD,
         "practice_completed": practice_ratio >= Decimal(1),
         "internal_exam_passed": (
-            requirement_status.internal_theory_exam_passed
+            (theory_exempt_state_exam or requirement_status.internal_theory_exam_passed)
             and requirement_status.internal_practical_exam_passed
         ),
     }
@@ -95,6 +107,7 @@ def evaluate_completion_eligibility(enrollment) -> dict:
             "theoryAttendancePercent": int(theory_ratio * 100),
             "theoryClassesAttended": theory_present,
             "theoryClassesHeld": theory_total,
+            "theoryExemptStateExam": theory_exempt_state_exam,
             "practiceDone": str(enrollment.practice_done),
             "practiceRequired": str(enrollment.practice_required),
             "internalTheoryExamPassed": requirement_status.internal_theory_exam_passed,

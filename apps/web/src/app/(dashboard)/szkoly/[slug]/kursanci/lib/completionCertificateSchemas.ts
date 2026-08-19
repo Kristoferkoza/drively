@@ -27,6 +27,7 @@ const completionCertificateStateSchema = z.object({
         theoryDone: z.string(),
         theoryRequired: z.string(),
         theoryAttendancePercent: z.number(),
+        theoryExemptStateExam: z.boolean(),
         practiceDone: z.string(),
         practiceRequired: z.string(),
         internalTheoryExamPassed: z.boolean(),
