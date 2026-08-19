@@ -1,6 +1,6 @@
 ---
 name: drively-qa-session
-description: Poprowadź jedną sesję eksploracyjną przeciwko działającemu lokalnie produktowi, obszar po obszarze, gdzie jedynym wynikiem jest zapis w rejestrze pokrycia i ledgerze znalezisk, nigdy naprawa i nigdy pull request z kodem. Użyj, kiedy zadanie brzmi „poszukaj usterek, o których nikt nie zgłosił", „przejdź kolejny obszar z kolejki eksploracji" albo „sprawdź, czy produkt zachowuje się sensownie w nietypowej sytuacji".
+description: Poprowadź jedną sesję audytową przeciwko działającemu lokalnie produktowi albo żywemu kodowi, obszar po obszarze, w jednej domenie (funkcjonalnej, design, prawnej, bezpieczeństwa, wydajności, jakości kodu i innych z docs/qa/README.md), gdzie jedynym wynikiem jest zapis w rejestrze pokrycia i ledgerze znalezisk, nigdy naprawa i nigdy pull request z kodem. Użyj, kiedy zadanie brzmi „poszukaj usterek, o których nikt nie zgłosił", „przejdź kolejny obszar z kolejki audytowej" albo „sprawdź zgodność w domenie X".
 allowed-tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Agent(drively-scout), Agent(drively-browser-reviewer), mcp__playwright
 ---
 # Drively: sesja QA eksploracyjnego
@@ -11,9 +11,11 @@ falsyfikacji. Ten plik opisuje wyłącznie mechanikę jednej sesji.
 
 ## 0. Czego ta sesja nie robi
 
-Nie naprawia kodu. Nie dopisuje wierszy do `docs/backlog/launch-2026.md`. Nie
-zmienia testów. Znalezisko z naprawą w tym samym przebiegu jest bezwartościowe,
-bo system pod testem przestaje być tym, który dał poprzednie obserwacje.
+Nie naprawia kodu. Nie zmienia testów. Znalezisko z naprawą w tym samym
+przebiegu jest bezwartościowe, bo system pod testem przestaje być tym, który
+dał poprzednie obserwacje. W `docs/backlog/launch-2026.md` sesja zmienia
+najwyżej **jeden wiersz**, i tylko wtedy, gdy jedno znalezisko awansuje do
+kolejki (§6). Awans jest wyjątkiem, nie krokiem każdej sesji.
 
 Nie używa `mcp__claude-in-chrome`. Ten serwer steruje prawdziwą przeglądarką
 człowieka, z jego ciasteczkami i zalogowanymi kontami. Sesja QA używa wyłącznie
@@ -30,85 +32,78 @@ Sesja nie startuje, dopóki wszystkie nie są spełnione:
   commituje po każdej edycji, więc sesja przerwana w połowie nie traci zapisu;
 - `docs/qa/pokrycie.md` istnieje i ma choć jeden wiersz `[ ]`.
 
+`<obszar>` w nazwie gałęzi to zeslugowana etykieta z kolumny `Obszar`: małe
+litery, diakrytyka sprowadzona do gołej litery łacińskiej (`ł`→`l`, `ą`→`a`),
+każdy ciąg pozostałych znaków spoza `a-z0-9` zwinięty do jednego łącznika,
+łączniki z początku i końca obcięte. „A. Biuro prowadzi kursanta" daje
+`a-biuro-prowadzi-kursanta`, „Cały zakres domeny (prawo)" daje
+`caly-zakres-domeny-prawo`.
+
+## 1a. Domena
+
+Domenę wskazuje człowiek albo zadanie; bez wskazania bierz tę, dla której
+`node scripts/claude/audit-coverage.mjs --next --json` zwraca stan `[!]`
+najdłużej (najbardziej przedawnione idzie pierwsze).
+
+Dla `funkcjonalne-web` i `funkcjonalne-mobile`: reszta tego pliku stosuje się
+bez zmian, tak samo metoda narracyjna z `docs/qa/README.md` (§1–§8).
+
+Dla `design`: pomiń §2 (narracje) i §3 (dziesięć praw). Zamiast tego przejdź
+rubrykę z `docs/qa/README.md`, sekcja „Design: rubryka reguł", na każdej
+trasie z `Zasięgu` wybranego wiersza `pokrycie.md`. Kandydat na znalezisko
+niesie numer złamanej reguły (np. `[B5]`) zamiast tagu prawa `O1`–`O10`.
+
+Dla domen research-driven (`prawo`, `sklepy-mobilne`, `seo` gdy dotyczy
+wytycznych zewnętrznych): zamiast narracji, zbierz aktualne źródło (akt
+prawny, wytyczna sklepu) z datą dostępu, porównaj z żywym kodem/treścią
+produktu, zastosuj metodę adwersarza z `../backlog/analiza-rynku-2026.md`
+(druga, niezależna próba obalić twierdzenie przed wpisem do ledgera).
+
+Dla domen threshold-driven (`wydajnosc`, `higiena-zaleznosci`,
+`wiarygodnosc-testow`): uruchom pomiar/narzędzie (Lighthouse, `pnpm audit`,
+`pytest --collect-only` dla podejrzanych mocków), porównaj z progiem z
+`docs/qa/README.md`, sekcja „Domeny".
+
+We wszystkich przypadkach: cztery klasy (§4), próg dowodu i falsyfikacja (§6)
+obowiązują bez zmian. Bramki dopasuj do typu dowodu (np. F5 „odtwórz na API"
+nie ma odpowiednika dla `prawo`, pomiń ją, zaznacz w karcie „bramka nie
+dotyczy tej domeny", nie pomijaj cichym brakiem wzmianki).
+
 ## 2. Wybór obszaru
 
-Są dwa rejestry i sesja pracuje na jednym z nich:
+Jeden rejestr, `docs/qa/pokrycie.md`, kolumna `Domena` rozdziela platformy:
 
-- `docs/qa/pokrycie.md`: web, obszary `S1` do `S12`, sterowane Playwrightem;
-- `docs/qa/pokrycie-mobile.md`: aplikacja mobilna, obszary `M1` do `M11`,
-  sterowane `scripts/claude/android-drive.mjs` na emulatorze.
+- `funkcjonalne-web`: obszary `S1` do `S12`, sterowane Playwrightem;
+- `funkcjonalne-mobile`: obszary `M1` do `M12`, sterowane
+  `scripts/claude/android-drive.mjs` na emulatorze.
 
 Platformę wskazuje człowiek albo zadanie. Bez wskazania bierz **mobilny**: dwa z
 siedmiu punktów bramki G1 są mobilne i żadnego nie sprawdzono na urządzeniu.
 
-W wybranym rejestrze bierz **pierwszy wiersz `[ ]`**, idąc od góry. Kolejność w
-tych plikach jest rozstrzygnięta i nie wybiera się jej samodzielnie. Wiersz `[~]`
+W wybranej domenie bierz **pierwszy wiersz `[ ]`**, idąc od góry. Kolejność w
+rejestrze jest rozstrzygnięta i nie wybiera się jej samodzielnie. Wiersz `[~]`
 ma pierwszeństwo przed `[ ]`, jeśli poprzednia sesja skończyła się na budżecie.
 
-Rejestr mobilny dokłada własne kryteria głębokości i własną listę artefaktów
-środowiska. Przeczytaj je: metoda w `docs/qa/README.md` jest webowa w trzech
-punktach (piksele przeglądarki, ścieżka klawiaturą, konsola).
+Ta sekcja rządzi wyłącznie sesją prowadzoną przez człowieka, bez wskazanego
+obszaru. Kiedy obszar podaje `drively-qa-next` (sesja bez człowieka), jego
+wybór jest wiążący i logika „pierwszy wiersz `[ ]`" nie ma tu zastosowania:
+tamten skill pyta rejestr sam, przez `audit-coverage.mjs --next`.
+
+Domena `funkcjonalne-mobile` dokłada własne kryteria głębokości i własną listę
+artefaktów środowiska. Przeczytaj je w `docs/qa/README.md`, sekcja „Mobile:
+różnice względem weba": metoda jest webowa w trzech punktach (piksele
+przeglądarki, ścieżka klawiaturą, konsola).
 
 ## 3. Start środowiska
 
-```bash
-node scripts/claude/dev-env.mjs diagnose            # BLOCKER kończy sesję
-node scripts/claude/dev-env.mjs start --backend-only
-pnpm nx run backend:migrate
-podman compose --project-directory apps/backend -f apps/backend/docker-compose.yml \
-  run --rm backend python manage.py seed_demo_data \
-  --with-synthetic-school-data --with-synthetic-reviews
-node scripts/claude/web-e2e.mjs --serve-only --port 3001
-node scripts/claude/dev-env.mjs health              # oczekiwane HEALTH: OK
-git rev-parse --short HEAD
-```
-
-Migracje wyłącznie w postaci `pnpm nx run backend:migrate`. Skrót
-`pnpm nx migrate <projekt>` uruchamia własną komendę Nx do podbijania paczek,
-kończy się zielonym `No updates were applied` i **nie stosuje ani jednej migracji
-Django**. Sesja ruszyłaby wtedy na schemacie starszym niż kod. Pilnuje tego
-`scripts/claude/validate-skills.mjs`, więc ta pułapka nie wróci po cichu.
-
-Obie flagi seeda są potrzebne: bez `--with-synthetic-reviews` nie ma ani jednej
-opinii, więc obszar S12 nie ma na czym stanąć.
-
-**Zapisz `T0`**, czyli datę i godzinę seeda, do dziennika sesji. Cały seed jest
-względem tej chwili, więc każda data w każdym przepisie i znalezisku jest
-wyrażona jako `T0 + n dni`.
-
-Dowód, że środowisko naprawdę wstało, a nie tylko odpowiada port:
-
-```bash
-DRIVELY_WEB_URL=http://127.0.0.1:3001 \
-  pnpm exec playwright test e2e/logged-in-smoke.spec.ts --reporter=line
-```
-
-Playwright wprost, a nie `web-e2e.mjs --skip-build`: ten drugi postawiłby drugi
-serwer na losowym porcie i po drodze nadpisałby katalog `standalone`, z którego
-serwuje ten już działający.
-
-Ten spec przechodzi przez `/logowanie` do `/strona-glowna`, więc jednocześnie
-dowodzi hydratacji, żywego backendu, zaaplikowanych migracji i zaseedowanych
-kont. Czerwony smoke to problem środowiska, nie produktu: sesja się nie zaczyna,
-tylko raportuje blokadę.
-
-### Linia mobilna
-
-Sesja mobilna nie potrzebuje serwera webowego, potrzebuje emulatora i Metro:
-
-```bash
-"$LOCALAPPDATA/Android/Sdk/emulator/emulator.exe" -avd drively -no-snapshot-save -no-boot-anim &
-cd apps/mobile && pnpm exec expo start
-export MSYS_NO_PATHCONV=1
-node scripts/claude/android-drive.mjs open "/"
-node scripts/claude/android-drive.mjs texts        # dowód: ekran logowania
-```
-
-`cd apps/mobile` przed `pnpm exec` jest wiążące. `pnpm --dir apps/mobile exec`
-ustawia rozdzielczość pakietów, ale nie katalog roboczy, więc Metro startuje z
-korzeniem monorepo i odpowiada `UnableToResolveError: ./index` na każde żądanie
-bundla. Pozostałe pułapki środowiska są wypisane w `docs/qa/pokrycie-mobile.md`
-i wchodzą do bramki F3.
+Komendy obu linii, webowej i mobilnej, plus ich pułapki:
+[`references/srodowisko.md`](references/srodowisko.md). Praca nie zaczyna się,
+dopóki dowód stamtąd nie jest zielony (`HEALTH: OK` plus smoke na webie, ekran
+logowania odczytany `android-drive.mjs` na mobile); czerwony dowód to blokada
+środowiska, nie znalezisko o produkcie. Domeny bez żywego produktu (`prawo`,
+`higiena-zaleznosci`, `dokumentacja-kodu`) pomijają tę sekcję w całości.
+**Zapisz `T0`**, datę i godzinę seeda: każda data w przepisie i w znalezisku
+jest wyrażona jako `T0 + n dni`, nigdy bezwzględnie.
 
 ## 4. Praca
 
@@ -145,12 +140,16 @@ partiami po najwyżej osiem tras (ma limit tur). Zrzuty ekranu zostają w
 
 Cztery pliki, każdy o innej roli, nic w dwóch miejscach:
 
-- `docs/qa/znaleziska.md`: pełne karty, dopisywane na końcu, numeracja ciągła;
+- `docs/qa/znaleziska.md`: pełne karty, dopisywane na końcu, numeracja
+  prefiksowana domeną (`QA-DESIGN-004`), osobny licznik na domenę, prefiksy w
+  `docs/qa/README.md`, sekcja „Prefiks ID znaleziska";
 - `docs/qa/rejestr-narracji.md`: treść narracji i jej status. Realna miara
   pokrycia i jedyne, co ratuje następną sesję przed powtórzeniem tej;
-- `docs/qa/pokrycie.md`: sam status obszaru, głębokość wg kryteriów z §8 metody,
-  oraz nagłówek z licznikiem i następnym obszarem;
-- `docs/qa/sesje/<data>-<obszar>.md`: cienki raport, czyli co objęte, jakim
+- `docs/qa/pokrycie.md`: status obszaru **tej domeny**, głębokość wg
+  kryteriów z metody (§8 dla domen narracyjnych; próg mierzalny dla
+  pozostałych), `Ostatnio sprawdzone` zaktualizowane na bieżący commit i
+  dzisiejszą datę;
+- `docs/qa/sesje/<data>-<domena>-<obszar>.md`: cienki raport, czyli co objęte, jakim
   kontem, na jakim commicie, `T0`, `zgłoszone / potwierdzone` oraz **czego nie
   zdążyłem**.
 
@@ -161,9 +160,10 @@ razem ze źródłem decyzji. Bez źródła nie wchodzi.
 
 ```bash
 mcp__playwright: browser_close
-git diff --name-only main...HEAD     # MUSI zwrócić wyłącznie docs/qa/**
+git diff --name-only origin/main...HEAD   # docs/qa/** + najwyżej 1 wiersz kolejki
 node scripts/claude/required-checks.mjs --base main
-git add docs/qa && git commit -m "docs(qa): exploratory session on <area>"
+git add docs/qa                           # przy awansie także docs/backlog/launch-2026.md
+git commit -m "docs(qa): exploratory session on <area>"
 git push -u origin claude/qa-<data>-<obszar>
 node scripts/claude/check-pr-content.mjs --base main --body-file <plik>
 gh pr create --base main --head claude/qa-<data>-<obszar> --body-file <plik>
@@ -171,10 +171,15 @@ node scripts/claude/dev-env.mjs stop
 node scripts/claude/dev-env.mjs status               # dowód: 3001 closed
 ```
 
-`git diff --name-only` to jedyny twardy dowód, że sesja niczego nie naprawiła.
-Hook checkpointu robi `git add -A`, więc przypadkowe dotknięcie kodu weszłoby do
-commita po cichu. Body PR-a po polsku, bez metadanych slice'a: sesja nie realizuje
-wiersza kolejki, więc `check-pr-content.mjs` klasyfikuje ją jako PR infrastruktury.
+Diff to jedyny twardy dowód, że sesja niczego nie naprawiła. Dozwolone jest
+`docs/qa/**` oraz, przy awansie znaleziska, **jeden zmieniony wiersz**
+`docs/backlog/launch-2026.md`. Nic więcej: hook checkpointu robi `git add -A`,
+więc przypadkowe dotknięcie kodu weszłoby do commita po cichu. Ten sam zakres
+sprawdza maszynowo `scripts/claude/check-audit-pr-scope.mjs`, uruchamiany przez
+`drively-qa-next` już po wypchnięciu gałęzi. Baza to `origin/main`, nie lokalny
+`main`, bo w worktree lokalny `main` bywa zastany. Body PR-a po polsku, bez
+metadanych slice'a: sesja nie realizuje wiersza kolejki, więc
+`check-pr-content.mjs` klasyfikuje ją jako PR infrastruktury.
 
 ## Guardrails
 

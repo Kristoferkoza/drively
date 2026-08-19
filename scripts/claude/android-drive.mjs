@@ -25,8 +25,9 @@ import { fileURLToPath } from "node:url";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-// Setup lives in the memory note and in docs/qa/pokrycie-mobile.md; both point
-// at %LOCALAPPDATA%\Android\Sdk because the SDK went in per-user, without admin.
+// Setup lives in the memory note and in docs/qa/README.md, section "Mobile:
+// różnice względem weba"; both point at %LOCALAPPDATA%\Android\Sdk because the
+// SDK went in per-user, without admin.
 const SDK = process.env.ANDROID_HOME
   || path.join(process.env.LOCALAPPDATA ?? "", "Android", "Sdk");
 const ADB = process.platform === "win32"
