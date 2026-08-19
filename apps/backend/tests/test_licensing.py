@@ -29,6 +29,17 @@ def test_category_b_uses_2026_minimum_age_and_three_month_course_window():
     assert eligibility["status"] == "CAN_START_WITH_GUARDIAN_CONSENT"
 
 
+def test_category_b_underage_restriction_note_covers_the_chaperone_and_transport_bans():
+    # art. 8a(1)(2) requires a chaperone passenger for the first 6 months, and
+    # art. 91(5) bans carrying minors without one and commercial transport -
+    # the original note only mentioned the territorial restriction.
+    category = LicenseCategory.objects.get(code="B")
+
+    assert "6 miesięcy" in category.underage_restriction_note
+    assert "art. 91 ust. 5" in category.underage_restriction_note
+    assert len(category.underage_restriction_note) <= 255
+
+
 def test_category_a_can_use_lower_age_when_a2_has_been_held_for_two_years():
     category = LicenseCategory.objects.get(code="A")
     client = APIClient()

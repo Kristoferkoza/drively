@@ -6,30 +6,35 @@ import {
     getProbationSchedule,
 } from '@/app/(dashboard)/strefa-kierowcy/po-zdaniu/okres-probny/lib/probationSchedule';
 
-const base = { issueDate: '', isB17: false, birthDate: '' };
+const base = {
+    startDate: '',
+    hasTemporaryELicense: false,
+    isB17: false,
+    birthDate: '',
+};
 
 describe('getProbationSchedule', () => {
-    it('returns EMPTY when the issue date is missing', () => {
+    it('returns EMPTY when the start date is missing', () => {
         assert.deepEqual(getProbationSchedule(base), { status: 'EMPTY' });
     });
 
     it('returns EMPTY for a malformed date string', () => {
         assert.deepEqual(
-            getProbationSchedule({ ...base, issueDate: '03.09.2026' }),
+            getProbationSchedule({ ...base, startDate: '03.09.2026' }),
             { status: 'EMPTY' },
         );
     });
 
     it('returns EMPTY for a calendar-invalid date', () => {
         assert.deepEqual(
-            getProbationSchedule({ ...base, issueDate: '2026-13-45' }),
+            getProbationSchedule({ ...base, startDate: '2026-13-45' }),
             { status: 'EMPTY' },
         );
     });
 
     it('does not cover a licence issued before the law start', () => {
         assert.deepEqual(
-            getProbationSchedule({ ...base, issueDate: '2026-09-02' }),
+            getProbationSchedule({ ...base, startDate: '2026-09-02' }),
             { status: 'NOT_COVERED' },
         );
     });
@@ -37,7 +42,7 @@ describe('getProbationSchedule', () => {
     it('covers a licence issued exactly on the law start day', () => {
         const result = getProbationSchedule({
             ...base,
-            issueDate: PROBATION_LAW_START,
+            startDate: PROBATION_LAW_START,
         });
         assert.equal(result.status, 'COVERED');
     });
@@ -45,13 +50,15 @@ describe('getProbationSchedule', () => {
     it('counts a one-year points window and a 2-year period in the standard case', () => {
         const result = getProbationSchedule({
             ...base,
-            issueDate: '2026-10-15',
+            startDate: '2026-10-15',
         });
         assert.deepEqual(result, {
             status: 'COVERED',
             probationStart: '2026-10-15',
             pointsWindowEnd: '2027-10-15',
-            b17RestrictionsEnd: null,
+            pointsWindowApproximated: false,
+            b17TerritorialRestrictionEnd: null,
+            b17ChaperoneRequirementEnd: null,
             probationEnd: '2028-10-15',
             endCappedByBirthday: false,
             b17WithoutBirthDate: false,
@@ -61,7 +68,7 @@ describe('getProbationSchedule', () => {
     it('handles a leap year (issued on 29 Feb)', () => {
         const result = getProbationSchedule({
             ...base,
-            issueDate: '2028-02-29',
+            startDate: '2028-02-29',
         });
         assert.equal(result.status, 'COVERED');
         if (result.status === 'COVERED') {
@@ -70,26 +77,57 @@ describe('getProbationSchedule', () => {
         }
     });
 
-    it('B17: restrictions end on the 18th birthday and the period end is capped at the 20th birthday', () => {
-        // Przy B17 cap 20. urodzin zawsze wypada przed uplywem 3 lat od
-        // wydania, wiec 3 pelne lata zdarzaja sie tylko bez daty urodzenia.
+    it('marks the points window as approximated for a temporary e-licence', () => {
         const result = getProbationSchedule({
-            issueDate: '2027-07-01',
+            ...base,
+            startDate: '2026-10-15',
+            hasTemporaryELicense: true,
+        });
+        assert.equal(result.status, 'COVERED');
+        if (result.status === 'COVERED') {
+            assert.equal(result.pointsWindowApproximated, true);
+            assert.equal(result.probationStart, '2026-10-15');
+        }
+    });
+
+    it('B17: chaperone window (6 months) ends before the territorial window (18th birthday)', () => {
+        const result = getProbationSchedule({
+            startDate: '2027-07-01',
+            hasTemporaryELicense: false,
             isB17: true,
             birthDate: '2010-06-15',
         });
         assert.equal(result.status, 'COVERED');
         if (result.status === 'COVERED') {
-            assert.equal(result.b17RestrictionsEnd, '2028-06-15');
+            assert.equal(result.b17ChaperoneRequirementEnd, '2028-01-01');
+            assert.equal(result.b17TerritorialRestrictionEnd, '2028-06-15');
             assert.equal(result.probationEnd, '2030-06-15');
             assert.equal(result.endCappedByBirthday, true);
             assert.equal(result.b17WithoutBirthDate, false);
         }
     });
 
+    it('B17: chaperone window is capped by the 18th birthday when that comes first', () => {
+        // Issued 3 months before the 18th birthday: 6 months from issue
+        // would fall after the birthday, so the chaperone requirement ends
+        // earlier, on the birthday itself.
+        const result = getProbationSchedule({
+            startDate: '2027-07-01',
+            hasTemporaryELicense: false,
+            isB17: true,
+            birthDate: '2009-10-01',
+        });
+        assert.equal(result.status, 'COVERED');
+        if (result.status === 'COVERED') {
+            assert.equal(result.b17TerritorialRestrictionEnd, '2027-10-01');
+            assert.equal(result.b17ChaperoneRequirementEnd, '2027-10-01');
+        }
+    });
+
     it('B17 without a birth date: 3 years and the b17WithoutBirthDate flag', () => {
         const result = getProbationSchedule({
-            issueDate: '2027-07-01',
+            startDate: '2027-07-01',
+            hasTemporaryELicense: false,
             isB17: true,
             birthDate: '',
         });
@@ -98,36 +136,41 @@ describe('getProbationSchedule', () => {
             assert.equal(result.probationEnd, '2030-07-01');
             assert.equal(result.endCappedByBirthday, false);
             assert.equal(result.b17WithoutBirthDate, true);
-            assert.equal(result.b17RestrictionsEnd, null);
+            assert.equal(result.b17TerritorialRestrictionEnd, null);
+            assert.equal(result.b17ChaperoneRequirementEnd, null);
         }
     });
 
-    it('B17 treats a birth date later than the issue date as missing', () => {
+    it('B17 treats a birth date later than the start date as missing', () => {
         const result = getProbationSchedule({
-            issueDate: '2027-07-01',
+            startDate: '2027-07-01',
+            hasTemporaryELicense: false,
             isB17: true,
             birthDate: '2030-01-01',
         });
         assert.equal(result.status, 'COVERED');
         if (result.status === 'COVERED') {
             assert.equal(result.b17WithoutBirthDate, true);
-            assert.equal(result.b17RestrictionsEnd, null);
+            assert.equal(result.b17TerritorialRestrictionEnd, null);
+            assert.equal(result.b17ChaperoneRequirementEnd, null);
             assert.equal(result.probationEnd, '2030-07-01');
         }
     });
 
-    it('B17 treats a junk birth date (18th birthday before the issue date) as missing', () => {
-        // Osoba 27-letnia nie moze miec prawa jazdy w trybie B17, wiec taka
-        // data urodzenia jest niespojna z isB17 i jest ignorowana.
+    it('B17 treats a junk birth date (18th birthday before the start date) as missing', () => {
+        // A 27-year-old cannot hold a B17 licence, so this birth date is
+        // inconsistent with isB17 and gets ignored.
         const result = getProbationSchedule({
-            issueDate: '2027-07-01',
+            startDate: '2027-07-01',
+            hasTemporaryELicense: false,
             isB17: true,
             birthDate: '2000-01-01',
         });
         assert.equal(result.status, 'COVERED');
         if (result.status === 'COVERED') {
             assert.equal(result.b17WithoutBirthDate, true);
-            assert.equal(result.b17RestrictionsEnd, null);
+            assert.equal(result.b17TerritorialRestrictionEnd, null);
+            assert.equal(result.b17ChaperoneRequirementEnd, null);
             assert.equal(result.probationEnd, '2030-07-01');
             assert.equal(result.endCappedByBirthday, false);
         }
@@ -135,22 +178,23 @@ describe('getProbationSchedule', () => {
 
     it('B17 treats a calendar-invalid birth date as missing', () => {
         const result = getProbationSchedule({
-            issueDate: '2027-07-01',
+            startDate: '2027-07-01',
+            hasTemporaryELicense: false,
             isB17: true,
             birthDate: '2026-13-45',
         });
         assert.equal(result.status, 'COVERED');
         if (result.status === 'COVERED') {
             assert.equal(result.b17WithoutBirthDate, true);
-            assert.equal(result.b17RestrictionsEnd, null);
+            assert.equal(result.b17TerritorialRestrictionEnd, null);
             assert.equal(result.probationEnd, '2030-07-01');
         }
     });
 
-    it('handles a future issue date normally', () => {
+    it('handles a future start date normally', () => {
         const result = getProbationSchedule({
             ...base,
-            issueDate: '2030-01-10',
+            startDate: '2030-01-10',
         });
         assert.equal(result.status, 'COVERED');
         if (result.status === 'COVERED') {

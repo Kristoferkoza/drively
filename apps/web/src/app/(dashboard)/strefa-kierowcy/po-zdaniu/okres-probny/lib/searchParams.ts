@@ -5,6 +5,7 @@ import { parseAsBoolean, parseAsString } from 'nuqs';
 // on the client side.
 export const probationCalculatorParams = {
     wydane: parseAsString.withDefault(''),
+    tymczasowe: parseAsBoolean.withDefault(false),
     b17: parseAsBoolean.withDefault(false),
     urodzony: parseAsString.withDefault(''),
 };

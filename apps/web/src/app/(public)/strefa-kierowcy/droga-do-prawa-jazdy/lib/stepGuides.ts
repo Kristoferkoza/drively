@@ -282,8 +282,8 @@ export const learnerJourneyStepGuides: LearnerJourneyStepGuide[] = [
             ],
         },
         tips: [
-            'Prawo jazdy jest wydawane bezterminowo tylko w części kategorii; dla wielu z nich ma datę ważności powiązaną z badaniami. Sprawdź swoją datę od razu przy odbiorze.',
-            'Naklejka „młody kierowca" i ograniczenia okresu próbnego to dwie różne rzeczy. Nie zakładaj, że brak naklejki oznacza brak obowiązków.',
+            'Pierwsze prawo jazdy kat. B nie jest wydawane na standardowe 15 lat: dostajesz je tylko na czas okresu próbnego (2 lata, 3 lata przy B17). Po jego zakończeniu trzeba wystąpić o nowy dokument i zapłacić za kolejny blankiet.',
+            'Żadna naklejka ani listek nie są dziś wymagane: to przepis z nowelizacji 2018 r., który nigdy nie wszedł w życie. Ograniczenia okresu próbnego obowiązują niezależnie od tego, czy coś naklejasz na aucie.',
             'Pierwszy mandat w okresie próbnym waży więcej niż później: przy poważniejszych naruszeniach okres się wydłuża albo uprawnienia są cofane.',
         ],
     },

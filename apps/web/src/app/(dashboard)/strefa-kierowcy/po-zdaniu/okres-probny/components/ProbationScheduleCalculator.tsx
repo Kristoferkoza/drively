@@ -25,7 +25,8 @@ import { probationCalculatorParams } from '../lib/searchParams';
 
 const calculatorSchema = z
     .object({
-        issueDate: z.string(),
+        startDate: z.string(),
+        hasTemporaryELicense: z.boolean(),
         isB17: z.boolean(),
         birthDate: z.string(),
     })
@@ -33,14 +34,14 @@ const calculatorSchema = z
         if (
             value.isB17 &&
             value.birthDate !== '' &&
-            value.issueDate !== '' &&
-            value.birthDate >= value.issueDate
+            value.startDate !== '' &&
+            value.birthDate >= value.startDate
         ) {
             ctx.addIssue({
                 code: 'custom',
                 path: ['birthDate'],
                 message:
-                    'Data urodzenia musi być wcześniejsza niż data wydania prawa jazdy.',
+                    'Data urodzenia musi być wcześniejsza niż podana data.',
             });
         }
     });
@@ -60,14 +61,16 @@ export const ProbationScheduleCalculator = () => {
         resolver: zodResolver(calculatorSchema),
         mode: 'onChange',
         defaultValues: {
-            issueDate: params.wydane,
+            startDate: params.wydane,
+            hasTemporaryELicense: params.tymczasowe,
             isB17: params.b17,
             birthDate: params.urodzony,
         },
     });
 
     const values = useWatch({ control: form.control });
-    const issueDate = values.issueDate ?? '';
+    const startDate = values.startDate ?? '';
+    const hasTemporaryELicense = values.hasTemporaryELicense ?? false;
     const isB17 = values.isB17 ?? false;
     const birthDate = values.birthDate ?? '';
 
@@ -75,20 +78,22 @@ export const ProbationScheduleCalculator = () => {
     // calculator does not clutter the query string.
     useEffect(() => {
         void setParams({
-            wydane: issueDate || null,
+            wydane: startDate || null,
+            tymczasowe: hasTemporaryELicense || null,
             b17: isB17 || null,
             urodzony: (isB17 && birthDate) || null,
         });
-    }, [setParams, issueDate, isB17, birthDate]);
+    }, [setParams, startDate, hasTemporaryELicense, isB17, birthDate]);
 
     const schedule = useMemo(
         () =>
             getProbationSchedule({
-                issueDate,
+                startDate,
+                hasTemporaryELicense,
                 isB17,
                 birthDate,
             }),
-        [issueDate, isB17, birthDate],
+        [startDate, hasTemporaryELicense, isB17, birthDate],
     );
 
     const todayIso = formatISO(new Date(), { representation: 'date' });
@@ -99,23 +104,36 @@ export const ProbationScheduleCalculator = () => {
                   {
                       label: 'Start okresu próbnego',
                       date: schedule.probationStart,
-                      description: 'dzień wydania prawa jazdy',
+                      description: hasTemporaryELicense
+                          ? 'dzień zdania egzaminu państwowego (tymczasowe prawo jazdy w mObywatelu)'
+                          : 'dzień wydania prawa jazdy',
                   },
-                  ...(schedule.b17RestrictionsEnd
+                  ...(schedule.b17ChaperoneRequirementEnd
                       ? [
                             {
-                                label: '18. urodziny - koniec ograniczeń B17',
-                                date: schedule.b17RestrictionsEnd,
+                                label: 'Koniec obowiązku pasażera-opiekuna (B17)',
+                                date: schedule.b17ChaperoneRequirementEnd,
                                 description:
-                                    'do tego dnia m.in. jazda tylko po Polsce i ograniczenia przewozowe',
+                                    '6 miesięcy od uzyskania prawa jazdy: z przodu musi siedzieć pasażer spełniający warunki opiekuna (art. 8a ust. 1 pkt 2 i ust. 2)',
+                            },
+                        ]
+                      : []),
+                  ...(schedule.b17TerritorialRestrictionEnd
+                      ? [
+                            {
+                                label: '18. urodziny - koniec ograniczenia terytorialnego (B17)',
+                                date: schedule.b17TerritorialRestrictionEnd,
+                                description:
+                                    'do tego dnia jazda tylko na terytorium Polski (art. 8a ust. 1 pkt 1)',
                             },
                         ]
                       : []),
                   {
                       label: 'Koniec surowego okna punktowego',
                       date: schedule.pointsWindowEnd,
-                      description:
-                          'pierwszy rok od wydania: powyżej 20 punktów oznacza cofnięcie uprawnień',
+                      description: schedule.pointsWindowApproximated
+                          ? 'pierwszy rok od wydania dokumentu, powyżej 20 punktów oznacza cofnięcie uprawnień - liczony tu od dnia egzaminu, bo dokument jeszcze nie ma daty wydania; po odbiorze dokumentu sprawdź go ponownie'
+                          : 'pierwszy rok od wydania: powyżej 20 punktów oznacza cofnięcie uprawnień',
                   },
                   {
                       label: 'Koniec okresu próbnego',
@@ -146,7 +164,9 @@ export const ProbationScheduleCalculator = () => {
                 <p className="text-muted-foreground text-sm">
                     Podaj datę wydania prawa jazdy (może być planowana), a
                     zobaczysz, do kiedy obowiązują Cię poszczególne
-                    ograniczenia.
+                    ograniczenia. Masz tymczasowe elektroniczne prawo jazdy w
+                    mObywatelu? Podaj zamiast tego datę zdania egzaminu, bo od
+                    niej liczy się Twój okres próbny.
                 </p>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -156,11 +176,25 @@ export const ProbationScheduleCalculator = () => {
                         className="space-y-4"
                         onSubmit={(event) => event.preventDefault()}
                     >
+                        <CheckboxFormField
+                            control={form.control}
+                            name="hasTemporaryELicense"
+                            label="Mam tymczasowe elektroniczne prawo jazdy (mObywatel)"
+                        />
                         <div className="grid gap-4 sm:grid-cols-2">
                             <DateFieldFormField
                                 control={form.control}
-                                name="issueDate"
-                                label="Data wydania prawa jazdy"
+                                name="startDate"
+                                label={
+                                    hasTemporaryELicense
+                                        ? 'Data zdania egzaminu państwowego'
+                                        : 'Data wydania prawa jazdy'
+                                }
+                                description={
+                                    hasTemporaryELicense
+                                        ? 'Okno punktowe (20 punktów) będzie mimo to liczone od faktycznej daty wydania dokumentu - sprawdź je ponownie, gdy je odbierzesz.'
+                                        : undefined
+                                }
                             />
                             {isB17 && (
                                 <DateFieldFormField
@@ -181,8 +215,9 @@ export const ProbationScheduleCalculator = () => {
 
                 {schedule.status === 'EMPTY' && (
                     <p className="text-muted-foreground text-sm">
-                        Uzupełnij datę wydania prawa jazdy, żeby zobaczyć swój
-                        harmonogram.
+                        {hasTemporaryELicense
+                            ? 'Uzupełnij datę zdania egzaminu, żeby zobaczyć swój harmonogram.'
+                            : 'Uzupełnij datę wydania prawa jazdy, żeby zobaczyć swój harmonogram.'}
                     </p>
                 )}
 
