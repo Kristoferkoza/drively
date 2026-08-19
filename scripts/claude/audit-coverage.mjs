@@ -9,7 +9,7 @@
 // Usage:
 //   node scripts/claude/audit-coverage.mjs [--file <path>] [--json]
 //   node scripts/claude/audit-coverage.mjs --refresh [--json]
-//   node scripts/claude/audit-coverage.mjs --next [--domain <slug>] [--json]
+//   node scripts/claude/audit-coverage.mjs --next [--domain <slug>] [--count <n>] [--json]
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -111,6 +111,15 @@ const STATE_RANK = { "[!]": 0, "[ ]": 1, "[~]": 2, "[#]": 3, "[-]": 4 };
 // does, by design: see the file header). "[~]" (shallow) always stays
 // selectable: partial coverage is still work to do, drifted or not.
 export function selectNext(rows, { domain, drifted = new Set() } = {}) {
+  return selectNextBatch(rows, { domain, drifted, count: 1 })[0] ?? null;
+}
+
+// For parallel dispatch (drively-qa-parallel): up to `count` rows, same rank
+// as selectNext, each a distinct row (distinct obszar) since the candidate
+// list itself has no duplicates. Two rows for the same domain can both be
+// picked, since a batch's parallelism axis is "distinct obszar", not
+// "distinct domain"; the caller decides whether to prefer domain diversity.
+export function selectNextBatch(rows, { domain, drifted = new Set(), count = 1 } = {}) {
   const isDrifted = (row) => drifted.has(row.line);
   const candidates = rows.filter((row) => {
     if (row.stan === "[-]") return false;
@@ -119,7 +128,7 @@ export function selectNext(rows, { domain, drifted = new Set() } = {}) {
   });
   const effectiveRank = (row) => STATE_RANK[isDrifted(row) ? "[!]" : row.stan];
   candidates.sort((a, b) => effectiveRank(a) - effectiveRank(b) || a.line - b.line);
-  return candidates[0] ?? null;
+  return candidates.slice(0, count);
 }
 
 function latestCommitForPaths(paths) {
@@ -144,14 +153,33 @@ function runRefresh(rows, args) {
 function runNext(rows, args) {
   const domainIndex = args.indexOf("--domain");
   const domain = domainIndex >= 0 ? args[domainIndex + 1] : undefined;
+  const countIndex = args.indexOf("--count");
+  const count = countIndex >= 0 ? Number(args[countIndex + 1]) : 1;
+  if (!Number.isInteger(count) || count < 1) {
+    console.error("--count must be a positive integer.");
+    process.exitCode = 1;
+    return;
+  }
   const drift = computeDrift(rows, { latestCommitForPaths, today: () => new Date() });
-  const next = selectNext(rows, { domain, drifted: new Set(drift.map((row) => row.line)) });
-  if (!next) {
+  const batch = selectNextBatch(rows, { domain, drifted: new Set(drift.map((row) => row.line)), count });
+  if (!batch.length) {
     console.error("Nothing selectable: no row matches (or the domain does not exist).");
     process.exitCode = 3;
     return;
   }
-  console.log(args.includes("--json") ? JSON.stringify(next, null, 2) : `${next.domena} / ${next.obszar}`);
+  if (count === 1) {
+    const [next] = batch;
+    console.log(args.includes("--json") ? JSON.stringify(next, null, 2) : `${next.domena} / ${next.obszar}`);
+    return;
+  }
+  if (args.includes("--json")) {
+    console.log(JSON.stringify(batch, null, 2));
+  } else {
+    for (const row of batch) console.log(`${row.domena} / ${row.obszar}`);
+  }
+  if (batch.length < count) {
+    console.error(`Only ${batch.length} of the requested ${count} obszary were selectable.`);
+  }
 }
 
 function main() {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { parseCoverage, computeDrift, selectNext, assertEveryRowParsed } from "./audit-coverage.mjs";
+import { parseCoverage, computeDrift, selectNext, selectNextBatch, assertEveryRowParsed } from "./audit-coverage.mjs";
 
 let failed = 0;
 function check(name, ok, detail = "") {
@@ -108,6 +108,41 @@ const driftRows = parseCoverage(table(
 ));
 next = selectNext(driftRows, { domain: "design", drifted: new Set([driftRows[0].line]) });
 check("selectNext treats a drifted [#] row as higher priority than an undrifted [~] row", next?.obszar === "A", JSON.stringify(next));
+
+// selectNextBatch: same ranking as selectNext, but returns up to `count`
+// distinct rows instead of one, for parallel dispatch (drively-qa-parallel).
+const batchRows = parseCoverage(table(
+  row({ domena: "design", obszar: "A", stan: "[#]" }),
+  row({ domena: "design", obszar: "B", stan: "[ ]" }),
+  row({ domena: "bezpieczenstwo", obszar: "C", stan: "[ ]" }),
+  row({ domena: "wydajnosc", obszar: "D", stan: "[~]" }),
+));
+let batch = selectNextBatch(batchRows, { count: 2 });
+check(
+  "selectNextBatch returns the top 2 across domains, ranked the same as selectNext",
+  batch.length === 2 && batch[0].obszar === "B" && batch[1].obszar === "C",
+  JSON.stringify(batch),
+);
+
+batch = selectNextBatch(batchRows, { count: 10 });
+check(
+  "selectNextBatch returns fewer than requested when the registry runs out, never pads",
+  batch.length === 3,
+  JSON.stringify(batch),
+);
+
+batch = selectNextBatch(batchRows, { domain: "design", count: 5 });
+check(
+  "selectNextBatch respects --domain the same as selectNext",
+  batch.length === 1 && batch[0].obszar === "B",
+  JSON.stringify(batch),
+);
+
+check("selectNextBatch with count 1 matches selectNext", (() => {
+  const a = selectNext(batchRows, {});
+  const [b] = selectNextBatch(batchRows, { count: 1 });
+  return a?.line === b?.line;
+})());
 
 // assertEveryRowParsed: a data-shaped line without exactly 7 cells is dropped
 // by parseCoverage, so the CLI has to refuse rather than answer on a partial

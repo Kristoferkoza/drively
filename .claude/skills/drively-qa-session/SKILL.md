@@ -41,33 +41,10 @@ każdy ciąg pozostałych znaków spoza `a-z0-9` zwinięty do jednego łącznika
 
 ## 1a. Domena
 
-Domenę wskazuje człowiek albo zadanie; bez wskazania bierz tę, dla której
-`node scripts/claude/audit-coverage.mjs --next --json` zwraca stan `[!]`
-najdłużej (najbardziej przedawnione idzie pierwsze).
-
-Dla `funkcjonalne-web` i `funkcjonalne-mobile`: reszta tego pliku stosuje się
-bez zmian, tak samo metoda narracyjna z `docs/qa/README.md` (§1–§8).
-
-Dla `design`: pomiń §2 (narracje) i §3 (dziesięć praw). Zamiast tego przejdź
-rubrykę z `docs/qa/README.md`, sekcja „Design: rubryka reguł", na każdej
-trasie z `Zasięgu` wybranego wiersza `pokrycie.md`. Kandydat na znalezisko
-niesie numer złamanej reguły (np. `[B5]`) zamiast tagu prawa `O1`–`O10`.
-
-Dla domen research-driven (`prawo`, `sklepy-mobilne`, `seo` gdy dotyczy
-wytycznych zewnętrznych): zamiast narracji, zbierz aktualne źródło (akt
-prawny, wytyczna sklepu) z datą dostępu, porównaj z żywym kodem/treścią
-produktu, zastosuj metodę adwersarza z `../backlog/analiza-rynku-2026.md`
-(druga, niezależna próba obalić twierdzenie przed wpisem do ledgera).
-
-Dla domen threshold-driven (`wydajnosc`, `higiena-zaleznosci`,
-`wiarygodnosc-testow`): uruchom pomiar/narzędzie (Lighthouse, `pnpm audit`,
-`pytest --collect-only` dla podejrzanych mocków), porównaj z progiem z
-`docs/qa/README.md`, sekcja „Domeny".
-
-We wszystkich przypadkach: cztery klasy (§4), próg dowodu i falsyfikacja (§6)
-obowiązują bez zmian. Bramki dopasuj do typu dowodu (np. F5 „odtwórz na API"
-nie ma odpowiednika dla `prawo`, pomiń ją, zaznacz w karcie „bramka nie
-dotyczy tej domeny", nie pomijaj cichym brakiem wzmianki).
+Jak metoda się dopasowuje do domeny inne niż `funkcjonalne-web`/`-mobile`
+(`design`, badawczo-adwersaryjne, progowe): przeczytaj
+[`references/domeny.md`](references/domeny.md) przed §2. Cztery klasy (§4),
+próg dowodu i falsyfikacja (§6) obowiązują bez zmian we wszystkich domenach.
 
 ## 2. Wybór obszaru
 
@@ -107,28 +84,39 @@ jest wyrażona jako `T0 + n dni`, nigdy bezwzględnie.
 
 ## 4. Praca
 
-Kolejność jest wiążąca (`docs/qa/README.md` §1):
+Kolejność jest wiążąca (`docs/qa/README.md` §1). Od 2026-08-19 sesja pisze
+wyłącznie do swojego pliku `docs/qa/sesje/<data>-<domena>-<obszar>.md`
+(format: `docs/qa/README.md`, sekcja „Format pliku sesji"); żaden z poniższych
+punktów nie dopisuje już bezpośrednio do `rejestr-narracji.md` ani
+`znaleziska.md`.
 
 0. **Weź niedokończone.** Wiersze `⬜` i `🔎` dla tego obszaru z
-   `docs/qa/rejestr-narracji.md` idą pierwsze: koszt ich wymyślenia jest już
-   zapłacony. Dopiero gdy się skończą, generujesz własne.
+   `docs/qa/rejestr-narracji.md` **i** z każdego jeszcze nieskonsolidowanego
+   `docs/qa/sesje/*-<domena>-<obszar-slug>.md` (brak nagłówka
+   `**Konsolidacja:**` wypełnionego datą) idą pierwsze: koszt ich wymyślenia
+   jest już zapłacony. Skopiuj ich treść do sekcji „Wpisy rejestru narracji"
+   własnego pliku, zachowując tekst dosłownie; numerację `N…` kontynuuj lokalnie
+   od tego pliku. Dopiero gdy się skończą, generujesz własne.
 1. **Wygeneruj 25 do 30 narracji** dla obszaru z pięciu źródeł, zanim przeczytasz
    kod albo dokumentację tego obszaru. Każda przechodzi filtr trzech zdań.
-   **Dopisz je do `docs/qa/rejestr-narracji.md` przed pierwszym testem**, ze
-   statusem `⬜`.
+   **Dopisz je do sekcji „Wpisy rejestru narracji" własnego pliku sesji przed
+   pierwszym testem**, ze statusem `⬜`.
 2. **Testuj po jednej.** Stan buduj najtańszym poziomem drabiny, który wystarcza.
    Każdy zapis z poziomu 3 idzie najpierw do `.claude/runtime/qa/<sesja>/db-writes.log`,
    potem do bazy, a stan potwierdzasz przez produkt (reguła R3). Po teście
-   zmieniasz w rejestrze **sam status**, nigdy treść narracji.
+   zmieniasz we własnym pliku sesji **sam status**, nigdy treść narracji.
 3. **Kandydat na znalezisko** dostaje tag prawa z O1 do O10, przechodzi kontrolę
-   duplikatu w `znaleziska.md` (szukaj po objawie, nie po swoim sformułowaniu) i
-   sześć bramek falsyfikacji. **F1 i F5 robisz sam**: F1 resetuje szkołę demo, na
+   duplikatu w `znaleziska.md` **oraz w każdym nieskonsolidowanym pliku sesji tej
+   domeny** (szukaj po objawie, nie po swoim sformułowaniu) i sześć bramek
+   falsyfikacji. **F1 i F5 robisz sam**: F1 resetuje szkołę demo, na
    której stoją pozostałe narracje sesji, a F5 potrzebuje tokenu i powłoki. F2,
    F3, F4 i F6 zlecasz subagentowi, dając mu **wyłącznie kartę: przepis,
    obserwację i oczekiwanie**. Narracja i hipoteza zostają u Ciebie, inaczej
    próba obalenia jest skażona.
-4. **Zapisuj natychmiast** po falsyfikacji, w trybie dopisywania. Utrata kontekstu
-   nie może kosztować znaleziska.
+4. **Zapisuj natychmiast** po falsyfikacji, w trybie dopisywania do sekcji
+   „Karty znalezisk" własnego pliku sesji, z **tymczasowym** ID
+   (`QA-<PREFIKS>-#1`, `#2`, …, rosnące lokalnie w tym pliku; konsolidacja
+   przydzieli prawdziwy numer). Utrata kontekstu nie może kosztować znaleziska.
 
 Delegacja: `drively-scout` zwraca `plik:linia`, nigdy całe pliki.
 `drively-browser-reviewer` odtwarza kroki i zwraca **czystą obserwację bez ocen**,
@@ -138,31 +126,24 @@ partiami po najwyżej osiem tras (ma limit tur). Zrzuty ekranu zostają w
 
 ## 5. Zapis
 
-Cztery pliki, każdy o innej roli, nic w dwóch miejscach:
-
-- `docs/qa/znaleziska.md`: pełne karty, dopisywane na końcu, numeracja
-  prefiksowana domeną (`QA-DESIGN-004`), osobny licznik na domenę, prefiksy w
-  `docs/qa/README.md`, sekcja „Prefiks ID znaleziska";
-- `docs/qa/rejestr-narracji.md`: treść narracji i jej status. Realna miara
-  pokrycia i jedyne, co ratuje następną sesję przed powtórzeniem tej;
-- `docs/qa/pokrycie.md`: status obszaru **tej domeny**, głębokość wg
-  kryteriów z metody (§8 dla domen narracyjnych; próg mierzalny dla
-  pozostałych), `Ostatnio sprawdzone` zaktualizowane na bieżący commit i
-  dzisiejszą datę;
-- `docs/qa/sesje/<data>-<domena>-<obszar>.md`: cienki raport, czyli co objęte, jakim
-  kontem, na jakim commicie, `T0`, `zgłoszone / potwierdzone` oraz **czego nie
-  zdążyłem**.
-
-Nowa świadoma nieobecność, odkryta w trakcie, idzie do `docs/qa/poza-zakresem.md`
-razem ze źródłem decyzji. Bez źródła nie wchodzi.
+Jeden plik, który ta sesja edytuje: `docs/qa/sesje/<data>-<domena>-<obszar>.md`,
+w formacie ze `docs/qa/README.md`, sekcja „Format pliku sesji". Wszystko, co
+wcześniej szło do czterech osobnych plików, idzie teraz do sekcji tego jednego:
+karty znalezisk (ID tymczasowe), wpisy rejestru narracji i ich status, delta
+wiersza pokrycia (nowa głębokość, `Ostatnio sprawdzone` na bieżący commit i
+dzisiejszą datę), nowe świadome nieobecności w formacie `poza-zakresem.md`, i
+cienki raport (co objęte, jakim kontem, `T0`, zgłoszone/przetrwało, czego nie
+zdążyłem). `docs/qa/znaleziska.md`, `rejestr-narracji.md`, `pokrycie.md` i
+`poza-zakresem.md` zostają nietknięte: rozdziela do nich treść wyłącznie
+konsolidacja (`drively-qa-consolidate`), nigdy ta sesja.
 
 ## 6. Koniec
 
 ```bash
 mcp__playwright: browser_close
-git diff --name-only origin/main...HEAD   # docs/qa/** + najwyżej 1 wiersz kolejki
+git diff --name-only origin/main...HEAD   # dokładnie jeden plik sesji + najwyżej 1 wiersz kolejki
 node scripts/claude/required-checks.mjs --base main
-git add docs/qa                           # przy awansie także docs/backlog/launch-2026.md
+git add docs/qa/sesje                     # przy awansie także docs/backlog/launch-2026.md
 git commit -m "docs(qa): exploratory session on <area>"
 git push -u origin claude/qa-<data>-<obszar>
 node scripts/claude/check-pr-content.mjs --base main --body-file <plik>
@@ -171,15 +152,18 @@ node scripts/claude/dev-env.mjs stop
 node scripts/claude/dev-env.mjs status               # dowód: 3001 closed
 ```
 
-Diff to jedyny twardy dowód, że sesja niczego nie naprawiła. Dozwolone jest
-`docs/qa/**` oraz, przy awansie znaleziska, **jeden zmieniony wiersz**
-`docs/backlog/launch-2026.md`. Nic więcej: hook checkpointu robi `git add -A`,
-więc przypadkowe dotknięcie kodu weszłoby do commita po cichu. Ten sam zakres
-sprawdza maszynowo `scripts/claude/check-audit-pr-scope.mjs`, uruchamiany przez
-`drively-qa-next` już po wypchnięciu gałęzi. Baza to `origin/main`, nie lokalny
-`main`, bo w worktree lokalny `main` bywa zastany. Body PR-a po polsku, bez
-metadanych slice'a: sesja nie realizuje wiersza kolejki, więc
-`check-pr-content.mjs` klasyfikuje ją jako PR infrastruktury.
+Diff to jedyny twardy dowód, że sesja niczego nie naprawiła i nie zbiła się z
+inną równoległą sesją. Dozwolony jest dokładnie ten sesji własny plik
+`docs/qa/sesje/<data>-<domena>-<obszar>.md` oraz, przy awansie znaleziska,
+**jeden zmieniony wiersz** `docs/backlog/launch-2026.md`. Nic więcej, w
+szczególności żaden inny plik pod `docs/qa/`: hook checkpointu robi
+`git add -A`, więc przypadkowe dotknięcie kodu albo cudzego pliku sesji
+weszłoby do commita po cichu. Ten sam, węższy zakres sprawdza maszynowo
+`scripts/claude/check-audit-pr-scope.mjs`, uruchamiany przez `drively-qa-next`
+już po wypchnięciu gałęzi. Baza to `origin/main`, nie lokalny `main`, bo w
+worktree lokalny `main` bywa zastany. Body PR-a po polsku, bez metadanych
+slice'a: sesja nie realizuje wiersza kolejki, więc `check-pr-content.mjs`
+klasyfikuje ją jako PR infrastruktury.
 
 ## Guardrails
 

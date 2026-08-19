@@ -7,9 +7,39 @@ function check(name, ok, detail = "") {
   if (!ok) failed += 1;
 }
 
-check("accepts docs/qa/** only", checkScope(["docs/qa/znaleziska.md", "docs/qa/pokrycie.md"]).ok);
-check("accepts docs/qa/** plus launch-2026.md", checkScope(["docs/qa/znaleziska.md", "docs/backlog/launch-2026.md"]).ok);
-check("rejects a path under apps/", !checkScope(["docs/qa/znaleziska.md", "apps/web/src/app/page.tsx"]).ok);
+check(
+  "accepts exactly one docs/qa/sesje/ file",
+  checkScope(["docs/qa/sesje/2026-08-19-design-a-biuro-prowadzi-kursanta.md"]).ok,
+);
+check(
+  "accepts one docs/qa/sesje/ file plus launch-2026.md",
+  checkScope([
+    "docs/qa/sesje/2026-08-19-design-a-biuro-prowadzi-kursanta.md",
+    "docs/backlog/launch-2026.md",
+  ]).ok,
+);
+check(
+  "rejects a shared registry file touched directly",
+  !checkScope(["docs/qa/znaleziska.md"]).ok,
+);
+check(
+  "rejects pokrycie.md touched directly, even alongside a session file",
+  !checkScope([
+    "docs/qa/sesje/2026-08-19-design-a-biuro-prowadzi-kursanta.md",
+    "docs/qa/pokrycie.md",
+  ]).ok,
+);
+check(
+  "rejects two docs/qa/sesje/ files in one PR",
+  !checkScope([
+    "docs/qa/sesje/2026-08-19-design-a-biuro-prowadzi-kursanta.md",
+    "docs/qa/sesje/2026-08-19-prawo-caly-zakres-domeny-prawo.md",
+  ]).ok,
+);
+check("rejects a path under apps/", !checkScope([
+  "docs/qa/sesje/2026-08-19-design-a-biuro-prowadzi-kursanta.md",
+  "apps/web/src/app/page.tsx",
+]).ok);
 check("rejects any docs/backlog file other than launch-2026.md", !checkScope(["docs/backlog/prawo/00-spec-obowiazki-prawne.md"]).ok);
 check("rejects an empty diff as out of scope, not vacuously in scope", !checkScope([]).ok);
 

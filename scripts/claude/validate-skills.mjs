@@ -9,7 +9,7 @@ import { parseFrontmatter, splitCommaList } from "./md-frontmatter.mjs";
 
 const SKILL_ROOTS = [".claude/skills", "apps/web/.claude/skills", "apps/mobile/.claude/skills"];
 const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const TOOL_PATTERN = /^(?:(?:Agent|Bash|Edit|Glob|Grep|PowerShell|Read|Skill|WebFetch|WebSearch|Write)(?:\([^)]+\))?|mcp__[A-Za-z0-9_*-]+)$/;
+const TOOL_PATTERN = /^(?:(?:Agent|Bash|Edit|Glob|Grep|PowerShell|Read|Skill|WebFetch|WebSearch|Workflow|Write)(?:\([^)]+\))?|mcp__[A-Za-z0-9_*-]+)$/;
 const MAX_SKILL_LINES = 200;
 const MAX_REFERENCE_LINES = 300;
 const MAX_DESCRIPTION_LENGTH = 1024;
