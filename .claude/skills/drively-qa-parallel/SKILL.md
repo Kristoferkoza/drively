@@ -44,7 +44,11 @@ produktu nie potrzebują przydziału szkoły.
 Treść promptu dla każdego agenta: „Przeczytaj i wykonaj
 `.claude/skills/drively-qa-session/SKILL.md` dla domena=<domena>
 obszar=\"<obszar>\"" plus, jeśli dotyczy, „użyj szkoły demo `<slug>`
-wszędzie tam, gdzie metoda wymaga persony/konta". Agent kończy dokładnie tak,
+wszędzie tam, gdzie metoda wymaga persony/konta". Dopisz zawsze też: serwer
+`mcp__playwright` jest jeden na sesję, nie jeden na agenta batcha (dowód:
+`README.md` §7); agent prowadzi własną, izolowaną instancję Playwrighta
+(`@playwright/test`, `headless`, świeży kontekst), nigdy współdzielony
+`mcp__playwright`. Agent kończy dokładnie tak,
 jak `drively-qa-session` §6 każe: własna gałąź, własny plik sesji, własny PR,
 bez merge'a (merge tej fazy nie jest objęty żadnym wyjątkiem bez nadzoru,
 zostaje dla `drively-qa-next`-owego kroku 4. albo dla człowieka, per PR).
@@ -83,3 +87,9 @@ wewnątrz siebie (`drively-qa-consolidate` §3).
 - Rozmiar batcha, który przekracza liczbę wolnych szkół demo dla domen
   środowiskowych, jest błędem tego skilla, nie powodem do współdzielenia
   jednej szkoły między dwoma agentami.
+- `seed_demo_data --demo-school` zasila danymi wolumenowymi tylko jedną
+  szkołę (`README.md` §7): przydział „jedna szkoła demo na agenta" nie daje
+  izolacji danych, tylko izolacji zapisu. Agent bez danych w swojej szkole
+  albo pracuje wyłącznie do odczytu na tej jednej w pełni zaseedowanej
+  szkole, albo buduje stan minimalny poziomem 3 we własnej; nigdy pełnym
+  `seed_demo_data`, bo to zresetowałoby pozostałych agentów batcha.
