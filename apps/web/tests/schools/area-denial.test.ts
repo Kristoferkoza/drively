@@ -35,7 +35,7 @@ const gatedRequirements = (): { requirement: string; file: string }[] => {
     const found: { requirement: string; file: string }[] = [];
 
     for (const file of walk(PANEL)) {
-        if (!file.endsWith('.tsx')) continue;
+        if (!file.endsWith('.tsx') && !file.endsWith('.ts')) continue;
         // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `walk` above, not from input.
         const source = readFileSync(file, 'utf8');
 
@@ -67,6 +67,16 @@ const gatedRequirements = (): { requirement: string; file: string }[] => {
         // a page factory. The gate did not move out of the panel, only out of
         // the JSX, so the finder follows it rather than the copy going unused.
         for (const literal of source.matchAll(/denied:\s*'([^']+)'/g)) {
+            found.push({ requirement: literal[1], file });
+        }
+
+        // The fourth family: `SchoolAreaDenied` built directly rather than
+        // through `getSchoolAccessOrForbidden`'s options, the way the
+        // no-membership case in `lib/access.ts` does. Widening the walk to
+        // `.ts` files is what makes this one findable at all.
+        for (const literal of source.matchAll(
+            /kind:\s*'school-area-denied',\s*requirement:\s*'([^']+)'/g,
+        )) {
             found.push({ requirement: literal[1], file });
         }
     }

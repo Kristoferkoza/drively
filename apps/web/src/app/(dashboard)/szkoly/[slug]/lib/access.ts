@@ -2,6 +2,7 @@ import 'server-only';
 
 import { notFound } from 'next/navigation';
 
+import { getSchoolBySlug } from '@/app/(public)/szkoly-jazdy/lib/api';
 import { isSchoolUuidSpelling } from '@/lib/routes/school-reference';
 import {
     hasCapability,
@@ -187,8 +188,16 @@ const deniedRequirement = (
  * `notFound()` in that function is what the review of 2026-08-07 measured as 42
  * false "Nie znaleziono strony" answers against 6 proper denials: a section that
  * exists and is visible to the owner was telling everybody else the address was
- * wrong. `notFound()` stays for the two cases where it is the truth - a school
- * this account has no membership in, and the uuid spelling of an address.
+ * wrong. `notFound()` stays only for the uuid spelling of an address and for a
+ * slug that names no school at all.
+ *
+ * A slug with no membership is not automatically one of those: the same school
+ * is already public under `/szkoly-jazdy/<miasto>/<slug>` (QA-DESIGN-015), so
+ * "the account is not a member here" is a real answer, not a cover story for a
+ * missing page. `getSchoolBySlug` (the public, unauthenticated lookup the
+ * marketing pages already use) tells the two cases apart without a new
+ * endpoint: found there, the account is denied by name; not found there
+ * either, the slug never was a school and `notFound()` is the truth.
  *
  * The page renders `SchoolAreaForbidden`, which keeps the module tabs, so the
  * person can still reach the parts of the module they do have.
@@ -200,7 +209,15 @@ export const getSchoolAccessOrForbidden = async (
     if (isSchoolUuidSpelling(slug)) schoolNotFound(slug, 'uuid-spelling');
 
     const schoolDetails = await getWorkSchoolDetails(slug);
-    if (!schoolDetails) schoolNotFound(slug, 'no-membership');
+    if (!schoolDetails) {
+        const publicSchool = await getSchoolBySlug(slug);
+        if (!publicSchool) schoolNotFound(slug, 'no-membership');
+
+        return {
+            kind: 'school-area-denied',
+            requirement: 'school:no-membership',
+        };
+    }
 
     const access = buildSchoolAccess(schoolDetails);
     const requirement = deniedRequirement(access, options);

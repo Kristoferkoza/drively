@@ -267,6 +267,14 @@ const DENIALS = new Map<string, AreaDenial>([
             ask: ['canManageStudents'],
         },
     ],
+    [
+        'school:no-membership',
+        {
+            title: 'Nie masz dostępu do tej szkoły',
+            reason: 'Twoje konto nie jest przypisane do zespołu tej szkoły. Jeśli powinno tu być, poproś właściciela szkoły o dodanie.',
+            ask: [],
+        },
+    ],
 ]);
 
 const FALLBACK: AreaDenial = {
@@ -293,7 +301,8 @@ type SectionName =
     | 'tab:operations:tasks'
     | 'tab:operations:inquiries'
     | 'tab:operations:authority-reports'
-    | 'tab:operations:register';
+    | 'tab:operations:register'
+    | 'school:no-membership';
 
 export type DeniedRequirement = CapabilityName | PermissionKey | SectionName;
 
