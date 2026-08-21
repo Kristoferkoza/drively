@@ -196,6 +196,7 @@ class PaymentBillingDocumentSerializer(serializers.ModelSerializer):
     buyerName = serializers.CharField(source="buyer_name")
     buyerTaxId = serializers.CharField(source="buyer_tax_id", allow_blank=True)
     buyerEmail = serializers.EmailField(source="buyer_email", allow_blank=True)
+    sellerName = serializers.CharField(source="seller_name", allow_blank=True)
     issueDate = serializers.DateField(source="issue_date")
     saleDate = serializers.DateField(source="sale_date")
     providerReference = serializers.CharField(
@@ -204,6 +205,16 @@ class PaymentBillingDocumentSerializer(serializers.ModelSerializer):
     )
     downloadUrl = serializers.CharField(source="download_url", allow_blank=True)
     createdAt = serializers.DateTimeField(source="created_at")
+    # QA-FIN-002: the document is a working document ahead of the real
+    # invoice-with-company-data workflow (docs/backlog/finanse/00-spec-platnosci.md),
+    # so the client can say so instead of reading like a finished one.
+    demoDocument = serializers.SerializerMethodField()
+
+    def get_demoDocument(self, document) -> bool:
+        metadata = document.metadata
+        if not isinstance(metadata, dict):
+            return False
+        return bool(metadata.get("demoDocument"))
 
     class Meta:
         model = PaymentBillingDocument
@@ -217,6 +228,7 @@ class PaymentBillingDocumentSerializer(serializers.ModelSerializer):
             "buyerName",
             "buyerTaxId",
             "buyerEmail",
+            "sellerName",
             "issueDate",
             "saleDate",
             "amount",
@@ -224,6 +236,7 @@ class PaymentBillingDocumentSerializer(serializers.ModelSerializer):
             "providerReference",
             "downloadUrl",
             "createdAt",
+            "demoDocument",
         )
 
 

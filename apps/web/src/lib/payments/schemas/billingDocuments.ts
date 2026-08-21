@@ -10,6 +10,7 @@ export const paymentBillingDocumentSchema = z.object({
     buyerName: z.string().min(1),
     buyerTaxId: z.string(),
     buyerEmail: z.string(),
+    sellerName: z.string(),
     issueDate: z.string().min(1),
     saleDate: z.string().min(1),
     amount: z.number().int().nonnegative(),
@@ -17,6 +18,7 @@ export const paymentBillingDocumentSchema = z.object({
     providerReference: z.string(),
     downloadUrl: z.string(),
     createdAt: z.string().min(1),
+    demoDocument: z.boolean(),
 });
 
 export type PaymentBillingDocument = z.infer<

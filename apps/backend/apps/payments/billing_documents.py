@@ -57,6 +57,7 @@ def issue_demo_billing_document_for_session(
     )
     normalized_buyer_tax_id = buyer_tax_id.strip()
     normalized_buyer_email = buyer_email.strip() or session.user.email
+    seller_name = session.seller_account.display_name if session.seller_account else ""
     document_number = build_payment_billing_document_number(
         session=session,
         document_type=normalized_document_type,
@@ -74,6 +75,7 @@ def issue_demo_billing_document_for_session(
             "buyer_name": normalized_buyer_name,
             "buyer_tax_id": normalized_buyer_tax_id,
             "buyer_email": normalized_buyer_email,
+            "seller_name": seller_name,
             "issue_date": issue_date,
             "sale_date": sale_date,
             "amount": session.amount,

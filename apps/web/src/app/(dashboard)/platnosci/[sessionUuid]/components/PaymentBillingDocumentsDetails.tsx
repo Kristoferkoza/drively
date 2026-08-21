@@ -24,7 +24,7 @@ export const PaymentBillingDocumentsDetails = ({
         <PaymentSectionCard
             icon={ReceiptText}
             title="Dokumenty sprzedaży"
-            description="Rachunki i faktury powiązane z tą płatnością."
+            description="Potwierdzenia wpłaty i faktury powiązane z tą płatnością."
         >
             {session.billingDocuments.map((document) => (
                 <div
@@ -60,7 +60,20 @@ export const PaymentBillingDocumentsDetails = ({
                         {document.buyerTaxId
                             ? ` · NIP: ${document.buyerTaxId}`
                             : ''}
+                        {document.sellerName
+                            ? ` · Sprzedawca: ${document.sellerName}`
+                            : ''}
                     </p>
+                    {document.demoDocument && (
+                        <p className="text-muted-foreground sm:col-span-2 lg:col-span-4">
+                            Dokument roboczy: Drively wystawia go jako operator
+                            płatności
+                            {document.sellerName
+                                ? ` w imieniu szkoły ${document.sellerName}`
+                                : ''}
+                            , do czasu pełnej faktury z danymi firmowymi.
+                        </p>
+                    )}
                 </div>
             ))}
         </PaymentSectionCard>
