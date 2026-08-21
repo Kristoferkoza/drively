@@ -18,6 +18,13 @@ export const CERTIFICATE_PRINT_STYLES = `
   letter-spacing: 0.04em;
 }
 
+/* The sheet is white in both app themes (QA-DESIGN-003), so its muted text
+   must be too: the light theme's --muted-foreground value, not the darker
+   token the dark theme would otherwise substitute against this same white. */
+[data-certificate-root] .text-muted-foreground {
+  color: #4b5563;
+}
+
 @media print {
   ${buildPrintIsolation('data-certificate-root')}
 

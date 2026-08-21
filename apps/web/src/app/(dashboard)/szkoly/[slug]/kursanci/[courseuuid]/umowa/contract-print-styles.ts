@@ -11,6 +11,13 @@ export const CONTRACT_PRINT_STYLES = `
   line-height: 1.5;
 }
 
+/* The sheet is white in both app themes (QA-DESIGN-003), so its muted text
+   must be too: the light theme's --muted-foreground value, not the darker
+   token the dark theme would otherwise substitute against this same white. */
+[data-contract-root] .text-muted-foreground {
+  color: #4b5563;
+}
+
 [data-contract-root] table {
   width: 100%;
   border-collapse: collapse;

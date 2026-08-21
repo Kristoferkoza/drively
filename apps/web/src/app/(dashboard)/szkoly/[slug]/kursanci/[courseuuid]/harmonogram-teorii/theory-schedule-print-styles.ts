@@ -12,6 +12,13 @@ export const THEORY_SCHEDULE_PRINT_STYLES = `
   line-height: 1.4;
 }
 
+/* The sheet is white in both app themes (QA-DESIGN-003), so its muted text
+   must be too: the light theme's --muted-foreground value, not the darker
+   token the dark theme would otherwise substitute against this same white. */
+[data-theory-schedule-root] .text-muted-foreground {
+  color: #4b5563;
+}
+
 [data-theory-schedule-root] table {
   width: 100%;
   border-collapse: collapse;
