@@ -51,7 +51,7 @@ export const CourseNextLessonCard = ({
                     <CardTitle>Najbliższa jazda</CardTitle>
                 </IconText>
                 <CardAction>
-                    <LessonStatusBadge status={lesson.status} showIcon />
+                    <LessonStatusBadge status={lesson.status} />
                 </CardAction>
                 {isProposal && (
                     <CardDescription>

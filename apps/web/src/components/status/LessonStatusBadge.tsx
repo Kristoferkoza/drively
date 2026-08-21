@@ -18,7 +18,7 @@ export const LessonStatusBadge = ({
     status,
     compact = false,
     hideScheduled = false,
-    showIcon = false,
+    showIcon = true,
 }: LessonStatusBadgeProps) => {
     if (hideScheduled && status === 'scheduled') {
         return null;
