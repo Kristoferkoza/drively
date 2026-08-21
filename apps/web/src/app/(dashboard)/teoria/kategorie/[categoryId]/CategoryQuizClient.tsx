@@ -126,9 +126,7 @@ export const CategoryQuizClient = ({
                     </Badge>
                     <Badge showIcon={false}>{currentQuestion.points} pkt</Badge>
                     {currentQuestion.topic && (
-                        <Badge variant="pending">
-                            {currentQuestion.topic}
-                        </Badge>
+                        <Badge variant="pending">{currentQuestion.topic}</Badge>
                     )}
                 </>
             }

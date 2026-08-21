@@ -104,9 +104,7 @@ export const QuickReviewQuizClient = ({
                     <Badge showIcon={false}>{currentQuestion.points} pkt</Badge>
                     <Badge variant="pending">{categoryLabel}</Badge>
                     {currentQuestion.topic && (
-                        <Badge variant="pending">
-                            {currentQuestion.topic}
-                        </Badge>
+                        <Badge variant="pending">{currentQuestion.topic}</Badge>
                     )}
                 </>
             }
