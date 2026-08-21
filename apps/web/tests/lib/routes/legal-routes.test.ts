@@ -36,5 +36,9 @@ describe('legalRoutes', () => {
         assert.equal(legalRoutes.privacy.format(), '/polityka-prywatnosci');
         assert.equal(legalRoutes.courseTerms.format(), '/warunki-kursu');
         assert.equal(legalRoutes.refunds.format(), '/polityka-zwrotow');
+        assert.equal(
+            legalRoutes.accountDeletion.format(),
+            '/usuniecie-konta',
+        );
     });
 });

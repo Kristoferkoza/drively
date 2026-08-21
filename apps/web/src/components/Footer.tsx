@@ -43,6 +43,10 @@ export const Footer = ({ className }: { className?: string }) => {
                         href="/polityka-prywatnosci"
                         label="Polityka prywatności"
                     />
+                    <FooterLink
+                        href="/usuniecie-konta"
+                        label="Usunięcie konta"
+                    />
                 </ul>
             </nav>
         </footer>

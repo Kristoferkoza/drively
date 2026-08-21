@@ -152,7 +152,10 @@ export const privacyPolicySections: LegalSectionData[] = [
                 </ul>
                 <p>
                     Aby skorzystać z tych praw, napisz na{' '}
-                    <a href={`mailto:${BRAND_EMAIL}`}>{BRAND_EMAIL}</a>.
+                    <a href={`mailto:${BRAND_EMAIL}`}>{BRAND_EMAIL}</a>. Konto
+                    możesz też usunąć samodzielnie, bez udziału obsługi:
+                    opisujemy to na stronie{' '}
+                    <Link href="/usuniecie-konta">Usunięcie konta</Link>.
                 </p>
             </>
         ),
