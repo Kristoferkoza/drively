@@ -50,7 +50,7 @@ const StudentsPage = async ({
     }
     const { schoolDetails } = access;
 
-    const [students, categories] = await Promise.all([
+    const [students, summary, categories] = await Promise.all([
         getSchoolStudents(slug, {
             search: szukaj,
             category: kategoria,
@@ -64,16 +64,22 @@ const StudentsPage = async ({
             limit,
             offset,
         }),
+        // The tiles answer "what does the whole school look like", not "what
+        // does this filter show" (QA-DESIGN-007): a bookmarked or shared
+        // `?szukaj=...` link must not read as the school's actual state to
+        // whoever opens it next. `students.totalCount` stays filtered, it
+        // also drives `StudentsList`'s pagination below.
+        getSchoolStudents(slug, { limit: 1, offset: 0 }),
         getLicenseCategories(),
     ]);
 
     return (
         <StudentsAreaShell schoolDetails={schoolDetails}>
             <StudentsSummaryCards
-                totalCount={students.totalCount}
-                activeCount={students.activeCount}
-                withoutInstructorCount={students.withoutInstructorCount}
-                unpaidCount={students.unpaidCount}
+                totalCount={summary.totalCount}
+                activeCount={summary.activeCount}
+                withoutInstructorCount={summary.withoutInstructorCount}
+                unpaidCount={summary.unpaidCount}
             />
 
             <StudentsList

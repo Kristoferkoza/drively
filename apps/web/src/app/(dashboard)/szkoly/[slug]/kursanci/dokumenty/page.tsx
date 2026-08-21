@@ -41,7 +41,7 @@ const DocumentsPage = async ({
         );
     }
 
-    const [documents, categories] = await Promise.all([
+    const [documents, summary, categories] = await Promise.all([
         getSchoolCourseDocuments(slug, {
             search: szukaj,
             category: kategoria,
@@ -50,12 +50,16 @@ const DocumentsPage = async ({
             limit,
             offset,
         }),
+        // Same reasoning as the roster tiles (QA-DESIGN-007): the summary
+        // reads the whole school, not the active filter. `documents.totalCount`
+        // stays filtered, it also drives `DocumentsSection`'s pagination.
+        getSchoolCourseDocuments(slug, { limit: 1, offset: 0 }),
         getLicenseCategories(),
     ]);
 
     return (
         <StudentsAreaShell schoolDetails={access.schoolDetails}>
-            <DocumentsSummaryCards documents={documents} />
+            <DocumentsSummaryCards documents={summary} />
             <DocumentsSection
                 schoolSlug={slug}
                 documents={documents}
