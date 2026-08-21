@@ -23,8 +23,8 @@ export const accountDeletionSections: LegalSectionData[] = [
         body: (
             <>
                 <p>
-                    Konto usuwasz samodzielnie, z poziomu aplikacji lub
-                    panelu w przeglądarce, bez udziału obsługi:
+                    Konto usuwasz samodzielnie, z poziomu aplikacji lub panelu w
+                    przeglądarce, bez udziału obsługi:
                 </p>
                 <ul>
                     <li>
@@ -33,10 +33,10 @@ export const accountDeletionSections: LegalSectionData[] = [
                     </li>
                     <li>
                         <strong>Panel w przeglądarce:</strong>{' '}
-                        <Link href="/profil/akcje">Profil → Akcje</Link>,
-                        sekcja „Usunięcie konta". Wymaga zalogowania i
-                        potwierdzenia hasłem (albo samej treści usuwanej
-                        frazy, jeśli logujesz się przez Google lub Facebook).
+                        <Link href="/profil/akcje">Profil → Akcje</Link>, sekcja
+                        „Usunięcie konta". Wymaga zalogowania i potwierdzenia
+                        hasłem (albo samej treści usuwanej frazy, jeśli logujesz
+                        się przez Google lub Facebook).
                     </li>
                 </ul>
             </>
@@ -53,15 +53,15 @@ export const accountDeletionSections: LegalSectionData[] = [
                     zostaje natychmiast zablokowany.
                 </li>
                 <li>
-                    Adres e-mail wraca do obiegu: możesz później założyć
-                    konto od nowa na ten sam adres.
+                    Adres e-mail wraca do obiegu: możesz później założyć konto
+                    od nowa na ten sam adres.
                 </li>
                 <li>
                     Szkoła, w której się szkoliłeś, zachowuje dokumentację
                     szkolenia, do której zobowiązuje ją prawo (m.in. książka
                     ewidencji osób szkolonych, karty jazd), bez danych
-                    umożliwiających Twoją identyfikację poza tym, czego
-                    wymaga przepis.
+                    umożliwiających Twoją identyfikację poza tym, czego wymaga
+                    przepis.
                 </li>
             </ul>
         ),

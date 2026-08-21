@@ -8,6 +8,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+
 import type { PaymentRefund } from '@/lib/payments/schemas';
 
 import { paymentComplaintRefundTypeOptions } from './refundTypeOptions';
@@ -39,7 +40,9 @@ export const PaymentComplaintRefundTypeField = ({
                 clearError();
             }}
         >
-            <SelectTrigger id={`payment-complaint-refund-type-${complaintUuid}`}>
+            <SelectTrigger
+                id={`payment-complaint-refund-type-${complaintUuid}`}
+            >
                 <SelectValue placeholder="Wybierz typ zwrotu" />
             </SelectTrigger>
             <SelectContent>
