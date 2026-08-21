@@ -197,7 +197,7 @@ const SchoolAuthorityReportsPage = async ({
                         przed egzaminem
                     </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
                     {exams.exams.length === 0 ? (
                         <EmptyState
                             icon={FileText}
@@ -215,6 +215,10 @@ const SchoolAuthorityReportsPage = async ({
                             classNames={{ table: 'tabular-nums' }}
                         />
                     )}
+
+                    <p className="text-muted-foreground text-xs">
+                        {exams.reportVersion}
+                    </p>
                 </CardContent>
             </Card>
 
