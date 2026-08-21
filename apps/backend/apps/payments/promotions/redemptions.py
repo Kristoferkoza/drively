@@ -183,6 +183,25 @@ def cancel_promotion_redemptions_for_session(
         redemption.save(update_fields=("status", "metadata", "updated_at"))
 
 
+def reinstate_promotion_redemptions_for_session(session: PaymentCheckoutSession) -> None:
+    """Undo an earlier expiry's cancellation (QA-OPS-004).
+
+    A late operator confirmation means the promotion really was used: the
+    reservation made at checkout creation is legitimate again, so redemption
+    resumes where expiry paused it rather than re-validating a code whose
+    limit may have filled up in the meantime.
+    """
+    for redemption in session.promotion_redemptions.filter(
+        status=PaymentPromotionRedemptionStatus.CANCELLED,
+    ):
+        metadata = dict(redemption.metadata or {})
+        metadata.pop("cancelledAt", None)
+        metadata.pop("cancelledReason", None)
+        redemption.status = PaymentPromotionRedemptionStatus.APPLIED
+        redemption.metadata = metadata
+        redemption.save(update_fields=("status", "metadata", "updated_at"))
+
+
 @transaction.atomic
 def redeem_standalone_promotion_code(
     *,

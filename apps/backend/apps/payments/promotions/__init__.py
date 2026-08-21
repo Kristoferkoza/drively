@@ -17,6 +17,7 @@ from .redemptions import (
     mark_promotion_redemption_redeemed,
     redeem_promotions_for_session,
     redeem_standalone_promotion_code,
+    reinstate_promotion_redemptions_for_session,
 )
 from .validation import (
     count_reserved_promotion_redemptions,
@@ -45,5 +46,6 @@ __all__ = [
     "promotion_code_matches_checkout",
     "redeem_promotions_for_session",
     "redeem_standalone_promotion_code",
+    "reinstate_promotion_redemptions_for_session",
     "validate_promotion_code_usage",
 ]

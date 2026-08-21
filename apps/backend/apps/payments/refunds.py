@@ -31,21 +31,25 @@ def _provider_order_id(session: PaymentCheckoutSession) -> int | None:
     """The operator's order id, read back from the checkout-succeeded event.
 
     The webhook stores it in the event payload; a refund needs it because the
-    operator refunds against its own order id, not our reference.
+    operator refunds against its own order id, not our reference. A manual
+    resolution (QA-OPS-004) also records a CHECKOUT_SUCCEEDED event, but it
+    never carries an orderId, so the newest event that actually has one wins
+    over the newest event of the right type: otherwise a late-confirmed,
+    genuinely paid session would lose the id it needs for its own refund.
     """
-    event = (
-        PaymentProviderEvent.objects.filter(
-            checkout_session=session,
-            event_type=PaymentProviderEventType.CHECKOUT_SUCCEEDED,
-        )
-        .order_by("-created_at")
-        .first()
-    )
-    order_id = (event.payload or {}).get("orderId") if event else None
-    try:
-        return int(order_id) if order_id is not None else None
-    except (TypeError, ValueError):
-        return None
+    events = PaymentProviderEvent.objects.filter(
+        checkout_session=session,
+        event_type=PaymentProviderEventType.CHECKOUT_SUCCEEDED,
+    ).order_by("-created_at")
+    for event in events:
+        order_id = (event.payload or {}).get("orderId")
+        if order_id is None:
+            continue
+        try:
+            return int(order_id)
+        except (TypeError, ValueError):
+            continue
+    return None
 
 
 def _request_provider_refund(
