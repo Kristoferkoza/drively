@@ -48,6 +48,8 @@ export const DriverZonePostResourceActions = async ({
                 <DriverZoneMaterialCheckoutButton
                     postUuid={post.uuid}
                     hasAccess={post.hasAccess}
+                    priceAmount={post.priceAmount}
+                    priceCurrency={post.priceCurrency}
                     className="w-full sm:w-auto"
                 />
             )}

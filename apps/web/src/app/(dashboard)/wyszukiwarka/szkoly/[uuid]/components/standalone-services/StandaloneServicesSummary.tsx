@@ -70,7 +70,7 @@ export const StandaloneServicesSummary = ({
                 disabled={selectedServices.length === 0}
                 errorMessage="Nie udało się rozpocząć płatności za usługi."
             >
-                Przejdź do płatności
+                {`Opłać i zamów za ${formatMoney(selectedTotalPrice)}`}
             </PaymentCheckoutButton>
         </div>
     );

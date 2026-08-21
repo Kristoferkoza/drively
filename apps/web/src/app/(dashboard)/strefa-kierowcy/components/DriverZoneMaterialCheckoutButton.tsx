@@ -1,8 +1,12 @@
 import { PaymentCheckoutButton } from '@/components/payments/PaymentCheckoutButton';
 
+import { formatMoney } from '@/lib/formatters/money';
+
 interface DriverZoneMaterialCheckoutButtonProps {
     postUuid: string;
     hasAccess: boolean;
+    priceAmount: number | null;
+    priceCurrency: string;
     className?: string;
     size?: 'default' | 'sm';
     variant?: 'default' | 'outline';
@@ -11,11 +15,13 @@ interface DriverZoneMaterialCheckoutButtonProps {
 export const DriverZoneMaterialCheckoutButton = ({
     postUuid,
     hasAccess,
+    priceAmount,
+    priceCurrency,
     className,
     size = 'default',
     variant = 'default',
 }: DriverZoneMaterialCheckoutButtonProps) => {
-    if (hasAccess) return null;
+    if (hasAccess || !priceAmount) return null;
 
     return (
         <PaymentCheckoutButton
@@ -25,7 +31,7 @@ export const DriverZoneMaterialCheckoutButton = ({
             variant={variant}
             className={className}
         >
-            Kup przez Drively
+            {`Opłać i kup za ${formatMoney(priceAmount, { currency: priceCurrency || 'PLN' })}`}
         </PaymentCheckoutButton>
     );
 };
