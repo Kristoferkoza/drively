@@ -14,6 +14,7 @@ export {
     getSchoolServiceUnitPriceForQuantity,
 } from './pricing';
 export {
+    publicSchoolServiceFieldsSchema,
     schoolServiceDiscountRuleSchema,
     schoolServiceFulfillmentTypeSchema,
     schoolServiceTypeSchema,

@@ -5,13 +5,9 @@ import {
     licenseEligibilitySchema,
 } from '@/lib/category';
 import { COURSE_THEORY_MODES } from '@/lib/course-theory-options';
-import { COURSE_VARIANT_TYPES } from '@/lib/course-variants';
+import { courseVariantSchema } from '@/lib/course-variants';
 import { createRawSchema } from '@/lib/schemas/transforms';
-import {
-    schoolServiceDiscountRuleSchema,
-    schoolServiceFulfillmentTypeSchema,
-    schoolServiceTypeSchema,
-} from '@/lib/school-services';
+import { publicSchoolServiceFieldsSchema } from '@/lib/school-services';
 
 const courseTheoryOptionSchema = z.object({
     uuid: z.uuid().optional().nullable(),
@@ -22,42 +18,7 @@ const courseTheoryOptionSchema = z.object({
     isDefault: z.boolean().optional().default(false),
 });
 
-const courseVariantSchema = z.object({
-    uuid: z.uuid(),
-    variantType: z.enum(COURSE_VARIANT_TYPES),
-    name: z.string(),
-    description: z.string().optional().default(''),
-    price: z.int().nonnegative(),
-    theoryHours: z.int().nonnegative(),
-    practiceHours: z.int().nonnegative(),
-    isDefault: z.boolean().optional().default(false),
-    acceptsEnrollments: z.boolean().optional().default(true),
-});
-
-const courseServiceAddonSchema = z.object({
-    uuid: z.uuid(),
-    name: z.string(),
-    description: z.string().optional().default(''),
-    serviceType: schoolServiceTypeSchema,
-    fulfillmentType: schoolServiceFulfillmentTypeSchema,
-    categories: z.array(licenseCategoryCodeSchema).default([]),
-    price: z.int().nonnegative(),
-    unitLabel: z.string().default('szt.'),
-    minQuantity: z.int().positive().default(1),
-    maxQuantity: z.int().positive().default(1),
-    discountRules: z.array(schoolServiceDiscountRuleSchema).default([]),
-    studentPrice: z
-        .number()
-        .int()
-        .nonnegative()
-        .nullable()
-        .optional()
-        .default(null),
-    studentDiscountRules: z
-        .array(schoolServiceDiscountRuleSchema)
-        .optional()
-        .default([]),
-    usesStudentPricing: z.boolean().optional().default(false),
+const courseServiceAddonSchema = publicSchoolServiceFieldsSchema.extend({
     availableAsCourseAddon: z.boolean(),
     availableStandalone: z.boolean(),
 });

@@ -28,7 +28,7 @@ export const drivingLessonTopicSchema = z.enum([
 
 export type DrivingLessonTopic = z.infer<typeof drivingLessonTopicSchema>;
 
-export const workLessonStatusSchema = z.preprocess(
+const workLessonStatusSchema = z.preprocess(
     (value: unknown) =>
         typeof value === 'string' ? value.toLowerCase() : value,
     z.enum([

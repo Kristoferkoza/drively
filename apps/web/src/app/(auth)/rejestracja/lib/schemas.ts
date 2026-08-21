@@ -1,41 +1,8 @@
 import { z } from 'zod';
 
-import { getBirthDateValidationError } from '@/lib/birth-date';
+import { registrationSharedFieldsSchema } from '@/lib/auth/registration-fields';
 
-const registerFields = z.object({
-    firstName: z.string().trim().min(1, { error: 'Podaj imię' }),
-    lastName: z.string().trim().min(1, { error: 'Podaj nazwisko' }),
-
-    birthDate: z
-        .string()
-        .trim()
-        .min(1, { error: 'Podaj datę urodzenia' })
-        .superRefine((value, ctx) => {
-            if (value.length === 0) return;
-
-            const error = getBirthDateValidationError(value);
-            if (!error) return;
-
-            ctx.addIssue({
-                code: 'custom',
-                message: error,
-            });
-        }),
-
-    email: z
-        .string()
-        .trim()
-        .min(1, { error: 'Podaj adres e-mail' })
-        .pipe(z.email({ error: 'Podaj poprawny adres e-mail' })),
-
-    phone: z
-        .string()
-        .trim()
-        .min(1, { error: 'Podaj numer telefonu' })
-        .regex(/^\+?[0-9\s-]{7,}$/, {
-            error: 'Podaj poprawny numer telefonu',
-        }),
-
+const registerFields = registrationSharedFieldsSchema.extend({
     // min(1) before min(10): an empty box is missing, not too short, and the
     // wizard shows the first message a field produces.
     password: z
@@ -46,18 +13,6 @@ const registerFields = z.object({
         .string()
         .min(1, { error: 'Powtórz hasło' })
         .min(10, { error: 'Hasło musi mieć minimum 10 znaków' }),
-
-    confirmData: z.boolean().refine((v) => v === true, {
-        error: 'Musisz potwierdzić poprawność danych',
-    }),
-
-    acceptTerms: z.boolean().refine((v) => v === true, {
-        error: 'Musisz zaakceptować regulamin',
-    }),
-
-    acceptPrivacy: z.boolean().refine((v) => v === true, {
-        error: 'Musisz zaakceptować politykę prywatności',
-    }),
 });
 
 const passwordsMatch = (data: { password: string; confirmPassword: string }) =>

@@ -3,6 +3,11 @@ import z from 'zod';
 import { licenseCategoryCodeSchema } from '@/lib/category';
 import { courseExamSchema } from '@/lib/course-exams/schemas';
 import { courseDocumentSchema } from '@/lib/course-readiness/schemas';
+import {
+    instructorAssignmentProposalReasonSchema,
+    instructorAssignmentProposalSchema,
+    studentWaitEstimateSchema,
+} from '@/lib/instructor-assignment/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
 import {
     createRawSchema,
@@ -76,42 +81,6 @@ const studentInstructorAssignmentHistorySchema = z.object({
     changedByName: z.string(),
     note: z.string(),
     createdAt: dateTimeSchema,
-});
-
-const instructorAssignmentProposalStatusSchema = z.enum([
-    'PENDING',
-    'ACCEPTED',
-    'DECLINED',
-    'EXPIRED',
-    'CANCELLED',
-]);
-
-const instructorAssignmentProposalReasonSchema = z.enum([
-    'LONG_WAIT',
-    'VACATION',
-    'NO_AVAILABILITY',
-    'ORGANIZATION_CHANGE',
-    'OTHER',
-]);
-
-const studentInstructorAssignmentProposalSchema = z.object({
-    uuid: z.uuid(),
-    status: instructorAssignmentProposalStatusSchema,
-    reason: instructorAssignmentProposalReasonSchema,
-    reasonLabel: z.string(),
-    proposedInstructorUuid: z.uuid(),
-    proposedInstructorName: z.string(),
-    previousPreferredInstructorUuid: z.uuid().nullable(),
-    previousPreferredInstructorName: z.string().nullable(),
-    previousAssignedInstructorUuid: z.uuid().nullable(),
-    previousAssignedInstructorName: z.string(),
-    message: z.string(),
-    responseNote: z.string(),
-    expiresAt: dateTimeSchema,
-    respondedAt: dateTimeSchema.nullable(),
-    createdByName: z.string(),
-    createdAt: dateTimeSchema,
-    isActive: z.boolean(),
 });
 
 const studentInstructorOptionSchema = z.object({
@@ -274,24 +243,6 @@ const schoolStudentsResponseSchema = z.object({
     unpaidCount: z.number().int().min(0),
 });
 
-const studentWaitEstimateLevelSchema = z.enum([
-    'ASSIGNED',
-    'UNKNOWN',
-    'SHORT',
-    'MEDIUM',
-    'LONG',
-    'VERY_LONG',
-]);
-
-const studentWaitEstimateSchema = z.object({
-    level: studentWaitEstimateLevelSchema,
-    label: z.string(),
-    description: z.string(),
-    queuePosition: z.number().int().min(1).nullable(),
-    waitingStudentsCount: z.number().int().min(0),
-    instructorActiveStudentsCount: z.number().int().min(0).nullable(),
-});
-
 const waitingInstructorFormalitiesSchema = z.object({
     status: z.enum(['READY', 'MISSING_DOCUMENTS', 'NEEDS_CORRECTION']),
     label: z.string(),
@@ -354,9 +305,7 @@ const schoolStudentDetailSchema = schoolStudentSchema.extend({
     instructorAssignmentHistory: z.array(
         studentInstructorAssignmentHistorySchema,
     ),
-    instructorAssignmentProposals: z.array(
-        studentInstructorAssignmentProposalSchema,
-    ),
+    instructorAssignmentProposals: z.array(instructorAssignmentProposalSchema),
     risks: z.array(studentRiskSchema),
     timeline: z.array(studentTimelineItemSchema),
     waitEstimate: studentWaitEstimateSchema,
@@ -409,7 +358,7 @@ export type StudentInstructorAssignmentHistory = z.infer<
     typeof studentInstructorAssignmentHistorySchema
 >;
 export type StudentInstructorAssignmentProposal = z.infer<
-    typeof studentInstructorAssignmentProposalSchema
+    typeof instructorAssignmentProposalSchema
 >;
 export type InstructorAssignmentProposalReason = z.infer<
     typeof instructorAssignmentProposalReasonSchema

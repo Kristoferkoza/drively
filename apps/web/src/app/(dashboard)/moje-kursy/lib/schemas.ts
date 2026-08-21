@@ -7,6 +7,7 @@ import {
     optionalExamTimeSchema,
 } from '@/lib/course-exams/scheduledAtParts';
 import { courseExamSchema } from '@/lib/course-exams/schemas';
+import { instructorAssignmentProposalSchema } from '@/lib/instructor-assignment/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
 import {
     createRawSchema,
@@ -22,42 +23,6 @@ const coursePaymentStatusSchema = z.enum([
     'FAILED',
 ]);
 const courseReviewStatusSchema = z.enum(['PENDING', 'PUBLIC', 'HIDDEN']);
-
-const instructorAssignmentProposalStatusSchema = z.enum([
-    'PENDING',
-    'ACCEPTED',
-    'DECLINED',
-    'EXPIRED',
-    'CANCELLED',
-]);
-
-const instructorAssignmentProposalReasonSchema = z.enum([
-    'LONG_WAIT',
-    'VACATION',
-    'NO_AVAILABILITY',
-    'ORGANIZATION_CHANGE',
-    'OTHER',
-]);
-
-const instructorAssignmentProposalSchema = z.object({
-    uuid: z.uuid(),
-    status: instructorAssignmentProposalStatusSchema,
-    reason: instructorAssignmentProposalReasonSchema,
-    reasonLabel: z.string(),
-    proposedInstructorUuid: z.uuid(),
-    proposedInstructorName: z.string(),
-    previousPreferredInstructorUuid: z.uuid().nullable(),
-    previousPreferredInstructorName: z.string().nullable(),
-    previousAssignedInstructorUuid: z.uuid().nullable(),
-    previousAssignedInstructorName: z.string(),
-    message: z.string(),
-    responseNote: z.string(),
-    expiresAt: dateTimeSchema,
-    respondedAt: dateTimeSchema.nullable(),
-    createdByName: z.string(),
-    createdAt: dateTimeSchema,
-    isActive: z.boolean(),
-});
 
 export const myCourseInstructorProposalResponseSchema = z
     .object({

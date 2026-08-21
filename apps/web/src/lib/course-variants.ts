@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import type { SelectOption } from '@/components/select';
 
 export const COURSE_VARIANT_TYPES = [
@@ -53,3 +55,15 @@ export const COURSE_VARIANT_TYPE_OPTIONS: SelectOption[] =
         value,
         label: getCourseVariantTypeLabel(value),
     }));
+
+export const courseVariantSchema = z.object({
+    uuid: z.uuid(),
+    variantType: z.enum(COURSE_VARIANT_TYPES),
+    name: z.string(),
+    description: z.string().optional().default(''),
+    price: z.number().int().nonnegative(),
+    theoryHours: z.number().int().nonnegative(),
+    practiceHours: z.number().int().nonnegative(),
+    isDefault: z.boolean().optional().default(false),
+    acceptsEnrollments: z.boolean().optional().default(true),
+});

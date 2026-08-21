@@ -1,14 +1,12 @@
 import z from 'zod';
 
-import { licenseCategoryCodeSchema } from '@/lib/category';
 import {
     createRawSchema,
     dateSchema,
     dateTimeSchema,
-    timeSchema,
 } from '@/lib/schemas/transforms';
 
-import { workLessonStatusSchema } from './schemas';
+import { drivingLessonSchema } from './schemas';
 
 const decimalNumberSchema = z.preprocess((value) => {
     if (typeof value === 'string' && value.trim() !== '') {
@@ -91,18 +89,18 @@ export const lessonSignatureMethodSchema = z.preprocess(
     ]),
 );
 
-const lessonDocumentationLessonSchema = z.object({
-    uuid: z.uuid(),
-    status: workLessonStatusSchema,
-    date: dateSchema,
-    startTime: timeSchema,
-    endTime: timeSchema,
-    studentName: z.string().min(1),
-    instructorName: z.string().min(1),
-    vehicleName: z.string().min(1),
-    category: licenseCategoryCodeSchema,
-    schoolUuid: z.uuid(),
-    schoolName: z.string().min(1),
+const lessonDocumentationLessonSchema = drivingLessonSchema.pick({
+    uuid: true,
+    status: true,
+    date: true,
+    startTime: true,
+    endTime: true,
+    studentName: true,
+    instructorName: true,
+    vehicleName: true,
+    category: true,
+    schoolUuid: true,
+    schoolName: true,
 });
 
 const lessonOfficialEntrySchema = z.object({
