@@ -301,7 +301,7 @@
     --info-text: oklch(0.505 0.1661 254.4); /* darker blue-600 */
     --success-text: var(--green-600);
     --warning-text: oklch(0.51 0.105 72); /* darker amber than yellow-700 */
-    --danger-text: oklch(0.53 0.205 27.33); /* darker red-600 */
+    --danger-text: oklch(0.5 0.205 27.33); /* darker red-600, QA-DESIGN-013 */
 
     /* Brand blue as TEXT color (links, prices, inline actions). Same as
        --primary in light; .dark lifts it because --primary itself must stay
