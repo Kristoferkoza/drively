@@ -29,10 +29,7 @@ export const SelectedQuestionReview = ({
                     />
 
                     <div className="min-w-0 space-y-2">
-                        <Badge
-                            variant={statusMeta.badgeVariant}
-                            showIcon={false}
-                        >
+                        <Badge variant={statusMeta.badgeVariant}>
                             {statusMeta.label}
                         </Badge>
 

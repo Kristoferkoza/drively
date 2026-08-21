@@ -26,7 +26,6 @@ export const DriverZoneWaitingSection = ({
                                 variant={
                                     track.isOverdue ? 'warning' : 'secondary'
                                 }
-                                showIcon={false}
                             >
                                 {track.ownerLabel}
                             </Badge>

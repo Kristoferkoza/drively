@@ -1,4 +1,4 @@
-import { BookOpen, CircleAlert, Target } from 'lucide-react';
+import { BookOpen, Target } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -64,12 +64,7 @@ export const TheoryProgressCard = ({
                         </Badge>
                         <Badge
                             variant={mistakesCount > 0 ? 'warning' : 'success'}
-                            showIcon={false}
                         >
-                            <CircleAlert
-                                className="size-3 shrink-0"
-                                aria-hidden="true"
-                            />
                             Błędy: {formatNumber(mistakesCount)}
                         </Badge>
                     </div>

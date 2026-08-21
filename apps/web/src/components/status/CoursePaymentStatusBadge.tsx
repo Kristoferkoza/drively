@@ -8,14 +8,12 @@ import {
 
 interface CoursePaymentStatusBadgeProps {
     status: PaymentStatus;
-    showIcon?: boolean;
 }
 
 export const CoursePaymentStatusBadge = ({
     status,
-    showIcon = false,
 }: CoursePaymentStatusBadgeProps) => (
-    <Badge variant={getPaymentStatusVariant(status)} showIcon={showIcon}>
+    <Badge variant={getPaymentStatusVariant(status)}>
         {getCoursePaymentStatusLabel(status)}
     </Badge>
 );

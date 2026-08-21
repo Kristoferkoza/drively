@@ -8,14 +8,10 @@ import {
 
 interface ExamStatusBadgeProps {
     status: CourseExamStatus;
-    showIcon?: boolean;
 }
 
-export const ExamStatusBadge = ({
-    status,
-    showIcon = false,
-}: ExamStatusBadgeProps) => (
-    <Badge variant={getCourseExamStatusVariant(status)} showIcon={showIcon}>
+export const ExamStatusBadge = ({ status }: ExamStatusBadgeProps) => (
+    <Badge variant={getCourseExamStatusVariant(status)}>
         {getCourseExamStatusLabel(status)}
     </Badge>
 );

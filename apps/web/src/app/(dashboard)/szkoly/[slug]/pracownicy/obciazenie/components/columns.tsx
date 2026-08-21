@@ -18,11 +18,7 @@ export const staffWorkloadColumns = [
             row.categories.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
                     {row.categories.map((category) => (
-                        <Badge
-                            key={category}
-                            variant="pending"
-                            showIcon={false}
-                        >
+                        <Badge key={category} variant="pending">
                             {category}
                         </Badge>
                     ))}

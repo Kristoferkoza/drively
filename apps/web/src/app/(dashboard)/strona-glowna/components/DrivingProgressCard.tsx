@@ -1,4 +1,4 @@
-import { Building2, CalendarClock, Car } from 'lucide-react';
+import { Building2, Car } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { Badge } from '@/components/ui/badge';
@@ -82,13 +82,8 @@ export const DrivingProgressCard = ({
                     {nextLessonLabel ? (
                         <Badge
                             variant="pending"
-                            showIcon={false}
                             className="max-w-full text-left leading-snug whitespace-normal"
                         >
-                            <CalendarClock
-                                className="size-3 shrink-0"
-                                aria-hidden="true"
-                            />
                             {nextLessonLabel}
                         </Badge>
                     ) : (

@@ -112,7 +112,6 @@ export const StudentRisksCard = ({
                                     variant={
                                         riskSeverityVariants[risk.severity]
                                     }
-                                    showIcon={false}
                                 >
                                     {riskSeverityLabels[risk.severity]}
                                 </Badge>

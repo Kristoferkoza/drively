@@ -72,10 +72,7 @@ export const ExamResultSummary = ({
                         />
 
                         <div className="min-w-0 space-y-2">
-                            <Badge
-                                variant={passed ? 'success' : 'destructive'}
-                                showIcon={false}
-                            >
+                            <Badge variant={passed ? 'success' : 'destructive'}>
                                 {passed
                                     ? 'Egzamin zaliczony'
                                     : 'Egzamin niezaliczony'}

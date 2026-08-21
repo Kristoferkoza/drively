@@ -72,7 +72,6 @@ export const StudentInstructorProposalList = ({
                                 variant={
                                     proposalStatusVariants[proposal.status]
                                 }
-                                showIcon={false}
                             >
                                 {proposalStatusLabels[proposal.status]}
                             </Badge>

@@ -80,7 +80,6 @@ export const DriverZoneRoadmap = ({
                                     <p className="font-bold">{row.stage}</p>
                                     <Badge
                                         variant={STATUS_VARIANTS[row.status]}
-                                        showIcon={false}
                                     >
                                         {row.statusLabel}
                                     </Badge>

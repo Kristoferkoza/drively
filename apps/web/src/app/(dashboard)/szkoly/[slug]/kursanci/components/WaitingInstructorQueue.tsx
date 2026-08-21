@@ -91,7 +91,6 @@ const getWaitingInstructorColumns = (schoolSlug: string) => [
                     variant={getWaitEstimateBadgeVariant(
                         row.waitEstimate.level,
                     )}
-                    showIcon={false}
                 >
                     {row.waitEstimate.label}
                 </Badge>

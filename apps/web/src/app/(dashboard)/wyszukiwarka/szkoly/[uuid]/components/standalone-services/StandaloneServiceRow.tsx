@@ -66,9 +66,7 @@ export const StandaloneServiceRow = ({
                             )}
                         </Badge>
                         {summary.hasStudentPrice && (
-                            <Badge variant="success" showIcon={false}>
-                                cena kursanta
-                            </Badge>
+                            <Badge variant="success">cena kursanta</Badge>
                         )}
                     </div>
 

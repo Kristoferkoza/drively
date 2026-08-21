@@ -70,7 +70,6 @@ export const StudentInstructorCard = ({
                             variant={
                                 instructor.assigned ? 'success' : 'secondary'
                             }
-                            showIcon={false}
                         >
                             {instructor.assigned ? 'Przypisany' : 'Oczekuje'}
                         </Badge>
@@ -99,7 +98,6 @@ export const StudentInstructorCard = ({
                             variant={getWaitEstimateBadgeVariant(
                                 waitEstimate.level,
                             )}
-                            showIcon={false}
                         >
                             {waitEstimate.label}
                         </Badge>

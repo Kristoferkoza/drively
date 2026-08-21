@@ -12,7 +12,5 @@ export const CourseReadinessBadge = ({
     status,
     label,
 }: CourseReadinessBadgeProps) => (
-    <Badge variant={getReadinessStatusVariant(status)} showIcon={false}>
-        {label}
-    </Badge>
+    <Badge variant={getReadinessStatusVariant(status)}>{label}</Badge>
 );

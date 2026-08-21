@@ -102,11 +102,9 @@ export const QuickReviewQuizClient = ({
                         {theoryQuestionScopeLabels[currentQuestion.scope]}
                     </Badge>
                     <Badge showIcon={false}>{currentQuestion.points} pkt</Badge>
-                    <Badge variant="pending" showIcon={false}>
-                        {categoryLabel}
-                    </Badge>
+                    <Badge variant="pending">{categoryLabel}</Badge>
                     {currentQuestion.topic && (
-                        <Badge variant="pending" showIcon={false}>
+                        <Badge variant="pending">
                             {currentQuestion.topic}
                         </Badge>
                     )}

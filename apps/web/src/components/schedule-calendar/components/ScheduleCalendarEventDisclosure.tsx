@@ -247,10 +247,7 @@ export const ScheduleCalendarEventDisclosure = ({
                                 </Badge>
                             )}
                             {event.statusLabel && (
-                                <Badge
-                                    variant={getBadgeVariant(event)}
-                                    showIcon={false}
-                                >
+                                <Badge variant={getBadgeVariant(event)}>
                                     {event.statusLabel}
                                 </Badge>
                             )}

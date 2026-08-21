@@ -112,9 +112,7 @@ const SchoolCalendarPage = async ({
                             <h2 className="text-lg font-bold">
                                 Kalendarz szkoły
                             </h2>
-                            <Badge variant="pending" showIcon={false}>
-                                {calendar.timezone}
-                            </Badge>
+                            <Badge variant="pending">{calendar.timezone}</Badge>
                         </div>
                         <p className="text-muted-foreground max-w-3xl text-sm">
                             Ten widok pokazuje dni i zakresy, w których szkoła

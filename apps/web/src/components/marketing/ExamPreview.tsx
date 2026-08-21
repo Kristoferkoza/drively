@@ -58,9 +58,7 @@ export const ExamPreview = ({
         <CardContent className="space-y-5 p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1.5">
-                    <Badge variant="pending" showIcon={false}>
-                        Przykładowy ekran egzaminu
-                    </Badge>
+                    <Badge variant="pending">Przykładowy ekran egzaminu</Badge>
                     <p className="text-muted-foreground text-sm text-pretty">
                         {meta}
                     </p>

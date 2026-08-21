@@ -35,7 +35,6 @@ export const CourseReadinessItems = ({
                 </div>
                 <Badge
                     variant={getReadinessItemStatusVariant(item.status)}
-                    showIcon={false}
                     className="w-fit"
                 >
                     {getReadinessItemStatusLabel(item.status)}

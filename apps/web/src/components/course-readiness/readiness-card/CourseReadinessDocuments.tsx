@@ -83,7 +83,6 @@ export const CourseReadinessDocuments = ({
                                 variant={getDocumentStatusVariant(
                                     document.status,
                                 )}
-                                showIcon={false}
                                 className="w-fit"
                             >
                                 {getDocumentStatusLabel(document.status)}
