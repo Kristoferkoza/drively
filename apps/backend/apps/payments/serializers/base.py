@@ -119,6 +119,7 @@ class PaymentRefundSerializer(serializers.ModelSerializer):
     orderUuid = serializers.UUIDField(source="order.uuid", allow_null=True)
     transactionUuid = serializers.UUIDField(source="transaction.uuid", allow_null=True)
     providerReference = serializers.CharField(source="provider_reference")
+    refundType = serializers.CharField(source="refund_type")
     platformFeeAmount = serializers.IntegerField(source="platform_fee_amount")
     providerFeeAmount = serializers.IntegerField(source="provider_fee_amount")
     sellerAmount = serializers.IntegerField(source="seller_amount")
@@ -135,6 +136,7 @@ class PaymentRefundSerializer(serializers.ModelSerializer):
             "provider",
             "providerReference",
             "status",
+            "refundType",
             "amount",
             "platformFeeAmount",
             "providerFeeAmount",

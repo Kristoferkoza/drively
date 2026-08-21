@@ -4,6 +4,7 @@ from ..choices import (
     CheckoutSessionStatus,
     PaymentComplaintStatus,
     PaymentComplaintType,
+    PaymentRefundType,
 )
 from ..complaints import (
     can_cancel_payment_complaint,
@@ -153,6 +154,11 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
         required=False,
         allow_null=True,
     )
+    refundType = serializers.ChoiceField(
+        choices=PaymentRefundType.choices,
+        required=False,
+        allow_null=True,
+    )
 
     def validate(self, attrs):
         complaint = self.context["complaint"]
@@ -173,6 +179,8 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
                 {"resolutionNote": ["Dodaj krótką notatkę do decyzji supportu."]}
             )
         if create_refund:
+            if not attrs.get("refundType"):
+                raise serializers.ValidationError({"refundType": ["Wybierz typ zwrotu."]})
             if target_status != PaymentComplaintStatus.RESOLVED:
                 raise serializers.ValidationError(
                     {"createRefund": ["Zwrot można utworzyć tylko przy statusie rozwiązanym."]}
@@ -208,4 +216,5 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
             resolution_note=self.validated_data.get("resolutionNote", ""),
             create_refund=self.validated_data.get("createRefund", False),
             refund_amount=self.validated_data.get("refundAmount"),
+            refund_type=self.validated_data.get("refundType"),
         )

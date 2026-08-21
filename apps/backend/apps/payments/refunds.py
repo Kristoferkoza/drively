@@ -7,6 +7,7 @@ from .choices import (
     PaymentOrderStatus,
     PaymentProviderEventType,
     PaymentRefundStatus,
+    PaymentRefundType,
     PaymentSubscriptionStatus,
     PaymentTransactionStatus,
 )
@@ -158,9 +159,13 @@ def revoke_access_after_full_refund(session: PaymentCheckoutSession) -> None:
 def create_refund_for_session(
     *,
     session: PaymentCheckoutSession,
+    refund_type: str,
     amount: int | None = None,
     reason: str = "",
 ) -> PaymentRefund:
+    if refund_type not in PaymentRefundType.values:
+        raise PaymentCheckoutError("Podaj prawidłowy typ zwrotu.")
+
     session = (
         PaymentCheckoutSession.objects.select_for_update(of=("self",))
         .select_related("product", "price", "seller_account")
@@ -188,10 +193,18 @@ def create_refund_for_session(
     transaction_obj = session.transactions.filter(
         status=PaymentTransactionStatus.SUCCEEDED,
     ).first()
-    refunded_platform_fee_amount = calculate_proportional_amount(
-        base_amount=session.platform_fee_amount,
-        amount=refund_amount,
-        total_amount=session.amount,
+    # ADR D5: a late cancellation keeps the whole commission, the
+    # intermediation service was already delivered at enrollment. The other
+    # two cases correct it in the same proportion as the refund, same as
+    # before this distinction existed.
+    refunded_platform_fee_amount = (
+        0
+        if refund_type == PaymentRefundType.LATE_CANCELLATION
+        else calculate_proportional_amount(
+            base_amount=session.platform_fee_amount,
+            amount=refund_amount,
+            total_amount=session.amount,
+        )
     )
     refunded_provider_fee_amount = calculate_proportional_amount(
         base_amount=session.provider_fee_amount,
@@ -207,6 +220,7 @@ def create_refund_for_session(
         provider=session.provider,
         provider_reference=build_refund_provider_reference(session),
         status=PaymentRefundStatus.SUCCEEDED,
+        refund_type=refund_type,
         amount=refund_amount,
         platform_fee_amount=refunded_platform_fee_amount,
         provider_fee_amount=refunded_provider_fee_amount,
@@ -232,6 +246,7 @@ def create_refund_for_session(
         payload={
             "refundUuid": str(refund.uuid),
             "status": refund.status,
+            "refundType": refund.refund_type,
             "amount": refund.amount,
             "currency": refund.currency,
             "reason": refund.reason,

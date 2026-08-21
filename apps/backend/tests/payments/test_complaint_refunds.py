@@ -1,6 +1,10 @@
 import pytest
 
-from apps.payments.choices import PaymentComplaintStatus, PaymentProviderEventType
+from apps.payments.choices import (
+    PaymentComplaintStatus,
+    PaymentProviderEventType,
+    PaymentRefundType,
+)
 from apps.payments.models import PaymentProviderEvent
 from tests.helpers.api import authenticated_client
 from tests.payments.complaint_helpers import create_checkout
@@ -30,6 +34,7 @@ def test_staff_can_resolve_refund_complaint_and_create_refund(user):
             "status": PaymentComplaintStatus.RESOLVED,
             "resolutionNote": "Reklamacja zaakceptowana, tworzymy zwrot demo.",
             "createRefund": True,
+            "refundType": PaymentRefundType.WITHDRAWAL,
         },
         format="json",
     )
@@ -39,6 +44,7 @@ def test_staff_can_resolve_refund_complaint_and_create_refund(user):
     assert response.data["status"] == PaymentComplaintStatus.RESOLVED
     assert response.data["refund"]["amount"] == checkout["amount"]
     assert response.data["refund"]["status"] == "SUCCEEDED"
+    assert response.data["refund"]["refundType"] == PaymentRefundType.WITHDRAWAL
     assert response.data["refundableAmount"] == 0
     assert detail_response.status_code == 200
     assert detail_response.data["refundedAmount"] == checkout["amount"]
@@ -55,3 +61,34 @@ def test_staff_can_resolve_refund_complaint_and_create_refund(user):
         payload__complaintUuid=create_response.data["uuid"],
         payload__refundUuid=response.data["refund"]["uuid"],
     ).exists()
+
+
+def test_staff_must_pick_a_refund_type(user):
+    """QA-FIN-004: a refund's commission outcome depends on its type, so
+    support can no longer create one without naming it."""
+    client = authenticated_client(user)
+    checkout = create_checkout(client)
+    create_response = client.post(
+        f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/",
+        {
+            "complaintType": "REFUND_REQUEST",
+            "subject": "Prośba o zwrot płatności",
+            "message": "Proszę o zwrot, bo zakup był wykonany omyłkowo podczas prezentacji.",
+            "requestedAmount": checkout["amount"],
+        },
+        format="json",
+    )
+    staff_user = create_payment_admin_user(email="support-no-refund-type@example.com")
+
+    response = authenticated_client(staff_user).post(
+        f"/api/v1/payments/admin/complaints/{create_response.data['uuid']}/resolve/",
+        {
+            "status": PaymentComplaintStatus.RESOLVED,
+            "resolutionNote": "Reklamacja zaakceptowana, tworzymy zwrot demo.",
+            "createRefund": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["refundType"][0] == "Wybierz typ zwrotu."

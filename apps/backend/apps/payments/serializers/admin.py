@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from ..checkout_lifecycle import manually_resolve_checkout_session
-from ..choices import CheckoutSessionStatus
+from ..choices import CheckoutSessionStatus, PaymentRefundType
 from ..models import PaymentOrder, PaymentTransaction
 from ..refunds import create_refund_for_session, get_refundable_amount_for_session
 from .base import PaymentOrderLineSerializer
@@ -107,6 +107,7 @@ class PaymentAdminCheckoutResolveSerializer(serializers.Serializer):
 
 
 class PaymentAdminRefundCreateSerializer(serializers.Serializer):
+    refundType = serializers.ChoiceField(choices=PaymentRefundType.choices)
     amount = serializers.IntegerField(
         min_value=1,
         required=False,
@@ -135,6 +136,7 @@ class PaymentAdminRefundCreateSerializer(serializers.Serializer):
     def save(self, **kwargs):
         refund = create_refund_for_session(
             session=self.context["checkout_session"],
+            refund_type=self.validated_data["refundType"],
             amount=self.validated_data.get("amount"),
             reason=self.validated_data["reason"],
         )

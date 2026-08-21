@@ -18,11 +18,12 @@ import {
 import { Button } from '@/components/ui/button';
 
 import { formatMoney } from '@/lib/formatters/money';
-import type { PaymentComplaint } from '@/lib/payments/schemas';
+import type { PaymentComplaint, PaymentRefund } from '@/lib/payments/schemas';
 
 import { PaymentComplaintDecisionFields } from './admin-actions/PaymentComplaintDecisionFields';
 import { PaymentComplaintRefundAmountField } from './admin-actions/PaymentComplaintRefundAmountField';
 import { PaymentComplaintRefundToggle } from './admin-actions/PaymentComplaintRefundToggle';
+import { PaymentComplaintRefundTypeField } from './admin-actions/PaymentComplaintRefundTypeField';
 import { PaymentComplaintResolutionNoteField } from './admin-actions/PaymentComplaintResolutionNoteField';
 import {
     canCreatePaymentComplaintRefund,
@@ -49,6 +50,9 @@ export const PaymentComplaintAdminActions = ({
     const [refundAmount, setRefundAmount] = useState(
         complaint.requestedAmount ? String(complaint.requestedAmount) : '',
     );
+    const [refundType, setRefundType] = useState<
+        PaymentRefund['refundType'] | ''
+    >('');
     const [error, setError] = useState('');
     const [refundConfirmOpen, setRefundConfirmOpen] = useState(false);
     const clearError = () => setError('');
@@ -68,6 +72,7 @@ export const PaymentComplaintAdminActions = ({
                         resolutionNote,
                         createRefund,
                         refundAmount: createRefund ? parsedRefundAmount : null,
+                        refundType: createRefund ? refundType : null,
                     }),
                 },
             );
@@ -100,6 +105,11 @@ export const PaymentComplaintAdminActions = ({
             )
         ) {
             setError('Podaj kwotę zwrotu w dostępnym limicie płatności.');
+            return;
+        }
+
+        if (createRefund && !refundType) {
+            setError('Wybierz typ zwrotu.');
             return;
         }
 
@@ -139,6 +149,15 @@ export const PaymentComplaintAdminActions = ({
                         setRefundAmount={setRefundAmount}
                         clearError={clearError}
                     />
+                    {canCreateRefund && (
+                        <PaymentComplaintRefundTypeField
+                            complaintUuid={complaint.uuid}
+                            refundType={refundType}
+                            disabled={!createRefund}
+                            setRefundType={setRefundType}
+                            clearError={clearError}
+                        />
+                    )}
                     <PaymentComplaintResolutionNoteField
                         complaintUuid={complaint.uuid}
                         resolutionNote={resolutionNote}

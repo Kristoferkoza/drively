@@ -8,6 +8,11 @@ export const paymentRefundSchema = z.object({
     provider: z.string().min(1),
     providerReference: z.string().min(1),
     status: z.enum(['PENDING', 'SUCCEEDED', 'FAILED', 'CANCELLED']),
+    refundType: z.enum([
+        'WITHDRAWAL',
+        'SCHOOL_CANCELLATION',
+        'LATE_CANCELLATION',
+    ]),
     amount: z.number().int().nonnegative(),
     platformFeeAmount: z.number().int().nonnegative(),
     providerFeeAmount: z.number().int().nonnegative(),

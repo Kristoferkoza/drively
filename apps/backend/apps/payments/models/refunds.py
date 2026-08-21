@@ -2,7 +2,7 @@ import uuid
 
 from django.db import models
 
-from ..choices import PaymentProvider, PaymentRefundStatus
+from ..choices import PaymentProvider, PaymentRefundStatus, PaymentRefundType
 
 
 class PaymentRefund(models.Model):
@@ -43,6 +43,11 @@ class PaymentRefund(models.Model):
         max_length=20,
         choices=PaymentRefundStatus.choices,
         default=PaymentRefundStatus.PENDING,
+    )
+    refund_type = models.CharField(
+        max_length=32,
+        choices=PaymentRefundType.choices,
+        default=PaymentRefundType.WITHDRAWAL,
     )
     amount = models.PositiveIntegerField()
     platform_fee_amount = models.PositiveIntegerField(default=0)

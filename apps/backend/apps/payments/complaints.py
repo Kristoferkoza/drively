@@ -111,6 +111,7 @@ def update_payment_complaint_status(
     resolution_note: str = "",
     create_refund: bool = False,
     refund_amount: int | None = None,
+    refund_type: str | None = None,
 ) -> PaymentComplaint:
     now = timezone.now()
     complaint.status = status
@@ -126,6 +127,7 @@ def update_payment_complaint_status(
             raise PaymentCheckoutError("To zgłoszenie ma już powiązany zwrot.")
         refund = create_refund_for_session(
             session=complaint.checkout_session,
+            refund_type=refund_type,
             amount=refund_amount,
             reason=complaint.resolution_note,
         )

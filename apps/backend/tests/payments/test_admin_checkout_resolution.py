@@ -6,6 +6,7 @@ from apps.payments.choices import (
     PaymentProvider,
     PaymentProviderEventType,
     PaymentRefundStatus,
+    PaymentRefundType,
     PaymentTransactionStatus,
 )
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
@@ -144,6 +145,7 @@ def test_staff_can_create_direct_demo_refund(user):
     response = authenticated_client(create_payment_admin_user("payment-admin@example.com")).post(
         f"/api/v1/payments/admin/checkout-sessions/{checkout_session.uuid}/refunds/",
         {
+            "refundType": PaymentRefundType.WITHDRAWAL,
             "amount": refund_amount,
             "reason": "Ręczny częściowy zwrot po decyzji supportu.",
         },
@@ -153,6 +155,7 @@ def test_staff_can_create_direct_demo_refund(user):
     assert response.status_code == 201, response.data
     assert response.data["status"] == PaymentRefundStatus.SUCCEEDED
     assert response.data["amount"] == refund_amount
+    assert response.data["refundType"] == PaymentRefundType.WITHDRAWAL
     refund = PaymentRefund.objects.get(uuid=response.data["uuid"])
     assert refund.metadata["createdByAdmin"]["email"] == "payment-admin@example.com"
     expected_order_status = (
@@ -163,6 +166,22 @@ def test_staff_can_create_direct_demo_refund(user):
     assert PaymentOrder.objects.get(checkout_session=checkout_session).status == (
         expected_order_status
     )
+
+
+def test_staff_must_pick_a_refund_type_for_direct_refund(user):
+    checkout_session = create_checkout(authenticated_client(user))
+
+    response = authenticated_client(create_payment_admin_user("payment-admin@example.com")).post(
+        f"/api/v1/payments/admin/checkout-sessions/{checkout_session.uuid}/refunds/",
+        {
+            "amount": max(1, checkout_session.amount // 2),
+            "reason": "Ręczny częściowy zwrot po decyzji supportu.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "refundType" in response.data
 
 
 def test_payment_admin_refund_requires_staff(user):

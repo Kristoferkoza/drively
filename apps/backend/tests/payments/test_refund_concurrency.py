@@ -3,6 +3,7 @@ import threading
 import pytest
 from django.db import connections
 
+from apps.payments.choices import PaymentRefundType
 from apps.payments.exceptions import PaymentCheckoutError
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
 from apps.payments.refunds import create_refund_for_session
@@ -41,6 +42,7 @@ def test_concurrent_refunds_never_exceed_session_amount(user):
             session = PaymentCheckoutSession.objects.get(uuid=session_uuid)
             create_refund_for_session(
                 session=session,
+                refund_type=PaymentRefundType.WITHDRAWAL,
                 amount=session_amount,
                 reason="Zwrot testowy - wspolbieznosc",
             )

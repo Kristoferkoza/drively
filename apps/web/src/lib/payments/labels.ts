@@ -21,5 +21,8 @@ export {
     getPaymentPromotionRedemptionStatusLabel,
     getPaymentPromotionRedemptionStatusVariant,
 } from './labels/promotionRedemptions';
-export { paymentRefundStatusLabels } from './labels/refunds';
+export {
+    paymentRefundStatusLabels,
+    paymentRefundTypeLabels,
+} from './labels/refunds';
 export { paymentSubscriptionStatusLabels } from './labels/subscriptions';

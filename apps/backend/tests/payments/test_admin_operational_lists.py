@@ -1,5 +1,6 @@
 import pytest
 
+from apps.payments.choices import PaymentRefundType
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
 from apps.payments.refunds import create_refund_for_session
 from tests.helpers.api import authenticated_client
@@ -48,6 +49,7 @@ def test_staff_can_read_payment_operational_lists(user):
     refund_amount = max(1, checkout_session.amount // 2)
     refund = create_refund_for_session(
         session=checkout_session,
+        refund_type=PaymentRefundType.WITHDRAWAL,
         amount=refund_amount,
         reason="Zwrot testowy dla list operacyjnych.",
     )

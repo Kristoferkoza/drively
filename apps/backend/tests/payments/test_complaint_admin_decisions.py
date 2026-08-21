@@ -1,6 +1,6 @@
 import pytest
 
-from apps.payments.choices import PaymentComplaintStatus
+from apps.payments.choices import PaymentComplaintStatus, PaymentRefundType
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.payments.complaint_helpers import create_checkout
@@ -127,6 +127,7 @@ def test_staff_cannot_create_refund_for_non_refund_complaint(user):
             "status": PaymentComplaintStatus.RESOLVED,
             "resolutionNote": "Dostęp został sprawdzony przez support.",
             "createRefund": True,
+            "refundType": PaymentRefundType.WITHDRAWAL,
         },
         format="json",
     )

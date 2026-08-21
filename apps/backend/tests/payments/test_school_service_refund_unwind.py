@@ -10,6 +10,7 @@ from decimal import Decimal
 
 import pytest
 
+from apps.payments.choices import PaymentRefundType
 from apps.payments.models import PaymentCheckoutSession
 from apps.payments.refunds import create_refund_for_session
 from apps.schools.models import (
@@ -44,7 +45,11 @@ def test_a_full_refund_cancels_the_order_and_its_hours(user):
     session, order = _buy_ten_hours(user)
     assert DrivingHourBalance.objects.get(service_order=order).purchased_units == 10
 
-    create_refund_for_session(session=session, reason="Rezygnacja kursanta.")
+    create_refund_for_session(
+        session=session,
+        refund_type=PaymentRefundType.WITHDRAWAL,
+        reason="Rezygnacja kursanta.",
+    )
 
     order.refresh_from_db()
     balance = DrivingHourBalance.objects.get(service_order=order)
@@ -59,7 +64,11 @@ def test_hours_already_driven_are_not_taken_back(user):
     balance.used_units = Decimal("3.00")
     balance.save(update_fields=["used_units"])
 
-    create_refund_for_session(session=session, reason="Zwrot po trzech jazdach.")
+    create_refund_for_session(
+        session=session,
+        refund_type=PaymentRefundType.WITHDRAWAL,
+        reason="Zwrot po trzech jazdach.",
+    )
 
     balance.refresh_from_db()
     # The record keeps saying what happened: three hours were driven, so the
@@ -71,7 +80,12 @@ def test_hours_already_driven_are_not_taken_back(user):
 def test_a_partial_refund_leaves_the_package_alone(user):
     session, order = _buy_ten_hours(user)
 
-    create_refund_for_session(session=session, amount=500, reason="Częściowy zwrot.")
+    create_refund_for_session(
+        session=session,
+        refund_type=PaymentRefundType.WITHDRAWAL,
+        amount=500,
+        reason="Częściowy zwrot.",
+    )
 
     order.refresh_from_db()
     balance = DrivingHourBalance.objects.get(service_order=order)

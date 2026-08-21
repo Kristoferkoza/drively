@@ -83,6 +83,15 @@ class PaymentRefundStatus(models.TextChoices):
     CANCELLED = "CANCELLED", "Anulowany"
 
 
+class PaymentRefundType(models.TextChoices):
+    """The three refund cases from the commission ADR (D5): each carries a
+    different commission outcome, not just a different amount."""
+
+    WITHDRAWAL = "WITHDRAWAL", "Odstąpienie konsumenckie (14 dni)"
+    SCHOOL_CANCELLATION = "SCHOOL_CANCELLATION", "Anulowanie przez szkołę"
+    LATE_CANCELLATION = "LATE_CANCELLATION", "Rezygnacja po terminie odstąpienia"
+
+
 class PaymentBillingDocumentType(models.TextChoices):
     RECEIPT = "RECEIPT", "Rachunek"
     INVOICE = "INVOICE", "Faktura"

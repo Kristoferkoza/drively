@@ -15,6 +15,7 @@ from apps.payments.choices import (
     PaymentPayoutStatus,
     PaymentProvider,
     PaymentRefundStatus,
+    PaymentRefundType,
     PaymentScenario,
     PaymentSellerAccountType,
     PaymentSubscriptionStatus,
@@ -138,6 +139,7 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
             resolution_note="Demo: reklamacja zaakceptowana i zwrot utworzony przez support.",
             create_refund=True,
             refund_amount=refund_session.amount,
+            refund_type=PaymentRefundType.WITHDRAWAL,
         )
 
     rejected_complaint = get_or_create_demo_complaint(
@@ -252,6 +254,7 @@ def create_demo_refund_states(*, users):
     if not material_result.session.refunds.filter(status=PaymentRefundStatus.SUCCEEDED).exists():
         create_refund_for_session(
             session=material_result.session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
             amount=20,
             reason="Demo: częściowy zwrot po korekcie ceny materiału.",
         )

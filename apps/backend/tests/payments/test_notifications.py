@@ -9,6 +9,7 @@ from apps.payments.checkout_lifecycle import (
 )
 from apps.payments.choices import (
     PaymentProviderEventType,
+    PaymentRefundType,
 )
 from apps.payments.models import (
     PaymentCheckoutSession,
@@ -119,6 +120,7 @@ def test_demo_refund_notifies_user(user):
 
     refund = create_refund_for_session(
         session=checkout,
+        refund_type=PaymentRefundType.WITHDRAWAL,
         amount=checkout.amount,
         reason="Zwrot testowy po reklamacji.",
     )

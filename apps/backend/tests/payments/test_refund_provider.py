@@ -6,6 +6,7 @@ from apps.payments.choices import (
     PaymentProvider,
     PaymentProviderEventStatus,
     PaymentProviderEventType,
+    PaymentRefundType,
 )
 from apps.payments.exceptions import PaymentCheckoutError
 from apps.payments.models import (
@@ -111,6 +112,7 @@ def test_refund_calls_the_operator_and_records_it_on_acceptance(user):
     with patch.object(Przelewy24Adapter, "refund", return_value=None) as refund:
         create_refund_for_session(
             session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
             amount=session.amount,
             reason="Zwrot operatora.",
         )
@@ -134,6 +136,7 @@ def test_a_rejected_operator_refund_records_nothing(user):
         with pytest.raises(PaymentCheckoutError):
             create_refund_for_session(
                 session=session,
+                refund_type=PaymentRefundType.WITHDRAWAL,
                 amount=session.amount,
                 reason="Zwrot operatora.",
             )

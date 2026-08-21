@@ -14,6 +14,10 @@ const paymentComplaintAdminResolveRequestSchema = z.object({
     resolutionNote: z.string().trim().max(4000).optional().default(''),
     createRefund: z.boolean().optional().default(false),
     refundAmount: z.number().int().positive().nullable().optional(),
+    refundType: z
+        .enum(['WITHDRAWAL', 'SCHOOL_CANCELLATION', 'LATE_CANCELLATION'])
+        .nullable()
+        .optional(),
 });
 
 interface PaymentComplaintAdminResolveRouteContext {

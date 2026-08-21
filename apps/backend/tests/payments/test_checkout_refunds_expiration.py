@@ -8,6 +8,7 @@ from apps.payments.choices import (
     PaymentProviderEventStatus,
     PaymentProviderEventType,
     PaymentRefundStatus,
+    PaymentRefundType,
     PaymentTransactionStatus,
 )
 from apps.payments.constants import (
@@ -55,6 +56,7 @@ def test_full_refund_updates_order_and_revokes_access(user):
     session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
     refund = create_refund_for_session(
         session=session,
+        refund_type=PaymentRefundType.WITHDRAWAL,
         reason="Zwrot testowy",
     )
     detail_response = authenticated_client(user).get(
@@ -116,6 +118,7 @@ def test_partial_refund_keeps_access_and_marks_order_partially_refunded(user):
     session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
     refund = create_refund_for_session(
         session=session,
+        refund_type=PaymentRefundType.WITHDRAWAL,
         amount=25,
         reason="Częściowy zwrot testowy",
     )

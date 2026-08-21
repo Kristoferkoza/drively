@@ -2,7 +2,10 @@ import { RotateCcw } from 'lucide-react';
 
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
-import { paymentRefundStatusLabels } from '@/lib/payments/labels';
+import {
+    paymentRefundStatusLabels,
+    paymentRefundTypeLabels,
+} from '@/lib/payments/labels';
 import type { PaymentCheckoutSession } from '@/lib/payments/schemas';
 
 import { PaymentResultInfoItem } from './PaymentResultInfoItem';
@@ -26,11 +29,15 @@ export const PaymentRefundsDetails = ({
             {session.refunds.map((refund) => (
                 <div
                     key={refund.uuid}
-                    className="bg-background grid gap-3 rounded-none border p-3 text-sm sm:grid-cols-3"
+                    className="bg-background grid gap-3 rounded-none border p-3 text-sm sm:grid-cols-2 lg:grid-cols-4"
                 >
                     <PaymentResultInfoItem
                         label="Status"
                         value={paymentRefundStatusLabels[refund.status]}
+                    />
+                    <PaymentResultInfoItem
+                        label="Typ"
+                        value={paymentRefundTypeLabels[refund.refundType]}
                     />
                     <PaymentResultInfoItem
                         label="Kwota"
@@ -47,7 +54,7 @@ export const PaymentRefundsDetails = ({
                         }
                     />
                     {refund.reason && (
-                        <p className="text-muted-foreground sm:col-span-3">
+                        <p className="text-muted-foreground sm:col-span-2 lg:col-span-4">
                             {refund.reason}
                         </p>
                     )}
