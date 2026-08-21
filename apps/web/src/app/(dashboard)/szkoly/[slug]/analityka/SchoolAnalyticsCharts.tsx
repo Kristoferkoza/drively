@@ -140,6 +140,7 @@ export const SchoolAnalyticsCharts = ({
                         variant="summary"
                         label="Pozostało do zapłaty"
                         value={formatMoney(analytics.money.outstandingAmount)}
+                        helper="Z rat uzgodnionych z biurem"
                     />
                 </>
             )}

@@ -48,6 +48,7 @@ export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
                 icon: AlertTriangle,
                 label: 'Zaległości',
                 value: formatMoney(summary.outstandingAmount),
+                helper: 'Kursy zapisane przez bramkę płatności, bez potwierdzonej wpłaty',
             },
             {
                 icon: CheckCircle2,
