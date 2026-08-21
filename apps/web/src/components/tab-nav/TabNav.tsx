@@ -33,6 +33,9 @@ interface TabOptionMapped extends TabOption {
 interface TabNavProps {
     baseHref: string;
     options: TabOption[];
+    /** Polish accessible name for the tab list landmark: Radix falls back to
+     *  its own English default ("Main") when this is left out. */
+    ariaLabel: string;
     className?: string;
     contentClassName?: string;
     children: React.ReactNode;
@@ -41,6 +44,7 @@ interface TabNavProps {
 export const TabNav = ({
     baseHref,
     options,
+    ariaLabel,
     className,
     contentClassName,
     children,
@@ -66,7 +70,7 @@ export const TabNav = ({
 
     return (
         <div className={cn('flex flex-col gap-6', className)}>
-            <NavigationMenuPrimitive.Root>
+            <NavigationMenuPrimitive.Root aria-label={ariaLabel}>
                 <TabNavList disabled={pending} activeHref={activeHref}>
                     {optionsMapped.map((option) => (
                         <TabNavLink

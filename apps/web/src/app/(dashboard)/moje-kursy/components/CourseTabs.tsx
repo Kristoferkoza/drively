@@ -37,6 +37,7 @@ export const CourseTabs = ({
     <TabNav
         baseHref={baseHref}
         options={getCourseTabOptions(chatUnreadCount)}
+        ariaLabel="Zakładki: Kurs"
         contentClassName="border-0 bg-transparent p-0 shadow-none"
     >
         {children}

@@ -6,7 +6,11 @@ import { tabOptions } from './lib/constants';
 
 export const ProfileTabs = ({ children }: { children: React.ReactNode }) => {
     return (
-        <TabNav baseHref="/profil" options={tabOptions}>
+        <TabNav
+            baseHref="/profil"
+            options={tabOptions}
+            ariaLabel="Zakładki: Profil"
+        >
             {children}
         </TabNav>
     );
