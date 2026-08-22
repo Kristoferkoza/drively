@@ -6,25 +6,22 @@ from django.utils import timezone
 from apps.common.day_bounds import get_local_day_bounds
 
 from ..models import DrivingLesson, DrivingLessonStatus
-from ..permissions import (
-    LESSON_LIST_ALL_INSTRUCTORS_PERMISSION_KEYS,
-    has_any_school_permission,
-)
 from .branch_scope import get_requested_branch_uuid
+from .object_scope import visible_to
 
 
 def apply_instructor_lesson_scope(queryset, membership):
-    """Narrow a school-scoped lesson queryset to the membership's own lessons
-    unless it may see the whole team.
+    """Narrow a school-scoped lesson queryset to what `membership` may see.
 
-    A member who only teaches (canTeachLessons) never sees, nor PII-searches,
-    lessons of students they do not teach; a member with team-wide lesson/staff
-    oversight sees everything. Apply this *before* the search filter so search
-    stays inside scope.
+    QA-SEC-002: this used to be a two-tier "own lessons vs. everyone" check
+    that never consulted the branch engine, so an office member scoped to one
+    branch (``all_branches=False``) reached every branch's lessons and could
+    PII-search students of a branch that is not theirs. `visible_to` is the
+    same object-scope engine every other branch-columned model already goes
+    through (vehicles, theory, students), so lessons stop being the one
+    surface where the branch setting is decorative.
     """
-    if has_any_school_permission(membership, LESSON_LIST_ALL_INSTRUCTORS_PERMISSION_KEYS):
-        return queryset
-    return queryset.filter(instructor=membership)
+    return visible_to(queryset, membership, owner_field="instructor")
 
 
 def get_driving_lesson_queryset():

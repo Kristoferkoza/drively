@@ -11,11 +11,16 @@ from decimal import Decimal
 import pytest
 
 from apps.schools.models import (
+    Branch,
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import (
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+    OFFICE_WORK_PERMISSIONS,
+)
 from apps.schools.selectors.lessons import apply_instructor_lesson_scope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -115,6 +120,35 @@ def test_instructor_search_does_not_leak_other_students_pii():
 
     assert response.status_code == 200
     assert response.data["totalCount"] == 0
+
+
+def test_office_scoped_to_a_branch_does_not_see_another_branch_on_the_endpoint():
+    """QA-SEC-002: the branch setting was decorative for lessons, this is the
+    live-endpoint reproduction the original finding's F5 gate could not run."""
+    school = create_school("OSK Oddzialy Lekcje")
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    other_branch = Branch.objects.create(school=school, name="Praga")
+    _, _, here_lesson = _instructor_with_lesson(school, "tu", "Miejscowy")
+    here_lesson.branch = branch
+    here_lesson.save(update_fields=["branch"])
+    _, _, other_lesson = _instructor_with_lesson(school, "tam", "Obcy")
+    other_lesson.branch = other_branch
+    other_lesson.save(update_fields=["branch"])
+    clerk = create_membership(
+        create_user("clerk-branch@example.com"),
+        school,
+        OFFICE_WORK_PERMISSIONS,
+        position="Recepcja",
+        all_branches=False,
+    )
+    clerk.branches.set([branch])
+
+    client = authenticated_client(clerk.user)
+    response = client.get(LESSONS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    lesson_uuids = {item["uuid"] for item in response.data["items"]}
+    assert lesson_uuids == {str(here_lesson.uuid)}
 
 
 def test_apply_instructor_lesson_scope_limits_and_passes_through():
