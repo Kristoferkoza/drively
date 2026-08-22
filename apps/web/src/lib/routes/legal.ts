@@ -16,4 +16,5 @@ export const legalRoutes = {
     courseTerms: routePath('/warunki-kursu'),
     refunds: routePath('/polityka-zwrotow'),
     accountDeletion: routePath('/usuniecie-konta'),
+    openSourceLicenses: routePath('/licencje'),
 } as const;

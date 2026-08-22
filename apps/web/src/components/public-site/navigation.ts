@@ -26,5 +26,9 @@ export const footerLegalLinks: PublicSiteNavItem[] = [
         label: 'Warunki uczestnictwa w kursie',
     },
     { href: legalRoutes.accountDeletion.format(), label: 'Usunięcie konta' },
+    {
+        href: legalRoutes.openSourceLicenses.format(),
+        label: 'Licencje open source',
+    },
     { href: `mailto:${BRAND_EMAIL}`, label: BRAND_EMAIL },
 ];
