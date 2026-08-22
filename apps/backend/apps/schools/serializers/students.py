@@ -12,6 +12,7 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..presenters.users import get_user_display_name
+from ..selectors.theory import get_theory_attendance_summary
 from ..sensitivity import can_read_sensitivity
 from ..services.readiness import get_required_course_document_types
 from .documents import CourseDocumentSerializer
@@ -160,9 +161,20 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
         return get_enrollment_instructor_payload(enrollment)
 
     def get_progress(self, enrollment):
+        # QA-DATA-002: theory_done stopped being written once L26-TEO-01 shipped
+        # the attendance register, so a roster fell back straight to a dead
+        # counter. The register's hours win; theory_done only stands in for a
+        # school that keeps no register at all (no attendance recorded, ever).
+        theory_summaries = self.context.get("theory_attendance_summaries")
+        if theory_summaries is not None:
+            _, theory_total, theory_hours = theory_summaries.get(enrollment.id, (0, 0, 0))
+        else:
+            _, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
+        theory_done = theory_hours if theory_total else enrollment.theory_done
+
         return {
             "theory": {
-                "done": enrollment.theory_done,
+                "done": theory_done,
                 "required": enrollment.theory_required,
             },
             "firstAid": {

@@ -23,6 +23,7 @@ have to protect for ten years.
 
 from ..models import CourseClosureReason
 from ..presenters.users import get_user_display_name
+from ..selectors.theory import get_theory_attendance_summary
 from .print_templates import working_layout_label
 
 REGISTER_VERSION = working_layout_label("książka ewidencji osób szkolonych")
@@ -45,6 +46,11 @@ def _pkk_number(enrollment) -> str:
     profile = getattr(requirements, "candidate_profile", None)
 
     return profile.pkk_number if profile else ""
+
+
+def _open_theory_hours(enrollment) -> int:
+    _, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
+    return theory_hours if theory_total else enrollment.theory_done
 
 
 def _entry(enrollment, ordinal, entry_year):
@@ -77,7 +83,15 @@ def _entry(enrollment, ordinal, entry_year):
         # Closed courses report the snapshot the register is meant to carry;
         # open ones report where the course stands today and are marked as such,
         # so nobody reads a running total as a final entry.
-        "theoryHours": (enrollment.closed_theory_hours if closed else enrollment.theory_done),
+        #
+        # QA-DATA-002: theory_done stopped being written once L26-TEO-01 shipped
+        # the attendance register, so an open course fell back straight to a
+        # dead counter. Same fallback rule as the closure snapshot and the
+        # certificate gate: the register's hours win, theory_done only stands
+        # in for a school that keeps no register at all.
+        "theoryHours": (
+            enrollment.closed_theory_hours if closed else _open_theory_hours(enrollment)
+        ),
         "practiceHours": (enrollment.closed_practice_hours if closed else enrollment.practice_done),
         "closedAt": enrollment.closed_at,
         "closureReason": enrollment.closure_reason,

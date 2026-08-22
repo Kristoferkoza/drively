@@ -105,6 +105,43 @@ def get_theory_attendance_summary(enrollment):
     return present, total, round(attended_seconds / 3600)
 
 
+def get_theory_attendance_summaries(enrollments):
+    """Batched `get_theory_attendance_summary`, one query for many enrollments.
+
+    A roster page reads this summary once per row; calling the single-enrollment
+    version there would run one attendance query per row on screen (QA-DATA-002).
+    Returns a dict keyed by enrollment id, same `(present, total, attended_hours)`
+    shape, missing keys meaning no attendance recorded at all.
+    """
+    enrollment_ids = [enrollment.id for enrollment in enrollments]
+    if not enrollment_ids:
+        return {}
+
+    records = TheoryAttendance.objects.filter(enrollment_id__in=enrollment_ids).values_list(
+        "enrollment_id", "status", "session__starts_at", "session__ends_at"
+    )
+
+    totals = {}
+    presents = {}
+    attended_seconds = {}
+    for enrollment_id, status, starts_at, ends_at in records:
+        totals[enrollment_id] = totals.get(enrollment_id, 0) + 1
+        if status == TheoryAttendanceStatus.PRESENT:
+            presents[enrollment_id] = presents.get(enrollment_id, 0) + 1
+            attended_seconds[enrollment_id] = attended_seconds.get(enrollment_id, 0) + max(
+                (ends_at - starts_at).total_seconds(), 0
+            )
+
+    return {
+        enrollment_id: (
+            presents.get(enrollment_id, 0),
+            total,
+            round(attended_seconds.get(enrollment_id, 0) / 3600),
+        )
+        for enrollment_id, total in totals.items()
+    }
+
+
 def get_enrollment_theory_attendance(enrollment):
     return (
         TheoryAttendance.objects.filter(enrollment=enrollment)

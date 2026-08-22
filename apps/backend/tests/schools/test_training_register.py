@@ -7,7 +7,7 @@ stored separately, so these tests pin what the document reports and who may read
 it.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -20,6 +20,9 @@ from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
     CourseRequirementStatus,
+    TheoryAttendance,
+    TheoryAttendanceStatus,
+    TheorySession,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -139,6 +142,36 @@ def test_a_closed_course_reports_the_snapshot_not_the_live_counters():
         "closedCount": 1,
         "openCount": 0,
     }
+
+
+def test_an_open_course_reports_the_attendance_register_not_the_dead_counter():
+    """QA-DATA-002: theory_done stopped being written when L26-TEO-01 shipped
+    the attendance register, so a full attendance sheet must not print 0."""
+    school = create_school("OSK Ewidencja Otwarty")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, "h", started_at=date(2026, 3, 1))
+    # The counter this bug used to read: never touched by the register flow.
+    enrollment.theory_done = 0
+    enrollment.save(update_fields=["theory_done"])
+    starts_at = timezone.now()
+    session = TheorySession.objects.create(
+        school=school,
+        topic="Znaki drogowe",
+        location="Sala 1",
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(hours=2),
+    )
+    TheoryAttendance.objects.create(
+        session=session,
+        enrollment=enrollment,
+        status=TheoryAttendanceStatus.PRESENT,
+    )
+
+    response = _client(manager).get(REGISTER_URL.format(uuid=school.uuid))
+
+    entry = response.data["entries"][0]
+    assert entry["isClosed"] is False
+    assert entry["theoryHours"] == 2
 
 
 def test_the_ordinal_stays_the_same_when_a_single_year_is_selected():

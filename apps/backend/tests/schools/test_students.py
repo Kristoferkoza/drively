@@ -16,6 +16,9 @@ from apps.schools.models import (
     DrivingLessonTopic,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
+    TheoryAttendance,
+    TheoryAttendanceStatus,
+    TheorySession,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -100,6 +103,51 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
     assert item["progress"]["practice"] == {"done": 8, "required": 30}
     assert item["payment"]["status"] == "SUCCEEDED"
     assert item["lessons"]["completed"] == 1
+
+
+def test_school_students_list_reports_attendance_hours_not_the_dead_counter():
+    """QA-DATA-002: theory_done stopped being written when L26-TEO-01 shipped
+    the attendance register, so the roster must read the register, not a
+    counter that never moves."""
+    manager = create_user("students-register-manager@example.com")
+    student = create_user(
+        "students-register-course@example.com",
+        first_name="Ola",
+        last_name="Rejestrowa",
+    )
+    school = create_school("OSK Kursanci Rejestr")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        theory_done=0,
+        theory_required=30,
+    )
+    starts_at = timezone.now()
+    session = TheorySession.objects.create(
+        school=school,
+        topic="Znaki drogowe",
+        location="Sala 1",
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(hours=2),
+    )
+    TheoryAttendance.objects.create(
+        session=session,
+        enrollment=enrollment,
+        status=TheoryAttendanceStatus.PRESENT,
+    )
+
+    client = authenticated_client(manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/")
+
+    assert response.status_code == 200
+    item = response.data["items"][0]
+    assert item["progress"]["theory"] == {"done": 2, "required": 30}
 
 
 def test_school_students_list_supports_filters_and_pagination():

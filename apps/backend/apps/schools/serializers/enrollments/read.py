@@ -2,6 +2,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from ...models import CourseEnrollment, DrivingLesson, DrivingLessonStatus
+from ...selectors.theory import get_theory_attendance_summary
 from ...services.course_chat import _get_last_read_at, _unread_filter
 from ...services.lessons import (
     get_scheduled_course_practice_units,
@@ -173,9 +174,16 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         ).count()
 
     def get_progress(self, enrollment):
+        # QA-DATA-002: theory_done stopped being written once L26-TEO-01 shipped
+        # the attendance register. Same fallback rule as the certificate gate
+        # and course closure: the register's hours win, theory_done only stands
+        # in for a school that keeps no register at all.
+        _, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
+        theory_done = theory_hours if theory_total else enrollment.theory_done
+
         return {
             "theory": {
-                "done": enrollment.theory_done,
+                "done": theory_done,
                 "required": enrollment.theory_required,
             },
             "firstAid": {

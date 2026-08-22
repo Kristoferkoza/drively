@@ -8,6 +8,9 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
+    TheoryAttendance,
+    TheoryAttendanceStatus,
+    TheorySession,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
@@ -102,3 +105,42 @@ def test_my_course_progress_reports_used_and_reserved_practice_units():
     # 4 completed + 1.5 no-show; the cancelled lesson is excluded.
     assert practice["used"] == Decimal("5.50")
     assert practice["reserved"] == Decimal("1.00")
+
+
+def test_my_course_progress_reports_theory_attendance_not_the_dead_counter():
+    """QA-DATA-002: theory_done stopped being written when L26-TEO-01 shipped
+    the attendance register, so a student's own course card must not show 0
+    hours after they sat through a full register-tracked class."""
+    student = create_user("progress-theory-student@example.com")
+    school = create_school("OSK Postep Teorii")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        theory_done=0,
+        theory_required=30,
+    )
+    starts_at = timezone.now()
+    session = TheorySession.objects.create(
+        school=school,
+        topic="Znaki drogowe",
+        location="Sala 1",
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(hours=2),
+    )
+    TheoryAttendance.objects.create(
+        session=session,
+        enrollment=enrollment,
+        status=TheoryAttendanceStatus.PRESENT,
+    )
+
+    client = authenticated_client(student)
+    response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/")
+
+    assert response.status_code == 200
+    theory = response.data["progress"]["theory"]
+    assert theory["done"] == 2
+    assert theory["required"] == 30

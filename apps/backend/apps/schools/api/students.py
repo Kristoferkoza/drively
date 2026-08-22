@@ -26,6 +26,7 @@ from ..selectors.students import (
     get_school_waiting_queue_summary_counts,
     order_school_student_enrollments,
 )
+from ..selectors.theory import get_theory_attendance_summaries
 from ..serializers.enrollments.instructors import get_enrollment_instructor_payload
 from ..serializers.readiness import (
     CourseReadinessSerializer,
@@ -78,7 +79,10 @@ class SchoolStudentListView(APIView):
                 "totalCount": total_count,
                 **get_school_student_summary_counts(queryset),
             },
-            context={"membership": membership},
+            context={
+                "membership": membership,
+                "theory_attendance_summaries": get_theory_attendance_summaries(items),
+            },
         )
         return Response(serializer.data)
 
@@ -102,7 +106,10 @@ class SchoolStudentWaitingInstructorListView(APIView):
                 "totalCount": total_count,
                 **get_school_waiting_queue_summary_counts(queryset),
             },
-            context={"membership": membership},
+            context={
+                "membership": membership,
+                "theory_attendance_summaries": get_theory_attendance_summaries(items),
+            },
         )
         return Response(serializer.data)
 
@@ -137,7 +144,10 @@ class SchoolPreferredInstructorQueueView(APIView):
                 "totalCount": total_count,
                 **get_school_waiting_queue_summary_counts(queryset),
             },
-            context={"membership": membership},
+            context={
+                "membership": membership,
+                "theory_attendance_summaries": get_theory_attendance_summaries(items),
+            },
         )
         return Response(serializer.data)
 

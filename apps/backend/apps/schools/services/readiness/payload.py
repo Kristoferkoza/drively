@@ -80,9 +80,8 @@ def build_document_requirement_item(document_type, document, *, required=True):
 THEORY_ATTENDANCE_THRESHOLD = Decimal("0.8")
 
 
-def build_theory_attendance_item(enrollment):
+def build_theory_attendance_item(*, present, total):
     """Readiness item fed by the theory attendance register (L26-TEO-01)."""
-    present, total, _ = get_theory_attendance_summary(enrollment)
     share = Decimal(present) / Decimal(total) if total else Decimal(0)
     percent = int(share * 100)
 
@@ -117,10 +116,17 @@ def build_readiness_payload(enrollment):
         requirement_status.first_aid_completed
         or enrollment.first_aid_done >= enrollment.first_aid_required
     )
+    # QA-DATA-002: theory_done stopped being written once L26-TEO-01 shipped
+    # the attendance register; a student with a full register still measured
+    # 0 against it. The register's hours are the true count, theory_done is
+    # only a fallback for a school that keeps no register at all (total == 0),
+    # same rule as the certificate gate and the course-closure snapshot.
+    theory_present, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
+    theory_measured_done = theory_hours if theory_total else enrollment.theory_done
     theory_completed = (
         requirement_status.theory_completed
         or requirement_status.theory_passed_in_word
-        or enrollment.theory_done >= enrollment.theory_required
+        or theory_measured_done >= enrollment.theory_required
     )
     documents_ready = all(
         is_document_accepted(documents_by_type.get(document_type))
@@ -178,7 +184,7 @@ def build_readiness_payload(enrollment):
                 "Teoria ukończona lub zdana w WORD",
                 theory_completed,
                 automatic=(
-                    enrollment.theory_done >= enrollment.theory_required
+                    theory_measured_done >= enrollment.theory_required
                     or requirement_status.theory_passed_in_word
                 ),
                 description=(
@@ -186,7 +192,7 @@ def build_readiness_payload(enrollment):
                     "oznaczeniu zdanej teorii w WORD."
                 ),
             ),
-            build_theory_attendance_item(enrollment),
+            build_theory_attendance_item(present=theory_present, total=theory_total),
             build_requirement_item(
                 "firstAid",
                 "Pierwsza pomoc",

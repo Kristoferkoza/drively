@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -10,6 +10,9 @@ from apps.schools.models import (
     CourseDocumentType,
     CourseEnrollment,
     CourseRequirementStatus,
+    TheoryAttendance,
+    TheoryAttendanceStatus,
+    TheorySession,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
@@ -57,6 +60,49 @@ def test_my_course_readiness_marks_missing_documents_and_lessons():
     assert response.data["practicalExamReady"] is False
     assert response.data["manual"]["internalExamRequired"] is True
     assert {item["key"]: item["status"] for item in response.data["items"]}["practice"] == "MISSING"
+
+
+def test_a_full_attendance_register_completes_theory_even_when_the_dead_counter_is_zero():
+    """QA-DATA-002: theory_done stopped being written when L26-TEO-01 shipped
+    the attendance register, so a student present at every class must not
+    read as MISSING on their own readiness checklist."""
+    user = create_user("readiness-register@example.com", birth_date=date(1998, 1, 1))
+    school = create_school("OSK Frekwencja")
+    enrollment = CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        theory_done=0,
+        theory_required=2,
+        first_aid_done=6,
+        first_aid_required=6,
+        practice_done=30,
+        practice_required=30,
+    )
+    starts_at = timezone.now()
+    session = TheorySession.objects.create(
+        school=school,
+        topic="Znaki drogowe",
+        location="Sala 1",
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(hours=2),
+    )
+    TheoryAttendance.objects.create(
+        session=session,
+        enrollment=enrollment,
+        status=TheoryAttendanceStatus.PRESENT,
+    )
+
+    client = authenticated_client(user)
+
+    response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/readiness/")
+
+    assert response.status_code == 200
+    items_by_key = {item["key"]: item["status"] for item in response.data["items"]}
+    assert items_by_key["theory"] == "COMPLETED"
 
 
 def test_the_hours_read_as_polish_not_as_a_decimal_dump():
