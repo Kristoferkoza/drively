@@ -9,7 +9,11 @@ from ...models import (
     DrivingSchool,
     SchoolCourseTheoryOption,
     SchoolCourseVariant,
+    SchoolReview,
+    SchoolReviewStatus,
     SchoolService,
+    SchoolVehicle,
+    SchoolVehicleStatus,
     polish_slugify,
 )
 from ..course_offers import active_course_offers, attach_taken_seats
@@ -150,7 +154,39 @@ def sort_public_school_items(items, sort):
     return sorted(items, key=lambda school: (-float(school.rating), school.name))
 
 
+def _offers_with_prefetched_details(offers_queryset):
+    """``offers_queryset``, with its active variants and theory options
+    collected onto an attribute a filtered manager call cannot bypass.
+
+    `PublicCourseOfferPreviewSerializer` reads `offer.variants`/`theory_options`
+    through a *filtered* manager call, and a filtered call ignores a plain
+    prefetch (L26-RUN-07): the route paid for the prefetch and then repeated it
+    per offer. They hang off the offers queryset rather than being written as
+    `course_offers__variants`, because a prefetch cannot traverse a relation
+    that was itself collected into `to_attr`: the offers the serializer reads
+    are that list, not the manager Django would follow.
+    """
+    return offers_queryset.prefetch_related(
+        Prefetch(
+            "variants",
+            queryset=SchoolCourseVariant.objects.filter(
+                is_active=True,
+                accepts_enrollments=True,
+            ),
+            to_attr="prefetched_active_variants",
+        ),
+        Prefetch(
+            "theory_options",
+            queryset=SchoolCourseTheoryOption.objects.filter(is_active=True),
+            to_attr="prefetched_active_theory_options",
+        ),
+    )
+
+
 def get_public_driving_school_detail_queryset():
+    offers_with_details = _offers_with_prefetched_details(
+        active_course_offers().order_by("category__display_order", "base_price")
+    )
     return annotate_public_review_stats(
         annotate_practical_exam_pass_rate(DrivingSchool.objects.filter(is_active=True))
     ).prefetch_related(
@@ -165,11 +201,33 @@ def get_public_driving_school_detail_queryset():
             .order_by("sort_order", "name"),
             to_attr="prefetched_public_standalone_services",
         ),
-        "course_offers__category",
-        "course_offers__variants",
-        "course_offers__theory_options",
-        "vehicles__license_category",
-        "reviews__category",
+        # Same reasoning as offers above: `PublicDrivingSchoolDetailSerializer`
+        # reads all three of these through a filtered manager call
+        # (`school.course_offers.filter(...)`, twice per school; `.vehicles`;
+        # `.reviews`), so a plain prefetch on the relation was paid for and
+        # discarded on every field.
+        Prefetch(
+            "course_offers",
+            queryset=offers_with_details,
+            to_attr="prefetched_active_offers",
+        ),
+        Prefetch(
+            "vehicles",
+            queryset=SchoolVehicle.objects.filter(
+                is_active=True,
+                status=SchoolVehicleStatus.ACTIVE,
+            ).select_related("license_category"),
+            to_attr="prefetched_active_vehicles",
+        ),
+        Prefetch(
+            "reviews",
+            queryset=SchoolReview.objects.filter(
+                status=SchoolReviewStatus.PUBLIC,
+            )
+            .select_related("category")
+            .order_by("-date", "-id")[:5],
+            to_attr="prefetched_public_reviews",
+        ),
     )
 
 
@@ -204,31 +262,8 @@ def get_public_school_search_page(*, query_params, user, offset, limit):
     elif filters.city:
         schools = schools.filter(city__icontains=filters.city)
 
-    # The serializer reads variants and theory options through a *filtered*
-    # manager call, and a filtered call ignores a plain prefetch. Left as it was,
-    # the front door of the marketplace asked the database twice per offer on
-    # every visit (L26-RUN-07).
-    #
-    # They hang off the offers queryset rather than being written as
-    # `course_offers__variants`, because a prefetch cannot traverse a relation
-    # that was itself collected into `to_attr`: the offers the serializer reads
-    # are that list, not the manager Django would follow.
-    offers_with_details = offers_queryset.order_by(
-        "category__display_order", "base_price"
-    ).prefetch_related(
-        Prefetch(
-            "variants",
-            queryset=SchoolCourseVariant.objects.filter(
-                is_active=True,
-                accepts_enrollments=True,
-            ),
-            to_attr="prefetched_active_variants",
-        ),
-        Prefetch(
-            "theory_options",
-            queryset=SchoolCourseTheoryOption.objects.filter(is_active=True),
-            to_attr="prefetched_active_theory_options",
-        ),
+    offers_with_details = _offers_with_prefetched_details(
+        offers_queryset.order_by("category__display_order", "base_price")
     )
 
     schools = schools.prefetch_related(

@@ -85,6 +85,9 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
         )
 
     def _active_offers(self, school):
+        offers = getattr(school, "prefetched_active_offers", None)
+        if offers is not None:
+            return offers
         return school.course_offers.filter(
             is_active=True,
             accepts_enrollments=True,
@@ -107,18 +110,22 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
         return polish_slugify(school.city)
 
     def get_vehicles(self, school):
-        vehicles = school.vehicles.filter(
-            is_active=True,
-            status=SchoolVehicleStatus.ACTIVE,
-        ).select_related("license_category")
+        vehicles = getattr(school, "prefetched_active_vehicles", None)
+        if vehicles is None:
+            vehicles = school.vehicles.filter(
+                is_active=True,
+                status=SchoolVehicleStatus.ACTIVE,
+            ).select_related("license_category")
         return PublicVehicleSerializer(vehicles, many=True).data
 
     def get_reviews(self, school):
-        reviews = school.reviews.filter(
-            status=SchoolReviewStatus.PUBLIC,
-        ).select_related(
-            "category"
-        )[:5]
+        reviews = getattr(school, "prefetched_public_reviews", None)
+        if reviews is None:
+            reviews = school.reviews.filter(
+                status=SchoolReviewStatus.PUBLIC,
+            ).select_related(
+                "category"
+            )[:5]
         return PublicReviewSerializer(reviews, many=True).data
 
     def get_courses(self, school):

@@ -276,3 +276,35 @@ def test_public_search_does_not_query_per_school():
         lambda: _add_public_schools(BASE_ROWS, offset=BASE_ROWS),
         "wyszukiwarka publiczna",
     )
+
+
+_OFFER_CATEGORY_CODES = ("B", "A", "A1", "A2", "B1", "C", "C1", "D", "D1", "T", "AM", "PT")
+
+
+def _add_offers(school, count, offset=0):
+    # A school may hold at most one offer per category
+    # (`unique_school_course_offer_category`), so growing the offer count on
+    # one school has to add distinct categories, not repeat "B".
+    for index in range(offset, offset + count):
+        SchoolCourseOffer.objects.create(
+            school=school,
+            category=get_category(_OFFER_CATEGORY_CODES[index]),
+            base_price=4000 + index,
+        )
+
+
+def test_public_school_profile_does_not_query_per_offer():
+    """QA-PERF-001. The growth dimension here is offers on one school, not
+    schools in the result set: 3 queries per offer (offers, variants,
+    theory options), each fetched once through the prefetch and again
+    through the serializer's filtered call."""
+
+    school = create_school("OSK Zapytania Profil")
+    _add_offers(school, BASE_ROWS)
+
+    _assert_no_growth(
+        APIClient(),
+        f"/api/v1/schools/public/by-slug/{school.slug}/",
+        lambda: _add_offers(school, BASE_ROWS, offset=BASE_ROWS),
+        "profil szkoły",
+    )
