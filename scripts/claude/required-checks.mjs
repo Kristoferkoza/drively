@@ -77,6 +77,33 @@ const COMMISSION_SOURCE =
 const DEPENDENCY_SOURCE = /^(package\.json|pnpm-lock\.yaml|apps\/backend\/requirements\.(txt|lock))$/;
 const SHARED_WEB_UI = /apps\/web\/src\/(components|ui|design-system)\//i;
 const WEB_SENSITIVE = /apps\/web\/.*(auth|logowanie|platnosci|payment)/i;
+// A filename word list cannot describe what a module does (QA-TESTS-002):
+// `db_scope.py`, `lesson_mutations.py` and dozens more carry row locking or
+// the tenant-scope role entry, guarantees that only exist on PostgreSQL, and
+// the fast SQLite lane skips their tests outright ("Row level security does
+// not exist on the SQLite fast lane"). Over three dozen files call
+// `select_for_update` (`git grep -l select_for_update apps/backend/apps`), far
+// too many to name here and always one new call site away from stale, so this
+// reads the changed file itself rather than guessing from its path.
+// Not "imports anything from db_scope": `public_scope`/`global_scope`/etc are
+// the declared, reviewed way to opt into a scope, used correctly by a dozen
+// services, and flagging every one of them would make this noisy rather than
+// useful. Only the row-locking primitive and `db_scope.py` itself (the file
+// that *defines* the role entry and the manager, so a change there is the
+// definition changing) need the full lane.
+const ROW_LOCK_OR_TENANT_FLOOR_CONTENT = /select_for_update\s*\(|class TenantScopedManager\b/;
+
+function backendFileTouchesRowLockOrTenantFloor(file) {
+  if (!/^apps\/backend\//.test(file) || !file.endsWith(".py")) return false;
+  let content;
+  try {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- file comes from a git diff/CLI arg, not request input.
+    content = fs.readFileSync(path.join(repoRoot, file), "utf8");
+  } catch {
+    return false;
+  }
+  return ROW_LOCK_OR_TENANT_FLOOR_CONTENT.test(content);
+}
 
 export function requiredChecksForFiles(files) {
   const normalized = files.map((file) => String(file).replace(/\\/g, "/"));
@@ -105,7 +132,13 @@ export function requiredChecksForFiles(files) {
         add("seed");
         add("backendFull");
       }
-      if (SENSITIVE_BACKEND.test(file) || MIGRATION_PATH.test(file)) add("backendFull");
+      if (
+        SENSITIVE_BACKEND.test(file) ||
+        MIGRATION_PATH.test(file) ||
+        backendFileTouchesRowLockOrTenantFloor(file)
+      ) {
+        add("backendFull");
+      }
       if (SENSITIVE_BACKEND.test(file)) add("security");
     }
     if (/^apps\/web\//.test(file)) {

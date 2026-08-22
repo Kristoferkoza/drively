@@ -21,8 +21,29 @@ check("skill and mcp config are automation", "automation" in result.gates);
 
 result = requiredChecksForFiles(["apps/backend/apps/schools/services/lessons.py"]);
 check("backend change requires fast lane", "backendFast" in result.gates && result.capabilities.includes("podman"));
-check("plain backend change does not force full postgres", !("backendFull" in result.gates));
 
+// A pure read/aggregate selector, no select_for_update and no tenant-scope
+// import: an actually plain backend file, unlike `lessons.py` above (see the
+// QA-TESTS-002 block below for why that one is not a safe "plain" example).
+result = requiredChecksForFiles(["apps/backend/apps/schools/selectors/course_offers.py"]);
+check("plain backend change does not force full postgres", !("backendFull" in result.gates), JSON.stringify(result.gates));
+
+// QA-TESTS-002: a filename word list cannot see row locking or the
+// tenant-scope role entry, so `lessons.py` and `db_scope.py` used to pass
+// every required gate on the SQLite fast lane, where both guarantees are
+// no-ops. The classifier now reads the changed file's own content.
+for (const file of [
+  "apps/backend/apps/schools/services/lessons.py",
+  "apps/backend/apps/schools/services/lesson_mutations.py",
+  "apps/backend/apps/common/db_scope.py",
+]) {
+  result = requiredChecksForFiles([file]);
+  check(`${file} requires the full postgres lane (row lock or tenant floor)`, "backendFull" in result.gates, JSON.stringify(result.gates));
+}
+
+// Also a synthetic path (no real `models/lesson.py`, singular), so this
+// pins that a nonexistent file cannot crash the content check, it simply
+// finds nothing and falls through to the (real) migration-path match.
 result = requiredChecksForFiles(["apps/backend/apps/schools/models/lesson.py"]);
 check("model change requires migrations gate and full lane", "migrations" in result.gates && "backendFull" in result.gates);
 
