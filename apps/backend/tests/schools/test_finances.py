@@ -164,6 +164,88 @@ def test_school_finances_overview_lists_payments_and_summaries():
     assert filtered_response.data["payments"][0]["studentName"] == "Anna Nowak"
 
 
+def test_owed_to_school_nets_out_the_provider_fee_shown_next_to_it():
+    """QA-FIN-001: "Nalezne szkole" has to net both costs the same row shows,
+    or the row does not sum to itself and an accountant reconciling the CSV
+    gets a different number than the column."""
+    manager = create_user("finance-provider-fee-manager@example.com")
+    student = create_user(
+        "finance-provider-fee-student@example.com", first_name="Ola", last_name="Kowalska"
+    )
+    school = create_school("OSK Oplata Operatora")
+    category = get_category("B")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category,
+        name="Kurs B",
+        base_price=4960,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    create_membership(manager, school, {"canViewFinances": True})
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        course_offer=offer,
+        category="B",
+        course_label="Kurs B",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        total_price=4960,
+    )
+    payment = CoursePayment.objects.create(
+        user=student,
+        course_offer=offer,
+        enrollment=enrollment,
+        amount=4960,
+        provider_reference="DEMO-FINANCE-PROVIDER-FEE",
+        status="SUCCEEDED",
+        paid_at=timezone.now(),
+    )
+    payment_product = PaymentProduct.objects.create(
+        code="finance-provider-fee-course-enrollment",
+        name="Zapis na kurs",
+        product_type=PaymentProductType.COURSE_ENROLLMENT,
+        access_mode=PaymentAccessMode.ONE_TIME,
+    )
+    seller_account = ensure_school_seller_account(school)
+    PaymentCheckoutSession.objects.create(
+        user=student,
+        product=payment_product,
+        provider=PaymentProvider.DEMO,
+        provider_reference=payment.provider_reference,
+        scenario=PaymentScenario.SUCCESS,
+        status=CheckoutSessionStatus.SUCCEEDED,
+        amount=4960,
+        platform_fee_amount=248,
+        provider_fee_amount=60,
+        seller_amount=4712,
+        seller_account=seller_account,
+        platform_commission_rate="5.00",
+        completed_at=timezone.now(),
+    )
+
+    client = authenticated_client(manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/")
+
+    assert response.status_code == 200
+    paid_payment = next(item for item in response.data["payments"] if item["status"] == "SUCCEEDED")
+    assert paid_payment["providerFeeAmount"] == 60
+    assert paid_payment["sellerAmount"] == 4652
+    assert (
+        paid_payment["amount"]
+        - paid_payment["platformFeeAmount"]
+        - paid_payment["providerFeeAmount"]
+        == paid_payment["sellerAmount"]
+    )
+    assert response.data["summary"]["totalSellerAmount"] == 4652
+    category_total = next(
+        item for item in response.data["categoryTotals"] if item["category"] == "B"
+    )
+    assert category_total["sellerAmount"] == 4652
+
+
 def test_school_finances_overview_paginates_payments_without_limiting_summary():
     manager = create_user("finance-pagination-manager@example.com")
     school = create_school("OSK Paginacja Finansów")

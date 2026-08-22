@@ -26,8 +26,15 @@ Pelna lista platnosci kursantow za kursy. Kazda platnosc ma swoj status:
 Zwroty wykonane w systemie platnosci (reklamacje, korekty) sa od razu widoczne
 po stronie szkoly: status platnosci sie zmienia, przychody i "nalezne szkole"
 licza sie netto (po odjeciu zwrotow), a zwrocona kwota wraca do naleznosci
-kursanta. Dzieki temu podsumowanie i rozliczenie z platforma pokazuja te same
-liczby - bez sprzecznosci z checkoutem.
+kursanta.
+
+"Nalezne szkole" (tabela platnosci, kafle podsumowania, suma per kategoria,
+eksport CSV) jest kwota po obu kosztach transakcji: prowizji Drively i kosztu
+obslugi platnosci u operatora. Zakladka rozliczen pokazuje ten sam koszt w
+dwoch krokach: "Po prowizji Drively" (bez odjetego jeszcze kosztu operatora,
+odpowiada wewnetrznej kwocie sprzed potracenia operatora) i "Po kosztach
+platnosci" (kwota koncowa, rowna "naleznemu szkole" z zakladki platnosci dla
+tej samej transakcji).
 
 Liste mozna zawezac po kursancie, kategorii, statusie i dacie. Wyniki mozna
 wyeksportowac do pliku CSV - eksport obejmuje wszystkie platnosci pasujace do

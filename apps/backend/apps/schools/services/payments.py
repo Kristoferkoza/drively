@@ -255,9 +255,16 @@ def build_finance_payment_row(
                 checkout_session.provider_fee_amount
                 - (refund_fee_totals.get("provider_fee_amount") or 0),
             )
+            # QA-FIN-001: "owed to school" has to net out both costs shown next
+            # to it in the same row, not only the platform commission already
+            # baked into checkout_session.seller_amount. Mirrors the only other
+            # place in the codebase that nets the provider fee off the seller
+            # cut (settlements.py's provider_net_amount).
             seller_amount = max(
                 0,
-                checkout_session.seller_amount - (refund_fee_totals.get("seller_amount") or 0),
+                checkout_session.seller_amount
+                - (refund_fee_totals.get("seller_amount") or 0)
+                - provider_fee_amount,
             )
         else:
             seller_amount = max(0, amount - refunded_amount)

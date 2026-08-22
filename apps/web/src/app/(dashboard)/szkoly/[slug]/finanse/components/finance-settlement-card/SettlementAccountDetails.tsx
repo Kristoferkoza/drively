@@ -49,7 +49,7 @@ export const SettlementAccountDetails = ({
                     })}
                 />
                 <SettlementInfoItem
-                    label="Należne szkole"
+                    label="Po prowizji Drively"
                     value={formatMoney(settlement.sellerAmount, {
                         currency: settlement.currency,
                     })}

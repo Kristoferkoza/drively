@@ -58,7 +58,10 @@ const transactionColumns = [
         'Koszt płatności',
         (transaction) => transaction.providerFeeAmount,
     ),
-    amountColumn('Należne szkole', (transaction) => transaction.sellerAmount),
+    amountColumn(
+        'Po prowizji Drively',
+        (transaction) => transaction.sellerAmount,
+    ),
     amountColumn(
         'Po kosztach płatności',
         (transaction) => transaction.providerNetAmount,

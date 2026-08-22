@@ -47,6 +47,7 @@ def create_paid_enrollment(
     amount,
     platform_fee_amount,
     payment_product,
+    provider_fee_amount=0,
 ):
     enrollment = CourseEnrollment.objects.create(
         user=student,
@@ -76,6 +77,7 @@ def create_paid_enrollment(
         status=CheckoutSessionStatus.SUCCEEDED,
         amount=amount,
         platform_fee_amount=platform_fee_amount,
+        provider_fee_amount=provider_fee_amount,
         seller_amount=amount - platform_fee_amount,
         seller_account=ensure_school_seller_account(school),
         platform_commission_rate="1.50",
@@ -115,6 +117,7 @@ def create_finance_fixture():
         provider_reference="DEMO-REFUND-FULL",
         amount=3200,
         platform_fee_amount=48,
+        provider_fee_amount=38,
         payment_product=payment_product,
     )
     kept = create_paid_enrollment(
@@ -124,6 +127,7 @@ def create_finance_fixture():
         provider_reference="DEMO-REFUND-KEPT",
         amount=2600,
         platform_fee_amount=39,
+        provider_fee_amount=31,
         payment_product=payment_product,
     )
     return manager, school, refunded, kept
@@ -170,9 +174,11 @@ def test_finances_overview_has_no_summary_settlement_contradiction():
     summary = response.data["summary"]
     settlement = response.data["settlement"]
 
-    # The two blocks of the same response must tell one story.
+    # The two blocks of the same response must tell one story. "Owed to
+    # school" nets both costs (QA-FIN-001), which on the settlement side is
+    # providerNetAmount, not the pre-provider-fee sellerAmount.
     assert summary["totalRevenue"] == 2600
-    assert summary["totalSellerAmount"] == settlement["sellerAmount"]
+    assert summary["totalSellerAmount"] == settlement["providerNetAmount"]
     assert summary["totalPlatformFeeAmount"] == settlement["platformFeeAmount"]
     assert settlement["grossAmount"] == 2600
 
@@ -214,12 +220,18 @@ def test_partial_refund_keeps_net_revenue_and_outstanding():
     assert response.status_code == 200
     summary = response.data["summary"]
     assert summary["totalRevenue"] == 3200 - 700 + 2600
-    assert summary["totalSellerAmount"] == response.data["settlement"]["sellerAmount"]
+    assert summary["totalSellerAmount"] == response.data["settlement"]["providerNetAmount"]
     assert summary["outstandingAmount"] == 700
     assert summary["overdueCount"] == 1
     row = next(item for item in response.data["payments"] if item["status"] == "PARTIALLY_REFUNDED")
     assert row["refundedAmount"] == 700
     assert row["outstandingAmount"] == 700
+    # QA-FIN-001, the refund-adjusted half of the same invariant: a partial
+    # refund with a non-zero provider fee must still net both costs.
+    assert (
+        row["amount"] - row["refundedAmount"] - row["platformFeeAmount"] - row["providerFeeAmount"]
+        == row["sellerAmount"]
+    )
 
 
 def test_students_roster_filters_and_reports_refunded_payment():
