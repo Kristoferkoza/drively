@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9" preserveAspectRatio="none">
+    <style>
+        rect { fill: #e7ecef; }
+        @media (prefers-color-scheme: dark) {
+            rect { fill: #1f2530; }
+        }
+    </style>
+    <rect width="16" height="9" />
+</svg>
