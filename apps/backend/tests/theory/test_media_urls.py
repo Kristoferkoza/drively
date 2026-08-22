@@ -1,6 +1,9 @@
+import pytest
+from django.core.management import call_command
 from django.test import override_settings
 
 from apps.theory.media_urls import build_question_media_url
+from apps.theory.models import Question
 
 
 class TestBuildQuestionMediaUrl:
@@ -43,3 +46,30 @@ class TestBuildQuestionMediaUrl:
 
     def test_returns_empty_for_a_missing_filename(self):
         assert build_question_media_url("") == ""
+
+
+@pytest.mark.django_db
+def test_media_sync_records_the_file_size(tmp_path, settings):
+    """The download screen cannot promise megabytes nobody measured.
+
+    The sync command already opens every file, so this is the one place where
+    the size is known without a second pass over 3.9 GB of media.
+    """
+    settings.MEDIA_ROOT = str(tmp_path / "storage")
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "sample.jpg").write_bytes(b"x" * 2048)
+    question = Question.objects.create(
+        external_id="media-size-1",
+        scope="basic",
+        points=1,
+        text="Pytanie z materiałem",
+        correct_answer="YES",
+        media_type="image",
+        media_title="sample.jpg",
+    )
+
+    call_command("sync_theory_question_media", str(source))
+
+    question.refresh_from_db()
+    assert question.media_bytes == 2048

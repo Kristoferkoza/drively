@@ -51,6 +51,18 @@ W pracy nad błędami ćwiczysz pytania, na które wcześniej odpowiedziałeś b
 Przechodzisz je po kolei, z informacją zwrotną, aż je poprawisz. Poprawne
 rozwiązanie takiego pytania sprawia, że znów liczy się ono do postępu.
 
+## Skąd biorą się pytania
+
+Pytania pochodzą z urzędowego katalogu Ministerstwa Infrastruktury, tego samego,
+z którego korzysta egzamin państwowy. Katalog ma swoją wersję (na przykład
+lipiec 2026) i zmienia się zwykle raz albo dwa razy w roku, po zmianach w
+przepisach ruchu drogowego. Osobno zdarza się, że komisja ministerialna wycofuje
+pojedyncze pytanie od razu, poza tym rytmem.
+
+Kiedy pytanie zostaje wycofane, przestaje się pojawiać w nauce, w powtórkach i w
+egzaminach próbnych, i znika też z Twojej listy błędów. Nie uczysz się z treści,
+o którą już nikt nie zapyta.
+
 ## Pytania i informacja zwrotna
 
 Pytania mogą zawierać zdjęcia lub filmy (pytania sytuacyjne) - ten sam materiał

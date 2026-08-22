@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
@@ -15,6 +17,14 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("xlsx_path", help="Path to the XLSX question catalog.")
+        parser.add_argument(
+            "--release-version",
+            required=True,
+            help=(
+                "Ministry catalog version taken from the source filename, "
+                "formatted YYYY-MM (KATALOG_..._072026.xlsx is 2026-07)."
+            ),
+        )
         parser.add_argument(
             "--license-category",
             default=None,
@@ -61,6 +71,8 @@ class Command(BaseCommand):
             )
             import_result = import_theory_questions(
                 parse_result.questions,
+                release_version=options["release_version"],
+                source_file_name=Path(options["xlsx_path"]).name,
                 deactivate_missing=options["deactivate_missing"],
                 dry_run=options["dry_run"],
             )

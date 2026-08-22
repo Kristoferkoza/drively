@@ -12,6 +12,8 @@ from .views import (
     GuestExamSessionDetailView,
     GuestExamSessionFinishView,
     QuestionListView,
+    TheoryCatalogBundleView,
+    TheoryCatalogManifestView,
     TheoryCategoryListView,
     TheoryCategoryQuestionAnswerView,
     TheoryCategoryQuestionListView,
@@ -79,6 +81,16 @@ urlpatterns = [
         name="theory-mistake-answer",
     ),
     path("questions/", QuestionListView.as_view(), name="theory-question-list"),
+    path(
+        "catalog/manifest/",
+        TheoryCatalogManifestView.as_view(),
+        name="theory-catalog-manifest",
+    ),
+    path(
+        "catalog/bundle/",
+        TheoryCatalogBundleView.as_view(),
+        name="theory-catalog-bundle",
+    ),
     path("exam-sessions/", ExamSessionCreateView.as_view(), name="theory-exam-session-create"),
     path(
         "exam-sessions/<uuid:session_id>/",

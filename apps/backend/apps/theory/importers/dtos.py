@@ -56,3 +56,4 @@ class QuestionImportResult:
     skipped_rows: int
     issues: list[ImportIssue]
     translation_counts: dict[str, int] = field(default_factory=dict)
+    release_version: str = ""

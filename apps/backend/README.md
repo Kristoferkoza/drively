@@ -48,7 +48,7 @@ podman compose exec backend python manage.py migrate
 Import the official theory question catalog before creating demo progress:
 
 ```bash
-podman compose exec backend python manage.py import_theory_questions /tmp/theory-catalog.xlsx
+podman compose exec backend python manage.py import_theory_questions /tmp/theory-catalog.xlsx --release-version 2026-07
 ```
 
 Seed demo data when needed. By default this is real-only: it creates demo user

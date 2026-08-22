@@ -159,3 +159,79 @@ class GuestExamClaimResultSerializer(serializers.Serializer):
     """How many guest sessions were attached to the account that just signed in."""
 
     claimedCount = serializers.IntegerField()
+
+
+class TheoryCatalogReleaseSerializer(serializers.Serializer):
+    version = serializers.CharField()
+    publishedAt = serializers.DateTimeField(allow_null=True)
+    sourceFileName = serializers.CharField(required=False)
+
+
+class TheoryCatalogLayerSerializer(serializers.Serializer):
+    questionCount = serializers.IntegerField()
+    bytes = serializers.IntegerField()
+
+
+class TheoryCatalogLayersSerializer(serializers.Serializer):
+    text = TheoryCatalogLayerSerializer()
+    images = TheoryCatalogLayerSerializer()
+    videos = TheoryCatalogLayerSerializer()
+
+
+class TheoryCatalogManifestQuestionSerializer(serializers.Serializer):
+    id = serializers.CharField()
+    contentHash = serializers.CharField()
+    mediaUrl = serializers.CharField(allow_blank=True)
+    mediaType = serializers.CharField(allow_blank=True)
+    mediaBytes = serializers.IntegerField()
+
+
+class TheoryExamBlueprintEntrySerializer(serializers.Serializer):
+    scope = serializers.CharField()
+    points = serializers.IntegerField()
+    count = serializers.IntegerField()
+
+
+class TheoryExamRulesSerializer(serializers.Serializer):
+    """The exam rules as data, so the phone follows them without restating them.
+
+    Offline the draw happens on the device, and copying the blueprint into the
+    app would be the same domain rule written twice in two languages.
+    """
+
+    blueprint = TheoryExamBlueprintEntrySerializer(many=True)
+    totalSeconds = serializers.IntegerField()
+    basicReadSeconds = serializers.IntegerField()
+    basicAnswerSeconds = serializers.IntegerField()
+    specialistTotalSeconds = serializers.IntegerField()
+    passScore = serializers.IntegerField()
+
+
+class TheoryCatalogManifestSerializer(serializers.Serializer):
+    release = TheoryCatalogReleaseSerializer()
+    licenseCategory = serializers.CharField()
+    layers = TheoryCatalogLayersSerializer()
+    questions = TheoryCatalogManifestQuestionSerializer(many=True)
+    exam = TheoryExamRulesSerializer()
+    accessExpiresAt = serializers.DateTimeField(allow_null=True)
+
+
+class TheoryCatalogBundleQuestionSerializer(serializers.Serializer):
+    id = serializers.CharField()
+    contentHash = serializers.CharField()
+    scope = serializers.CharField()
+    points = serializers.IntegerField()
+    category = serializers.CharField()
+    text = serializers.CharField()
+    correctAnswer = serializers.CharField()
+    explanation = serializers.CharField(allow_blank=True)
+    mediaType = serializers.CharField(allow_blank=True)
+    mediaUrl = serializers.CharField(allow_blank=True)
+    mediaBytes = serializers.IntegerField()
+    options = TheoryQuestionOptionSerializer(many=True)
+
+
+class TheoryCatalogBundleSerializer(serializers.Serializer):
+    release = TheoryCatalogReleaseSerializer()
+    licenseCategory = serializers.CharField()
+    questions = TheoryCatalogBundleQuestionSerializer(many=True)

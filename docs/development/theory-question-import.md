@@ -5,7 +5,7 @@ The official question catalog is imported through a Django management command in
 ## Command
 
 ```bash
-python manage.py import_theory_questions katalog_dla_kandydatów_na_kierowców_2026.xlsx
+python manage.py import_theory_questions katalog_dla_kandydatów_na_kierowców_2026.xlsx --release-version 2026-07
 ```
 
 Default behavior:
@@ -24,16 +24,104 @@ Default behavior:
 Useful options:
 
 ```bash
-python manage.py import_theory_questions katalog.xlsx --dry-run
-python manage.py import_theory_questions katalog.xlsx --deactivate-missing
-python manage.py import_theory_questions katalog.xlsx --license-category B
-python manage.py import_theory_questions katalog.xlsx --include-verification-sheet
-python manage.py import_theory_questions katalog.xlsx --media-base-url https://cdn.example.com/theory/questions
+python manage.py import_theory_questions katalog.xlsx --release-version 2026-07 --dry-run
+python manage.py import_theory_questions katalog.xlsx --release-version 2026-07 --deactivate-missing
+python manage.py import_theory_questions katalog.xlsx --release-version 2026-07 --license-category B
+python manage.py import_theory_questions katalog.xlsx --release-version 2026-07 --include-verification-sheet
+python manage.py import_theory_questions katalog.xlsx --release-version 2026-07 --media-base-url https://cdn.example.com/theory/questions
 ```
 
 Use `--license-category` only for local checks or partial development imports. Production imports should import all categories so the question-to-license-category relation stays complete. Use `--deactivate-missing` with a full import, not with a partial category import.
 
 `--include-verification-sheet` also reads the hidden `W trakcie weryfikacji` worksheet. Keep it disabled for production imports until those questions are approved.
+
+## Catalog releases and versioning
+
+The catalog is not ours. The Ministry of Infrastructure republishes it when
+traffic regulations change, and separately withdraws individual questions with
+immediate effect through its question verification commission. Practice is one
+or two large revisions a year plus unscheduled withdrawals; there is no published
+timetable.
+
+**The filename carries the version.** `KATALOG_dla_kandydatów_na_kierowców_072026.xlsx`
+is the July 2026 catalog, recorded as release `2026-07`. We reuse the ministry's
+numbering rather than invent our own, so anyone looking at a release can tell
+which file produced it.
+
+`--release-version` is therefore required. An import without it is refused,
+because a release nobody can name is a release nobody can point a device at.
+Importing a new version marks every previously published release as superseded,
+in the same transaction that writes the questions, so a failed import cannot
+leave a published version promising content that was never written.
+
+Every question also carries a `content_hash` over the fields a learner can see:
+text, options and their order, correct answer, explanation, points, scope,
+category and media URL. `updated_at` cannot serve this purpose, because it moves
+on a re-import that changed nothing, which would make an unchanged catalog look
+like a full replacement to every device that holds it.
+
+**Detection of a new ministry file is manual, by design.** Nothing watches gov.pl.
+That is decision D4 in `docs/backlog/teoria/theory-l01-l05-offline.md`: automated
+detection belongs to the wider plan for monitoring changes in driving regulations,
+and building a second one here would duplicate it. The file lives on
+<https://www.gov.pl/web/infrastruktura/prawo-jazdy> under "Baza pytań na prawo jazdy".
+
+Close every import with:
+
+```bash
+python manage.py refresh_theory_catalog_release
+```
+
+Check which release is current after an import:
+
+```bash
+python manage.py shell -c "from apps.theory.models import QuestionCatalogRelease; print(QuestionCatalogRelease.objects.current())"
+```
+
+## What clients read
+
+Two read-only endpoints, both behind `user_has_theory_access`, both scoped to a
+single licence category through `?licenseCategory=B` (default `B`).
+
+### `GET /api/v1/theory/catalog/manifest/`
+
+The complete declaration of the catalog for that category: release version and
+publication date, per-layer question counts and byte sizes, the full list of
+active questions with their content hashes, the exam blueprint and time limits,
+and the caller's access expiry.
+
+**The manifest is a completeness declaration, not a change list.** A client
+compares it against what it holds; anything present locally and absent from the
+manifest has been withdrawn and must be deleted. This is why there is no
+tombstone endpoint and why the question list is never paginated. One mechanism
+covers both a planned release and a sudden withdrawal.
+
+`ETag` is computed over the payload minus `accessExpiresAt`, which differs per
+user and must not force every device to re-download an unchanged catalog. A
+request carrying a matching `If-None-Match` gets `304` and no body, so the
+routine "am I current?" check costs nothing.
+
+Responds `404` with code `theory-catalog-not-published` when no release has been
+published, and `403` with code `theory-access-required` without theory access.
+
+### `GET /api/v1/theory/catalog/bundle/`
+
+Every active question for the category with full text, options, correct answer
+and explanation.
+
+**The correct answer travels with the question deliberately.** Offline feedback is
+impossible otherwise. Online, the exam endpoints withhold it until a session
+finishes; that property does not hold for downloaded content, and the spec records
+it as a decision rather than an oversight. It concerns the practice exam, never a
+state one.
+
+The size of this response is measured at publish time by `measure_text_bundle_bytes`
+and stored per licence category on the release, so a download screen can promise a
+number that was actually observed rather than estimated from column lengths.
+
+`sync_theory_question_media` records each file's size in `Question.media_bytes`
+during the pass it already makes over the files, which is what lets the manifest
+report image and video layer sizes.
 
 ## Importer module structure
 
@@ -130,7 +218,17 @@ After importing the XLSX, upload files from a local folder and update `Question.
 ```bash
 python manage.py sync_theory_question_media ./theory-question-media --dry-run
 python manage.py sync_theory_question_media ./theory-question-media
+python manage.py convert_theory_question_videos
+python manage.py refresh_theory_catalog_release
 ```
+
+`refresh_theory_catalog_release` has to run **last**, and skipping it is not a
+cosmetic omission. Both preceding commands rewrite `media_url`: the sync fills it
+in, the conversion repoints it from .wmv to .mp4. A `content_hash` left at its
+import-time value therefore describes content nobody will be served, and a device
+that downloaded in between would read an unchanged hash and keep a video address
+that no longer resolves. The same command measures the text bundle size, which is
+why the import deliberately leaves it unset.
 
 Useful options:
 
@@ -145,8 +243,8 @@ A complete production import usually looks like this:
 
 ```bash
 python manage.py migrate
-python manage.py import_theory_questions katalog.xlsx --dry-run
-python manage.py import_theory_questions katalog.xlsx
+python manage.py import_theory_questions katalog.xlsx --release-version 2026-07 --dry-run
+python manage.py import_theory_questions katalog.xlsx --release-version 2026-07
 python manage.py sync_theory_question_media ./theory-question-media --dry-run
 python manage.py sync_theory_question_media ./theory-question-media
 ```

@@ -114,7 +114,9 @@ def test_import_theory_questions_upserts_options_and_deactivates_missing_questio
         media_base_url="https://cdn.example.com/theory",
     )
 
-    result = import_theory_questions([imported_question], deactivate_missing=True)
+    result = import_theory_questions(
+        [imported_question], release_version="2026-07", deactivate_missing=True
+    )
 
     assert result.created == 1
     assert result.updated == 0
@@ -151,7 +153,7 @@ def test_import_theory_questions_upserts_options_and_deactivates_missing_questio
         )
     )
 
-    result = import_theory_questions([updated_question])
+    result = import_theory_questions([updated_question], release_version="2026-07")
 
     assert result.created == 0
     assert result.updated == 1
@@ -190,7 +192,7 @@ def test_import_persists_translations_and_reports_coverage():
         )
     )
 
-    result = import_theory_questions([imported])
+    result = import_theory_questions([imported], release_version="2026-07")
 
     assert result.translation_counts == {"en": 1, "de": 0, "uk": 1}
     question = Question.objects.get(external_id="290")
@@ -223,8 +225,8 @@ def test_reimport_updates_translations_without_duplicates():
             )
         )
 
-    import_theory_questions([build("What distance?")])
-    import_theory_questions([build("What is the distance?")])
+    import_theory_questions([build("What distance?")], release_version="2026-07")
+    import_theory_questions([build("What is the distance?")], release_version="2026-08")
 
     question = Question.objects.get(external_id="290")
     assert question.translations.filter(language="en").count() == 1

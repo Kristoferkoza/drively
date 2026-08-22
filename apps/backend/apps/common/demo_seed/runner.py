@@ -30,7 +30,7 @@ CATALOG_MISSING_MESSAGE = (
     "cannot be built and this seed would leave a database with schools and no "
     "accounts to log in as.\n"
     "Import it first:\n"
-    "    python manage.py import_theory_questions <katalog>.xlsx\n"
+    "    python manage.py import_theory_questions <katalog>.xlsx --release-version <RRRR-MM>\n"
     "The XLSX is official content and deliberately not part of this repository. "
     "See docs/development/theory-question-import.md for where it comes from and "
     "how media is handled."

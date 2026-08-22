@@ -1,7 +1,7 @@
 import uuid
 
 from django.conf import settings
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -23,6 +23,61 @@ class AnswerKey(models.TextChoices):
 class MediaType(models.TextChoices):
     IMAGE = "image", "Obraz"
     VIDEO = "video", "Wideo"
+
+
+class CatalogReleaseStatus(models.TextChoices):
+    DRAFT = "draft", "Szkic"
+    PUBLISHED = "published", "Opublikowane"
+    SUPERSEDED = "superseded", "Zastąpione"
+
+
+class QuestionCatalogReleaseQuerySet(models.QuerySet):
+    def current(self):
+        return self.filter(status=CatalogReleaseStatus.PUBLISHED).order_by("-published_at").first()
+
+
+class QuestionCatalogRelease(models.Model):
+    """One published state of the ministry question catalog.
+
+    The version is the ministry's own, taken from the catalog filename
+    (KATALOG_..._072026.xlsx is 2026-07), because inventing a second numbering
+    would mean nobody could tell which file a release came from.
+    """
+
+    version = models.CharField(
+        max_length=20,
+        unique=True,
+        validators=[
+            RegexValidator(
+                r"^\d{4}-\d{2}$",
+                message="Wersja katalogu ma format RRRR-MM, na przykład 2026-07.",
+            )
+        ],
+    )
+    source_file_name = models.CharField(max_length=255, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=CatalogReleaseStatus.choices,
+        default=CatalogReleaseStatus.DRAFT,
+    )
+    question_count = models.PositiveIntegerField(default=0)
+    # Measured at publish time, not guessed at read time: the download screen
+    # promises a number of megabytes and a wrong promise is worse than none.
+    text_bundle_bytes = models.JSONField(default=dict, blank=True)
+    notes = models.TextField(blank=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = QuestionCatalogReleaseQuerySet.as_manager()
+
+    class Meta:
+        ordering = ("-published_at", "-version")
+        verbose_name = "Question catalog release"
+        verbose_name_plural = "Question catalog releases"
+
+    def __str__(self) -> str:
+        return f"{self.version} ({self.status})"
 
 
 class LicenseCategory(models.Model):
@@ -81,6 +136,7 @@ class Question(models.Model):
     correct_answer = models.CharField(max_length=3, choices=AnswerKey.choices)
     explanation = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
+    content_hash = models.CharField(max_length=32, blank=True, db_index=True)
     license_categories = models.ManyToManyField(
         LicenseCategory,
         through="QuestionLicenseCategory",
@@ -93,6 +149,7 @@ class Question(models.Model):
     media_mime_type = models.CharField(max_length=120, blank=True)
     media_title = models.CharField(max_length=255, blank=True)
     media_alt = models.CharField(max_length=255, blank=True)
+    media_bytes = models.PositiveIntegerField(default=0)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -14,16 +14,23 @@ from rest_framework.views import APIView
 from apps.common.throttling import AtomicScopedRateThrottle
 from apps.payments.entitlements import get_theory_access_status, user_has_theory_access
 
+from .catalog_manifest import (
+    build_catalog_bundle,
+    build_catalog_manifest,
+    build_manifest_etag,
+)
 from .constants import (
     DEFAULT_LICENSE_CATEGORY_CODE,
     LICENSE_CATEGORY_CODES,
     THEORY_CATEGORY_IDS,
 )
-from .models import ExamSession, Question, TranslationLanguage
+from .models import ExamSession, Question, QuestionCatalogRelease, TranslationLanguage
 from .response_serializers import (
     ExamAttemptSummarySerializer,
     ExamSessionSerializer,
     GuestExamClaimResultSerializer,
+    TheoryCatalogBundleSerializer,
+    TheoryCatalogManifestSerializer,
     TheoryCategorySerializer,
     TheoryLicenseCategorySerializer,
     TheoryPracticeAnswerResultSerializer,
@@ -561,3 +568,72 @@ class GuestExamSessionFinishView(APIView):
 
         session = get_session_for_guest(guest_key_hash=guest_key_hash, session_id=session.id)
         return Response(serialize_session_payload(session))
+
+
+@extend_schema(responses=TheoryCatalogManifestSerializer)
+class TheoryCatalogManifestView(APIView):
+    """Serves the complete catalog declaration for one licence category.
+
+    The ETag is computed from the payload itself rather than from the release
+    version, because a question withdrawn inside a published release changes
+    what clients must hold while the version stays the same.
+    """
+
+    def get(self, request):
+        access = get_theory_access_status(request.user)
+        if not access["hasTheoryAccess"]:
+            return Response(
+                {
+                    "code": "theory-access-required",
+                    "detail": "Pobranie bazy pytań wymaga aktywnego dostępu do teorii.",
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        try:
+            manifest = build_catalog_manifest(
+                license_category=get_license_category_code(request),
+                access_expires_at=access["theoryAccessExpiresAt"],
+            )
+        except QuestionCatalogRelease.DoesNotExist:
+            return Response(
+                {
+                    "code": "theory-catalog-not-published",
+                    "detail": "Baza pytań nie ma jeszcze opublikowanej wersji.",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        etag = build_manifest_etag(manifest)
+        if request.headers.get("If-None-Match") == etag:
+            return Response(status=status.HTTP_304_NOT_MODIFIED, headers={"ETag": etag})
+
+        return Response(manifest, headers={"ETag": etag})
+
+
+@extend_schema(responses=TheoryCatalogBundleSerializer)
+class TheoryCatalogBundleView(APIView):
+    """The question content a device keeps while it has no network."""
+
+    def get(self, request):
+        if not user_has_theory_access(request.user):
+            return Response(
+                {
+                    "code": "theory-access-required",
+                    "detail": "Pobranie bazy pytań wymaga aktywnego dostępu do teorii.",
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        try:
+            bundle = build_catalog_bundle(license_category=get_license_category_code(request))
+        except QuestionCatalogRelease.DoesNotExist:
+            return Response(
+                {
+                    "code": "theory-catalog-not-published",
+                    "detail": "Baza pytań nie ma jeszcze opublikowanej wersji.",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        return Response(bundle)

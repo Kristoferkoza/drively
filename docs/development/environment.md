@@ -378,7 +378,7 @@ rebuild, not a restart.
 
 ```bash
 podman compose -f compose.prod.yml exec backend python manage.py migrate
-podman compose -f compose.prod.yml exec backend python manage.py import_theory_questions <katalog>.xlsx
+podman compose -f compose.prod.yml exec backend python manage.py import_theory_questions <katalog>.xlsx --release-version <RRRR-MM>
 podman compose -f compose.prod.yml exec backend python manage.py seed_demo_data
 ```
 

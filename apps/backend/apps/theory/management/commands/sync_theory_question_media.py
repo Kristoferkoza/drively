@@ -73,9 +73,18 @@ class Command(BaseCommand):
 
                 if not options["dry_run"]:
                     media_url = default_storage.url(storage_name)
+                    # The download screen promises a number of megabytes, and
+                    # this is the only pass that has the file itself in hand.
+                    file_size = media_file.stat().st_size
+                    changed_fields = []
                     if question.media_url != media_url:
                         question.media_url = media_url
-                        question.save(update_fields=["media_url", "updated_at"])
+                        changed_fields.append("media_url")
+                    if question.media_bytes != file_size:
+                        question.media_bytes = file_size
+                        changed_fields.append("media_bytes")
+                    if changed_fields:
+                        question.save(update_fields=[*changed_fields, "updated_at"])
                         updated += 1
                 else:
                     updated += 1
