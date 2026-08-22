@@ -1,7 +1,9 @@
 from datetime import date, time, timedelta
+from decimal import Decimal
 
 import pytest
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -9,6 +11,7 @@ from apps.schools.models import (
     InstructorAvailabilitySlot,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.schools.services.lessons import validate_course_practice_capacity
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -281,3 +284,28 @@ def test_my_course_lesson_reservation_respects_course_practice_capacity():
     assert response.status_code == 400
     assert "practiceUnits" in response.data
     assert "Limit godzin praktyki" in str(response.data["practiceUnits"])
+
+
+def test_course_practice_capacity_error_writes_hours_with_a_polish_comma():
+    """QA-DATA-005: the course-limit message used an English decimal point
+    while the readiness card, on the same backend, already used a comma."""
+    student = create_user("student-comma@example.com", first_name="Ola", last_name="Kowalska")
+    school = create_school("OSK Przecinek")
+    category = get_category("B")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category=category.code,
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        practice_done=Decimal("12.50"),
+        practice_required=Decimal("30.00"),
+    )
+
+    with pytest.raises(ValidationError) as excinfo:
+        validate_course_practice_capacity(enrollment=enrollment, practice_units=Decimal("20.00"))
+
+    message = str(excinfo.value.detail["practiceUnits"])
+    assert "17,5" in message
+    assert "17.5" not in message

@@ -34,6 +34,7 @@ from ..presenters.users import get_user_display_name
 from .availability import is_lesson_within_availability
 from .course_closure import assert_enrollment_open
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
+from .readiness.payload import format_hours_pl
 
 LESSON_PROPOSAL_CONFIRMATION_WINDOW = timedelta(hours=24)
 
@@ -234,7 +235,7 @@ def validate_course_practice_capacity(
             {
                 "practiceUnits": (
                     "Limit godzin praktyki w kursie nie wystarcza na zaplanowanie lekcji. "
-                    f"Dostępne do zaplanowania: {format_practice_units(bookable_units)}."
+                    f"Dostępne do zaplanowania: {format_hours_pl(bookable_units)}."
                 )
             }
         )
@@ -243,10 +244,6 @@ def validate_course_practice_capacity(
 def calculate_practice_units_from_time_range(starts_at, ends_at):
     duration_seconds = Decimal(str((ends_at - starts_at).total_seconds()))
     return (duration_seconds / Decimal("3600")).quantize(Decimal("0.01"))
-
-
-def format_practice_units(value):
-    return f"{value:.2f}".rstrip("0").rstrip(".")
 
 
 def create_lesson_notification(lesson, notification_type, title, message):
@@ -432,7 +429,7 @@ def validate_driving_hour_balance_capacity(
             {
                 "practiceUnits": (
                     "Saldo godzin jazdy nie wystarcza na zaplanowanie lekcji. "
-                    f"Dostępne do zaplanowania: {format_practice_units(bookable_units)}."
+                    f"Dostępne do zaplanowania: {format_hours_pl(bookable_units)}."
                 )
             }
         )
