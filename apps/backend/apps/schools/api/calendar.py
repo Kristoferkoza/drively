@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 
 from ..models import SchoolStaffMembership, SchoolStaffMembershipStatus
 from ..permissions import has_any_school_permission
+from ..selectors.object_scope import instructor_within_branch_scope
 from ..serializers.calendar import (
     SchoolCalendarBookableSlotCreateResponseSerializer,
     SchoolCalendarBookableSlotCreateSerializer,
@@ -69,7 +70,9 @@ def resolve_calendar_teaching_instructor(
         )
         if not instructor.permissions.get("canTeachLessons"):
             raise ValidationError("Wybrany pracownik nie prowadzi jazd w tej szkole.")
-        if not can_view_all and instructor.id != membership.id:
+        if instructor.id != membership.id and (
+            not can_view_all or not instructor_within_branch_scope(membership, instructor)
+        ):
             raise PermissionDenied(permission_message)
         return instructor
 
@@ -109,7 +112,9 @@ def resolve_calendar_instructor_preferences_target(
             if for_update
             else CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS
         )
-        if not has_any_school_permission(membership, allowed_permission_keys):
+        if not has_any_school_permission(
+            membership, allowed_permission_keys
+        ) or not instructor_within_branch_scope(membership, instructor):
             action = "zmieniać" if for_update else "przeglądać"
             raise PermissionDenied(f"Możesz {action} tylko własne preferencje generatora slotów.")
         return instructor
@@ -166,7 +171,15 @@ class SchoolCalendarRangeView(APIView):
             CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS,
         )
         if can_view_all:
-            selector_instructors = get_calendar_teaching_instructors(membership.school)
+            # The permission grants seeing other instructors at all; it says
+            # nothing about *which* ones. An office member scoped to specific
+            # branches (`all_branches=False`) still reaches only the roster
+            # their own branch assignment overlaps (QA-SEC-002).
+            selector_instructors = [
+                instructor
+                for instructor in get_calendar_teaching_instructors(membership.school)
+                if instructor_within_branch_scope(membership, instructor)
+            ]
             default_instructor = resolve_default_calendar_instructor(
                 membership, selector_instructors
             )

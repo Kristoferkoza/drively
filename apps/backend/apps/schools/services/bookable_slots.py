@@ -13,6 +13,7 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..permissions import has_school_permission
+from ..selectors.object_scope import instructor_within_branch_scope
 from ..slot_rules import SLOT_DURATION_CHOICES
 from .lesson_slots import _availability_ranges_for_date, _lesson_ranges_for_date
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
@@ -39,9 +40,9 @@ def _get_bookable_slot_instructor(*, school, membership, instructor_uuid=None):
             raise ValidationError({"instructorUuid": "Nie znaleziono instruktora w tej szkole."})
         if not instructor.permissions.get("canTeachLessons"):
             raise ValidationError({"instructorUuid": "Wybrany pracownik nie prowadzi jazd."})
-        if instructor.id != membership.id and not has_school_permission(
-            membership,
-            "canManageAvailability",
+        if instructor.id != membership.id and (
+            not has_school_permission(membership, "canManageAvailability")
+            or not instructor_within_branch_scope(membership, instructor)
         ):
             raise PermissionDenied("Możesz zarządzać tylko własnymi slotami rezerwacji.")
         return instructor
@@ -401,9 +402,9 @@ def hide_bookable_lesson_slot(*, school, membership, slot_uuid):
     )
     if slot is None:
         raise ValidationError("Nie znaleziono slotu rezerwacyjnego.")
-    if slot.instructor_id != membership.id and not has_school_permission(
-        membership,
-        "canManageAvailability",
+    if slot.instructor_id != membership.id and (
+        not has_school_permission(membership, "canManageAvailability")
+        or not instructor_within_branch_scope(membership, slot.instructor)
     ):
         raise PermissionDenied("Możesz ukrywać tylko własne sloty rezerwacyjne.")
     if not slot.is_active:
@@ -424,9 +425,9 @@ def reschedule_bookable_lesson_slot(*, school, membership, slot_uuid, starts_at,
     )
     if slot is None:
         raise ValidationError("Nie znaleziono slotu rezerwacyjnego.")
-    if slot.instructor_id != membership.id and not has_school_permission(
-        membership,
-        "canManageAvailability",
+    if slot.instructor_id != membership.id and (
+        not has_school_permission(membership, "canManageAvailability")
+        or not instructor_within_branch_scope(membership, slot.instructor)
     ):
         raise PermissionDenied("Możesz zmieniać tylko własne sloty rezerwacyjne.")
     if not slot.is_active:

@@ -4,6 +4,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
+    Branch,
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
@@ -11,7 +12,11 @@ from apps.schools.models import (
     InstructorBookableLessonSlot,
     SchoolStaffMembership,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import (
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+    OFFICE_WORK_PERMISSIONS,
+)
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_bookable_lesson_slot,
@@ -279,6 +284,297 @@ def test_manager_calendar_scopes_events_to_default_instructor():
         event["instructorUuid"] for event in response.data["events"] if event["type"] == "lesson"
     }
     assert lesson_instructor_uuids == {str(instructor.user.uuid)}
+
+
+# QA-SEC-002 (part 2): a branch-scoped office member could view and target any
+# instructor's calendar, because `can_view_all` (a permission check) was the
+# only gate; the branch a member is actually assigned to never entered it.
+
+
+def _create_branch_scoped_calendar_fixture():
+    school = create_school("OSK Kalendarz Oddziały")
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    other_branch = Branch.objects.create(school=school, name="Praga")
+
+    clerk_user = create_user("calendar-branch-clerk@example.com")
+    clerk = create_membership(
+        clerk_user,
+        school,
+        {"canManageLessons": True},
+        all_branches=False,
+    )
+    clerk.branches.set([branch])
+
+    own_branch_instructor_user = create_user(
+        "calendar-branch-own@example.com", first_name="Ola", last_name="Bliska"
+    )
+    own_branch_instructor = create_membership(
+        own_branch_instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+        all_branches=False,
+    )
+    own_branch_instructor.branches.set([branch])
+
+    other_branch_instructor_user = create_user(
+        "calendar-branch-other@example.com", first_name="Piotr", last_name="Daleki"
+    )
+    other_branch_instructor = create_membership(
+        other_branch_instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+        all_branches=False,
+    )
+    other_branch_instructor.branches.set([other_branch])
+
+    target_start = get_next_available_lesson_start(days_ahead=3)
+    return (
+        school,
+        clerk_user,
+        own_branch_instructor,
+        other_branch_instructor,
+        target_start.date(),
+    )
+
+
+def test_branch_scoped_office_calendar_picker_excludes_the_other_branch():
+    school, clerk_user, own_branch_instructor, other_branch_instructor, target_date = (
+        _create_branch_scoped_calendar_fixture()
+    )
+    client = authenticated_client(clerk_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {"dateFrom": target_date.isoformat(), "dateTo": target_date.isoformat()},
+    )
+
+    assert response.status_code == 200
+    instructor_uuids = {row["uuid"] for row in response.data["instructors"]}
+    assert instructor_uuids == {str(own_branch_instructor.user.uuid)}
+    assert str(other_branch_instructor.user.uuid) not in instructor_uuids
+
+
+def test_branch_scoped_office_cannot_target_another_branchs_instructor_by_uuid():
+    school, clerk_user, _own_branch_instructor, other_branch_instructor, target_date = (
+        _create_branch_scoped_calendar_fixture()
+    )
+    client = authenticated_client(clerk_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+            "instructorUuid": str(other_branch_instructor.user.uuid),
+        },
+    )
+
+    assert response.status_code == 403
+
+
+def test_branch_scoped_office_can_target_its_own_branchs_instructor_by_uuid():
+    school, clerk_user, own_branch_instructor, _other_branch_instructor, target_date = (
+        _create_branch_scoped_calendar_fixture()
+    )
+    client = authenticated_client(clerk_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_date.isoformat(),
+            "dateTo": target_date.isoformat(),
+            "instructorUuid": str(own_branch_instructor.user.uuid),
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["instructors"][0]["uuid"] == str(own_branch_instructor.user.uuid)
+
+
+def test_branch_scoped_office_with_no_matching_instructor_sees_no_events_not_the_whole_school():
+    """Security-review regression: an empty branch-filtered roster used to fall
+    through to `build_school_calendar_range`'s unfiltered lesson query, so a
+    clerk scoped to a branch with no teaching instructor saw every lesson in
+    the school instead of none."""
+    school = create_school("OSK Kalendarz Pusty Oddzial")
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    other_branch = Branch.objects.create(school=school, name="Praga")
+
+    clerk_user = create_user("calendar-empty-branch-clerk@example.com")
+    clerk = create_membership(clerk_user, school, {"canManageLessons": True}, all_branches=False)
+    clerk.branches.set([branch])  # no instructor is assigned to this branch
+
+    other_instructor_user = create_user("calendar-empty-branch-other@example.com")
+    other_instructor = create_membership(
+        other_instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+        all_branches=False,
+    )
+    other_instructor.branches.set([other_branch])
+    category = get_category("B")
+    vehicle = create_vehicle(school, category)
+    target_start = get_next_available_lesson_start(days_ahead=3)
+    enrollment = CourseEnrollment.objects.create(
+        user=create_user("calendar-empty-branch-student@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=other_instructor,
+        started_at=date(2026, 1, 10),
+        practice_done=2,
+        practice_required=30,
+    )
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=other_instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.PROPOSED,
+        starts_at=target_start,
+        ends_at=target_start + timedelta(minutes=90),
+        practice_units=1.5,
+    )
+    client = authenticated_client(clerk_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": target_start.date().isoformat(),
+            "dateTo": target_start.date().isoformat(),
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["instructors"] == []
+    assert response.data["events"] == []
+
+
+def _create_branch_scoped_slot_fixture():
+    school = create_school("OSK Sloty Oddzialy")
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    other_branch = Branch.objects.create(school=school, name="Praga")
+
+    clerk_user = create_user("slots-branch-clerk@example.com")
+    clerk = create_membership(
+        clerk_user, school, {"canManageAvailability": True}, all_branches=False
+    )
+    clerk.branches.set([branch])
+
+    other_instructor_user = create_user("slots-branch-other@example.com")
+    other_instructor = create_membership(
+        other_instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+        all_branches=False,
+    )
+    other_instructor.branches.set([other_branch])
+    target_date = get_next_available_lesson_start(days_ahead=3).date()
+    return school, clerk_user, other_instructor, target_date
+
+
+def test_branch_scoped_office_can_still_create_bookable_slots_for_its_own_branch():
+    """The two regressions above must narrow to the other branch, not to
+    every branch: office plus `canManageAvailability`, same branch, still 201."""
+    school = create_school("OSK Sloty Oddzialy Wlasny")
+    branch = Branch.objects.create(school=school, name="Mokotów")
+
+    clerk_user = create_user("slots-branch-clerk-own@example.com")
+    clerk = create_membership(
+        clerk_user,
+        school,
+        {**OFFICE_WORK_PERMISSIONS, "canManageAvailability": True},
+        all_branches=False,
+    )
+    clerk.branches.set([branch])
+
+    instructor_user = create_user("slots-branch-own-instructor@example.com")
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+        all_branches=False,
+    )
+    instructor.branches.set([branch])
+    create_weekly_availability(school, instructor, start=time(8, 0), end=time(18, 0))
+    target_date = get_next_available_lesson_start(days_ahead=3).date()
+    client = authenticated_client(clerk_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "date": target_date.isoformat(),
+            "startTime": "13:00",
+            "endTime": "14:00",
+            "durationMinutes": 60,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201, response.data
+
+
+def test_branch_scoped_office_cannot_create_bookable_slots_for_another_branchs_instructor():
+    """Security-review regression: `canManageAvailability` alone used to
+    reach every instructor's slots; the branch a member is scoped to never
+    entered the check (same gap as the calendar picker, QA-SEC-002)."""
+    school, clerk_user, other_instructor, target_date = _create_branch_scoped_slot_fixture()
+    client = authenticated_client(clerk_user)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
+        {
+            "instructorUuid": str(other_instructor.user.uuid),
+            "date": target_date.isoformat(),
+            "startTime": "13:00",
+            "endTime": "14:00",
+            "durationMinutes": 60,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 403
+    assert not InstructorBookableLessonSlot.objects.filter(
+        school=school, instructor=other_instructor
+    ).exists()
+
+
+def test_branch_scoped_office_cannot_hide_another_branchs_bookable_slot():
+    school, clerk_user, other_instructor, target_date = _create_branch_scoped_slot_fixture()
+    slot = create_bookable_lesson_slot(school, other_instructor, date_value=target_date)
+    client = authenticated_client(clerk_user)
+
+    response = client.delete(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/{slot.uuid}/"
+    )
+
+    assert response.status_code == 403
+    slot.refresh_from_db()
+    assert slot.is_active is True
+
+
+def test_branch_scoped_office_cannot_reschedule_another_branchs_bookable_slot():
+    school, clerk_user, other_instructor, target_date = _create_branch_scoped_slot_fixture()
+    slot = create_bookable_lesson_slot(school, other_instructor, date_value=target_date)
+    client = authenticated_client(clerk_user)
+
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/{slot.uuid}/",
+        {"startTime": "15:00", "endTime": "16:30"},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    slot.refresh_from_db()
+    assert slot.starts_at == time(10, 0)
 
 
 def test_calendar_range_rejects_too_long_period():

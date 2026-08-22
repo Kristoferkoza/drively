@@ -67,6 +67,41 @@ def _assert_field_resolves(queryset, path: str) -> None:
         ) from error
 
 
+def instructor_within_branch_scope(membership, instructor) -> bool:
+    """Whether `membership` may reach `instructor`'s own calendar (QA-SEC-002).
+
+    Not `visible_to()`: the calendar never filters a queryset of event rows by
+    branch (`build_school_calendar_range` scopes purely by which instructor
+    ids it was handed), so the boundary has to be drawn on the instructor
+    picked, not on a `branch` column a lesson or slot carries. Same ladder as
+    `visible_to()` otherwise: owner and manager reach everyone; an office
+    member scoped to specific branches (``all_branches=False``) reaches an
+    instructor only when their own branch assignment overlaps
+    (`SchoolStaffMembership.branches`, the same field the branch's "team"
+    page lists staff by, `docs/features/school-settings.md`), or when either
+    side is unrestricted (``all_branches=True`` "reaches everywhere"); anyone
+    else reaches only themselves.
+    """
+    if membership is None or instructor is None:
+        return False
+    if membership.id == instructor.id:
+        return True
+
+    attributes = get_role_attributes(membership)
+    if attributes["is_owner"] or attributes["is_manager"]:
+        return True
+    if not attributes["is_office"]:
+        return False
+
+    if membership.all_branches or instructor.all_branches:
+        return True
+    caller_branch_ids = set(membership.branches.values_list("id", flat=True))
+    if not caller_branch_ids:
+        return False
+    instructor_branch_ids = set(instructor.branches.values_list("id", flat=True))
+    return bool(caller_branch_ids & instructor_branch_ids)
+
+
 def visible_to(queryset, membership, *, owner_field, branch_field="branch", also_own=None):
     """Narrow an already school-scoped `queryset` to what `membership` may see.
 

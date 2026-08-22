@@ -18,7 +18,11 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
-from apps.schools.selectors.object_scope import has_school_wide_scope, visible_to
+from apps.schools.selectors.object_scope import (
+    has_school_wide_scope,
+    instructor_within_branch_scope,
+    visible_to,
+)
 from tests.helpers.schools import (
     create_membership,
     create_school,
@@ -187,3 +191,115 @@ def test_fixture_puts_lessons_in_the_future(school):
     lesson = _lesson(school, instructor)
 
     assert lesson.starts_at > timezone.now()
+
+
+# QA-SEC-002 (part 2): the calendar never filters events by a `branch` column,
+# it only decides which instructor ids it fetches for, so admission has to be
+# checked against the instructor picked rather than a queryset row.
+
+
+def test_office_reaches_only_instructors_sharing_its_branch(school):
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    other = Branch.objects.create(school=school, name="Praga")
+    clerk = _membership(
+        school,
+        OFFICE_ONLY,
+        email="calscope-clerk@example.com",
+        all_branches=False,
+        branches=[branch],
+    )
+    same_branch = _membership(
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        email="calscope-i1@example.com",
+        all_branches=False,
+        branches=[branch],
+    )
+    other_branch = _membership(
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        email="calscope-i2@example.com",
+        all_branches=False,
+        branches=[other],
+    )
+
+    assert instructor_within_branch_scope(clerk, same_branch) is True
+    assert instructor_within_branch_scope(clerk, other_branch) is False
+
+
+def test_office_reaches_an_unrestricted_instructor_regardless_of_its_own_branch(school):
+    """`all_branches=True` on either side means "reaches everywhere"."""
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    clerk = _membership(
+        school,
+        OFFICE_ONLY,
+        email="calscope-clerk2@example.com",
+        all_branches=False,
+        branches=[branch],
+    )
+    floating = _membership(school, INSTRUCTOR_WORK_PERMISSIONS, email="calscope-i3@example.com")
+
+    assert instructor_within_branch_scope(clerk, floating) is True
+
+
+def test_office_with_all_branches_reaches_a_branch_scoped_instructor(school):
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    clerk = _membership(school, OFFICE_ONLY, email="calscope-clerk3@example.com")
+    scoped = _membership(
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        email="calscope-i4@example.com",
+        all_branches=False,
+        branches=[branch],
+    )
+
+    assert instructor_within_branch_scope(clerk, scoped) is True
+
+
+def test_manager_reaches_every_instructor_branches_aside(school):
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    manager = _membership(school, MANAGER_WORK_PERMISSIONS, email="calscope-manager@example.com")
+    scoped = _membership(
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        email="calscope-i5@example.com",
+        all_branches=False,
+        branches=[branch],
+    )
+
+    assert instructor_within_branch_scope(manager, scoped) is True
+
+
+def test_a_plain_instructor_reaches_only_themselves(school):
+    first = _membership(school, INSTRUCTOR_WORK_PERMISSIONS, email="calscope-i6@example.com")
+    second = _membership(school, INSTRUCTOR_WORK_PERMISSIONS, email="calscope-i7@example.com")
+
+    assert instructor_within_branch_scope(first, first) is True
+    assert instructor_within_branch_scope(first, second) is False
+
+
+def test_office_without_any_branch_reaches_no_one_else(school):
+    """Same fail-closed rule as `visible_to()`: an empty branch set is never "all"."""
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    clerk = _membership(
+        school, OFFICE_ONLY, email="calscope-clerk4@example.com", all_branches=False
+    )
+    # Also branch-scoped (not `all_branches=True`), or its own reach would
+    # short-circuit the comparison this test is isolating.
+    other_instructor = _membership(
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        email="calscope-i8@example.com",
+        all_branches=False,
+        branches=[branch],
+    )
+
+    assert instructor_within_branch_scope(clerk, other_instructor) is False
+    assert instructor_within_branch_scope(clerk, clerk) is True
+
+
+def test_a_missing_membership_or_instructor_reaches_nothing(school):
+    someone = _membership(school, INSTRUCTOR_WORK_PERMISSIONS, email="calscope-i9@example.com")
+
+    assert instructor_within_branch_scope(None, someone) is False
+    assert instructor_within_branch_scope(someone, None) is False

@@ -371,8 +371,12 @@ def build_school_calendar_range(
         )
         .order_by("starts_at", "id")
     )
-    if instructor_ids:
-        lessons = lessons.filter(instructor_id__in=instructor_ids)
+    # Always filter, never skip: an empty `event_instructors` is a real case
+    # since QA-SEC-002 (a branch-scoped office member whose branch overlaps no
+    # teaching instructor), and `instructor_id__in=[]` correctly yields no
+    # rows. Skipping the filter on empty used to mean "every lesson in the
+    # school", the opposite of the empty roster it was answering for.
+    lessons = lessons.filter(instructor_id__in=instructor_ids)
     events.extend(_build_lesson_event(lesson) for lesson in lessons)
 
     events.sort(key=lambda item: (item["startsAt"], item["type"], item["uuid"]))
