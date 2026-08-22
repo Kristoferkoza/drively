@@ -4,7 +4,7 @@ import pytest
 from django.utils import timezone
 
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
-from apps.payments.models import PaymentEntitlement
+from apps.payments.models import PaymentEntitlement, PaymentSubscription
 from tests.helpers.api import authenticated_client
 
 from .helpers import subscription_checkout_payload
@@ -52,6 +52,32 @@ def test_renewing_early_adds_to_the_running_period(user):
     # The second period starts where the first ended, so the gap between the two
     # expiries is one whole period, give or take the seconds the requests took.
     assert second_expiry - first_expiry >= period - timedelta(minutes=1)
+
+
+def test_renewing_early_extends_the_subscription_period_too(user):
+    """QA-CODE-001: the subscription row must agree with the entitlement it
+    grants, or the period-end sweep expires an entitlement whose own
+    expires_at is still in the future.
+
+    Each renewal creates its own PaymentSubscription row (one per checkout
+    session), so this used to always start the new row's period at "now",
+    ending it before the entitlement it granted. This asserts the date, not
+    just presence, for the same reason the entitlement test above does.
+    """
+    _buy_theory_access(user)
+    first_entitlement_expiry = _theory_expiry(user)
+
+    _buy_theory_access(user)
+    second_entitlement_expiry = _theory_expiry(user)
+    second_subscription_period_end = (
+        PaymentSubscription.objects.filter(user=user)
+        .order_by("-current_period_end")
+        .values_list("current_period_end", flat=True)
+        .first()
+    )
+
+    assert second_subscription_period_end == second_entitlement_expiry
+    assert second_subscription_period_end > first_entitlement_expiry
 
 
 def test_buying_after_a_lapse_starts_today(user):

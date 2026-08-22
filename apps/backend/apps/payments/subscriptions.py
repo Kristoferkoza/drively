@@ -1,4 +1,4 @@
-from django.db import transaction
+from django.db import models, transaction
 from django.utils import timezone
 
 from .choices import (
@@ -144,14 +144,19 @@ def expire_subscription_period(
         subscription.metadata = metadata
         subscription.save(update_fields=("status", "metadata", "updated_at"))
 
-        # Expire all active entitlements for this session, not only those whose
-        # individual expires_at has passed. Lifetime entitlements (expires_at=None)
-        # are excluded from expires_at__lte=current_time in SQL (NULL comparisons
-        # return NULL), so without this broader filter they would stay ACTIVE after
-        # the subscription period ends, keeping access_granted=True indefinitely.
+        # Expire active entitlements of this session that have not themselves
+        # been extended past this period, plus lifetime ones (expires_at=None,
+        # excluded from expires_at__lte=current_time in SQL because NULL
+        # comparisons return NULL, so without the explicit isnull branch they
+        # would stay ACTIVE after the subscription period ends, keeping
+        # access_granted=True indefinitely). QA-CODE-001: expiring every
+        # active entitlement of the session regardless of its own expires_at
+        # used to cut off access a later, still-running grant of a different
+        # product (or a promotion bonus) had already extended past this
+        # session's own period.
         entitlements = subscription.checkout_session.entitlements.filter(
             status=PaymentEntitlementStatus.ACTIVE,
-        )
+        ).filter(models.Q(expires_at__isnull=True) | models.Q(expires_at__lte=current_time))
         for entitlement in entitlements:
             entitlement_metadata = dict(entitlement.metadata or {})
             entitlement_metadata["expiredBy"] = "payment_subscription_period_end"

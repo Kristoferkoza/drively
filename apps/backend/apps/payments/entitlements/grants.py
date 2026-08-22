@@ -7,10 +7,11 @@ from apps.payments.choices import (
     PaymentEntitlementStatus,
     PaymentProductType,
     PaymentProviderEventType,
+    PaymentSubscriptionStatus,
 )
 from apps.payments.constants import PREMIUM_ACCESS_ENTITLEMENT, THEORY_ACCESS_ENTITLEMENT
 from apps.payments.events import record_provider_event
-from apps.payments.models import PaymentCheckoutSession, PaymentEntitlement
+from apps.payments.models import PaymentCheckoutSession, PaymentEntitlement, PaymentSubscription
 from apps.payments.subscriptions import create_subscription_for_session
 
 from .codes import get_driver_zone_material_entitlement_code
@@ -59,6 +60,36 @@ def get_extended_expiry(*, user, code: str, now, duration_days):
         )
         .order_by("-expires_at")
         .values_list("expires_at", flat=True)
+        .first()
+    )
+
+    return (furthest or now) + timedelta(days=duration_days)
+
+
+def get_extended_subscription_period_end(*, user, product, now, duration_days):
+    """The same overlap-preserving rule as ``get_extended_expiry``, for the
+    subscription row itself (QA-CODE-001).
+
+    Each renewal creates its own ``PaymentSubscription`` row (one per checkout
+    session), so a row that always started its period at "now" ended before
+    the entitlement it granted whenever the learner still had days on the
+    clock: ``expire_subscription_period`` force-expires every entitlement of
+    its session once its own period ends, so the earlier, wrongly-short
+    period cut off entitlements whose own ``expires_at`` was still correct
+    and still in the future.
+    """
+    if not duration_days:
+        return None
+
+    furthest = (
+        PaymentSubscription.objects.filter(
+            user=user,
+            product=product,
+            status=PaymentSubscriptionStatus.ACTIVE,
+            current_period_end__gt=now,
+        )
+        .order_by("-current_period_end")
+        .values_list("current_period_end", flat=True)
         .first()
     )
 
@@ -178,7 +209,12 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
 
     create_subscription_for_session(
         session=session,
-        expires_at=now + timedelta(days=duration_days) if duration_days else None,
+        expires_at=get_extended_subscription_period_end(
+            user=session.user,
+            product=product,
+            now=now,
+            duration_days=duration_days,
+        ),
     )
     entitlements.extend(redeem_promotions_for_session(session))
 

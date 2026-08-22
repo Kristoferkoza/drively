@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 from django.db import models, transaction
 from django.utils import timezone
 
@@ -106,12 +104,18 @@ def grant_promotion_bonus_for_redemption(
         return None
 
     starts_at = session.completed_at or timezone.now()
-    expires_at = (
-        starts_at + timedelta(days=promotion.bonus_duration_days)
-        if promotion.bonus_duration_days
-        else None
+    from ..entitlements import get_extended_expiry, grant_manual_entitlement
+
+    # QA-CODE-001: extend from the furthest active grant of this same code
+    # rather than always counting from now, or a bonus that lands on top of
+    # an entitlement the learner already has erases the overlap instead of
+    # adding to it.
+    expires_at = get_extended_expiry(
+        user=session.user,
+        code=promotion.bonus_entitlement_code,
+        now=starts_at,
+        duration_days=promotion.bonus_duration_days,
     )
-    from ..entitlements import grant_manual_entitlement
 
     entitlement = grant_manual_entitlement(
         user=session.user,
@@ -228,10 +232,16 @@ def redeem_standalone_promotion_code(
     )
 
     now = timezone.now()
-    expires_at = (
-        now + timedelta(days=promotion.bonus_duration_days)
-        if promotion.bonus_duration_days
-        else None
+    from ..entitlements import get_extended_expiry
+
+    # QA-CODE-001: same overlap-preserving rule as the purchase-linked bonus
+    # above, so a standalone code redeemed on top of an active grant extends
+    # it instead of erasing the overlap.
+    expires_at = get_extended_expiry(
+        user=user,
+        code=promotion.bonus_entitlement_code,
+        now=now,
+        duration_days=promotion.bonus_duration_days,
     )
     redemption = PaymentPromotionRedemption.objects.create(
         promotion_code=promotion,

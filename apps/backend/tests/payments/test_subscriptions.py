@@ -4,11 +4,12 @@ from django.utils import timezone
 from apps.payments.choices import (
     PaymentEntitlementGrantSource,
     PaymentEntitlementStatus,
+    PaymentProductType,
     PaymentProvider,
     PaymentProviderEventType,
     PaymentSubscriptionStatus,
 )
-from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
+from apps.payments.constants import PREMIUM_ACCESS_ENTITLEMENT, THEORY_ACCESS_ENTITLEMENT
 from apps.payments.entitlements import grant_manual_entitlement
 from apps.payments.exceptions import PaymentCheckoutError
 from apps.payments.models import (
@@ -177,6 +178,65 @@ def test_expire_payment_subscriptions_closes_period_and_entitlements(user):
         checkout_session=subscription.checkout_session,
         event_type=PaymentProviderEventType.SUBSCRIPTION_EXPIRED,
     ).exists()
+
+
+def test_expiring_one_subscription_does_not_cut_off_an_entitlement_another_still_extends(user):
+    """QA-CODE-001: PREMIUM_ACCESS grants a THEORY_ACCESS entitlement too
+    (grants.py), so buying premium while a theory subscription is still
+    running extends that same-code entitlement past the fresh premium
+    session's own, shorter period. The premium session's own sweep must not
+    force-expire its copy of that entitlement just because its own period
+    ended first."""
+    client = authenticated_client(user)
+    create_theory_subscription(client)
+    theory_subscription = PaymentSubscription.objects.select_related("checkout_session").get(
+        user=user, product__product_type=PaymentProductType.THEORY_ACCESS
+    )
+    theory_session_entitlement = PaymentEntitlement.objects.get(
+        checkout_session=theory_subscription.checkout_session,
+        code=THEORY_ACCESS_ENTITLEMENT,
+    )
+
+    response = client.post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("premium-monthly"),
+        format="json",
+    )
+    assert response.status_code == 201
+    premium_subscription = PaymentSubscription.objects.select_related("checkout_session").get(
+        user=user, product__product_type=PaymentProductType.PREMIUM_ACCESS
+    )
+    premium_session_theory_entitlement = PaymentEntitlement.objects.get(
+        checkout_session=premium_subscription.checkout_session,
+        code=THEORY_ACCESS_ENTITLEMENT,
+    )
+    premium_session_premium_entitlement = PaymentEntitlement.objects.get(
+        checkout_session=premium_subscription.checkout_session,
+        code=PREMIUM_ACCESS_ENTITLEMENT,
+    )
+
+    # The premium purchase extended its own copy of the theory entitlement
+    # past its own subscription's period: exactly the mismatch that used to
+    # let the shorter period's sweep expire it early.
+    assert premium_session_theory_entitlement.expires_at > premium_subscription.current_period_end
+
+    expired_at = premium_subscription.current_period_end + timezone.timedelta(minutes=1)
+
+    expire_payment_subscriptions(now=expired_at, batch_size=20)
+
+    premium_subscription.refresh_from_db()
+    theory_session_entitlement.refresh_from_db()
+    premium_session_theory_entitlement.refresh_from_db()
+    premium_session_premium_entitlement.refresh_from_db()
+    assert premium_subscription.status == PaymentSubscriptionStatus.EXPIRED
+    # The theory session's own, genuinely-expired copy is correctly closed.
+    assert theory_session_entitlement.status == PaymentEntitlementStatus.EXPIRED
+    # Premium's own perk, whose period genuinely ended, is correctly closed.
+    assert premium_session_premium_entitlement.status == PaymentEntitlementStatus.EXPIRED
+    # The premium session's copy of theory access, still valid on its own
+    # terms, survives its session's now-closed subscription period.
+    assert premium_session_theory_entitlement.status == PaymentEntitlementStatus.ACTIVE
+    assert premium_session_theory_entitlement.expires_at > expired_at
 
 
 def test_expire_payment_subscriptions_skips_future_period(user):
