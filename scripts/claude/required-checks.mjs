@@ -44,6 +44,7 @@ const GATES = {
     "node scripts/claude/validate-print-template-parity.mjs",
     "node scripts/claude/validate-no-em-dash.mjs",
     "node scripts/claude/validate-commission-rate.mjs",
+    "node scripts/claude/validate-dependency-audit.mjs",
   ],
   backendFast: ["scripts/claude/backend-worktree-check.ps1 test-fast <dotknięte testy>", "scripts/claude/backend-worktree-check.ps1 check"],
   backendFull: ["pnpm nx test backend (pełna linia PostgreSQL)"],
@@ -54,6 +55,7 @@ const GATES = {
   browserSmokeWide: ["browser QA na dodatkowych viewportach (360/768/1920) dla współdzielonego UI"],
   mobile: ["pnpm nx check mobile", "pnpm --dir apps/mobile test"],
   commission: ["node scripts/claude/validate-commission-rate.mjs"],
+  dependencyAudit: ["node scripts/claude/validate-dependency-audit.mjs"],
   security: ["Agent(drively-security-reviewer) przed publikacją PR-a"],
 };
 
@@ -68,6 +70,11 @@ const SEED_PATH = /apps\/backend\/apps\/common\/(demo_seed|management\/commands\
 // behind it, and the constant is what the code charges (L26-PAY-10).
 const COMMISSION_SOURCE =
   /^(PRODUCT\.md|apps\/backend\/apps\/payments\/constants\.py|docs\/backlog\/finanse\/adr-2026-07-21-model-prowizji\.md)$/;
+// A dependency bump is exactly the moment a fresh CVE most likely enters the
+// tree (QA-DEPS-006): the gate that would have caught it has to fire on the
+// files that name the version, not only when someone happens to touch
+// scripts/claude/** and pulls the whole automation suite along.
+const DEPENDENCY_SOURCE = /^(package\.json|pnpm-lock\.yaml|apps\/backend\/requirements\.(txt|lock))$/;
 const SHARED_WEB_UI = /apps\/web\/src\/(components|ui|design-system)\//i;
 const WEB_SENSITIVE = /apps\/web\/.*(auth|logowanie|platnosci|payment)/i;
 
@@ -83,6 +90,7 @@ export function requiredChecksForFiles(files) {
     // a Python constant, and the backend container cannot see two of the three.
     // Touching any of them has to run the check that compares them.
     if (COMMISSION_SOURCE.test(file)) add("commission");
+    if (DEPENDENCY_SOURCE.test(file)) add("dependencyAudit");
     if (AUTOMATION_PATH.test(file)) {
       areas.add("automation");
       add("automation");
