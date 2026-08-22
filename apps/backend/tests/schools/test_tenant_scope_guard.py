@@ -26,9 +26,17 @@ from apps.schools.models import (
     CourseDocumentStatus,
     CourseDocumentType,
     CourseEnrollment,
+    LessonDocumentationReminder,
+    SchoolStaffMembershipStatus,
 )
+from apps.schools.models.choices import (
+    LessonDocumentationReminderLevel,
+    LessonOfficialEntryStatus,
+)
+from apps.schools.permissions import OFFICE_WORK_PERMISSIONS
 from apps.schools.services.document_retention import purge_expired_document_attachments
-from tests.helpers.schools import create_school, create_user
+from tests.helpers.schools import create_membership, create_school, create_user
+from tests.schools.lessons.factories import LessonOfficialEntryFactory
 
 pytestmark = pytest.mark.django_db
 
@@ -189,3 +197,48 @@ def test_the_demo_seed_declares_its_own_scope(seeded_questions):
         call_command("seed_demo_data", "--with-synthetic-school-data", verbosity=0)
 
     assert CourseDocument.objects.exists()
+
+
+def test_the_documentation_reminder_command_escalates_without_a_scope(capsys):
+    """QA-TESTS-001: `escalation_recipients`'s `MANAGER_ESCALATION` branch reads
+    `entry.school.staff_memberships`, a reverse relation on a tenant-scoped
+    model, with no declared scope. `notify_lesson_documentation_reminders`
+    runs from the daily scheduler, outside a request, same as retention above;
+    the reminder tests run under the suite-wide declaration and never saw the
+    `TenantScopeMissing` that aborted the whole day's run in production on the
+    first entry past the escalation threshold.
+
+    Because that branch had never once executed successfully before this fix,
+    the security review that followed it caught a second, real defect: no
+    `status` filter, so a revoked or suspended office membership (permissions
+    are not cleared on revocation, `apps/schools/services/membership.py`)
+    would still resolve as a recipient and be notified with a specific
+    student's name. Both an active and a revoked office membership are in
+    this fixture on purpose, to pin that the revoked one is excluded.
+    """
+    entry = LessonOfficialEntryFactory(
+        status=LessonOfficialEntryStatus.COMPLETED,
+        ended_at=timezone.now() - timedelta(hours=200),
+    )
+    office_user = create_user("guard-escalation-office@example.com")
+    create_membership(office_user, entry.school, OFFICE_WORK_PERMISSIONS)
+    revoked_user = create_user("guard-escalation-revoked@example.com")
+    create_membership(
+        revoked_user,
+        entry.school,
+        OFFICE_WORK_PERMISSIONS,
+        status=SchoolStaffMembershipStatus.REVOKED,
+    )
+
+    with outside_a_request():
+        call_command("notify_lesson_documentation_reminders")
+
+    assert capsys.readouterr().out.strip() == "Created 2 lesson documentation reminder(s)."
+    recipients = set(
+        LessonDocumentationReminder.objects.filter(
+            official_entry=entry,
+            level=LessonDocumentationReminderLevel.MANAGER_ESCALATION,
+        ).values_list("recipient_id", flat=True)
+    )
+    assert recipients == {office_user.id, entry.lesson.instructor.user_id}
+    assert revoked_user.id not in recipients

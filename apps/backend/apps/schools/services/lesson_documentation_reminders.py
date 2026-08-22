@@ -3,8 +3,9 @@ from __future__ import annotations
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from apps.common.db_scope import global_scope
 from apps.common.panel_urls import school_outstanding_documentation_url
-from apps.schools.models import LessonDocumentationReminder
+from apps.schools.models import LessonDocumentationReminder, SchoolStaffMembershipStatus
 from apps.schools.models.choices import LessonDocumentationReminderLevel
 from apps.schools.selectors.lesson_documentation import (
     entry_due_level,
@@ -38,9 +39,20 @@ def escalation_recipients(entry, *, level):
         user = _instructor_user(entry)
         return [user] if user is not None else []
     # MANAGER_ESCALATION: memberships allowed to lock this entry's documentation.
+    # This runs from the daily scheduler, outside a request, so nothing has set
+    # the tenant scope the reverse relation is guarded by (QA-TESTS-001): the
+    # unhandled TenantScopeMissing aborted the whole day's reminder run on the
+    # first entry that reached this branch. `global_scope()` is the declared
+    # escape hatch seven other out-of-request services already use.
+    with global_scope():
+        memberships = list(
+            entry.school.staff_memberships.filter(
+                status=SchoolStaffMembershipStatus.ACTIVE,
+            ).select_related("user")
+        )
     return [
         membership.user
-        for membership in entry.school.staff_memberships.select_related("user").all()
+        for membership in memberships
         if can_lock_lesson_official_entry(membership, entry.lesson)
     ]
 
