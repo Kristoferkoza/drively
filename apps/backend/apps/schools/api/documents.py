@@ -17,7 +17,7 @@ from ..selectors.documents import (
     get_document_counts,
     get_school_course_document_queryset,
 )
-from ..selectors.students import get_user_course_enrollments
+from ..selectors.students import get_scoped_enrollment_ids, get_user_course_enrollments
 from ..serializers.documents.read import (
     SchoolCourseDocumentListResponseSerializer,
     SchoolCourseDocumentSerializer,
@@ -203,11 +203,16 @@ class SchoolCourseDocumentAttachmentDownloadView(APIView):
     """
 
     def get(self, request, school_uuid, document_uuid, attachment_uuid):
-        # Resolves the membership first: that is also what scopes row level
-        # security, so the two lookups below can only see this school.
-        get_school_document_membership(request.user, school_uuid)
+        # QA-SEC-001: this download must resolve access exactly like the list
+        # this link comes from, not just the school's RLS floor, or a staff
+        # member reaches a document their membership cannot see on any screen.
+        # The bare scope predicate, not get_school_course_document_queryset:
+        # that helper also calls ensure_school_course_documents, which walks
+        # every enrollment of the school to backfill missing placeholder rows
+        # and is wasted work on a single-document download.
+        membership = get_school_document_membership(request.user, school_uuid)
         document = get_object_or_404(
-            CourseDocument.objects.select_related("enrollment"),
+            CourseDocument.objects.filter(enrollment__in=get_scoped_enrollment_ids(membership)),
             uuid=document_uuid,
         )
         attachment = get_object_or_404(
