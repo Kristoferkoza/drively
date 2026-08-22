@@ -6,6 +6,7 @@ import {
     buildCityItemListJsonLd,
     buildCourseJsonLd,
     buildSchoolLocalBusinessJsonLd,
+    buildSchoolMetaDescription,
 } from '@/app/(public)/szkoly-jazdy/lib/seo';
 
 beforeEach(() => {
@@ -119,6 +120,73 @@ describe('buildCourseJsonLd', () => {
         assert.equal(
             jsonLd.offers.url,
             'https://drively.pl/szkoly-jazdy/lodz/auto-szkola-lodzka/kursy/abc',
+        );
+    });
+});
+
+describe('buildSchoolMetaDescription', () => {
+    // QA-SEO-004. "ocena 0.0/5 (0 opinii)" in a search result reads as the
+    // worst possible score, not as "no reviews yet"; the rest of the page
+    // already refuses to render a bare zero in three other places.
+    it('mentions both the rating and the pass rate when both exist', () => {
+        const description = buildSchoolMetaDescription({
+            name: 'Auto Szkoła Łódzka',
+            city: 'Łódź',
+            rating: 4.8,
+            reviewCount: 12,
+            passRate: 87,
+        });
+
+        assert.equal(
+            description,
+            'Auto Szkoła Łódzka w mieście Łódź: ocena 4.8/5 (12 opinii), zdawalność 87%. Sprawdź cennik kursów i zapisz się online.',
+        );
+    });
+
+    it('omits the rating clause entirely for a school with no reviews', () => {
+        const description = buildSchoolMetaDescription({
+            name: 'Nowa Szkoła',
+            city: 'Łódź',
+            rating: 0,
+            reviewCount: 0,
+            passRate: 87,
+        });
+
+        assert.equal(description.includes('opinii'), false);
+        assert.equal(
+            description,
+            'Nowa Szkoła w mieście Łódź: zdawalność 87%. Sprawdź cennik kursów i zapisz się online.',
+        );
+    });
+
+    it('omits the pass rate clause entirely when the backend withheld it', () => {
+        const description = buildSchoolMetaDescription({
+            name: 'Auto Szkoła Łódzka',
+            city: 'Łódź',
+            rating: 4.8,
+            reviewCount: 12,
+            passRate: null,
+        });
+
+        assert.equal(description.includes('zdawalność'), false);
+        assert.equal(
+            description,
+            'Auto Szkoła Łódzka w mieście Łódź: ocena 4.8/5 (12 opinii). Sprawdź cennik kursów i zapisz się online.',
+        );
+    });
+
+    it('drops the colon too when neither clause has anything to say', () => {
+        const description = buildSchoolMetaDescription({
+            name: 'Nowa Szkoła',
+            city: 'Łódź',
+            rating: 0,
+            reviewCount: 0,
+            passRate: null,
+        });
+
+        assert.equal(
+            description,
+            'Nowa Szkoła w mieście Łódź. Sprawdź cennik kursów i zapisz się online.',
         );
     });
 });

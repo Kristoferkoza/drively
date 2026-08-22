@@ -12,6 +12,7 @@ import { getSchoolBySlug } from '../../lib/api';
 import {
     buildBreadcrumbJsonLd,
     buildSchoolLocalBusinessJsonLd,
+    buildSchoolMetaDescription,
 } from '../../lib/seo';
 
 export const revalidate = 3600;
@@ -29,10 +30,7 @@ export async function generateMetadata({
 
     return publicPageMetadata({
         title: `${school.name} - szkoła jazdy ${school.city} | opinie i cennik`,
-        // The pass rate is left out of the description entirely when the backend
-        // withheld it: a search result reading "zdawalność brak danych" is worse
-        // than one that simply does not mention it (L26-SEC-12).
-        description: `${school.name} w mieście ${school.city}: ocena ${school.rating.toFixed(1)}/5 (${school.reviewCount} opinii)${school.passRate === null ? '' : `, zdawalność ${school.passRate}%`}. Sprawdź cennik kursów i zapisz się online.`,
+        description: buildSchoolMetaDescription(school),
         canonical: publicRoutes.school.format({
             citySlug,
             schoolSlug: slug,

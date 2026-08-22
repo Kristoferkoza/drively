@@ -84,6 +84,37 @@ export const buildSchoolLocalBusinessJsonLd = (
     }),
 });
 
+interface SchoolMetaDescriptionInput {
+    name: string;
+    city: string;
+    rating: number;
+    reviewCount: number;
+    passRate: number | null;
+}
+
+// A rating and a pass rate are each left out entirely when there is nothing
+// behind them: "ocena 0.0/5 (0 opinii)" reads as the worst possible score,
+// not as "no reviews yet" (QA-SEO-004), the same reasoning the pass rate
+// clause already applied (L26-SEC-12: "zdawalność brak danych" is worse than
+// not mentioning it).
+export const buildSchoolMetaDescription = ({
+    name,
+    city,
+    rating,
+    reviewCount,
+    passRate,
+}: SchoolMetaDescriptionInput): string => {
+    const detailClauses = [
+        reviewCount === 0
+            ? null
+            : `ocena ${rating.toFixed(1)}/5 (${reviewCount} opinii)`,
+        passRate === null ? null : `zdawalność ${passRate}%`,
+    ].filter((clause): clause is string => clause !== null);
+    const details = detailClauses.length ? `: ${detailClauses.join(', ')}` : '';
+
+    return `${name} w mieście ${city}${details}. Sprawdź cennik kursów i zapisz się online.`;
+};
+
 interface CourseJsonLdInput {
     offerName: string;
     category: string;
