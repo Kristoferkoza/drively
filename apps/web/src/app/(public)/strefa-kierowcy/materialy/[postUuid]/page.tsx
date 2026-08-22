@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { driverZoneRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { PublicDriverZonePostDetailsPage } from '../../components/PublicDriverZonePostDetailsPage';
@@ -19,6 +20,9 @@ export async function generateMetadata({
     return publicPageMetadata({
         title: post.title,
         description: post.excerpt,
+        canonical: driverZoneRoutes.educationalMaterialDetails.format({
+            postUuid,
+        }),
     });
 }
 
