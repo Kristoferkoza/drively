@@ -71,6 +71,10 @@ class DriverZonePostAuthorMixinBase:
         if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
             return 0
 
+        count = getattr(post, "author_published_materials_count", None)
+        if count is not None:
+            return count
+
         if post.author_id:
             return DriverZonePost.objects.filter(
                 kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,

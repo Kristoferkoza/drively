@@ -4,6 +4,7 @@ from rest_framework.response import Response
 
 from apps.driver_zone.choices import DriverZonePostKind
 from apps.driver_zone.selectors.posts import (
+    attach_author_published_materials_count,
     get_completed_driver_zone_material_ids,
     get_published_driver_zone_post_by_uuid,
     get_saved_driver_zone_post_ids,
@@ -32,6 +33,7 @@ def _build_post_serializer_context(request, posts):
 
 def serialize_driver_zone_posts(*, request, posts, total_count):
     items = list(posts)
+    attach_author_published_materials_count(items)
     serializer = DriverZonePostListResponseSerializer(
         {
             "items": items,
@@ -51,9 +53,11 @@ def serialize_driver_zone_post(*, request, post, response_status=status.HTTP_200
 
 
 def serialize_driver_zone_submission_moderation_queue(*, posts, total_count):
+    items = list(posts)
+    attach_author_published_materials_count(items)
     serializer = DriverZoneModerationSubmissionQueueResponseSerializer(
         {
-            "items": list(posts),
+            "items": items,
             "totalCount": total_count,
         }
     )

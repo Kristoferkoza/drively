@@ -1,3 +1,6 @@
+from apps.driver_zone.selectors.posts.author_stats import (
+    attach_author_published_materials_count,
+)
 from apps.driver_zone.selectors.posts.filters import (
     get_driver_zone_post_page,
     get_published_driver_zone_post_by_uuid,
@@ -28,6 +31,7 @@ from apps.driver_zone.selectors.posts.user_state import (
 __all__ = [
     "DriverZonePostFilters",
     "active_legal_alert_posts",
+    "attach_author_published_materials_count",
     "get_completed_driver_zone_material_ids",
     "get_completed_educational_material_page",
     "get_driver_zone_filter_options",
