@@ -5,8 +5,10 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowRightIcon } from 'lucide-react';
 
 import { JsonLd } from '@/components/JsonLd';
+import { SchoolInquiryCard } from '@/components/school-profile/inquiry/SchoolInquiryCard';
 import { Button } from '@/components/ui/button';
 
+import { createNextPathHref } from '@/lib/auth/next-path';
 import { describeSeatsLeft } from '@/lib/course-seats';
 import { formatMoney } from '@/lib/formatters/money';
 import { FunnelStep } from '@/lib/funnel/FunnelStep';
@@ -15,7 +17,6 @@ import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { getPublicCourseOffer, getSchoolBySlug } from '../../../../lib/api';
 import { buildBreadcrumbJsonLd, buildCourseJsonLd } from '../../../../lib/seo';
-import { PublicSchoolInquiryCard } from '../../components/PublicSchoolInquiryCard';
 import { PublicOfferDetails } from './components/PublicOfferDetails';
 import { PublicOfferPriceSummary } from './components/PublicOfferPriceSummary';
 
@@ -74,7 +75,12 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
         schoolSlug: school.slug,
         courseUuid: uuid,
     });
-    const loginNextTarget = searchRoutes.course.format({ courseUuid: uuid });
+    // Where signing up returns them: the panel offer, because that is where
+    // the checkout lives. The account is required to enrol (owner's decision of
+    // 2026-08-22), so the gate stands at the end of the offer, not before it.
+    const enrollmentNextTarget = searchRoutes.course.format({
+        courseUuid: uuid,
+    });
 
     return (
         <div className="space-y-8">
@@ -148,7 +154,7 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
                             odezwie się, gdy miejsce się zwolni.
                         </p>
                     </div>
-                    <PublicSchoolInquiryCard
+                    <SchoolInquiryCard
                         schoolUuid={school.uuid}
                         schoolName={school.name}
                         categories={school.categories}
@@ -157,23 +163,50 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
                 </div>
             ) : (
                 <div className="border-border bg-muted/40 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-6">
-                    <div>
+                    <div className="space-y-1">
                         <p className="font-bold">
                             Chcesz zapisać się na ten kurs?
                         </p>
                         <p className="text-muted-foreground text-sm">
                             {describeSeatsLeft(offer.seatsLeft) ??
-                                'Załóż konto lub zaloguj się, aby przejść do zapisu online.'}
+                                'Konto pozwala dokończyć zapis, opłacić kurs i prowadzić go w aplikacji.'}
                         </p>
                     </div>
-                    <Button asChild icon={ArrowRightIcon} iconPosition="end">
-                        <Link
-                            href={`/logowanie?next=${encodeURIComponent(loginNextTarget)}`}
-                            rel="nofollow"
+
+                    {/*
+                     * "Zaloguj się, aby się zapisać" was the wrong sentence to
+                     * put in front of somebody arriving from a search engine:
+                     * they have no account, so the primary button told them
+                     * what they could not do. It now names what they get, and
+                     * signing in is the small link for people who are back.
+                     */}
+                    <div className="flex flex-col items-start gap-1">
+                        <Button
+                            asChild
+                            icon={ArrowRightIcon}
+                            iconPosition="end"
                         >
-                            Zaloguj się, aby się zapisać
+                            <Link
+                                href={createNextPathHref(
+                                    '/rejestracja',
+                                    enrollmentNextTarget,
+                                )}
+                                rel="nofollow"
+                            >
+                                Zapisz się na kurs
+                            </Link>
+                        </Button>
+                        <Link
+                            href={createNextPathHref(
+                                '/logowanie',
+                                enrollmentNextTarget,
+                            )}
+                            rel="nofollow"
+                            className="text-muted-foreground hover:text-foreground text-xs underline underline-offset-2"
+                        >
+                            Masz już konto? Zaloguj się
                         </Link>
-                    </Button>
+                    </div>
                 </div>
             )}
         </div>

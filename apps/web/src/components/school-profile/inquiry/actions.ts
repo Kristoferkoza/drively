@@ -5,7 +5,7 @@ import { backendUrl } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
-import { studentInquirySchema } from './inquiry-schemas';
+import { studentInquirySchema } from './schemas';
 
 const TOO_MANY_REQUESTS = 429;
 

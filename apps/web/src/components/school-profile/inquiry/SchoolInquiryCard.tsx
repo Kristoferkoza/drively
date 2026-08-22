@@ -16,10 +16,10 @@ import { Form } from '@/components/ui/form';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { useFunnelStep } from '@/lib/funnel/useFunnelStep';
 
-import { submitStudentInquiry } from '../lib/inquiry-actions';
-import { studentInquirySchema } from '../lib/inquiry-schemas';
+import { submitStudentInquiry } from './actions';
+import { studentInquirySchema } from './schemas';
 
-interface PublicSchoolInquiryCardProps {
+interface SchoolInquiryCardProps {
     schoolUuid: string;
     schoolName: string;
     categories: string[];
@@ -37,12 +37,12 @@ interface PublicSchoolInquiryCardProps {
  * The whole point is the learner who is not ready to buy: no account, no
  * payment, no full form. Four fields, and the send button is the only outcome.
  */
-export const PublicSchoolInquiryCard = ({
+export const SchoolInquiryCard = ({
     schoolUuid,
     schoolName,
     categories,
     courseOffer,
-}: PublicSchoolInquiryCardProps) => {
+}: SchoolInquiryCardProps) => {
     const isWaitingList = courseOffer !== undefined;
     const defaultCategory = isWaitingList ? '' : (categories[0] ?? '');
     const { form, formRef, handleSubmit, pending, state } =

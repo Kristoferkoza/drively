@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { studentInquirySchema } from '@/app/(public)/szkoly-jazdy/[citySlug]/[slug]/lib/inquiry-schemas';
+import { studentInquirySchema } from '@/components/school-profile/inquiry/schemas';
 
 /**
  * L26-MKT-01: a learner asks one school a question without enrolling. The
