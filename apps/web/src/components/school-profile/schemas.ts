@@ -83,6 +83,11 @@ export const publicReviewsResponseSchema = z.object({
 export const drivingSchoolDetailsSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
+    // Sent by the detail serializer on both routes, and needed here so the
+    // profile can address an offer the way its own surface does. Optional only
+    // so a response recorded before the slugs existed still parses.
+    slug: z.string().optional().default(''),
+    citySlug: z.string().optional().default(''),
     imageUrl: z.string(),
     logoUrl: z.string(),
     rating: z.number().min(0).max(5),

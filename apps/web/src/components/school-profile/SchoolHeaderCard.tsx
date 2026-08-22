@@ -1,6 +1,7 @@
 import { MapPin, Star } from 'lucide-react';
 
 import { SchoolLogo } from '@/components/SchoolLogo';
+import type { DrivingSchoolDetails } from '@/components/school-profile/schemas';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -8,8 +9,6 @@ import type { LicenseCategoryCode } from '@/lib/category';
 import { cn } from '@/lib/cn';
 import { formatPassRate, formatRating } from '@/lib/formatters/number';
 import { formatReviewsCount } from '@/utils/reviewHelper';
-
-import type { DrivingSchoolDetails } from '../lib/schemas';
 
 interface MetricProps {
     label: string;

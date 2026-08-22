@@ -1,4 +1,4 @@
-import type { PublicSchoolService } from '../../lib/schemas';
+import type { PublicSchoolService } from '@/components/school-profile/schemas';
 
 export interface SelectedStandaloneServiceSummary {
     service: PublicSchoolService;

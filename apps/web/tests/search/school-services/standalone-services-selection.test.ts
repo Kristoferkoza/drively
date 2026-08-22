@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { PublicSchoolService } from '@/components/school-profile/schemas';
 import {
     getInitialStandaloneServiceQuantities,
     getNormalizedStandaloneServiceQuantity,
     getStandaloneServiceSummary,
-} from '@/app/(dashboard)/wyszukiwarka/szkoly/[uuid]/components/standalone-services/selection';
-import type { PublicSchoolService } from '@/app/(dashboard)/wyszukiwarka/szkoly/[uuid]/lib/schemas';
+} from '@/components/school-profile/standalone-services/selection';
 
 const createService = (
     overrides: Partial<PublicSchoolService> = {},

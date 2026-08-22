@@ -1,3 +1,4 @@
+import type { PublicSchoolService } from '@/components/school-profile/schemas';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -10,7 +11,6 @@ import {
     getSchoolServiceTypeLabel,
 } from '@/lib/school-services';
 
-import type { PublicSchoolService } from '../../lib/schemas';
 import type { SelectedStandaloneServiceSummary } from './types';
 
 interface StandaloneServiceRowProps {

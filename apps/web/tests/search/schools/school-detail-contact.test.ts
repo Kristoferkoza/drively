@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { drivingSchoolDetailsSchema } from '@/app/(dashboard)/wyszukiwarka/szkoly/[uuid]/lib/schemas';
+import { drivingSchoolDetailsSchema } from '@/components/school-profile/schemas';
 
 /**
  * L26-MKT-05: the second net under the public profile.

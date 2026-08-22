@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 
 import { JsonLd } from '@/components/JsonLd';
+import { SchoolDetails } from '@/components/school-profile/SchoolDetails';
+import { PUBLIC_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
 
-import { SchoolLocationCard } from '@/app/(dashboard)/wyszukiwarka/szkoly/[uuid]/components/SchoolLocationCard';
-import { FunnelStep } from '@/lib/funnel/FunnelStep';
 import { publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
@@ -13,10 +13,6 @@ import {
     buildBreadcrumbJsonLd,
     buildSchoolLocalBusinessJsonLd,
 } from '../../lib/seo';
-import { PublicSchoolHeader } from './components/PublicSchoolHeader';
-import { PublicSchoolInquiryCard } from './components/PublicSchoolInquiryCard';
-import { PublicSchoolOffersSection } from './components/PublicSchoolOffersSection';
-import { PublicSchoolReviewsSection } from './components/PublicSchoolReviewsSection';
 
 export const revalidate = 3600;
 
@@ -80,36 +76,12 @@ const PublicSchoolPage = async ({ params }: SchoolPageProps) => {
             />
             <JsonLd data={buildSchoolLocalBusinessJsonLd(school)} />
 
-            {/*
-             * The same step the signed-in profile has recorded since
-             * L26-FUNNEL-01. This is the copy of that page a stranger lands on
-             * from a search engine, so leaving it uncounted made the funnel a
-             * report about people who already had an account (L26-FUNNEL-02).
-             */}
-            <FunnelStep
-                event="SCHOOL_OPENED"
-                stepKey={school.uuid}
-                schoolUuid={school.uuid}
+            <SchoolDetails
+                school={school}
+                capabilities={PUBLIC_SEARCH_CAPABILITIES}
+                selectedCategory={null}
+                selectedCourseMode={null}
             />
-
-            <PublicSchoolHeader school={school} />
-
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                <div className="space-y-6 lg:col-span-2">
-                    <PublicSchoolOffersSection school={school} />
-                    <PublicSchoolReviewsSection school={school} />
-                </div>
-                <div className="space-y-6">
-                    <SchoolLocationCard school={school} />
-                    {school.categories.length > 0 && (
-                        <PublicSchoolInquiryCard
-                            schoolUuid={school.uuid}
-                            schoolName={school.name}
-                            categories={school.categories}
-                        />
-                    )}
-                </div>
-            </div>
         </div>
     );
 };

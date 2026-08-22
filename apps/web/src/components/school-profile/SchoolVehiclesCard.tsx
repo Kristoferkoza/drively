@@ -1,10 +1,9 @@
 import { Car } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import type { Vehicle } from '@/components/school-profile/schemas';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-
-import type { Vehicle } from '../lib/schemas';
 
 export const SchoolVehiclesCard = ({ vehicles }: { vehicles: Vehicle[] }) => (
     <Card>

@@ -1,9 +1,10 @@
 import 'server-only';
 
+import type { PublicSchoolReviewsParams } from '@/components/school-profile/reviews-params';
+
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
-import type { PublicSchoolReviewsParams } from '../opinie/lib/types';
 import {
     publicReviewsResponseSchema,
     rawDrivingSchoolDetailsSchema,

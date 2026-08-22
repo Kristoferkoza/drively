@@ -1,9 +1,9 @@
 import z from 'zod';
 
+import { drivingSchoolDetailsSchema } from '@/components/school-profile/schemas';
 import { schoolSchema } from '@/components/school-search/schemas';
 
 import { rawSchoolCourseSchema } from '@/app/(dashboard)/wyszukiwarka/kursy/[uuid]/lib/schemas';
-import { drivingSchoolDetailsSchema } from '@/app/(dashboard)/wyszukiwarka/szkoly/[uuid]/lib/schemas';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 const slugSchema = z.string().min(1);

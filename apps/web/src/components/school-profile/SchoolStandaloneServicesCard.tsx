@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
+import type { PublicSchoolService } from '@/components/school-profile/schemas';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -13,7 +14,6 @@ import {
 
 import { formatCountPl } from '@/utils/pluralizePl';
 
-import type { PublicSchoolService } from '../lib/schemas';
 import { StandaloneServiceRow } from './standalone-services/StandaloneServiceRow';
 import { StandaloneServicesSummary } from './standalone-services/StandaloneServicesSummary';
 import {

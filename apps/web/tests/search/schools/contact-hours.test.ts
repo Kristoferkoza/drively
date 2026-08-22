@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { parseContactHours } from '@/app/(dashboard)/wyszukiwarka/szkoly/[uuid]/lib/contact-hours';
+import { parseContactHours } from '@/components/school-profile/contact-hours';
 
 describe('parseContactHours', () => {
     it('splits multiline contact hours into labeled items', () => {

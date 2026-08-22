@@ -5,8 +5,11 @@ import { useTransition } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
+import type {
+    PublicReviewsSummary,
+    Review,
+} from '@/components/school-profile/schemas';
 
-import type { PublicReviewsSummary, Review } from '../../lib/schemas';
 import { PublicReviewsFilters } from './PublicReviewsFilters';
 import { PublicReviewsRatingChart } from './PublicReviewsRatingChart';
 

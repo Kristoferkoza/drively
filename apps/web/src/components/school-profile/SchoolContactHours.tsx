@@ -1,8 +1,7 @@
 import { Clock } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
-
-import { parseContactHours } from '../lib/contact-hours';
+import { parseContactHours } from '@/components/school-profile/contact-hours';
 
 interface SchoolContactHoursProps {
     openingHours: string;

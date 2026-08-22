@@ -5,17 +5,19 @@ import { ChevronRight, Star } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { IconText } from '@/components/IconText';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
+import type { Review } from '@/components/school-profile/schemas';
+import type { SchoolSearchCapabilities } from '@/components/school-search/capabilities';
+import { buildSchoolReviewsHref } from '@/components/school-search/routes';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
-import { appendQueryString, searchRoutes } from '@/lib/routes';
+import { appendQueryString } from '@/lib/routes';
 import { formatReviewsCount } from '@/utils/reviewHelper';
-
-import type { Review } from '../lib/schemas';
 
 interface SchoolReviewsCardProps {
     schoolUuid: string;
+    capabilities: SchoolSearchCapabilities;
     reviewCount: number;
     reviews: Review[];
     selectedCategory: LicenseCategoryCode | null;
@@ -23,29 +25,39 @@ interface SchoolReviewsCardProps {
 
 const PREVIEW_COUNT = 3;
 
+/**
+ * Null when the surface has no reviews page. The public catalogue shows the
+ * previews it has and offers nothing further, rather than linking into the
+ * panel and bouncing a stranger off a sign-in redirect.
+ */
 const getReviewsHref = (
     schoolUuid: string,
+    capabilities: SchoolSearchCapabilities,
     selectedCategory: LicenseCategoryCode | null,
 ) => {
+    const base = buildSchoolReviewsHref(schoolUuid, capabilities);
+    if (!base) return null;
+
     const params = new URLSearchParams();
     if (selectedCategory) params.set('kategoria', selectedCategory);
 
-    const query = params.toString();
-    return appendQueryString(
-        searchRoutes.schoolReviews.format({ schoolUuid }),
-        query,
-    );
+    return appendQueryString(base, params.toString());
 };
 
 export const SchoolReviewsCard = ({
     schoolUuid,
+    capabilities,
     reviewCount,
     reviews,
     selectedCategory,
 }: SchoolReviewsCardProps) => {
     const preview = reviews.slice(0, PREVIEW_COUNT);
-    const canShowAll = reviewCount > preview.length;
-    const reviewsHref = getReviewsHref(schoolUuid, selectedCategory);
+    const reviewsHref = getReviewsHref(
+        schoolUuid,
+        capabilities,
+        selectedCategory,
+    );
+    const canShowAll = reviewCount > preview.length && reviewsHref !== null;
 
     return (
         <Card>

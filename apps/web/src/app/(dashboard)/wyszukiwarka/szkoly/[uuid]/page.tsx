@@ -1,12 +1,13 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
+import { SchoolDetails } from '@/components/school-profile/SchoolDetails';
+import { getSchoolDetails } from '@/components/school-profile/api';
+import { APP_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
 
 import { searchRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { SchoolDetails } from './components/SchoolDetails';
-import { getSchoolDetails } from './lib/api';
 import { loadSchoolDetailsSearchParams } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
@@ -44,6 +45,7 @@ const SchoolDetailsPage = async ({
     return (
         <SchoolDetails
             school={schoolDetails}
+            capabilities={APP_SEARCH_CAPABILITIES}
             selectedCategory={category}
             selectedCourseMode={courseMode}
         />

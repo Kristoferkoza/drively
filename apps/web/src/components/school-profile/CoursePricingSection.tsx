@@ -5,18 +5,24 @@ import { useRouter } from 'next/navigation';
 
 import { ChevronRight } from 'lucide-react';
 
+import type { Course } from '@/components/school-profile/schemas';
+import type { SchoolSearchCapabilities } from '@/components/school-search/capabilities';
+import {
+    buildOfferHref,
+    type OfferHrefSchool,
+} from '@/components/school-search/routes';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
-import { searchRoutes } from '@/lib/routes';
 
-import type { Course } from '../lib/schemas';
 import { CategoryFilter } from './CategoryFilter';
 import { CourseList } from './CourseList';
 
 interface CoursePricingSectionProps {
     courses: Course[];
+    school: OfferHrefSchool;
+    capabilities: SchoolSearchCapabilities;
     schoolUuid: string;
     categories: LicenseCategoryCode[];
     selectedCategory: LicenseCategoryCode | null;
@@ -45,6 +51,8 @@ export const CoursePricingSection = (props: CoursePricingSectionProps) => (
 
 const CoursePricingSectionContent = ({
     courses,
+    school,
+    capabilities,
     schoolUuid,
     categories,
     selectedCategory: selectedCategoryFromUrl,
@@ -117,9 +125,7 @@ const CoursePricingSectionContent = ({
 
     const goToCourseDetails = () => {
         if (!selectedCourse) return;
-        router.push(
-            searchRoutes.course.format({ courseUuid: selectedCourse.uuid }),
-        );
+        router.push(buildOfferHref(school, selectedCourse.uuid, capabilities));
     };
 
     return (
@@ -132,6 +138,7 @@ const CoursePricingSectionContent = ({
                 {categories.length > 1 && (
                     <CategoryFilter
                         groupId={categoryGroupId}
+                        capabilities={capabilities}
                         categories={categories}
                         categoryRequirements={categoryRequirements}
                         selectedCategory={selectedCategory}
@@ -144,6 +151,7 @@ const CoursePricingSectionContent = ({
 
                 <CourseList
                     groupId={coursesGroupId}
+                    capabilities={capabilities}
                     headerLabel={headerLabel}
                     courses={filteredCourses}
                     schoolUuid={schoolUuid}

@@ -3,12 +3,14 @@
 import { BookOpen } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import type { Course } from '@/components/school-profile/schemas';
+import type { SchoolSearchCapabilities } from '@/components/school-search/capabilities';
 
-import type { Course } from '../lib/schemas';
 import { CourseRow } from './CourseRow';
 
 interface CourseListProps {
     groupId: string;
+    capabilities: SchoolSearchCapabilities;
     headerLabel: string;
     courses: Course[];
     schoolUuid: string;
@@ -18,6 +20,7 @@ interface CourseListProps {
 
 export const CourseList = ({
     groupId,
+    capabilities,
     headerLabel,
     courses,
     schoolUuid,
@@ -42,6 +45,7 @@ export const CourseList = ({
                     <CourseRow
                         key={course.uuid}
                         course={course}
+                        capabilities={capabilities}
                         schoolUuid={schoolUuid}
                         isSelected={selectedCourseUuid === course.uuid}
                         onSelect={() => onSelectCourse(course.uuid)}

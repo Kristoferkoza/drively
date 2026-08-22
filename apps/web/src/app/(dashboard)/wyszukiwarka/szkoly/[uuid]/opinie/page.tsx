@@ -2,11 +2,14 @@ import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
+import {
+    getPublicSchoolReviews,
+    getSchoolDetails,
+} from '@/components/school-profile/api';
 
 import { searchRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
-import { getPublicSchoolReviews, getSchoolDetails } from '../lib/api';
 import { PublicReviewsSection } from './components/PublicReviewsSection';
 import { loadPublicReviewListSearchParams } from './lib/searchParams';
 

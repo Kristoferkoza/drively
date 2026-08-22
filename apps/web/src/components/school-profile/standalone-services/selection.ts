@@ -1,9 +1,10 @@
+import type { PublicSchoolService } from '@/components/school-profile/schemas';
+
 import {
     getSchoolServiceCustomerPricing,
     getSchoolServiceUnitPriceForQuantity,
 } from '@/lib/school-services';
 
-import type { PublicSchoolService } from '../../lib/schemas';
 import type {
     SelectedStandaloneServiceSummary,
     StandaloneServiceQuantities,

@@ -6,11 +6,10 @@ import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { setNullableFilter } from '@/components/entity/filters';
 import { RatingDistributionChart } from '@/components/reviews/RatingDistributionChart';
+import type { PublicReviewsSummary } from '@/components/school-profile/schemas';
 
 import { formatRating } from '@/lib/formatters/number';
 import { formatCountPl } from '@/utils/pluralizePl';
-
-import type { PublicReviewsSummary } from '../../lib/schemas';
 
 interface PublicReviewsRatingChartProps {
     summary: PublicReviewsSummary;

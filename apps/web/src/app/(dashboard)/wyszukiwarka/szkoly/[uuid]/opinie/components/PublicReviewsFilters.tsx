@@ -10,9 +10,9 @@ import {
     createNullableFilterSetter,
 } from '@/components/entity/filters';
 import { RatingStarsFilter } from '@/components/reviews/RatingStarsFilter';
+import type { PublicReviewsSummary } from '@/components/school-profile/schemas';
 import { SingleSelect, type SelectOption } from '@/components/select';
 
-import type { PublicReviewsSummary } from '../../lib/schemas';
 import { publicReviewSortOptions } from '../lib/constants';
 
 interface PublicReviewsFiltersProps {

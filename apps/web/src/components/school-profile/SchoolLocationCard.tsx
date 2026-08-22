@@ -1,9 +1,9 @@
 import { MapPin } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import type { DrivingSchoolDetails } from '@/components/school-profile/schemas';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { DrivingSchoolDetails } from '../lib/schemas';
 import { SchoolContactHours } from './SchoolContactHours';
 
 /**

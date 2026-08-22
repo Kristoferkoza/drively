@@ -3,6 +3,8 @@
 import { Check, Lock } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import type { Course } from '@/components/school-profile/schemas';
+import type { SchoolSearchCapabilities } from '@/components/school-search/capabilities';
 import { Badge } from '@/components/ui/badge';
 import {
     Tooltip,
@@ -10,16 +12,16 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
 import { cn } from '@/lib/cn';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 import { trackFunnelEvent } from '@/lib/funnel/track';
 
-import type { Course } from '../lib/schemas';
+import { resolveCourseAvailability } from './course-availability';
 
 interface CourseRowProps {
     course: Course;
+    capabilities: SchoolSearchCapabilities;
     /**
      * Whose offer this is. Required, not optional: the step used to be sent
      * without it, so every `OFFER_OPENED` row landed with `school=None` and no
@@ -32,16 +34,15 @@ interface CourseRowProps {
 
 export const CourseRow = ({
     course,
+    capabilities,
     schoolUuid,
     isSelected,
     onSelect,
 }: CourseRowProps) => {
     const metaId = `course-meta-${course.uuid}`;
     const priceLabel = formatMoney(course.basePrice);
-    const disabled = !course.requirements.canStartCourse;
-    const unavailableReason = disabled
-        ? getLicenseEligibilityUnavailableReason(course.requirements)
-        : null;
+    const { isDisabled: disabled, reason: unavailableReason } =
+        resolveCourseAvailability(course.requirements, capabilities);
 
     const row = (
         <button

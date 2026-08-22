@@ -1,8 +1,10 @@
+import type { DrivingSchoolDetails } from '@/components/school-profile/schemas';
+import type { SchoolSearchCapabilities } from '@/components/school-search/capabilities';
+
 import { PublicSchoolInquiryCard } from '@/app/(public)/szkoly-jazdy/[citySlug]/[slug]/components/PublicSchoolInquiryCard';
 import type { LicenseCategoryCode } from '@/lib/category';
 import { FunnelStep } from '@/lib/funnel/FunnelStep';
 
-import type { DrivingSchoolDetails } from '../lib/schemas';
 import { CoursePricingSection } from './CoursePricingSection';
 import { SchoolHeaderCard } from './SchoolHeaderCard';
 import { SchoolImage } from './SchoolImage';
@@ -13,12 +15,14 @@ import { SchoolVehiclesCard } from './SchoolVehiclesCard';
 
 interface SchoolDetailsProps {
     school: DrivingSchoolDetails;
+    capabilities: SchoolSearchCapabilities;
     selectedCategory: LicenseCategoryCode | null;
     selectedCourseMode: string | null;
 }
 
 export const SchoolDetails = ({
     school,
+    capabilities,
     selectedCategory,
     selectedCourseMode,
 }: SchoolDetailsProps) => (
@@ -61,6 +65,7 @@ export const SchoolDetails = ({
 
             <SchoolReviewsCard
                 schoolUuid={school.uuid}
+                capabilities={capabilities}
                 reviewCount={school.reviewCount}
                 reviews={school.reviews}
                 selectedCategory={selectedCategory}
@@ -68,6 +73,8 @@ export const SchoolDetails = ({
 
             <CoursePricingSection
                 courses={school.courses}
+                school={school}
+                capabilities={capabilities}
                 schoolUuid={school.uuid}
                 categories={school.categories}
                 selectedCategory={selectedCategory}

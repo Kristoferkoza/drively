@@ -37,3 +37,42 @@ export const buildSchoolHref = (
 
     return query ? `${path}?${query}` : path;
 };
+
+export interface OfferHrefSchool {
+    slug: string;
+    citySlug: string;
+}
+
+/**
+ * Where a course offer opens.
+ *
+ * The public catalogue nests the offer under the school it belongs to, which is
+ * what makes the address readable and indexable; the panel addresses it by uuid
+ * alone, because the checkout that follows lives there.
+ */
+export const buildOfferHref = (
+    school: OfferHrefSchool,
+    courseUuid: string,
+    capabilities: SchoolSearchCapabilities,
+): string =>
+    capabilities.fetcher === 'public' && school.slug && school.citySlug
+        ? publicRoutes.courseOffer.format({
+              citySlug: school.citySlug,
+              schoolSlug: school.slug,
+              courseUuid,
+          })
+        : searchRoutes.course.format({ courseUuid });
+
+/**
+ * The dedicated "all reviews" page, which only the panel has.
+ *
+ * Null on the public catalogue rather than a link to a route that does not
+ * exist: the profile then shows the reviews it has and says nothing about more.
+ */
+export const buildSchoolReviewsHref = (
+    schoolUuid: string,
+    capabilities: SchoolSearchCapabilities,
+): string | null =>
+    capabilities.fetcher === 'public'
+        ? null
+        : searchRoutes.schoolReviews.format({ schoolUuid });

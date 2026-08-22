@@ -1,5 +1,6 @@
 'use client';
 
+import type { SchoolSearchCapabilities } from '@/components/school-search/capabilities';
 import { Button } from '@/components/ui/button';
 import {
     Tooltip,
@@ -7,16 +8,15 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-import {
-    getLicenseEligibilityUnavailableReason,
-    type LicenseCategoryCode,
-    type LicenseEligibility,
-} from '@/lib/category';
+import type { LicenseCategoryCode, LicenseEligibility } from '@/lib/category';
 import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safeGet';
 
+import { resolveCourseAvailability } from './course-availability';
+
 interface CategoryFilterProps {
     groupId: string;
+    capabilities: SchoolSearchCapabilities;
     categories: LicenseCategoryCode[];
     categoryRequirements: Partial<
         Record<LicenseCategoryCode, LicenseEligibility>
@@ -27,6 +27,7 @@ interface CategoryFilterProps {
 
 export const CategoryFilter = ({
     groupId,
+    capabilities,
     categories,
     categoryRequirements,
     selectedCategory,
@@ -56,9 +57,9 @@ export const CategoryFilter = ({
             {categories.map((cat) => {
                 const requirements = safeGet(categoryRequirements, cat);
                 const isActive = selectedCategory === cat;
-                const disabled = requirements
-                    ? !requirements.canStartCourse
-                    : false;
+                const { isDisabled: disabled, reason } = requirements
+                    ? resolveCourseAvailability(requirements, capabilities)
+                    : { isDisabled: false, reason: null };
 
                 const button = (
                     <Button
@@ -81,18 +82,14 @@ export const CategoryFilter = ({
                     </Button>
                 );
 
-                if (!disabled || !requirements) return button;
+                if (!disabled || !reason) return button;
 
                 return (
                     <Tooltip key={cat}>
                         <TooltipTrigger asChild>{button}</TooltipTrigger>
 
                         <TooltipContent className="max-w-xs">
-                            <p>
-                                {getLicenseEligibilityUnavailableReason(
-                                    requirements,
-                                )}
-                            </p>
+                            <p>{reason}</p>
                         </TooltipContent>
                     </Tooltip>
                 );
