@@ -349,6 +349,14 @@ runs the traced standalone server. It names no hosting provider (decision C3).
 The development stack stays at `apps/backend/docker-compose.yml`. The two use
 different project names and can run side by side.
 
+Uploaded files (course document scans, school logos, theory media when the S3
+backend is off) live on `media_data`/`private_media_data`, two named volumes
+shared by `backend` and `scheduler`. Both containers have to mount the same
+volumes, not merely the same paths: the scheduler's retention pass deletes a
+row and calls `file.delete()` against whatever it mounts, and without a shared
+volume that call misses the file the backend actually wrote (`QA-OPS-001`).
+Rebuilding the images does not touch either volume.
+
 ### Variables it refuses to start without
 
 Compose marks these required rather than defaulting them, and says which one is

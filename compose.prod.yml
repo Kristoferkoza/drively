@@ -55,6 +55,14 @@ services:
             # Baked by the build, surfaced by /healthz so two deployments can be
             # told apart without guessing from behaviour.
             DRIVELY_BUILD_ID: ${DRIVELY_BUILD_ID:-}
+        # QA-OPS-001: MEDIA_ROOT and PRIVATE_MEDIA_ROOT (settings.py) default to
+        # paths inside the image. Without these, a rebuild (the documented
+        # deploy step) erased every uploaded document, and the scheduler's
+        # retention pass deleted the database row while the file sat untouched
+        # in this container's own writable layer, on a volume it never shared.
+        volumes:
+            - media_data:/app/media
+            - private_media_data:/app/private-media
         ports:
             - "${BACKEND_PUBLISH_PORT:-8000}:8000"
         depends_on:
@@ -85,6 +93,13 @@ services:
             args:
                 DRIVELY_BUILD_ID: ${DRIVELY_BUILD_ID:-}
         command: python manage.py run_scheduled_tasks
+        # Same two volumes as `backend`, and it has to be the same volumes, not
+        # merely the same paths: retention deletes the row here and calls
+        # file.delete() against whatever this container mounts. A private layer
+        # would delete nothing and leave the file the row pointed at (QA-OPS-001).
+        volumes:
+            - media_data:/app/media
+            - private_media_data:/app/private-media
         environment:
             DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set a signing key before starting the stack}
             DJANGO_DEBUG: "false"
@@ -170,3 +185,5 @@ services:
 
 volumes:
     postgres_data:
+    media_data:
+    private_media_data:
