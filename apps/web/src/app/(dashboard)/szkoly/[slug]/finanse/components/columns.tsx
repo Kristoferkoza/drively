@@ -50,6 +50,15 @@ export const financePaymentColumns = [
                         zwrot {formatMoney(payment.refundedAmount)}
                     </div>
                 )}
+                {/* QA-FIN-003: the school does not decide a Drively promotion
+                    code, so at minimum it sees that one applied here and how
+                    large the discount was. */}
+                {payment.promotionCode && (
+                    <div className="text-muted-foreground text-xs font-normal">
+                        kod {payment.promotionCode} (-
+                        {formatMoney(payment.promotionDiscountAmount)})
+                    </div>
+                )}
             </div>
         ),
         cellClassName: 'font-bold tabular-nums',

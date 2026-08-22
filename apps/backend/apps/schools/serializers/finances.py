@@ -23,6 +23,8 @@ class SchoolFinancePaymentSerializer(serializers.Serializer):
     platformFeeAmount = serializers.IntegerField(min_value=0)
     providerFeeAmount = serializers.IntegerField(min_value=0)
     sellerAmount = serializers.IntegerField(min_value=0)
+    promotionCode = serializers.CharField(allow_blank=True)
+    promotionDiscountAmount = serializers.IntegerField(min_value=0)
     outstandingAmount = serializers.IntegerField(min_value=0)
     totalPrice = serializers.IntegerField(min_value=0)
     paidAt = serializers.DateTimeField(allow_null=True)

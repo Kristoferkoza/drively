@@ -86,6 +86,8 @@ describe('course payment refund statuses', () => {
             platformFeeAmount: 0,
             providerFeeAmount: 0,
             sellerAmount: 0,
+            promotionCode: '',
+            promotionDiscountAmount: 0,
             outstandingAmount: 3200,
             totalPrice: 3200,
             paidAt: '2026-07-01T10:00:00Z',

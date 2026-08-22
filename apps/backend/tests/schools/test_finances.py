@@ -10,10 +10,16 @@ from apps.payments.choices import (
     PaymentAccessMode,
     PaymentPayoutStatus,
     PaymentProductType,
+    PaymentPromotionDiscountType,
     PaymentProvider,
     PaymentScenario,
 )
-from apps.payments.models import PaymentCheckoutSession, PaymentPayout, PaymentProduct
+from apps.payments.models import (
+    PaymentCheckoutSession,
+    PaymentPayout,
+    PaymentProduct,
+    PaymentPromotionCode,
+)
 from apps.payments.seller_accounts import ensure_school_seller_account
 from apps.schools.models import (
     CourseEnrollment,
@@ -244,6 +250,172 @@ def test_owed_to_school_nets_out_the_provider_fee_shown_next_to_it():
         item for item in response.data["categoryTotals"] if item["category"] == "B"
     )
     assert category_total["sellerAmount"] == 4652
+
+
+def test_a_drively_promotion_code_is_visible_on_the_schools_own_row():
+    """QA-FIN-003: the school does not decide a Drively promotion code, so at
+    minimum it has to see, on its own row, that a discount happened and how
+    large it was."""
+    manager = create_user("finance-promo-manager@example.com")
+    student = create_user(
+        "finance-promo-student@example.com", first_name="Kuba", last_name="Rabatowy"
+    )
+    school = create_school("OSK Kod Promocyjny")
+    category = get_category("B")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category,
+        name="Kurs B",
+        base_price=5000,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    create_membership(manager, school, {"canViewFinances": True})
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        course_offer=offer,
+        category="B",
+        course_label="Kurs B",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        total_price=5000,
+    )
+    payment = CoursePayment.objects.create(
+        user=student,
+        course_offer=offer,
+        enrollment=enrollment,
+        amount=4500,
+        provider_reference="DEMO-FINANCE-PROMO",
+        status="SUCCEEDED",
+        paid_at=timezone.now(),
+    )
+    payment_product = PaymentProduct.objects.create(
+        code="finance-promo-course-enrollment",
+        name="Zapis na kurs",
+        product_type=PaymentProductType.COURSE_ENROLLMENT,
+        access_mode=PaymentAccessMode.ONE_TIME,
+    )
+    promotion_code = PaymentPromotionCode.objects.create(
+        code="DRIVELY10",
+        name="10% od Drively",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="10.00",
+    )
+    seller_account = ensure_school_seller_account(school)
+    PaymentCheckoutSession.objects.create(
+        user=student,
+        product=payment_product,
+        provider=PaymentProvider.DEMO,
+        provider_reference=payment.provider_reference,
+        scenario=PaymentScenario.SUCCESS,
+        status=CheckoutSessionStatus.SUCCEEDED,
+        amount=4500,
+        platform_fee_amount=225,
+        seller_amount=4275,
+        promotion_code=promotion_code,
+        promotion_code_snapshot={"code": "DRIVELY10"},
+        promotion_discount_amount=500,
+        seller_account=seller_account,
+        platform_commission_rate="5.00",
+        completed_at=timezone.now(),
+    )
+
+    client = authenticated_client(manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/")
+
+    assert response.status_code == 200
+    paid_payment = next(item for item in response.data["payments"] if item["status"] == "SUCCEEDED")
+    assert paid_payment["promotionCode"] == "DRIVELY10"
+    assert paid_payment["promotionDiscountAmount"] == 500
+
+    export = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/export/")
+    assert export.status_code == 200
+    rows = list(csv.DictReader(io.StringIO(export.content.decode("utf-8-sig"))))
+    promo_row = next(row for row in rows if row["Kod promocyjny"] == "DRIVELY10")
+    assert promo_row["Rabat"] == "500"
+
+
+def test_a_failed_payment_never_shows_a_promotion_discount():
+    """QA-FIN-003: a code applied to an abandoned checkout never moved any
+    money, so it must not inflate the school's Rabat total."""
+    manager = create_user("finance-promo-failed-manager@example.com")
+    student = create_user(
+        "finance-promo-failed-student@example.com", first_name="Ola", last_name="Nieudana"
+    )
+    school = create_school("OSK Kod Promocyjny Nieudany")
+    category = get_category("B")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category,
+        name="Kurs B",
+        base_price=5000,
+        theory_hours=30,
+        practice_hours=30,
+    )
+    create_membership(manager, school, {"canViewFinances": True})
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        course_offer=offer,
+        category="B",
+        course_label="Kurs B",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        total_price=5000,
+    )
+    payment = CoursePayment.objects.create(
+        user=student,
+        course_offer=offer,
+        enrollment=enrollment,
+        amount=4500,
+        provider_reference="DEMO-FINANCE-PROMO-FAILED",
+        status="FAILED",
+    )
+    payment_product = PaymentProduct.objects.create(
+        code="finance-promo-failed-course-enrollment",
+        name="Zapis na kurs",
+        product_type=PaymentProductType.COURSE_ENROLLMENT,
+        access_mode=PaymentAccessMode.ONE_TIME,
+    )
+    promotion_code = PaymentPromotionCode.objects.create(
+        code="DRIVELY20",
+        name="20% od Drively",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="20.00",
+    )
+    seller_account = ensure_school_seller_account(school)
+    PaymentCheckoutSession.objects.create(
+        user=student,
+        product=payment_product,
+        provider=PaymentProvider.DEMO,
+        provider_reference=payment.provider_reference,
+        scenario=PaymentScenario.FAILURE,
+        status=CheckoutSessionStatus.FAILED,
+        amount=4500,
+        promotion_code=promotion_code,
+        promotion_code_snapshot={"code": "DRIVELY20"},
+        promotion_discount_amount=1000,
+        seller_account=seller_account,
+        platform_commission_rate="5.00",
+    )
+
+    client = authenticated_client(manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/")
+
+    assert response.status_code == 200
+    failed_payment = next(item for item in response.data["payments"] if item["status"] == "FAILED")
+    assert failed_payment["promotionCode"] == ""
+    assert failed_payment["promotionDiscountAmount"] == 0
+
+    export = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/export/")
+    assert export.status_code == 200
+    rows = list(csv.DictReader(io.StringIO(export.content.decode("utf-8-sig"))))
+    failed_row = next(row for row in rows if row["Status"] == "Odrzucona")
+    assert failed_row["Kod promocyjny"] == ""
+    assert failed_row["Rabat"] == "0"
 
 
 def test_school_finances_overview_paginates_payments_without_limiting_summary():

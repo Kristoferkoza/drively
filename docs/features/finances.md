@@ -41,6 +41,15 @@ wyeksportowac do pliku CSV - eksport obejmuje wszystkie platnosci pasujace do
 ustawionych filtrow (z osobna kolumna "Zwrocono"), a nie tylko te widoczne na
 biezacej stronie.
 
+Kod promocyjny Drively decyduje platforma, nie szkoła, a dzisiejszy model
+prowizji sprawia, że to głównie szkoła finansuje przyznany rabat. Dlatego
+opłacona płatność, do której zastosowano taki kod, pokazuje na swoim wierszu
+(w tabeli płatności i w eksporcie CSV, kolumny "Kod promocyjny" i "Rabat")
+sam fakt zastosowania kodu i wysokość rabatu. Nie dotyczy to płatności, które
+nigdy nie doszły do skutku (status "nieudana"): kod przypisany do porzuconej
+płatności nie ruszył żadnych pieniędzy, więc nie wchodzi do tych dwóch
+kolumn.
+
 ## Rozliczenia
 
 Zakladka pokazuje rozliczenia szkoly z platforma: wyplaty od operatora platnosci

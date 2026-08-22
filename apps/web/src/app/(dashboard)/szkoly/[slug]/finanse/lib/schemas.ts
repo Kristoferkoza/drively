@@ -32,6 +32,8 @@ export const financePaymentSchema = z.object({
     platformFeeAmount: z.number().int().min(0),
     providerFeeAmount: z.number().int().min(0),
     sellerAmount: z.number().int().min(0),
+    promotionCode: z.string(),
+    promotionDiscountAmount: z.number().int().min(0),
     outstandingAmount: z.number().int().min(0),
     totalPrice: z.number().int().min(0),
     paidAt: dateTimeSchema.nullable(),

@@ -43,6 +43,8 @@ FINANCE_CSV_COLUMNS = (
     "Prowizja platformy",
     "Oplata operatora",
     "Nalezne szkole",
+    "Kod promocyjny",
+    "Rabat",
     "Zaleglosc",
     "Data platnosci",
     "Data rozpoczecia",
@@ -242,9 +244,19 @@ def build_finance_payment_row(
     platform_fee_amount = 0
     provider_fee_amount = 0
     seller_amount = 0
+    # QA-FIN-003: the school does not decide a Drively promotion code and
+    # today's commission model has it fund most of the discount, so at
+    # minimum it has to see, on its own row, that a discount happened here
+    # and how large it was. Read from the checkout-time snapshot, not the
+    # live promotion row: it survives the code being deleted or renamed
+    # later and needs no extra join.
+    promotion_code = ""
+    promotion_discount_amount = 0
 
     if status_value in COURSE_PAYMENT_PAID_STATUSES:
         if checkout_session is not None:
+            promotion_code = checkout_session.promotion_code_snapshot.get("code", "")
+            promotion_discount_amount = checkout_session.promotion_discount_amount
             platform_fee_amount = max(
                 0,
                 checkout_session.platform_fee_amount
@@ -285,6 +297,8 @@ def build_finance_payment_row(
         "platformFeeAmount": platform_fee_amount,
         "providerFeeAmount": provider_fee_amount,
         "sellerAmount": seller_amount,
+        "promotionCode": promotion_code,
+        "promotionDiscountAmount": promotion_discount_amount,
         "outstandingAmount": get_finance_outstanding_amount(enrollment),
         "totalPrice": enrollment.total_price,
         "paidAt": payment.paid_at if payment else None,
@@ -489,6 +503,8 @@ def build_school_finance_csv_response(school, request, *, membership=None):
                 row["platformFeeAmount"],
                 row["providerFeeAmount"],
                 row["sellerAmount"],
+                _csv_safe(row["promotionCode"]),
+                row["promotionDiscountAmount"],
                 row["outstandingAmount"],
                 timezone.localtime(paid_at).date().isoformat() if paid_at is not None else "",
                 row["startedAt"].isoformat(),
