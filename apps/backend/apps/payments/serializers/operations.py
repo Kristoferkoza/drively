@@ -8,7 +8,7 @@ class PaymentOperationsTotalsSerializer(serializers.Serializer):
     overdueCheckoutCount = serializers.IntegerField(min_value=0)
     staleCheckoutCount = serializers.IntegerField(min_value=0)
     pendingProviderEventCount = serializers.IntegerField(min_value=0)
-    failedProviderEventCount = serializers.IntegerField(min_value=0)
+    skippedProviderEventCount = serializers.IntegerField(min_value=0)
     openComplaintCount = serializers.IntegerField(min_value=0)
     refundAttentionCount = serializers.IntegerField(min_value=0)
     pastDueSubscriptionCount = serializers.IntegerField(min_value=0)

@@ -79,10 +79,10 @@ def test_staff_can_read_payment_operations_summary(user):
     PaymentProviderEvent.objects.create(
         provider=PaymentProvider.DEMO,
         event_type=PaymentProviderEventType.CHECKOUT_FAILED,
-        event_id="failed-provider-event",
-        status=PaymentProviderEventStatus.FAILED,
+        event_id="skipped-provider-event",
+        status=PaymentProviderEventStatus.SKIPPED,
         checkout_session=failed_checkout,
-        error="Błąd przetwarzania testowego webhooka.",
+        error="Checkout ma już inny terminalny status.",
     )
     pending_event = PaymentProviderEvent.objects.create(
         provider=PaymentProvider.DEMO,
@@ -114,7 +114,7 @@ def test_staff_can_read_payment_operations_summary(user):
     assert response.data["totals"]["pendingCheckoutCount"] == 2
     assert response.data["totals"]["overdueCheckoutCount"] == 1
     assert response.data["totals"]["staleCheckoutCount"] == 1
-    assert response.data["totals"]["failedProviderEventCount"] == 1
+    assert response.data["totals"]["skippedProviderEventCount"] == 1
     assert response.data["totals"]["pendingProviderEventCount"] == 1
     assert response.data["totals"]["openComplaintCount"] == 1
     assert response.data["totals"]["refundAttentionCount"] == 1

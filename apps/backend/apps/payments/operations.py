@@ -53,8 +53,14 @@ def get_payment_operations_summary(*, now=None) -> dict:
         status=PaymentProviderEventStatus.PENDING,
         created_at__lte=stale_checkout_cutoff,
     ).count()
-    failed_provider_event_count = PaymentProviderEvent.objects.filter(
-        status=PaymentProviderEventStatus.FAILED,
+    # QA-OPS-002: production code never writes FAILED on a provider event; the
+    # one status it writes for "could not apply the operator's verdict" is
+    # SKIPPED (settle_checkout_event, a webhook arriving with a conflicting
+    # verdict after the checkout already went terminal). A counter on FAILED
+    # was permanently zero outside demo data while the real anomaly went
+    # uncounted.
+    skipped_provider_event_count = PaymentProviderEvent.objects.filter(
+        status=PaymentProviderEventStatus.SKIPPED,
     ).count()
     open_complaint_count = PaymentComplaint.objects.filter(
         status__in=PAYMENT_COMPLAINT_OPEN_STATUSES,
@@ -75,7 +81,7 @@ def get_payment_operations_summary(*, now=None) -> dict:
         "overdueCheckoutCount": overdue_checkout_count,
         "staleCheckoutCount": stale_checkout_count,
         "pendingProviderEventCount": pending_provider_event_count,
-        "failedProviderEventCount": failed_provider_event_count,
+        "skippedProviderEventCount": skipped_provider_event_count,
         "openComplaintCount": open_complaint_count,
         "refundAttentionCount": refund_attention_count,
         "pastDueSubscriptionCount": past_due_subscription_count,
@@ -112,15 +118,15 @@ def get_payment_operations_summary(*, now=None) -> dict:
             "code": "PROVIDER_EVENTS",
             "title": "Zdarzenia operatora wymagające uwagi",
             "description": (
-                "Nieprzetworzone albo błędne zdarzenia operatora mogą blokować "
+                "Nieprzetworzone albo pominięte zdarzenia operatora mogą blokować "
                 "finalizację płatności, zwrotów albo uprawnień."
             ),
             "severity": (
                 "critical"
-                if failed_provider_event_count
+                if skipped_provider_event_count
                 else "warning" if pending_provider_event_count else "success"
             ),
-            "count": failed_provider_event_count + pending_provider_event_count,
+            "count": skipped_provider_event_count + pending_provider_event_count,
             "actionLabel": "Otwórz zdarzenia",
             "actionUrl": "/admin/payments/paymentproviderevent/",
         },

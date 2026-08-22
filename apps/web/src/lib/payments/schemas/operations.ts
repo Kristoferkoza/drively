@@ -27,7 +27,7 @@ export const paymentOperationsSummarySchema = z.object({
         overdueCheckoutCount: z.number().int().nonnegative(),
         staleCheckoutCount: z.number().int().nonnegative(),
         pendingProviderEventCount: z.number().int().nonnegative(),
-        failedProviderEventCount: z.number().int().nonnegative(),
+        skippedProviderEventCount: z.number().int().nonnegative(),
         openComplaintCount: z.number().int().nonnegative(),
         refundAttentionCount: z.number().int().nonnegative(),
         pastDueSubscriptionCount: z.number().int().nonnegative(),
