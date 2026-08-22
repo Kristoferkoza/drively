@@ -12,7 +12,7 @@ export const privacyPolicyMeta: LegalDocumentMeta = {
     title: 'Polityka prywatności',
     lede: `Jak ${BRAND_NAME} przetwarza i chroni dane osobowe Użytkowników.`,
     version: '1.0',
-    updatedAt: '2026-06-25',
+    updatedAt: '2026-08-22',
 };
 
 export const privacyPolicySections: LegalSectionData[] = [
@@ -53,6 +53,15 @@ export const privacyPolicySections: LegalSectionData[] = [
                     jazdy, postęp nauki, zapisy, wybrana Szkoła i Instruktor.
                 </li>
                 <li>
+                    <strong>Dokumenty kursu</strong> - numer Profilu Kandydata
+                    na Kierowcę (PKK), orzeczenie lekarskie, orzeczenie
+                    psychologiczne (jeśli wymagane przepisami) i zgoda rodzica
+                    lub opiekuna (przy osobie niepełnoletniej), wgrywane przy
+                    zapisie na kurs. Orzeczenie lekarskie i orzeczenie
+                    psychologiczne to dane dotyczące zdrowia w rozumieniu art. 9
+                    RODO.
+                </li>
+                <li>
                     <strong>Dane techniczne</strong> - informacje o sesji i
                     urządzeniu niezbędne do bezpiecznego działania Platformy.
                 </li>
@@ -76,6 +85,14 @@ export const privacyPolicySections: LegalSectionData[] = [
                 <li>
                     <strong>Płatności i rozliczenia</strong> - wykonanie umowy
                     oraz obowiązki prawne (art. 6 ust. 1 lit. b i c RODO).
+                </li>
+                <li>
+                    <strong>Dokumenty kursu wymagane ustawą</strong> - obowiązek
+                    prawny wynikający z ustawy o kierujących pojazdami (art. 6
+                    ust. 1 lit. c RODO), a dla orzeczenia lekarskiego i
+                    orzeczenia psychologicznego dodatkowo ważny interes
+                    publiczny związany z bezpieczeństwem ruchu drogowego,
+                    wynikający z tej samej ustawy (art. 9 ust. 2 lit. g RODO).
                 </li>
                 <li>
                     <strong>Bezpieczeństwo i rozwój Platformy</strong> - prawnie
