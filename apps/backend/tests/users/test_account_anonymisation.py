@@ -2,9 +2,15 @@ from datetime import date
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
+from django.test import override_settings
 from rest_framework.test import APIClient
 
-from apps.users.services.anonymization import anonymize_user
+from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD
+from apps.schools.models import SchoolReview, SchoolReviewStatus
+from apps.users.services.anonymization import ANONYMIZED_DISPLAY_NAME, anonymize_user
+from tests.helpers.schools import create_school, get_category
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -75,6 +81,52 @@ def test_anonymisation_strips_the_person_and_blocks_the_password():
     # An unusable password cannot be guessed by anybody checking for a blank one.
     assert person.check_password(PASSWORD) is False
     assert person.has_usable_password() is False
+
+
+def test_anonymisation_strips_the_public_review_copy_but_keeps_the_review():
+    """QA-STORE-004: a review keeps its own name/avatar snapshot, made at
+    creation. Deleting the account must not leave a real name and photo public
+    on the school's page, but the rating and comment are not personal data on
+    their own and stay, per L26-OPER-04's marker-not-erasure rule."""
+    person = _create_person(email="recenzent@example.com")
+    school = create_school("OSK Anonimizacja")
+    review = SchoolReview.objects.create(
+        school=school,
+        category=get_category("B"),
+        author=person,
+        author_name="Anna K.",
+        author_avatar_url="https://cdn.example.com/anna.jpg",
+        rating=5,
+        comment="Świetna szkoła, polecam.",
+        status=SchoolReviewStatus.PUBLIC,
+    )
+
+    anonymize_user(person)
+    review.refresh_from_db()
+
+    assert review.author_name == ANONYMIZED_DISPLAY_NAME
+    assert review.author_avatar_url == ""
+    assert review.rating == 5
+    assert review.comment == "Świetna szkoła, polecam."
+    assert review.status == SchoolReviewStatus.PUBLIC
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-anonymisation")
+def test_anonymisation_deletes_the_avatar_file_not_just_the_url():
+    """QA-STORE-004: clearing avatar_url only stops the app linking to the
+    photo. The file stayed under a public, unauthenticated media URL that
+    search engines and CDNs may already have cached, so "deleting" an account
+    left the photo of the person who left still downloadable."""
+    storage_path = f"{PROFILE_AVATAR_UPLOAD.folder}/anonimizacja-test.webp"
+    default_storage.save(storage_path, ContentFile(b"fake-avatar-bytes"))
+    person = _create_person(email="zdjecie@example.com")
+    person.avatar_url = f"/media/{storage_path}"
+    person.save(update_fields=["avatar_url"])
+    assert default_storage.exists(storage_path)
+
+    anonymize_user(person)
+
+    assert not default_storage.exists(storage_path)
 
 
 def test_anonymising_twice_changes_nothing():

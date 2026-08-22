@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.utils import timezone
 
+from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD, delete_owned_media_url
 from apps.users.models import User
 
 # What replaces the person's name once the account no longer describes anybody.
@@ -27,6 +28,24 @@ def _snapshot_identity(user: User) -> None:
     )
 
 
+def _anonymize_reviews(user: User) -> None:
+    """Strips the leaving person out of the public copy their review carries.
+
+    QA-STORE-004: a review keeps its own snapshot of the author's name and
+    avatar, made at creation for display without an extra join. Deleting the
+    account never touched that copy, so a public school page kept showing a
+    real name and photo for someone whose account promised the operation was
+    irreversible. L26-OPER-04 already requires personal data replaced with
+    markers on deletion; the rating and comment stay, matching that decision.
+    """
+    from apps.schools.models import SchoolReview
+
+    SchoolReview.objects.filter(author=user).update(
+        author_name=ANONYMIZED_DISPLAY_NAME,
+        author_avatar_url="",
+    )
+
+
 @transaction.atomic
 def anonymize_user(user: User) -> User:
     """Strips the person from the account and releases their email address.
@@ -43,6 +62,15 @@ def anonymize_user(user: User) -> User:
         return user
 
     _snapshot_identity(user)
+    _anonymize_reviews(user)
+
+    # QA-STORE-004: clearing the field only stops the app from linking to the
+    # photo; the file itself stayed in storage under a public, unauthenticated
+    # URL that search engines and CDN caches may already have. The upload and
+    # replace paths already delete the old file the same way (`profile.py`'s
+    # `ProfileAvatarView`); deletion has to, or the promise that it removes a
+    # photo (Apple's account-deletion guidance) is only half kept.
+    delete_owned_media_url(user.avatar_url, allowed_folder=PROFILE_AVATAR_UPLOAD.folder)
 
     now = timezone.now()
     user.email = f"usuniete-{user.uuid}@konto.invalid"
