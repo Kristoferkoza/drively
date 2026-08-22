@@ -19,6 +19,7 @@ backoff (``L26-KOM-02``) is the obvious candidate, that is the moment to bring
 in a real queue, not now.
 """
 
+import logging
 import signal
 import time
 from dataclasses import dataclass
@@ -27,9 +28,12 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from apps.common.observability import log_event
 from apps.common.scheduler_heartbeat import write_heartbeat
 
 DEFAULT_INTERVAL_SECONDS = 300
+
+logger = logging.getLogger("drively.events")
 
 
 @dataclass(frozen=True)
@@ -173,6 +177,19 @@ class Command(BaseCommand):
         except Exception as error:  # noqa: BLE001
             # One failing task must not stop the clock for the others: a broken
             # retention pass cannot be allowed to keep checkout sessions alive.
+            # QA-OPS-003: that failure still has to be visible past this
+            # process's own stderr, or a task that fails on every tick looks
+            # identical to one that always succeeds to the only automated
+            # signal this layer has (the heartbeat, which is written
+            # unconditionally after the pass and only ever answers "is the
+            # loop still turning", not "did the last pass succeed").
             self.stderr.write(f"[{started}] {task.command}: {error}")
+            log_event(
+                logger,
+                "scheduled_task.failed",
+                level=logging.ERROR,
+                task=task.command,
+                error_type=type(error).__name__,
+            )
         else:
             self.stdout.write(f"[{started}] {task.command}: ok")
