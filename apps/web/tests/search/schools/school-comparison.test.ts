@@ -5,11 +5,8 @@ import {
     buildComparison,
     comparisonIsInformative,
     type ComparedSchool,
-} from '@/app/(dashboard)/wyszukiwarka/szkoly/lib/comparison';
-import type {
-    Course,
-    DrivingSchool,
-} from '@/app/(dashboard)/wyszukiwarka/szkoly/lib/schemas';
+} from '@/components/school-search/results/comparison';
+import type { Course, DrivingSchool } from '@/components/school-search/schemas';
 
 const course = (overrides: Partial<Course> = {}): Course => ({
     uuid: '11111111-1111-1111-1111-111111111111',
@@ -36,6 +33,8 @@ const course = (overrides: Partial<Course> = {}): Course => ({
 const school = (overrides: Partial<DrivingSchool> = {}): DrivingSchool => ({
     uuid: '22222222-2222-2222-2222-222222222222',
     name: 'OSK Testowa',
+    slug: 'osk-testowa',
+    citySlug: 'warszawa',
     imageUrl: '',
     logoUrl: '',
     rating: 4.6,

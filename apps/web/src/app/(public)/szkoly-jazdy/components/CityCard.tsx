@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { MapPin } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { schoolCountLabel } from '@/components/school-search/labels';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { publicRoutes } from '@/lib/routes';
 
-import { schoolCountLabel } from '../lib/pluralize';
 import type { PublicCity } from '../lib/schemas';
 
 interface CityCardProps {

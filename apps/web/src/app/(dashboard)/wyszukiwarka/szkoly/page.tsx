@@ -1,15 +1,16 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { getSchools } from '@/components/school-search/api';
+import { toSchoolSearchApiParams } from '@/components/school-search/api-params';
+import { APP_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
+import { SchoolsList } from '@/components/school-search/results/SchoolsList';
+import { loadSchoolSearchParams } from '@/components/school-search/search-params';
 
 import { getPublicCities } from '@/app/(public)/szkoly-jazdy/lib/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getLicenseCategories } from '../wybierz-kategorie/lib/api';
-import { SchoolsList } from './components/SchoolsList';
-import { getDrivingSchools } from './lib/api';
-import { toSchoolSearchApiParams } from './lib/school-search-api-params';
-import { loadDrivingSchoolsSearchParams } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
     'Wyszukiwarka szkół jazdy',
@@ -21,7 +22,7 @@ const SchoolsPage = async ({
     searchParams: Promise<SearchParams>;
 }) => {
     const { limit, offset, ...filters } =
-        await loadDrivingSchoolsSearchParams(searchParams);
+        await loadSchoolSearchParams(searchParams);
 
     const [categories, cities] = await Promise.all([
         getLicenseCategories(),
@@ -29,13 +30,10 @@ const SchoolsPage = async ({
         // not bring down the whole school search page.
         getPublicCities().catch(() => []),
     ]);
-    const schools = filters.kategoria
-        ? await getDrivingSchools({
-              ...toSchoolSearchApiParams(filters),
-              limit,
-              offset,
-          })
-        : { items: [], totalCount: 0, locationWidened: false };
+    const schools = await getSchools(
+        { ...toSchoolSearchApiParams(filters), limit, offset },
+        APP_SEARCH_CAPABILITIES,
+    );
 
     return (
         <div className="space-y-6">
@@ -49,6 +47,7 @@ const SchoolsPage = async ({
                 totalCount={schools.totalCount}
                 categories={categories}
                 cities={cities}
+                capabilities={APP_SEARCH_CAPABILITIES}
                 locationWidened={schools.locationWidened}
             />
         </div>

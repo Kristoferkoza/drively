@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { SchoolSearchFilters } from '@/app/(dashboard)/wyszukiwarka/szkoly/lib/filterTypes';
-import { toSchoolSearchApiParams } from '@/app/(dashboard)/wyszukiwarka/szkoly/lib/school-search-api-params';
+import { toSchoolSearchApiParams } from '@/components/school-search/api-params';
+import type { SchoolSearchFilters } from '@/components/school-search/filter-types';
 
 // One sentinel per filter, so the assertion below shows which URL param landed
 // on which API name instead of just "true !== false". Typing it as the full

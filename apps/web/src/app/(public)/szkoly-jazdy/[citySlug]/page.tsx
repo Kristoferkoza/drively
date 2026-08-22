@@ -3,15 +3,16 @@ import { notFound } from 'next/navigation';
 
 import { EmptyState } from '@/components/EmptyState';
 import { JsonLd } from '@/components/JsonLd';
+import { PUBLIC_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
+import { schoolCountLabel } from '@/components/school-search/labels';
+import { SchoolCard } from '@/components/school-search/results/SchoolCard';
 
 import { FunnelImpressions } from '@/lib/funnel/FunnelImpressions';
 import { publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 import { formatCountPl } from '@/utils/pluralizePl';
 
-import { PublicSchoolCard } from '../components/PublicSchoolCard';
 import { findCityBySlug, getCitySchools } from '../lib/api';
-import { schoolCountLabel } from '../lib/pluralize';
 import { buildBreadcrumbJsonLd, buildCityItemListJsonLd } from '../lib/seo';
 
 export const revalidate = 3600;
@@ -101,7 +102,13 @@ const CityPage = async ({ params }: CityPageProps) => {
             ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {schools.map((school) => (
-                        <PublicSchoolCard key={school.uuid} school={school} />
+                        <SchoolCard
+                            key={school.uuid}
+                            school={school}
+                            capabilities={PUBLIC_SEARCH_CAPABILITIES}
+                            selectedCategory={null}
+                            selectedCourseMode={null}
+                        />
                     ))}
                 </div>
             )}

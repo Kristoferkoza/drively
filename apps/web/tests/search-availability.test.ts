@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { describeAvailability } from '@/app/(dashboard)/wyszukiwarka/szkoly/lib/availability';
+import { describeAvailability } from '@/components/school-search/results/availability';
 
 describe('describeAvailability', () => {
     it('names the nearest free slot with the day it falls on', () => {
