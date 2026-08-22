@@ -4,13 +4,13 @@ import { useMemo, useState } from 'react';
 
 import { Search } from 'lucide-react';
 
+import type { SearchCity } from '@/components/school-search/schemas';
 import { Input } from '@/components/ui/input';
 
-import type { PublicCity } from '../lib/schemas';
 import { CityCard } from './CityCard';
 
 interface CityListViewProps {
-    cities: PublicCity[];
+    cities: SearchCity[];
 }
 
 const normalizeSearch = (value: string) =>

@@ -1,13 +1,13 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { getSchools } from '@/components/school-search/api';
+import { getCities, getSchools } from '@/components/school-search/api';
 import { toSchoolSearchApiParams } from '@/components/school-search/api-params';
 import { APP_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
+import { resolveCityFilter } from '@/components/school-search/city-filter';
 import { SchoolsList } from '@/components/school-search/results/SchoolsList';
 import { loadSchoolSearchParams } from '@/components/school-search/search-params';
 
-import { getPublicCities } from '@/app/(public)/szkoly-jazdy/lib/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getLicenseCategories } from '../wybierz-kategorie/lib/api';
@@ -24,14 +24,21 @@ const SchoolsPage = async ({
     const { limit, offset, ...filters } =
         await loadSchoolSearchParams(searchParams);
 
+    // The city index comes first because the search depends on it: it decides
+    // whether the chosen city travels as an exact slug or as a loose name. It
+    // is still an extra, so its failure must not bring down the whole page.
     const [categories, cities] = await Promise.all([
         getLicenseCategories(),
-        // The city map is an extra for the search - its unavailability must
-        // not bring down the whole school search page.
-        getPublicCities().catch(() => []),
+        getCities(APP_SEARCH_CAPABILITIES).catch(() => []),
     ]);
+
     const schools = await getSchools(
-        { ...toSchoolSearchApiParams(filters), limit, offset },
+        {
+            ...toSchoolSearchApiParams(filters),
+            ...resolveCityFilter(filters.miasto, cities),
+            limit,
+            offset,
+        },
         APP_SEARCH_CAPABILITIES,
     );
 

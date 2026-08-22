@@ -4,14 +4,13 @@ import { MapPin } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { schoolCountLabel } from '@/components/school-search/labels';
+import type { SearchCity } from '@/components/school-search/schemas';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { publicRoutes } from '@/lib/routes';
 
-import type { PublicCity } from '../lib/schemas';
-
 interface CityCardProps {
-    city: PublicCity;
+    city: SearchCity;
 }
 
 export const CityCard = ({ city }: CityCardProps) => (

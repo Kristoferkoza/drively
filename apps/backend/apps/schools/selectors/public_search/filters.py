@@ -40,6 +40,7 @@ class PublicSchoolSearchFilters:
     category: str | None
     query: str | None
     city: str | None
+    city_slug: str | None
     sort: str
     location: LocationFilter | None
     course: CourseOfferFilters
@@ -181,6 +182,7 @@ def get_public_school_search_filters(query_params):
         category=query_params.get("category"),
         query=(query_params.get("query") or query_params.get("q")),
         city=query_params.get("city"),
+        city_slug=query_params.get("citySlug"),
         sort=(query_params.get("sort") or "rating"),
         location=get_location_filter(query_params),
         course=get_course_filters(query_params),

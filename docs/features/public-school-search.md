@@ -80,6 +80,24 @@ osrodek egzaminacyjny obsluguje szkola, a checkbox dopasowujacy po cichu
 wszystko albo nic jest gorszy niz jego brak. Do wprowadzenia razem z polem na
 ofercie lub profilu szkoly, nie wczesniej.
 
+### Wybrane miasto to nie to samo co wpisane
+
+Wyszukiwarka ma dwa filtry miasta i to nie jest dublowanie.
+
+- **`citySlug`** dopasowuje **dokładnie** i jest tym, czego używa wybór miasta
+  z listy oraz strona lądowania miasta. Slug nie jest kolumną w bazie:
+  serializery liczą go przez `polish_slugify`, więc backend rozwiązuje go z
+  powrotem na nazwy miast, zamiast pisać drugą definicję slugu w SQL-u.
+- **`city`** dopasowuje przez `icontains` i zostaje dla wywołań, które mają
+  tylko wpisaną nazwę. Tego wariantu używa aplikacja mobilna.
+
+Powód rozdzielenia jest konkretny: przy samym `icontains` wybranie „Rudy"
+zwracało również szkoły z „Rudy Śląskiej", czyli z innego miasta, co jest błędną
+odpowiedzią na pytanie zadane precyzyjnie. Gdy oba parametry przyjdą razem,
+wygrywa `citySlug`. Nazwa miasta, której nie ma w indeksie, wraca do
+dopasowania luźnego: pół odpowiedzi jest lepsze niż żadna, a niedostępny indeks
+miast nie może wyzerować wyników.
+
 ### Najblizszy wolny termin
 
 Cena mowi, ile kurs kosztuje; nie mowi, czy szkola przyjmie kursanta w tym

@@ -11,12 +11,11 @@ import {
     hasCityCoordinates,
 } from '@/components/school-search/map/cityMapUtils';
 import { SELECTED_CITY_ZOOM } from '@/components/school-search/map/mapConfig';
+import type { SearchCity } from '@/components/school-search/schemas';
 import { Button } from '@/components/ui/button';
 
-import type { PublicCity } from '@/app/(public)/szkoly-jazdy/lib/schemas';
-
 interface CityMapPickerProps {
-    cities: PublicCity[];
+    cities: SearchCity[];
     selectedCityName: string;
     onSelectCity: (cityName: string) => void;
     onClear: () => void;

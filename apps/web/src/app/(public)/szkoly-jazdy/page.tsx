@@ -4,6 +4,7 @@ import { PageHero } from '@/components/marketing';
 import { getCities, getSchools } from '@/components/school-search/api';
 import { toSchoolSearchApiParams } from '@/components/school-search/api-params';
 import { PUBLIC_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
+import { resolveCityFilter } from '@/components/school-search/city-filter';
 import { SchoolsList } from '@/components/school-search/results/SchoolsList';
 import { loadSchoolSearchParams } from '@/components/school-search/search-params';
 
@@ -35,16 +36,23 @@ const PublicSchoolsPage = async ({
     const { limit, offset, ...filters } =
         await loadSchoolSearchParams(searchParams);
 
-    const [categories, cities, schools] = await Promise.all([
+    // The city index comes first because the search depends on it: it decides
+    // whether the chosen city travels as an exact slug or as a loose name. It
+    // is still an extra, so its failure must not bring down the whole page.
+    const [categories, cities] = await Promise.all([
         getPublicLicenseCategories(),
-        // The city index is an extra for the search: its unavailability must
-        // not bring down the whole page.
         getCities(PUBLIC_SEARCH_CAPABILITIES).catch(() => []),
-        getSchools(
-            { ...toSchoolSearchApiParams(filters), limit, offset },
-            PUBLIC_SEARCH_CAPABILITIES,
-        ),
     ]);
+
+    const schools = await getSchools(
+        {
+            ...toSchoolSearchApiParams(filters),
+            ...resolveCityFilter(filters.miasto, cities),
+            limit,
+            offset,
+        },
+        PUBLIC_SEARCH_CAPABILITIES,
+    );
 
     return (
         <div className="space-y-8">

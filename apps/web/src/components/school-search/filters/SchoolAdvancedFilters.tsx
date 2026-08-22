@@ -14,14 +14,13 @@ import type {
 import { BooleanFilters } from '@/components/school-search/filters/advanced/BooleanFilters';
 import { CityMapPicker } from '@/components/school-search/filters/advanced/CityMapPicker';
 import { PriceRangeFilters } from '@/components/school-search/filters/advanced/PriceRangeFilters';
+import type { SearchCity } from '@/components/school-search/schemas';
 import { SingleSelect } from '@/components/select';
 import { Label } from '@/components/ui/label';
 
-import type { PublicCity } from '@/app/(public)/szkoly-jazdy/lib/schemas';
-
 interface SchoolAdvancedFiltersProps {
     actions: SchoolSearchActions;
-    cities: PublicCity[];
+    cities: SearchCity[];
     filters: SchoolSearchFilters;
     flags: SchoolSearchFlags;
 }

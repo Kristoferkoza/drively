@@ -1,15 +1,17 @@
 import 'server-only';
 
+import { getCities } from '@/components/school-search/api';
+import { PUBLIC_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
+import type { SearchCity } from '@/components/school-search/schemas';
+
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { publicQuery } from '@/server/public-api';
 
 import {
-    publicCitiesSchema,
     publicSitemapSchema,
     rawPublicSchoolDetailsSchema,
     rawPublicSchoolsSchema,
     rawSchoolCourseSchema,
-    type PublicCity,
     type PublicSchoolDetails,
     type PublicSchoolListItem,
     type PublicSitemapData,
@@ -18,36 +20,32 @@ import {
 
 const CITY_SCHOOLS_LIMIT = 60;
 
-export const getPublicCities = async (): Promise<PublicCity[]> => {
-    const cities = await publicQuery(
-        schoolsApiPaths.publicCities.format(),
-        publicCitiesSchema,
-    );
-    return cities ?? [];
-};
-
 export const findCityBySlug = async (
     citySlug: string,
-): Promise<PublicCity | null> => {
-    const cities = await getPublicCities();
+): Promise<SearchCity | null> => {
+    const cities = await getCities(PUBLIC_SEARCH_CAPABILITIES);
     return cities.find((city) => city.citySlug === citySlug) ?? null;
 };
 
 export const getCitySchools = async (
-    city: PublicCity,
+    city: SearchCity,
 ): Promise<PublicSchoolListItem[]> => {
     const page = await publicQuery(
         schoolsApiPaths.search.format(),
         rawPublicSchoolsSchema,
-        { params: { city: city.city, limit: CITY_SCHOOLS_LIMIT, offset: 0 } },
+        {
+            params: {
+                citySlug: city.citySlug,
+                limit: CITY_SCHOOLS_LIMIT,
+                offset: 0,
+            },
+        },
     );
-    // Public search filters city by `icontains`, so it would return schools
-    // from other cities for names that are a substring of others (e.g. "Ruda"
-    // in "Ruda Slaska"). Landing and JSON-LD ItemList must cover exactly
-    // this city - we filter by citySlug (BE-computed, single source of truth).
-    return (page?.items ?? []).filter(
-        (school) => school.citySlug === city.citySlug,
-    );
+    // The search used to take only a loose `city` name, so this asked for
+    // "Ruda" and then dropped the "Ruda Slaska" schools it got back. The
+    // backend filters by slug now, so the landing page and its JSON-LD
+    // ItemList get exactly this city without a second pass here.
+    return page?.items ?? [];
 };
 
 export const getSchoolBySlug = async (

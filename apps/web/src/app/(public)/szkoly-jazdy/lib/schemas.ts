@@ -8,16 +8,6 @@ import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 const slugSchema = z.string().min(1);
 
-const publicCitySchema = z.object({
-    city: z.string().min(1),
-    citySlug: slugSchema,
-    schoolCount: z.number().int().nonnegative(),
-    lat: z.coerce.number().nullable().optional(),
-    lng: z.coerce.number().nullable().optional(),
-});
-
-export const publicCitiesSchema = z.array(publicCitySchema);
-
 const publicSchoolListItemSchema = schoolSchema.extend({
     slug: slugSchema,
     citySlug: slugSchema,
@@ -61,7 +51,6 @@ export const publicSitemapSchema = z.object({
 export { rawSchoolCourseSchema };
 export type { SchoolCourse } from '@/app/(dashboard)/wyszukiwarka/kursy/[uuid]/lib/schemas';
 
-export type PublicCity = z.infer<typeof publicCitySchema>;
 export type PublicSchoolListItem = z.infer<typeof publicSchoolListItemSchema>;
 export type PublicSchoolDetails = z.infer<typeof publicSchoolDetailsSchema>;
 export type PublicSitemapData = z.infer<typeof publicSitemapSchema>;

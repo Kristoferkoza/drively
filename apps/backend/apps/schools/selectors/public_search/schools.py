@@ -10,6 +10,7 @@ from ...models import (
     SchoolCourseTheoryOption,
     SchoolCourseVariant,
     SchoolService,
+    polish_slugify,
 )
 from ..course_offers import active_course_offers, attach_taken_seats
 from ..pass_rate import annotate_practical_exam_pass_rate, get_public_pass_rate
@@ -32,6 +33,29 @@ class PublicSchoolSearchPage:
     # page would not claim a city has no schools. The client has to say this out
     # loud: silently widening is the same lie in the other direction.
     location_widened: bool = False
+
+
+def _city_names_for_slug(city_slug: str) -> list[str]:
+    """City names whose slug is this one.
+
+    The slug is computed, not stored: the serializers derive it with
+    `polish_slugify`, so there is no column to filter on. Resolving it back to
+    names keeps one definition of the slug rather than a second one written in
+    SQL, and the list is short because it is the distinct cities of active
+    schools.
+
+    Exactness is the whole point of the parameter. `city` matches with
+    `icontains`, so a picked "Ruda" also returned schools from "Ruda Slaska",
+    which is a different city and a wrong answer to a question the learner had
+    answered precisely.
+    """
+    return [
+        name
+        for name in DrivingSchool.objects.filter(is_active=True)
+        .values_list("city", flat=True)
+        .distinct()
+        if polish_slugify(name) == city_slug
+    ]
 
 
 def get_school_course_offers(school):
@@ -175,7 +199,9 @@ def get_public_school_search_page(*, query_params, user, offset, limit):
             | Q(street__icontains=filters.query)
         )
 
-    if filters.city:
+    if filters.city_slug:
+        schools = schools.filter(city__in=_city_names_for_slug(filters.city_slug))
+    elif filters.city:
         schools = schools.filter(city__icontains=filters.city)
 
     # The serializer reads variants and theory options through a *filtered*

@@ -12,6 +12,10 @@ import type { SchoolSearchFilters } from './filter-types';
  * backend filter field that reads it (CourseOfferFilters, SchoolFilters in
  * apps/backend/apps/schools/selectors/public_search/filters.py); `courseMode`
  * is the exception, because that name predates this mapping.
+ *
+ * The city is not here: it needs the city index to decide between the exact
+ * `citySlug` and the loose `city`, so it is resolved by `resolveCityFilter`
+ * where that index is available.
  */
 export const toSchoolSearchApiParams = (
     filters: SchoolSearchFilters,
@@ -19,7 +23,6 @@ export const toSchoolSearchApiParams = (
     category: filters.kategoria,
     courseMode: filters.trybKursu,
     query: filters.nazwa,
-    city: filters.miasto,
     latitude: filters.szerokosc,
     longitude: filters.dlugosc,
     radiusKm: filters.promienKm,

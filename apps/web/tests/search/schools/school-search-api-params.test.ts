@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { toSchoolSearchApiParams } from '@/components/school-search/api-params';
+import { resolveCityFilter } from '@/components/school-search/city-filter';
 import type { SchoolSearchFilters } from '@/components/school-search/filter-types';
 
 // One sentinel per filter, so the assertion below shows which URL param landed
@@ -36,7 +37,6 @@ describe('toSchoolSearchApiParams', () => {
             category: 'from-kategoria',
             courseMode: 'from-trybKursu',
             query: 'from-nazwa',
-            city: 'from-miasto',
             latitude: 'from-szerokosc',
             longitude: 'from-dlugosc',
             radiusKm: 'from-promienKm',
@@ -60,7 +60,15 @@ describe('toSchoolSearchApiParams', () => {
         // the backend reads a param it never got as None, skips that filter and
         // answers with unfiltered results rather than an error. Nothing else
         // catches it - the API params are untyped (QueryParams).
-        const apiParams = toSchoolSearchApiParams(filters);
+        //
+        // The city travels through its own resolver, because choosing between
+        // the exact `citySlug` and the loose `city` needs the city index. The
+        // guard covers both mappers rather than one, or splitting the mapping
+        // would have been a way to fall out of it.
+        const apiParams = {
+            ...toSchoolSearchApiParams(filters),
+            ...resolveCityFilter(filters.miasto, []),
+        };
         const delivered = new Set(Object.values(apiParams));
 
         for (const urlParam of Object.keys(filters)) {
