@@ -52,6 +52,15 @@ services:
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a database password}
             POSTGRES_HOST: db
             POSTGRES_PORT: "5432"
+            # QA-OPS-006: settings.py already supports pointing the throttle
+            # counters and the general cache at Redis, no code change needed,
+            # only these two variables reaching the container. Unset, both
+            # keep today's behaviour exactly (file cache, correct within one
+            # process only): naming a Redis instance is an operator's choice
+            # this file does not make (decision C3 is still open), not a
+            # requirement to start.
+            DJANGO_THROTTLE_REDIS_URL: ${DJANGO_THROTTLE_REDIS_URL:-}
+            DJANGO_CACHE_URL: ${DJANGO_CACHE_URL:-}
             # Baked by the build, surfaced by /healthz so two deployments can be
             # told apart without guessing from behaviour.
             DRIVELY_BUILD_ID: ${DRIVELY_BUILD_ID:-}
@@ -114,6 +123,11 @@ services:
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a database password}
             POSTGRES_HOST: db
             POSTGRES_PORT: "5432"
+            # QA-OPS-006: same two variables as `backend`, so this process's
+            # cache configuration cannot silently drift from the one serving
+            # requests.
+            DJANGO_THROTTLE_REDIS_URL: ${DJANGO_THROTTLE_REDIS_URL:-}
+            DJANGO_CACHE_URL: ${DJANGO_CACHE_URL:-}
             SCHEDULER_HEARTBEAT_PATH: ${SCHEDULER_HEARTBEAT_PATH:-/tmp/drively-scheduler-heartbeat}
         depends_on:
             db:
