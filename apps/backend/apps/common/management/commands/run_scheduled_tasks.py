@@ -101,10 +101,13 @@ MANUAL_COMMANDS: frozenset[str] = frozenset(
         "seed_demo_data",
         "seed_school_course_offers",
         # The official theory catalog and its media. Driven by a file that
-        # arrives a few times a year, from a human who has it.
+        # arrives a few times a year, from a human who has it. Run last, after
+        # the media sync and video conversion above it: it recomputes the
+        # release's own content hashes and bundle sizes.
         "import_theory_questions",
         "sync_theory_question_media",
         "convert_theory_question_videos",
+        "refresh_theory_catalog_release",
         # Onboarding a school that is moving in, driven by a file the school
         # sends once. It writes a roster and refuses to run twice on the same
         # rows, so a clock would have nothing to do but re-read a file that is
