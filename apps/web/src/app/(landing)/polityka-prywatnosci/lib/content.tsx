@@ -11,7 +11,7 @@ export const privacyPolicyMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Polityka prywatności',
     lede: `Jak ${BRAND_NAME} przetwarza i chroni dane osobowe Użytkowników.`,
-    version: '1.0',
+    version: '1.1',
     updatedAt: '2026-08-22',
 };
 
@@ -22,6 +22,12 @@ export const privacyPolicySections: LegalSectionData[] = [
         title: 'Administrator danych',
         body: (
             <ol>
+                <li>
+                    Platforma {BRAND_NAME} obejmuje serwis internetowy oraz
+                    aplikację mobilną {BRAND_NAME} (dalej łącznie „Platforma").
+                    Niniejsza Polityka dotyczy przetwarzania danych bez względu
+                    na to, z którego z tych kanałów korzysta Użytkownik.
+                </li>
                 <li>
                     Administratorem danych osobowych Użytkowników jest{' '}
                     <strong>
@@ -45,8 +51,9 @@ export const privacyPolicySections: LegalSectionData[] = [
         body: (
             <ul>
                 <li>
-                    <strong>Dane konta</strong> - imię, adres e-mail, hasło w
-                    postaci zaszyfrowanej.
+                    <strong>Dane konta</strong> - imię, nazwisko, data
+                    urodzenia, numer telefonu, adres e-mail, hasło w postaci
+                    zaszyfrowanej.
                 </li>
                 <li>
                     <strong>Dane profilu i kursu</strong> - kategoria prawa
@@ -59,7 +66,9 @@ export const privacyPolicySections: LegalSectionData[] = [
                     lub opiekuna (przy osobie niepełnoletniej), wgrywane przy
                     zapisie na kurs. Orzeczenie lekarskie i orzeczenie
                     psychologiczne to dane dotyczące zdrowia w rozumieniu art. 9
-                    RODO.
+                    RODO. W aplikacji mobilnej te dokumenty można dodać jako
+                    zdjęcie zrobione aparatem albo wybrane z galerii, po
+                    udzieleniu odpowiedniej zgody systemowej.
                 </li>
                 <li>
                     <strong>Dane techniczne</strong> - informacje o sesji i

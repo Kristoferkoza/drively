@@ -19,7 +19,7 @@ PRIVACY_DOCUMENT = "privacy"
 # apps/web/src/app/(landing)/regulamin/lib/content.tsx (termsMeta.version)
 # apps/web/src/app/(landing)/polityka-prywatnosci/lib/content.tsx
 CURRENT_TERMS_VERSION = "1.0"
-CURRENT_PRIVACY_VERSION = "1.0"
+CURRENT_PRIVACY_VERSION = "1.1"
 
 CURRENT_VERSIONS = {
     TERMS_DOCUMENT: CURRENT_TERMS_VERSION,
