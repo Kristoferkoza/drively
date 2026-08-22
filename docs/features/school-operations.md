@@ -179,8 +179,7 @@ szkoly zadaje naprawde:
 - **gdzie stoja kursanci** - aktywne kursy wedlug postepu praktyki.
 
 Wykresow jest **kilka, nie kilkanascie**. Tablica dwudziestu paneli, ktorej nikt
-nie czyta, jest gorsza od czterech liczb, na ktore ktos reaguje. Reszta raportow
-poczeka na sygnal, ze jest potrzebna.
+nie czyta, jest gorsza od czterech liczb, na ktore ktos reaguje.
 
 Kazdy wykres ma **tabele z tymi samymi liczbami** - dane musza byc dostepne bez
 odczytywania ksztaltu slupka.
@@ -233,6 +232,35 @@ Co liczy sie jako krok:
 `KUR-03` - ukonczenie kursu nie jest rezygnacja. Osobno pokazujemy, ile z nich
 przerwano **przed pierwsza jazda**: ktos, kto zaplacil i nigdy nie usiadl za
 kierownica, to inny problem niz ktos, kto odpuscil w polowie.
+
+### Siedem dalszych raportów
+
+Pod dwoma lejkami zakładka pokazuje jeszcze siedem sekcji, każda odpowiada na
+własne, wąskie pytanie:
+
+- **etap kursu** - na jakim etapie stoi dziś każdy otwarty kurs, jak długo tam
+  stoi i które z nich stoją zbyt długo,
+- **czas obsługi i SLA** - jak długo szkoła każe czekać w każdym miejscu,
+  gdzie ktoś na nią czeka, i jak często to trwa za długo,
+- **planowanie pojemności** - czy w najbliższych tygodniach szkoła ma dość
+  godzin instruktorskich na to, co już obiecała kursantom, a jeśli nie, o ile
+  brakuje,
+- **jakość i opinie** - czy średnia ocen rośnie czy spada, ile nowych opinii
+  przybywa, ile ma komentarz i jak wypadają poszczególne kategorie względem
+  siebie,
+- **flota** - co faktycznie zrobił każdy pojazd, które stoją bezczynnie i
+  którym kończą się dokumenty,
+- **raport dokumentacji** - które odbyte jazdy nie mają wpisu, które wpisy są
+  bez podpisu, które kursy są gotowe do eksportu i gdzie są luki,
+- **należności według wieku** (tylko dla dostępu do finansów) - ile szkoła
+  jest winna, jak stara jest każda część zaległości i ilu kursantów dotyczy.
+
+Sekcje renderują się zawsze, gdy backend nie odmówił dostępu; jedyna z nich
+bramkowana osobnym uprawnieniem to należności, które bez „Finanse: podgląd"
+pokazują komunikat o braku dostępu zamiast liczb.
+
+Poza tym, co opisane wyżej, reszta poczeka na sygnał, że jest potrzebna:
+raport cykliczny konfigurowalny przez szkołę i osobny warehouse analityczny.
 
 ## Skrzynka operacyjna w aplikacji mobilnej
 
