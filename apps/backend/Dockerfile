@@ -21,9 +21,15 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential ffmpeg libpq-dev netcat-traditional \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+# requirements.txt is what the backend directly depends on, in ranges a human
+# picked; requirements.lock (QA-DEPS-003) is what actually gets installed, so
+# the same commit always produces the same image. Installing from the lock
+# file, not the ranges file, is the whole point: `pip install -r
+# requirements.txt` here would let a transitive dependency's release today
+# resolve differently than it did yesterday, on a commit that never changed.
+COPY requirements.txt requirements.lock .
 RUN pip install --upgrade pip \
-    && pip install -r requirements.txt
+    && pip install -r requirements.lock
 
 COPY . .
 
