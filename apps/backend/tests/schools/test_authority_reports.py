@@ -79,6 +79,34 @@ def test_the_participants_report_lists_active_students_and_the_first_class():
     assert response.data["legalBasis"].startswith("art. 27 ust. 1 pkt 1")
 
 
+def test_the_participants_report_ignores_theory_sessions_already_in_the_past():
+    """QA-PRAWO-005: the oldest session the school ever ran is not "the first
+    class" of a course starting today; the nearest upcoming one is."""
+    school, client = _school_with_manager("OSK Starosta Historia")
+    _enrollment(school, "a")
+    past_starts_at = timezone.now() - timedelta(days=30)
+    TheorySession.objects.create(
+        school=school,
+        topic="Zajęcia archiwalne",
+        location="Sala 1",
+        starts_at=past_starts_at,
+        ends_at=past_starts_at + timedelta(hours=2),
+    )
+    upcoming_starts_at = timezone.now() + timedelta(days=5)
+    TheorySession.objects.create(
+        school=school,
+        topic="Zajęcia wprowadzające",
+        location="Sala 2",
+        starts_at=upcoming_starts_at,
+        ends_at=upcoming_starts_at + timedelta(hours=2),
+    )
+
+    response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    assert response.data["firstSession"]["topic"] == "Zajęcia wprowadzające"
+
+
 def test_the_participants_report_says_when_no_class_is_planned():
     """A school that has not scheduled theory yet gets an honest empty field
     rather than an invented date."""
