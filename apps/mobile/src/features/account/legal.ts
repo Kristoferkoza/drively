@@ -28,6 +28,29 @@ export interface PendingLegalDocument {
     url: string;
 }
 
+export interface LegalDocumentLink {
+    key: string;
+    title: string;
+    url: string;
+}
+
+/**
+ * The current documents, always reachable, not gated by pending acceptance.
+ *
+ * `describePendingLegalDocuments` below only returns a document the account
+ * still owes, so it goes silent once nothing is pending; a permanent settings
+ * link needs the two documents regardless of acceptance state (QA-STORE-002,
+ * App Store 5.1.1, Google Play User Data).
+ */
+export const LEGAL_DOCUMENT_LINKS: LegalDocumentLink[] = [
+    'terms',
+    'privacy',
+].map((key) => ({
+    key,
+    title: LEGAL_DOCUMENT_TITLES[key],
+    url: `${WEB_URL}${LEGAL_DOCUMENT_PATHS[key]}`,
+}));
+
 /**
  * The documents to ask about, in a fixed order, with the version to send.
  *

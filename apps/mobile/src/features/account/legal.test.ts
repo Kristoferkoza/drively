@@ -1,4 +1,4 @@
-import { describePendingLegalDocuments } from './legal';
+import { describePendingLegalDocuments, LEGAL_DOCUMENT_LINKS } from './legal';
 
 describe('describePendingLegalDocuments', () => {
     const versions = { terms: '2.0', privacy: '1.0' };
@@ -48,5 +48,23 @@ describe('describePendingLegalDocuments', () => {
 
     it('asks nothing when nothing is owed', () => {
         expect(describePendingLegalDocuments([], versions)).toEqual([]);
+    });
+});
+
+describe('LEGAL_DOCUMENT_LINKS', () => {
+    // QA-STORE-002: a permanent settings link needs both documents whatever
+    // the account's acceptance state, unlike describePendingLegalDocuments.
+    it('always carries both documents, regardless of pending state', () => {
+        expect(LEGAL_DOCUMENT_LINKS.map((document) => document.key)).toEqual([
+            'terms',
+            'privacy',
+        ]);
+    });
+
+    it('points each document at its own web page', () => {
+        const [terms, privacy] = LEGAL_DOCUMENT_LINKS;
+
+        expect(terms.url).toMatch(/\/regulamin$/);
+        expect(privacy.url).toMatch(/\/polityka-prywatnosci$/);
     });
 });

@@ -1,9 +1,10 @@
-import { Pressable, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 import {
     Bell,
+    FileText,
     PackageOpen,
     Receipt,
     ShieldCheck,
@@ -21,6 +22,7 @@ import {
     Text,
 } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
+import { LEGAL_DOCUMENT_LINKS } from '@/features/account/legal';
 import { useSession } from '@/lib/auth/session';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemePreference } from '@/theme/ThemeProvider';
@@ -120,6 +122,19 @@ export default function ProfileScreen() {
                 <ThemeSegmentedControl />
             </Card>
 
+            <Card className="gap-0 p-0">
+                {LEGAL_DOCUMENT_LINKS.map((document, index) => (
+                    <View key={document.key}>
+                        {index > 0 && <View className="h-px bg-border" />}
+                        <NavRow
+                            icon={FileText}
+                            label={LEGAL_DOCUMENT_LABELS[document.key]}
+                            onPress={() => void Linking.openURL(document.url)}
+                        />
+                    </View>
+                ))}
+            </Card>
+
             <Button
                 variant="outline"
                 className="self-start"
@@ -130,6 +145,13 @@ export default function ProfileScreen() {
         </Screen>
     );
 }
+
+// `legal.ts` keeps the titles lowercase for mid-sentence use ("Akceptuję
+// regulamin..."); a settings row needs its own capitalized label.
+const LEGAL_DOCUMENT_LABELS: Record<string, string> = {
+    terms: 'Regulamin',
+    privacy: 'Polityka prywatności',
+};
 
 const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
     { value: 'light', label: 'Jasny' },
