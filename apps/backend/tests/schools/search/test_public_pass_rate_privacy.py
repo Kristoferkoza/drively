@@ -87,3 +87,54 @@ def test_a_school_with_no_results_publishes_nothing_either(school):
 
     assert item["passRate"] is None
     assert item["passRateSampleSize"] is None
+
+
+def test_the_min_pass_rate_filter_cannot_leak_a_withheld_rate(school):
+    """QA-DATA-001: filtering on the raw rate let a stranger read the withheld
+    percentage back by bisecting minPassRate across the true value."""
+    create_practical_exam_results(school, passed=2, failed=1)  # 67%, below threshold
+
+    response = APIClient().get("/api/v1/schools/search/?city=warszawa&minPassRate=67")
+
+    assert response.status_code == 200
+    assert response.data["items"] == []
+    # The original finding bisected the hidden rate through this exact field.
+    assert response.data["totalCount"] == 0
+
+
+def test_sorting_by_pass_rate_cannot_leak_a_withheld_rate():
+    """QA-DATA-001: ranking on the raw rate let a withheld 100% (from a sample
+    too small to publish) outrank a school with a real, published rate."""
+    below_threshold = DrivingSchool.objects.create(
+        name="OSK Pod Progiem",
+        city="Warszawa",
+        email="pod-progiem@example.com",
+        latitude=52.2297,
+        longitude=21.0122,
+    )
+    SchoolCourseOffer.objects.create(
+        school=below_threshold,
+        category=LicenseCategory.objects.get(code="B"),
+        base_price=4000,
+    )
+    create_practical_exam_results(below_threshold, passed=2, failed=0)  # 100%, hidden
+
+    published = DrivingSchool.objects.create(
+        name="OSK Nad Progiem",
+        city="Warszawa",
+        email="nad-progiem@example.com",
+        latitude=52.2297,
+        longitude=21.0122,
+    )
+    SchoolCourseOffer.objects.create(
+        school=published,
+        category=LicenseCategory.objects.get(code="B"),
+        base_price=4000,
+    )
+    create_practical_exam_results(published, passed=4, failed=1)  # 80%, published
+
+    response = APIClient().get("/api/v1/schools/search/?city=warszawa&sort=pass_rate")
+
+    assert response.status_code == 200
+    names = [item["name"] for item in response.data["items"]]
+    assert names.index("OSK Nad Progiem") < names.index("OSK Pod Progiem")

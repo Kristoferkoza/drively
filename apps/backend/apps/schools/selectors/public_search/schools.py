@@ -12,10 +12,7 @@ from ...models import (
     SchoolService,
 )
 from ..course_offers import active_course_offers, attach_taken_seats
-from ..pass_rate import (
-    annotate_practical_exam_pass_rate,
-    get_school_practical_exam_pass_rate,
-)
+from ..pass_rate import annotate_practical_exam_pass_rate, get_public_pass_rate
 from ..review_stats import annotate_public_review_stats
 from .availability import get_nearest_availability_by_school
 from .filters import (
@@ -75,10 +72,17 @@ def get_school_min_course_price(school):
 
 
 def apply_min_pass_rate_filter(items, min_pass_rate):
+    # QA-DATA-001: a school below the publication sample threshold has no pass
+    # rate to compare (get_public_pass_rate returns None, L26-SEC-12). Filtering
+    # on the raw, unpublished value let the threshold on either side of a
+    # minPassRate query be read back as the hidden percentage itself.
     if min_pass_rate is None:
         return items
     return [
-        school for school in items if get_school_practical_exam_pass_rate(school) >= min_pass_rate
+        school
+        for school in items
+        if (public_pass_rate := get_public_pass_rate(school)) is not None
+        and public_pass_rate >= min_pass_rate
     ]
 
 
@@ -100,10 +104,13 @@ def sort_public_school_items(items, sort):
             ),
         )
     if sort == "pass_rate":
+        # QA-DATA-001: same reasoning as the filter above, ordering by the raw
+        # value would leak it through rank changes at the sample threshold.
         return sorted(
             items,
             key=lambda school: (
-                -get_school_practical_exam_pass_rate(school),
+                get_public_pass_rate(school) is None,
+                -(get_public_pass_rate(school) or 0),
                 school.name,
             ),
         )
