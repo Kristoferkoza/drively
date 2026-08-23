@@ -74,7 +74,7 @@ const COMMISSION_SOURCE =
 // tree (QA-DEPS-006): the gate that would have caught it has to fire on the
 // files that name the version, not only when someone happens to touch
 // scripts/claude/** and pulls the whole automation suite along.
-const DEPENDENCY_SOURCE = /^(package\.json|pnpm-lock\.yaml|apps\/backend\/requirements\.(txt|lock))$/;
+const DEPENDENCY_SOURCE = /^(package\.json|pnpm-lock\.yaml|apps\/backend\/requirements(-dev)?\.(txt|lock))$/;
 const SHARED_WEB_UI = /apps\/web\/src\/(components|ui|design-system)\//i;
 const WEB_SENSITIVE = /apps\/web\/.*(auth|logowanie|platnosci|payment)/i;
 // A filename word list cannot describe what a module does (QA-TESTS-002):

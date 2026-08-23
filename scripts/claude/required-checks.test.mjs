@@ -75,7 +75,7 @@ check("docs-only change has no gates", Object.keys(result.gates).length === 0 &&
 // QA-DEPS-006: a dependency bump is exactly when a fresh CVE most likely
 // enters the tree, so the audit gate has to fire on the files that name the
 // version, not only when scripts/claude/** happens to be touched too.
-for (const file of ["package.json", "pnpm-lock.yaml", "apps/backend/requirements.txt", "apps/backend/requirements.lock"]) {
+for (const file of ["package.json", "pnpm-lock.yaml", "apps/backend/requirements.txt", "apps/backend/requirements.lock", "apps/backend/requirements-dev.txt"]) {
   result = requiredChecksForFiles([file]);
   check(`${file} requires the dependency audit gate`, "dependencyAudit" in result.gates, JSON.stringify(result.gates));
 }

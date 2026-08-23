@@ -1,0 +1,11 @@
+# QA-DEPS-004: test/lint/format tooling, split out of requirements.txt. None
+# of this runs in the production process, so it does not need the same
+# minor-version ceiling as the runtime dependencies above it -- that ceiling
+# is exactly what put two patched CVEs (black GHSA-3936-cmfr-pm3m, pytest
+# GHSA-6w46-j5rx-g56g) out of reach: both fixes landed in the next major, not
+# the next minor. The wider ceilings here exist so the next patch does not
+# repeat that.
+pytest>=8.3,<10.0
+pytest-django>=4.10,<5.0
+ruff>=0.11,<1.0
+black>=25.1,<27.0

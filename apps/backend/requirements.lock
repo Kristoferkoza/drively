@@ -1,11 +1,13 @@
-# QA-DEPS-003: pinned output of `pip install -r requirements.txt`, captured
-# from a running container with `pip freeze`, so the exact same commit
-# produces the exact same image every time it is built. `requirements.txt`
-# still states what the backend directly depends on and the ranges it
-# tolerates; this file is what actually gets installed.
+# QA-DEPS-003: pinned output of `pip install -r requirements.txt -r
+# requirements-dev.txt` (QA-DEPS-004 split the test/lint/format tools into the
+# second file), captured from a running container with `pip freeze`, so the
+# exact same commit produces the exact same image every time it is built.
+# `requirements.txt`/`requirements-dev.txt` still state what the backend
+# directly depends on and the ranges each tolerates; this file is what
+# actually gets installed.
 #
-# Regenerate after touching requirements.txt:
-#   podman compose run --rm backend pip install --upgrade pip -r requirements.txt
+# Regenerate after touching either source file:
+#   podman compose run --rm backend pip install --upgrade pip -r requirements.txt -r requirements-dev.txt
 #   podman compose run --rm backend pip freeze > requirements.lock
 # then review the diff like any other dependency bump before committing it.
 asgiref==3.12.1
