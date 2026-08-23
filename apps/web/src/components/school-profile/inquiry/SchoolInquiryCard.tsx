@@ -1,6 +1,9 @@
 'use client';
 
+import { useEffect } from 'react';
+
 import { CheckCircle2Icon, MessageSquare } from 'lucide-react';
+import { useWatch } from 'react-hook-form';
 
 import { ErrorBox } from '@/components/ErrorBox';
 import {
@@ -66,6 +69,16 @@ export const SchoolInquiryCard = ({
         schoolUuid,
         category: form.getValues('category'),
     });
+
+    // The "leave a phone or an email" rule lives on `phone` (schemas.ts), so
+    // typing a valid email after a failed submit leaves its now-stale message
+    // on screen until the phone field itself is touched (QA-DESIGN-057).
+    // Revalidating `phone` whenever `email` changes keeps the two in step.
+    const email = useWatch({ control: form.control, name: 'email' });
+    useEffect(() => {
+        if (form.formState.submitCount === 0) return;
+        void form.trigger('phone');
+    }, [email, form]);
 
     return (
         <Card className="h-fit">

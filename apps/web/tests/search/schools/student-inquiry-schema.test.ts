@@ -46,12 +46,16 @@ describe('studentInquirySchema', () => {
         );
     });
 
-    it('treats a phone too short to dial as no channel at all', () => {
+    it('names the phone itself as too short, not the missing-channel rule (QA-DESIGN-057)', () => {
         const result = studentInquirySchema.safeParse(
             inquiry({ phone: '601' }),
         );
 
         assert.equal(result.success, false);
+        assert.equal(
+            result.error?.issues[0]?.message,
+            'Numer telefonu jest za krótki.',
+        );
     });
 
     it('keeps a short phone acceptable when an e-mail answers instead', () => {

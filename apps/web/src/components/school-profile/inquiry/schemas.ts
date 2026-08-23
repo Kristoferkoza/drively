@@ -28,15 +28,23 @@ export const studentInquirySchema = z
         ]),
         message: z.string().trim().max(1000),
     })
-    .refine(
-        (data) =>
-            (data.phone.match(/\d/g) ?? []).length >= MINIMUM_PHONE_DIGITS ||
-            data.email !== '',
-        {
+    .superRefine((data, ctx) => {
+        const hasEnoughPhoneDigits =
+            (data.phone.match(/\d/g) ?? []).length >= MINIMUM_PHONE_DIGITS;
+        if (hasEnoughPhoneDigits || data.email !== '') return;
+
+        // Two different situations, two different messages (QA-DESIGN-057):
+        // leaving both fields empty needs a different answer than typing a
+        // phone number that is simply too short.
+        ctx.addIssue({
+            code: 'custom',
             path: ['phone'],
-            message: 'Zostaw telefon albo e-mail, inaczej szkoła nie odpowie.',
-        },
-    )
+            message:
+                data.phone === ''
+                    ? 'Zostaw telefon albo e-mail, inaczej szkoła nie odpowie.'
+                    : 'Numer telefonu jest za krótki.',
+        });
+    })
     .refine((data) => data.category !== '' || data.courseOfferUuid !== '', {
         path: ['category'],
         message: 'Wybierz kategorię.',
