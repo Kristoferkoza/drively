@@ -47,7 +47,7 @@ export const CountryDialSelect = ({
                 type="button"
                 disabled={disabled}
                 aria-label={`Kierunkowy kraju: ${country.name}`}
-                className="focus-visible:bg-accent flex h-full items-center gap-1 px-4 font-bold outline-none disabled:cursor-not-allowed"
+                className="focus-visible:focus-ring flex h-full items-center gap-1 px-4 font-bold disabled:cursor-not-allowed"
             >
                 +{country.dial}
                 <ChevronDownIcon
