@@ -32,7 +32,7 @@ export const SchoolAreaGrid = ({
     // (SHELL-03) while every test and the parity validator stayed green.
     const areas = getAccessibleSchoolAreas(schoolDetails).map((area) => ({
         area,
-        metrics: getAreaMetrics(area.key, dashboard),
+        metrics: getAreaMetrics(area.key, dashboard, schoolDetails.permissions),
         highlight: getAreaHighlight(area.key, dashboard),
     }));
 
@@ -60,7 +60,7 @@ export const SchoolAreaGrid = ({
 
     return (
         <section className={cn('space-y-6', className)}>
-            {urgent.length > 0 && (
+            {urgent.length > 0 ? (
                 <div className="space-y-3">
                     <h2 className="font-heading text-xl font-bold tracking-tight">
                         Wymaga uwagi
@@ -74,7 +74,7 @@ export const SchoolAreaGrid = ({
                         )}
                     </div>
                 </div>
-            )}
+            ) : null}
 
             <div className="space-y-3">
                 <div className="space-y-1">

@@ -1,8 +1,17 @@
 import { formatMoney } from '@/lib/formatters/money';
+import type { WorkPermissions } from '@/lib/work-permissions/schemas';
+import { hasPermission } from '@/lib/work-permissions/utils';
 
 import type { SchoolDashboardData } from '../../lib/dashboard-schemas';
 import type { SchoolAreaMetric } from '../components/SchoolAreaCard';
 import type { SchoolAreaDefinition } from './schoolAreaNavigation';
+
+// QA-DESIGN-028: `finances.*.revenue` is a real 0 for a school with no income
+// and a *fabricated* 0 for a viewer without `canViewFinances` (the backend
+// gate has nothing else to put there, the array shape is fixed). Reading the
+// same permission the backend gated on is how the tile tells the two apart
+// without the API growing a parallel "isRevenueReal" flag.
+const NO_FINANCES_ACCESS_LABEL = 'Brak dostępu';
 
 // `import type` is erased at compile time, so pulling the metric type from a
 // component file does not import React runtime, this module stays testable
@@ -40,6 +49,7 @@ export const getOperationCount = (dashboard: SchoolDashboardData): number =>
 export const getAreaMetrics = (
     areaKey: SchoolAreaDefinition['key'],
     dashboard: SchoolDashboardData,
+    permissions: WorkPermissions,
 ): SchoolAreaMetric[] => {
     const operationCount = getOperationCount(dashboard);
 
@@ -110,9 +120,11 @@ export const getAreaMetrics = (
             return [
                 {
                     label: 'Wpływy',
-                    value: formatMoney(
-                        getCurrentMonthRevenue(dashboard.finances),
-                    ),
+                    value: hasPermission(permissions, 'canViewFinances')
+                        ? formatMoney(
+                              getCurrentMonthRevenue(dashboard.finances),
+                          )
+                        : NO_FINANCES_ACCESS_LABEL,
                 },
                 { label: 'Oferty', value: dashboard.pricing.activeOffersCount },
                 {

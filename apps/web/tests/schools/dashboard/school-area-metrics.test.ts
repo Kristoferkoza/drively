@@ -6,6 +6,15 @@ import {
     getAreaMetrics,
     getCurrentMonthRevenue,
 } from '@/app/(dashboard)/szkoly/[slug]/shared/lib/schoolAreaMetrics';
+import type { WorkPermissions } from '@/lib/work-permissions/schemas';
+
+const withFinancesAccess = {
+    canViewFinances: true,
+} as unknown as WorkPermissions;
+
+const withoutFinancesAccess = {
+    canViewFinances: false,
+} as unknown as WorkPermissions;
 
 // A 12-month finances array (Jan..Dec) whose revenue equals the month number,
 // so the picked index is unambiguous.
@@ -65,23 +74,63 @@ describe('getAreaMetrics. AN-02 data correctness', () => {
     const dashboard = buildDashboard();
 
     it('queue KPIs use the real count, not the capped preview length', () => {
-        const operations = getAreaMetrics('operations', dashboard);
+        const operations = getAreaMetrics(
+            'operations',
+            dashboard,
+            withFinancesAccess,
+        );
         assert.equal(valueOf(operations, 'Kolejka'), 50);
 
-        const students = getAreaMetrics('students', dashboard);
+        const students = getAreaMetrics(
+            'students',
+            dashboard,
+            withFinancesAccess,
+        );
         assert.equal(valueOf(students, 'Oczekuje'), 50);
         assert.equal(valueOf(students, 'Pierwsza jazda'), 23);
     });
 
     it('"Do zrobienia" sums the real counts', () => {
-        const operations = getAreaMetrics('operations', dashboard);
+        const operations = getAreaMetrics(
+            'operations',
+            dashboard,
+            withFinancesAccess,
+        );
         // 50 waiting + 23 without-first-lesson + 0 proposals + 0 pending
         assert.equal(valueOf(operations, 'Do zrobienia'), 73);
     });
 
     it('"Zapisy" shows new students this month, not the offer count', () => {
-        const finances = getAreaMetrics('finances', dashboard);
+        const finances = getAreaMetrics(
+            'finances',
+            dashboard,
+            withFinancesAccess,
+        );
         assert.equal(valueOf(finances, 'Zapisy'), 9);
         assert.equal(valueOf(finances, 'Oferty'), 7);
+    });
+});
+
+describe('getAreaMetrics. QA-DESIGN-028: revenue never fakes a zero', () => {
+    const dashboard = buildDashboard();
+
+    it('shows the real revenue for a viewer with finances access', () => {
+        const finances = getAreaMetrics(
+            'finances',
+            dashboard,
+            withFinancesAccess,
+        );
+        // getCurrentMonthRevenue picks the current month, not January; the
+        // metric only has to prove it is not the fabricated "no access" zero.
+        assert.notEqual(valueOf(finances, 'Wpływy'), 'Brak dostępu');
+    });
+
+    it('reads as "no access", not as a real zero, for a viewer without it', () => {
+        const finances = getAreaMetrics(
+            'finances',
+            dashboard,
+            withoutFinancesAccess,
+        );
+        assert.equal(valueOf(finances, 'Wpływy'), 'Brak dostępu');
     });
 });
