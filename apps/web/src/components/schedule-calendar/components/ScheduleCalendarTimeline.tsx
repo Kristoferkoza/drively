@@ -4,6 +4,7 @@ import {
     useEffect,
     useId,
     useRef,
+    useState,
     type KeyboardEvent,
     type ReactNode,
 } from 'react';
@@ -24,6 +25,7 @@ import {
 import {
     getScheduleCalendarBodyHeight,
     getScheduleCalendarInitialScrollTop,
+    getScheduleCalendarResponsiveTimelineHeight,
     getScheduleCalendarTimelineViewportHeight,
 } from '../time';
 
@@ -62,12 +64,40 @@ export const ScheduleCalendarTimeline = ({
     const describedBy = filterA11ySummary
         ? `${keyboardInstructionsId} ${filterSummaryId}`
         : keyboardInstructionsId;
+    // A safe, server-renderable default until the effect below measures the
+    // real viewport (QA-DESIGN-034: a fixed 929px scrolled the page and the
+    // grid at once on short windows, and left dead space on tall ones).
+    const [maxHeight, setMaxHeight] = useState(
+        getScheduleCalendarTimelineViewportHeight(),
+    );
 
     useEffect(() => {
         const scrollContainer = scrollContainerRef.current;
         if (!scrollContainer) return;
 
         scrollContainer.scrollTop = getScheduleCalendarInitialScrollTop();
+    }, []);
+
+    useEffect(() => {
+        const scrollContainer = scrollContainerRef.current;
+        if (!scrollContainer) return;
+
+        // The top offset comes from document flow above the grid, not from
+        // the grid's own (dynamic) height, so measuring it on every resize
+        // cannot feed back into itself.
+        const updateMaxHeight = () => {
+            const { top } = scrollContainer.getBoundingClientRect();
+            setMaxHeight(
+                getScheduleCalendarResponsiveTimelineHeight(
+                    top,
+                    window.innerHeight,
+                ),
+            );
+        };
+
+        updateMaxHeight();
+        window.addEventListener('resize', updateMaxHeight);
+        return () => window.removeEventListener('resize', updateMaxHeight);
     }, []);
 
     const handleTimelineKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -114,9 +144,7 @@ export const ScheduleCalendarTimeline = ({
                     scheduleCalendarShortcutStartMinutes
                 }
                 className="focus-visible:focus-ring bg-card overflow-auto"
-                style={{
-                    maxHeight: `${getScheduleCalendarTimelineViewportHeight()}px`,
-                }}
+                style={{ maxHeight: `${maxHeight}px` }}
             >
                 <p id={keyboardInstructionsId} className="sr-only">
                     Po przejściu fokusem na kalendarz użyj Alt+N, aby dodać wpis

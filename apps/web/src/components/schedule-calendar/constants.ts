@@ -53,6 +53,13 @@ export const SCHEDULE_CALENDAR_HOUR_HEIGHT_PX = 72;
 
 export const SCHEDULE_CALENDAR_TIMELINE_HEADER_HEIGHT_PX = 65;
 
+// A floor, not the target: short enough that even a small laptop window
+// still shows a handful of hours before the grid's own scrollbar (legitimate
+// for a table-shaped region, DESIGN.md rule A3) takes over.
+export const SCHEDULE_CALENDAR_MIN_TIMELINE_HEIGHT_PX = 320;
+
+export const SCHEDULE_CALENDAR_TIMELINE_BOTTOM_MARGIN_PX = 24;
+
 const SCHEDULE_CALENDAR_HOUR_COUNT =
     SCHEDULE_CALENDAR_DAY_END_HOUR - SCHEDULE_CALENDAR_DAY_START_HOUR + 1;
 

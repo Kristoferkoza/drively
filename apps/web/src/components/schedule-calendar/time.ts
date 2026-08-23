@@ -6,6 +6,8 @@ import {
     SCHEDULE_CALENDAR_EMPTY_SLOT_DURATION_MINUTES,
     SCHEDULE_CALENDAR_EMPTY_SLOT_STEP_MINUTES,
     SCHEDULE_CALENDAR_HOUR_HEIGHT_PX,
+    SCHEDULE_CALENDAR_MIN_TIMELINE_HEIGHT_PX,
+    SCHEDULE_CALENDAR_TIMELINE_BOTTOM_MARGIN_PX,
     SCHEDULE_CALENDAR_TIMELINE_HEADER_HEIGHT_PX,
 } from './constants';
 import type { ScheduleCalendarEvent } from './types';
@@ -98,12 +100,30 @@ export const getScheduleCalendarInitialScrollTop = (): number =>
         SCHEDULE_CALENDAR_DAY_START_HOUR) *
     SCHEDULE_CALENDAR_HOUR_HEIGHT_PX;
 
-/** Returns the viewport height used by the scrollable timeline shell. */
+/**
+ * Returns the default viewport height for the scrollable timeline shell,
+ * used only until the browser can measure the real one.
+ */
 export const getScheduleCalendarTimelineViewportHeight = (): number =>
     SCHEDULE_CALENDAR_TIMELINE_HEADER_HEIGHT_PX +
     (SCHEDULE_CALENDAR_DEFAULT_VISIBLE_END_HOUR -
         SCHEDULE_CALENDAR_DEFAULT_VISIBLE_START_HOUR) *
         SCHEDULE_CALENDAR_HOUR_HEIGHT_PX;
+
+/**
+ * Returns the timeline's max-height from the space actually available below
+ * its own top offset, clamped to a floor (QA-DESIGN-034: a fixed height
+ * scrolled the page and the grid at once on short windows, and left dead
+ * space on tall ones).
+ */
+export const getScheduleCalendarResponsiveTimelineHeight = (
+    topOffsetPx: number,
+    viewportHeightPx: number,
+): number =>
+    Math.max(
+        viewportHeightPx - topOffsetPx - SCHEDULE_CALENDAR_TIMELINE_BOTTOM_MARGIN_PX,
+        SCHEDULE_CALENDAR_MIN_TIMELINE_HEIGHT_PX,
+    );
 
 /** Returns empty-cell ranges offered by the timeline create layer. */
 export const getScheduleCalendarEmptySlotRanges =
