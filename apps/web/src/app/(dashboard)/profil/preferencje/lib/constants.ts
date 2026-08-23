@@ -1,12 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import {
-    Car,
-    ClipboardCheck,
-    GraduationCap,
-    Mail,
-    Tag,
-    TrendingUp,
-} from 'lucide-react';
+import { Car, ClipboardCheck, GraduationCap, Mail, Tag } from 'lucide-react';
 
 import type { BgIconColor } from '@/components/BgIcon';
 
@@ -50,14 +43,6 @@ export const TYPE_ROWS: ToggleRowConfig[] = [
         description: 'Powiadomienia o zbliżających się egzaminach',
         icon: ClipboardCheck,
         iconColor: 'navy',
-    },
-    {
-        id: 'progress-updates',
-        key: 'progressUpdates',
-        title: 'Aktualizacje postępów',
-        description: 'Informacje o Twoich osiągnięciach',
-        icon: TrendingUp,
-        iconColor: 'green',
     },
     {
         id: 'marketing',

@@ -11,7 +11,7 @@ from apps.schools.models import (
     CourseRequirementStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
-from apps.users.models import UserNotification, UserNotificationType
+from apps.users.models import UserNotification, UserNotificationPreferences, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -74,6 +74,45 @@ def test_school_course_exams_can_be_managed_and_sync_readiness():
     assert list_response.data["totalCount"] == 1
     assert list_response.data["passedCount"] == 1
     assert list_response.data["items"][0]["studentName"] == "Jan Egzamin"
+
+
+def test_a_student_who_turned_off_exam_reminders_gets_no_exam_notification():
+    """QA-MAIL-003: the switch has to gate the notification it names."""
+    manager = create_user("exam-reminders-manager@example.com")
+    student = create_user("exam-reminders-student@example.com")
+    UserNotificationPreferences.objects.create(user=student, exam_reminders=False)
+    school = create_school("OSK Bez Przypomnien")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = authenticated_client(manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "THEORY",
+            "status": "PASSED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
+            "theoryPoints": 72,
+            "resultNote": "Dobry wynik egzaminu wewnętrznego.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert not UserNotification.objects.filter(
+        user=student,
+        type=UserNotificationType.EXAM_RESULT,
+    ).exists()
 
 
 def test_school_staff_can_not_manage_state_exams():

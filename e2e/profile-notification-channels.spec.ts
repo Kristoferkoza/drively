@@ -20,3 +20,21 @@ test("the preferences screen only offers channels the product delivers on", asyn
 
   expectNoPageErrors(telemetry);
 });
+
+// QA-MAIL-003: the same rule applies to a notification type nothing produces.
+// "Aktualizacje postępów" had no consumer at all, unlike "Przypomnienia o
+// egzaminach", which gained one instead of losing the switch.
+test("the preferences screen only offers notification types the product acts on", async ({
+  page,
+}) => {
+  const telemetry = trackPageTelemetry(page);
+
+  await signInAs(page, "owner");
+
+  await page.goto("/profil/preferencje");
+
+  await expect(page.getByText("Przypomnienia o egzaminach")).toBeVisible();
+  await expect(page.getByText("Aktualizacje postępów")).toHaveCount(0);
+
+  expectNoPageErrors(telemetry);
+});

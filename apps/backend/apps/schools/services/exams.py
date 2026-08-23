@@ -10,8 +10,19 @@ from apps.users.services.notifications import create_user_notification
 from ..models import CourseExamStatus
 
 
+def _exam_reminders_enabled(user) -> bool:
+    """Preferences live in their own model and may simply not exist yet.
+
+    Absent preferences mean the defaults, and the default is to notify.
+    """
+    preferences = getattr(user, "notification_preferences", None)
+    return preferences is None or preferences.exam_reminders
+
+
 def create_exam_notification(exam, *, created):
     user = exam.enrollment.user
+    if not _exam_reminders_enabled(user):
+        return
     if exam.status == CourseExamStatus.SCHEDULED:
         if exam.scheduled_at is None:
             message = f"Dodano planowany {exam.get_kind_display().lower()} {exam.get_type_display().lower()}."

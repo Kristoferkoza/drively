@@ -18,9 +18,12 @@ Rodzaje - o czym informujemy:
 
 - **przypomnienia o jazdach** - o zbliżających się lekcjach praktycznych,
 - **przypomnienia o egzaminach** - o zbliżających się egzaminach,
-- **aktualizacje postępów** - o zmianach w postępie kursu,
 - **wiadomości marketingowe** - zgoda na oferty i nowości; niezależna od
   pozostałych powiadomień.
+
+„Aktualizacje postępów" nie ma tu odpowiednika: nic w produkcie nie tworzy
+tego rodzaju powiadomienia, więc przełącznik zniknął z ekranu tym samym
+mechanizmem, co wcześniej SMS i push.
 
 ## Widoczność sekcji nauki
 

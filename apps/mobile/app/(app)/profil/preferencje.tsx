@@ -33,11 +33,6 @@ const TOPICS: {
         description: 'Terminy egzaminów wewnętrznych i państwowych.',
     },
     {
-        key: 'progressUpdates',
-        label: 'Postęp kursu',
-        description: 'Zaliczone godziny, formalności i gotowość do egzaminu.',
-    },
-    {
         key: 'marketing',
         label: 'Nowości i promocje',
         description:
