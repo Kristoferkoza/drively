@@ -6,8 +6,10 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
+import { getDriverZonePosts } from '@/app/(dashboard)/strefa-kierowcy/lib/api';
 import { driverZoneRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
+import { getCurrentUserOptional } from '@/server/auth/user';
 
 import { PublicGuideHeader } from '../components/PublicGuideHeader';
 import { GuideLegalUpdatesSection } from '../components/guideSections';
@@ -19,8 +21,6 @@ import {
     postExamLegalUpdatesHref,
 } from './components/afterPassingGuideData';
 
-export const revalidate = 3600;
-
 export const metadata: Metadata = publicPageMetadata({
     title: 'Po zdaniu egzaminu - odbiór dokumentu, pierwsze kroki kierowcy',
     description:
@@ -29,7 +29,13 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 const DriverZoneAfterPassingPage = async () => {
-    const legalUpdates = await getPublicDriverZonePosts({
+    // QA-DESIGN-050: same class as the other public driver-zone guides,
+    // found while fixing them (not in the card's own file list).
+    // `GuideLegalUpdatesSection` renders cards with save/complete buttons.
+    const viewer = await getCurrentUserOptional();
+    const legalUpdates = await (
+        viewer ? getDriverZonePosts : getPublicDriverZonePosts
+    )({
         kind: 'LEGAL_UPDATE',
         tag: 'po-egzaminie',
         sort: 'NEWEST',

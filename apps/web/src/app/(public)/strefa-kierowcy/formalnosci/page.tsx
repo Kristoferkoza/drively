@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 
+import { getDriverZonePosts } from '@/app/(dashboard)/strefa-kierowcy/lib/api';
 import { getDriverZoneSectionByKind } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
 import { driverZoneRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
+import { getCurrentUserOptional } from '@/server/auth/user';
 
 import { PublicGuideHeader } from '../components/PublicGuideHeader';
 import {
@@ -18,8 +20,6 @@ import { FormalityGlossarySection } from './components/FormalityGlossarySection'
 import { FormalitySummarySection } from './components/FormalitySummarySection';
 import { formalityShortcuts } from './components/formalityGuideData';
 
-export const revalidate = 3600;
-
 export const metadata: Metadata = publicPageMetadata({
     title: 'Formalności w kursie prawa jazdy - PKK, WORD, dokumenty',
     description:
@@ -30,6 +30,11 @@ export const metadata: Metadata = publicPageMetadata({
 const DriverZoneFormalitiesPage = async () => {
     const materialSection = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
     const legalSection = getDriverZoneSectionByKind('LEGAL_UPDATE');
+    // QA-DESIGN-050: formalChecklists, pkkUpdates and resultUpdates feed
+    // cards with personal save/complete buttons; formalLegalUpdates only
+    // feeds a count and stays on the cacheable public client.
+    const viewer = await getCurrentUserOptional();
+    const getMaterials = viewer ? getDriverZonePosts : getPublicDriverZonePosts;
     const [
         formalLegalUpdates,
         formalChecklists,
@@ -44,7 +49,7 @@ const DriverZoneFormalitiesPage = async () => {
             limit: 3,
             offset: 0,
         }),
-        getPublicDriverZonePosts({
+        getMaterials({
             kind: 'EDUCATIONAL_MATERIAL',
             tag: 'formalnosci',
             materialType: 'CHECKLIST',
@@ -52,14 +57,14 @@ const DriverZoneFormalitiesPage = async () => {
             limit: 3,
             offset: 0,
         }),
-        getPublicDriverZonePosts({
+        getMaterials({
             kind: 'LEGAL_UPDATE',
             tag: 'pkk',
             sort: 'NEWEST',
             limit: 2,
             offset: 0,
         }),
-        getPublicDriverZonePosts({
+        getMaterials({
             kind: 'LEGAL_UPDATE',
             tag: 'po-egzaminie',
             sort: 'NEWEST',

@@ -91,6 +91,58 @@ test("a signed-in reader still sees their own position in the plan", async ({ pa
   await expect(page.getByRole("heading", { name: "Co zrobić teraz?" })).toBeVisible();
 });
 
+// QA-DESIGN-050: the catalogue and article pages fetched through the
+// cookie-less public client, so a signed-in reader's own save/complete state
+// never reached the button, even right after clicking it and reloading.
+test("a signed-in reader's saved material survives a reload on the catalogue and the article", async ({
+  page,
+}) => {
+  await signInAs(page, "student");
+  await page.goto("/strefa-kierowcy/materialy");
+
+  const findFirstUnsavedCard = () =>
+    page
+      .locator('[data-slot="card"]')
+      .filter({ has: page.getByRole("button", { name: "Zapisz materiał na później" }) })
+      .first();
+
+  const articleHref = await findFirstUnsavedCard()
+    .getByRole("link", { name: "Czytaj więcej" })
+    .getAttribute("href");
+  expect(articleHref).toBeTruthy();
+
+  // Identified by its stable href from here on, not by a button label that
+  // is about to change: that is exactly the state this bug lost on reload.
+  const card = page.locator('[data-slot="card"]').filter({
+    has: page.locator(`a[href="${articleHref}"]`),
+  });
+
+  await card
+    .getByRole("button", { name: "Zapisz materiał na później" })
+    .click();
+  await expect(
+    card.getByRole("button", { name: "Usuń materiał z Mojej listy" }),
+  ).toBeVisible();
+
+  await page.reload();
+  await expect(
+    card.getByRole("button", { name: "Usuń materiał z Mojej listy" }),
+  ).toBeVisible();
+
+  await page.goto(articleHref!);
+  await expect(
+    page.getByRole("button", { name: "Usuń materiał z Mojej listy" }),
+  ).toBeVisible();
+
+  // Leave the account as found: unsave the material.
+  await page
+    .getByRole("button", { name: "Usuń materiał z Mojej listy" })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Zapisz materiał na później" }),
+  ).toBeVisible();
+});
+
 // L26-DZ-05 slice 1/2: every step of the journey that has instructions answers
 // the same three questions, and a guest reads them without an account.
 const STEP_GUIDES = [

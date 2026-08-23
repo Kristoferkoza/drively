@@ -14,6 +14,7 @@ import {
 } from '@/app/(dashboard)/strefa-kierowcy/components/list-page/driverZoneKindPageParams';
 import {
     getCompletedDriverZoneMaterials,
+    getDriverZonePosts,
     getSavedDriverZoneMaterials,
 } from '@/app/(dashboard)/strefa-kierowcy/lib/api';
 import type { DriverZonePostKind } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
@@ -62,17 +63,22 @@ export const PublicDriverZoneKindPage = async ({
         offset: listSearchParams.offset,
     };
 
+    // QA-DESIGN-050: the catalogue itself renders the same save/complete
+    // buttons as the personal lists above, so a signed-in reader needs it
+    // fetched through the authenticated client too, or every card lies
+    // about being unsaved.
+    const catalogueRequestParams = buildDriverZoneListRequestParams(
+        section.kind,
+        listSearchParams,
+    );
     const [posts, filterOptions] = await Promise.all([
         activeList === 'saved'
             ? getSavedDriverZoneMaterials(pagination)
             : activeList === 'completed'
               ? getCompletedDriverZoneMaterials(pagination)
-              : getPublicDriverZonePosts(
-                    buildDriverZoneListRequestParams(
-                        section.kind,
-                        listSearchParams,
-                    ),
-                ),
+              : viewer
+                ? getDriverZonePosts(catalogueRequestParams)
+                : getPublicDriverZonePosts(catalogueRequestParams),
         getPublicDriverZonePostFilterOptions(section.kind),
     ]);
 

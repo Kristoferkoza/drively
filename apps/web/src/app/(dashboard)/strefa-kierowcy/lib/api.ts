@@ -4,6 +4,7 @@ export type { DriverZonePostsParams } from './api/params';
 export {
     getCompletedDriverZoneMaterials,
     getDriverZoneLegalUpdateSubscriptions,
+    getDriverZonePost,
     getDriverZonePostFilterOptions,
     getDriverZoneReminders,
     getDriverZonePosts,
