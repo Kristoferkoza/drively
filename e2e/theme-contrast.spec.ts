@@ -29,3 +29,13 @@ test("dashboard szkoły właściciela bez naruszeń kontrastu w ciemnym motywie"
   await page.waitForLoadState("networkidle");
   await expectNoColorContrastViolations(page, "dashboard-szkoly/dark");
 });
+
+// QA-DESIGN-037: the NoticeBox description used a fixed muted-foreground
+// token instead of the variant's own text color, so the warning tint failed
+// AA (4.19:1) in dark mode on this public, unauthenticated route.
+test("public mock exam start page has no dark-mode contrast violations", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/egzamin-teoretyczny/start");
+  await page.waitForLoadState("networkidle");
+  await expectNoColorContrastViolations(page, "egzamin-teoretyczny-start/dark");
+});

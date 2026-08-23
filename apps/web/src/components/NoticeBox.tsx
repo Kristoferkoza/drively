@@ -64,8 +64,17 @@ const noticeBoxTitleVariants = cva('font-bold', {
     },
 });
 
-const noticeBoxDescriptionVariants = cva('text-muted-foreground', {
+// QA-DESIGN-037: `--muted-foreground` is tuned against the surface
+// background, not the variant's own tint, so it fails WCAG AA (4.19:1) on the
+// dark warning tint even though the same tint passes for the title right
+// above it. The description takes the title's own color set instead.
+const noticeBoxDescriptionVariants = cva('', {
     variants: {
+        variant: {
+            info: 'text-info-text',
+            warning: 'text-warning-text',
+            alert: 'text-danger-text',
+        },
         size: {
             sm: 'text-xs',
             default: 'text-sm',
@@ -73,6 +82,7 @@ const noticeBoxDescriptionVariants = cva('text-muted-foreground', {
         },
     },
     defaultVariants: {
+        variant: 'info',
         size: 'default',
     },
 });
@@ -189,6 +199,7 @@ export const NoticeBox = ({
                             {description && (
                                 <p
                                     className={noticeBoxDescriptionVariants({
+                                        variant,
                                         size,
                                     })}
                                 >
