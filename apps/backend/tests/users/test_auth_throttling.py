@@ -92,13 +92,28 @@ def test_the_login_counter_is_shared_between_processes():
     settings_py = (BACKEND_ROOT / "config" / "settings.py").read_text(encoding="utf-8")
     compose_yml = (BACKEND_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
 
-    assert 'CACHES["throttle"]' in settings_py
-    assert "django.core.cache.backends.redis.RedisCache" in settings_py
-    assert "DJANGO_THROTTLE_REDIS_URL" in settings_py
+    # QA-TESTS-004: bound to the throttle alias's own assignment, not merely
+    # present somewhere in the file. `RedisCache` used for a different alias,
+    # or `throttle` left on the locmem default, used to satisfy three loose
+    # `in settings_py` checks just as well as the real wiring.
+    assert 'DJANGO_THROTTLE_REDIS_URL = env("DJANGO_THROTTLE_REDIS_URL"' in settings_py
+    throttle_cache_start = settings_py.index('CACHES["throttle"] = (')
+    throttle_cache_block = settings_py[
+        throttle_cache_start : settings_py.index(")", throttle_cache_start)
+    ]
+    assert '"BACKEND": "django.core.cache.backends.redis.RedisCache"' in throttle_cache_block
+    assert '"LOCATION": DJANGO_THROTTLE_REDIS_URL' in throttle_cache_block
 
-    assert (
-        compose_yml.count("DJANGO_THROTTLE_REDIS_URL: redis://redis:6379/0") == 2
-    ), "both backend and scheduler need to count into the same Redis"
+    # Bound to each service's own block, not just counted twice anywhere in
+    # the file, so the second occurrence has to actually be the scheduler's.
+    backend_block = compose_yml[
+        compose_yml.index("\n  backend:") : compose_yml.index("\n  scheduler:")
+    ]
+    scheduler_block = compose_yml[
+        compose_yml.index("\n  scheduler:") : compose_yml.index("\n  redis:")
+    ]
+    for block in (backend_block, scheduler_block):
+        assert "DJANGO_THROTTLE_REDIS_URL: redis://redis:6379/0" in block
 
     # And the alias has to exist wherever the app runs, test settings included,
     # so nothing silently falls back to a cache with different semantics.

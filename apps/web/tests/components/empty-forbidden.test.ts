@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
+import {
+    NEXT_TOP_LEVEL_STATEMENT,
+    guardBranch,
+} from '../helpers/sourceBranches';
+
 // L26-DS-04: pusty stan mówi „Tablicą" i prowadzi do akcji, a brak
 // uprawnienia jest osobnym wzorcem. Strażnik czyta źródła prymitywów
 // (ścieżki literalne względem cwd runnera `apps/web`).
@@ -13,7 +18,9 @@ const forbiddenStateSource = readFileSync(
 
 describe('EmptyState in the theme grammar', () => {
     it('the icon tile is a SignTile (DS-03 theme), not a grey square', () => {
-        assert.match(emptyStateSource, /SignTile/);
+        // QA-TESTS-004: `/SignTile/` alone is satisfied by the import line;
+        // the opening tag is what proves it is actually rendered.
+        assert.match(emptyStateSource, /<SignTile\b/);
         assert.doesNotMatch(emptyStateSource, /bg-muted text-muted-foreground/);
     });
 
@@ -25,7 +32,9 @@ describe('EmptyState in the theme grammar', () => {
 
     it('the title speaks in the heading role and has an action slot', () => {
         assert.match(emptyStateSource, /font-heading/);
-        assert.match(emptyStateSource, /action/);
+        // QA-TESTS-004: `/action/` alone is satisfied by the prop's own doc
+        // comment; the conditional render is what proves the slot exists.
+        assert.match(emptyStateSource, /\{action\s*&&/);
     });
 });
 
@@ -35,7 +44,8 @@ describe('ForbiddenState: a pattern of its own for a missing permission', () => 
     });
 
     it('a warning-toned tile with a padlock, distinguishable from an empty state', () => {
-        assert.match(forbiddenStateSource, /Lock/);
+        // QA-TESTS-004: the opening tag, not the lucide-react import line.
+        assert.match(forbiddenStateSource, /<Lock\b/);
         assert.match(forbiddenStateSource, /warning-text/);
         assert.doesNotMatch(forbiddenStateSource, /SignTile/);
     });
@@ -70,8 +80,13 @@ describe('the operations inbox does not lie on a 403', () => {
     });
 
     it('the inbox card renders ForbiddenState when the permission is missing', () => {
-        assert.match(inboxCardSource, /forbidden \?/);
-        assert.match(inboxCardSource, /ForbiddenState/);
+        // QA-TESTS-004: one regex binding the ternary's condition to its
+        // truthy branch, so swapping ForbiddenState and EmptyState between
+        // the two arms breaks this instead of leaving both checks green.
+        assert.match(
+            inboxCardSource,
+            /forbidden\s*\?\s*\(\s*<ForbiddenState\b/,
+        );
     });
 });
 
@@ -101,10 +116,25 @@ describe('the print pages separate no access from no enrolment (s2)', () => {
     });
 
     it('both pages have a ForbiddenState branch and a separate 404 message', () => {
+        // QA-TESTS-004: sliced to each guard's own branch, so ForbiddenState
+        // and "nie istnieje" each have to be in the branch they claim, not
+        // merely somewhere in the file (swapping the two bodies used to leave
+        // this green).
         for (const source of [enrollmentPrintSource, lessonPrintSource]) {
-            assert.match(source, /isForbidden\(/);
-            assert.match(source, /ForbiddenState/);
-            assert.match(source, /nie istnieje/);
+            const forbiddenBranch = guardBranch(
+                source,
+                /if\s*\(\s*isForbidden\(/,
+                NEXT_TOP_LEVEL_STATEMENT,
+            );
+            assert.match(forbiddenBranch, /<ForbiddenState\b/);
+
+            const missingRecordBranch = guardBranch(
+                source,
+                /if\s*\(!\w+\)/,
+                NEXT_TOP_LEVEL_STATEMENT,
+            );
+            assert.match(missingRecordBranch, /nie istnieje/);
+            assert.doesNotMatch(missingRecordBranch, /ForbiddenState/);
             assert.doesNotMatch(source, /Nie masz dostępu[\s\S]{0,40}albo/);
         }
     });

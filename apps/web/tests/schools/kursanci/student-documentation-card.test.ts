@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
+import {
+    NEXT_TOP_LEVEL_STATEMENT,
+    guardBranch,
+} from '../../helpers/sourceBranches';
+
 // L26-DOC-05 s1: karta „Dokumentacja szkolenia" na karcie kursanta, trzy
 // uczciwe gałęzie (brak dostępu / brak zapisu / dane) i wejście do wydruku.
 // Ścieżka literalna względem cwd runnera (`apps/web`).
@@ -16,9 +21,23 @@ const pageSource = readFileSync(
 
 describe('training documentation card', () => {
     it('tells no access from no enrolment (DS-04)', () => {
-        assert.match(cardSource, /isForbidden\(card\)/);
-        assert.match(cardSource, /ForbiddenState/);
-        assert.match(cardSource, /Brak zapisu dokumentacji/);
+        // QA-TESTS-004: sliced to each guard's own branch, so swapping the
+        // ForbiddenState and EmptyState bodies breaks this instead of
+        // leaving both checks green.
+        const forbiddenBranch = guardBranch(
+            cardSource,
+            /if\s*\(\s*isForbidden\(card\)/,
+            NEXT_TOP_LEVEL_STATEMENT,
+        );
+        assert.match(forbiddenBranch, /<ForbiddenState\b/);
+
+        const missingRecordBranch = guardBranch(
+            cardSource,
+            /if\s*\(!card\)/,
+            NEXT_TOP_LEVEL_STATEMENT,
+        );
+        assert.match(missingRecordBranch, /Brak zapisu dokumentacji/);
+        assert.doesNotMatch(missingRecordBranch, /ForbiddenState/);
     });
 
     it('leads to the print preview, so the route stops being an orphan', () => {
