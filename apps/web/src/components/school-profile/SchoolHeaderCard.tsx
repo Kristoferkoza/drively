@@ -7,7 +7,11 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
 import { cn } from '@/lib/cn';
-import { formatPassRate, formatRating } from '@/lib/formatters/number';
+import {
+    EMPTY_RATING_LABEL,
+    formatPassRate,
+    formatRating,
+} from '@/lib/formatters/number';
 import { formatReviewsCount } from '@/utils/reviewHelper';
 
 interface MetricProps {
@@ -61,14 +65,18 @@ export const SchoolHeaderCard = ({
                 <div className="flex shrink-0 flex-col items-end gap-1">
                     <div
                         className="flex items-center gap-1"
-                        aria-label={`Ocena: ${formatRating(school.rating)}`}
+                        aria-label={`Ocena: ${formatRating(school.rating, {
+                            fallback: EMPTY_RATING_LABEL,
+                        })}`}
                     >
                         <Star
                             className="size-5 shrink-0 fill-yellow-500 text-yellow-500"
                             aria-hidden="true"
                         />
                         <span className="text-lg font-bold">
-                            {formatRating(school.rating)}
+                            {formatRating(school.rating, {
+                                fallback: EMPTY_RATING_LABEL,
+                            })}
                         </span>
                     </div>
                     <span className="text-muted-foreground text-xs">

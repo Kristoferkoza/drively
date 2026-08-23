@@ -29,7 +29,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import type { LicenseCategoryCode } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
-import { formatPassRate, formatRating } from '@/lib/formatters/number';
+import {
+    EMPTY_RATING_LABEL,
+    formatPassRate,
+    formatRating,
+} from '@/lib/formatters/number';
 import { resolveMediaUrl } from '@/lib/media-url';
 
 import { SchoolCategories } from './SchoolCategories';
@@ -93,7 +97,9 @@ export const SchoolCard = ({
                             className="size-3 shrink-0 fill-yellow-500 text-yellow-500"
                             aria-hidden="true"
                         />
-                        {formatRating(school.rating)}
+                        {formatRating(school.rating, {
+                            fallback: EMPTY_RATING_LABEL,
+                        })}
                     </Badge>
                 </div>
             </div>
