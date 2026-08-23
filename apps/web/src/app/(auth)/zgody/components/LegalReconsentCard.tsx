@@ -67,7 +67,7 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
                     <ScrollText className="size-5" aria-hidden="true" />
                     {documents.length > 1
                         ? 'Zmieniliśmy nasze dokumenty'
-                        : `Zmieniliśmy ${documents[0].title.toLowerCase()}`}
+                        : `Zmieniliśmy ${documents[0].accusativeTitle}`}
                 </CardTitle>
                 <CardDescription>
                     Przeczytaj i zaakceptuj, żeby dalej korzystać z konta.
@@ -91,8 +91,8 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
                                 className="leading-snug"
                                 htmlFor={document.key}
                             >
-                                Akceptuję {document.title.toLowerCase()} w
-                                wersji {document.version}
+                                Akceptuję {document.accusativeTitle} w wersji{' '}
+                                {document.version}
                             </Label>
                         </div>
 
@@ -105,7 +105,7 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
 
                         <Button asChild icon={ExternalLink} variant="link">
                             <Link href={document.href} target="_blank">
-                                Przeczytaj {document.title.toLowerCase()}
+                                Przeczytaj {document.accusativeTitle}
                             </Link>
                         </Button>
                     </div>

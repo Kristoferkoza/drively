@@ -36,7 +36,13 @@ describe('describePendingDocuments', () => {
 
         assert.equal(terms.href, '/regulamin');
         assert.match(terms.version, /^\d+\.\d+$/);
-        assert.equal(terms.title, 'Regulamin');
+    });
+
+    it('carries an accusative title the reconsent sentences can actually say (QA-DESIGN-063)', () => {
+        const [terms, privacy] = describePendingDocuments(['terms', 'privacy']);
+
+        assert.equal(terms.accusativeTitle, 'regulamin');
+        assert.equal(privacy.accusativeTitle, 'politykę prywatności');
     });
 
     it('asks nothing when nothing is owed', () => {

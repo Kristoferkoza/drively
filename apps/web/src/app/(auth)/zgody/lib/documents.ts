@@ -8,14 +8,21 @@ export type LegalDocumentKey = 'terms' | 'privacy';
 
 export interface PendingLegalDocument {
     key: LegalDocumentKey;
-    title: string;
+    /**
+     * The accusative form the reconsent screen's sentences need ("Akceptuję
+     * ...", "Zmieniliśmy ...", "Przeczytaj ..."): Polish grammar, not
+     * something a lower-cased nominative title can produce (QA-DESIGN-063).
+     * Written by hand, same wording as `LegalConsentFields.tsx`, because the
+     * document set is fixed and small (`LegalDocumentKey`).
+     */
+    accusativeTitle: string;
     version: string;
     updatedAt: string;
     href: string;
 }
 
 /**
- * Version and title come from the document itself, not from a copy kept here.
+ * Version comes from the document itself, not from a copy kept here.
  *
  * The acceptance carries the version the person was shown, and the backend
  * refuses it when that differs from the current one. Reading the number from
@@ -25,14 +32,14 @@ export interface PendingLegalDocument {
 const DOCUMENTS: readonly PendingLegalDocument[] = [
     {
         key: 'terms',
-        title: termsMeta.title,
+        accusativeTitle: 'regulamin',
         version: termsMeta.version,
         updatedAt: termsMeta.updatedAt,
         href: legalRoutes.terms.format(),
     },
     {
         key: 'privacy',
-        title: privacyPolicyMeta.title,
+        accusativeTitle: 'politykę prywatności',
         version: privacyPolicyMeta.version,
         updatedAt: privacyPolicyMeta.updatedAt,
         href: legalRoutes.privacy.format(),
