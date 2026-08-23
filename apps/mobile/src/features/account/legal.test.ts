@@ -1,4 +1,4 @@
-import { describePendingLegalDocuments, LEGAL_DOCUMENT_LINKS } from './legal';
+import { LEGAL_DOCUMENT_LINKS, describePendingLegalDocuments } from './legal';
 
 describe('describePendingLegalDocuments', () => {
     const versions = { terms: '2.0', privacy: '1.0' };
