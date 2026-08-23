@@ -134,6 +134,27 @@ test("licznik nieprzeczytanych jest częścią nazwy pozycji nawigacji, a nie ty
   }
 });
 
+test("the main sidebar draws the same focus ring as the rest of the shell (QA-DESIGN-035)", async ({
+  page,
+}) => {
+  await signInAs(page, "student");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/strona-glowna");
+
+  const sidebarLink = page.getByRole("link", { name: "Strona główna" });
+  await sidebarLink.focus();
+  const style = await sidebarLink.evaluate((node) => {
+    const computed = window.getComputedStyle(node);
+    return {
+      outlineStyle: computed.outlineStyle,
+      boxShadow: computed.boxShadow,
+    };
+  });
+
+  expect(style.outlineStyle).toBe("none");
+  expect(style.boxShadow).not.toBe("none");
+});
+
 test("sekcje landingu wskazują aria-labelledby na istniejące nagłówki", async ({
   page,
 }) => {

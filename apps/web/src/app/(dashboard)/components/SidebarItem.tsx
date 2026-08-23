@@ -28,7 +28,7 @@ export const SidebarItem = ({
             // in the accessibility tree rather than being replaced by one.
             title={collapsed ? label : undefined}
             className={cn(
-                'flex items-center rounded-md transition-colors duration-200',
+                'focus-visible:focus-ring flex items-center rounded-md transition-colors duration-200',
                 collapsed ? 'justify-center px-0 py-3' : 'gap-3 px-4 py-3',
                 isActive
                     ? 'text-info-text bg-blue-600/10 font-bold'
