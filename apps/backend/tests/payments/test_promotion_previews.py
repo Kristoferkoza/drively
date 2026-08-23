@@ -128,3 +128,43 @@ def test_standalone_promotion_code_preview_does_not_redeem_code(user):
     assert response.data["finalAmount"] == 0
     assert not PaymentEntitlement.objects.filter(user=user).exists()
     assert not PaymentPromotionRedemption.objects.filter(user=user).exists()
+
+
+def test_previewing_an_unknown_standalone_code_says_unknown_not_that_it_needs_a_purchase(
+    user,
+):
+    """QA-DESIGN-046: same fix as the redeem path, mirrored here since
+    preview_standalone_promotion_code had the identical two-in-one message."""
+    response = authenticated_client(user).post(
+        "/api/v1/payments/promotion-codes/preview/",
+        {"code": "NIEISTNIEJACY-KOD-123"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["nonFieldErrors"] == [
+        "Nie znamy takiego kodu. Sprawdź pisownię.",
+    ]
+
+
+def test_previewing_a_code_that_requires_a_purchase_says_so_without_the_word_grant(
+    user,
+):
+    PaymentPromotionCode.objects.create(
+        code="LINKED10",
+        name="Rabat przy zakupie",
+        discount_type=PaymentPromotionDiscountType.NONE,
+        requires_purchase=True,
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/promotion-codes/preview/",
+        {"code": "linked10"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["nonFieldErrors"] == [
+        "Kod promocyjny nie nadaje samodzielnego dostępu.",
+    ]
+    assert "grant" not in response.data["nonFieldErrors"][0]

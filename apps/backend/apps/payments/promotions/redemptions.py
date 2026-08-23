@@ -213,9 +213,9 @@ def redeem_standalone_promotion_code(
     raw_code: str,
 ) -> PaymentPromotionRedemption:
     promotion = get_promotion_code_or_none(raw_code)
-    if promotion is None or promotion.requires_purchase:
-        raise PaymentCheckoutError("Kod promocyjny nie jest dostępny jako samodzielny grant.")
-    if not promotion.bonus_entitlement_code:
+    if promotion is None:
+        raise PaymentCheckoutError("Nie znamy takiego kodu. Sprawdź pisownię.")
+    if promotion.requires_purchase or not promotion.bonus_entitlement_code:
         raise PaymentCheckoutError("Kod promocyjny nie nadaje samodzielnego dostępu.")
 
     product = promotion.bonus_product or promotion.applies_to_product

@@ -95,9 +95,9 @@ def preview_standalone_promotion_code(
     raw_code: str,
 ) -> PromotionPreview:
     promotion_code = get_promotion_code_or_none(raw_code)
-    if promotion_code is None or promotion_code.requires_purchase:
-        raise PaymentCheckoutError("Kod promocyjny nie jest dostępny jako samodzielny grant.")
-    if not promotion_code.bonus_entitlement_code:
+    if promotion_code is None:
+        raise PaymentCheckoutError("Nie znamy takiego kodu. Sprawdź pisownię.")
+    if promotion_code.requires_purchase or not promotion_code.bonus_entitlement_code:
         raise PaymentCheckoutError("Kod promocyjny nie nadaje samodzielnego dostępu.")
 
     product = promotion_code.bonus_product or promotion_code.applies_to_product

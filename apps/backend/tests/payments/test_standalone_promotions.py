@@ -53,6 +53,44 @@ def test_standalone_promotion_code_grants_short_premium_access(user):
     assert entitlement.expires_at <= timezone.now() + timezone.timedelta(days=4)
 
 
+def test_an_unknown_code_says_unknown_not_that_it_needs_a_purchase(user):
+    """QA-DESIGN-046: a typo used to get the "requires purchase" message,
+    which describes a code that exists, not the one that does not."""
+    response = authenticated_client(user).post(
+        "/api/v1/payments/promotion-codes/redeem/",
+        {"code": "NIEISTNIEJACY-KOD-123"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["nonFieldErrors"] == [
+        "Nie znamy takiego kodu. Sprawdź pisownię.",
+    ]
+
+
+def test_a_code_that_requires_a_purchase_says_so_without_the_word_grant(user):
+    """QA-DESIGN-046: the old message called this "samodzielny grant", an
+    English loanword outside the language convention for user-facing text."""
+    PaymentPromotionCode.objects.create(
+        code="LINKED10",
+        name="Rabat przy zakupie",
+        discount_type=PaymentPromotionDiscountType.NONE,
+        requires_purchase=True,
+    )
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/promotion-codes/redeem/",
+        {"code": "linked10"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["nonFieldErrors"] == [
+        "Kod promocyjny nie nadaje samodzielnego dostępu.",
+    ]
+    assert "grant" not in response.data["nonFieldErrors"][0]
+
+
 def test_user_can_list_own_promotion_redemptions(user, django_user_model):
     premium_product = PaymentProduct.objects.get(code="drively-premium")
     promotion_code = PaymentPromotionCode.objects.create(
