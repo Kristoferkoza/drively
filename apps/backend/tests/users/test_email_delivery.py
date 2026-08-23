@@ -6,9 +6,11 @@ an unconfigured school is *skipped with a reason* rather than failed.
 """
 
 from datetime import timedelta
+from smtplib import SMTPRecipientsRefused, SMTPSenderRefused
 
 import pytest
 from django.core.exceptions import ImproperlyConfigured
+from django.core.mail import EmailMultiAlternatives
 from django.utils import timezone
 
 from apps.users.models.notifications import (
@@ -328,3 +330,28 @@ def test_a_rejected_message_is_not_asked_again():
     assert delivery_attempts(delivery) == 1
     # The message says what to fix, not how many times we tried.
     assert "próbach" not in delivery.error_message
+
+
+@pytest.mark.parametrize(
+    "refusal",
+    [
+        SMTPRecipientsRefused({"nieistnieje@example.com": (550, b"User unknown")}),
+        SMTPSenderRefused(550, b"Sender rejected", "no-reply@drively.pl"),
+    ],
+)
+def test_a_refused_address_ends_after_one_try_not_a_connection_retry(monkeypatch, refusal):
+    """QA-MAIL-002: a permanent address rejection is "not this address", not "not now"."""
+
+    def _refuse(self, fail_silently=False):
+        raise refusal
+
+    monkeypatch.setattr(EmailMultiAlternatives, "send", _refuse)
+
+    outcome = SmtpEmailAdapter("no-reply@drively.pl").send(
+        to="nieistnieje@example.com", subject="Reset hasła", body="tresc"
+    )
+
+    assert outcome.delivered is False
+    assert outcome.retryable is False
+    assert "połączyć" not in outcome.error
+    assert "odrzucił" in outcome.error

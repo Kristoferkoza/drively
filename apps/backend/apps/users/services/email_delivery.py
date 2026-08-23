@@ -43,7 +43,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from datetime import timedelta
-from smtplib import SMTPException
+from smtplib import SMTPException, SMTPRecipientsRefused, SMTPSenderRefused
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
@@ -150,6 +150,16 @@ class SmtpEmailAdapter(EmailAdapter):
 
         try:
             accepted = message.send(fail_silently=False)
+        except (SMTPRecipientsRefused, SMTPSenderRefused) as error:
+            # The relay answered and said "not this address": the same "not now"
+            # vs. "not ever" split the REST road already makes with
+            # ``is_retryable_status``. Waiting does not fix a rejected address.
+            logger.warning("SMTP delivery refused the address: %s", type(error).__name__)
+            return DeliveryOutcome(
+                delivered=False,
+                error="Serwer poczty odrzucił adres. Sprawdź, czy jest poprawny.",
+                retryable=False,
+            )
         except (SMTPException, OSError) as error:
             logger.warning("SMTP delivery failed: %s", type(error).__name__)
             # A relay that cannot be reached is the transient case by definition.
