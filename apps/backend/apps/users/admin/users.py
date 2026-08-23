@@ -110,8 +110,15 @@ class UserNotificationPreferencesAdmin(admin.ModelAdmin):
         "exam_reminders",
         "progress_updates",
         "marketing",
+        "marketing_consent_at",
         "show_learning_section",
         "updated_at",
     )
     search_fields = ("user__email", "user__first_name", "user__last_name")
-    readonly_fields = ("created_at", "updated_at")
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+        "marketing_consent_at",
+        "marketing_consent_version",
+        "marketing_consent_withdrawn_at",
+    )

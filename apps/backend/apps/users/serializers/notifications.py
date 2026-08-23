@@ -1,5 +1,7 @@
+from django.utils import timezone
 from rest_framework import serializers
 
+from apps.users.legal import CURRENT_ACCOUNT_MARKETING_CONSENT_VERSION
 from apps.users.models import (
     UserNotification,
     UserNotificationDeliveryChannel,
@@ -25,6 +27,23 @@ class NotificationPreferencesSerializer(serializers.ModelSerializer):
             "marketing",
             "showLearningSection",
         )
+
+    def update(self, instance, validated_data):
+        """Stamp when marketing consent changed, not only that it did.
+
+        A boolean flip does not demonstrate consent (QA-MAIL-004, art.
+        7(1)/7(3) GDPR): the moment and the checkbox text have to survive it
+        too, on both directions, or an audit finds only the current state.
+        """
+        if "marketing" in validated_data and validated_data["marketing"] != instance.marketing:
+            now = timezone.now()
+            if validated_data["marketing"]:
+                instance.marketing_consent_at = now
+                instance.marketing_consent_version = CURRENT_ACCOUNT_MARKETING_CONSENT_VERSION
+                instance.marketing_consent_withdrawn_at = None
+            else:
+                instance.marketing_consent_withdrawn_at = now
+        return super().update(instance, validated_data)
 
 
 class UserNotificationSerializer(serializers.ModelSerializer):

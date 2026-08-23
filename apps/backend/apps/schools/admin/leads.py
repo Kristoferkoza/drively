@@ -40,6 +40,7 @@ class SchoolLeadAdmin(admin.ModelAdmin):
         "status_changed_by",
         "anonymized_at",
         "created_school",
+        "marketing_consent_version",
     )
     fieldsets = (
         (
@@ -54,6 +55,7 @@ class SchoolLeadAdmin(admin.ModelAdmin):
                     "instructor_count",
                     "interests",
                     ("contact_consent", "marketing_consent"),
+                    "marketing_consent_version",
                     "source",
                     "created_at",
                 )

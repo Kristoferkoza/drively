@@ -10,6 +10,8 @@ import re
 
 from rest_framework import serializers
 
+from apps.users.legal import CURRENT_SCHOOL_LEAD_MARKETING_CONSENT_VERSION
+
 from ..models import (
     SchoolLead,
     SchoolLeadCity,
@@ -97,4 +99,10 @@ class SchoolLeadCreateSerializer(serializers.ModelSerializer):
 
         # Duplicate answers would inflate the "what are they after" counts.
         attrs["interests"] = list(dict.fromkeys(attrs.get("interests") or []))
+
+        # Which checkbox text was agreed to (QA-MAIL-004, art. 7(1) GDPR); the
+        # row's own created_at is the moment, this form submits once.
+        attrs["marketing_consent_version"] = (
+            CURRENT_SCHOOL_LEAD_MARKETING_CONSENT_VERSION if attrs.get("marketing_consent") else ""
+        )
         return attrs

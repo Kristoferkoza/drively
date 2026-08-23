@@ -56,6 +56,11 @@ class SchoolLead(models.Model):
 
     contact_consent = models.BooleanField()
     marketing_consent = models.BooleanField(default=False)
+    # Which checkbox text was agreed to (QA-MAIL-004, art. 7(1) GDPR); the
+    # moment is already the row's own created_at, this form is submitted once.
+    # Blank when marketing_consent is False: nothing was agreed to, so there is
+    # no version to name.
+    marketing_consent_version = models.CharField(max_length=16, blank=True, default="")
 
     source = models.CharField(
         max_length=16,

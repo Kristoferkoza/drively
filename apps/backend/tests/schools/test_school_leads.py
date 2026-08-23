@@ -70,6 +70,25 @@ def test_school_can_submit_an_interest_form():
     ]
 
 
+def test_marketing_consent_stamps_which_checkbox_text_was_agreed_to():
+    """QA-MAIL-004: the moment is created_at, but the version has to survive too."""
+    response = _post(marketingConsent=True)
+
+    assert response.status_code == 201
+    lead = SchoolLead.objects.get()
+    assert lead.marketing_consent is True
+    assert lead.marketing_consent_version == "1.0"
+
+
+def test_declining_marketing_consent_leaves_no_version_to_misread_as_agreed():
+    response = _post()
+
+    assert response.status_code == 201
+    lead = SchoolLead.objects.get()
+    assert lead.marketing_consent is False
+    assert lead.marketing_consent_version == ""
+
+
 def test_response_carries_no_lead_data_back():
     """An anonymous caller must not be able to read anything it just wrote."""
     response = _post()

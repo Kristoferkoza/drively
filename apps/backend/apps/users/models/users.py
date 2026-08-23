@@ -94,6 +94,13 @@ class UserNotificationPreferences(models.Model):
     exam_reminders = models.BooleanField(default=True)
     progress_updates = models.BooleanField(default=True)
     marketing = models.BooleanField(default=False)
+    # A boolean alone proves nothing was ever demonstrated (QA-MAIL-004, art.
+    # 7(1)/7(3) GDPR): which text was agreed to, when, and, since this is the
+    # one preference GDPR requires provable withdrawal for, when it stopped
+    # being true. Mirrors terms_accepted_at/terms_accepted_version above.
+    marketing_consent_at = models.DateTimeField(null=True, blank=True)
+    marketing_consent_version = models.CharField(max_length=16, blank=True, default="")
+    marketing_consent_withdrawn_at = models.DateTimeField(null=True, blank=True)
     show_learning_section = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
