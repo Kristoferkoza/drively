@@ -20,6 +20,7 @@ const getVerificationMeta = (status: UserAccount['verificationStatus']) => {
                 description: 'Twój adres e-mail został potwierdzony.',
                 icon: ShieldCheck,
                 variant: 'success',
+                badgeLabel: 'Zweryfikowane',
             } as const;
         case 'PENDING':
             return {
@@ -27,6 +28,7 @@ const getVerificationMeta = (status: UserAccount['verificationStatus']) => {
                 description: 'Sprawdź skrzynkę e-mail i dokończ weryfikację.',
                 icon: ShieldAlert,
                 variant: 'warning',
+                badgeLabel: 'W toku',
             } as const;
         case 'UNVERIFIED':
             return {
@@ -35,6 +37,7 @@ const getVerificationMeta = (status: UserAccount['verificationStatus']) => {
                     'Twój adres e-mail nie został jeszcze potwierdzony.',
                 icon: ShieldX,
                 variant: 'destructive',
+                badgeLabel: 'Niezweryfikowane',
             } as const;
     }
 };
@@ -103,7 +106,9 @@ export const AccountVerificationPanel = ({
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                         <p className="font-bold">{verification.title}</p>
-                        <Badge variant={verification.variant} />
+                        <Badge variant={verification.variant}>
+                            {verification.badgeLabel}
+                        </Badge>
                     </div>
                     <p className="text-muted-foreground mt-1 text-sm">
                         {verification.description}
