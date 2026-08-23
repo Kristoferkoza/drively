@@ -1,0 +1,93 @@
+import type { OfflineState } from './storage';
+
+/**
+ * How long a download stays usable with no contact with the server at all.
+ *
+ * Someone who paid for a year should not lose access because they spent a week
+ * without signal, so this is generous. It exists so a device cannot be kept
+ * offline forever to outlive a cancelled subscription, not to police a commute.
+ */
+export const MAX_DAYS_WITHOUT_CONTACT = 30;
+
+/** How long the files survive after access ends, before they are swept. */
+export const DAYS_BEFORE_SWEEP = 60;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export type OfflineAccess =
+    | { state: 'valid'; expiresAt: Date | null }
+    | { state: 'expired'; expiredAt: Date }
+    | { state: 'stale'; lastContactAt: Date }
+    | { state: 'clock-rolled-back' };
+
+/**
+ * Decide whether a downloaded catalog may still be used, without asking anyone.
+ *
+ * Offline is exactly when the server cannot be reached, so the answer has to
+ * come from what the download itself carries.
+ */
+export function evaluateOfflineAccess(
+    state: OfflineState,
+    now: Date = new Date(),
+): OfflineAccess {
+    const highestSeen = new Date(state.highestSeenAt);
+
+    // A clock turned back below the furthest point we have already seen is not a
+    // timezone change, it is an attempt to undo an expiry. One stored number
+    // rather than a signing scheme: what this protects is a practice exam.
+    if (now.getTime() < highestSeen.getTime() - DAY_MS) {
+        return { state: 'clock-rolled-back' };
+    }
+
+    if (state.accessExpiresAt) {
+        const expiresAt = new Date(state.accessExpiresAt);
+        if (now.getTime() >= expiresAt.getTime()) {
+            return { state: 'expired', expiredAt: expiresAt };
+        }
+    }
+
+    const lastContact = new Date(state.downloadedAt);
+    const daysSinceContact = (now.getTime() - lastContact.getTime()) / DAY_MS;
+    if (daysSinceContact > MAX_DAYS_WITHOUT_CONTACT) {
+        return { state: 'stale', lastContactAt: lastContact };
+    }
+
+    return {
+        state: 'valid',
+        expiresAt: state.accessExpiresAt
+            ? new Date(state.accessExpiresAt)
+            : null,
+    };
+}
+
+/** Whether the downloaded files are old enough to be swept. */
+export function isSweepable(
+    state: OfflineState,
+    now: Date = new Date(),
+): boolean {
+    if (!state.accessExpiresAt) {
+        return false;
+    }
+    const expiredFor =
+        (now.getTime() - new Date(state.accessExpiresAt).getTime()) / DAY_MS;
+    return expiredFor > DAYS_BEFORE_SWEEP;
+}
+
+/**
+ * Record contact with the server: refresh the expiry and move the clock guard.
+ *
+ * Deleting the files the day access ends would punish whoever renews a day
+ * later, so a lapsed subscription keeps its download until the sweep.
+ */
+export function recordContact(
+    state: OfflineState,
+    accessExpiresAt: string | null,
+    now: Date = new Date(),
+): OfflineState {
+    const stamp = now.toISOString();
+    const highestSeen =
+        new Date(stamp).getTime() > new Date(state.highestSeenAt).getTime()
+            ? stamp
+            : state.highestSeenAt;
+    return { ...state, accessExpiresAt, highestSeenAt: highestSeen };
+}

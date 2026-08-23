@@ -150,6 +150,12 @@ class Question(models.Model):
     media_title = models.CharField(max_length=255, blank=True)
     media_alt = models.CharField(max_length=255, blank=True)
     media_bytes = models.PositiveIntegerField(default=0)
+    # The mobile variant, built by build_theory_mobile_media. Originals run to
+    # 3.3 GB for category B alone, which is not something anyone downloads to a
+    # phone, so the offline manifest points here instead. Empty means the
+    # variant has not been built yet, not that the question carries no media.
+    mobile_media_url = models.URLField(blank=True)
+    mobile_media_bytes = models.PositiveIntegerField(default=0)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

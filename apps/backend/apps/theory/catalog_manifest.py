@@ -8,6 +8,11 @@ other than licence category.
 The ministry revises the catalog once or twice a year and separately withdraws
 individual questions with immediate effect. One mechanism covers both, because
 a withdrawal is simply a question the next manifest no longer declares.
+
+Media addresses here are the phone-sized variants built by
+build_theory_mobile_media, never the originals: category B alone ships 3.3 GB of
+them. A question whose variant has not been built yet reports an empty address
+and zero bytes, which is what tells the download screen it cannot offer it.
 """
 
 from __future__ import annotations
@@ -51,7 +56,13 @@ def build_catalog_manifest(*, license_category: str, access_expires_at) -> dict:
             license_categories__code=license_category,
         )
         .order_by("external_id")
-        .values("external_id", "content_hash", "media_type", "media_url", "media_bytes")
+        .values(
+            "external_id",
+            "content_hash",
+            "media_type",
+            "mobile_media_url",
+            "mobile_media_bytes",
+        )
     )
 
     images = [row for row in rows if row["media_type"] == MediaType.IMAGE]
@@ -67,20 +78,20 @@ def build_catalog_manifest(*, license_category: str, access_expires_at) -> dict:
             },
             "images": {
                 "questionCount": len(images),
-                "bytes": sum(row["media_bytes"] for row in images),
+                "bytes": sum(row["mobile_media_bytes"] for row in images),
             },
             "videos": {
                 "questionCount": len(videos),
-                "bytes": sum(row["media_bytes"] for row in videos),
+                "bytes": sum(row["mobile_media_bytes"] for row in videos),
             },
         },
         "questions": [
             {
                 "id": row["external_id"],
                 "contentHash": row["content_hash"],
-                "mediaUrl": row["media_url"],
+                "mediaUrl": row["mobile_media_url"],
                 "mediaType": row["media_type"],
-                "mediaBytes": row["media_bytes"],
+                "mediaBytes": row["mobile_media_bytes"],
             }
             for row in rows
         ],
@@ -136,8 +147,8 @@ def build_catalog_bundle(*, license_category: str) -> dict:
                 "correctAnswer": question.correct_answer,
                 "explanation": question.explanation,
                 "mediaType": question.media_type,
-                "mediaUrl": question.media_url,
-                "mediaBytes": question.media_bytes,
+                "mediaUrl": question.mobile_media_url,
+                "mediaBytes": question.mobile_media_bytes,
                 "options": [
                     {"key": option.key, "label": option.label, "order": option.order}
                     for option in question.options.all()
@@ -179,8 +190,17 @@ def refresh_release_metadata() -> tuple[int, dict[str, int]]:
     a video address that no longer resolves. The measured bundle size drifts the
     same way, low by however much the media URLs weigh.
 
+    The same applies to build_theory_mobile_media, which writes the phone-sized
+    copies the manifest actually points at, so this has to run after it too.
+
     Returns the number of questions whose hash moved and the new sizes.
     """
+    # Checked before any writing: this used to sit after the loop, so a run
+    # against an environment with no published release still rewrote every hash
+    # and only then reported failure. A command that fails should leave nothing
+    # behind.
+    release = _require_current_release()
+
     changed = 0
     questions = Question.objects.filter(is_active=True).prefetch_related("options")
     for question in questions:
@@ -191,7 +211,11 @@ def refresh_release_metadata() -> tuple[int, dict[str, int]]:
             points=question.points,
             scope=question.scope,
             category=question.category,
-            media_url=question.media_url,
+            # The variant address, because that is what the client is handed.
+            # Hashing the original would leave the hash unchanged when a rebuilt
+            # variant moves, which is the same silent drift this function exists
+            # to close.
+            media_url=question.mobile_media_url,
             options=[
                 {"key": option.key, "label": option.label, "order": option.order}
                 for option in question.options.all()
@@ -202,7 +226,6 @@ def refresh_release_metadata() -> tuple[int, dict[str, int]]:
             question.save(update_fields=["content_hash"])
             changed += 1
 
-    release = _require_current_release()
     release.text_bundle_bytes = measure_text_bundle_bytes()
     release.save(update_fields=["text_bundle_bytes"])
     return changed, release.text_bundle_bytes

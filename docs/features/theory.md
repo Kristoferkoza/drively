@@ -51,6 +51,36 @@ W pracy nad błędami ćwiczysz pytania, na które wcześniej odpowiedziałeś b
 Przechodzisz je po kolei, z informacją zwrotną, aż je poprawisz. Poprawne
 rozwiązanie takiego pytania sprawia, że znów liczy się ono do postępu.
 
+## Nauka bez internetu (telefon)
+
+W aplikacji na telefon możesz pobrać bazę pytań na urządzenie i uczyć się bez
+zasięgu: w metrze, w pociągu albo na wyczerpanym pakiecie danych. Znajdziesz to
+w zakładce **Teoria**, pozycja **Nauka bez internetu**.
+
+Wybierasz, co pobrać. Same pytania i odpowiedzi są zawsze w komplecie, bo bez nich
+nie ma czego się uczyć. Zdjęcia i filmy są osobnymi pozycjami do zaznaczenia, a
+przy każdej widzisz, ile pytań udostępnia i ile miejsca zajmie. Ekran porównuje
+sumę z wolnym miejscem na telefonie, zanim cokolwiek zacznie się pobierać.
+
+**Pytanie, którego materiału nie pobrałeś, nie pojawi się w nauce offline.**
+Odpowiadanie na pytanie o sytuację na drodze bez zobaczenia tej sytuacji to
+zgadywanie, więc aplikacja nie udaje, że takie pytanie jest dostępne. Filmy są
+największą częścią pobrania i domyślnie nie są zaznaczone; jeśli je wybierzesz,
+aplikacja przypomni, żeby zrobić to przez Wi-Fi.
+
+Pobieranie można wstrzymać i wznowić. Materiały idą plik po pliku, więc przerwane
+pobieranie zachowuje to, co już zeszło, i nie zaczyna od zera.
+
+**Pobrana baza pilnuje własnej aktualności.** Przy każdym połączeniu z internetem
+pytania wycofane przez ministerstwo znikają z telefonu, jeszcze zanim zdecydujesz
+o pobraniu czegokolwiek innego. Nowe i zmienione pytania dochodzą, gdy pobierzesz
+aktualizację.
+
+Nauka bez internetu działa tak długo, jak Twój opłacony dostęp do teorii, a datę
+widzisz na tym samym ekranie. Po wygaśnięciu pobrane pliki zostają jeszcze przez
+jakiś czas, żeby odnowienie subskrypcji nie oznaczało pobierania wszystkiego od
+nowa. Bazę możesz usunąć w każdej chwili jednym przyciskiem.
+
 ## Skąd biorą się pytania
 
 Pytania pochodzą z urzędowego katalogu Ministerstwa Infrastruktury, tego samego,

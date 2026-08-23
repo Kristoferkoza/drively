@@ -35,6 +35,39 @@ Use `--license-category` only for local checks or partial development imports. P
 
 `--include-verification-sheet` also reads the hidden `W trakcie weryfikacji` worksheet. Keep it disabled for production imports until those questions are approved.
 
+## Phone-sized media variants
+
+The offline catalog does not ship the ministry's originals. For category B alone
+they are 912 images at 414 MB and 1031 clips at 2.9 GB, which is not something
+anyone downloads to a phone.
+
+`build_theory_mobile_media` writes a smaller copy next to each original and
+records its address and size on the question:
+
+```bash
+python manage.py build_theory_mobile_media --dry-run
+python manage.py build_theory_mobile_media
+```
+
+Measured on the real catalog, this takes category B from 3.3 GB to roughly
+550 MB: images become WebP at most 1080 px on the long edge (average 116 kB,
+17% smaller than JPEG at the same quality), clips become 480p H.264 (average
+430 kB). The catalog clips carry no audio stream, so the variant drops audio
+entirely.
+
+Quality is deliberately not pushed lower. These are road scenes where a sign has
+to stay legible, and a variant nobody can read is worse than one nobody
+downloads.
+
+Reruns skip variants that already exist; `--force` rebuilds them and `--limit`
+stops after a given number, which is useful when working through 2600 files.
+Both Pillow and ffmpeg are already in the backend image, so this adds no
+dependency.
+
+**The offline manifest points at these variants, never at the originals.** A
+question whose variant has not been built yet reports an empty address and zero
+bytes, which is how the download screen knows it cannot offer it.
+
 ## Catalog releases and versioning
 
 The catalog is not ours. The Ministry of Infrastructure republishes it when
@@ -71,6 +104,20 @@ Close every import with:
 ```bash
 python manage.py refresh_theory_catalog_release
 ```
+
+**An environment whose questions predate versioning has no release at all**, so
+its manifest answers 404 and the refresh refuses to run. That is every database
+seeded before this feature existed. Name the ministry catalog those rows came
+from and adopt them, once:
+
+```bash
+python manage.py refresh_theory_catalog_release --adopt-version 2026-07
+```
+
+The version is not guessed and no migration sets it, because nothing in the
+database records which catalog the rows came from. Putting a made-up version
+there would place a false answer exactly where the release exists to hold a true
+one. The command refuses if a release is already published.
 
 Check which release is current after an import:
 
@@ -219,6 +266,7 @@ After importing the XLSX, upload files from a local folder and update `Question.
 python manage.py sync_theory_question_media ./theory-question-media --dry-run
 python manage.py sync_theory_question_media ./theory-question-media
 python manage.py convert_theory_question_videos
+python manage.py build_theory_mobile_media
 python manage.py refresh_theory_catalog_release
 ```
 

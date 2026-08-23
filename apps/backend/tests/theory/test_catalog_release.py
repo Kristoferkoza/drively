@@ -2,6 +2,8 @@ from datetime import timedelta
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.utils import timezone
 
 from apps.theory.catalog_manifest import refresh_release_metadata
@@ -10,6 +12,17 @@ from apps.theory.importers.dtos import ImportedTheoryQuestion
 from apps.theory.models import CatalogReleaseStatus, Question, QuestionCatalogRelease
 
 pytestmark = pytest.mark.django_db
+
+
+def make_question_row(external_id="legacy-1"):
+    """A question as an environment seeded before versioning would hold it."""
+    return Question.objects.create(
+        external_id=external_id,
+        scope="basic",
+        points=3,
+        text="Pytanie sprzed wersjonowania",
+        correct_answer="YES",
+    )
 
 
 def test_version_must_look_like_a_ministry_catalog_version():
@@ -116,17 +129,18 @@ def test_editing_the_text_changes_the_hash():
 
 
 def test_refresh_repairs_the_hash_after_media_urls_change():
-    """The documented sequence rewrites media_url twice after the import.
+    """The documented sequence rewrites the served address after the import.
 
-    sync_theory_question_media fills the address in and the video conversion
-    repoints it to .mp4. A hash left at its import-time value would tell a device
-    that nothing changed while the address it holds no longer resolves.
+    sync_theory_question_media fills it in, the video conversion repoints it, and
+    build_theory_mobile_media writes the phone-sized copy the manifest actually
+    hands out. A hash left at its import-time value would tell a device that
+    nothing changed while the address it holds no longer resolves.
     """
     import_theory_questions([make_import_question()], release_version="2026-07")
     before = Question.objects.get(external_id="1").content_hash
 
     Question.objects.filter(external_id="1").update(
-        media_url="/media/theory/questions/clip.mp4", media_type="video"
+        mobile_media_url="/media/theory/questions/clip-mobile.mp4", media_type="video"
     )
     changed, _ = refresh_release_metadata()
 
@@ -149,3 +163,54 @@ def test_refresh_without_a_published_release_raises():
 
     with pytest.raises(QuestionCatalogRelease.DoesNotExist):
         refresh_release_metadata()
+
+
+def test_adopting_names_the_release_for_questions_that_predate_versioning():
+    """Any environment seeded before this feature has questions and no release.
+
+    Without a way in, its manifest answers 404 until somebody reimports the whole
+    catalog, which is hours of media conversion for a metadata gap.
+    """
+    make_question_row()
+
+    call_command("refresh_theory_catalog_release", "--adopt-version", "2026-07")
+
+    release = QuestionCatalogRelease.objects.get(version="2026-07")
+    assert release.status == CatalogReleaseStatus.PUBLISHED
+    assert release.question_count == 1
+
+
+def test_adopting_refuses_when_a_release_is_already_published():
+    import_theory_questions([make_import_question()], release_version="2026-07")
+
+    with pytest.raises(CommandError):
+        call_command("refresh_theory_catalog_release", "--adopt-version", "2026-01")
+
+
+def test_adopting_refuses_a_version_that_is_not_a_catalog_version():
+    make_question_row()
+
+    with pytest.raises(ValidationError):
+        call_command("refresh_theory_catalog_release", "--adopt-version", "lipiec")
+
+
+def test_refresh_without_a_release_says_how_to_get_one():
+    make_question_row()
+
+    with pytest.raises(CommandError, match="--adopt-version"):
+        call_command("refresh_theory_catalog_release")
+
+
+def test_a_refresh_without_a_release_writes_nothing():
+    """A command that fails must not leave half its work behind.
+
+    The release check used to run after the hash loop, so an environment with no
+    published release had every hash rewritten and only then saw the error.
+    """
+    question = make_question_row()
+    Question.objects.filter(pk=question.pk).update(content_hash="deadbeef")
+
+    with pytest.raises(QuestionCatalogRelease.DoesNotExist):
+        refresh_release_metadata()
+
+    assert Question.objects.get(pk=question.pk).content_hash == "deadbeef"

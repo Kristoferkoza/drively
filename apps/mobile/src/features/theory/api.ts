@@ -183,7 +183,9 @@ export type AnswerKey = z.infer<typeof answerKeySchema>;
  * it from one place. An absolute URL (a CDN base is configurable on the
  * backend) is passed through untouched.
  */
-const toAbsoluteMediaUrl = (url: string | null | undefined): string | null => {
+export const toAbsoluteMediaUrl = (
+    url: string | null | undefined,
+): string | null => {
     if (!url) return null;
     return url.startsWith('/') ? `${API_URL}${url}` : url;
 };

@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import {
     ChevronRight,
+    CloudDownload,
     GraduationCap,
     LayoutGrid,
     RotateCcw,
@@ -150,6 +151,19 @@ export default function TheoryHubScreen() {
                             onPress={() =>
                                 router.push({
                                     pathname: '/teoria/bledy',
+                                    params: { licenseCategory: code },
+                                })
+                            }
+                        />
+                        <TheoryEntryCard
+                            icon={CloudDownload}
+                            title="Nauka bez internetu"
+                            subtitle="Pobierz bazę pytań na telefon"
+                            disabled={!hasAccess}
+                            disabledHint="Dostępne po aktywacji subskrypcji"
+                            onPress={() =>
+                                router.push({
+                                    pathname: '/teoria/offline',
                                     params: { licenseCategory: code },
                                 })
                             }

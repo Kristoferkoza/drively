@@ -28,6 +28,7 @@ def published_release():
 
 
 def make_question(external_id, *, media_type="", media_bytes=0, is_active=True):
+    """media_bytes lands on the mobile variant: that is the copy clients fetch."""
     category, _ = LicenseCategory.objects.get_or_create(
         code="B", defaults={"name": "Kategoria B", "order": 6}
     )
@@ -41,7 +42,10 @@ def make_question(external_id, *, media_type="", media_bytes=0, is_active=True):
         is_active=is_active,
         media_type=media_type,
         media_url=f"/media/theory/questions/{external_id}.bin" if media_type else "",
-        media_bytes=media_bytes,
+        mobile_media_url=(
+            f"/media/theory/questions/{external_id}-mobile.bin" if media_type else ""
+        ),
+        mobile_media_bytes=media_bytes,
     )
     question.license_categories.add(category)
     QuestionOption.objects.create(question=question, key="YES", label="Tak", order=0)
