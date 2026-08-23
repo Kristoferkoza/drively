@@ -34,5 +34,16 @@ test("the starosta reports render and print", async ({ page }) => {
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: /Drukuj/ })).toBeHidden();
 
+  // QA-DESIGN-023: the annual report's last column used to clip at the A4
+  // printable width (688px after the 14mm @page margin) because the
+  // container's on-screen scroll has nothing to scroll on paper.
+  await page.setViewportSize({ width: 688, height: 1200 });
+  const lastColumn = page
+    .getByRole("columnheader", { name: "W tym przerwane" })
+    .first();
+  const box = await lastColumn.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x + box!.width).toBeLessThanOrEqual(688);
+
   expectNoPageErrors(telemetry);
 });

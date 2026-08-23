@@ -45,6 +45,20 @@ export const AUTHORITY_REPORT_PRINT_STYLES = `
     break-inside: avoid;
   }
 
+  /* The on-screen container scrolls a wide table horizontally (rule A2); a
+     sheet of paper has nothing to scroll, so that same overflow just clips
+     the last column with no mark that anything is missing (QA-DESIGN-023).
+     Printing gives the scroll up in favour of wrapping instead. */
+  [data-authority-report-root] [data-slot='table-container'] {
+    overflow-x: visible;
+  }
+
+  [data-authority-report-root] th,
+  [data-authority-report-root] td {
+    white-space: normal;
+    word-break: break-word;
+  }
+
   @page {
     margin: 14mm;
   }
