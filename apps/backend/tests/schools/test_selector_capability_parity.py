@@ -89,4 +89,4 @@ def test_dict_dashboard_selectors_gate_closed_without_capability():
     assert get_school_dashboard_reviews(None, empty) == empty_school_dashboard_reviews()
     assert get_school_dashboard_vehicles(None, empty)["allCount"] == 0
     assert get_school_dashboard_staff(None, empty)["totalCount"] == 0
-    assert get_school_dashboard_students(None, empty)["activeStudents"] == 0
+    assert get_school_dashboard_students(_Membership(empty))["activeStudents"] == 0

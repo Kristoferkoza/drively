@@ -3,19 +3,23 @@
 from django.db.models import F
 from django.utils import timezone
 
-from ...capabilities import (
-    can_manage_student_assignments,
-    has_any_capability,
-    has_capability,
-    permissions_have_capability,
-)
+from ...capabilities import can_manage_student_assignments, has_any_capability, has_capability
 from ...models import CourseEnrollment, CourseEnrollmentStatus
 from ...permissions import has_work_permission
-from ..students import get_school_waiting_instructor_enrollments
+from ..students import apply_student_scope, get_school_waiting_instructor_enrollments
 
 
-def get_school_dashboard_students(school, permissions):
-    if not permissions_have_capability(permissions, "students:view"):
+def get_school_dashboard_students(membership):
+    """The tile's numbers, narrowed the same way the module it links to is.
+
+    QA-DESIGN-027: this used to count every active enrollment in the school
+    regardless of who was asking, so an instructor's own tile named 91
+    students and the roster one click away named 3. ``apply_student_scope``
+    is the one ladder every reader of this list already climbs (KUR-01); an
+    owner or manager keeps the school-wide count, an instructor gets their
+    own, and the two screens finally agree.
+    """
+    if not has_capability(membership, "students:view"):
         return {
             "activeStudents": 0,
             "newStudentsThisMonth": 0,
@@ -24,9 +28,12 @@ def get_school_dashboard_students(school, permissions):
 
     today = timezone.localdate()
     month_start = today.replace(day=1)
-    active_courses = CourseEnrollment.objects.filter(
-        school=school,
-        status=CourseEnrollmentStatus.ACTIVE,
+    active_courses = apply_student_scope(
+        CourseEnrollment.objects.filter(
+            school=membership.school,
+            status=CourseEnrollmentStatus.ACTIVE,
+        ),
+        membership,
     )
     return {
         "activeStudents": active_courses.count(),

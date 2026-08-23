@@ -54,7 +54,7 @@ def build_school_dashboard_payload(membership):
             get_pending_instructor_assignment_proposals(membership),
         ),
         "announcements": get_school_dashboard_announcements(school),
-        "students": get_school_dashboard_students(school, permissions),
+        "students": get_school_dashboard_students(membership),
         "staff": get_school_dashboard_staff(school, permissions),
         "vehicles": get_school_dashboard_vehicles(school, permissions),
         "finances": get_school_dashboard_finances(school, permissions),

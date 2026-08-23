@@ -707,6 +707,54 @@ def test_school_dashboard_returns_instructor_today_lessons():
     assert response.data["pendingInstructorProposals"] == []
 
 
+def test_the_students_tile_matches_the_roster_it_links_to_for_an_instructor():
+    """QA-DESIGN-027: the tile on the school hub and the roster one click away
+    used to disagree, because the tile counted the whole school regardless of
+    who asked."""
+    instructor = create_user("tile-instructor@example.com")
+    other_student = create_user("tile-other-student@example.com")
+    my_student = create_user("tile-my-student@example.com")
+    school = create_school("OSK Kafel")
+    membership = create_membership(
+        instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    # Somebody else's active student: counts toward the school, not this
+    # instructor's own tile.
+    CourseEnrollment.objects.create(
+        user=other_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        instructor_name="",
+        started_at=timezone.localdate(),
+    )
+    CourseEnrollment.objects.create(
+        user=my_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=membership,
+        assigned_instructor_at=timezone.now(),
+        instructor_name="Ten Instruktor",
+        started_at=timezone.localdate(),
+    )
+
+    client = authenticated_client(instructor)
+
+    dashboard = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+    roster = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/")
+
+    assert dashboard.status_code == 200
+    assert roster.status_code == 200
+    assert dashboard.data["students"]["activeStudents"] == 1
+    assert dashboard.data["students"]["activeStudents"] == roster.data["totalCount"]
+
+
 def test_school_dashboard_requires_school_membership():
     user = create_user("dashboard-outside@example.com")
     school = create_school("OSK Dashboard Private")
