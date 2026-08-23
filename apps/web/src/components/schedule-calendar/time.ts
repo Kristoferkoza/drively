@@ -121,7 +121,9 @@ export const getScheduleCalendarResponsiveTimelineHeight = (
     viewportHeightPx: number,
 ): number =>
     Math.max(
-        viewportHeightPx - topOffsetPx - SCHEDULE_CALENDAR_TIMELINE_BOTTOM_MARGIN_PX,
+        viewportHeightPx -
+            topOffsetPx -
+            SCHEDULE_CALENDAR_TIMELINE_BOTTOM_MARGIN_PX,
         SCHEDULE_CALENDAR_MIN_TIMELINE_HEIGHT_PX,
     );
 
