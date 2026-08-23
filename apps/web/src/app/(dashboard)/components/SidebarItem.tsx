@@ -49,7 +49,7 @@ export const SidebarItem = ({
                     for attention. It rides the icon instead. */}
                 {collapsed && badge ? (
                     <span className="bg-primary text-primary-foreground absolute -top-1.5 -right-2 rounded-full px-1 text-[10px] leading-4 font-bold tabular-nums">
-                        {badge > 9 ? '9+' : badge}
+                        {badge}
                         <span className="sr-only">
                             {' '}
                             {pluralizePl(badge, {
@@ -68,7 +68,7 @@ export const SidebarItem = ({
 
             {badge && !collapsed ? (
                 <Badge variant="primary" className="rounded-md tabular-nums">
-                    {badge > 99 ? '99+' : badge}
+                    {badge}
                 </Badge>
             ) : null}
         </Link>

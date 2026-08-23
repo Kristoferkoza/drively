@@ -110,9 +110,7 @@ export const BottomNavOverflowSheet = ({
                                                         variant="primary"
                                                         className="tabular-nums"
                                                     >
-                                                        {itemBadgeValue > 99
-                                                            ? '99+'
-                                                            : itemBadgeValue}
+                                                        {itemBadgeValue}
                                                     </Badge>
                                                 ) : null}
                                             </Link>

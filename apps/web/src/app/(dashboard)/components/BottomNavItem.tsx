@@ -39,7 +39,7 @@ export const BottomNavItem = ({
                     showIcon={false}
                     className="absolute -top-2 -right-2 min-w-4 px-1 text-center tabular-nums"
                 >
-                    {badge > 99 ? '99+' : badge}
+                    {badge}
                     <span className="sr-only">
                         {' '}
                         {pluralizePl(badge, {

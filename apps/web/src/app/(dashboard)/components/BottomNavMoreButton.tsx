@@ -42,7 +42,7 @@ export const BottomNavMoreButton = forwardRef<
                     showIcon={false}
                     className="text-xxs absolute -top-2 -right-2 min-w-4 rounded-full px-1 text-center text-white"
                 >
-                    {badge > 99 ? '99+' : badge}
+                    {badge}
                 </Badge>
             ) : null}
         </div>
