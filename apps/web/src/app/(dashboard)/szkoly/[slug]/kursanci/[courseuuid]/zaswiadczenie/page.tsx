@@ -1,6 +1,9 @@
-import { notFound } from 'next/navigation';
+import Link from 'next/link';
+
+import { AlertCircle } from 'lucide-react';
 
 import { PrintPageActions } from '@/components/PrintPageActions';
+import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -39,8 +42,15 @@ const SchoolCompletionCertificatePage = async ({
         );
     }
 
-    // 404 also covers "not issued yet": there is no unsigned preview, because a
-    // sheet that looks like a certificate is one to whoever receives it.
+    // No unsigned preview (QA-DESIGN-024): a sheet that looks like a
+    // certificate is one to whoever receives it. A 404 here means the
+    // manager has not issued it yet, not that the address is wrong, so it
+    // gets its own message and a way back, the same pattern as the sibling
+    // `dokumentacja/wydruk` print routes.
+    const backHref = schoolRoutes.student.format({
+        schoolSlug: slug,
+        courseUuid: courseuuid,
+    });
     const certificate = await query(
         schoolsApiPaths.membershipStudentCompletionCertificateDocument.format({
             schoolSlug: slug,
@@ -49,7 +59,30 @@ const SchoolCompletionCertificatePage = async ({
         rawCompletionCertificateDocumentSchema,
         { nullableStatuses: [401, 403, 404] },
     );
-    if (!certificate) notFound();
+    if (!certificate) {
+        return (
+            <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+                <div
+                    role="alert"
+                    className="text-danger-text rounded-md border border-red-600/30 bg-red-600/10 p-4 text-sm"
+                >
+                    <div className="flex items-start gap-2">
+                        <AlertCircle
+                            className="mt-0.5 size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <p>
+                            Zaświadczenie dla tego kursu nie zostało jeszcze
+                            wydane.
+                        </p>
+                    </div>
+                </div>
+                <Button asChild variant="outline">
+                    <Link href={backHref}>Wróć do kursanta</Link>
+                </Button>
+            </main>
+        );
+    }
 
     return (
         <main className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
