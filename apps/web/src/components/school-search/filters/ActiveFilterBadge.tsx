@@ -6,7 +6,7 @@ export const ActiveFilterBadge = ({
     label,
     onRemove,
 }: Omit<ActiveFilterChip, 'key'>) => (
-    <span className="border-primary/20 bg-primary/10 text-primary-text inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs">
+    <span className="border-primary/20 bg-primary/10 text-info-text inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs">
         <span className="truncate">{label}</span>
         <button
             type="button"
