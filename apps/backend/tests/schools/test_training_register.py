@@ -28,6 +28,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from apps.schools.services.training_register import _pkk_number
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -215,3 +216,23 @@ def test_the_register_never_reaches_across_schools():
 
     assert response.status_code == 200
     assert [entry["fullName"] for entry in response.data["entries"]] == ["Anna Kursantka f"]
+
+
+def test_an_entry_whose_profile_is_out_of_rls_scope_prints_a_blank_pkk_column():
+    """QA-DESIGN-022: a profile the reader may not see must not 500 the register.
+
+    The RLS-secured descriptor answers `DoesNotExist`, not a missing attribute,
+    for a closed or suspended course whose candidate profile fell out of scope.
+    """
+
+    class OutOfScopeRequirements:
+        candidate_profile_id = 4321
+
+        @property
+        def candidate_profile(self):
+            raise CandidateProfile.DoesNotExist
+
+    class Enrollment:
+        requirement_status = OutOfScopeRequirements()
+
+    assert _pkk_number(Enrollment()) == ""

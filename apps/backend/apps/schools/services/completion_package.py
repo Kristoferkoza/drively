@@ -23,6 +23,19 @@ from ..models import (
     TheoryAttendance,
     TrainingCompletionCertificate,
 )
+from .candidate_profile import read_for as read_candidate_profile
+
+
+def _pkk_returned_at(enrollment):
+    """When the profile came back, or ``None``. Read from the profile that owns it.
+
+    A profile out of the reader's RLS scope answers `DoesNotExist`, not a
+    missing attribute (QA-DESIGN-022): the unguarded descriptor read that
+    idiom implies had already 500'd the whole package on one course out of 97.
+    """
+    requirements = getattr(enrollment, "requirement_status", None)
+    profile = read_candidate_profile(requirements)
+    return profile.released_at if profile else None
 
 
 def _document(key, title, *, available, reason="", route=""):
@@ -67,10 +80,7 @@ def build_completion_package(enrollment, membership) -> dict:
     # L26-FRM-02: the profile has to go back to the starostwo once training
     # ends. It is not a document the product prints, it is a thing the office
     # physically returns, and the package is where that is remembered.
-    requirements = getattr(enrollment, "requirement_status", None)
-    # When the profile came back is a state of the profile, not of the course.
-    profile = getattr(requirements, "candidate_profile", None)
-    returned_at = profile.released_at if profile else None
+    returned_at = _pkk_returned_at(enrollment)
     documents.append(
         _document(
             "pkkReturn",

@@ -24,6 +24,7 @@ have to protect for ten years.
 from ..models import CourseClosureReason
 from ..presenters.users import get_user_display_name
 from ..selectors.theory import get_theory_attendance_summary
+from .candidate_profile import read_for as read_candidate_profile
 from .print_templates import working_layout_label
 
 REGISTER_VERSION = working_layout_label("książka ewidencji osób szkolonych")
@@ -43,7 +44,7 @@ def _pkk_number(enrollment) -> str:
     that may still be waiting for the office.
     """
     requirements = getattr(enrollment, "requirement_status", None)
-    profile = getattr(requirements, "candidate_profile", None)
+    profile = read_candidate_profile(requirements)
 
     return profile.pkk_number if profile else ""
 

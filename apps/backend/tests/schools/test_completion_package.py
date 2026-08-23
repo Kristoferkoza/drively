@@ -21,6 +21,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from apps.schools.services.completion_package import _pkk_returned_at
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -151,3 +152,19 @@ def test_a_returned_pkk_is_marked_done():
 
     entry = next(item for item in response.data["documents"] if item["key"] == "pkkReturn")
     assert entry["available"] is True
+
+
+def test_a_pkk_out_of_the_readers_rls_scope_reads_as_not_yet_returned():
+    """QA-DESIGN-022: 1 of 97 courses 500'd the whole package for this reason."""
+
+    class OutOfScopeRequirements:
+        candidate_profile_id = 4321
+
+        @property
+        def candidate_profile(self):
+            raise CandidateProfile.DoesNotExist
+
+    class Enrollment:
+        requirement_status = OutOfScopeRequirements()
+
+    assert _pkk_returned_at(Enrollment()) is None
