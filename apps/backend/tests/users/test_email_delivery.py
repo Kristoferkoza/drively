@@ -22,12 +22,14 @@ from apps.users.services.email_delivery import (
     DeliveryOutcome,
     DisabledEmailAdapter,
     EmailAdapter,
+    EmailDeliveryError,
     ResendEmailAdapter,
     SmtpEmailAdapter,
     delivery_attempts,
     get_email_adapter,
     is_retryable_status,
     process_pending_email_deliveries,
+    send_account_email,
 )
 from tests.helpers.schools import create_user
 
@@ -140,6 +142,21 @@ def test_demo_addresses_are_never_actually_e_mailed():
     assert counts["skipped"] == 1
     assert delivery.status == UserNotificationDeliveryStatus.SKIPPED
     assert "demonstracyjnych" in delivery.error_message
+
+
+def test_account_mail_is_blocked_for_demo_addresses_too(monkeypatch):
+    """The guard is a property of the module, not of the queue road alone (QA-MAIL-001)."""
+
+    def _adapter_must_not_be_reached(**kwargs):
+        raise AssertionError("get_email_adapter was reached for a blocked recipient")
+
+    monkeypatch.setattr(
+        "apps.users.services.email_delivery.get_email_adapter",
+        _adapter_must_not_be_reached,
+    )
+
+    with pytest.raises(EmailDeliveryError, match="demonstracyjnych"):
+        send_account_email(to="student@drively.com", subject="Reset hasła", body="tresc")
 
 
 def test_a_rejected_message_explains_what_to_check():

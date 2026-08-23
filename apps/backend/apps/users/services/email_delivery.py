@@ -298,8 +298,13 @@ def send_account_email(*, to: str, subject: str, body: str, html: str = "") -> N
 
     The notification queue can afford ``skipped``: nobody is blocked by a
     reminder that was not sent. An address verification link is the account, so
-    every non-delivery here is an error the caller has to answer for.
+    every non-delivery here is an error the caller has to answer for, including
+    a blocked demo-domain recipient: the guard applies to every road out of the
+    product, not only the queue.
     """
+    if is_blocked_recipient(to):
+        raise EmailDeliveryError("Adres należy do danych demonstracyjnych, nie wysyłamy.")
+
     outcome = get_email_adapter(sender=getattr(settings, "DEFAULT_FROM_EMAIL", "")).send(
         to=to,
         subject=subject,
