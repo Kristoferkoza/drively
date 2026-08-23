@@ -126,6 +126,10 @@ export const lessonScheduleSchema = z
             })
             .default(''),
         requiresStudentConfirmation: booleanFormSchema,
+        // QA-WEB-001: set once the office confirms the "add a one-off
+        // availability and proceed anyway" recovery the calendar's
+        // drag-to-reschedule flow already offers.
+        extendAvailability: booleanFormSchema,
     })
     .superRefine((value, ctx) => {
         if (buildLessonDateTimeRange(value)) return;

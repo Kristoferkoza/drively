@@ -17,7 +17,10 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError, ValidationError as DRFValidationError
 
 from apps.schools.models import DrivingLessonStatus, InstructorAvailabilitySlot
-from apps.schools.services.lesson_mutations import reschedule_school_driving_lesson
+from apps.schools.services.lesson_mutations import (
+    create_school_driving_lesson,
+    reschedule_school_driving_lesson,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -226,3 +229,62 @@ def test_reschedule_outside_availability_extend_and_confirm_combine(
     )
 
     assert new_lesson.status == DrivingLessonStatus.PROPOSED
+
+
+# ---------------------------------------------------------------------------
+# extendAvailability remedy on lesson creation, not just reschedule (QA-WEB-001)
+# ---------------------------------------------------------------------------
+
+
+def _create_payload(enrollment, instructor_membership, vehicle, starts_at, ends_at, **extra):
+    return {
+        "enrollmentUuid": str(enrollment.uuid),
+        "instructorUuid": str(instructor_membership.user.uuid),
+        "vehicleUuid": str(vehicle.uuid),
+        "category": "B",
+        "startsAt": starts_at,
+        "endsAt": ends_at,
+        **extra,
+    }
+
+
+def test_create_outside_availability_raises_detectable_error(
+    staff_membership, enrollment, vehicle, outside_availability_range
+):
+    starts_at, ends_at = outside_availability_range
+
+    with pytest.raises(DRFValidationError) as exc:
+        create_school_driving_lesson(
+            membership=staff_membership,
+            data=_create_payload(enrollment, staff_membership, vehicle, starts_at, ends_at),
+        )
+
+    assert "availability" in exc.value.detail
+    assert exc.value.detail["availability"][0] == "outside_instructor_availability"
+
+
+def test_create_outside_availability_with_extend_flag_creates_slot(
+    staff_membership, enrollment, vehicle, outside_availability_range
+):
+    starts_at, ends_at = outside_availability_range
+
+    lesson = create_school_driving_lesson(
+        membership=staff_membership,
+        data=_create_payload(
+            enrollment,
+            staff_membership,
+            vehicle,
+            starts_at,
+            ends_at,
+            extendAvailability=True,
+        ),
+    )
+
+    local_start = timezone.localtime(starts_at)
+    assert InstructorAvailabilitySlot.objects.filter(
+        school=staff_membership.school,
+        instructor=staff_membership,
+        date=local_start.date(),
+        is_available=True,
+    ).exists()
+    assert lesson.starts_at == starts_at

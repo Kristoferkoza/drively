@@ -185,5 +185,6 @@ export const getDefaultLessonScheduleValues = (
         startLocation: lesson?.startLocation ?? '',
         startLocationNote: lesson?.startLocationNote ?? '',
         requiresStudentConfirmation: false,
+        extendAvailability: false,
     };
 };

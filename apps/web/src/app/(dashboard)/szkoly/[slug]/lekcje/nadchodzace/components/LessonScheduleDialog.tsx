@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { CalendarPlus, Edit } from 'lucide-react';
 
+import { NoticeBox } from '@/components/NoticeBox';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -15,6 +16,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import { Spinner } from '@/components/ui/spinner';
 
 import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
 import { useDialogFormReset } from '@/hooks/useDialogFormReset';
@@ -108,6 +110,15 @@ export const LessonScheduleDialog = ({
     const requiresStudentConfirmation =
         form.watch('requiresStudentConfirmation') === true;
 
+    // QA-WEB-001: the backend already offers a recovery for this rejection on
+    // the calendar's drag-to-reschedule flow (a one-off availability
+    // exception); this dialog gets the same choice instead of a dead end.
+    const needsAvailability = state.needsAvailability === true;
+    const confirmExtendAvailability = () => {
+        form.setValue('extendAvailability', true);
+        void handleSubmit();
+    };
+
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -150,19 +161,44 @@ export const LessonScheduleDialog = ({
                             lesson={lesson}
                         >
                             {({ canSubmit }) => (
-                                <DialogFooter>
-                                    <Button
-                                        type="submit"
-                                        disabled={!canSubmit}
-                                        loading={pending}
-                                    >
-                                        {lesson
-                                            ? 'Zmień termin'
-                                            : requiresStudentConfirmation
-                                              ? 'Wyślij propozycję'
-                                              : 'Zaplanuj'}
-                                    </Button>
-                                </DialogFooter>
+                                <>
+                                    {needsAvailability && (
+                                        <NoticeBox
+                                            variant="warning"
+                                            size="sm"
+                                            title="Termin poza dostępnością instruktora"
+                                            description={`Ten termin wykracza poza dostępność instruktora. Dodać tu jednorazową dostępność i mimo to ${lesson ? 'przenieść' : 'zaplanować'} jazdę?`}
+                                        />
+                                    )}
+                                    <DialogFooter>
+                                        {needsAvailability && (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                disabled={!canSubmit || pending}
+                                                onClick={
+                                                    confirmExtendAvailability
+                                                }
+                                            >
+                                                {pending && <Spinner />}
+                                                {lesson
+                                                    ? 'Dodaj dostępność i przenieś'
+                                                    : 'Dodaj dostępność i zaplanuj'}
+                                            </Button>
+                                        )}
+                                        <Button
+                                            type="submit"
+                                            disabled={!canSubmit}
+                                            loading={pending}
+                                        >
+                                            {lesson
+                                                ? 'Zmień termin'
+                                                : requiresStudentConfirmation
+                                                  ? 'Wyślij propozycję'
+                                                  : 'Zaplanuj'}
+                                        </Button>
+                                    </DialogFooter>
+                                </>
                             )}
                         </LessonScheduleFields>
                     </form>

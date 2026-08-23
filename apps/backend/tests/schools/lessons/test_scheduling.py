@@ -75,8 +75,11 @@ def test_school_lesson_schedule_blocks_instructor_vacation():
         format="json",
     )
 
+    # QA-WEB-001: a structured, detectable error (not a plain string) so the
+    # client can offer the same "add availability and proceed" recovery the
+    # calendar's drag-to-reschedule flow already has.
     assert response.status_code == 400
-    assert response.data[0] == "Termin lekcji jest poza dostępnością instruktora."
+    assert response.data["availability"][0] == "outside_instructor_availability"
 
 
 def test_school_lesson_can_be_scheduled_by_manager():

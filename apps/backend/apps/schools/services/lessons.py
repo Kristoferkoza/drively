@@ -31,7 +31,7 @@ from ..models import (
 )
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
-from .availability import is_lesson_within_availability
+from .availability import create_availability_date_exception, is_lesson_within_availability
 from .course_closure import assert_enrollment_open
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .readiness.payload import format_hours_pl
@@ -599,7 +599,25 @@ def resolve_scheduled_lesson_payload(
     )
 
     if not is_lesson_within_availability(school, instructor, starts_at, ends_at):
-        raise ValidationError("Termin lekcji jest poza dostępnością instruktora.")
+        # QA-WEB-001: the same recovery the drag-to-reschedule calendar already
+        # offers (create the one-off exception and proceed) instead of a dead
+        # end, shared by every caller of this function, not just reschedule.
+        if data.get("extendAvailability", False):
+            local_start = timezone.localtime(starts_at)
+            local_end = timezone.localtime(ends_at)
+            create_availability_date_exception(
+                school,
+                instructor,
+                {
+                    "date": local_start.date(),
+                    "starts_at": local_start.time(),
+                    "ends_at": local_end.time(),
+                    "is_available": True,
+                    "note": "Dostępność dodana przy zapisie jazdy.",
+                },
+            )
+        else:
+            raise ValidationError({"availability": ["outside_instructor_availability"]})
 
     conflict_errors = get_lesson_conflict_errors(
         school=school,
