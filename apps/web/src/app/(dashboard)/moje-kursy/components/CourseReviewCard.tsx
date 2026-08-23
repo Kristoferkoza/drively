@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { MessageSquareText, Save } from 'lucide-react';
@@ -11,6 +12,16 @@ import {
 } from '@/components/form-fields';
 import { ReviewStars } from '@/components/reviews/ReviewStars';
 import { ReviewStatusBadge } from '@/components/status';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -69,16 +80,19 @@ export const CourseReviewCard = ({
     createReviewAction,
 }: CourseReviewCardProps) => {
     const router = useRouter();
+    const [confirmOpen, setConfirmOpen] = useState(false);
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: createReviewAction,
             schema: createMyCourseReviewSchema,
             defaultFormValues: {
-                rating: '5',
+                rating: '',
                 comment: '',
             },
         });
     const eligible = canCreateReview(course);
+    const ratingValue = form.watch('rating');
+    const commentValue = form.watch('comment');
 
     useFormStateToast(state, {
         onSuccess: () => {
@@ -86,6 +100,20 @@ export const CourseReviewCard = ({
             router.refresh();
         },
     });
+
+    // The publish button never submits directly (K6: an irreversible action
+    // confirms and names its effect). It validates first, so an unselected
+    // rating still surfaces the field's own error instead of opening a
+    // confirmation for a review that can't be sent.
+    const requestPublish = async () => {
+        const valid = await form.trigger();
+        if (valid) setConfirmOpen(true);
+    };
+
+    const confirmPublish = () => {
+        setConfirmOpen(false);
+        void handleSubmit();
+    };
 
     return (
         <Card>
@@ -132,10 +160,11 @@ export const CourseReviewCard = ({
                             />
 
                             <Button
-                                type="submit"
+                                type="button"
                                 size="sm"
                                 icon={Save}
                                 loading={pending}
+                                onClick={requestPublish}
                             >
                                 Dodaj opinię
                             </Button>
@@ -148,6 +177,39 @@ export const CourseReviewCard = ({
                     </p>
                 )}
             </CardContent>
+
+            <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Opublikować opinię?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Opinia trafi od razu na publiczny profil szkoły. Z
+                            tego ekranu nie da się jej ani poprawić, ani
+                            wycofać.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+
+                    <div className="bg-muted/40 space-y-2 rounded-md p-4">
+                        <div className="flex items-center gap-2">
+                            <ReviewStars rating={Number(ratingValue) || 0} />
+                            <span className="text-sm font-bold">
+                                {ratingValue || '-'}/5
+                            </span>
+                        </div>
+                        <p className="text-muted-foreground text-sm leading-relaxed">
+                            {commentValue?.trim() ||
+                                'Opinia zostanie dodana bez komentarza.'}
+                        </p>
+                    </div>
+
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
+                        <AlertDialogAction onClick={confirmPublish}>
+                            Opublikuj opinię
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </Card>
     );
 };

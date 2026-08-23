@@ -133,9 +133,15 @@ export const createMyCourseStateExamSchema = z
         scheduledAt: buildScheduledAt(scheduledDate, scheduledTime),
     }));
 
+const RATING_VALUES = ['1', '2', '3', '4', '5'];
+
 export const createMyCourseReviewSchema = z.object({
+    // A plain string input (not z.enum) so an unselected default ('') is a
+    // valid form value to start from, not a type error - the star input
+    // itself decides what "unselected" looks like.
     rating: z
-        .enum(['1', '2', '3', '4', '5'], {
+        .string()
+        .refine((value) => RATING_VALUES.includes(value), {
             error: 'Wybierz ocenę od 1 do 5.',
         })
         .transform(Number),

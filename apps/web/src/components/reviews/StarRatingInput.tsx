@@ -94,7 +94,11 @@ export const StarRatingInput = ({
             {...props}
             ref={ref}
             name={name}
-            value={value === null ? undefined : String(value)}
+            // A defined string every render, even unselected ('' matches no
+            // Radio's own value): passing undefined here on some renders and
+            // a string on others flips RadioGroup between uncontrolled and
+            // controlled, which React warns about and Radix does not undo.
+            value={value === null ? '' : String(value)}
             disabled={disabled}
             className={cn('flex items-center gap-1', className)}
             onBlur={onBlur}
