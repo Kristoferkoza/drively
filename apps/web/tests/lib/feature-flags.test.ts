@@ -54,11 +54,19 @@ describe('isModuleEnabled (premium module)', () => {
         }
     });
 
-    it('defaults to enabled and disables on a falsey value', () => {
+    it('defaults to disabled and enables on a truthy value (QA-DOCS-003)', () => {
         delete process.env[PREMIUM_ENV_VAR];
+        assert.equal(isModuleEnabled('premium'), false);
+
+        process.env[PREMIUM_ENV_VAR] = 'true';
         assert.equal(isModuleEnabled('premium'), true);
 
-        process.env[PREMIUM_ENV_VAR] = 'off';
+        process.env[PREMIUM_ENV_VAR] = '1';
+        assert.equal(isModuleEnabled('premium'), true);
+    });
+
+    it('stays disabled on an unrecognized value', () => {
+        process.env[PREMIUM_ENV_VAR] = 'yes';
         assert.equal(isModuleEnabled('premium'), false);
     });
 });

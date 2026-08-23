@@ -1,17 +1,21 @@
 # Platnosci
 
 Drively laczy wszystkie platnosci w jednym checkoucie: zapis na kurs, uslugi
-dodatkowe szkoly, subskrypcje teorii, Drively Premium i platne materialy w
-Strefie kierowcy. Uzytkownik placi, dostaje status platnosci i dostep do tego,
-co kupil, a szkola rozlicza swoja czesc w panelu finansow.
+dodatkowe szkoly, subskrypcje teorii i platne materialy w Strefie kierowcy.
+Uzytkownik placi, dostaje status platnosci i dostep do tego, co kupil, a
+szkola rozlicza swoja czesc w panelu finansow.
 
 ## Co mozna kupic
 
 - **Zapis na kurs** - jednorazowa platnosc za kurs w wybranej szkole.
 - **Uslugi dodatkowe szkoly** - np. jazdy doszkalajace, badanie lekarskie, wynajem auta na egzamin; mozna je kupic razem z kursem albo samodzielnie.
 - **Subskrypcja teorii** - dostep do modulu teorii na wybrany okres.
-- **Drively Premium** - subskrypcja obejmujaca teorie i materialy edukacyjne Drively.
 - **Platne materialy w Strefie kierowcy** - jednorazowy, dozywotni dostep do konkretnego materialu.
+
+Drively Premium (subskrypcja obejmujaca teorie i materialy edukacyjne Drively)
+jest w katalogu platnosci, ale odroczona zgodnie z `PRODUCT.md` par.9: strona
+Cennik pokazuje ja tylko wtedy, gdy wdrozenie jawnie ustawi
+`NEXT_PUBLIC_FEATURE_PREMIUM` na wlaczone, co nie jest wartoscia domyslna.
 
 ## Jak przebiega platnosc
 
@@ -42,11 +46,12 @@ Uslugi samodzielne dzialaja jak koszyk: uzytkownik zaznacza uslugi i ilosci,
 widzi sume i placi jedna platnoscia. Zalogowany kursant szkoly moze dostac
 nizsza cene kursanta.
 
-## Cennik teorii i Premium
+## Cennik teorii
 
-Plany teorii i Premium sa na wspolnej stronie **Cennik**. Uzytkownik widzi, czy
-ma juz aktywny dostep, wybiera plan klikniciem w karte i placi z jednym panelem
-zgod i kodu promocyjnego.
+Plany teorii sa na stronie **Cennik**. Uzytkownik widzi, czy ma juz aktywny
+dostep, wybiera plan klikniciem w karte i placi z jednym panelem zgod i kodu
+promocyjnego. Gdy Premium jest wlaczone (patrz „Co mozna kupic" wyzej), ta sama
+strona dolacza jego plany.
 
 Plany teorii:
 
@@ -55,13 +60,10 @@ Plany teorii:
 - 3 miesiace - 30 PLN,
 - rok - 75 PLN.
 
-Premium ma plan miesieczny i roczny i obejmuje teorie oraz materialy edukacyjne
-nalezace do Drively.
-
 W module teorii darmowy uzytkownik moze zrobic jedno podejscie do egzaminu
 probnego dziennie. Pytania w kategoriach, quizy, szybka powtorka i praca nad
-bledami wymagaja aktywnego dostepu do teorii albo Premium; bez niego uzytkownik
-widzi zachete do cennika.
+bledami wymagaja aktywnego dostepu do teorii (albo do Premium, gdy jest
+wlaczone); bez niego uzytkownik widzi zachete do cennika.
 
 ## Status platnosci
 
@@ -88,7 +90,7 @@ szkoly i obslugi.
 Sa dwa rodzaje kodow:
 
 - **Kod przy checkoucie** - obniza cene procentowo, kwotowo albo do 0 PLN. Przed platnoscia uzytkownik moze sprawdzic kod i zobaczyc kwote przed rabatem, rabat, kwote koncowa oraz warunki kampanii (minimalna kwota, produkt, plan, waznosc, limity uzyc). Sprawdzenie kodu nie rezerwuje jego uzycia.
-- **Samodzielny kod bonusowy** - wpisywany w profilu platnosci, nie tworzy platnosci, tylko nadaje dostep promocyjny, np. kilka dni Premium.
+- **Samodzielny kod bonusowy** - wpisywany w profilu platnosci, nie tworzy platnosci, tylko nadaje dostep promocyjny, np. kilka dni teorii.
 
 Kod moze tez dac bonus po zakupie - np. przy zapisie na kurs nie obniza ceny, ale
 po udanej platnosci dodaje bonusowy dostep, taki jak tydzien teorii. Rabat zawsze
@@ -117,8 +119,8 @@ fakture albo inna sprawe do obslugi. Podaje temat, opis i ewentualnie kwote.
 
 ## Subskrypcje
 
-Subskrypcje teorii i Premium widac w profilu platnosci. Uzytkownik moze anulowac
-odnowienie - wtedy:
+Subskrypcje teorii (i Premium, gdy jest wlaczone) widac w profilu platnosci.
+Uzytkownik moze anulowac odnowienie - wtedy:
 
 - dostep zostaje aktywny do konca oplaconego okresu,
 - nie ma automatycznego zwrotu (UI wyraznie to komunikuje),
@@ -133,7 +135,7 @@ W zakladce **Profil > Platnosci** uzytkownik ma w jednym miejscu:
 
 - historie platnosci ze statusem zamowienia, kodem promocyjnym, rabatem i numerami dokumentow sprzedazy,
 - aktywne i historyczne dostepy z przyjazna etykieta zrodla (zakup, promocja, obsluga klienta albo reczne nadanie) i powodem,
-- subskrypcje teorii i Premium z data konca okresu i stanem anulowania odnowienia,
+- subskrypcje teorii (i Premium, gdy jest wlaczone) z data konca okresu i stanem anulowania odnowienia,
 - formularz samodzielnego wpisania kodu bonusowego,
 - liste wykorzystanych kodow promocyjnych.
 

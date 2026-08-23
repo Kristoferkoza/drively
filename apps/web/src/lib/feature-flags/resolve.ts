@@ -1,13 +1,20 @@
 export type ModuleId = 'driverZone' | 'premium';
 
 const DISABLED_VALUES = new Set(['0', 'false', 'off']);
+const ENABLED_VALUES = new Set(['1', 'true', 'on']);
 
 // Every registered module defaults to enabled, so registering one never changes
 // current behavior until someone explicitly sets its variable to a disabled
 // value.
-const isEnabled = (rawValue: string | undefined): boolean =>
+const isEnabledByDefault = (rawValue: string | undefined): boolean =>
     rawValue === undefined ||
     !DISABLED_VALUES.has(rawValue.trim().toLowerCase());
+
+// Premium stays deferred (PRODUCT.md par.9, QA-DOCS-003): unlike the other
+// modules, an unset variable must not put a paid surface live by accident, so
+// only an explicit enabling value turns it on.
+const isDisabledByDefault = (rawValue: string | undefined): boolean =>
+    rawValue !== undefined && ENABLED_VALUES.has(rawValue.trim().toLowerCase());
 
 /**
  * Module-visibility flag resolution.
@@ -25,8 +32,10 @@ const isEnabled = (rawValue: string | undefined): boolean =>
 export const isModuleEnabled = (moduleId: ModuleId): boolean => {
     switch (moduleId) {
         case 'driverZone':
-            return isEnabled(process.env.NEXT_PUBLIC_FEATURE_DRIVER_ZONE);
+            return isEnabledByDefault(
+                process.env.NEXT_PUBLIC_FEATURE_DRIVER_ZONE,
+            );
         case 'premium':
-            return isEnabled(process.env.NEXT_PUBLIC_FEATURE_PREMIUM);
+            return isDisabledByDefault(process.env.NEXT_PUBLIC_FEATURE_PREMIUM);
     }
 };

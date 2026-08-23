@@ -222,12 +222,14 @@ container image sets nothing, so it builds without one.
 `apps/web` reads module-visibility feature flags from `NEXT_PUBLIC_*`
 variables so the browser bundle can resolve them; see
 `src/lib/feature-flags` and `docs/development/architecture.md` for the
-mechanism. Every flag defaults to enabled when unset.
+mechanism. Every flag defaults to enabled when unset, except `premium`
+(QA-DOCS-003): Premium stays deferred per `PRODUCT.md` par.9, so it needs an
+explicit opt-in rather than an explicit opt-out.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | enabled (unset) | When `false`/`0`/`off`, scopes the Strefa kierowcy module to the learner journey ("Droga do prawa jazdy") and approved materials; the rest (hub, aktualności, the editorial queue) is hidden in the nav and via direct URL (`src/proxy.ts`). |
-| `NEXT_PUBLIC_FEATURE_PREMIUM` | enabled (unset) | When `false`/`0`/`off`, hides the Drively Premium purchase surfaces (cennik section + the "Zobacz Drively Premium" CTA). Existing subscriptions and payment history stay visible; backend catalog and checkout are unchanged. |
+| `NEXT_PUBLIC_FEATURE_PREMIUM` | disabled (unset) | When `true`/`1`/`on`, shows the Drively Premium purchase surfaces (cennik section + the "Zobacz Drively Premium" CTA). Unset or any other value hides them; backend catalog and checkout are unchanged either way. |
 
 ## Environment file rules
 

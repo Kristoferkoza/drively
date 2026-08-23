@@ -263,9 +263,12 @@ is hidden. Both enforcement points read `isModuleEnabled('driverZone')`:
 This is demo/pilot visibility, not tenant isolation; models and migrations are
 untouched (`PRODUCT.md:157-158`).
 
-`premium` is the second registered module: setting `NEXT_PUBLIC_FEATURE_PREMIUM`
-off hides the Drively Premium purchase surfaces (the cennik section and the
-theory-access CTA), web-only, the backend catalog and checkout stay unchanged.
+`premium` is the second registered module, and the one exception to "every
+flag defaults to enabled": Premium stays deferred (`PRODUCT.md` par.9,
+QA-DOCS-003), so `NEXT_PUBLIC_FEATURE_PREMIUM` defaults to disabled and needs
+an explicit `true`/`1`/`on` to show the Drively Premium purchase surfaces (the
+cennik section and the theory-access CTA), web-only, the backend catalog and
+checkout stay unchanged.
 
 The registry in `src/lib/feature-flags/constants.ts` (`MODULE_FLAGS`), together
 with the env-var table in `docs/development/environment.md`, is the source of
