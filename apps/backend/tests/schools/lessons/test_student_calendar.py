@@ -120,6 +120,9 @@ def test_my_course_calendar_returns_lessons_and_bookable_slots():
     assert lesson_event["title"] == "Twoja jazda"
     assert lesson_event["isOwnLesson"] is True
     assert lesson_event["isBlocking"] is True
+    assert lesson_event["status"] == "scheduled"
+    assert lesson_event["statusLabel"] == "Zaplanowana i potwierdzona"
+    assert lesson_event["tone"] == "primary"
 
     [slot_event] = _events_by_type(response, "bookable_slot")
     assert slot_event["bookableSlotUuid"] == str(bookable_slot.uuid)
@@ -128,6 +131,45 @@ def test_my_course_calendar_returns_lessons_and_bookable_slots():
     assert slot_event["durationMinutes"] == 90
     assert slot_event["canReserve"] is True
     assert slot_event["isBlocking"] is False
+
+
+def test_my_course_calendar_marks_past_unclosed_lesson_as_awaiting_school_confirmation():
+    # QA-WEB-014: a SCHEDULED lesson whose slot already passed without the
+    # school closing it is not "scheduled and confirmed" anymore, that label
+    # describes a future the calendar no longer has.
+    student, _school, enrollment, instructor, vehicle, category, _bookable_slot = (
+        _create_student_calendar_fixture()
+    )
+    past_start = timezone.now() - timedelta(days=2)
+    past_end = past_start + timedelta(hours=1, minutes=30)
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=enrollment.school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=past_start,
+        ends_at=past_end,
+        practice_units=1.5,
+    )
+
+    client = authenticated_client(student)
+    response = client.get(
+        _calendar_url(enrollment),
+        {
+            "dateFrom": (timezone.localdate() - timedelta(days=3)).isoformat(),
+            "dateTo": timezone.localdate().isoformat(),
+        },
+    )
+
+    assert response.status_code == 200
+    [lesson_event] = _events_by_type(response, "lesson")
+    assert lesson_event["status"] == "awaiting_school_confirmation"
+    assert lesson_event["statusLabel"] == "Czeka na potwierdzenie szkoły"
+    assert lesson_event["tone"] == "warning"
+    # Still occupies the learner's plan; only the label changed.
+    assert lesson_event["isBlocking"] is True
 
 
 def test_my_course_calendar_hides_inactive_bookable_slots():

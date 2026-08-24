@@ -245,6 +245,55 @@ def test_cancelled_instructor_lesson_excluded():
     ), "Cancelled instructor lesson must be excluded from user calendar"
 
 
+def test_aggregate_calendar_marks_past_unclosed_student_lesson_awaiting_school_confirmation():
+    # QA-WEB-014: the aggregate `/kalendarz` route is what a learner reads to
+    # ask "does this drive still count", so it must carry the same
+    # awaiting-school-confirmation label the per-course calendar does, not the
+    # future-tense "Zaplanowana i potwierdzona".
+    student = create_user("aggregate-student@example.com", first_name="Ola", last_name="Kursant")
+    school = create_school("OSK Agregat")
+    category = get_category("B")
+    instructor_user = create_user("aggregate-instructor@example.com")
+    instructor = create_membership(
+        instructor_user, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"]
+    )
+    vehicle = create_vehicle(school, category)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=instructor,
+        started_at=date(2026, 1, 10),
+        practice_done=0,
+        practice_required=30,
+    )
+    past_start = timezone.now() - timedelta(days=2)
+    lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=past_start,
+        ends_at=past_start + timedelta(hours=1, minutes=30),
+        practice_units=1.5,
+    )
+
+    payload = build_user_calendar_range(
+        user=student,
+        date_from=timezone.localdate() - timedelta(days=3),
+        date_to=timezone.localdate(),
+    )
+
+    [event] = [e for e in payload["events"] if e["uuid"] == str(lesson.uuid)]
+    assert event["status"] == "awaiting_school_confirmation"
+    assert event["statusLabel"] == "Czeka na potwierdzenie szkoły"
+    assert event["tone"] == "warning"
+
+
 def test_endpoint_requires_authentication():
     client = APIClient()
     response = client.get("/api/v1/schools/calendar/range/")

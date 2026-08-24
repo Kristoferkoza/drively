@@ -39,9 +39,39 @@ STUDENT_CALENDAR_LESSON_STATUSES = (
 
 MINUTES_PER_PRACTICE_UNIT = 60
 
+# QA-WEB-014: a confirmed lesson whose time already passed without the school
+# closing it is not "scheduled and confirmed" anymore, that label describes a
+# future the calendar no longer has. It is its own state for the learner, not
+# the shared office label, which is why this lives here rather than in the
+# office-facing `CALENDAR_LESSON_STATUS_LABELS`.
+STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS = "awaiting_school_confirmation"
+STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_LABEL = "Czeka na potwierdzenie szkoły"
+STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_TONE = "warning"
+
 
 def _vehicle_label(vehicle):
     return f"{vehicle.brand} {vehicle.model}"
+
+
+def _student_lesson_status(lesson):
+    """Resolves the (status, label, tone) triple the learner's calendar shows.
+
+    A `SCHEDULED` lesson whose end already passed is awaiting the school's
+    closing decision (`complete`/`no-show`), not a future appointment, so it
+    gets its own label instead of the shared "Zaplanowana i potwierdzona".
+    Every other status keeps the shared calendar mapping.
+    """
+    if lesson.status == DrivingLessonStatus.SCHEDULED and lesson.ends_at < timezone.now():
+        return (
+            STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS,
+            STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_LABEL,
+            STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_TONE,
+        )
+    return (
+        lesson.status.lower(),
+        CALENDAR_LESSON_STATUS_LABELS.get(lesson.status, lesson.get_status_display()),
+        CALENDAR_LESSON_STATUS_TONES.get(lesson.status, "muted"),
+    )
 
 
 def _build_student_lesson_event(lesson):
@@ -52,6 +82,7 @@ def _build_student_lesson_event(lesson):
         else "Instruktor nieprzypisany"
     )
     status = lesson.status
+    display_status, status_label, tone = _student_lesson_status(lesson)
     return {
         **_build_base_event(
             event_type="lesson",
@@ -61,12 +92,9 @@ def _build_student_lesson_event(lesson):
             starts_at=lesson.starts_at,
             ends_at=lesson.ends_at,
             instructor=lesson.instructor,
-            status=status.lower(),
-            status_label=CALENDAR_LESSON_STATUS_LABELS.get(
-                status,
-                lesson.get_status_display(),
-            ),
-            tone=CALENDAR_LESSON_STATUS_TONES.get(status, "muted"),
+            status=display_status,
+            status_label=status_label,
+            tone=tone,
             note=lesson.start_location,
             is_blocking=status in ACTIVE_LESSON_PROPOSAL_STATUSES,
             source="lesson",
