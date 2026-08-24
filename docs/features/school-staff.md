@@ -182,10 +182,14 @@ swojego rejestru, więc aplikacja nie nosi drugiej kopii polityki. Rola
 **zastępuje cały dotychczasowy dostęp** danej osoby, także ten nadany
 pojedynczo, i ekran mówi to przed kliknięciem.
 
-Dwie odmowy należą do backendu i ekran ich nie udaje: **nikt nie zmienia
+Trzy odmowy należą do backendu i ekran ich nie udaje: **nikt nie zmienia
 własnych uprawnień** (przy własnym profilu akcji nie ma, z wyjaśnieniem
-dlaczego) i **nikt nie nadaje więcej, niż sam ma**. Druga jest nadal
-egzekwowana po stronie serwera, bo ukryty przycisk nie jest zabezpieczeniem.
+dlaczego), **nikt nie nadaje więcej, niż sam ma**, i **nikt nie odbiera
+ostatniej osobie w szkole pełnego dostępu** - jeśli edytowana osoba ma dziś
+pełny zakres i w szkole nie ma nikogo innego aktywnego z pełnym zakresem, taka
+zmiana jest odrzucana, żeby szkoła nie została bez nikogo, kto mógłby to
+cofnąć. Wszystkie trzy są nadal egzekwowane po stronie serwera, bo ukryty
+przycisk nie jest zabezpieczeniem.
 
 Rola nie jest zapisywana jako rola. Prawdą są uprawnienia (ABAC-05), więc
 profil nie twierdzi, że ktoś "jest instruktorem", pokazuje, co ta osoba

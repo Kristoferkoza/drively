@@ -135,6 +135,43 @@ def test_an_approver_can_grant_a_subset_of_their_own_access():
     assert _approve(client, school, join_request, {"preset": "OWNER"}).status_code == 200
 
 
+def test_reapproving_a_suspended_full_access_member_is_refused_without_a_backup():
+    """QA-WEB-039 follow-up: approval can land on an existing membership
+    (``get_or_create``), not only a fresh one, because a suspended member is
+    free to submit a new join request. Re-approving one down from full access
+    to a lesser preset, with nobody else in the school holding full access,
+    hits the same floor a live permissions edit would."""
+    school = create_school()
+    approver = create_user("grant-approver-reapprove@example.com")
+    candidate = create_user("grant-candidate-reapprove@example.com")
+    create_membership(
+        approver,
+        school,
+        {
+            **INSTRUCTOR_WORK_PERMISSIONS,
+            "canManageStaff": True,
+            "canManageStaffPermissions": True,
+        },
+    )
+    create_membership(
+        candidate,
+        school,
+        MANAGER_WORK_PERMISSIONS,
+        status=SchoolStaffMembershipStatus.SUSPENDED,
+    )
+    join_request = SchoolStaffJoinRequest.objects.create(user=candidate, school=school)
+    client = authenticated_client(approver)
+
+    response = _approve(client, school, join_request, {"preset": "INSTRUCTOR"})
+
+    assert response.status_code == 403
+    membership = SchoolStaffMembership.objects.get(user=candidate, school=school)
+    assert membership.status == SchoolStaffMembershipStatus.SUSPENDED
+    assert membership.permissions == MANAGER_WORK_PERMISSIONS
+    join_request.refresh_from_db()
+    assert join_request.status == SchoolStaffJoinRequestStatus.PENDING
+
+
 def test_a_pending_membership_reaches_nothing():
     """The grant lands with the approval, so the placeholder in between is inert
     , and a membership stuck in `pending` for any other reason is too."""

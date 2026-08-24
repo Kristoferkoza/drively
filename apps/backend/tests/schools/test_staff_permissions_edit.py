@@ -11,6 +11,7 @@ import pytest
 from apps.schools.models import (
     SchoolStaffMembershipAudit,
     SchoolStaffMembershipAuditAction,
+    SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -254,3 +255,105 @@ def test_a_request_carrying_neither_is_rejected():
     response = client.patch(_url(school, target), {}, format="json")
 
     assert response.status_code == 400
+
+
+def test_the_last_full_access_member_cannot_be_stripped_to_nothing():
+    """QA-WEB-039: revoking was never checked at all.
+
+    ``reject_permission_escalation`` only ever looked at the keys being
+    granted, so a colleague who could not grant a single permission above
+    their own could still zero out the owner's, and the panel gave nobody a
+    way back in afterwards.
+    """
+    school = create_school()
+    owner = create_user("owner-039@example.com")
+    secretary = create_user("secretary-039@example.com")
+    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(
+        secretary,
+        school,
+        {
+            **EMPTY_WORK_PERMISSIONS,
+            "canManageStaff": True,
+            "canManageStaffPermissions": True,
+        },
+    )
+    client = authenticated_client(secretary)
+
+    response = client.patch(
+        _url(school, owner_membership),
+        {"permissions": EMPTY_WORK_PERMISSIONS},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    assert "pełnego dostępu" in response.data["detail"]
+    owner_membership.refresh_from_db()
+    assert owner_membership.permissions == MANAGER_WORK_PERMISSIONS
+
+
+def test_a_full_access_member_can_be_edited_down_when_another_one_remains():
+    """Same write as above, except a second full-access colleague is still
+    there to catch the school - so it goes through."""
+    school = create_school()
+    owner = create_user("owner-039b@example.com")
+    manager = create_user("manager-039b@example.com")
+    secretary = create_user("secretary-039b@example.com")
+    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(
+        secretary,
+        school,
+        {
+            **EMPTY_WORK_PERMISSIONS,
+            "canManageStaff": True,
+            "canManageStaffPermissions": True,
+        },
+    )
+    client = authenticated_client(secretary)
+
+    response = client.patch(
+        _url(school, owner_membership),
+        {"permissions": EMPTY_WORK_PERMISSIONS},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    owner_membership.refresh_from_db()
+    assert owner_membership.permissions == EMPTY_WORK_PERMISSIONS
+
+
+def test_a_suspended_full_access_member_does_not_count_as_the_last_one():
+    """A suspended membership cannot act, so it cannot be the school's
+    remaining safety net either."""
+    school = create_school()
+    owner = create_user("owner-039c@example.com")
+    suspended_owner = create_user("suspended-039c@example.com")
+    secretary = create_user("secretary-039c@example.com")
+    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(
+        suspended_owner,
+        school,
+        MANAGER_WORK_PERMISSIONS,
+        status=SchoolStaffMembershipStatus.SUSPENDED,
+    )
+    create_membership(
+        secretary,
+        school,
+        {
+            **EMPTY_WORK_PERMISSIONS,
+            "canManageStaff": True,
+            "canManageStaffPermissions": True,
+        },
+    )
+    client = authenticated_client(secretary)
+
+    response = client.patch(
+        _url(school, owner_membership),
+        {"permissions": EMPTY_WORK_PERMISSIONS},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    owner_membership.refresh_from_db()
+    assert owner_membership.permissions == MANAGER_WORK_PERMISSIONS

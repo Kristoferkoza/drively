@@ -19,6 +19,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from ..models.choices import SchoolStaffMembershipAuditAction, SchoolStaffMembershipStatus
 from ..models.staff import SchoolStaffMembership, SchoolStaffMembershipAudit
 from ..permissions import WORK_PERMISSION_LABELS
+from ..selectors.staff import has_full_staff_access
 
 # `revoked` is a terminal state: it has no outgoing transitions, including
 # back to `active`. Moving backwards from `active`/`suspended` into
@@ -110,6 +111,8 @@ def set_membership_permissions(
     if old_permissions == new_permissions:
         return membership
 
+    reject_last_full_access_removal(membership, new_permissions)
+
     membership.permissions = new_permissions
     membership.save(update_fields=["permissions", "updated_at"])
 
@@ -143,4 +146,40 @@ def reject_permission_escalation(actor_membership, granted):
     names = ", ".join(WORK_PERMISSION_LABELS.get(key, key) for key in exceeded)
     raise PermissionDenied(
         f"Nie możesz nadać uprawnień, których sam nie masz: {names}.",
+    )
+
+
+def reject_last_full_access_removal(membership, new_permissions):
+    """Refuse a write that would leave the school with nobody holding full access.
+
+    ``reject_permission_escalation`` only ever looked at the keys being
+    *granted*, so revoking was never checked at all: a colleague with
+    ``canManageStaffPermissions`` could zero out the only membership that held
+    every permission, including the owner's, and the panel gave nobody a way
+    back in afterwards - editing your own permissions is refused for a
+    different reason (above), and a membership with no permissions left can no
+    longer reach the editor to fix anyone else's either (QA-WEB-039). This is
+    the same floor ``docs/features/school-staff.md`` already draws around
+    self-edits, applied to the case that decision did not consider: a
+    colleague doing it to someone else.
+
+    A no-op unless the write actually takes full access away from a
+    membership that currently holds it, and even then only blocks when no
+    other active membership in the school would still hold it afterwards.
+    """
+    if not has_full_staff_access(membership.permissions):
+        return
+    if has_full_staff_access(new_permissions):
+        return
+
+    other_active_memberships = SchoolStaffMembership.objects.filter(
+        school_id=membership.school_id,
+        status=SchoolStaffMembershipStatus.ACTIVE,
+    ).exclude(pk=membership.pk)
+    if any(has_full_staff_access(other.permissions) for other in other_active_memberships):
+        return
+
+    raise PermissionDenied(
+        "Nie możesz odebrać pełnego dostępu ostatniej osobie, która go ma. "
+        "Najpierw nadaj pełny dostęp komuś innemu, a dopiero potem zmień te uprawnienia.",
     )
