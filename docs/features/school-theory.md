@@ -39,6 +39,10 @@ listy przy kolejnym zapisie, znika też z ewidencji.
 - Wskazanie prowadzącego to więcej niż etykieta: ta osoba dostaje prawo zapisu
   obecności na tych zajęciach, a więc widzi tam listę wszystkich aktywnych
   kursantów szkoły wraz z imionami i nazwiskami, nie tylko frekwencję.
+- Instruktor bez przypisanych zajęć widzi inny pusty stan niż biuro: „Nie
+  prowadzisz żadnych zajęć teoretycznych", bez zaproszenia do zaplanowania
+  pierwszych zajęć, bo ta czynność jest zarezerwowana dla biura. Lista
+  zawężona do zera wierszy to co innego niż szkoła bez żadnych zajęć.
 
 ## Po co to szkole
 

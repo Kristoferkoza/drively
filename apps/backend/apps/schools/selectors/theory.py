@@ -15,6 +15,22 @@ from .branch_scope import apply_branch_scope
 from .object_scope import has_school_wide_scope
 
 
+def is_theory_session_scope_narrowed_to_instructor(membership) -> bool:
+    """Whether ``apply_theory_session_scope`` narrows this membership to their own classes.
+
+    Single source of truth for the branch `apply_theory_session_scope` takes, so
+    the list endpoint can tell the panel *why* an empty result happened (an
+    instructor with no classes assigned, not a school with none scheduled)
+    without recomputing the rule and risking the two drifting apart
+    (QA-WEB-055).
+    """
+    if has_school_wide_scope(membership):
+        return False
+    from ..permissions import get_role_attributes
+
+    return get_role_attributes(membership)["is_instructor"]
+
+
 def apply_theory_session_scope(queryset, membership):
     """Narrow school-scoped theory classes to what ``membership`` may see.
 
@@ -26,9 +42,7 @@ def apply_theory_session_scope(queryset, membership):
     """
     if has_school_wide_scope(membership):
         return apply_branch_scope(queryset, membership)
-    from ..permissions import get_role_attributes
-
-    if get_role_attributes(membership)["is_instructor"]:
+    if is_theory_session_scope_narrowed_to_instructor(membership):
         return queryset.filter(instructor=membership)
     return queryset
 

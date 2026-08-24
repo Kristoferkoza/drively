@@ -218,6 +218,24 @@ def test_an_instructor_sees_only_the_classes_they_teach():
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["topic"] == "Moje zajęcia"
+    assert response.data["scopedToOwnSessions"] is True
+
+
+def test_an_instructor_with_no_classes_assigned_gets_a_scoped_empty_flag():
+    """QA-WEB-055: an empty *narrowed* list is not the same statement as an
+    empty school. The panel needs the distinction to pick the right empty
+    state instead of inviting the instructor to plan a class only the office
+    may schedule."""
+    school = create_school("OSK Teoria Scope Pusta")
+    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
+    for index in range(5):
+        _session(school, topic=f"Zajęcia {index}")
+
+    response = _client(instructor).get(SESSIONS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 0
+    assert response.data["scopedToOwnSessions"] is True
 
 
 def test_the_office_sees_every_class_and_its_turnout():
@@ -235,6 +253,7 @@ def test_the_office_sees_every_class_and_its_turnout():
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["presentCount"] == 1
+    assert response.data["scopedToOwnSessions"] is False
 
 
 def test_a_school_outsider_reaches_nothing():

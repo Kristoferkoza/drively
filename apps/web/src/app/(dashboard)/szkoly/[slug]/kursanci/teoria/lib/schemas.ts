@@ -21,6 +21,7 @@ const theorySessionSchema = z.object({
 const theorySessionListResponseSchema = z.object({
     items: z.array(theorySessionSchema),
     totalCount: z.number(),
+    scopedToOwnSessions: z.boolean(),
 });
 
 const theoryAttendanceEntrySchema = z.object({

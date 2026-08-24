@@ -62,12 +62,27 @@ const SessionRow = ({
 export const TheorySessionList = ({
     sessions,
     schoolSlug,
+    scopedToOwnSessions,
 }: {
     sessions: TheorySession[];
     schoolSlug: string;
+    /**
+     * Whether the list was narrowed to the viewer's own classes (an
+     * instructor without school-wide scope), not the school's whole
+     * schedule. An empty list means something different in each case, so the
+     * empty state names the right one instead of always inviting the office
+     * action of planning the first class (QA-WEB-055).
+     */
+    scopedToOwnSessions: boolean;
 }) => {
     if (sessions.length === 0) {
-        return (
+        return scopedToOwnSessions ? (
+            <EmptyState
+                icon={GraduationCap}
+                title="Nie prowadzisz żadnych zajęć teoretycznych"
+                description="Zajęcia teoretyczne planuje biuro szkoły. Gdy zostaniesz wskazany jako prowadzący, pojawią się na tej liście."
+            />
+        ) : (
             <EmptyState
                 icon={GraduationCap}
                 title="Brak zaplanowanych zajęć teoretycznych"

@@ -17,6 +17,7 @@ from ..selectors.theory import (
     get_school_theory_sessions,
     get_session_attendance,
     get_theory_instructor_options,
+    is_theory_session_scope_narrowed_to_instructor,
     with_attendance_counts,
 )
 from ..serializers.theory import (
@@ -60,8 +61,13 @@ class SchoolTheorySessionListView(APIView):
         total_count = queryset.count()
         offset = get_offset_query_param(request)
         limit = get_limit_query_param(request)
+        scoped_to_own_sessions = is_theory_session_scope_narrowed_to_instructor(membership)
         serializer = TheorySessionListResponseSerializer(
-            {"items": list(queryset[offset : offset + limit]), "totalCount": total_count}
+            {
+                "items": list(queryset[offset : offset + limit]),
+                "totalCount": total_count,
+                "scopedToOwnSessions": scoped_to_own_sessions,
+            }
         )
         return Response(serializer.data)
 

@@ -75,6 +75,7 @@ const SchoolTheoryPage = async ({
                 <TheorySessionList
                     sessions={sessions.items}
                     schoolSlug={slug}
+                    scopedToOwnSessions={sessions.scopedToOwnSessions}
                 />
                 <WaitingInstructorQueuePagination
                     totalCount={sessions.totalCount}

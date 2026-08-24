@@ -32,6 +32,7 @@ describe('theory session schemas', () => {
         const parsed = rawTheorySessionListResponseSchema.parse({
             items: [buildRawSession()],
             total_count: 1,
+            scoped_to_own_sessions: false,
         });
 
         assert.equal(parsed.items[0].topic, 'Znaki drogowe');
@@ -39,15 +40,28 @@ describe('theory session schemas', () => {
         assert.ok(parsed.items[0].startsAt instanceof Date);
         assert.equal(parsed.items[0].presentCount, 3);
         assert.equal(parsed.items[0].markedCount, 4);
+        assert.equal(parsed.scopedToOwnSessions, false);
     });
 
     it('parses a class without an instructor', () => {
         const parsed = rawTheorySessionListResponseSchema.parse({
             items: [buildRawSession({ instructor: null })],
             total_count: 1,
+            scoped_to_own_sessions: false,
         });
 
         assert.equal(parsed.items[0].instructor, null);
+    });
+
+    it('parses an empty list narrowed to the instructor own classes (QA-WEB-055)', () => {
+        const parsed = rawTheorySessionListResponseSchema.parse({
+            items: [],
+            total_count: 0,
+            scoped_to_own_sessions: true,
+        });
+
+        assert.equal(parsed.items.length, 0);
+        assert.equal(parsed.scopedToOwnSessions, true);
     });
 
     it('parses the attendance sheet with its candidates', () => {
