@@ -16,6 +16,7 @@ from tests.helpers.schools import (
     create_user,
     create_vehicle,
     get_category,
+    get_past_lesson_start,
 )
 
 pytestmark = pytest.mark.django_db
@@ -49,7 +50,12 @@ def test_school_lessons_require_lesson_view_permission():
 
 
 def test_school_lessons_can_be_listed_by_instructor():
-    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    # QA-WEB-011: `canComplete` also gates on the lesson having started, so
+    # this fixture uses a past `starts_at` to keep asserting the true-branch
+    # of that flag rather than accidentally covering the false-branch instead.
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture(
+        starts_at=get_past_lesson_start()
+    )
     client = authenticated_client(instructor_user)
 
     response = client.get(
@@ -61,6 +67,25 @@ def test_school_lessons_can_be_listed_by_instructor():
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(lesson.uuid)
     assert response.data["items"][0]["canComplete"] is True
+
+
+def test_school_lessons_cannot_be_closed_before_they_start():
+    """QA-WEB-011: closing a lesson from tomorrow was possible because the
+    only gate checked was status, never time. `canComplete`/`canMarkNoShow`
+    must answer False for a lesson that has not started yet, the same flags
+    the web and mobile close actions render off."""
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    client = authenticated_client(instructor_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"status": "SCHEDULED", "category": "B"},
+    )
+
+    assert response.status_code == 200
+    assert response.data["items"][0]["uuid"] == str(lesson.uuid)
+    assert response.data["items"][0]["canComplete"] is False
+    assert response.data["items"][0]["canMarkNoShow"] is False
 
 
 def test_school_lessons_can_be_filtered_by_course_enrollment():

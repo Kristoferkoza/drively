@@ -159,7 +159,9 @@ Ekran układa jazdę w kolejności, w jakiej instruktor jej potrzebuje:
 - **Zamknij jazdę**, notatka po jeździe oraz dwa przyciski: *Zakończ jazdę*
   i *Kursant się nie stawił*. Sekcja pokazuje się tylko wtedy, gdy backend
   pozwala na to dla tej konkretnej jazdy; klient nazywa uprawnienie, nie
-  wylicza go samodzielnie.
+  wylicza go samodzielnie. Backend odmawia obu akcji, dopóki jazda się nie
+  zacznie: rozstrzygnięcie o przebiegu jazdy nie może wyprzedzać samej jazdy,
+  więc jazda z jutra nie da się zamknąć dzisiaj.
 
 Ten ekran nie cofa zamknięcia, więc każde pyta o potwierdzenie, a pytanie
 nazywa skutek („godziny praktyki zostaną zaliczone kursantowi"), zamiast

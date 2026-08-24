@@ -3,6 +3,7 @@ from datetime import date, datetime, time, timedelta
 import pytest
 from django.utils import timezone
 
+from apps.common.day_bounds import get_local_day_bounds
 from apps.schools.models import (
     CourseEnrollment,
     CoursePayment,
@@ -793,9 +794,19 @@ def test_school_dashboard_returns_instructor_today_lessons():
     today_at_10 = timezone.make_aware(
         datetime.combine(timezone.localdate(), time(hour=10)),
     )
-    today_at_12 = timezone.make_aware(
-        datetime.combine(timezone.localdate(), time(hour=12)),
+    # QA-WEB-011: `canComplete`/`canMarkNoShow` now also require the lesson to
+    # have started, so this fixture cannot use a fixed wall-clock hour like
+    # the other markers here - it would go from "started" to "not started
+    # yet" depending purely on what time the suite happens to run. Anchored
+    # to `timezone.now()` instead (clamped to stay inside today's own local
+    # bounds, the same window `get_instructor_today_lessons` queries), it
+    # stays in the past no matter when the test runs.
+    today_local_start, _today_local_end = get_local_day_bounds(timezone.localdate())
+    today_at_12 = max(
+        timezone.now() - timedelta(minutes=30),
+        today_local_start + timedelta(seconds=1),
     )
+    today_at_12_time_label = timezone.localtime(today_at_12).strftime("%H:%M:%S")
     tomorrow_at_10 = today_at_10 + timedelta(days=1)
     yesterday_at_10 = today_at_10 - timedelta(days=1)
     enrollment = CourseEnrollment.objects.create(
@@ -858,7 +869,7 @@ def test_school_dashboard_returns_instructor_today_lessons():
     today_lesson = response.data["myTodayLessons"][0]
     assert today_lesson["studentName"] == "Kasia Kursantka"
     assert today_lesson["studentPhone"] == "+48 501 222 333"
-    assert today_lesson["startTime"] == "12:00:00"
+    assert today_lesson["startTime"] == today_at_12_time_label
     assert today_lesson["canComplete"] is True
     assert today_lesson["canMarkNoShow"] is True
     assert len(response.data["myPendingLessons"]) == 1

@@ -21,6 +21,7 @@ from tests.helpers.schools import (
     create_weekly_availability,
     get_category,
     get_next_available_lesson_start,
+    get_past_lesson_start,
 )
 from tests.payments.helpers import school_service_checkout_payload
 
@@ -115,7 +116,7 @@ def test_standalone_lesson_completion_consumes_driving_hour_balance():
     manager, _student, instructor, school, vehicle, category, balance = (
         create_standalone_balance_fixture(quantity=3)
     )
-    starts_at = get_next_available_lesson_start(days_ahead=2)
+    starts_at = get_past_lesson_start()
     lesson = DrivingLesson.objects.create(
         driving_hour_balance=balance,
         school=school,

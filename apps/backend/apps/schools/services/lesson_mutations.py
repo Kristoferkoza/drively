@@ -237,6 +237,14 @@ def complete_school_driving_lesson(
     if lesson.status != DrivingLessonStatus.SCHEDULED:
         raise ValidationError("Można zakończyć tylko zaplanowaną lekcję.")
 
+    # QA-WEB-011: a lesson outcome cannot precede the lesson. The scheduling
+    # side already walls off the past (`validate_lesson_proposal_start` /
+    # `resolve_scheduled_lesson_payload` in lessons.py refuse a `starts_at`
+    # that is not in the future); closing must wall off the same edge, or a
+    # lesson booked for tomorrow can be recorded as done today.
+    if lesson.starts_at > timezone.now():
+        raise ValidationError("Można zakończyć tylko lekcję, która się już zaczęła.")
+
     try:
         lesson.complete(
             completed_by=completed_by,
@@ -276,6 +284,10 @@ def mark_school_driving_lesson_no_show(*, membership, lesson_uuid, marked_by, no
 
     if lesson.status != DrivingLessonStatus.SCHEDULED:
         raise ValidationError("Nieobecność można oznaczyć tylko dla zaplanowanej lekcji.")
+
+    # QA-WEB-011: see the matching check in `complete_school_driving_lesson`.
+    if lesson.starts_at > timezone.now():
+        raise ValidationError("Nieobecność można oznaczyć tylko dla lekcji, która się już zaczęła.")
 
     lesson.mark_no_show(
         marked_by=marked_by,

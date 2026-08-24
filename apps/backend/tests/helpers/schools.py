@@ -195,12 +195,23 @@ def get_next_available_lesson_start(days_ahead=1):
     return timezone.make_aware(datetime.combine(target_date, time(10, 0)))
 
 
-def create_lesson_fixture():
+def get_past_lesson_start(hours_ago=2):
+    """Return a lesson start timestamp far enough in the past that the lesson
+    has already ended too (lessons in this suite run 90 minutes)."""
+    return timezone.now() - timedelta(hours=hours_ago)
+
+
+def create_lesson_fixture(*, starts_at=None):
     """Create a complete scheduled lesson fixture.
 
     Returns student user, instructor user, school, enrollment, instructor
     membership and the scheduled lesson, matching the tuple shape used by the
     existing lesson API tests.
+
+    `starts_at` defaults to a near-future slot, matching most tests that
+    schedule, reschedule or cancel a lesson. Tests that close it (complete /
+    no-show) need a lesson that has already started (QA-WEB-011) and should
+    pass `starts_at=get_past_lesson_start()`.
     """
     student = create_user(
         "lesson-student@example.com",
@@ -240,7 +251,7 @@ def create_lesson_fixture():
         model="Yaris",
         year=2025,
     )
-    starts_at = get_next_available_lesson_start()
+    starts_at = starts_at or get_next_available_lesson_start()
     lesson = DrivingLesson.objects.create(
         enrollment=enrollment,
         school=school,

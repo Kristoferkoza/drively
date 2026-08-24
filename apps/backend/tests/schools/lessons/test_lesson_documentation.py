@@ -12,13 +12,16 @@ from tests.helpers.schools import (
     create_lesson_fixture,
     create_membership,
     create_user,
+    get_past_lesson_start,
 )
 
 pytestmark = pytest.mark.django_db
 
 
 def test_completion_creates_structured_lesson_documentation():
-    _student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture(
+        starts_at=get_past_lesson_start()
+    )
     instructor.instructor_record_number = "EWI-KR-0007"
     instructor.save(update_fields=["instructor_record_number", "updated_at"])
     lesson.vehicle.registration_number = "KR 123AB"
@@ -58,7 +61,9 @@ def test_completion_creates_structured_lesson_documentation():
 
 
 def test_lesson_official_entry_can_be_locked_once():
-    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture(
+        starts_at=get_past_lesson_start()
+    )
     manager = create_user("lesson-docs-lock-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)

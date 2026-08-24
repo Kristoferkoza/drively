@@ -136,6 +136,13 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
     def get_canComplete(self, lesson):
         if lesson.status != DrivingLessonStatus.SCHEDULED:
             return False
+        # QA-WEB-011: a lesson outcome cannot precede the lesson. Web and
+        # mobile both render the close actions straight off this flag, so
+        # gating it here is what keeps the menu from offering "Zakończ" on a
+        # lesson that has not started yet, matching the mirrored check in
+        # `complete_school_driving_lesson`.
+        if lesson.starts_at > timezone.now():
+            return False
         can_complete = self.context.get("can_complete_lesson")
         if can_complete is None:
             return False
@@ -143,6 +150,8 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
 
     def get_canMarkNoShow(self, lesson):
         if lesson.status != DrivingLessonStatus.SCHEDULED:
+            return False
+        if lesson.starts_at > timezone.now():
             return False
         can_mark_no_show = self.context.get("can_mark_no_show_lesson")
         if can_mark_no_show is None:

@@ -10,6 +10,7 @@ from tests.helpers.schools import (
     create_lesson_fixture,
     create_membership,
     create_user,
+    get_past_lesson_start,
 )
 
 pytestmark = pytest.mark.django_db
@@ -17,7 +18,9 @@ pytestmark = pytest.mark.django_db
 
 def test_completion_creates_instructor_nudge():
     """Completing a lesson fires an INSTRUCTOR_NUDGE reminder for the official entry."""
-    student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture(
+        starts_at=get_past_lesson_start()
+    )
     manager = create_user("nudge-completion-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 

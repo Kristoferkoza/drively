@@ -14,6 +14,7 @@ from tests.helpers.schools import (
     create_lesson_fixture,
     create_membership,
     create_user,
+    get_past_lesson_start,
 )
 
 pytestmark = pytest.mark.django_db
@@ -46,7 +47,9 @@ def test_school_lesson_can_be_cancelled_by_manager():
 
 
 def test_school_lesson_completion_updates_enrollment_progress():
-    student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture(
+        starts_at=get_past_lesson_start()
+    )
     manager = create_user("lesson-complete-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
@@ -78,7 +81,9 @@ def test_school_lesson_completion_updates_enrollment_progress():
 
 
 def test_school_lesson_can_be_marked_as_no_show_by_manager():
-    student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture(
+        starts_at=get_past_lesson_start()
+    )
     manager = create_user("lesson-noshow-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
@@ -127,6 +132,56 @@ def test_no_show_lesson_cannot_be_completed_later():
     assert response.data[0] == "Nieobecności nie można oznaczyć jako zakończonej."
 
 
+def test_school_lesson_cannot_be_completed_before_it_starts():
+    """QA-WEB-011: `complete` only checked status, never time, so a lesson
+    booked for tomorrow could be recorded as completed today, crediting the
+    student practice hours for a drive that had not happened yet."""
+    student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-complete-early-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    client = authenticated_client(manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
+        {"completionNote": "Próba zamknięcia z wyprzedzeniem."},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data[0] == "Można zakończyć tylko lekcję, która się już zaczęła."
+    lesson.refresh_from_db()
+    enrollment.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.SCHEDULED
+    assert lesson.completed_at is None
+    assert enrollment.practice_done == 5
+    assert not UserNotification.objects.filter(
+        user=student,
+        type=UserNotificationType.SYSTEM,
+    ).exists()
+
+
+def test_school_lesson_cannot_be_marked_no_show_before_it_starts():
+    """QA-WEB-011: matching gap in `no-show`, reproduced independently of
+    `complete` because it is a separate service function with its own check."""
+    student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-noshow-early-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    client = authenticated_client(manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/no-show/",
+        {"note": "Próba zamknięcia z wyprzedzeniem."},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data[0] == "Nieobecność można oznaczyć tylko dla lekcji, która się już zaczęła."
+    lesson.refresh_from_db()
+    enrollment.refresh_from_db()
+    assert lesson.status == DrivingLessonStatus.SCHEDULED
+    assert lesson.no_show_marked_at is None
+
+
 def test_instructor_closes_their_own_lesson_without_manage_permission():
     """Closing a lesson is the instructor's own job.
 
@@ -137,7 +192,9 @@ def test_instructor_closes_their_own_lesson_without_manage_permission():
     used to demand `lessons:manage`, which the instructor preset does not carry -
     so the panel rendered a button that answered 403.
     """
-    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture(
+        starts_at=get_past_lesson_start()
+    )
 
     client = authenticated_client(instructor_user)
     response = client.post(
@@ -153,7 +210,9 @@ def test_instructor_closes_their_own_lesson_without_manage_permission():
 
 
 def test_instructor_marks_a_no_show_on_their_own_lesson():
-    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture(
+        starts_at=get_past_lesson_start()
+    )
 
     client = authenticated_client(instructor_user)
     response = client.post(
