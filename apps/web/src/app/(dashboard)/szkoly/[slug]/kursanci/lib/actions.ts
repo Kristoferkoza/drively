@@ -316,7 +316,7 @@ export const addStudentInstallment = async (
             const parsed = courseInstallmentCreateSchema.safeParse({
                 schoolSlug: getField('schoolSlug'),
                 courseUuid: getField('courseUuid'),
-                amount: (getField('amount') ?? '').replace(',', '.'),
+                amount: getField('amount') ?? '',
                 dueOn: getField('dueOn'),
                 note: getField('note') ?? '',
             });

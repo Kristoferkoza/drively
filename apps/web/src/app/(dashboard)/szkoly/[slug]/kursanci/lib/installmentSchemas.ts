@@ -38,6 +38,14 @@ export type CourseInstallmentSummary = z.infer<
     typeof courseInstallmentSummarySchema
 >;
 
+// Money typed by hand often carries the same thousands-separator space
+// money carries on paper (plain, non-breaking or narrow no-break), the way
+// it can carry a comma decimal mark. Both are stripped before parsing, so
+// "1 200" and "1200" reach the same number, the way "1200,50" and "1200.50"
+// already do.
+const normalizeAmountInput = (value: string) =>
+    value.replace(/\s/g, '').replace(',', '.');
+
 // What the dialog collects. Amount arrives as text because that is what an
 // input gives us, and stays in whole złote all the way to the database, the
 // same unit every other amount in the product uses. Groszy are rejected here
@@ -50,11 +58,15 @@ export const courseInstallmentFormSchema = z.object({
         .string()
         .min(1, 'Podaj kwotę raty.')
         .refine(
-            (value) => Number(value.replace(',', '.')) > 0,
+            (value) => Number.isFinite(Number(normalizeAmountInput(value))),
+            'Wpisz samą liczbę, np. 1200.',
+        )
+        .refine(
+            (value) => Number(normalizeAmountInput(value)) > 0,
             'Kwota raty musi być większa od zera.',
         )
         .refine(
-            (value) => Number.isInteger(Number(value.replace(',', '.'))),
+            (value) => Number.isInteger(Number(normalizeAmountInput(value))),
             'Podaj kwotę w pełnych złotych.',
         ),
     dueOn: z.string().min(1, 'Podaj termin płatności.'),
@@ -64,7 +76,11 @@ export const courseInstallmentFormSchema = z.object({
 export const courseInstallmentCreateSchema = z.object({
     schoolSlug: z.string().min(1),
     courseUuid: z.string().min(1),
-    amount: z.coerce.number().int().positive(),
+    amount: z.preprocess(
+        (value) =>
+            typeof value === 'string' ? normalizeAmountInput(value) : value,
+        z.coerce.number().int().positive(),
+    ),
     dueOn: z.string().min(1),
     note: z.string().max(255).optional(),
 });
