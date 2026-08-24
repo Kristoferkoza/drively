@@ -163,6 +163,7 @@ export const StudentCourseDetails = ({
                     <CourseReadinessCard
                         readiness={readiness}
                         editable={canManageReadiness}
+                        viewerIsLearner={false}
                         formAction={
                             canManageReadiness
                                 ? updateReadinessAction

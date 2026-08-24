@@ -16,6 +16,7 @@ import { CourseReadinessNotes } from './readiness-card/CourseReadinessNotes';
 interface CourseReadinessCardProps {
     readiness: CourseReadiness;
     editable?: boolean;
+    viewerIsLearner?: boolean;
     formAction?: (_prev: FormState, formData: FormData) => Promise<FormState>;
     uploadDocumentAction?: (
         prev: FormState,
@@ -26,6 +27,7 @@ interface CourseReadinessCardProps {
 export const CourseReadinessCard = ({
     readiness,
     editable = false,
+    viewerIsLearner = true,
     formAction,
     uploadDocumentAction,
 }: CourseReadinessCardProps) => (
@@ -36,12 +38,15 @@ export const CourseReadinessCard = ({
                     <IconText icon={ClipboardCheck} iconTone="default">
                         <CardTitle>Wymagania formalne</CardTitle>
                     </IconText>
-                    {/* The same card serves the learner and the office, and it
-                        used to speak about "the learner" to the learner. */}
+                    {/* The same card serves the learner and the office. Who it
+                        addresses depends on who is looking (viewerIsLearner),
+                        not on whether they may edit it (editable): a
+                        view-only instructor is still staff, not the
+                        learner. */}
                     <p className="text-muted-foreground text-sm">
-                        {editable
-                            ? 'Lista pokazuje, czego kursantowi brakuje do egzaminu i co szkoła już potwierdziła.'
-                            : 'Lista pokazuje, czego brakuje Ci do egzaminu i co szkoła już potwierdziła.'}
+                        {viewerIsLearner
+                            ? 'Lista pokazuje, czego brakuje Ci do egzaminu i co szkoła już potwierdziła.'
+                            : 'Lista pokazuje, czego kursantowi brakuje do egzaminu i co szkoła już potwierdziła.'}
                     </p>
                 </div>
                 <CourseReadinessBadge
