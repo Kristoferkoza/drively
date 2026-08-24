@@ -124,6 +124,14 @@ się z pracownikiem, kończy w ten sposób jego członkostwo z tego samego
 miejsca, z którego wycofuje ofertę albo pojazd - samo odebranie uprawnień
 (preset „Bez uprawnień") zostawia go aktywnym członkiem zespołu.
 
+Ta sama odmowa, co przy edycji uprawnień, chroni tu przed drugą drogą do
+tego samego skutku: **nikt nie zawiesi ani nie zakończy członkostwa
+ostatniej osoby w szkole z pełnym dostępem**, jeśli w szkole nie ma nikogo
+innego aktywnego z pełnym zakresem. Bez tej odmowy kolega bez ani jednego
+uprawnienia ponad własne mógłby ten sam skutek osiągnąć nie edytując
+uprawnień wcale, tylko zawieszając albo kończąc członkostwo - a zakończenie
+jest nieodwracalne.
+
 ## Cofniecie dostepu a aplikacja mobilna
 
 Cofniecie albo zawieszenie czlonkostwa dziala natychmiast po stronie serwera, ale

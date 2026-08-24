@@ -68,6 +68,8 @@ def transition_membership_status(
             f"Niedozwolone przejście statusu członkostwa: {from_status} -> {to_status}."
         )
 
+    reject_last_full_access_status_change(membership, to_status)
+
     now = timezone.now()
     membership.status = to_status
     update_fields = ["status", "updated_at"]
@@ -182,4 +184,43 @@ def reject_last_full_access_removal(membership, new_permissions):
     raise PermissionDenied(
         "Nie możesz odebrać pełnego dostępu ostatniej osobie, która go ma. "
         "Najpierw nadaj pełny dostęp komuś innemu, a dopiero potem zmień te uprawnienia.",
+    )
+
+
+def reject_last_full_access_status_change(membership, to_status):
+    """Suspending or revoking is a second door to the same room (QA-WEB-039
+    follow-up): it takes away the same full access as zeroing every
+    permission, without touching a single permission key, so the guard on
+    ``set_membership_permissions`` alone left it wide open. Revoking through
+    this door is worse than zeroing permissions through the other one - it is
+    a terminal state (``_ALLOWED_TRANSITIONS`` above), so even the
+    self-service ``join_code`` path back in cannot undo it (QA-WEB-038).
+
+    A no-op unless the transition actually takes an active membership with
+    full access out of ``active``, and even then only blocks when no other
+    active membership in the school would still hold full access afterwards.
+    Mirrors ``reject_last_full_access_removal`` exactly; kept as a separate
+    function because the two doors take different arguments (a status versus
+    a permissions dict) and read clearer apart than behind a shared branch.
+    """
+    if to_status not in (
+        SchoolStaffMembershipStatus.SUSPENDED,
+        SchoolStaffMembershipStatus.REVOKED,
+    ):
+        return
+    if membership.status != SchoolStaffMembershipStatus.ACTIVE:
+        return
+    if not has_full_staff_access(membership.permissions):
+        return
+
+    other_active_memberships = SchoolStaffMembership.objects.filter(
+        school_id=membership.school_id,
+        status=SchoolStaffMembershipStatus.ACTIVE,
+    ).exclude(pk=membership.pk)
+    if any(has_full_staff_access(other.permissions) for other in other_active_memberships):
+        return
+
+    raise PermissionDenied(
+        "Nie możesz zawiesić ani zakończyć członkostwa ostatniej osoby z pełnym "
+        "dostępem. Najpierw nadaj pełny dostęp komuś innemu.",
     )

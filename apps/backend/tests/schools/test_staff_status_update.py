@@ -153,3 +153,95 @@ def test_an_unrecognised_status_is_rejected():
     assert response.status_code == 400
     target.refresh_from_db()
     assert target.status == SchoolStaffMembershipStatus.ACTIVE
+
+
+@pytest.mark.parametrize("to_status", ["suspended", "revoked"])
+def test_the_last_full_access_member_cannot_be_suspended_or_revoked(to_status):
+    """QA-WEB-039 follow-up: the permissions editor guard only closed one of
+    two doors to the same room. A colleague who cannot grant a single
+    permission above their own could still suspend or revoke the owner's
+    membership through this endpoint, and revoking is the worse half - it is
+    terminal (QA-WEB-038), so even the self-service join-code path back in
+    cannot undo it.
+    """
+    school = create_school()
+    owner = create_user("owner-039-status@example.com")
+    secretary = create_user("secretary-039-status@example.com")
+    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(
+        secretary,
+        school,
+        {
+            **EMPTY_WORK_PERMISSIONS,
+            "canManageStaff": True,
+            "canManageStaffPermissions": True,
+        },
+    )
+    client = authenticated_client(secretary)
+
+    response = client.patch(_url(school, owner_membership), {"status": to_status}, format="json")
+
+    assert response.status_code == 403
+    assert "pełnym dostępem" in response.data["detail"]
+    owner_membership.refresh_from_db()
+    assert owner_membership.status == SchoolStaffMembershipStatus.ACTIVE
+
+
+def test_a_full_access_member_can_be_suspended_when_another_one_remains():
+    """Same write as above, except a second full-access colleague is still
+    there to catch the school, so it goes through."""
+    school = create_school()
+    owner = create_user("owner-039-status-b@example.com")
+    manager = create_user("manager-039-status-b@example.com")
+    secretary = create_user("secretary-039-status-b@example.com")
+    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(
+        secretary,
+        school,
+        {
+            **EMPTY_WORK_PERMISSIONS,
+            "canManageStaff": True,
+            "canManageStaffPermissions": True,
+        },
+    )
+    client = authenticated_client(secretary)
+
+    response = client.patch(_url(school, owner_membership), {"status": "suspended"}, format="json")
+
+    assert response.status_code == 200
+    owner_membership.refresh_from_db()
+    assert owner_membership.status == SchoolStaffMembershipStatus.SUSPENDED
+
+
+def test_a_suspended_full_access_member_does_not_block_suspending_the_active_one():
+    """A suspended membership cannot act, so it cannot be the school's
+    remaining safety net either - mirrors the identical rule on the
+    permissions editor."""
+    school = create_school()
+    owner = create_user("owner-039-status-c@example.com")
+    suspended_owner = create_user("suspended-039-status-c@example.com")
+    secretary = create_user("secretary-039-status-c@example.com")
+    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(
+        suspended_owner,
+        school,
+        MANAGER_WORK_PERMISSIONS,
+        status=SchoolStaffMembershipStatus.SUSPENDED,
+    )
+    create_membership(
+        secretary,
+        school,
+        {
+            **EMPTY_WORK_PERMISSIONS,
+            "canManageStaff": True,
+            "canManageStaffPermissions": True,
+        },
+    )
+    client = authenticated_client(secretary)
+
+    response = client.patch(_url(school, owner_membership), {"status": "revoked"}, format="json")
+
+    assert response.status_code == 403
+    owner_membership.refresh_from_db()
+    assert owner_membership.status == SchoolStaffMembershipStatus.ACTIVE
