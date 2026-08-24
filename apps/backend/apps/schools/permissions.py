@@ -17,7 +17,7 @@ WORK_PERMISSION_LABELS = {
     "canViewTeachingNotes": "Podgląd notatek instruktorskich",
     "canEditTeachingNotes": "Edycja notatek instruktorskich",
     "canExportLessonDocumentation": "Eksport dokumentacji lekcji",
-    "canViewLessonDocumentationAuditLog": "Audyt dokumentacji lekcji",
+    "canViewLessonDocumentationAuditLog": "Historia zmian dokumentacji lekcji",
     "canCorrectLessonDocumentation": "Korekty dokumentacji lekcji",
     "canManageAvailability": "Dostępność kadry",
     "canViewStudents": "Kursanci",

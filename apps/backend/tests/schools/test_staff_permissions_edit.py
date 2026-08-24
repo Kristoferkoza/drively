@@ -144,6 +144,28 @@ def test_nobody_grants_a_permission_they_do_not_hold():
     assert target.permissions == INSTRUCTOR_WORK_PERMISSIONS
 
 
+def test_escalation_denial_names_the_permission_as_the_toggle_screen_does():
+    """QA-WEB-046: the denial message and the permission toggle it refers to
+    must share one label, or the person asked to request the missing
+    permission cannot find its name on the list."""
+    without_audit_log = {
+        **MANAGER_WORK_PERMISSIONS,
+        "canViewLessonDocumentationAuditLog": False,
+    }
+    client, school, _, target = _setup(admin_permissions=without_audit_log)
+
+    response = client.patch(
+        _url(school, target),
+        {"permissions": MANAGER_WORK_PERMISSIONS},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    assert "Historia zmian dokumentacji lekcji" in response.data["detail"]
+    target.refresh_from_db()
+    assert target.permissions == INSTRUCTOR_WORK_PERMISSIONS
+
+
 def test_an_admin_cannot_edit_their_own_permissions():
     """One click away from locking yourself out of your own school, with no
     second admin guaranteed to undo it."""
