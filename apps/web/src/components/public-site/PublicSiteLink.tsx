@@ -6,6 +6,7 @@ interface PublicSiteLinkProps {
     className?: string;
     children: ReactNode;
     onClick?: () => void;
+    'aria-current'?: 'page';
 }
 
 export const PublicSiteLink = ({
@@ -13,17 +14,28 @@ export const PublicSiteLink = ({
     className,
     children,
     onClick,
+    'aria-current': ariaCurrent,
 }: PublicSiteLinkProps) => {
     if (href.startsWith('#') || href.startsWith('mailto:')) {
         return (
-            <a href={href} className={className} onClick={onClick}>
+            <a
+                href={href}
+                className={className}
+                onClick={onClick}
+                aria-current={ariaCurrent}
+            >
                 {children}
             </a>
         );
     }
 
     return (
-        <Link href={href} className={className} onClick={onClick}>
+        <Link
+            href={href}
+            className={className}
+            onClick={onClick}
+            aria-current={ariaCurrent}
+        >
             {children}
         </Link>
     );
