@@ -118,16 +118,24 @@ means real messages go to addresses nobody reads.
 | `pending` | Waiting for the next run of the command. If `scheduled_at` is in the future it is waiting out a retry, and `error_message` says which attempt failed and why. |
 | `delivered` | The provider accepted the message; its id is in `provider_message_id`. |
 | `skipped` | Nothing was attempted, and `error_message` says why (no key, no sender, recipient without an address). Not an error. |
-| `failed` | Final. Either the provider rejected the message outright, or four attempts over about an hour all found it unreachable. `error_message` says which. |
+| `failed` | Final. Either the provider rejected the message outright, or four attempts (over about an hour for a broken provider, over up to four days for a spent daily quota) all found it unreachable. `error_message` says which. |
 
 ## Retrying a transient failure (L26-KOM-05)
 
 "Not now" and "not ever" are different answers, and only the first is worth
 asking again:
 
-- **429 and 5xx** are the provider asking for a moment. The row stays `pending`,
-  the attempt counter in `metadata.deliveryAttempts` goes up, and `scheduled_at`
+- **5xx** is the provider being briefly broken. The row stays `pending`, the
+  attempt counter in `metadata.deliveryAttempts` goes up, and `scheduled_at`
   moves 5, then 15, then 45 minutes out. The fourth failure is final.
+- **429** is the provider's daily quota being spent, not a brief hiccup, and it
+  will not lift in 45 minutes. This gets its own, much longer wait instead of
+  the short ladder above: 24 hours, long enough to land past the provider's
+  daily reset regardless of what time of day that reset falls on (owner
+  decision, 2026-08-23, `QA-MAIL-005`). It still counts against the same four
+  attempts and the same `metadata.deliveryAttempts` counter, so a delivery
+  stuck behind a persistent daily limit still reaches a final `failed` state
+  rather than retrying forever.
 - **Any other 4xx** is about this message: a sender outside the verified domain,
   an invalid address. Waiting does not fix it, so the row fails on the first
   attempt and says what to change.

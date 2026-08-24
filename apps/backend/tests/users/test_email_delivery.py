@@ -21,6 +21,7 @@ from apps.users.models.notifications import (
 )
 from apps.users.services.email_delivery import (
     MAX_DELIVERY_ATTEMPTS,
+    RATE_LIMIT_RETRY_DELAY_MINUTES,
     DeliveryOutcome,
     DisabledEmailAdapter,
     EmailAdapter,
@@ -215,6 +216,7 @@ def _rate_limited():
         delivered=False,
         error="Dostawca odrzucił wiadomość (HTTP 429).",
         retryable=True,
+        rate_limited=True,
     )
 
 
@@ -262,6 +264,54 @@ def test_a_rate_limited_message_waits_instead_of_failing():
     # The team can see what happened without waiting for the final failure.
     assert "429" in delivery.error_message
     assert "Próba 1 z 4" in delivery.error_message
+
+
+def test_a_rate_limited_message_waits_for_the_provider_s_daily_reset():
+    """QA-MAIL-005: a spent daily quota does not lift in 45 minutes.
+
+    The same 429 that used to follow the 5/15/45-minute transient ladder now
+    gets its own, much longer wait, so it survives past the provider's daily
+    reset instead of exhausting its four tries inside the same spent day.
+    """
+    delivery = _pending_delivery("quota@example.com")
+    adapter = _ScriptedAdapter(_rate_limited())
+
+    process_pending_email_deliveries(adapter=adapter)
+
+    delivery.refresh_from_db()
+    wait = delivery.scheduled_at - timezone.now()
+    assert wait > timedelta(minutes=RATE_LIMIT_RETRY_DELAY_MINUTES - 1)
+    assert f"{RATE_LIMIT_RETRY_DELAY_MINUTES // 60} godz." in delivery.error_message
+
+
+def test_a_rate_limited_wait_is_longer_than_a_transient_outage_wait():
+    rate_limited_delivery = _pending_delivery("quota2@example.com")
+    process_pending_email_deliveries(adapter=_ScriptedAdapter(_rate_limited()))
+    rate_limited_delivery.refresh_from_db()
+
+    outage_delivery = _pending_delivery("outage@example.com")
+    process_pending_email_deliveries(adapter=_ScriptedAdapter(_server_error()))
+    outage_delivery.refresh_from_db()
+
+    assert rate_limited_delivery.scheduled_at > outage_delivery.scheduled_at
+
+
+def test_a_resend_429_marks_the_outcome_as_rate_limited(monkeypatch):
+    """The Resend adapter is the only source of a real 429 today."""
+    from urllib.error import HTTPError
+
+    def _raise_429(*args, **kwargs):
+        raise HTTPError("https://api.resend.com/emails", 429, "Too Many Requests", {}, None)
+
+    monkeypatch.setattr("apps.users.services.email_delivery.urllib.request.urlopen", _raise_429)
+
+    outcome = ResendEmailAdapter("re_test_key", "no-reply@drively.pl").send(
+        to="student@example.com", subject="Przypomnienie", body="tresc"
+    )
+
+    assert outcome.delivered is False
+    assert outcome.retryable is True
+    assert outcome.rate_limited is True
 
 
 def test_a_waiting_message_is_left_alone_until_its_time():

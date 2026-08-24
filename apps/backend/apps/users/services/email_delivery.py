@@ -78,6 +78,12 @@ DELIVERY_BATCH_SIZE = 50
 # ticker cannot observe is not a delay.
 RETRY_DELAYS_MINUTES = (5, 15, 45)
 MAX_DELIVERY_ATTEMPTS = len(RETRY_DELAYS_MINUTES) + 1
+# A 429 caused by the provider's daily quota will not lift in 45 minutes: the
+# short ladder above just burns three of the four tries inside the same
+# exhausted day. This cause gets its own, much longer wait instead (owner
+# decision, 2026-08-23, QA-MAIL-005): long enough to land past the provider's
+# daily reset regardless of what time of day that reset falls on.
+RATE_LIMIT_RETRY_DELAY_MINUTES = 24 * 60
 # ponytail: the attempt counter lives in `metadata`, not in a column of its own.
 # Nothing queries by it - the queue filters on status and `scheduled_at` - and a
 # column would cost a migration for a number only its own row reads.
@@ -100,6 +106,10 @@ class DeliveryOutcome:
     accept this". Retrying a rejected address forever is spam with extra steps;
     dropping a message because the provider was rate limited loses a reminder
     the learner was promised.
+
+    ``rate_limited`` narrows ``retryable`` further: a 5xx is the provider being
+    briefly broken, a 429 is the provider's daily quota being spent, and the two
+    do not deserve the same wait (see ``RATE_LIMIT_RETRY_DELAY_MINUTES``).
     """
 
     delivered: bool
@@ -107,6 +117,7 @@ class DeliveryOutcome:
     message_id: str = ""
     error: str = ""
     retryable: bool = False
+    rate_limited: bool = False
 
 
 class EmailAdapter:
@@ -217,6 +228,7 @@ class ResendEmailAdapter(EmailAdapter):
                 delivered=False,
                 error=_describe_http_error(error),
                 retryable=is_retryable_status(error.code),
+                rate_limited=error.code == 429,
             )
         except (urllib.error.URLError, TimeoutError, ValueError) as error:
             logger.warning("Resend delivery failed: %s", type(error).__name__)
@@ -418,15 +430,29 @@ def _reschedule_if_transient(delivery, outcome) -> bool:
         )
         return False
 
-    wait = RETRY_DELAYS_MINUTES[attempts - 1]
+    wait = (
+        RATE_LIMIT_RETRY_DELAY_MINUTES
+        if outcome.rate_limited
+        else RETRY_DELAYS_MINUTES[attempts - 1]
+    )
     _record(
         delivery,
         UserNotificationDeliveryStatus.PENDING,
-        error=f"Próba {attempts} z {MAX_DELIVERY_ATTEMPTS} nieudana, ponowienie za {wait} min. {outcome.error}",
+        error=(
+            f"Próba {attempts} z {MAX_DELIVERY_ATTEMPTS} nieudana, ponowienie za "
+            f"{_format_wait(wait)}. {outcome.error}"
+        ),
         metadata=metadata,
         scheduled_at=timezone.now() + timedelta(minutes=wait),
     )
     return True
+
+
+def _format_wait(minutes: int) -> str:
+    """Minutes for a short wait, hours for one that spans the provider's day."""
+    if minutes >= 60 and minutes % 60 == 0:
+        return f"{minutes // 60} godz."
+    return f"{minutes} min"
 
 
 def _record(
