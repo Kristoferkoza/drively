@@ -14,6 +14,7 @@ from rest_framework.test import APIClient
 from apps.schools.models import (
     DrivingSchool,
     SchoolStaffJoinRequest,
+    SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -29,6 +30,11 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 INVALID_CODE_MESSAGE = "Nie znaleziono aktywnej szkoły o podanym kodzie."
+REVOKED_MEMBERSHIP_MESSAGE = (
+    "Twoje członkostwo w tej szkole zostało zakończone i nie da się go "
+    "wznowić przez ten link. Skontaktuj się bezpośrednio ze szkołą, aby "
+    "ustalić dalsze kroki."
+)
 
 
 def _manager_client(school, permissions=MANAGER_WORK_PERMISSIONS):
@@ -137,3 +143,53 @@ def test_closing_the_door_does_not_change_the_code_behind_it():
 
     school.refresh_from_db()
     assert school.join_code == code
+
+
+def test_a_revoked_membership_is_refused_at_submission_not_left_hanging():
+    """`revoked` is a terminal membership state (services/membership.py): a
+    join request from an account already in it would sit in the pending queue
+    forever, because approving it fails deep inside the domain service with a
+    message built from the enum values themselves (QA-WEB-038). The rejection
+    happens here, at submission, before that request ever exists.
+    """
+    school = create_school()
+    former_staff = create_user("returning-staff@example.com")
+    create_membership(
+        former_staff,
+        school,
+        EMPTY_WORK_PERMISSIONS,
+        status=SchoolStaffMembershipStatus.REVOKED,
+    )
+    client = APIClient()
+    client.force_authenticate(user=former_staff)
+
+    response = client.post(
+        "/api/v1/schools/join-requests/", {"code": school.join_code}, format="json"
+    )
+
+    assert response.status_code == 400
+    assert response.data["non_field_errors"] == [REVOKED_MEMBERSHIP_MESSAGE]
+    assert not SchoolStaffJoinRequest.objects.filter(user=former_staff, school=school).exists()
+
+
+def test_a_suspended_membership_can_still_send_a_new_join_request():
+    """`suspended` is not terminal (services/membership.py); only `revoked`
+    is. A suspended member's request still reaches the pending queue, where
+    approving it restores their existing membership to `active`, so the new
+    guard must not catch this status too."""
+    school = create_school()
+    suspended_staff = create_user("suspended-staff@example.com")
+    create_membership(
+        suspended_staff,
+        school,
+        EMPTY_WORK_PERMISSIONS,
+        status=SchoolStaffMembershipStatus.SUSPENDED,
+    )
+    client = APIClient()
+    client.force_authenticate(user=suspended_staff)
+
+    response = client.post(
+        "/api/v1/schools/join-requests/", {"code": school.join_code}, format="json"
+    )
+
+    assert response.status_code == 201

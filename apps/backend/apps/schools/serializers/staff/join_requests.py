@@ -48,6 +48,18 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
     default_error_messages = {
         "invalid_code": "Nie znaleziono aktywnej szkoły o podanym kodzie.",
         "already_member": "Jesteś już pracownikiem tej szkoły.",
+        # `revoked` is a terminal membership state
+        # (services/membership.py:_ALLOWED_TRANSITIONS): approving a join
+        # request from an account in this state fails deep inside the domain
+        # service with a message built from the enum values themselves, and
+        # the request has no way out of the pending queue afterwards. The
+        # rejection has to happen here, at submission, before a request the
+        # school can never approve gets created at all (QA-WEB-038).
+        "membership_revoked": (
+            "Twoje członkostwo w tej szkole zostało zakończone i nie da się go "
+            "wznowić przez ten link. Skontaktuj się bezpośrednio ze szkołą, aby "
+            "ustalić dalsze kroki."
+        ),
     }
 
     def validate_code(self, value):
@@ -78,6 +90,13 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
             status=SchoolStaffMembershipStatus.ACTIVE,
         ).exists():
             raise serializers.ValidationError(self.error_messages["already_member"])
+
+        if SchoolStaffMembership.objects.filter(
+            user=request.user,
+            school=school,
+            status=SchoolStaffMembershipStatus.REVOKED,
+        ).exists():
+            raise serializers.ValidationError(self.error_messages["membership_revoked"])
 
         attrs["school"] = school
         attrs["existingRequest"] = SchoolStaffJoinRequest.objects.filter(

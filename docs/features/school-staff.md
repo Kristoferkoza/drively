@@ -81,6 +81,13 @@ albo Pelny dostep. Nic nie jest zaznaczone z gory: dostep jest decyzja, a nie
 domyslna wartoscia, wiec bez wyboru nie da sie zatwierdzic. Wybrany zestaw
 obowiazuje od razu i mozna go pozniej zmienic w szczegolach pracownika.
 
+Osoba, której członkostwo w tej szkole zostało wcześniej zakończone, nie może
+wrócić tym samym kodem: zgłoszenie jest odrzucane od razu przy wysyłce, zanim
+trafi do kolejki oczekujących, a komunikat mówi jej, że musi skontaktować się
+bezpośrednio ze szkołą. Zakończenie członkostwa jest stanem końcowym (patrz
+„Zawieszenie i zakończenie członkostwa" niżej), więc produkt nie pozwala obejść
+go nowym zgłoszeniem.
+
 ## Zmiana uprawnien pracownika
 
 Na karcie pracownika osoba z prawem do zarzadzania uprawnieniami kadry moze
