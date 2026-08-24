@@ -133,6 +133,7 @@ class SchoolStaffMembershipAudit(models.Model):
     ``from_permissions``/``to_permissions``.
     """
 
+    uuid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     membership = models.ForeignKey(
         SchoolStaffMembership,
         related_name="audit_log",

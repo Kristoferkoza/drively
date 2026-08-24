@@ -30,6 +30,7 @@ from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.staff import (
     STAFF_ROLE_SLUGS,
     apply_staff_scope,
+    get_membership_audit_entries,
     get_staff_member_status,
     has_full_staff_access,
     matches_staff_role,
@@ -39,6 +40,7 @@ from ..selectors.staff_workload import (
     build_instructor_workload_rows,
     resolve_week_start,
 )
+from ..serializers.staff.audit import SchoolStaffMembershipAuditListSerializer
 from ..serializers.staff.members import (
     SchoolStaffDetailSerializer,
     SchoolStaffListResponseSerializer,
@@ -313,6 +315,41 @@ class SchoolStaffStatusView(APIView):
             reason=_STATUS_CHANGE_REASONS.get(to_status, ""),
         )
         return Response({"status": target.status})
+
+
+@extend_schema(responses=SchoolStaffMembershipAuditListSerializer)
+class SchoolStaffMembershipAuditView(APIView):
+    """Read the accountability trail a staff card promises but never showed
+    (QA-WEB-043).
+
+    ``SchoolStaffMembershipAudit`` has recorded every status and permission
+    change since it was introduced, and the card's own copy ("Zmiana
+    obowiazuje od razu i zostaje w historii czlonkostwa.") plus
+    ``docs/features/school-staff.md`` both promise it back to the school, but
+    nothing in ``api/``, ``selectors/`` or ``urls/`` ever read it: the
+    promise had no screen behind it. Gated the same way as the two mutations
+    it records, ``action:manage_staff_permissions``: the people who can
+    change a colleague's access are the people the "kto mi to zabral"
+    question is for.
+    """
+
+    def get(self, request, school_uuid, staff_uuid):
+        membership = get_staff_permissions_management_membership(request.user, school_uuid)
+        target = get_object_or_404(
+            SchoolStaffMembership.objects.filter(school=membership.school),
+            user__uuid=staff_uuid,
+        )
+        entries = get_membership_audit_entries(target)
+        total_count = entries.count()
+        offset = get_offset_query_param(request)
+        limit = get_limit_query_param(request)
+        serializer = SchoolStaffMembershipAuditListSerializer(
+            {
+                "items": list(entries[offset : offset + limit]),
+                "totalCount": total_count,
+            }
+        )
+        return Response(serializer.data)
 
 
 @extend_schema(responses=SchoolStaffWorkloadResponseSerializer)

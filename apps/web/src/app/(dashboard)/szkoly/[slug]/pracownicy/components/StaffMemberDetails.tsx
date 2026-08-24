@@ -1,13 +1,17 @@
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import type { SchoolBranches } from '../../szkola/lib/branches/schemas';
-import type { StaffMemberDetails as StaffMemberDetailsType } from '../lib/schemas';
+import type {
+    StaffMemberDetails as StaffMemberDetailsType,
+    StaffMembershipAuditHistory,
+} from '../lib/schemas';
 import { StaffAvailabilityCard } from './StaffAvailabilityCard';
 import { StaffBranchesCard } from './StaffBranchesCard';
 import { StaffCertificatesCard } from './StaffCertificatesCard';
 import { StaffContactCard } from './StaffContactCard';
 import { StaffDateExceptionsCard } from './StaffDateExceptionsCard';
 import { StaffLessonsList } from './StaffLessonsList';
+import { StaffMembershipHistoryCard } from './StaffMembershipHistoryCard';
 import { StaffMembershipStatusCard } from './StaffMembershipStatusCard';
 import { StaffPermissionsCard } from './StaffPermissionsCard';
 import { StaffStudentsList } from './StaffStudentsList';
@@ -21,6 +25,7 @@ interface StaffMemberDetailsProps {
     canManageAvailability: boolean;
     schedulingOptions: LessonSchedulingOptions | null;
     isSelf: boolean;
+    membershipHistory: StaffMembershipAuditHistory | null;
 }
 
 export const StaffMemberDetails = ({
@@ -31,6 +36,7 @@ export const StaffMemberDetails = ({
     canManageAvailability,
     schedulingOptions,
     isSelf,
+    membershipHistory,
 }: StaffMemberDetailsProps) => (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
@@ -77,6 +83,9 @@ export const StaffMemberDetails = ({
                 canEdit={canManagePermissions}
                 isSelf={isSelf}
             />
+            {canManagePermissions && (
+                <StaffMembershipHistoryCard history={membershipHistory} />
+            )}
             <StaffAvailabilityCard
                 weeklyAvailability={staff.weeklyAvailability}
             />

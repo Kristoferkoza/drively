@@ -100,9 +100,44 @@ export const staffWorkloadSchema = z.object({
     items: z.array(staffWorkloadRowSchema),
 });
 
+// A permission map as it was actually recorded on an audit entry, not the live
+// permission shape (`workPermissionsSchema`): the trail must keep reading a row
+// written under a permission key the product has since renamed or dropped
+// (QA-WEB-043), so it is a plain string-keyed record rather than the strict,
+// exhaustive object the live editor sends and expects back.
+const staffMembershipAuditPermissionsSchema = z
+    .record(z.string(), z.boolean())
+    .nullable();
+
+const staffMembershipAuditEntrySchema = z.object({
+    uuid: z.uuid(),
+    action: z.enum(['STATE_CHANGED', 'PERMISSIONS_CHANGED']),
+    actionLabel: z.string(),
+    actorName: z.string(),
+    fromStatus: z.string(),
+    fromStatusLabel: z.string(),
+    toStatus: z.string(),
+    toStatusLabel: z.string(),
+    fromPermissions: staffMembershipAuditPermissionsSchema,
+    toPermissions: staffMembershipAuditPermissionsSchema,
+    reason: z.string(),
+    createdAt: dateTimeSchema,
+});
+
+export const staffMembershipAuditHistorySchema = z.object({
+    items: z.array(staffMembershipAuditEntrySchema),
+    totalCount: z.int(),
+});
+
 export type StaffMember = z.infer<typeof staffMemberSchema>;
 export type StaffMemberDetails = z.infer<typeof staffMemberDetailsSchema>;
 export type MembershipStatus = z.infer<typeof membershipStatusSchema>;
 export type Staff = z.infer<typeof staffSchema>;
 export type StaffWorkloadRow = z.infer<typeof staffWorkloadRowSchema>;
 export type StaffWorkload = z.infer<typeof staffWorkloadSchema>;
+export type StaffMembershipAuditEntry = z.infer<
+    typeof staffMembershipAuditEntrySchema
+>;
+export type StaffMembershipAuditHistory = z.infer<
+    typeof staffMembershipAuditHistorySchema
+>;

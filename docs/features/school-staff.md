@@ -132,6 +132,15 @@ uprawnienia ponad własne mógłby ten sam skutek osiągnąć nie edytując
 uprawnień wcale, tylko zawieszając albo kończąc członkostwo - a zakończenie
 jest nieodwracalne.
 
+## Historia zmian członkostwa
+
+Wpis, który zmiana uprawnień i zmiana statusu zostawiają w historii
+członkostwa, jest czytelny na karcie pracownika, w sekcji „Historia zmian
+członkostwa": kto zmienił, kiedy i co (status albo które uprawnienia zostały
+nadane, a które odebrane). Sekcję widzi ta sama osoba, która może edytować
+uprawnienia kadry - to ten sam krąg, który zadaje pytanie „kto mi to zabrał?"
+i potrzebuje na nie odpowiedzi bez zaglądania do bazy danych.
+
 ## Cofniecie dostepu a aplikacja mobilna
 
 Cofniecie albo zawieszenie czlonkostwa dziala natychmiast po stronie serwera, ale

@@ -5,10 +5,12 @@ import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
     staffMemberDetailsSchema,
+    staffMembershipAuditHistorySchema,
     staffSchema,
     staffWorkloadSchema,
     type Staff,
     type StaffMemberDetails,
+    type StaffMembershipAuditHistory,
     type StaffWorkload,
 } from './schemas';
 import type { StaffListParams } from './types';
@@ -46,5 +48,23 @@ export const getSchoolStaffMember = async (
         }),
         staffMemberDetailsSchema,
         { nullableStatuses: [401, 403, 404] },
+    );
+};
+
+// null when the viewer cannot manage staff permissions (QA-WEB-043): the
+// endpoint shares its gate with the permission and status editors, so a page
+// that shows this card only to those viewers treats the 403 the same way it
+// already treats a missing member, not as an error state.
+export const getSchoolStaffMembershipAuditHistory = async (
+    schoolSlug: string,
+    staffUuid: string,
+): Promise<StaffMembershipAuditHistory | null> => {
+    return query(
+        schoolsApiPaths.membershipStaffMembershipAudit.format({
+            schoolSlug,
+            staffUuid,
+        }),
+        staffMembershipAuditHistorySchema,
+        { params: { limit: 20 }, nullableStatuses: [401, 403, 404] },
     );
 };

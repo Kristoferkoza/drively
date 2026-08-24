@@ -97,6 +97,7 @@ from ..api.settings import (
 from ..api.staff import (
     SchoolStaffDetailView,
     SchoolStaffListView,
+    SchoolStaffMembershipAuditView,
     SchoolStaffPermissionsView,
     SchoolStaffStatusView,
     SchoolStaffWorkloadView,
@@ -329,6 +330,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/staff/<uuid:staff_uuid>/status/",
         SchoolStaffStatusView.as_view(),
         name="school-staff-status",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/staff/<uuid:staff_uuid>/membership-audit/",
+        SchoolStaffMembershipAuditView.as_view(),
+        name="school-staff-membership-audit",
     ),
     path(
         "memberships/<slug:school_uuid>/students/",

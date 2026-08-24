@@ -1,3 +1,7 @@
+from .audit import (
+    SchoolStaffMembershipAuditEntrySerializer,
+    SchoolStaffMembershipAuditListSerializer,
+)
 from .join_requests import (
     SchoolStaffJoinRequestCreateSerializer,
     SchoolStaffJoinRequestSerializer,
@@ -19,6 +23,8 @@ __all__ = [
     "SchoolStaffJoinRequestSerializer",
     "SchoolStaffListResponseSerializer",
     "SchoolStaffMemberSerializer",
+    "SchoolStaffMembershipAuditEntrySerializer",
+    "SchoolStaffMembershipAuditListSerializer",
     "SchoolStaffWorkloadResponseSerializer",
     "SchoolStaffWorkloadRowSerializer",
     "StaffStudentSummarySerializer",

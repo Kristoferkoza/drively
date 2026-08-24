@@ -44,6 +44,16 @@ def matches_staff_role(membership, role):
     return resolve_role_slug(membership.permissions) == role
 
 
+def get_membership_audit_entries(membership):
+    """The accountability trail for one staff membership (QA-WEB-043).
+
+    Newest first (the model's own default ordering), with the actor
+    preloaded: every entry names who acted, so the list view would otherwise
+    run one query per row.
+    """
+    return membership.audit_log.select_related("actor")
+
+
 def apply_staff_scope(queryset, membership):
     """Narrow an already school-scoped staff queryset to ``membership`` (KAD-02).
 

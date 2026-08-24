@@ -14,7 +14,10 @@ import { getSchoolLessonSchedulingOptions } from '../../lib/api';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { getSchoolBranches } from '../../szkola/lib/branches/api';
 import { StaffMemberDetails } from '../components/StaffMemberDetails';
-import { getSchoolStaffMember } from '../lib/api';
+import {
+    getSchoolStaffMember,
+    getSchoolStaffMembershipAuditHistory,
+} from '../lib/api';
 
 export const metadata = privatePageMetadata(
     'Szczegóły pracownika',
@@ -38,14 +41,16 @@ const StaffMemberDetailsPage = async ({
             />
         );
     }
-    const [staff, currentUser, branches, schedulingOptions] = await Promise.all(
-        [
+    const [staff, currentUser, branches, schedulingOptions, membershipHistory] =
+        await Promise.all([
             getSchoolStaffMember(slug, staffuuid),
             getCurrentUser(),
             getSchoolBranches(slug),
             getSchoolLessonSchedulingOptions(slug),
-        ],
-    );
+            access.canManageStaffPermissions
+                ? getSchoolStaffMembershipAuditHistory(slug, staffuuid)
+                : Promise.resolve(null),
+        ]);
     if (!staff) notFound();
 
     return (
@@ -64,6 +69,7 @@ const StaffMemberDetailsPage = async ({
                 canManageAvailability={access.canManageAvailability}
                 schedulingOptions={schedulingOptions}
                 isSelf={staff.uuid === currentUser?.uuid}
+                membershipHistory={membershipHistory}
             />
         </div>
     );
