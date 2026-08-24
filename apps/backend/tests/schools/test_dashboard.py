@@ -17,7 +17,11 @@ from apps.schools.models import (
     SchoolReviewStatus,
     SchoolStaffJoinRequest,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+)
 from apps.users.models import UserNotification, UserNotificationPreferences
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -291,6 +295,174 @@ def test_school_dashboard_returns_tomorrow_lessons_for_school_team():
     ]
     assert response.data["tomorrowLessons"][0]["studentName"] == "Ola Jutro"
     assert response.data["tomorrowLessons"][0]["startTime"] == "09:00:00"
+
+
+def test_school_dashboard_scopes_lessons_to_the_instructor_own_schedule():
+    """QA-DESIGN-029: the panel tells a plain instructor "you see your own
+    lessons, the office runs the whole team's schedule" (areaDenial.ts,
+    lessons:view). The API must not hand over a colleague's lessons, or the
+    student contact details on them, just because canViewLessons is part of
+    the standard instructor preset."""
+    instructor = create_user(
+        "scope-instructor@example.com",
+        first_name="Ja",
+        last_name="Sam",
+    )
+    colleague = create_user("scope-colleague@example.com")
+    own_student = create_user(
+        "scope-own-student@example.com",
+        first_name="Wlasny",
+        last_name="Kursant",
+    )
+    colleague_student = create_user(
+        "scope-colleague-student@example.com",
+        first_name="Kolega",
+        last_name="Kursant",
+        phone="+48 501 999 888",
+    )
+    school = create_school("OSK Zakres")
+    category = get_category("B")
+    membership = create_membership(
+        instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    colleague_membership = create_membership(
+        colleague,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    own_enrollment = CourseEnrollment.objects.create(
+        user=own_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=membership,
+        assigned_instructor_at=timezone.now() - timedelta(days=1),
+        started_at=timezone.localdate(),
+    )
+    colleague_enrollment = CourseEnrollment.objects.create(
+        user=colleague_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=colleague_membership,
+        assigned_instructor_at=timezone.now() - timedelta(days=1),
+        started_at=timezone.localdate(),
+    )
+    tomorrow_at_9 = timezone.make_aware(
+        datetime.combine(timezone.localdate() + timedelta(days=1), time(hour=9)),
+    )
+    own_upcoming = DrivingLesson.objects.create(
+        enrollment=own_enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=timezone.now() + timedelta(hours=1),
+        ends_at=timezone.now() + timedelta(hours=2, minutes=30),
+    )
+    own_tomorrow = DrivingLesson.objects.create(
+        enrollment=own_enrollment,
+        school=school,
+        instructor=membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=tomorrow_at_9,
+        ends_at=tomorrow_at_9 + timedelta(minutes=90),
+    )
+    DrivingLesson.objects.create(
+        enrollment=colleague_enrollment,
+        school=school,
+        instructor=colleague_membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=timezone.now() + timedelta(hours=1),
+        ends_at=timezone.now() + timedelta(hours=2, minutes=30),
+    )
+    DrivingLesson.objects.create(
+        enrollment=colleague_enrollment,
+        school=school,
+        instructor=colleague_membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=tomorrow_at_9,
+        ends_at=tomorrow_at_9 + timedelta(minutes=90),
+    )
+
+    client = authenticated_client(instructor)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    # upcomingLessons has no date ceiling, so both of the instructor's own
+    # lessons qualify; what matters here is that neither of the colleague's
+    # lessons is among them.
+    assert {item["uuid"] for item in response.data["upcomingLessons"]} == {
+        str(own_upcoming.uuid),
+        str(own_tomorrow.uuid),
+    }
+    assert [item["uuid"] for item in response.data["tomorrowLessons"]] == [
+        str(own_tomorrow.uuid),
+    ]
+    assert all(item["studentName"] == "Wlasny Kursant" for item in response.data["upcomingLessons"])
+
+
+def test_school_dashboard_keeps_the_full_schedule_for_a_role_object_scope_does_not_classify():
+    """QA-DESIGN-029 security review: `visible_to` answers "nothing" for a
+    membership with no owner/manager/office/instructor attribute at all, and
+    a hand-built permission set (view-only lessons, no manage/teach key) is
+    exactly that. Silently emptying the schedule would be a second, quieter
+    regression on top of the leak this card fixed."""
+    viewer = create_user("scope-viewer@example.com")
+    student = create_user(
+        "scope-viewer-student@example.com",
+        first_name="Widziany",
+        last_name="Kursant",
+    )
+    school = create_school("OSK Zakres Widok")
+    category = get_category("B")
+    create_membership(
+        viewer,
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canViewLessons": True},
+    )
+    other_membership = create_membership(
+        create_user("scope-viewer-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        assigned_instructor=other_membership,
+        assigned_instructor_at=timezone.now() - timedelta(days=1),
+        started_at=timezone.localdate(),
+    )
+    lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=other_membership,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=timezone.now() + timedelta(hours=1),
+        ends_at=timezone.now() + timedelta(hours=2, minutes=30),
+    )
+
+    client = authenticated_client(viewer)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert [item["uuid"] for item in response.data["upcomingLessons"]] == [str(lesson.uuid)]
 
 
 def test_school_dashboard_returns_students_waiting_for_instructor():

@@ -8,8 +8,9 @@ from apps.common.day_bounds import get_local_day_bounds
 
 from ...capabilities import permissions_have_capability
 from ...models import DrivingLesson, DrivingLessonStatus
-from ...permissions import has_any_work_permission, has_work_permission
+from ...permissions import get_role_attributes, has_work_permission
 from ..lessons import get_driving_lesson_queryset
+from ..object_scope import visible_to
 
 
 def can_view_dashboard_lessons(permissions):
@@ -59,16 +60,23 @@ def get_school_tomorrow_lessons(membership):
         return DrivingLesson.objects.none()
 
     start, end = get_local_day_bounds(timezone.localdate() + timedelta(days=1))
-    return (
-        get_driving_lesson_queryset()
-        .filter(
-            school=membership.school,
-            status=DrivingLessonStatus.SCHEDULED,
-            starts_at__gte=start,
-            starts_at__lt=end,
-        )
-        .order_by("starts_at", "id")[:6]
+    # QA-DESIGN-029: found alongside `get_school_dashboard_lessons` while
+    # fixing it, same shape (no row-level scope at all, so every instructor
+    # got tomorrow's whole-team schedule with student contact details).
+    queryset = get_driving_lesson_queryset().filter(
+        school=membership.school,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at__gte=start,
+        starts_at__lt=end,
     )
+    # A membership the role vocabulary does not describe at all (a hand-built
+    # permission set whose only relevant key is the `lessons:view` gate above)
+    # keeps the school-wide reach that key has always meant, same idiom as
+    # `apply_student_scope`: fail-closed belongs where a role exists and its
+    # scope is empty, not where there is no role to scope.
+    if any(get_role_attributes(membership).values()):
+        queryset = visible_to(queryset, membership, owner_field="instructor")
+    return queryset.order_by("starts_at", "id")[:6]
 
 
 def get_school_dashboard_lessons(membership):
@@ -81,12 +89,16 @@ def get_school_dashboard_lessons(membership):
         status=DrivingLessonStatus.SCHEDULED,
         ends_at__gte=timezone.now(),
     )
-    # Object-scope narrowing (teach-only sees own lessons): stays on raw keys,
-    # this is own/assigned scope, migrated with the object-scope engine in ABAC-02.
-    if has_work_permission(permissions, "canTeachLessons") and not has_any_work_permission(
-        permissions,
-        ("canViewLessons", "canManageLessons"),
-    ):
-        queryset = queryset.filter(instructor=membership)
+    # QA-DESIGN-029: `canViewLessons` is part of the standard instructor
+    # preset (permissions.py's INSTRUCTOR_WORK_PERMISSIONS), so gating the
+    # narrowing on its absence never triggered for a plain instructor and
+    # this leaked the whole team's upcoming lessons, contact details
+    # included. Same object-scope engine `apply_instructor_lesson_scope`
+    # already puts on the lessons list (QA-SEC-002): owner/manager see
+    # everything, office sees their branches, an instructor sees only their
+    # own. Same fail-open-on-no-role idiom as `get_school_tomorrow_lessons`
+    # above and `apply_student_scope`.
+    if any(get_role_attributes(membership).values()):
+        queryset = visible_to(queryset, membership, owner_field="instructor")
 
     return queryset.order_by("starts_at", "id")[:4]

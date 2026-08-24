@@ -27,7 +27,9 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from ..capabilities import has_capability
 from ..models import DrivingLesson, DrivingLessonStatus, SchoolStaffMembership
+from ..permissions import get_role_attributes
 from ..presenters.users import get_user_display_name
+from ..selectors.object_scope import visible_to
 
 SECONDS_PER_HOUR = Decimal(3600)
 
@@ -36,17 +38,26 @@ def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
     """Hours per instructor in a period, with amounts only when allowed."""
     show_amounts = has_capability(membership, "finances:view")
 
-    lessons = (
-        DrivingLesson.objects.filter(
-            school=membership.school,
-            status=DrivingLessonStatus.COMPLETED,
-            starts_at__date__gte=date_from,
-            starts_at__date__lte=date_to,
-            instructor__isnull=False,
-        )
-        .select_related("instructor__user")
-        .order_by("instructor_id")
+    lessons = DrivingLesson.objects.filter(
+        school=membership.school,
+        status=DrivingLessonStatus.COMPLETED,
+        starts_at__date__gte=date_from,
+        starts_at__date__lte=date_to,
+        instructor__isnull=False,
     )
+    # QA-DESIGN-029: the panel already tells a plain instructor "Kadra jest
+    # poza Twoim zakresem", so the roster this builds must not hand the whole
+    # team's hours to a token the UI itself denies staff:view. Same object-
+    # scope engine QA-SEC-002 already put on the lessons list and calendar.
+    # A membership the role vocabulary does not describe at all (a hand-built
+    # permission set whose only relevant key is the `lessons:view` gate this
+    # endpoint already enforced) keeps the school-wide reach that key has
+    # always meant: fail-closed belongs where a role exists and its scope is
+    # empty, not where there is no role to scope (same idiom as
+    # `apply_student_scope`).
+    if any(get_role_attributes(membership).values()):
+        lessons = visible_to(lessons, membership, owner_field="instructor")
+    lessons = lessons.select_related("instructor__user").order_by("instructor_id")
 
     totals: dict[int, dict] = {}
     for lesson in lessons:

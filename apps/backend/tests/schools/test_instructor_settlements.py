@@ -16,6 +16,7 @@ from apps.schools.models import (
     DrivingLessonStatus,
 )
 from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
@@ -157,6 +158,49 @@ def test_an_instructor_sees_hours_but_never_the_money():
     assert row["hourlyRate"] is None
     assert row["amount"] is None
     assert Decimal(row["hours"]) == Decimal("2.00")
+
+
+def test_an_instructor_sees_only_their_own_row_not_the_whole_roster():
+    """QA-DESIGN-029: the panel denies an instructor the staff roster; the
+    API behind it must not hand over the whole team's hours instead."""
+    school = create_school("OSK Rozliczenia Sklad")
+    requesting = _staff(
+        school, "requesting", INSTRUCTOR_WORK_PERMISSIONS, first_name="Ja", last_name="Sam"
+    )
+    colleague = _staff(
+        school, "colleague", INSTRUCTOR_WORK_PERMISSIONS, first_name="Kolega", last_name="Inny"
+    )
+    _completed_lesson(school, requesting, hours=2, slug="own")
+    _completed_lesson(school, colleague, hours=5, slug="colleague")
+
+    response = _client(requesting).get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
+
+    assert response.status_code == 200
+    assert [row["instructorName"] for row in response.data["rows"]] == ["Ja Sam"]
+
+
+def test_a_role_the_object_scope_engine_does_not_classify_keeps_the_full_roster():
+    """QA-DESIGN-029 security review: `visible_to` answers "nothing" for a
+    membership with no owner/manager/office/instructor attribute at all, and
+    a hand-built permission set (view-only finance, no manage/teach key) is
+    exactly that. Silently emptying the roster would read as "the school
+    owes nobody anything", which is worse than the leak this card fixed."""
+    school = create_school("OSK Rozliczenia Widok Finansow")
+    viewer = create_membership(
+        create_user("settle-finance-viewer@example.com"),
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canViewLessons": True, "canViewFinances": True},
+    )
+    instructor = _staff(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
+    instructor.hourly_rate = 60
+    instructor.save(update_fields=["hourly_rate"])
+    _completed_lesson(school, instructor, hours=2, slug="viewer")
+
+    response = _client(viewer).get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
+
+    assert response.status_code == 200
+    assert response.data["showAmounts"] is True
+    assert len(response.data["rows"]) == 1
 
 
 def test_an_instructor_cannot_set_a_rate():
