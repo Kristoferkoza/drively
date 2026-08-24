@@ -45,6 +45,17 @@ const getInstructorPreferencePaths = (schoolSlug: string) => [
     schoolRoutes.lessonCalendar.format({ schoolSlug }),
 ];
 
+// QA-WEB-002: office manages a colleague's absence from the staff card, not
+// their own schedule, so the pages that need a fresh read differ from the
+// "me" actions above.
+const getInstructorAvailabilityPaths = (
+    schoolSlug: string,
+    instructorUuid: string,
+) => [
+    schoolRoutes.staffMember.format({ schoolSlug, staffUuid: instructorUuid }),
+    schoolRoutes.lessonCalendar.format({ schoolSlug }),
+];
+
 const getInstructorPreferredLessonDurationInput = (
     formData: FormData,
 ):
@@ -200,6 +211,160 @@ export const deleteMyAvailabilityDateExceptionAction = createMutationAction({
     errorMessage: DELETE_DATE_EXCEPTION_ERROR_MESSAGE,
     logLabel: 'deleteMyAvailabilityDateExceptionAction',
 });
+
+// QA-WEB-002: office (`canManageAvailability`) records a colleague's absence
+// from the staff card. `instructorUuid` is bound at the call site
+// (`.bind(null, instructorUuid)`) rather than read from the form, so the
+// shared VacationLeaveEditor/PlannedDateExceptionsList components stay
+// untouched - same pattern as `uploadSchoolCourseDocument` binding `schoolSlug`.
+export const createInstructorAvailabilityDateExceptionsAction = async (
+    instructorUuid: string,
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> =>
+    createMutationAction({
+        parse: getCreateDateExceptionsInput,
+        mutate: async ({ schoolSlug, exceptions }) => {
+            let lastResponse: Response | null = null;
+
+            for (const exception of exceptions) {
+                const response = await api.post(
+                    schoolsApiPaths.membershipInstructorAvailabilityDateExceptions.format(
+                        { schoolSlug, instructorUuid },
+                    ),
+                    exception,
+                );
+
+                lastResponse = response;
+                if (!response.ok) return response;
+            }
+
+            return lastResponse ?? new Response(null, { status: 204 });
+        },
+        isSuccess: responseSucceeded,
+        failure: async ({ result }) => ({
+            success: false,
+            message: await parseApiErrorMessage(
+                result,
+                CREATE_DATE_EXCEPTION_ERROR_MESSAGE,
+            ),
+        }),
+        revalidate: ({ input }) =>
+            getInstructorAvailabilityPaths(input.schoolSlug, instructorUuid),
+        success: ({ input }) => ({
+            success: true,
+            message:
+                input.exceptions.length > 1
+                    ? 'Wyjątki dostępności zostały dodane.'
+                    : 'Wyjątek dostępności został dodany.',
+        }),
+        errorMessage: CREATE_DATE_EXCEPTION_ERROR_MESSAGE,
+        logLabel: 'createInstructorAvailabilityDateExceptionsAction',
+    })(previousState, formData);
+
+export const deleteInstructorAvailabilityDateExceptionAction = async (
+    instructorUuid: string,
+    previousState: FormState,
+    formData: FormData,
+): Promise<FormState> =>
+    createMutationAction({
+        parse: getDeleteDateExceptionInput,
+        mutate: async ({ schoolSlug, exceptionUuids }) => {
+            let lastResponse: Response | null = null;
+
+            for (const exceptionUuid of exceptionUuids) {
+                const response = await api.del(
+                    schoolsApiPaths.membershipInstructorAvailabilityDateException.format(
+                        { schoolSlug, instructorUuid, exceptionUuid },
+                    ),
+                );
+
+                lastResponse = response;
+                if (!response.ok) return response;
+            }
+
+            return lastResponse ?? new Response(null, { status: 204 });
+        },
+        isSuccess: responseSucceeded,
+        failure: async ({ result }) => ({
+            success: false,
+            message: await parseApiErrorMessage(
+                result,
+                DELETE_DATE_EXCEPTION_ERROR_MESSAGE,
+            ),
+        }),
+        revalidate: ({ input }) =>
+            getInstructorAvailabilityPaths(input.schoolSlug, instructorUuid),
+        success: ({ input }) => ({
+            success: true,
+            message:
+                input.exceptionUuids.length > 1
+                    ? 'Zakres niedostępności został usunięty.'
+                    : 'Wyjątek dostępności został usunięty.',
+        }),
+        errorMessage: DELETE_DATE_EXCEPTION_ERROR_MESSAGE,
+        logLabel: 'deleteInstructorAvailabilityDateExceptionAction',
+    })(previousState, formData);
+
+export const previewInstructorAvailabilityDateExceptionsAction = async (
+    instructorUuid: string,
+    formData: FormData,
+): Promise<AvailabilityPreviewState> => {
+    const validation = getDateExceptionsAvailabilityInput(formData);
+    if (!validation.success) {
+        return {
+            success: false,
+            message: validation.message ?? 'Nieprawidłowy zakres dostępności.',
+        };
+    }
+
+    const { schoolSlug, payload } = validation.data;
+
+    try {
+        const response = await api.post(
+            schoolsApiPaths.membershipInstructorAvailabilityPreview.format({
+                schoolSlug,
+                instructorUuid,
+            }),
+            payload,
+        );
+
+        if (!response.ok) {
+            return {
+                success: false,
+                message: await parseApiErrorMessage(
+                    response,
+                    AVAILABILITY_PREVIEW_ERROR_MESSAGE,
+                ),
+            };
+        }
+
+        const parsed = rawAvailabilityChangePreviewSchema.safeParse(
+            await response.json(),
+        );
+        if (!parsed.success) {
+            console.error(
+                '[previewInstructorAvailabilityDateExceptionsAction] Invalid preview response:',
+                parsed.error.flatten(),
+            );
+            return {
+                success: false,
+                message: AVAILABILITY_PREVIEW_ERROR_MESSAGE,
+            };
+        }
+
+        return { success: true, preview: parsed.data };
+    } catch (error) {
+        console.error(
+            '[previewInstructorAvailabilityDateExceptionsAction] API error:',
+            error,
+        );
+        return {
+            success: false,
+            message: AVAILABILITY_PREVIEW_ERROR_MESSAGE,
+        };
+    }
+};
 
 const updateSchoolAvailabilityMutation = createAvailabilityAction({
     parse: getWeeklyAvailabilityInput,

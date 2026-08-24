@@ -1,3 +1,5 @@
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+
 import type { SchoolBranches } from '../../szkola/lib/branches/schemas';
 import type { StaffMemberDetails as StaffMemberDetailsType } from '../lib/schemas';
 import { StaffAvailabilityCard } from './StaffAvailabilityCard';
@@ -15,6 +17,8 @@ interface StaffMemberDetailsProps {
     schoolSlug: string;
     branches: SchoolBranches;
     canManagePermissions: boolean;
+    canManageAvailability: boolean;
+    schedulingOptions: LessonSchedulingOptions | null;
     isSelf: boolean;
 }
 
@@ -23,6 +27,8 @@ export const StaffMemberDetails = ({
     schoolSlug,
     branches,
     canManagePermissions,
+    canManageAvailability,
+    schedulingOptions,
     isSelf,
 }: StaffMemberDetailsProps) => (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -66,7 +72,15 @@ export const StaffMemberDetails = ({
             <StaffAvailabilityCard
                 weeklyAvailability={staff.weeklyAvailability}
             />
-            <StaffDateExceptionsCard dateExceptions={staff.dateExceptions} />
+            <StaffDateExceptionsCard
+                schoolSlug={schoolSlug}
+                instructorUuid={staff.uuid}
+                dateExceptions={staff.dateExceptions}
+                weeklyAvailability={staff.weeklyAvailability}
+                upcomingLessons={staff.upcomingLessons}
+                schedulingOptions={schedulingOptions}
+                canManage={canManageAvailability && !isSelf}
+            />
         </div>
     </div>
 );

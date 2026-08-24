@@ -93,6 +93,15 @@ export const schoolsApiPaths = {
     membershipOwnAvailabilityDateException: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/availability/me/date-exceptions/{exceptionUuid}/',
     ),
+    membershipInstructorAvailabilityPreview: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/availability/instructors/{instructorUuid}/preview/',
+    ),
+    membershipInstructorAvailabilityDateExceptions: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/availability/instructors/{instructorUuid}/date-exceptions/',
+    ),
+    membershipInstructorAvailabilityDateException: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/availability/instructors/{instructorUuid}/date-exceptions/{exceptionUuid}/',
+    ),
     membershipCourseOffers: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/course-offers/',
     ),

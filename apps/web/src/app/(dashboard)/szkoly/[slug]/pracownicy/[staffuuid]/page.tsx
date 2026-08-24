@@ -10,6 +10,7 @@ import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../lib/access';
+import { getSchoolLessonSchedulingOptions } from '../../lib/api';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { getSchoolBranches } from '../../szkola/lib/branches/api';
 import { StaffMemberDetails } from '../components/StaffMemberDetails';
@@ -37,11 +38,14 @@ const StaffMemberDetailsPage = async ({
             />
         );
     }
-    const [staff, currentUser, branches] = await Promise.all([
-        getSchoolStaffMember(slug, staffuuid),
-        getCurrentUser(),
-        getSchoolBranches(slug),
-    ]);
+    const [staff, currentUser, branches, schedulingOptions] = await Promise.all(
+        [
+            getSchoolStaffMember(slug, staffuuid),
+            getCurrentUser(),
+            getSchoolBranches(slug),
+            getSchoolLessonSchedulingOptions(slug),
+        ],
+    );
     if (!staff) notFound();
 
     return (
@@ -57,6 +61,8 @@ const StaffMemberDetailsPage = async ({
                 schoolSlug={slug}
                 branches={branches}
                 canManagePermissions={access.canManageStaffPermissions}
+                canManageAvailability={access.canManageAvailability}
+                schedulingOptions={schedulingOptions}
                 isSelf={staff.uuid === currentUser?.uuid}
             />
         </div>

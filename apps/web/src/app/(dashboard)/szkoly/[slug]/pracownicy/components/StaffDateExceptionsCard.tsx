@@ -5,16 +5,34 @@ import { DateTime } from '@/components/time/DateTime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { formatIsoDate } from '@/lib/formatters/date';
+import type {
+    DrivingLesson,
+    LessonSchedulingOptions,
+} from '@/lib/lesson/schemas';
 
+import {
+    createInstructorAvailabilityDateExceptionsAction,
+    deleteInstructorAvailabilityDateExceptionAction,
+    previewInstructorAvailabilityDateExceptionsAction,
+} from '../../lib/availability-actions';
+import { VacationLeaveEditor } from '../../szkola/urlopy/components/VacationLeaveEditor';
 import type { StaffMemberDetails } from '../lib/schemas';
 
 interface StaffDateExceptionsCardProps {
+    schoolSlug: string;
+    instructorUuid: string;
     dateExceptions: StaffMemberDetails['dateExceptions'];
+    weeklyAvailability: StaffMemberDetails['weeklyAvailability'];
+    upcomingLessons: DrivingLesson[];
+    schedulingOptions: LessonSchedulingOptions | null;
+    canManage: boolean;
 }
 
-export const StaffDateExceptionsCard = ({
+const StaffDateExceptionsReadOnlyCard = ({
     dateExceptions,
-}: StaffDateExceptionsCardProps) => (
+}: {
+    dateExceptions: StaffMemberDetails['dateExceptions'];
+}) => (
     <Card>
         <CardHeader>
             <CardTitle>Wyjątki i urlopy</CardTitle>
@@ -53,3 +71,45 @@ export const StaffDateExceptionsCard = ({
         </CardContent>
     </Card>
 );
+
+// QA-WEB-002: office with `canManageAvailability` records a colleague's
+// absence from the staff card instead of only being able to view it. Own
+// exceptions stay editable exclusively from "Mój grafik" (`isSelf` is
+// excluded by the caller), same split as `StaffBranchesCard`.
+export const StaffDateExceptionsCard = ({
+    schoolSlug,
+    instructorUuid,
+    dateExceptions,
+    weeklyAvailability,
+    upcomingLessons,
+    schedulingOptions,
+    canManage,
+}: StaffDateExceptionsCardProps) => {
+    if (!canManage) {
+        return (
+            <StaffDateExceptionsReadOnlyCard dateExceptions={dateExceptions} />
+        );
+    }
+
+    return (
+        <VacationLeaveEditor
+            schoolSlug={schoolSlug}
+            exceptions={dateExceptions}
+            weeklyAvailability={weeklyAvailability}
+            upcomingLessons={upcomingLessons}
+            schedulingOptions={schedulingOptions}
+            createAction={createInstructorAvailabilityDateExceptionsAction.bind(
+                null,
+                instructorUuid,
+            )}
+            deleteAction={deleteInstructorAvailabilityDateExceptionAction.bind(
+                null,
+                instructorUuid,
+            )}
+            previewAction={previewInstructorAvailabilityDateExceptionsAction.bind(
+                null,
+                instructorUuid,
+            )}
+        />
+    );
+};
