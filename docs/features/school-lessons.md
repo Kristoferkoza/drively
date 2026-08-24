@@ -22,6 +22,12 @@ konczyl sie odmowa - zakladka Rozliczenia byla dla niego widoczna i bezuzyteczna
 jednoczesnie.
 - **Przeszle** - historia lekcji zakonczonych, odwolanych, nieobecnosci i starszych zaplanowanych.
 
+**Potwierdzenie zamknięcia.** Tak jak w aplikacji mobilnej, okno potwierdzenia
+w panelu nazywa skutek zamknięcia („godziny praktyki zostaną zaliczone
+kursantowi" dla zakończenia, „jazda zostanie zamknięta jako nieodbyta z winy
+kursanta" dla nieobecności) i przypomina, że tej operacji nie da się cofnąć z
+tego ekranu, zamiast pytać ogólnikowo „czy na pewno".
+
 ## Umawianie lekcji przez szkole
 
 Szkola umawia lekcje w oknie planowania. Najpierw wybiera **zrodlo lekcji** -
