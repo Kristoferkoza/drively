@@ -73,9 +73,9 @@ const MyCourseBookingPage = async ({
         );
     }
 
-    // No assigned instructor (or a transient error) returns no calendar. The
-    // booking card is the fallback that explains the instructor and availability
-    // situation to the learner without a calendar shell.
+    // A missing course-level instructor no longer suppresses the calendar: the
+    // learner's own lessons render regardless. Only a genuine fetch failure
+    // returns no calendar, and the booking card is its fallback.
     if (!calendar) {
         return <CourseLessonBookingCard course={course} />;
     }

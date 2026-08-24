@@ -189,6 +189,14 @@ Przycisk **Umów kolejną jazdę** pokazuje się na ekranie kursu tylko wtedy, g
 kursant ma przypisanego instruktora, bez niego nikt nie wystawia terminów, a
 przycisk prowadziłby na ekran trwale pusty.
 
+**Brak przypisanego instruktora na poziomie kursu chowa tylko nowe wolne
+terminy, nigdy już zaplanowanych jazd.** Kalendarz kursu (na webie w
+**Moje kursy > Jazdy**, na komórce w ekranie **Jazdy** kursu) zawsze pokazuje
+kursantowi jego własne jazdy, każda ma już swój termin, instruktora i pojazd
+niezależnie od tego, czy kurs ma przypisanego instruktora. Sekcja wolnych
+terminów zostaje pusta tylko dopóty, dopóki szkoła kogoś nie przypisze, bo
+dopiero wtedy backend ma czyj grafik pokazać.
+
 ### Propozycje, przełożenie i odwołanie
 
 Akcje siedzą **przy jeździe na liście**, a nie na osobnym ekranie szczegółu:

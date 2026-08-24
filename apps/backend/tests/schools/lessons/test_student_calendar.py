@@ -163,16 +163,44 @@ def test_my_course_calendar_requires_course_ownership():
     assert response.status_code == 404
 
 
-def test_my_course_calendar_requires_assigned_instructor():
-    student, _school, enrollment, _instructor, _vehicle, _category, _slot = (
+def test_my_course_calendar_shows_own_lessons_without_assigned_instructor():
+    # A course-level assigned instructor and a lesson's own instructor are two
+    # different things (QA-WEB-006): a learner without the former must still
+    # see a lesson that already carries the latter.
+    student, _school, enrollment, instructor, vehicle, category, _slot = (
         _create_student_calendar_fixture(assigned_instructor=None, instructor_name="")
+    )
+    slot_date = get_next_available_lesson_start(days_ahead=2).date()
+    DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=enrollment.school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=timezone.make_aware(datetime.combine(slot_date, time(12, 0))),
+        ends_at=timezone.make_aware(datetime.combine(slot_date, time(13, 0))),
+        practice_units=1,
     )
 
     client = authenticated_client(student)
-    response = client.get(_calendar_url(enrollment))
+    response = client.get(
+        _calendar_url(enrollment),
+        {
+            "dateFrom": timezone.localdate().isoformat(),
+            "dateTo": slot_date.isoformat(),
+        },
+    )
 
-    assert response.status_code == 400
-    assert "przypisać instruktora" in str(response.data)
+    assert response.status_code == 200
+    assert response.data["instructorUuid"] is None
+    assert response.data["instructorName"] is None
+    # No course-level instructor means there is nobody's availability to draw
+    # new bookable slots from.
+    assert _events_by_type(response, "bookable_slot") == []
+    [lesson_event] = _events_by_type(response, "lesson")
+    assert lesson_event["isOwnLesson"] is True
+    assert lesson_event["instructorName"] == "Adam Instruktor"
 
 
 def test_my_course_calendar_marks_slot_over_practice_capacity():

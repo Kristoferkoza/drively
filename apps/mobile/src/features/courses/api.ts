@@ -243,9 +243,10 @@ export type CourseCalendar = {
 // it, which is exactly one calendar month). Bookable slots come back in the same
 // payload and are filtered out here; reserving one is its own screen.
 //
-// Returns null when the calendar is unavailable (e.g. no assigned instructor ->
-// 400/403/404, like the web fallback) so the screen can distinguish
-// "unavailable" from "no lessons".
+// Returns null only on a genuine access problem (403/404) or an invalid date
+// range (400). A course without a course-level assigned instructor still
+// returns 200 with the learner's own lessons (QA-WEB-006): only new bookable
+// slots are absent, so this never masks a lesson the learner already has.
 export async function fetchCourseLessons(
     uuid: string,
     dateFrom: string,

@@ -117,6 +117,10 @@ export const StudentCourseCalendar = ({
     const smallestSlotUnits = 60 / MINUTES_PER_PRACTICE_UNIT;
     const hasPracticeCapacity =
         calendar.bookablePracticeUnits >= smallestSlotUnits;
+    // No course-level assigned instructor means the backend has nobody's
+    // availability to draw new bookable slots from, but the learner's own
+    // already-scheduled lessons still render above.
+    const hasAssignedInstructor = Boolean(calendar.instructorUuid);
 
     const renderEventActions = (event: StudentScheduleCalendarEvent) => {
         if (
@@ -185,9 +189,9 @@ export const StudentCourseCalendar = ({
                             <CardTitle>Twój kalendarz jazd</CardTitle>
                         </IconText>
                         <CardDescription>
-                            Wybierz wolny termin przygotowany przez instruktora{' '}
-                            {calendar.instructorName}. Rezerwujesz gotową
-                            godzinę, bez wpisywania jej ręcznie.
+                            {hasAssignedInstructor
+                                ? `Wybierz wolny termin przygotowany przez instruktora ${calendar.instructorName}. Rezerwujesz gotową godzinę, bez wpisywania jej ręcznie.`
+                                : 'Szkoła nie przypisała jeszcze instruktora do kursu, więc nie ma tu nowych wolnych terminów. Twoje już zaplanowane jazdy widzisz poniżej.'}
                         </CardDescription>
                     </div>
                     <Badge variant="secondary" showIcon={false}>
@@ -247,7 +251,11 @@ export const StudentCourseCalendar = ({
                             ? 'Brak wolnych terminów tego dnia'
                             : 'Brak wpisów tego dnia'
                     }
-                    emptyDescription="Zmień dzień albo poproś szkołę o wystawienie dodatkowych terminów jazd."
+                    emptyDescription={
+                        hasAssignedInstructor
+                            ? 'Zmień dzień albo poproś szkołę o wystawienie dodatkowych terminów jazd.'
+                            : 'Szkoła nie przypisała jeszcze instruktora do kursu, więc na razie nie ma tu nowych terminów do zarezerwowania.'
+                    }
                     renderEventActions={renderEventActions}
                     getEventDetails={getStudentScheduleCalendarEventDetails}
                 />

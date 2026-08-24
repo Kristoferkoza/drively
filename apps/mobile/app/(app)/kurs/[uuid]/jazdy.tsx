@@ -85,7 +85,7 @@ export default function CourseLessonsScreen() {
                     <EmptyState
                         icon={CalendarOff}
                         title="Kalendarz niedostępny"
-                        description="Grafik jazd pojawi się, gdy szkoła przypisze Ci instruktora."
+                        description="Nie udało się wczytać kalendarza tego kursu. Spróbuj ponownie później albo skontaktuj się ze szkołą."
                     />
                 ) : (
                     <SectionList

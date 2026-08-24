@@ -27,8 +27,10 @@ const rawStudentCalendarLegendItemSchema = z.object(
 
 export const rawStudentCalendarRangeSchema = z.object({
     courseUuid: z.uuid(),
-    instructorUuid: z.uuid(),
-    instructorName: z.string(),
+    // Null when the course has no course-level assigned instructor yet: the
+    // learner's own lessons still render, only new bookable slots are absent.
+    instructorUuid: z.uuid().nullable(),
+    instructorName: z.string().nullable(),
     category: z.string(),
     dateFrom: z.iso.date(),
     dateTo: z.iso.date(),

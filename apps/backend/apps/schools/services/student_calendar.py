@@ -22,7 +22,7 @@ from .lessons import (
     get_bookable_course_practice_units,
 )
 from .student_lesson_booking import (
-    get_course_assigned_instructor,
+    get_course_assigned_instructor_or_none,
     get_course_category,
     get_user_active_course_or_404,
 )
@@ -175,18 +175,22 @@ def _build_student_bookable_slot_events(
 def build_student_course_calendar_range(*, student_user, course_uuid, query):
     """Builds the learner-facing calendar read model for one active course.
 
-    The learner sees their own course lessons and every materialized bookable
-    slot prepared by the assigned instructor, resolved against the same
-    availability, conflict and vehicle rules used by the booking list and the
-    final reservation. Reservation still happens through the existing
-    `bookableSlotUuid` endpoint, so the calendar never invents arbitrary times.
+    The learner sees their own course lessons regardless of whether the course
+    has a course-level assigned instructor: a lesson already carries its own
+    instructor and vehicle, so a missing course-level assignment must not hide
+    it. Bookable slots are still drawn strictly from the assigned instructor's
+    materialized availability, resolved against the same availability,
+    conflict and vehicle rules used by the booking list and the final
+    reservation, so without an assigned instructor there is nothing new to
+    offer and that part of the calendar stays empty. Reservation still happens
+    through the existing `bookableSlotUuid` endpoint, so the calendar never
+    invents arbitrary times.
     """
     set_current_user(student_user.pk)
     expire_unconfirmed_lesson_proposals()
 
     enrollment = get_user_active_course_or_404(student_user, course_uuid)
-    instructor = get_course_assigned_instructor(enrollment)
-    category = get_course_category(enrollment)
+    instructor = get_course_assigned_instructor_or_none(enrollment)
 
     date_from = query["dateFrom"]
     date_to = query["dateTo"]
@@ -195,23 +199,25 @@ def build_student_course_calendar_range(*, student_user, course_uuid, query):
     bookable_practice_units = get_bookable_course_practice_units(enrollment)
 
     events = _build_student_lesson_events(enrollment, start_bound, end_bound)
-    events.extend(
-        _build_student_bookable_slot_events(
-            school=enrollment.school,
-            instructor=instructor,
-            category=category,
-            student_user=student_user,
-            date_from=date_from,
-            date_to=date_to,
-            bookable_practice_units=bookable_practice_units,
+    if instructor is not None:
+        category = get_course_category(enrollment)
+        events.extend(
+            _build_student_bookable_slot_events(
+                school=enrollment.school,
+                instructor=instructor,
+                category=category,
+                student_user=student_user,
+                date_from=date_from,
+                date_to=date_to,
+                bookable_practice_units=bookable_practice_units,
+            )
         )
-    )
     events.sort(key=lambda item: (item["startsAt"], item["type"], item["uuid"]))
 
     return {
         "courseUuid": enrollment.uuid,
-        "instructorUuid": instructor.user.uuid,
-        "instructorName": get_user_display_name(instructor.user),
+        "instructorUuid": instructor.user.uuid if instructor else None,
+        "instructorName": get_user_display_name(instructor.user) if instructor else None,
         "category": enrollment.category,
         "dateFrom": date_from,
         "dateTo": date_to,

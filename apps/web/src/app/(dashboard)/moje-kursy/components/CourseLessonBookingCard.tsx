@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import { CalendarClock, Info } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
@@ -17,25 +15,15 @@ interface CourseLessonBookingCardProps {
     course: MyCourse;
 }
 
-const BookingHint = ({ children }: { children: ReactNode }) => (
-    <div className="bg-muted/50 text-muted-foreground flex gap-3 rounded-md p-4 text-sm">
-        <Info
-            className="text-primary-text mt-0.5 size-4 shrink-0"
-            aria-hidden="true"
-        />
-        <p>{children}</p>
-    </div>
-);
-
-// Fallback shown when the course has no schedule calendar yet (no instructor
-// assigned, or a transient fetch error). The actual booking happens in the
-// course calendar (StudentCourseCalendar).
+// Fallback shown when the course calendar could not be fetched (a transient
+// error, or an edge-case permission/status change). A missing course-level
+// instructor no longer lands here: the course calendar (StudentCourseCalendar)
+// always renders and shows the learner's own scheduled lessons regardless of
+// whether an instructor is assigned yet.
 export const CourseLessonBookingCard = ({
     course,
 }: CourseLessonBookingCardProps) => {
     if (course.status !== 'ACTIVE') return null;
-
-    const instructorAssigned = Boolean(course.instructor.assigned);
 
     return (
         <Card>
@@ -50,17 +38,16 @@ export const CourseLessonBookingCard = ({
             </CardHeader>
 
             <CardContent>
-                {!instructorAssigned ? (
-                    <BookingHint>
-                        Szkoła musi najpierw przypisać instruktora do kursu. Gdy
-                        tylko to zrobi, zobaczysz tutaj wolne terminy jazd.
-                    </BookingHint>
-                ) : (
-                    <BookingHint>
-                        Nie udało się pobrać wolnych terminów. Spróbuj ponownie
+                <div className="bg-muted/50 text-muted-foreground flex gap-3 rounded-md p-4 text-sm">
+                    <Info
+                        className="text-primary-text mt-0.5 size-4 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <p>
+                        Nie udało się pobrać kalendarza jazd. Spróbuj ponownie
                         później albo skontaktuj się ze szkołą.
-                    </BookingHint>
-                )}
+                    </p>
+                </div>
             </CardContent>
         </Card>
     );

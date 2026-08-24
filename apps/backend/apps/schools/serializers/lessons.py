@@ -421,8 +421,10 @@ class MyCourseCalendarLegendItemSerializer(serializers.Serializer):
 
 class MyCourseCalendarRangeResponseSerializer(serializers.Serializer):
     courseUuid = serializers.UUIDField()
-    instructorUuid = serializers.UUIDField()
-    instructorName = serializers.CharField()
+    # Null when the course has no course-level assigned instructor yet; the
+    # learner's own lessons still render, only new bookable slots are absent.
+    instructorUuid = serializers.UUIDField(allow_null=True)
+    instructorName = serializers.CharField(allow_null=True)
     category = serializers.CharField()
     dateFrom = serializers.DateField()
     dateTo = serializers.DateField()
