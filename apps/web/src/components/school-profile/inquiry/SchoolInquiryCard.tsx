@@ -20,6 +20,7 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { useFunnelStep } from '@/lib/funnel/useFunnelStep';
 
 import { submitStudentInquiry } from './actions';
+import { resolveDefaultInquiryCategory } from './default-category';
 import { studentInquirySchema } from './schemas';
 
 interface SchoolInquiryCardProps {
@@ -47,7 +48,10 @@ export const SchoolInquiryCard = ({
     courseOffer,
 }: SchoolInquiryCardProps) => {
     const isWaitingList = courseOffer !== undefined;
-    const defaultCategory = isWaitingList ? '' : (categories[0] ?? '');
+    const defaultCategory = resolveDefaultInquiryCategory(
+        categories,
+        isWaitingList,
+    );
     const { form, formRef, handleSubmit, pending, state } =
         useHookFormActionState({
             action: submitStudentInquiry,
