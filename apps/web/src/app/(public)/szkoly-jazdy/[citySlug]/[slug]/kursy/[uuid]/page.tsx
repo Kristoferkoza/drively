@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 
 import { ArrowRightIcon } from 'lucide-react';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { JsonLd } from '@/components/JsonLd';
 import { SchoolInquiryCard } from '@/components/school-profile/inquiry/SchoolInquiryCard';
 import { Button } from '@/components/ui/button';
@@ -81,6 +82,21 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
     const enrollmentNextTarget = searchRoutes.course.format({
         courseUuid: uuid,
     });
+    const breadcrumbItems = [
+        { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },
+        {
+            name: school.city,
+            path: publicRoutes.city.format({ citySlug: school.citySlug }),
+        },
+        {
+            name: school.name,
+            path: publicRoutes.school.format({
+                citySlug: school.citySlug,
+                schoolSlug: school.slug,
+            }),
+        },
+        { name: offer.name, path: offerPath },
+    ];
 
     return (
         <div className="space-y-8">
@@ -97,25 +113,8 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
                 category={offer.category}
             />
 
-            <JsonLd
-                data={buildBreadcrumbJsonLd([
-                    { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },
-                    {
-                        name: school.city,
-                        path: publicRoutes.city.format({
-                            citySlug: school.citySlug,
-                        }),
-                    },
-                    {
-                        name: school.name,
-                        path: publicRoutes.school.format({
-                            citySlug: school.citySlug,
-                            schoolSlug: school.slug,
-                        }),
-                    },
-                    { name: offer.name, path: offerPath },
-                ])}
-            />
+            <Breadcrumbs items={breadcrumbItems} />
+            <JsonLd data={buildBreadcrumbJsonLd(breadcrumbItems)} />
             <JsonLd
                 data={buildCourseJsonLd({
                     offerName: offer.name,

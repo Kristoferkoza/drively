@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { EmptyState } from '@/components/EmptyState';
 import { JsonLd } from '@/components/JsonLd';
 import { PUBLIC_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
@@ -49,6 +50,10 @@ const CityPage = async ({ params }: CityPageProps) => {
 
     const schools = await getCitySchools(city);
     const cityPath = publicRoutes.city.format({ citySlug });
+    const breadcrumbItems = [
+        { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },
+        { name: city.city, path: cityPath },
+    ];
 
     return (
         <div className="space-y-8">
@@ -64,12 +69,8 @@ const CityPage = async ({ params }: CityPageProps) => {
                 schoolUuids={schools.map((school) => school.uuid)}
             />
 
-            <JsonLd
-                data={buildBreadcrumbJsonLd([
-                    { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },
-                    { name: city.city, path: cityPath },
-                ])}
-            />
+            <Breadcrumbs items={breadcrumbItems} />
+            <JsonLd data={buildBreadcrumbJsonLd(breadcrumbItems)} />
             <JsonLd
                 data={buildCityItemListJsonLd(
                     city.city,

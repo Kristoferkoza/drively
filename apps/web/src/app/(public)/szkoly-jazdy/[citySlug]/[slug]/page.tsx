@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { JsonLd } from '@/components/JsonLd';
 import { SchoolDetails } from '@/components/school-profile/SchoolDetails';
 import { PUBLIC_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
@@ -57,21 +58,19 @@ const PublicSchoolPage = async ({ params }: SchoolPageProps) => {
         citySlug: school.citySlug,
         schoolSlug: school.slug,
     });
+    const breadcrumbItems = [
+        { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },
+        {
+            name: school.city,
+            path: publicRoutes.city.format({ citySlug: school.citySlug }),
+        },
+        { name: school.name, path: schoolPath },
+    ];
 
     return (
         <div className="space-y-8">
-            <JsonLd
-                data={buildBreadcrumbJsonLd([
-                    { name: 'Szkoły jazdy', path: '/szkoly-jazdy' },
-                    {
-                        name: school.city,
-                        path: publicRoutes.city.format({
-                            citySlug: school.citySlug,
-                        }),
-                    },
-                    { name: school.name, path: schoolPath },
-                ])}
-            />
+            <Breadcrumbs items={breadcrumbItems} />
+            <JsonLd data={buildBreadcrumbJsonLd(breadcrumbItems)} />
             <JsonLd data={buildSchoolLocalBusinessJsonLd(school)} />
 
             <SchoolDetails
