@@ -379,13 +379,20 @@ export async function getLessonDocumentationAuditLogAction(
             parsed.data.lessonUuid,
         );
 
+        // Separate messages: a missing permission is not a missing record
+        // (L26-DS-04, QA-WEB-015).
+        if (isForbidden(auditLog)) {
+            return {
+                success: false,
+                message:
+                    'Nie masz uprawnień do przeglądania historii zmian tej dokumentacji. Poproś właściciela lub biuro o dostęp.',
+            };
+        }
+
         if (!auditLog) {
             return {
                 success: false,
-                message: [
-                    'Nie masz dostępu do historii zmian tej dokumentacji',
-                    'albo historia nie istnieje.',
-                ].join(' '),
+                message: 'Historia zmian dla tej dokumentacji nie istnieje.',
             };
         }
 
@@ -468,13 +475,20 @@ export async function getLessonDocumentationAmendmentsAction(
             parsed.data.lessonUuid,
         );
 
+        // Separate messages: a missing permission is not a missing record
+        // (L26-DS-04, QA-WEB-015).
+        if (isForbidden(amendments)) {
+            return {
+                success: false,
+                message:
+                    'Nie masz uprawnień do przeglądania korekt tej dokumentacji. Poproś właściciela lub biuro o dostęp.',
+            };
+        }
+
         if (!amendments) {
             return {
                 success: false,
-                message: [
-                    'Nie masz dostępu do korekt tej dokumentacji',
-                    'albo lista korekt nie istnieje.',
-                ].join(' '),
+                message: 'Lista korekt dla tej dokumentacji nie istnieje.',
             };
         }
 

@@ -121,7 +121,10 @@ export const LessonDocumentationAmendmentsPanel = ({
                     </div>
                 )}
 
-                {!pending && items.length === 0 && (
+                {/* A missing permission or a failed read is not "no
+                    corrections" (L26-DS-04, QA-WEB-015): only claim the list
+                    is empty once it was actually fetched without error. */}
+                {!pending && !errorMessage && items.length === 0 && (
                     <p className="text-muted-foreground text-sm">
                         Brak korekt dla tego wpisu oficjalnego.
                     </p>

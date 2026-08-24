@@ -139,3 +139,89 @@ describe('the print pages separate no access from no enrolment (s2)', () => {
         }
     });
 });
+
+describe('the lesson documentation dialog does not blend a missing permission into "nothing here" (QA-WEB-015)', () => {
+    // Server actions, not components: the guard's own branches carry
+    // distinct messages instead of a `<ForbiddenState>` element.
+    const NEXT_ACTION_STATEMENT = /\n {8}(?:if|const|return)\b/;
+
+    const actionsSource = readFileSync(
+        'src/app/(dashboard)/szkoly/[slug]/lekcje/lib/actions.ts',
+        'utf8',
+    );
+    const schoolApiSource = readFileSync(
+        'src/app/(dashboard)/szkoly/[slug]/lib/api.ts',
+        'utf8',
+    );
+    const amendmentsPanelSource = readFileSync(
+        'src/app/(dashboard)/szkoly/[slug]/lekcje/nadchodzace/components/lesson-documentation/LessonDocumentationAmendmentsPanel.tsx',
+        'utf8',
+    );
+
+    it('the audit log and amendments reads use queryOrForbidden, keeping 403 apart from 404', () => {
+        assert.match(
+            schoolApiSource,
+            /getSchoolLessonDocumentationAuditLog[\s\S]{0,260}queryOrForbidden/,
+        );
+        assert.match(
+            schoolApiSource,
+            /getSchoolLessonDocumentationAmendments[\s\S]{0,260}queryOrForbidden/,
+        );
+    });
+
+    it('the audit log action has a forbidden branch and a separate missing-record branch', () => {
+        // QA-TESTS-004: sliced to each guard's own branch, so swapping the
+        // two message bodies breaks this instead of leaving both green.
+        const forbiddenBranch = guardBranch(
+            actionsSource,
+            /if\s*\(\s*isForbidden\(auditLog\)/,
+            NEXT_ACTION_STATEMENT,
+        );
+        assert.match(
+            forbiddenBranch,
+            /Nie masz uprawnień do przeglądania historii zmian/,
+        );
+
+        const missingRecordBranch = guardBranch(
+            actionsSource,
+            /if\s*\(!auditLog\)/,
+            NEXT_ACTION_STATEMENT,
+        );
+        assert.match(missingRecordBranch, /nie istnieje/);
+        assert.doesNotMatch(missingRecordBranch, /Nie masz uprawnień/);
+    });
+
+    it('the amendments action has a forbidden branch and a separate missing-record branch', () => {
+        const forbiddenBranch = guardBranch(
+            actionsSource,
+            /if\s*\(\s*isForbidden\(amendments\)/,
+            NEXT_ACTION_STATEMENT,
+        );
+        assert.match(
+            forbiddenBranch,
+            /Nie masz uprawnień do przeglądania korekt/,
+        );
+
+        const missingRecordBranch = guardBranch(
+            actionsSource,
+            /if\s*\(!amendments\)/,
+            NEXT_ACTION_STATEMENT,
+        );
+        assert.match(missingRecordBranch, /nie istnieje/);
+        assert.doesNotMatch(missingRecordBranch, /Nie masz uprawnień/);
+    });
+
+    it('neither action still speaks the old blended "no access or does not exist" sentence', () => {
+        assert.doesNotMatch(actionsSource, /Nie masz dostępu[\s\S]{0,40}albo/);
+    });
+
+    it('the amendments panel only claims the list is empty once it was actually fetched without error', () => {
+        // Regression guard: this line used to render "Brak korekt dla tego
+        // wpisu oficjalnego." even while `errorMessage` (forbidden or failed
+        // read) was shown right above it in the same panel.
+        assert.match(
+            amendmentsPanelSource,
+            /!pending && !errorMessage && items\.length === 0/,
+        );
+    });
+});

@@ -225,17 +225,21 @@ export const getSchoolLessonDocumentation = async (
     );
 };
 
+// The backend already tells 403 (missing `action:view_lesson_documentation_audit`,
+// see `get_lesson_documentation_audit_log_queryset`) apart from 404 (lesson
+// gone or in another school), so the read must keep that distinction instead
+// of blending both into one message (QA-WEB-015).
 export const getSchoolLessonDocumentationAuditLog = async (
     uuid: string,
     lessonUuid: string,
-): Promise<LessonDocumentationAuditLogResponse | null> => {
-    return query(
+): Promise<LessonDocumentationAuditLogResponse | Forbidden | null> => {
+    return queryOrForbidden(
         schoolsApiPaths.membershipLessonDocumentationAuditLog.format({
             schoolSlug: uuid,
             lessonUuid,
         }),
         rawLessonDocumentationAuditLogResponseSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [404] },
     );
 };
 
@@ -276,17 +280,21 @@ export const getSchoolEnrollmentDocumentationCard = async (
     );
 };
 
+// Same distinction as the audit log above: `get_lesson_entry_amendments_queryset`
+// raises 403 for a missing `can_correct_lesson_official_entry` capability and
+// 404 for a lesson that does not exist in this school, so the read must not
+// dissolve both into the same null (QA-WEB-015).
 export const getSchoolLessonDocumentationAmendments = async (
     uuid: string,
     lessonUuid: string,
-): Promise<LessonEntryAmendmentListResponse | null> => {
-    return query(
+): Promise<LessonEntryAmendmentListResponse | Forbidden | null> => {
+    return queryOrForbidden(
         schoolsApiPaths.membershipLessonDocumentationAmendments.format({
             schoolSlug: uuid,
             lessonUuid,
         }),
         rawLessonEntryAmendmentListResponseSchema,
-        { nullableStatuses: [401, 403, 404] },
+        { nullableStatuses: [404] },
     );
 };
 
