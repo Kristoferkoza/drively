@@ -36,7 +36,14 @@ def is_guardian_consent_required(enrollment, category=None):
     category = category or get_enrollment_license_category(enrollment)
     if category is not None and not category.requires_guardian_consent_under_18:
         return False
-    return is_user_minor(enrollment.user)
+    # QA-WEB-032: minority is fixed at the moment the obligation arose, the
+    # day training started, not at the moment someone happens to look at the
+    # screen. Checking against today's date made the requirement, and its
+    # unmet state, evaporate the instant the student turned 18 mid-course.
+    # Clamped to today: a future `started_at` (e.g. a roster import row dated
+    # ahead) must not let a currently-minor student compute as already adult.
+    reference_date = min(enrollment.started_at, timezone.localdate())
+    return is_user_minor(enrollment.user, today=reference_date)
 
 
 def get_required_course_document_types(enrollment):

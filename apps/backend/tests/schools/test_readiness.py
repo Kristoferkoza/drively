@@ -62,6 +62,68 @@ def test_my_course_readiness_marks_missing_documents_and_lessons():
     assert {item["key"]: item["status"] for item in response.data["items"]}["practice"] == "MISSING"
 
 
+def test_guardian_consent_stays_required_after_the_student_turns_18_mid_course():
+    """QA-WEB-032: the obligation is fixed at the day training started. A
+    student who was a minor then, and whose guardian consent was never
+    collected, must not read as "not required" just because today happens to
+    be later than their 18th birthday: that erased the unmet requirement
+    instead of recording that it once applied."""
+    birth_date = date(2000, 1, 1)
+    user = create_user("readiness-turned-18@example.com", birth_date=birth_date)
+    school = create_school("OSK Pelnoletniosc")
+    enrollment = CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        # Age 16 on this date: 2016 - 2000, and (June 1) is not before
+        # (January 1), so no extra year gets subtracted. Adult long since,
+        # by the time this test runs.
+        started_at=date(2016, 6, 1),
+    )
+
+    client = authenticated_client(user)
+
+    response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/readiness/")
+
+    assert response.status_code == 200
+    assert response.data["guardianConsentRequired"] is True
+    guardian_item = next(
+        item for item in response.data["items"] if item["key"] == "guardian_consent"
+    )
+    assert guardian_item["required"] is True
+    assert guardian_item["status"] == "MISSING"
+
+
+def test_guardian_consent_required_survives_a_started_at_dated_in_the_future():
+    """QA-WEB-032 hardening: a roster import can record a course start dated
+    ahead of today. Reading age at that future date would age the student
+    past 18 sooner than they actually are, and a currently-minor student's
+    unmet consent requirement must not be dodged this way."""
+    today = timezone.localdate()
+    minor_birth_date = date(today.year - 17, 1, 15)
+    user = create_user("readiness-future-start@example.com", birth_date=minor_birth_date)
+    school = create_school("OSK Import Przyszly")
+    enrollment = CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        # Far enough ahead to clear the student's next birthday no matter
+        # where in the year "today" falls.
+        started_at=today + timedelta(days=400),
+    )
+
+    client = authenticated_client(user)
+
+    response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/readiness/")
+
+    assert response.status_code == 200
+    assert response.data["guardianConsentRequired"] is True
+
+
 def test_a_full_attendance_register_completes_theory_even_when_the_dead_counter_is_zero():
     """QA-DATA-002: theory_done stopped being written when L26-TEO-01 shipped
     the attendance register, so a student present at every class must not

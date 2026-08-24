@@ -10,11 +10,15 @@ Dla kazdego aktywnego zapisu na kurs system tworzy liste wymaganych dokumentow:
 
 - **PKK** - Profil Kandydata na Kierowce,
 - **Orzeczenie lekarskie** - badanie lekarskie dopuszczajace do kursu,
-- **Zgoda opiekuna** - zgoda rodzica lub opiekuna, wymagana dla osob ponizej 18 lat,
+- **Zgoda opiekuna** - zgoda rodzica lub opiekuna, wymagana dla osob, ktore w dniu
+  rozpoczecia szkolenia byly ponizej 18 lat,
 - **Orzeczenie psychologiczne** - wymagane dla kategorii zawodowych.
 
 Lista dokumentow zalezy od kategorii prawa jazdy i wieku kursanta - osoby niepelnoletnie
-dostaja zgode opiekuna, a kategorie zawodowe dodatkowo orzeczenie psychologiczne.
+dostaja zgode opiekuna, a kategorie zawodowe dodatkowo orzeczenie psychologiczne. Wiek
+liczy sie raz, w dniu rozpoczecia szkolenia: kursant, ktory konczy 18 lat w trakcie
+kursu, nie przestaje potrzebowac zgody, ktorej nigdy nie dostarczyl - wymog nie znika
+z checklisty razem z jego pelnoletniescia.
 
 ## Obieg profilu PKK
 
