@@ -56,6 +56,8 @@ Zakładka **Operacje → Zapytania** pokazuje kolejkę: imię, kategorię albo n
 oferty, klikalny telefon lub e-mail i treść pytania. Sekretariat oznacza wiersz
 jako **Skontaktowano się** albo **Zamknięte**; zamknięte zostają dostępne pod
 przełącznikiem „Razem z zamkniętymi", a przycisk **Przywróć** cofa je do kolejki.
+Oba oznaczenia da się cofnąć tym samym przyciskiem, który je wprowadził:
+wiersz „Skontaktowano się" ma przycisk **Cofnij**, który zwraca go do „Nowe".
 
 **Osoby czekające na miejsce stoją na początku listy i od najstarszej** -
 kolejka, która obsługuje ostatniego przybysza, nie jest kolejką. Zwykłe pytania

@@ -16,6 +16,10 @@ import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import { setStudentLeadStatus } from './actions';
+import {
+    resolveClosedButton,
+    resolveContactedButton,
+} from './lead-status-actions';
 import type { StudentLeadList } from './student-lead-schemas';
 
 const INITIAL_STATE: FormState = { success: false };
@@ -111,96 +115,101 @@ export const StudentLeadsBoard = ({
                 />
             ) : (
                 <ul className="space-y-2">
-                    {leads.leads.map((lead) => (
-                        <li
-                            key={lead.uuid}
-                            className="bg-card space-y-3 rounded-lg border p-3 text-sm"
-                        >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <p className="font-bold">
-                                    {lead.name}
-                                    <span className="text-muted-foreground font-normal">
-                                        {lead.isWaitingForSeat
-                                            ? ` · ${lead.offerName}`
-                                            : ` · kategoria ${lead.category}`}
-                                    </span>
-                                </p>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    {lead.isWaitingForSeat && (
+                    {leads.leads.map((lead) => {
+                        const contactedButton = resolveContactedButton(
+                            lead.status,
+                        );
+                        const closedButton = resolveClosedButton(lead.status);
+
+                        return (
+                            <li
+                                key={lead.uuid}
+                                className="bg-card space-y-3 rounded-lg border p-3 text-sm"
+                            >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <p className="font-bold">
+                                        {lead.name}
+                                        <span className="text-muted-foreground font-normal">
+                                            {lead.isWaitingForSeat
+                                                ? ` · ${lead.offerName}`
+                                                : ` · kategoria ${lead.category}`}
+                                        </span>
+                                    </p>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {lead.isWaitingForSeat && (
+                                            <Badge
+                                                variant="secondary"
+                                                showIcon={false}
+                                            >
+                                                Czeka na miejsce
+                                            </Badge>
+                                        )}
                                         <Badge
-                                            variant="secondary"
-                                            showIcon={false}
+                                            variant={
+                                                lead.status === 'NEW'
+                                                    ? 'default'
+                                                    : 'secondary'
+                                            }
                                         >
-                                            Czeka na miejsce
+                                            {lead.statusLabel}
                                         </Badge>
-                                    )}
-                                    <Badge
-                                        variant={
-                                            lead.status === 'NEW'
-                                                ? 'default'
-                                                : 'secondary'
-                                        }
-                                    >
-                                        {lead.statusLabel}
-                                    </Badge>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div className="flex flex-wrap gap-x-4 gap-y-1">
-                                {lead.phone && (
-                                    <a
-                                        href={`tel:${lead.phone}`}
-                                        className="text-primary-text inline-flex items-center gap-1 hover:underline"
-                                    >
-                                        <Phone
-                                            className="size-3"
-                                            aria-hidden="true"
-                                        />
-                                        {lead.phone}
-                                    </a>
-                                )}
-                                {lead.email && (
-                                    <a
-                                        href={`mailto:${lead.email}`}
-                                        className="text-primary-text inline-flex items-center gap-1 hover:underline"
-                                    >
-                                        <Mail
-                                            className="size-3"
-                                            aria-hidden="true"
-                                        />
-                                        {lead.email}
-                                    </a>
-                                )}
-                            </div>
+                                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                                    {lead.phone && (
+                                        <a
+                                            href={`tel:${lead.phone}`}
+                                            className="text-primary-text inline-flex items-center gap-1 hover:underline"
+                                        >
+                                            <Phone
+                                                className="size-3"
+                                                aria-hidden="true"
+                                            />
+                                            {lead.phone}
+                                        </a>
+                                    )}
+                                    {lead.email && (
+                                        <a
+                                            href={`mailto:${lead.email}`}
+                                            className="text-primary-text inline-flex items-center gap-1 hover:underline"
+                                        >
+                                            <Mail
+                                                className="size-3"
+                                                aria-hidden="true"
+                                            />
+                                            {lead.email}
+                                        </a>
+                                    )}
+                                </div>
 
-                            {lead.message && (
-                                <p className="text-muted-foreground">
-                                    {lead.message}
+                                {lead.message && (
+                                    <p className="text-muted-foreground">
+                                        {lead.message}
+                                    </p>
+                                )}
+
+                                <p className="text-muted-foreground text-xs">
+                                    Wpłynęło:{' '}
+                                    <DateTime
+                                        date={lead.createdAt}
+                                        format="datetime"
+                                    />
+                                    {lead.handledAt && (
+                                        <>
+                                            {' · obsłużone: '}
+                                            <DateTime
+                                                date={lead.handledAt}
+                                                format="datetime"
+                                            />
+                                            {lead.handledByName
+                                                ? ` przez ${lead.handledByName}`
+                                                : ''}
+                                        </>
+                                    )}
                                 </p>
-                            )}
 
-                            <p className="text-muted-foreground text-xs">
-                                Wpłynęło:{' '}
-                                <DateTime
-                                    date={lead.createdAt}
-                                    format="datetime"
-                                />
-                                {lead.handledAt && (
-                                    <>
-                                        {' · obsłużone: '}
-                                        <DateTime
-                                            date={lead.handledAt}
-                                            format="datetime"
-                                        />
-                                        {lead.handledByName
-                                            ? ` przez ${lead.handledByName}`
-                                            : ''}
-                                    </>
-                                )}
-                            </p>
-
-                            <div className="flex flex-wrap gap-2">
-                                {lead.status !== 'CONTACTED' && (
+                                <div className="flex flex-wrap gap-2">
                                     <form action={statusAction}>
                                         <input
                                             type="hidden"
@@ -215,7 +224,7 @@ export const StudentLeadsBoard = ({
                                         <input
                                             type="hidden"
                                             name="status"
-                                            value="CONTACTED"
+                                            value={contactedButton.targetStatus}
                                         />
                                         <Button
                                             type="submit"
@@ -223,44 +232,38 @@ export const StudentLeadsBoard = ({
                                             variant="outline"
                                             disabled={pending}
                                         >
-                                            Skontaktowano się
+                                            {contactedButton.label}
                                         </Button>
                                     </form>
-                                )}
-                                <form action={statusAction}>
-                                    <input
-                                        type="hidden"
-                                        name="schoolSlug"
-                                        value={schoolSlug}
-                                    />
-                                    <input
-                                        type="hidden"
-                                        name="leadUuid"
-                                        value={lead.uuid}
-                                    />
-                                    <input
-                                        type="hidden"
-                                        name="status"
-                                        value={
-                                            lead.status === 'CLOSED'
-                                                ? 'NEW'
-                                                : 'CLOSED'
-                                        }
-                                    />
-                                    <Button
-                                        type="submit"
-                                        size="sm"
-                                        variant="outline"
-                                        disabled={pending}
-                                    >
-                                        {lead.status === 'CLOSED'
-                                            ? 'Przywróć'
-                                            : 'Zamknij'}
-                                    </Button>
-                                </form>
-                            </div>
-                        </li>
-                    ))}
+                                    <form action={statusAction}>
+                                        <input
+                                            type="hidden"
+                                            name="schoolSlug"
+                                            value={schoolSlug}
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="leadUuid"
+                                            value={lead.uuid}
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="status"
+                                            value={closedButton.targetStatus}
+                                        />
+                                        <Button
+                                            type="submit"
+                                            size="sm"
+                                            variant="outline"
+                                            disabled={pending}
+                                        >
+                                            {closedButton.label}
+                                        </Button>
+                                    </form>
+                                </div>
+                            </li>
+                        );
+                    })}
                 </ul>
             )}
         </div>
