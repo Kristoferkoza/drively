@@ -50,6 +50,18 @@ def test_every_module_is_named_and_placed():
         assert set(module.platforms) <= {WEB, MOBILE}, module.key
 
 
+def test_the_staff_module_is_not_labeled_as_instructors_only():
+    """QA-WEB-040: the tile's dashboard count
+    (``get_school_dashboard_staff``) is every active membership, secretariat
+    and permission-less members included, not just instructors. "Instruktorzy"
+    promised a headcount the tile never measured; "Kadra" is what the rest of
+    the product already calls this same membership set."""
+    staff_module = next(module for module in SCHOOL_MODULES if module.key == "staff")
+
+    assert staff_module.label == "Kadra"
+    assert "instruktor" not in staff_module.label.lower()
+
+
 def test_the_web_only_modules_are_the_two_desk_surfaces():
     """Deliberate differences, documented in the registry, not drift.
 

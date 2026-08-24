@@ -127,8 +127,15 @@ SCHOOL_MODULES: tuple[SchoolModule, ...] = (
     ),
     SchoolModule(
         key="staff",
-        label="Instruktorzy",
-        description="Zespół, dostępność i obłożenie instruktorów",
+        # QA-WEB-040: the roster this module opens holds the office, the
+        # pricing clerk and the documents clerk alongside instructors, and its
+        # dashboard tile counts every active membership regardless of role
+        # (``get_school_dashboard_staff``). "Instruktorzy" promised a headcount
+        # the tile never measured; "Kadra" is what the rest of the product
+        # already calls this same membership set (the ``canViewStaff``
+        # permission label, and the mobile route/screen/KPI card all use it).
+        label="Kadra",
+        description="Zespół, zgłoszenia i obciążenie instruktorów",
         icon="UserCog",
         platforms=(WEB, MOBILE),
         is_accessible=lambda permissions: _has(permissions, "staff:view"),
