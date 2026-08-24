@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.common.aware_datetimes import to_real_utc
 from apps.common.panel_urls import school_upcoming_lessons_url
 from apps.licensing.models import LicenseCategory
 from apps.users.models import (
@@ -242,7 +243,10 @@ def validate_course_practice_capacity(
 
 
 def calculate_practice_units_from_time_range(starts_at, ends_at):
-    duration_seconds = Decimal(str((ends_at - starts_at).total_seconds()))
+    # Subtract on the real UTC instant: two Europe/Warsaw-zoned datetimes
+    # share one tzinfo instance, so a naive subtraction here ignores `fold`
+    # and misreads the autumn DST hour (apps/common/aware_datetimes.py).
+    duration_seconds = Decimal(str((to_real_utc(ends_at) - to_real_utc(starts_at)).total_seconds()))
     return (duration_seconds / Decimal("3600")).quantize(Decimal("0.01"))
 
 
@@ -525,7 +529,10 @@ def resolve_scheduled_lesson_payload(
     if missing_fields:
         raise ValidationError({"fields": f"Brak wymaganych pól: {', '.join(missing_fields)}."})
 
-    if ends_at <= starts_at:
+    # Compare on the real UTC instant, not the Europe/Warsaw wall clock:
+    # both values share one tzinfo instance, so a naive `<=` here ignores
+    # `fold` and misreads the autumn DST hour (apps/common/aware_datetimes.py).
+    if to_real_utc(ends_at) <= to_real_utc(starts_at):
         raise ValidationError("Godzina zakończenia musi być późniejsza niż rozpoczęcia.")
     if starts_at <= timezone.now():
         raise ValidationError("Lekcję można zaplanować wyłącznie w przyszłości.")

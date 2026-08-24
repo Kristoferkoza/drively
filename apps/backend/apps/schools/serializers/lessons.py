@@ -3,6 +3,8 @@ from datetime import timedelta
 from django.utils import timezone
 from rest_framework import serializers
 
+from apps.common.aware_datetimes import to_real_utc
+
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
 from .lesson_fields import LessonDisplayFieldsMixin
@@ -227,7 +229,10 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
     def validate(self, attrs):
         starts_at = attrs.get("startsAt")
         ends_at = attrs.get("endsAt")
-        if starts_at and ends_at and ends_at <= starts_at:
+        # Compare on the real UTC instant, not the Europe/Warsaw wall clock:
+        # both fields share one tzinfo instance, so a naive `<=` here ignores
+        # `fold` and misreads the autumn DST hour (apps/common/aware_datetimes.py).
+        if starts_at and ends_at and to_real_utc(ends_at) <= to_real_utc(starts_at):
             raise serializers.ValidationError(
                 {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."}
             )
