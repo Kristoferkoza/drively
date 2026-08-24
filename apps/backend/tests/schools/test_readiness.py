@@ -346,3 +346,60 @@ def test_a_form_that_says_nothing_about_the_profile_leaves_it_alone():
     client.patch(url, {"notes": "Nic o profilu."}, format="json")
 
     assert _returned_at(enrollment) == recorded
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        CourseDocumentStatus.PENDING,
+        CourseDocumentStatus.RECEIVED,
+        CourseDocumentStatus.NEEDS_CORRECTION,
+        CourseDocumentStatus.REJECTED,
+    ],
+)
+def test_saving_the_checklist_does_not_collapse_a_document_under_review(status):
+    """QA-WEB-027: an unchecked box means "the office made no decision here",
+    not "the candidate's submission is gone". Only an explicit ACCEPTED ->
+    unticked transition may fall back to MISSING."""
+
+    client, url, enrollment = _managed_enrollment(f"doc-keep-{status.lower()}")
+    reviewer = create_user(f"doc-keep-{status.lower()}-reviewer@example.com")
+    reviewed_at = timezone.now() - timedelta(days=1)
+    document = CourseDocument.objects.create(
+        enrollment=enrollment,
+        type=CourseDocumentType.MEDICAL_CERTIFICATE,
+        status=status,
+        verified_by=reviewer,
+        verified_at=reviewed_at,
+    )
+
+    response = client.patch(
+        url,
+        {"medicalCertificateCompleted": False, "notes": "Kursant dosłał notatkę."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    document.refresh_from_db()
+    assert document.status == status
+    assert document.verified_by == reviewer
+    assert document.verified_at == reviewed_at
+
+
+def test_saving_the_checklist_still_lets_the_office_revoke_an_acceptance():
+    """The one legitimate meaning of unticking: undoing a prior acceptance."""
+
+    client, url, enrollment = _managed_enrollment("doc-revoke")
+    document = CourseDocument.objects.create(
+        enrollment=enrollment,
+        type=CourseDocumentType.MEDICAL_CERTIFICATE,
+        status=CourseDocumentStatus.ACCEPTED,
+    )
+
+    response = client.patch(url, {"medicalCertificateCompleted": False}, format="json")
+
+    assert response.status_code == 200
+    document.refresh_from_db()
+    assert document.status == CourseDocumentStatus.MISSING
+    assert document.verified_by is None
+    assert document.verified_at is None

@@ -52,6 +52,19 @@ Kazdy dokument ma jeden ze statusow:
 Wgranie pliku zawsze ustawia status na "Oczekuje". Samo wgranie nie oznacza jeszcze
 spelnienia wymogu - dokument musi zostac sprawdzony i zaakceptowany przez szkole.
 
+## Checklista formalności a status dokumentu
+
+Karta kursanta ma też formularz "Zapisz checklistę" z polami typu "Orzeczenie
+lekarskie dostarczone". To skrót do akceptacji: zaznaczenie pola akceptuje
+dokument, tak samo jakby ktoś zrobił to z listy Dokumenty.
+
+Odznaczenie pola nie kasuje tego, co kursant przysłał. Cofa akceptację tylko
+wtedy, gdy dokument był faktycznie zaakceptowany - dla dokumentu, który czeka
+na weryfikację, został odrzucony albo wymaga poprawy, checklista nic nie
+zmienia, nawet jeśli formularz zapisuje się z polem odznaczonym, bo pole nigdy
+nie było zaznaczone. Zapis samej notatki, bez dotykania pól wyboru, nigdy nie
+zmienia żadnego statusu dokumentu.
+
 ## Akceptacja i gotowosc do kursu
 
 Pracownik szkoly sprawdza najnowszy plik i moze go zaakceptowac, odrzucic albo poprosic

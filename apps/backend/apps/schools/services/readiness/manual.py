@@ -99,19 +99,31 @@ def update_manual_readiness(enrollment, validated_data, *, updated_by):
             continue
 
         completed = validated_data[input_key]
-        document_status = (
-            CourseDocumentStatus.ACCEPTED if completed else CourseDocumentStatus.MISSING
-        )
         document, _ = CourseDocument.objects.get_or_create(
             enrollment=enrollment,
             type=document_type,
         )
-        document.status = document_status
+
+        # "Completed" and "not accepted" are not opposites of one status: a
+        # document can be MISSING, but also RECEIVED, PENDING, NEEDS_CORRECTION
+        # or REJECTED, states this checklist knows nothing about and never set.
+        # Ticking the box is a real decision (accept it), so it always wins.
+        # Unticking it only means something when it reverses that same decision
+        # (an ACCEPTED document goes back to MISSING); for every other status
+        # the box was already showing "not completed" before this save, so
+        # leaving it at False changes nothing about what the candidate sent in.
+        if completed:
+            document.status = CourseDocumentStatus.ACCEPTED
+            document.verified_by = updated_by
+            document.verified_at = timezone.now()
+        elif document.status == CourseDocumentStatus.ACCEPTED:
+            document.status = CourseDocumentStatus.MISSING
+            document.verified_by = None
+            document.verified_at = None
+
         if input_key == "pkkCompleted":
             profile = read_profile_for(requirement_status)
             document.document_number = profile.pkk_number if profile else ""
-        document.verified_by = updated_by if completed else None
-        document.verified_at = timezone.now() if completed else None
         document.save()
 
     return requirement_status
