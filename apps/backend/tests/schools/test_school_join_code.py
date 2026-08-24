@@ -30,6 +30,7 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 INVALID_CODE_MESSAGE = "Nie znaleziono aktywnej szkoły o podanym kodzie."
+ALREADY_MEMBER_MESSAGE = "Jesteś już pracownikiem tej szkoły."
 REVOKED_MEMBERSHIP_MESSAGE = (
     "Twoje członkostwo w tej szkole zostało zakończone i nie da się go "
     "wznowić przez ten link. Skontaktuj się bezpośrednio ze szkołą, aby "
@@ -143,6 +144,36 @@ def test_closing_the_door_does_not_change_the_code_behind_it():
 
     school.refresh_from_db()
     assert school.join_code == code
+
+
+def test_an_active_member_cannot_submit_a_second_join_request():
+    """The `already_member` guard predates QA-WEB-038 and had no test running
+    against real Postgres: it reads `SchoolStaffMembership`, which sits behind
+    row level security (L26-SEC-09), and without `scope_bootstrap()` that read
+    silently returns nothing before the request has proved either the school
+    or the caller's own identity to the policy. The fast SQLite lane has no
+    policies, so this exact regression was invisible there - only a Postgres
+    run catches it, which is why this test exists as well as the revoked one
+    below.
+    """
+    school = create_school()
+    active_staff = create_user("active-staff@example.com")
+    create_membership(
+        active_staff,
+        school,
+        EMPTY_WORK_PERMISSIONS,
+        status=SchoolStaffMembershipStatus.ACTIVE,
+    )
+    client = APIClient()
+    client.force_authenticate(user=active_staff)
+
+    response = client.post(
+        "/api/v1/schools/join-requests/", {"code": school.join_code}, format="json"
+    )
+
+    assert response.status_code == 400
+    assert response.data["non_field_errors"] == [ALREADY_MEMBER_MESSAGE]
+    assert not SchoolStaffJoinRequest.objects.filter(user=active_staff, school=school).exists()
 
 
 def test_a_revoked_membership_is_refused_at_submission_not_left_hanging():

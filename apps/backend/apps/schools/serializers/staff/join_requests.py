@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.common.db_scope import scope_bootstrap
+
 from ...models import (
     DrivingSchool,
     SchoolStaffJoinRequest,
@@ -84,18 +86,25 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
         request = self.context["request"]
         school = attrs["code"]
 
-        if SchoolStaffMembership.objects.filter(
-            user=request.user,
-            school=school,
-            status=SchoolStaffMembershipStatus.ACTIVE,
-        ).exists():
-            raise serializers.ValidationError(self.error_messages["already_member"])
+        # The caller's own membership at the school they are trying to join,
+        # by definition read before that school has entered the request's
+        # scope: `SchoolStaffMembership` sits behind row level security keyed
+        # on `app.current_school`/`app.current_user` (L26-SEC-09), and this
+        # request has proved neither yet. Without `scope_bootstrap()` the
+        # query below silently returns nothing under Postgres RLS - the fast
+        # SQLite test lane has no policies, so a suite that never exercises
+        # this against Postgres cannot see the check going dark.
+        with scope_bootstrap():
+            own_status = (
+                SchoolStaffMembership.objects.filter(user=request.user, school=school)
+                .order_by()
+                .values_list("status", flat=True)
+                .first()
+            )
 
-        if SchoolStaffMembership.objects.filter(
-            user=request.user,
-            school=school,
-            status=SchoolStaffMembershipStatus.REVOKED,
-        ).exists():
+        if own_status == SchoolStaffMembershipStatus.ACTIVE:
+            raise serializers.ValidationError(self.error_messages["already_member"])
+        if own_status == SchoolStaffMembershipStatus.REVOKED:
             raise serializers.ValidationError(self.error_messages["membership_revoked"])
 
         attrs["school"] = school

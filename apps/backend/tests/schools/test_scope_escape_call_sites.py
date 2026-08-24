@@ -31,6 +31,7 @@ ALLOWED_CALLERS = {
     "scope_bootstrap": {
         "schools/api/memberships.py": {"resolve_active_membership"},
         "schools/selectors/common.py": {"get_active_staff_memberships"},
+        "schools/serializers/staff/join_requests.py": {"validate"},
     },
 }
 
