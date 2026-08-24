@@ -4,6 +4,7 @@ import { REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp';
 import { KeyRound, Send } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { ErrorBox } from '@/components/ErrorBox';
 import { Button } from '@/components/ui/button';
 import {
     Form,
@@ -71,6 +72,13 @@ export const SchoolCodeInput = () => {
                         </p>
                     </div>
                 </div>
+
+                {/* QA-WEB-045: showErrorToast is off below, so without this
+                 * box a failed submit (e.g. an unknown code) left the form
+                 * looking exactly as it did before sending. */}
+                {!state.success && state.message && (
+                    <ErrorBox>{state.message}</ErrorBox>
+                )}
 
                 <FormField
                     control={form.control}
