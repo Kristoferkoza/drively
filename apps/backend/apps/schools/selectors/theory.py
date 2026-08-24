@@ -71,7 +71,15 @@ def get_theory_instructor_options(school):
 
 
 def with_attendance_counts(queryset):
-    """Annotate present/absent counts so a list row can show turnout."""
+    """Annotate present/absent counts so a list row can show turnout.
+
+    Django drops `TheorySession.Meta.ordering` once these two
+    ``Count(..., distinct=True)`` annotations are applied (QA-WEB-056), so the
+    ordering is restated explicitly here rather than left to the default: a
+    schedule with no guaranteed order is not a schedule, and slicing an
+    unordered queryset for pagination has no guarantee of stable page
+    boundaries either.
+    """
     return queryset.annotate(
         attendance_present_count=Count(
             "attendances",
@@ -79,7 +87,7 @@ def with_attendance_counts(queryset):
             distinct=True,
         ),
         attendance_marked_count=Count("attendances", distinct=True),
-    )
+    ).order_by("-starts_at", "-id")
 
 
 def get_session_attendance(session):

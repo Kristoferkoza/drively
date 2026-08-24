@@ -256,6 +256,43 @@ def test_the_office_sees_every_class_and_its_turnout():
     assert response.data["scopedToOwnSessions"] is False
 
 
+def test_the_list_stays_ordered_newest_class_first_once_attendance_is_annotated():
+    """QA-WEB-056: `with_attendance_counts` annotates two `Count(..., distinct=True)`
+    aggregates onto the queryset the list endpoint slices for pagination. Django
+    drops the model's declared `Meta.ordering = ("-starts_at", "-id")` once that
+    annotation is applied, unless the selector states its own explicit
+    `order_by`. Insert the classes in an order scrambled relative to their dates
+    and assert the exact returned order: Postgres never falls back to insertion
+    order the way SQLite's heap scan sometimes appears to."""
+    school = create_school("OSK Teoria Porzadek")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    offsets = [10, 60, 1, 45, 5]
+    sessions = []
+    for offset in offsets:
+        starts_at = timezone.now() + timedelta(days=offset)
+        sessions.append(
+            TheorySession.objects.create(
+                school=school,
+                topic=f"Zajęcia +{offset}",
+                location="Sala 2, ul. Prosta 5",
+                starts_at=starts_at,
+                ends_at=starts_at + timedelta(hours=2),
+            )
+        )
+    # Annotate a real join on one class, the trigger that drops the ordering.
+    TheoryAttendance.objects.create(
+        session=sessions[0],
+        enrollment=_enrollment(school, "order"),
+        status=TheoryAttendanceStatus.PRESENT,
+    )
+
+    response = _client(manager).get(SESSIONS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    expected_topics = [f"Zajęcia +{offset}" for offset in sorted(offsets, reverse=True)]
+    assert [item["topic"] for item in response.data["items"]] == expected_topics
+
+
 def test_a_school_outsider_reaches_nothing():
     school = create_school("OSK Teoria Obca")
     session = _session(school)
