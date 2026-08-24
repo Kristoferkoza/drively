@@ -50,6 +50,51 @@ describe('api error helpers', () => {
         );
     });
 
+    it('strips the technical field name from a lesson conflict message', async () => {
+        // QA-WEB-004: the backend pairs each conflict with the field it names
+        // ({"field": "enrollmentUuid", "message": "..."}), and "field" is a
+        // value here, not a key, so the generic collector used to sweep it up
+        // alongside the message the user is meant to read.
+        const message = await parseApiErrorMessage(
+            jsonResponse({
+                conflicts: [
+                    {
+                        field: 'enrollmentUuid',
+                        message:
+                            'Kursant ma już zaplanowaną lekcję w tym terminie.',
+                    },
+                    {
+                        field: 'instructorUuid',
+                        message:
+                            'Instruktor ma już zaplanowaną lekcję w tym terminie.',
+                    },
+                ],
+            }),
+            'Nie udało się zapisać.',
+        );
+
+        assert.equal(
+            message,
+            'Kursant ma już zaplanowaną lekcję w tym terminie. Instruktor ma już zaplanowaną lekcję w tym terminie.',
+        );
+    });
+
+    it('keeps a plain-string availability conflict message unchanged', async () => {
+        const message = await parseApiErrorMessage(
+            jsonResponse({
+                conflicts: [
+                    'Zmiana dostępności koliduje z zaplanowanymi lekcjami: 25.08.2026 10:00-11:30 (Piotr Uczen). Najpierw przełóż albo odwołaj te lekcje.',
+                ],
+            }),
+            'Nie udało się zapisać.',
+        );
+
+        assert.equal(
+            message,
+            'Zmiana dostępności koliduje z zaplanowanymi lekcjami: 25.08.2026 10:00-11:30 (Piotr Uczen). Najpierw przełóż albo odwołaj te lekcje.',
+        );
+    });
+
     it('uses the fallback when the response body is not JSON', async () => {
         const message = await parseApiErrorMessage(
             new Response('not json', { status: 500 }),

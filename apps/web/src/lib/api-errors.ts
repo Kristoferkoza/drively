@@ -58,6 +58,26 @@ const collectStringMessages = (value: unknown): string[] => {
     return [];
 };
 
+/**
+ * A `conflicts` entry is either a plain string (availability conflicts) or a
+ * `{field, message}` pair naming the colliding field (lesson conflicts). Only
+ * the message is meant for the user: falling back to `collectStringMessages`
+ * for the whole entry would also collect the `field` value itself
+ * ("enrollmentUuid"), since it is a value, not a key, in that shape.
+ */
+const collectConflictMessages = (conflicts: unknown): string[] => {
+    if (!Array.isArray(conflicts)) return [];
+
+    return conflicts.flatMap((conflict) => {
+        if (typeof conflict === 'string') return [conflict];
+        if (!isRecord(conflict)) return [];
+
+        return collectStringMessages(
+            conflict.message ?? conflict.detail ?? conflict.error,
+        );
+    });
+};
+
 const getPrimaryErrorSource = (raw: unknown): unknown => {
     if (!isRecord(raw)) return raw;
 
@@ -92,7 +112,11 @@ export const parseApiErrorResponse = async (
         return { status: response.status, message, messages: [message], raw };
     }
 
-    const messages = collectStringMessages(getPrimaryErrorSource(raw));
+    const primarySource = getPrimaryErrorSource(raw);
+    const messages =
+        isRecord(raw) && primarySource === raw.conflicts
+            ? collectConflictMessages(primarySource)
+            : collectStringMessages(primarySource);
 
     return {
         status: response.status,
