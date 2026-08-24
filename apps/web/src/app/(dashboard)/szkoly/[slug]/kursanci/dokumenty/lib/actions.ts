@@ -1,11 +1,16 @@
 'use server';
 
-import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import {
+    createMutationAction,
+    runMutationAction,
+    type ValidationResult,
+} from '@/lib/actions';
 import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {
+    deleteSchoolCourseDocumentAttachmentService,
     updateSchoolCourseDocumentService,
     uploadSchoolCourseDocumentFileService,
 } from './api';
@@ -123,4 +128,33 @@ export const uploadSchoolCourseDocument = async (
     });
 
     return mutation(_prev, formData);
+};
+
+export const deleteSchoolCourseDocumentAttachment = async (
+    schoolSlug: string,
+    documentUuid: string,
+    attachmentUuid: string,
+): Promise<FormState> => {
+    return runMutationAction({
+        mutate: () =>
+            deleteSchoolCourseDocumentAttachmentService(
+                schoolSlug,
+                documentUuid,
+                attachmentUuid,
+            ),
+        isSuccess: (result) => result.success && Boolean(result.data),
+        failure: (result) => ({
+            success: false,
+            message:
+                result.error?.message ?? 'Nie udało się usunąć załącznika.',
+        }),
+        revalidate: (result) =>
+            getDocumentPaths(schoolSlug, result.data?.enrollmentUuid),
+        success: () => ({
+            success: true,
+            message: 'Załącznik został usunięty.',
+        }),
+        errorMessage: 'Nie udało się usunąć załącznika.',
+        logLabel: 'deleteSchoolCourseDocumentAttachment',
+    });
 };

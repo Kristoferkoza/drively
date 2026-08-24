@@ -17,6 +17,7 @@ import {
 
 import { uploadSchoolCourseDocument } from '../lib/actions';
 import type { SchoolCourseDocument } from '../lib/schemas';
+import { DocumentAttachmentsList } from './DocumentAttachmentsList';
 import { DocumentUpdateForm } from './DocumentUpdateForm';
 
 interface DocumentActionsDialogProps {
@@ -56,6 +57,14 @@ export const DocumentActionsDialog = ({
                 </DialogHeader>
 
                 <div className="space-y-6">
+                    <section className="space-y-2">
+                        <h3 className="text-sm font-bold">Przesłane pliki</h3>
+                        <DocumentAttachmentsList
+                            schoolSlug={schoolSlug}
+                            document={document}
+                        />
+                    </section>
+
                     <section className="space-y-2">
                         <h3 className="text-sm font-bold">Plik dokumentu</h3>
                         <CourseDocumentUploadForm

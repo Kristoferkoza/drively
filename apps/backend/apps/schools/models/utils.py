@@ -24,7 +24,7 @@ class PrivateFileSystemStorage(FileSystemStorage):
         raise ValueError(
             "Skan dokumentu kursanta nie ma publicznego adresu. Użyj widoku "
             "pobierania, który sprawdza uprawnienie "
-            "(SchoolCourseDocumentAttachmentDownloadView)."
+            "(SchoolCourseDocumentAttachmentDetailView)."
         )
 
 

@@ -568,6 +568,10 @@ REST_FRAMEWORK = {
         "editorial_ingest": "60/hour",
         # SEC-02: per-user document upload cap (abuse / storage-exhaustion guard).
         "document_upload": "60/hour",
+        # SEC-02: the same guard for the destructive counterpart (QA-WEB-030) - a
+        # compromised or scripted account should not be able to sweep through
+        # every attachment of every student faster than a person would notice.
+        "document_delete": "60/hour",
         # Auth endpoints use dedicated scopes so one of them cannot exhaust the
         # budget of the others, plus per-account (e-mail) limits on the actions
         # that are brute-forced or abused against a specific account.

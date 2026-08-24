@@ -38,6 +38,20 @@ Obslugiwane formaty: PDF, JPG/JPEG, PNG oraz WEBP. Maksymalny rozmiar pliku to 1
 Dokument mozna wgrywac wielokrotnie - jako aktualny pokazywany jest zawsze najnowszy
 plik, a poprzednie wersje pozostaja zapisane w historii.
 
+## Usuwanie załącznika
+
+Dwoje kursantów o tym samym nazwisku to codzienność biura, więc plik trafia
+czasem na dokument niewłaściwej osoby. Taki załącznik da się usunąć z tego
+samego okna „Obsłuż", w którym trafił na dokument - potrzebne jest to samo
+uprawnienie do zarządzania dokumentami, co przy wgrywaniu. Usunięcie kasuje
+zarówno wpis, jak i sam plik na dysku, i jest nieodwracalne.
+
+Usunięcie załącznika nie zmienia statusu dokumentu: status to osobna decyzja
+szkoły, niezależna od tego, jakie pliki są akurat podpięte (np. „Otrzymany"
+może oznaczać papier przyniesiony osobiście, bez żadnego wgranego pliku), więc
+skasowanie skanu jej nie przesądza. Jeśli status miał się zmienić, szkoła robi
+to osobno, tym samym formularzem, którym akceptuje albo odrzuca dokument.
+
 ## Statusy dokumentu
 
 Kazdy dokument ma jeden ze statusow:

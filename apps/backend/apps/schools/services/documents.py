@@ -33,3 +33,25 @@ def attach_course_document_file(*, document, uploaded_file, uploaded_by, note=""
     sync_readiness_from_document(document, updated_by=uploaded_by)
 
     return attachment
+
+
+def remove_course_document_attachment(*, attachment):
+    """Delete one attachment a member of staff put on the wrong document.
+
+    Takes the attachment alone, not the document it hangs off: the caller has
+    already resolved and scoped both (school, capability, the pairing between
+    the two uuids in the URL), so a second identity check here would only
+    repeat that decision in a form nothing enforces.
+
+    Deletes through the ORM, not the queryset, because the ``post_delete``
+    receiver in ``apps.schools.signals`` is what actually unlinks the stored
+    file from disk; a raw queryset delete would skip it and leave the scan
+    behind with nothing pointing at it.
+
+    Does not touch ``document.status``: a document can be "Otrzymany" from
+    paperwork handed in on paper with nothing ever uploaded, so status is a
+    call the school makes on its own, independent of which files happen to be
+    attached. Removing a misfiled scan is not, by itself, a verdict on the
+    document.
+    """
+    attachment.delete()

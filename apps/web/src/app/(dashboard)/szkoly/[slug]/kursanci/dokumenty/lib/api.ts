@@ -80,3 +80,22 @@ export const uploadSchoolCourseDocumentFileService = async (
         'Nie udało się przesłać dokumentu.',
     );
 };
+
+export const deleteSchoolCourseDocumentAttachmentService = async (
+    schoolSlug: string,
+    documentUuid: string,
+    attachmentUuid: string,
+): Promise<SchoolCourseDocumentMutationResult> => {
+    const response = await api.del(
+        schoolsApiPaths.membershipDocumentAttachment.format({
+            schoolSlug,
+            documentUuid,
+            attachmentUuid,
+        }),
+    );
+
+    return parseDocumentMutationResponse(
+        response,
+        'Nie udało się usunąć załącznika.',
+    );
+};

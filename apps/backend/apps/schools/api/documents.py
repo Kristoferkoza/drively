@@ -2,7 +2,7 @@ from django.db import transaction
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
@@ -26,6 +26,7 @@ from ..serializers.documents.write import (
     CourseDocumentUpdateSerializer,
     CourseDocumentUploadSerializer,
 )
+from ..services.documents import remove_course_document_attachment
 from ..services.readiness import get_required_course_document_types
 from ..throttling import SchoolUserScopedRateThrottle
 from .memberships import (
@@ -192,15 +193,39 @@ def _attachment_response(attachment):
     )
 
 
-@extend_schema(responses={(200, "application/octet-stream"): OpenApiTypes.BINARY})
-class SchoolCourseDocumentAttachmentDownloadView(APIView):
-    """A school employee reads a scan belonging to one of their students.
+@extend_schema_view(
+    get=extend_schema(responses={(200, "application/octet-stream"): OpenApiTypes.BINARY}),
+    delete=extend_schema(responses=SchoolCourseDocumentSerializer),
+)
+class SchoolCourseDocumentAttachmentDetailView(APIView):
+    """A school employee reads or removes a scan belonging to one of their students.
 
-    Gated by ``documents:view``, the same capability as the list this link comes
-    from. Before 2026-08-08 the API answered with a ``/media/...`` address that
-    Django's static handler served to anybody who had the string - no header, no
-    cookie - so the gate existed on the list and not on the file it pointed at.
+    ``GET`` is gated by ``documents:view``, the same capability as the list this
+    link comes from. Before 2026-08-08 the API answered with a ``/media/...``
+    address that Django's static handler served to anybody who had the string -
+    no header, no cookie - so the gate existed on the list and not on the file
+    it pointed at.
+
+    ``DELETE`` needs the stronger ``documents:manage`` capability, the same one
+    that gates upload and status changes: a scan uploaded to the wrong
+    student's document (two students sharing a surname is routine for an
+    office) used to have no way out of the product at all except the 24-month
+    retention sweep (QA-WEB-030). Scoped by ``get_scoped_enrollment_ids``, the
+    same predicate ``GET`` already uses, rather than the school-wide floor
+    PATCH and upload still use: ``documents:manage`` alone already reads as
+    "office" for object scope, so this changes nothing for a membership with
+    ``all_branches=True`` (the default). What it does close (IDENT-02) is the
+    narrower, real case: an office member explicitly scoped to specific
+    branches could otherwise irreversibly delete a scan belonging to a
+    student of a branch they were never granted, a school-wide predicate has
+    no idea branches exist.
     """
+
+    # SEC-02: same abuse/storage-exhaustion guard as upload, mirrored for the
+    # destructive verb - nothing before this stopped a compromised account
+    # from scripting its way through every attachment of every student.
+    throttle_classes = (SchoolUserScopedRateThrottle,)
+    throttle_scope = "document_delete"
 
     def get(self, request, school_uuid, document_uuid, attachment_uuid):
         # QA-SEC-001: this download must resolve access exactly like the list
@@ -220,6 +245,33 @@ class SchoolCourseDocumentAttachmentDownloadView(APIView):
             uuid=attachment_uuid,
         )
         return _attachment_response(attachment)
+
+    @transaction.atomic
+    def delete(self, request, school_uuid, document_uuid, attachment_uuid):
+        membership = get_school_document_management_membership(request.user, school_uuid)
+        document = get_object_or_404(
+            CourseDocument.objects.select_for_update(of=("self",))
+            .select_related(
+                "enrollment",
+                "enrollment__user",
+                "enrollment__course_offer",
+                "enrollment__course_offer__category",
+            )
+            .prefetch_related("attachments__uploaded_by")
+            .filter(enrollment__in=get_scoped_enrollment_ids(membership)),
+            uuid=document_uuid,
+        )
+        attachment = get_object_or_404(
+            CourseDocumentAttachment.objects.filter(document=document),
+            uuid=attachment_uuid,
+        )
+        remove_course_document_attachment(attachment=attachment)
+        document.refresh_from_db()
+        response_serializer = SchoolCourseDocumentSerializer(
+            document,
+            context={"request": request},
+        )
+        return Response(response_serializer.data)
 
 
 @extend_schema(responses={(200, "application/octet-stream"): OpenApiTypes.BINARY})

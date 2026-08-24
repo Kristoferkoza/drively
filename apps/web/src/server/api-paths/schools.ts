@@ -135,6 +135,9 @@ export const schoolsApiPaths = {
     membershipDocumentUpload: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/documents/{documentUuid}/upload/',
     ),
+    membershipDocumentAttachment: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/documents/{documentUuid}/attachments/{attachmentUuid}/',
+    ),
     membershipExams: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/exams/',
     ),
