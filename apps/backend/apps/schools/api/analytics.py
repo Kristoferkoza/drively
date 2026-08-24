@@ -38,9 +38,9 @@ from ..serializers.service_sla import SchoolSlaSerializer
 from ..serializers.student_pipeline import StudentPipelineSerializer
 from ..serializers.training_funnel import TrainingFunnelSerializer
 from .memberships import (
+    get_school_analytics_membership,
     get_school_document_membership,
     get_school_finance_membership,
-    get_school_student_membership,
     get_school_vehicle_membership,
 )
 
@@ -53,12 +53,14 @@ from .reviews import get_school_review_membership
 class SchoolAnalyticsView(APIView):
     """A dozen numbers the owner actually asks about (L26-AN-05).
 
-    Money appears only for finance roles; the rest is operational and visible to
-    anyone who may read the student list.
+    Money appears only for finance roles. Gated on `finances:view` or
+    `reviews:view` (QA-DESIGN-031), not on `students:view`: for an
+    instructor that capability means "only my students", so it cannot open
+    an aggregate over the whole school's roster.
     """
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
+        membership = get_school_analytics_membership(request.user, school_uuid)
         payload = build_school_analytics(membership)
         return Response(SchoolAnalyticsSerializer(payload).data)
 
@@ -74,7 +76,7 @@ class SchoolFunnelView(APIView):
     """
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
+        membership = get_school_analytics_membership(request.user, school_uuid)
         window_days = resolve_window_days(request.query_params.get("dni"))
         payload = build_school_funnel(membership.school, window_days=window_days)
         return Response(SchoolFunnelSerializer(payload).data)
@@ -90,7 +92,7 @@ class SchoolTrainingFunnelView(APIView):
     """
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
+        membership = get_school_analytics_membership(request.user, school_uuid)
         window_days = resolve_training_window_days(request.query_params.get("dni"))
         payload = build_training_funnel(membership.school, window_days=window_days)
         return Response(TrainingFunnelSerializer(payload).data)
@@ -107,7 +109,7 @@ class SchoolStudentPipelineView(APIView):
     """
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
+        membership = get_school_analytics_membership(request.user, school_uuid)
         payload = build_student_pipeline(membership.school)
         return Response(StudentPipelineSerializer(payload).data)
 
@@ -123,7 +125,7 @@ class SchoolServiceSlaView(APIView):
     """
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
+        membership = get_school_analytics_membership(request.user, school_uuid)
         window_days = resolve_sla_window_days(request.query_params.get("dni"))
         payload = build_school_sla(membership.school, window_days=window_days)
         return Response(SchoolSlaSerializer(payload).data)
@@ -133,10 +135,10 @@ class SchoolServiceSlaView(APIView):
 class SchoolReceivablesAgingView(APIView):
     """What the school is owed and for how long (L26-AN-10 slice 3/8).
 
-    Gated on `finances:view`, not on the student gate the rest of this module
-    uses. Every number here is money, and the analytics gate is deliberately
-    wider than the finance one: serving this payload through it would hand
-    outstanding balances to anybody who may read the roster.
+    Gated on `finances:view` alone, narrower than the rest of this module's
+    `finances:view` or `reviews:view`. Every number here is money, and the
+    analytics gate is deliberately wider than the finance one: serving this
+    payload through it would hand outstanding balances to a reviews-only role.
     """
 
     def get(self, request, school_uuid):
@@ -155,7 +157,7 @@ class SchoolCapacityPlanView(APIView):
     """
 
     def get(self, request, school_uuid):
-        membership = get_school_student_membership(request.user, school_uuid)
+        membership = get_school_analytics_membership(request.user, school_uuid)
         weeks = resolve_horizon_weeks(request.query_params.get("tygodnie"))
         payload = build_capacity_plan(membership, weeks=weeks)
         return Response(CapacityPlanSerializer(payload).data)
@@ -170,8 +172,9 @@ class SchoolReviewQualityView(APIView):
     share and the per-category comparison, and names the two things AN-012 asks
     for that the product does not record.
 
-    Gated on `reviews:view` rather than the student gate the rest of this
-    module uses, because that is the gate the reviews module itself carries.
+    Gated on `reviews:view` alone, narrower than the rest of this module's
+    `finances:view` or `reviews:view`, because that is the gate the reviews
+    module itself carries.
     """
 
     def get(self, request, school_uuid):
@@ -185,7 +188,8 @@ class SchoolFleetReportView(APIView):
     """What the cars did, and which papers are about to expire (L26-AN-10).
 
     Slice 7/8. Gated on `vehicles:view`, the gate the fleet module already
-    carries, rather than the student gate the rest of this module uses.
+    carries, narrower than the rest of this module's `finances:view` or
+    `reviews:view`.
     """
 
     def get(self, request, school_uuid):

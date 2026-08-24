@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 import {
     describeAreaDenial,
     describedRequirements,
+    formatAskSentence,
 } from '@/app/(dashboard)/szkoly/[slug]/shared/lib/areaDenial';
 
 const PANEL = join(
@@ -136,10 +137,17 @@ describe('the denial names the permission and the way back', () => {
     });
 
     it('joins three with commas, not with two "lub"', () => {
-        const { description } = describeAreaDenial('section:analytics');
+        // QA-DESIGN-031 dropped section:analytics to two keys, so no live
+        // denial entry has three any more; the join grammar is still real
+        // production code, tested directly instead of through the registry.
+        const sentence = formatAskSentence([
+            'canViewStudents',
+            'canViewFinances',
+            'canViewReviews',
+        ]);
 
-        assert.match(description, /„[^”]+”, „[^”]+” lub „[^”]+”\./);
-        assert.equal(description.match(/ lub /g)?.length, 1);
+        assert.match(sentence, /„[^”]+”, „[^”]+” lub „[^”]+”\./);
+        assert.equal(sentence.match(/ lub /g)?.length, 1);
     });
 
     it('never says 404, a status code or a capability name', () => {

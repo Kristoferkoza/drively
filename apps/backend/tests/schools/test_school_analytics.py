@@ -15,6 +15,7 @@ from apps.schools.models import (
     CourseInstallment,
 )
 from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
@@ -99,9 +100,54 @@ def test_money_is_visible_to_finance_roles():
     assert response.data["money"]["outstandingAmount"] == 800
 
 
-def test_an_instructor_sees_the_operational_numbers_but_no_money():
-    school = create_school("OSK Analityka Instruktor")
+def test_a_role_with_only_the_scoped_student_capability_is_denied():
+    """QA-DESIGN-031: `students:view` means "only my students" for an
+    instructor, so it cannot be the gate for a report that aggregates every
+    student in the school. This is a hand-built permission set, not the
+    standard instructor preset: see the next test for why."""
+    school = create_school("OSK Analityka Zawezenie")
+    client = _client(
+        school,
+        "students-viewer",
+        {**EMPTY_WORK_PERMISSIONS, "canViewStudents": True},
+    )
+    _enrollment(school, "e")
+
+    response = client.get(ANALYTICS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 403
+
+
+def test_the_standard_instructor_preset_still_reaches_analytics_via_reviews():
+    """QA-DESIGN-031, discovered while implementing the owner's decision:
+    `INSTRUCTOR_WORK_PERMISSIONS` (and `OFFICE_WORK_PERMISSIONS`) already
+    grant `canViewReviews`, unrelated to this fix (it opens the "Opinie i
+    zdawalnosc" page, itself a whole-school concept, not an instructor-scoped
+    one). Gating analytics on `finances:view` or `reviews:view` therefore
+    does NOT close the leak for the exact persona the card evidenced: a
+    freshly created instructor membership still reaches the whole-school
+    aggregate through the reviews capability it already carries by default.
+    Pinned here rather than silently left open, so it cannot regress
+    further and is not lost; the card stays open pending an owner decision
+    (drop `canViewReviews` from these presets, or gate analytics on
+    something narrower than the reviews capability, or accept this as an
+    intentional consequence of reviews being whole-school data)."""
+    school = create_school("OSK Analityka Instruktor Domyslny")
     client = _client(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
+    _enrollment(school, "f")
+
+    response = client.get(ANALYTICS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+
+
+def test_a_reviews_only_role_sees_the_operational_numbers_but_no_money():
+    school = create_school("OSK Analityka Opinie")
+    client = _client(
+        school,
+        "reviews-viewer",
+        {**EMPTY_WORK_PERMISSIONS, "canViewReviews": True},
+    )
     _enrollment(school, "e")
 
     response = client.get(ANALYTICS_URL.format(uuid=school.uuid))

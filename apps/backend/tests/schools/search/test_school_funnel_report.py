@@ -208,8 +208,8 @@ class TestIsolation:
         assert set(response.data) == {"windowDays", "steps", "isMeasured"}
 
     def test_somebody_from_outside_the_school_reads_nothing(self):
-        # The gate is the analytics one - whoever may read the student list may
-        # read this - so an instructor passes and a stranger does not.
+        # Membership at a different school never reaches this school's
+        # funnel, whatever capability the analytics gate requires.
         school = create_school("OSK Lejek Obcy")
         other = create_school("OSK Lejek Obcy Sasiad")
         client, _ = _panel_client(other, "instructor", INSTRUCTOR_WORK_PERMISSIONS)

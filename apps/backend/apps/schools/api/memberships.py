@@ -176,6 +176,20 @@ def get_school_student_membership(user, school_uuid):
     )
 
 
+def get_school_analytics_membership(user, school_uuid):
+    """QA-DESIGN-029/031: `students:view` means "only my students" for an
+    instructor, so it cannot be the gate for reports that aggregate the
+    whole school. `finances:view`/`reviews:view` are the two capabilities
+    the panel's own denial screen already names for this section
+    (`areaDenial.ts`'s `section:analytics` entry)."""
+    return get_staff_membership_with_capabilities(
+        user,
+        school_uuid,
+        ("finances:view", "reviews:view"),
+        "Nie masz uprawnień do przeglądania analityki tej szkoły.",
+    )
+
+
 def get_school_student_management_membership(user, school_uuid):
     return get_staff_membership_with_capabilities(
         user,

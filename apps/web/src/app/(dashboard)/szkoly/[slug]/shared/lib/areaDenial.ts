@@ -33,7 +33,8 @@ interface AreaDenial {
     ask: PermissionKey[];
 }
 
-const ask = (keys: PermissionKey[]) => {
+/** Exported for the test that pins the "several keys" join grammar (QA-DESIGN-031: no live entry has 3+ keys any more). */
+export const formatAskSentence = (keys: PermissionKey[]) => {
     const labels = keys.map((key) => `„${getPermissionLabel(key)}”`);
     if (labels.length === 1)
         return `Poproś właściciela o uprawnienie ${labels[0]}.`;
@@ -185,7 +186,7 @@ const DENIALS = new Map<string, AreaDenial>([
         {
             title: 'Analityka jest poza Twoim zakresem',
             reason: 'Raporty łączą dane o kursantach, pieniądzach i opiniach, więc otwiera je biuro.',
-            ask: ['canViewStudents', 'canViewFinances', 'canViewReviews'],
+            ask: ['canViewFinances', 'canViewReviews'],
         },
     ],
     [
@@ -310,7 +311,9 @@ export const describeAreaDenial = (
     requirement: DeniedRequirement,
 ): { title: string; description: string } => {
     const denial = DENIALS.get(requirement) ?? FALLBACK;
-    const sentence = denial.ask.length ? ` ${ask(denial.ask)}` : '';
+    const sentence = denial.ask.length
+        ? ` ${formatAskSentence(denial.ask)}`
+        : '';
     return { title: denial.title, description: `${denial.reason}${sentence}` };
 };
 

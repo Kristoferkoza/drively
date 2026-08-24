@@ -49,15 +49,14 @@ const SchoolAnalyticsPage = async ({
     const { slug } = await params;
 
     // Same door as the tile: the backend registry decides who reaches the
-    // module, and this route re-checks it rather than trusting the nav. Three
+    // module, and this route re-checks it rather than trusting the nav. Two
     // unrelated capabilities open it, so the denial names the section instead of
-    // whichever one happens to be listed first.
+    // whichever one happens to be listed first. Not `students:view`
+    // (QA-DESIGN-031): for an instructor that capability means "only my
+    // students", so it cannot open a report that aggregates the whole
+    // school's roster.
     const access = await getSchoolAccessOrForbidden(slug, {
-        requireCapabilitiesAny: [
-            'reviews:view',
-            'finances:view',
-            'students:view',
-        ],
+        requireCapabilitiesAny: ['reviews:view', 'finances:view'],
         denyAs: 'section:analytics',
     });
     if (isSchoolAreaDenied(access)) {
