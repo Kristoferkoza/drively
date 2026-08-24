@@ -16,6 +16,10 @@ import {
 import { TimeInput } from '@/components/inputs/TimeInput';
 
 import type { SchoolAvailability } from '@/lib/availability';
+import {
+    SCHOOL_HOURS_WARNING_COPY,
+    getSchoolHoursWarning,
+} from '@/lib/availability';
 import type {
     DrivingLesson,
     LessonSchedulingOptions,
@@ -27,10 +31,6 @@ import type {
     LessonScheduleFormData,
     LessonScheduleFormInput,
 } from '../../lib/schemas';
-import {
-    SCHOOL_HOURS_WARNING_COPY,
-    getSchoolHoursWarning,
-} from '../../lib/school-hours-warning';
 import { LessonAvailableSlotsPicker } from './LessonAvailableSlotsPicker';
 import { LessonScheduleResourceFields } from './LessonScheduleResourceFields';
 import { LessonScheduleStudentFields } from './LessonScheduleStudentFields';

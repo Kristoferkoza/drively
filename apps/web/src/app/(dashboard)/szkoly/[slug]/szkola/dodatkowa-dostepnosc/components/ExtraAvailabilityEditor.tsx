@@ -27,6 +27,7 @@ import { Textarea } from '@/components/ui/textarea';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import type { AvailabilityDateException } from '@/lib/availability';
+import { getSchoolHoursWarning } from '@/lib/availability';
 import type { TimeRange } from '@/lib/time';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
 import type { FormState } from '@/types/formState';
@@ -53,6 +54,7 @@ import type {
     ExtraAvailabilityConfirmation,
     ExtraAvailabilityExistingTermConflict,
     ExtraAvailabilityVacationConflict,
+    SchoolWorkingHours,
 } from './extraAvailabilityEditorHelpers';
 import {
     getExtraAvailabilityErrorMessage,
@@ -64,6 +66,12 @@ import {
 interface ExtraAvailabilityEditorProps {
     schoolSlug: string;
     exceptions: AvailabilityDateException[];
+    /**
+     * The school's own weekly hours, for the "school is normally closed this
+     * day" advisory below. Null when the account cannot read them; the form
+     * still works, it just skips the advisory.
+     */
+    schoolHours: SchoolWorkingHours | null;
     createAction: (state: FormState, formData: FormData) => Promise<FormState>;
     deleteAction: (state: FormState, formData: FormData) => Promise<FormState>;
     previewAction: AvailabilityPreviewAction;
@@ -76,6 +84,7 @@ const initialState: FormState = {
 export const ExtraAvailabilityEditor = ({
     schoolSlug,
     exceptions,
+    schoolHours,
     createAction,
     deleteAction,
     previewAction,
@@ -223,6 +232,16 @@ export const ExtraAvailabilityEditor = ({
             to,
         }));
 
+        const schoolHoursWarning = schoolHours
+            ? getSchoolHoursWarning({
+                  weekly: schoolHours.schoolAvailability,
+                  exceptions: schoolHours.schoolDateExceptions,
+                  date,
+                  startTime: from,
+                  durationMinutes: timeToMinutes(to) - timeToMinutes(from),
+              })
+            : null;
+
         setPendingCreateExceptions(exceptionsToCreate);
         setConfirmation({
             date,
@@ -233,6 +252,7 @@ export const ExtraAvailabilityEditor = ({
             savedHours: getSuggestedHours(savedRanges),
             preview: previewResult.preview,
             overlapPreview,
+            schoolHoursWarning,
         });
     };
 

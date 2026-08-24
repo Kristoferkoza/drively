@@ -13,7 +13,12 @@ tym samym dniu nie moga na siebie nachodzic. Pod edytorem widac podglad
 ustawionego grafiku.
 
 Grafik szkoly (**Godziny pracy**) opisuje ogolne godziny otwarcia, a grafik
-instruktora (**Moj grafik**) - godziny konkretnego prowadzacego.
+instruktora (**Moj grafik**) - godziny konkretnego prowadzacego. Grafik
+instruktora moze objac dzien, ktory grafik szkoly oznacza jako zamkniety (np.
+sobote) - to instruktor rozstrzyga wtedy pierwszenstwo, a godziny szkoly
+zostaja bez zmian. System o tym uprzedza, zamiast blokowac zapis: ostrzezenie
+"Szkola zwykle zamknieta tego dnia" pojawia sie zarowno przy planowaniu jazdy w
+takim terminie, jak i przy dodawaniu samego dodatkowego terminu.
 
 ## Urlopy, zamkniecia i dodatkowe terminy
 

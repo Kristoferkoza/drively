@@ -1,4 +1,8 @@
-import type { AvailabilityChangePreview } from '@/lib/availability';
+import type {
+    AvailabilityChangePreview,
+    SchoolAvailability,
+    SchoolHoursWarning,
+} from '@/lib/availability';
 import type { TimeRange } from '@/lib/time';
 import { formatCountPl } from '@/utils/pluralizePl';
 
@@ -13,6 +17,18 @@ export type AvailabilityPreviewAction = (
 ) => Promise<
     | { success: true; preview: AvailabilityChangePreview }
     | { success: false; message: string }
+>;
+
+/**
+ * Just the school's own weekly hours and date exceptions, for the
+ * "school is normally closed this day" advisory. Deliberately narrower than
+ * `SchoolAvailability`: the full type also carries every teaching
+ * colleague's name, email and uuid, which this form has no use for and
+ * should not ship to the client.
+ */
+export type SchoolWorkingHours = Pick<
+    SchoolAvailability,
+    'schoolAvailability' | 'schoolDateExceptions'
 >;
 
 type ExtraAvailabilityOverlapPreview =
@@ -41,6 +57,13 @@ export interface ExtraAvailabilityConfirmation {
     savedHours: number;
     preview: AvailabilityChangePreview;
     overlapPreview?: ExtraAvailabilityOverlapPreview;
+    /**
+     * Set when the requested term falls on a day/time the school's own
+     * weekly hours (not the instructor's) mark closed. Advisory only: this
+     * term is still saved as the instructor's own availability and does not
+     * change the school's hours.
+     */
+    schoolHoursWarning?: SchoolHoursWarning | null;
 }
 
 export const getExtraAvailabilitySummaryLabel = (itemsCount: number) =>

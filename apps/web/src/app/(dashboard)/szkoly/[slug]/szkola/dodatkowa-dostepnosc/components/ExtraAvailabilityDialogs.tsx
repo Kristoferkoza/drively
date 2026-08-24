@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { AlertTriangle, Save } from 'lucide-react';
 
+import { NoticeBox } from '@/components/NoticeBox';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -15,6 +16,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
+import { SCHOOL_HOURS_WARNING_COPY } from '@/lib/availability';
 import { formatDate } from '@/lib/formatters/date';
 import { schoolRoutes } from '@/lib/routes';
 import type { TimeRange } from '@/lib/time';
@@ -311,6 +313,20 @@ export const ExtraAvailabilityConfirmationDialog = ({
                                         </p>
                                     )}
                                 </div>
+
+                                {confirmation.schoolHoursWarning && (
+                                    <NoticeBox
+                                        variant="warning"
+                                        size="sm"
+                                        title={
+                                            SCHOOL_HOURS_WARNING_COPY[
+                                                confirmation.schoolHoursWarning
+                                                    .kind
+                                            ]
+                                        }
+                                        description="Ten wpis otwiera ten dzień tylko dla Twoich jazd; standardowe godziny pracy szkoły zostają bez zmian."
+                                    />
+                                )}
 
                                 {confirmation.overlapPreview && (
                                     <div className="bg-destructive/10 text-danger-text w-full space-y-3 rounded-md p-4">

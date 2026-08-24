@@ -1,6 +1,7 @@
-import type { AvailabilityDateException } from '@/lib/availability';
 import type { WeeklyAvailability } from '@/lib/time';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
+
+import type { AvailabilityDateException } from './schemas';
 
 export type SchoolHoursWarningKind = 'outside_hours' | 'closure' | 'closed_day';
 
@@ -9,8 +10,10 @@ export interface SchoolHoursWarning {
     note?: string;
 }
 
-// Shared warning copy - used both by the scheduling form and by the lesson
-// drag-and-drop dialog, so the message stays consistent in both places.
+// Shared warning copy - used by the lesson scheduling form, the lesson
+// drag-and-drop dialog, and the instructor's extra-availability form, so the
+// message stays consistent everywhere a term can open a day the school marks
+// closed.
 export const SCHOOL_HOURS_WARNING_COPY: Record<SchoolHoursWarningKind, string> =
     {
         outside_hours: 'Termin poza godzinami pracy szkoły.',
@@ -48,11 +51,11 @@ interface Range {
 }
 
 /**
- * Non-blocking school-hours advisory for the staff lesson form. Mirrors the
- * backend per-slot containment rule: a lesson is "within hours" when a single
- * available range (weekly for that weekday, or a same-day extra-availability
- * exception) contains it, and no same-day closure overlaps it. Returns null
- * when the lesson is fine or when inputs are not yet valid.
+ * Non-blocking school-hours advisory. Mirrors the backend per-slot
+ * containment rule: a term is "within hours" when a single available range
+ * (weekly for that weekday, or a same-day extra-availability exception)
+ * contains it, and no same-day closure overlaps it. Returns null when the
+ * term is fine or when inputs are not yet valid.
  */
 export const getSchoolHoursWarning = ({
     weekly,

@@ -12,6 +12,7 @@ import {
 } from '../../lib/access';
 import {
     getMyInstructorAvailability,
+    getSchoolAvailability,
     getSchoolCalendarInstructorPreferences,
     getSchoolLessonSchedulingOptions,
     getSchoolLessons,
@@ -56,6 +57,7 @@ const MySchedulePage = async ({
         instructorPreferences,
         schedulingOptions,
         upcomingLessons,
+        schoolAvailability,
     ] = await Promise.all([
         getMyInstructorAvailability(slug),
         getSchoolCalendarInstructorPreferences(slug),
@@ -65,6 +67,11 @@ const MySchedulePage = async ({
             scope: 'upcoming',
             limit: 200,
         }),
+        // Advisory only, for the "school is normally closed this day" notice
+        // below; a missing read permission or a transient failure leaves the
+        // notice off, it never blocks the instructor's own schedule from
+        // loading (mirrors `getSchoolHoursAction`'s try/catch).
+        getSchoolAvailability(slug).catch(() => null),
     ]);
     if (!availability || !instructorPreferences) notFound();
 
@@ -156,6 +163,16 @@ const MySchedulePage = async ({
                     <ExtraAvailabilityEditor
                         schoolSlug={slug}
                         exceptions={availability.dateExceptions}
+                        schoolHours={
+                            schoolAvailability
+                                ? {
+                                      schoolAvailability:
+                                          schoolAvailability.schoolAvailability,
+                                      schoolDateExceptions:
+                                          schoolAvailability.schoolDateExceptions,
+                                  }
+                                : null
+                        }
                         createAction={createMyAvailabilityDateExceptionsAction}
                         deleteAction={deleteMyAvailabilityDateExceptionAction}
                         previewAction={

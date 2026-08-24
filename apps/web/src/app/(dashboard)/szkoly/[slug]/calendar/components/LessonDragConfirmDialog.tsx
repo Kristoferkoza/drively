@@ -11,13 +11,13 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
 import type { SchoolAvailability } from '@/lib/availability';
-import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
-
-import { getSchoolHoursAction } from '../../lekcje/lib/actions';
 import {
     SCHOOL_HOURS_WARNING_COPY,
     getSchoolHoursWarning,
-} from '../../lekcje/lib/school-hours-warning';
+} from '@/lib/availability';
+import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
+
+import { getSchoolHoursAction } from '../../lekcje/lib/actions';
 import { rescheduleLessonByDrag } from '../lib/drag-reschedule-action';
 import { DragConfirmDialog } from './DragConfirmDialog';
 

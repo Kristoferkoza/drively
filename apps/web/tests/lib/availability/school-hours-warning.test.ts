@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getSchoolHoursWarning } from '@/app/(dashboard)/szkoly/[slug]/lekcje/lib/school-hours-warning';
 import type { AvailabilityDateException } from '@/lib/availability';
+import { getSchoolHoursWarning } from '@/lib/availability';
 import type { WeeklyAvailability } from '@/lib/time';
 
 const EMPTY_DAY = { enabled: false, ranges: [] };
@@ -72,6 +72,27 @@ describe('getSchoolHoursWarning', () => {
                 date: MONDAY,
                 startTime: '10:00',
                 durationMinutes: 60,
+            }),
+            { kind: 'closed_day' },
+        );
+    });
+
+    it('warns closed_day for a Saturday the weekly schedule marks closed (QA-WEB-005)', () => {
+        // 2026-08-22 is a Saturday; the school's weekly schedule leaves it
+        // disabled (Mon-Fri only), matching the reproduction: an instructor's
+        // own extra term on this day must not read as "school is open".
+        assert.deepEqual(
+            getSchoolHoursWarning({
+                weekly: weeklyWith({
+                    MONDAY: {
+                        enabled: true,
+                        ranges: [{ from: '08:00', to: '20:00' }],
+                    },
+                }),
+                exceptions: [],
+                date: '2026-08-22',
+                startTime: '10:00',
+                durationMinutes: 90,
             }),
             { kind: 'closed_day' },
         );
