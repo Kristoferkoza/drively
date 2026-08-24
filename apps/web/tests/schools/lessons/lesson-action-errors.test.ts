@@ -6,7 +6,9 @@ import { getLessonErrorState } from '@/app/(dashboard)/szkoly/[slug]/lekcje/lib/
 describe('getLessonErrorState', () => {
     it('recognizes the structured outside-availability rejection (QA-WEB-001)', async () => {
         const response = new Response(
-            JSON.stringify({ availability: ['outside_instructor_availability'] }),
+            JSON.stringify({
+                availability: ['outside_instructor_availability'],
+            }),
             { status: 400 },
         );
 
