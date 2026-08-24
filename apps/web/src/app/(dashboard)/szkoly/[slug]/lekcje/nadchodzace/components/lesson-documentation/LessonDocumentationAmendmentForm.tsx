@@ -25,6 +25,8 @@ interface LessonDocumentationAmendmentFormProps {
     amendmentsCount: number | null;
     /** Correctable fields as {fieldName: label}, straight from the response. */
     fields: Record<string, string>;
+    /** Valid `status` targets; only used when the chosen field is `status`. */
+    statusOptions: { status: string; label: string }[];
     pending: boolean;
     submitting: boolean;
     onSubmit: (payload: LessonEntryAmendmentCreatePayload) => void;
@@ -41,6 +43,7 @@ export const LessonDocumentationAmendmentForm = (
 
 const LessonDocumentationAmendmentFormFields = ({
     fields,
+    statusOptions,
     pending,
     submitting,
     onSubmit,
@@ -57,6 +60,7 @@ const LessonDocumentationAmendmentFormFields = ({
         chosenField && Object.hasOwn(fields, chosenField)
             ? chosenField
             : (fieldEntries[0]?.[0] ?? '');
+    const isStatusField = fieldName === 'status';
     const [newValue, setNewValue] = useState('');
     const [reason, setReason] = useState('');
     const [formError, setFormError] = useState('');
@@ -65,6 +69,14 @@ const LessonDocumentationAmendmentFormFields = ({
     const reasonId = useId();
     const formErrorId = useId();
     const selectedField = getAmendmentFieldDescription(fieldName);
+
+    // A value typed for a free-text field must not survive a switch to a
+    // constrained one like `status` (QA-WEB-019): the select would either
+    // start on an option that is not among its choices, or submit one.
+    const selectFieldName = (value: LessonEntryAmendmentFieldName) => {
+        setFieldName(value);
+        setNewValue('');
+    };
 
     const submit = () => {
         const parsed = lessonEntryAmendmentCreatePayloadSchema.safeParse({
@@ -90,7 +102,7 @@ const LessonDocumentationAmendmentFormFields = ({
                 </Label>
                 <Select
                     value={fieldName}
-                    onValueChange={setFieldName}
+                    onValueChange={selectFieldName}
                     disabled={fieldEntries.length === 0}
                 >
                     <SelectTrigger
@@ -123,15 +135,38 @@ const LessonDocumentationAmendmentFormFields = ({
                     <Label htmlFor={valueId} className="text-sm">
                         Nowa wartość
                     </Label>
-                    <Textarea
-                        id={valueId}
-                        value={newValue}
-                        rows={3}
-                        placeholder={selectedField.placeholder}
-                        onChange={(event) => setNewValue(event.target.value)}
-                        aria-describedby={formError ? formErrorId : undefined}
-                        aria-invalid={Boolean(formError)}
-                    />
+                    {isStatusField ? (
+                        <Select
+                            value={newValue}
+                            onValueChange={setNewValue}
+                            disabled={statusOptions.length === 0}
+                        >
+                            <SelectTrigger id={valueId} className="w-full">
+                                <SelectValue placeholder="Wybierz docelowy status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {statusOptions.map(({ status, label }) => (
+                                    <SelectItem key={status} value={status}>
+                                        {label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    ) : (
+                        <Textarea
+                            id={valueId}
+                            value={newValue}
+                            rows={3}
+                            placeholder={selectedField.placeholder}
+                            onChange={(event) =>
+                                setNewValue(event.target.value)
+                            }
+                            aria-describedby={
+                                formError ? formErrorId : undefined
+                            }
+                            aria-invalid={Boolean(formError)}
+                        />
+                    )}
                     <p className="text-muted-foreground text-xs">
                         {selectedField.helper}
                     </p>

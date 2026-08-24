@@ -48,8 +48,14 @@ export const LessonDocumentationAmendmentsPanel = ({
     ) => void;
 }) => {
     const items = amendments?.items ?? [];
+    // `status` has no frozen-entry equivalent (QA-WEB-019): the panel opens
+    // for it whenever the backend actually offers a target, even for an
+    // entry nobody has signed yet, on top of the existing frozen-entry gate
+    // for every other field.
+    const hasStatusOption = (amendments?.statusOptions ?? []).length > 0;
     const formEnabled =
-        canRequest && canRequestAmendmentForEntry(officialEntry);
+        canRequest &&
+        (canRequestAmendmentForEntry(officialEntry) || hasStatusOption);
 
     return (
         <Section
@@ -94,14 +100,17 @@ export const LessonDocumentationAmendmentsPanel = ({
                     <LessonDocumentationAmendmentForm
                         amendmentsCount={amendments?.totalCount ?? null}
                         fields={amendments?.fields ?? {}}
+                        statusOptions={amendments?.statusOptions ?? []}
                         pending={pending}
                         submitting={submitting}
                         onSubmit={onSubmit}
                     />
                 ) : (
                     <p className="text-muted-foreground bg-muted/20 rounded-md border p-3 text-sm">
-                        Korektę można zgłosić dopiero dla podpisanego albo
-                        zablokowanego wpisu i tylko z odpowiednim uprawnieniem.
+                        Korektę pola dokumentacji można zgłosić dopiero dla
+                        podpisanego albo zablokowanego wpisu; korektę statusu
+                        lekcji - gdy status ma dostępny cel poprawki. Zawsze
+                        wymaga to odpowiedniego uprawnienia.
                     </p>
                 )}
 

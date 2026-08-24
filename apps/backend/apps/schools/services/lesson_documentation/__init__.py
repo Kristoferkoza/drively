@@ -31,6 +31,7 @@ from .amendments import (
     approve_lesson_entry_amendment,
     get_lesson_entry_amendment_fields,
     get_lesson_entry_amendments_queryset,
+    get_lesson_status_amendment_options,
     reject_lesson_entry_amendment,
     request_lesson_entry_amendment,
 )
@@ -84,6 +85,7 @@ __all__ = [
     "get_lesson_documentation_audit_log_queryset",
     "get_lesson_entry_amendment_fields",
     "get_lesson_entry_amendments_queryset",
+    "get_lesson_status_amendment_options",
     "lock_lesson_official_entry",
     "purge_lesson_documentation",
     "record_lesson_documentation_audit_event",

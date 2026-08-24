@@ -25,8 +25,9 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
     """Close a course as completed or interrupted, snapshotting the hours.
 
     The hours are copied, not referenced: the register records what had been
-    realised on the closing date, while the live counters keep moving with
-    corrections made afterwards.
+    realised on the closing date. `assert_enrollment_open` (QA-WEB-019) then
+    refuses further work on the enrollment, lesson status amendments
+    included, so the live counters do not move after this snapshot either.
     """
     if reason not in CourseClosureReason.values:
         raise DRFValidationError({"reason": "Nieprawidłowy powód zakończenia kursu."})

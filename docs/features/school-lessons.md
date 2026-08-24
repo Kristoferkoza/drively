@@ -161,9 +161,11 @@ Ekran układa jazdę w kolejności, w jakiej instruktor jej potrzebuje:
   pozwala na to dla tej konkretnej jazdy; klient nazywa uprawnienie, nie
   wylicza go samodzielnie.
 
-Zamknięcia nie da się cofnąć z aplikacji, więc każde pyta o potwierdzenie, a
-pytanie nazywa skutek („godziny praktyki zostaną zaliczone kursantowi"),
-zamiast pytać „czy na pewno". Ekran nie zgaduje też nowego statusu:
+Ten ekran nie cofa zamknięcia, więc każde pyta o potwierdzenie, a pytanie
+nazywa skutek („godziny praktyki zostaną zaliczone kursantowi"), zamiast
+pytać „czy na pewno". Pomyłkę da się poprawić później, nie stąd: status
+lekcji jest jednym z pól, które przyjmuje audytowana korekta opisana niżej,
+razem z cofnięciem zaliczonych godzin. Ekran nie zgaduje też nowego statusu:
 przerysowuje się z jazdy, którą odesłał serwer, więc odrzucone żądanie nie
 zostawia na telefonie stanu, którego backend nie ma. Kiedy jazdę zamknął w
 międzyczasie ktoś w biurze, aplikacja pokazuje zdanie backendu, a nie własny
@@ -260,6 +262,14 @@ zawodzi dopiero po wypełnieniu.
 Do jednego pola może być otwarta **tylko jedna korekta naraz**. Dwie
 oczekujące zostawiałyby szkole wybór, którą zatwierdzić, a przegrana i tak
 zostawałaby w rejestrze jako odrzucona zmiana, której nikt nie chciał.
+
+**Status lekcji** jest jednym z korygowalnych pól, ale jedynym bez wymogu
+zablokowanego wpisu: zamknięcie nie ma żadnej innej drogi cofnięcia, więc
+korektę statusu można zgłosić nawet dla świeżego, niepodpisanego wpisu.
+Zatwierdzenie cofa też godziny zaliczone kursantowi przy zamknięciu, z salda
+albo z limitu kursu, w zależności skąd lekcja je wzięła. Dziś działa tylko
+kierunek zakończona → odwołana/nieobecność; odwrotny kierunek (przywrócenie
+błędnie zamkniętej jazdy do zakończonej) nie jest jeszcze obsługiwany.
 
 Pod korektami stoi **dziennik dostępów**: kto czytał, edytował, podpisał i
 zamknął kartę. Jest wyłącznie do odczytu, dziennik, do którego klient mógłby

@@ -8,7 +8,11 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from apps.users.models import UserNotificationType
+
 from ...models import (
+    CourseEnrollment,
+    DrivingHourBalance,
     DrivingLesson,
     DrivingLessonStatus,
     LessonDocumentationAuditAction,
@@ -16,6 +20,8 @@ from ...models import (
     LessonEntryAmendmentStatus,
     LessonOfficialEntry,
 )
+from ..course_closure import assert_enrollment_open
+from ..lessons import build_lesson_time_label, create_lesson_notification
 from .access import can_correct_lesson_official_entry, can_view_lesson_documentation
 from .audit import record_lesson_documentation_audit_event
 from .completion import ensure_lesson_completion_documentation
@@ -39,11 +45,61 @@ LESSON_ENTRY_AMENDMENT_FIELDS = {
         "instructor_record_number_snapshot",
         "Numer ewidencyjny instruktora",
     ),
+    # `status` is not a `LessonOfficialEntry` field (`model_field` is `None`),
+    # so it takes its own branch in every function below instead of the
+    # generic `setattr(official_entry, model_field, ...)` path (QA-WEB-019).
+    "status": (None, "Status lekcji"),
 }
 
+# QA-WEB-019: which terminal status corrections are offered from a given
+# current status. Deliberately does not include SCHEDULED/PROPOSED/EXPIRED as
+# a target anywhere: `docs/features/school-lessons.md` is right that a
+# closure cannot be undone into an open lesson from the app, this only lets a
+# closure be corrected to the *right* closed status. Only the
+# completed-away-from direction ships here; the reverse (no official entry
+# exists yet to attach the amendment to) is a separate change.
+LESSON_STATUS_AMENDMENT_TARGETS = {
+    DrivingLessonStatus.COMPLETED: {
+        DrivingLessonStatus.CANCELLED: "Odwołana",
+        DrivingLessonStatus.NO_SHOW: "Nieobecność",
+    },
+}
 
-def get_lesson_entry_amendment_fields():
-    return LESSON_ENTRY_AMENDMENT_FIELDS
+# QA-WEB-019: `cancellation_reason`/`no_show_note` reach the student (timeline,
+# calendar note) and `cancellation_reason` is a 255-char `CharField`, while an
+# amendment's own `reason` is an internal office justification of unbounded
+# practical length. The real reason stays on the amendment record, visible in
+# the documentation's own correction history; the lesson only gets this fixed,
+# neutral note.
+STATUS_AMENDMENT_LESSON_NOTE = "Status jazdy skorygowany przez szkołę."
+
+
+def get_lesson_status_amendment_options(lesson_status):
+    return dict(LESSON_STATUS_AMENDMENT_TARGETS.get(lesson_status, {}))
+
+
+def get_lesson_entry_amendment_fields(*, lesson=None):
+    """The fields a correction may target.
+
+    Called two ways (QA-WEB-019): with no lesson, from the POST path, where
+    the definitive check happens inside the locked service call below, not
+    here - so every field stays offered generically. With a lesson, from the
+    GET path building the form a client renders, dropped to what this
+    lesson's write would actually accept: `status` unless its current status
+    has a target to offer, and every entry-bound field unless the official
+    entry exists and is frozen - the same gate `request_lesson_entry_amendment`
+    enforces for those fields, so the form never offers a correction the
+    write would then refuse.
+    """
+    fields = dict(LESSON_ENTRY_AMENDMENT_FIELDS)
+    if lesson is None:
+        return fields
+    if not get_lesson_status_amendment_options(lesson.status):
+        fields.pop("status", None)
+    official_entry = getattr(lesson, "official_entry", None)
+    if official_entry is None or not _is_official_entry_frozen(official_entry):
+        fields = {"status": fields["status"]} if "status" in fields else {}
+    return fields
 
 
 def _normalize_value_for_hash(value) -> str:
@@ -60,6 +116,12 @@ def _hash_old_value(value) -> str:
 
 
 def get_lesson_entry_amendments_queryset(*, membership, lesson_uuid):
+    """Return `(lesson, queryset)`.
+
+    The lesson comes back too (QA-WEB-019) so the view can compute which
+    `status` corrections this particular lesson currently offers, without a
+    second lookup and a second permission check.
+    """
     lesson = get_object_or_404(
         DrivingLesson.objects.select_related(
             "school",
@@ -71,7 +133,7 @@ def get_lesson_entry_amendments_queryset(*, membership, lesson_uuid):
     if not can_correct_lesson_official_entry(membership, lesson):
         raise PermissionDenied("Nie masz dostępu do korekt dokumentacji tej lekcji.")
 
-    return (
+    queryset = (
         LessonEntryAmendment.objects.select_related(
             "official_entry",
             "school",
@@ -83,6 +145,7 @@ def get_lesson_entry_amendments_queryset(*, membership, lesson_uuid):
         .filter(school=membership.school, lesson=lesson)
         .order_by("-created_at", "-id")
     )
+    return lesson, queryset
 
 
 @transaction.atomic
@@ -93,6 +156,19 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
         raise PermissionDenied("Nie masz dostępu do dokumentacji tej lekcji.")
     if not can_correct_lesson_official_entry(membership, lesson):
         raise PermissionDenied("Nie masz uprawnień do zgłoszenia korekty tego wpisu.")
+
+    if data["fieldName"] == "status":
+        # QA-WEB-019: unlike every other field here, `status` has no plain-edit
+        # path at all, frozen entry or not - a closure has no "undo" button
+        # anywhere else in the product - so this branch never requires the
+        # entry to be frozen (`_is_official_entry_frozen` below is skipped).
+        return _request_lesson_status_amendment(
+            lesson=lesson,
+            data=data,
+            requested_by=requested_by,
+            membership=membership,
+        )
+
     if lesson.status != DrivingLessonStatus.COMPLETED:
         raise ValidationError("Korektę można zgłosić tylko dla zakończonej lekcji.")
 
@@ -139,6 +215,58 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
         metadata={
             "amendmentUuid": str(amendment.uuid),
             "fieldName": api_field,
+            "source": "documentation_amendment",
+        },
+    )
+    return amendment
+
+
+def _request_lesson_status_amendment(*, lesson, data, requested_by, membership):
+    options = get_lesson_status_amendment_options(lesson.status)
+    if not options:
+        raise ValidationError("Status tej lekcji nie jest korygowalny.")
+    assert_enrollment_open(lesson.enrollment)
+
+    new_status = data["newValue"].strip()
+    if new_status not in options:
+        raise ValidationError({"newValue": "Nieprawidłowy docelowy status lekcji."})
+    if LessonEntryAmendment.objects.filter(
+        lesson=lesson,
+        field_name="status",
+        status=LessonEntryAmendmentStatus.PENDING,
+    ).exists():
+        raise ValidationError({"fieldName": "Istnieje już oczekująca korekta tego pola."})
+
+    # The entry always exists for a COMPLETED lesson (`complete_school_driving_lesson`
+    # creates it immediately), but calling this rather than assuming keeps the
+    # same guarantee the other fields rely on.
+    official_entry, teaching_note = ensure_lesson_completion_documentation(
+        lesson=lesson,
+        created_by=requested_by,
+    )
+    amendment = LessonEntryAmendment.objects.create(
+        official_entry=official_entry,
+        school=lesson.school,
+        lesson=lesson,
+        membership=membership,
+        requested_by=requested_by,
+        status=LessonEntryAmendmentStatus.PENDING,
+        field_name="status",
+        field_label="Status lekcji",
+        old_value_hash=_hash_old_value(lesson.status),
+        new_value=new_status,
+        reason=data["reason"].strip(),
+    )
+    record_lesson_documentation_audit_event(
+        action=LessonDocumentationAuditAction.AMENDMENT_REQUESTED,
+        membership=membership,
+        lesson=lesson,
+        actor=requested_by,
+        official_entry=official_entry,
+        teaching_note=teaching_note,
+        metadata={
+            "amendmentUuid": str(amendment.uuid),
+            "fieldName": "status",
             "source": "documentation_amendment",
         },
     )
@@ -237,6 +365,15 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
         lesson_uuid=lesson_uuid,
         amendment_uuid=amendment_uuid,
     )
+    if amendment.field_name == "status":
+        return _approve_lesson_status_amendment(
+            lesson=lesson,
+            amendment=amendment,
+            membership=membership,
+            data=data,
+            resolved_by=resolved_by,
+        )
+
     official_entry = LessonOfficialEntry.objects.select_for_update().get(
         pk=amendment.official_entry_id
     )
@@ -286,6 +423,111 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
             "fieldName": amendment.field_name,
             "source": "documentation_amendment",
         },
+    )
+    return amendment
+
+
+def _release_lesson_completion_credit(lesson):
+    """Hand back whatever `complete()` credited, locked (QA-WEB-019).
+
+    Mirrors `complete()`'s own crediting, in reverse: a balance-sourced lesson
+    releases units on the balance, an enrollment-sourced one releases
+    `practice_done`. The `driving_lesson_single_source` constraint makes the
+    two branches mutually exclusive, same as at completion time.
+    """
+    if lesson.driving_hour_balance_id:
+        balance = (
+            DrivingHourBalance.objects.select_for_update()
+            .select_related("service_order")
+            .get(pk=lesson.driving_hour_balance_id)
+        )
+        balance.release_units(lesson.practice_units)
+    elif lesson.enrollment_id:
+        # Re-point at a freshly locked row rather than the one
+        # `get_lesson_for_documentation_write`'s `select_related` cached,
+        # so `release_enrollment_progress` saves under this transaction's
+        # lock, not a read from before it (the original `complete()` path
+        # has no such lock; new code should not repeat that gap).
+        lesson.enrollment = CourseEnrollment.objects.select_for_update(of=("self",)).get(
+            pk=lesson.enrollment_id,
+        )
+        lesson.release_enrollment_progress()
+
+
+def _approve_lesson_status_amendment(*, lesson, amendment, membership, data, resolved_by):
+    if _hash_old_value(lesson.status) != amendment.old_value_hash:
+        raise ValidationError(
+            "Nie można zatwierdzić korekty, bo aktualna wartość pola "
+            "zmieniła się po jej zgłoszeniu."
+        )
+    new_status = amendment.new_value
+    if new_status not in get_lesson_status_amendment_options(lesson.status):
+        raise ValidationError("Status tej lekcji nie jest już korygowalny do tej wartości.")
+    assert_enrollment_open(lesson.enrollment)
+
+    if lesson.status != DrivingLessonStatus.COMPLETED:
+        # PR2 adds the reverse direction (cancelled/no-show -> completed),
+        # which needs an official entry to be created at approval time
+        # rather than assumed to exist.
+        raise ValidationError("Ten kierunek korekty statusu nie jest jeszcze obsługiwany.")
+
+    now = timezone.now()
+    try:
+        _release_lesson_completion_credit(lesson)
+    except DjangoValidationError as exc:
+        raise ValidationError(exc.messages) from exc
+    lesson.completed_by = None
+    lesson.completion_note = ""
+    lesson.completed_at = None
+    lesson.hours_forfeited = False
+    update_fields = {
+        "status",
+        "completed_by",
+        "completion_note",
+        "completed_at",
+        "hours_forfeited",
+        "updated_at",
+    }
+    if new_status == DrivingLessonStatus.CANCELLED:
+        lesson.status = DrivingLessonStatus.CANCELLED
+        lesson.cancellation_reason = STATUS_AMENDMENT_LESSON_NOTE
+        lesson.cancelled_by = resolved_by
+        lesson.cancelled_at = now
+        update_fields |= {"cancellation_reason", "cancelled_by", "cancelled_at"}
+    else:
+        lesson.status = DrivingLessonStatus.NO_SHOW
+        lesson.no_show_note = STATUS_AMENDMENT_LESSON_NOTE
+        lesson.no_show_marked_by = resolved_by
+        lesson.no_show_marked_at = now
+        update_fields |= {"no_show_note", "no_show_marked_by", "no_show_marked_at"}
+    lesson.save(update_fields=list(update_fields))
+
+    _mark_amendment_resolved(
+        amendment,
+        status=LessonEntryAmendmentStatus.APPROVED,
+        resolved_by=resolved_by,
+        resolution_note=data.get("resolutionNote", ""),
+    )
+    record_lesson_documentation_audit_event(
+        action=LessonDocumentationAuditAction.AMENDMENT_APPROVED,
+        membership=membership,
+        lesson=lesson,
+        actor=resolved_by,
+        official_entry=amendment.official_entry,
+        metadata={
+            "amendmentUuid": str(amendment.uuid),
+            "fieldName": "status",
+            "source": "documentation_amendment",
+        },
+    )
+    create_lesson_notification(
+        lesson,
+        UserNotificationType.SYSTEM,
+        "Poprawiono status jazdy",
+        (
+            f"Status Twojej jazdy w {lesson.school.name} z "
+            f"{build_lesson_time_label(lesson)} został skorygowany."
+        ),
     )
     return amendment
 

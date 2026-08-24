@@ -20,10 +20,24 @@ OUTSTANDING_STATUSES = (
 
 
 def outstanding_official_entries(*, now=None):
+    """Entries still needing work: signed and drafted, never a lesson that
+    was corrected away from completed (QA-WEB-019).
+
+    Before lesson status amendments existed, every entry's lesson was
+    COMPLETED by construction: only `ensure_lesson_completion_documentation`
+    creates one, and only for a COMPLETED lesson, and a lesson could never
+    leave COMPLETED afterwards. A status amendment breaks that invariant on
+    purpose, so this selector - unlike `enrollment_official_entries`, which
+    already filtered on the same field - has to check it explicitly now, or
+    a lesson corrected to cancelled/no-show keeps nagging the reminder queue
+    and the operations inbox for documentation of a drive that did not
+    happen.
+    """
     return (
         LessonOfficialEntry.objects.filter(
             status__in=OUTSTANDING_STATUSES,
             school__documentation_workflow_enabled=True,
+            lesson__status=DrivingLessonStatus.COMPLETED,
         )
         .select_related("school", "lesson", "enrollment")
         .order_by("ended_at")

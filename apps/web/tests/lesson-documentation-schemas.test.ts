@@ -250,6 +250,29 @@ describe('rawLessonEntryAmendmentListResponseSchema', () => {
         assert.equal(item?.fieldName, 'kilometers');
         assert.equal(item?.resolutionNote, 'Zatwierdzono po weryfikacji.');
         assert.ok(item?.createdAt instanceof Date);
+        // Absent (as here, an older or minimal response) defaults to empty
+        // rather than failing to parse (QA-WEB-019).
+        assert.deepEqual(parsed.statusOptions, []);
+    });
+
+    it('carries the status correction targets this lesson currently offers (QA-WEB-019)', () => {
+        // A list, not a dict keyed by status: `createRawSchema` camelCases
+        // keys recursively, so `{CANCELLED: ...}` would arrive as
+        // `{cancelled: ...}` and no longer match the raw status value.
+        const parsed = rawLessonEntryAmendmentListResponseSchema.parse({
+            items: [],
+            totalCount: 0,
+            fields: { status: 'Status lekcji' },
+            statusOptions: [
+                { status: 'CANCELLED', label: 'Odwołana' },
+                { status: 'NO_SHOW', label: 'Nieobecność' },
+            ],
+        });
+
+        assert.deepEqual(parsed.statusOptions, [
+            { status: 'CANCELLED', label: 'Odwołana' },
+            { status: 'NO_SHOW', label: 'Nieobecność' },
+        ]);
     });
 });
 

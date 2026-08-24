@@ -61,6 +61,11 @@ export const getAmendmentFieldDescription = (
                 helper: 'Numer ewidencyjny prowadzącego zajęcia.',
                 placeholder: 'INS/1234/WA',
             };
+        case 'status':
+            return {
+                helper: 'Wybierz docelowy status z listy dostępnej dla tej lekcji.',
+                placeholder: '',
+            };
         default:
             return FALLBACK_DESCRIPTION;
     }

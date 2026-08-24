@@ -3,6 +3,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from ..models import (
+    DrivingLessonStatus,
     LessonDocumentationAuditLog,
     LessonEntryAmendment,
     LessonOfficialEntry,
@@ -311,6 +312,11 @@ class LessonEntryAmendmentSerializer(serializers.ModelSerializer):
         return ""
 
 
+class LessonStatusAmendmentOptionSerializer(serializers.Serializer):
+    status = serializers.CharField()
+    label = serializers.CharField()
+
+
 class LessonEntryAmendmentListSerializer(serializers.Serializer):
     items = LessonEntryAmendmentSerializer(many=True)
     totalCount = serializers.IntegerField()
@@ -319,6 +325,15 @@ class LessonEntryAmendmentListSerializer(serializers.Serializer):
     # of LESSON_ENTRY_AMENDMENT_FIELDS - the copy is what drifts, and a field
     # offered here but rejected on POST is a form that fails after it is filled.
     fields = serializers.DictField(child=serializers.CharField())
+    # Valid targets for the `status` correction from this lesson's current
+    # status (QA-WEB-019). A list of {status, label}, not a dict keyed by
+    # status: `createRawSchema` camelCases keys recursively on the client, so
+    # a dict here would arrive as {cancelled: ..., noShow: ...} and no longer
+    # match `DrivingLessonStatus`'s own values (already learned the hard way
+    # once, see the memory on enum-keyed dicts through this pipeline). Empty
+    # when there is no target, in which case `fields` already omits `status`
+    # too - a select with no options would be worse than not offering it.
+    statusOptions = LessonStatusAmendmentOptionSerializer(many=True)
 
 
 class LessonEntryAmendmentCreateSerializer(serializers.Serializer):
@@ -353,6 +368,18 @@ class LessonEntryAmendmentCreateSerializer(serializers.Serializer):
             "officialTopic": serializers.CharField(allow_blank=True, max_length=255),
             "vehicleRegistrationSnapshot": serializers.CharField(max_length=32),
             "instructorRecordNumberSnapshot": serializers.CharField(max_length=64),
+            # Broader than any one lesson's actual targets on purpose
+            # (QA-WEB-019): which of these three is actually offered from the
+            # lesson's current status is a service-layer, per-request
+            # question (`get_lesson_status_amendment_options`), not a static
+            # shape this serializer can answer.
+            "status": serializers.ChoiceField(
+                choices=[
+                    DrivingLessonStatus.COMPLETED,
+                    DrivingLessonStatus.CANCELLED,
+                    DrivingLessonStatus.NO_SHOW,
+                ]
+            ),
         }
         return validators[field_name]
 

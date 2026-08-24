@@ -62,6 +62,7 @@ from ..services.lesson_documentation import (
     get_lesson_documentation_audit_log_queryset,
     get_lesson_entry_amendment_fields,
     get_lesson_entry_amendments_queryset,
+    get_lesson_status_amendment_options,
     lock_lesson_official_entry,
     record_lesson_documentation_audit_event,
     reject_lesson_entry_amendment,
@@ -491,7 +492,7 @@ class SchoolDrivingLessonDocumentationAmendmentView(APIView):
 
     def get(self, request, school_uuid, lesson_uuid):
         membership = get_school_lesson_documentation_membership(request.user, school_uuid)
-        queryset = get_lesson_entry_amendments_queryset(
+        lesson, queryset = get_lesson_entry_amendments_queryset(
             membership=membership,
             lesson_uuid=lesson_uuid,
         )
@@ -504,14 +505,22 @@ class SchoolDrivingLessonDocumentationAmendmentView(APIView):
                 "items": amendments,
                 "totalCount": total_count,
                 # Same map the POST validates against, so a client cannot offer
-                # a field the write would then refuse.
+                # a field the write would then refuse. Lesson-aware
+                # (QA-WEB-019): `status` drops out here when this lesson's
+                # current status has no correction target to offer.
                 "fields": {
                     field_name: label
                     for field_name, (
                         _model_field,
                         label,
-                    ) in get_lesson_entry_amendment_fields().items()
+                    ) in get_lesson_entry_amendment_fields(lesson=lesson).items()
                 },
+                "statusOptions": [
+                    {"status": target_status, "label": label}
+                    for target_status, label in get_lesson_status_amendment_options(
+                        lesson.status
+                    ).items()
+                ],
             },
             context={"request": request},
         )

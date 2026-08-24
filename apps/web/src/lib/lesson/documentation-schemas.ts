@@ -248,6 +248,14 @@ const lessonEntryAmendmentListResponseSchema = z.object({
     // hardcoded copy instead, so the panel could show a field the write would
     // refuse, or hide one the server had started accepting (L26-HYG-07).
     fields: z.record(z.string(), z.string()).default({}),
+    // Valid targets for the `status` correction from this lesson's current
+    // status (QA-WEB-019). A list, not a dict keyed by status:
+    // `createRawSchema` camelCases keys recursively, so a dict here would
+    // arrive as {cancelled: ..., noShow: ...} and no longer match the raw
+    // status values the write expects. Empty when there is no target.
+    statusOptions: z
+        .array(z.object({ status: z.string(), label: z.string() }))
+        .default([]),
 });
 
 export const rawLessonEntryAmendmentSchema = createRawSchema(

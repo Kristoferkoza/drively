@@ -270,3 +270,25 @@ class DrivingLesson(models.Model):
                 "updated_at",
             ]
         )
+
+    def release_enrollment_progress(self):
+        """Reverse of `update_enrollment_progress` (QA-WEB-019): a lesson
+        that credited this enrollment is corrected away from completed.
+
+        `update_enrollment_progress` clamps `practice_done` to
+        `practice_required`, so a lesson completed while already at the
+        ceiling credited less than its own `practice_units` - the exact
+        delta it added is not recoverable from `practice_done` alone.
+        Subtracting the full `practice_units` and flooring at zero can
+        therefore hand back slightly more than this lesson actually
+        credited; the error is bounded and always in the student's favor,
+        never negative. `last_lesson_at`/`next_lesson_at` are left alone:
+        this lesson was never a `SCHEDULED` candidate for either, so a
+        correction away from completed does not change what they should be.
+        """
+        enrollment = self.enrollment
+        enrollment.practice_done = max(
+            Decimal("0.00"),
+            enrollment.practice_done - self.practice_units,
+        )
+        enrollment.save(update_fields=["practice_done", "updated_at"])
