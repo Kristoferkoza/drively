@@ -66,7 +66,14 @@ export const StaffMemberDetails = ({
                 canEdit={canManagePermissions}
                 isSelf={isSelf}
             />
-            <StaffCertificatesCard staff={staff} />
+            <StaffCertificatesCard
+                schoolSlug={schoolSlug}
+                staffUuid={staff.uuid}
+                medicalExamValidUntil={staff.medicalExamValidUntil}
+                psychologicalExamValidUntil={staff.psychologicalExamValidUntil}
+                instructorLicenceValidUntil={staff.instructorLicenceValidUntil}
+                canEdit={canManagePermissions}
+            />
             <StaffPermissionsCard
                 schoolSlug={schoolSlug}
                 staffUuid={staff.uuid}

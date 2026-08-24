@@ -252,6 +252,23 @@ class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
         return attrs
 
 
+class SchoolStaffCertificatesUpdateSerializer(serializers.Serializer):
+    """The three teaching-eligibility deadlines an admin records for an
+    instructor (L26-KAD-01, QA-WEB-044).
+
+    The whole set is replaced, not merged, the same rule
+    ``SchoolStaffPermissionsUpdateSerializer`` uses for its map. All three keys
+    are required (``null`` clears a date): this is public REST surface under
+    ``PATCH``, and there is no audit trail on this field the way there is on
+    permissions, so a client that leaves a key out gets a 400 instead of
+    silently wiping the other two dates a partial payload never mentioned.
+    """
+
+    medicalExamValidUntil = serializers.DateField(allow_null=True)
+    psychologicalExamValidUntil = serializers.DateField(allow_null=True)
+    instructorLicenceValidUntil = serializers.DateField(allow_null=True)
+
+
 class SchoolStaffMembershipStatusUpdateSerializer(serializers.Serializer):
     """The status an admin sends a membership to from the staff card (QA-WEB-037).
 

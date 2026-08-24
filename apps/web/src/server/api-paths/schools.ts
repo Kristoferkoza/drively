@@ -345,6 +345,9 @@ export const schoolsApiPaths = {
     membershipStaffBranches: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/branches/',
     ),
+    membershipStaffCertificates: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/certificates/',
+    ),
     membershipStaffMembershipAudit: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/membership-audit/',
     ),

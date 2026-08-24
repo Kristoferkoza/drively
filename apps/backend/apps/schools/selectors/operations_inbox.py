@@ -63,6 +63,7 @@ from ..models.choices import (
 from ..presenters.users import get_user_display_name
 from ..services.lesson_documentation.access import apply_outstanding_documentation_scope
 from .lesson_documentation import entry_due_level, outstanding_official_entries
+from .staff import apply_staff_scope
 
 
 def _current_week_end(now):
@@ -502,11 +503,20 @@ def _staff_certificate_expiring_items(membership, *, now):
     and a school that learns this from an inspection learns it too late. Only
     dates the school actually keeps produce an item: an empty field means "not
     tracked", never "expired".
+
+    ``apply_staff_scope`` matches the staff list/detail endpoints (KAD-02): an
+    instructor holding ``staff:view`` without office standing reaches only
+    their own row there, and this provider narrowed the same way rather than
+    handing that person every colleague's health-adjacent expiry dates
+    (QA-WEB-044).
     """
-    staff = SchoolStaffMembership.objects.filter(
-        school=membership.school,
-        status=SchoolStaffMembershipStatus.ACTIVE,
-    ).select_related("user")
+    staff = apply_staff_scope(
+        SchoolStaffMembership.objects.filter(
+            school=membership.school,
+            status=SchoolStaffMembershipStatus.ACTIVE,
+        ).select_related("user"),
+        membership,
+    )
 
     fields = (
         ("medical", "medical_exam_valid_until", "Kończy się ważność badań lekarskich"),

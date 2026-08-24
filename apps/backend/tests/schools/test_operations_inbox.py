@@ -673,6 +673,36 @@ def test_staff_certificates_need_the_staff_capability():
     assert provider(membership, now=timezone.now())
 
 
+def test_staff_certificates_are_scoped_like_the_staff_list():
+    """QA-WEB-044: before certificate dates were writable this provider always
+    returned an empty list, so the missing scope was dormant. An instructor
+    holding `canViewStaff` by hand (KAD-02's gap) must not gain every
+    colleague's health-adjacent expiry dates just because the field can now
+    hold a value."""
+    school = create_school("OSK Waznosci Scope")
+    instructor_with_view = create_membership(
+        create_user("kad01-scoped-viewer@example.com"),
+        school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canViewStaff": True},
+        position="Instruktor",
+    )
+    create_membership(
+        create_user("kad01-scoped-colleague@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        position="Instruktor",
+        medical_exam_valid_until=timezone.localdate() + timedelta(days=5),
+    )
+    client = authenticated_client(instructor_with_view.user)
+
+    response = _inbox(client, school)
+
+    items = [
+        row for row in response.data["items"] if row["eventType"] == "STAFF_CERTIFICATE_EXPIRING"
+    ]
+    assert items == []
+
+
 def test_a_student_waiting_for_an_instructor_reaches_the_inbox_with_their_choice():
     """L26-OPS-03: the row has to name the preferred instructor, or the quick
     action would have nobody to assign in one click."""

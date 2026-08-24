@@ -42,6 +42,7 @@ from ..selectors.staff_workload import (
 )
 from ..serializers.staff.audit import SchoolStaffMembershipAuditListSerializer
 from ..serializers.staff.members import (
+    SchoolStaffCertificatesUpdateSerializer,
     SchoolStaffDetailSerializer,
     SchoolStaffListResponseSerializer,
     SchoolStaffMembershipStatusSerializer,
@@ -265,6 +266,59 @@ class SchoolStaffPermissionsView(APIView):
             reason="Zmieniono uprawnienia pracownika w panelu kadry.",
         )
         return Response({"permissions": normalize_work_permissions(target.permissions)})
+
+
+_CERTIFICATE_FIELD_MAP = {
+    "medicalExamValidUntil": "medical_exam_valid_until",
+    "psychologicalExamValidUntil": "psychological_exam_valid_until",
+    "instructorLicenceValidUntil": "instructor_licence_valid_until",
+}
+
+
+@extend_schema(
+    request=SchoolStaffCertificatesUpdateSerializer,
+    responses=SchoolStaffCertificatesUpdateSerializer,
+)
+class SchoolStaffCertificatesView(APIView):
+    """Record the teaching-eligibility deadlines the staff card has always
+    displayed and alerted on, but never let anyone write (QA-WEB-044).
+
+    ``medical_exam_valid_until``, ``psychological_exam_valid_until`` and
+    ``instructor_licence_valid_until`` have existed on the model, fed the
+    operations-inbox alert and rendered on the card since L26-KAD-01. No
+    endpoint ever accepted them, so the alert could never fire and the card's
+    "termin nieodnotowany" read as the school's own oversight rather than a
+    missing feature. Gated the same way as the permission and branch editors,
+    because it lives on the same admin surface of the staff card, but unlike
+    those two this is a compliance record, not an access grant: recording your
+    own medical exam date cannot escalate your own access, so a solo
+    owner-instructor school can keep it current without a second admin.
+    """
+
+    @transaction.atomic
+    def patch(self, request, school_uuid, staff_uuid):
+        membership = get_staff_permissions_management_membership(request.user, school_uuid)
+        payload = SchoolStaffCertificatesUpdateSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+
+        target = get_object_or_404(
+            SchoolStaffMembership.objects.select_for_update(),
+            school=membership.school,
+            user__uuid=staff_uuid,
+        )
+
+        update_fields = []
+        for api_field, model_field in _CERTIFICATE_FIELD_MAP.items():
+            setattr(target, model_field, payload.validated_data[api_field])
+            update_fields.append(model_field)
+        target.save(update_fields=[*update_fields, "updated_at"])
+
+        return Response(
+            {
+                api_field: getattr(target, model_field)
+                for api_field, model_field in _CERTIFICATE_FIELD_MAP.items()
+            },
+        )
 
 
 # Reason recorded on the membership audit trail for each target status, one

@@ -61,6 +61,13 @@ Kazdy termin ma status: wazny, konczacy sie w ciagu 30 dni albo po terminie.
 Termin, ktorego szkola nie prowadzi, jest opisany jako nieprowadzony - to inna
 informacja niz „po terminie".
 
+Osoba z prawem do zarzadzania uprawnieniami kadry **wpisuje i zmienia** te
+terminy z tej samej karty; puste pole zapisuje sie jako „nieprowadzony". W
+odroznieniu od edycji uprawnien i oddzialow nizej, wlasnych terminow tutaj
+**nie blokuje sie** - to zapis stanu faktycznego, a nie przyznanie dostepu,
+wiec jednoosobowa szkola (wlasciciel-instruktor) moze prowadzic wlasne terminy
+bez drugiego administratora.
+
 Konczace sie terminy trafiaja do **skrzynki spraw operacyjnych** tak samo jak
 terminy pojazdow, wiec biuro widzi je razem z reszta zaleglosci zamiast szukac
 po kartach pracownikow.
