@@ -8,12 +8,14 @@ import { DateTime } from '@/components/time/DateTime';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import { LessonScheduleDialog } from '../../lekcje/nadchodzace/components/LessonScheduleDialog';
+import type { CourseInstallmentSummary } from '../lib/installmentSchemas';
 import type { SchoolStudentDetail } from '../lib/schemas';
 
 interface StudentCourseRecentLessonsCardProps {
     schoolSlug: string;
     student: SchoolStudentDetail;
     schedulingOptions?: LessonSchedulingOptions | null;
+    installments?: CourseInstallmentSummary | null;
     openSchedulingOnMount?: boolean;
     canManageLessons: boolean;
 }
@@ -21,6 +23,11 @@ interface StudentCourseRecentLessonsCardProps {
 const buildStudentSchedulingOptions = (
     student: SchoolStudentDetail,
     options: LessonSchedulingOptions,
+    // QA-WEB-024: this screen is the other place the office schedules a
+    // lesson from (`?planuj=1`), so it carries the same warning the module
+    // lekcje picker does, instead of leaving it only on the student's own
+    // "Raty i wpłaty" card.
+    overdueInstallmentAmount: number,
 ): LessonSchedulingOptions => ({
     students: [
         {
@@ -28,6 +35,7 @@ const buildStudentSchedulingOptions = (
             name: student.fullName,
             email: student.email,
             category: student.category,
+            overdueInstallmentAmount,
         },
     ],
     drivingHourBalances: [],
@@ -43,11 +51,16 @@ export const StudentCourseRecentLessonsCard = ({
     schoolSlug,
     student,
     schedulingOptions,
+    installments = null,
     canManageLessons,
     openSchedulingOnMount = false,
 }: StudentCourseRecentLessonsCardProps) => {
     const studentSchedulingOptions = schedulingOptions
-        ? buildStudentSchedulingOptions(student, schedulingOptions)
+        ? buildStudentSchedulingOptions(
+              student,
+              schedulingOptions,
+              installments?.overdueAmount ?? 0,
+          )
         : null;
     const canScheduleLesson =
         canManageLessons &&

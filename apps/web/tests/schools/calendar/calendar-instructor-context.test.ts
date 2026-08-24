@@ -39,6 +39,7 @@ const options: LessonSchedulingOptions = {
             name: 'Jan Kursant',
             email: 'jan@example.com',
             category: 'B',
+            overdueInstallmentAmount: 0,
         },
     ],
     drivingHourBalances: [],

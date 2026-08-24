@@ -151,6 +151,7 @@ export const StudentCourseDetails = ({
                         schoolSlug={schoolSlug}
                         student={student}
                         schedulingOptions={lessonSchedulingOptions}
+                        installments={installments}
                         openSchedulingOnMount={openSchedulingOnMount}
                         canManageLessons={canManageLessons}
                     />

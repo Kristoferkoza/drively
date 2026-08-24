@@ -37,6 +37,14 @@ class SchoolStudentInstallmentsView(APIView):
 
     The front desk keeps the feature: it runs the payment schedule even though
     it deliberately has no finance capability.
+
+    A narrower exception lives one gate over: ``build_school_lesson_student_options``
+    (``services/lesson_options.py``) exposes each student's *overdue amount*
+    alone, not the schedule this view returns, to anyone who can schedule a
+    lesson (``lessons:manage``) rather than to whoever can manage the student.
+    That is not a copy of this gate, it is the L26-FIN-02 rule doing what it
+    says on its own: an overdue instalment warns whoever schedules a lesson,
+    and that audience is not always this view's audience.
     """
 
     def _enrollment(self, membership, enrollment_uuid):

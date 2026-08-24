@@ -14,6 +14,8 @@ class LessonStudentOptionSerializer(serializers.Serializer):
     name = serializers.CharField()
     email = serializers.EmailField()
     category = serializers.CharField()
+    # L26-FIN-02: 0 means no overdue instalment, amounts are always positive.
+    overdueInstallmentAmount = serializers.IntegerField()
 
 
 class LessonInstructorOptionSerializer(serializers.Serializer):

@@ -20,12 +20,14 @@ const getOptions = (
                 name: 'Anna A',
                 email: 'anna@example.com',
                 category: 'A' as const,
+                overdueInstallmentAmount: 0,
             },
             {
                 uuid: categoryBStudentUuid,
                 name: 'Bartek B',
                 email: 'bartek@example.com',
                 category: 'B' as const,
+                overdueInstallmentAmount: 0,
             },
         ],
         drivingHourBalances: [

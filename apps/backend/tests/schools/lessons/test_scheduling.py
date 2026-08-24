@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from apps.schools.models import (
     CourseEnrollment,
+    CourseInstallment,
     DrivingLessonTopic,
     InstructorAvailabilitySlot,
 )
@@ -237,6 +238,7 @@ def test_school_lesson_options_can_be_filtered_by_category():
             "name": student_b.email,
             "email": student_b.email,
             "category": "B",
+            "overdueInstallmentAmount": 0,
         }
     ]
     assert [item["uuid"] for item in response.data["instructors"]] == [str(instructor_b.user.uuid)]
@@ -247,6 +249,55 @@ def test_school_lesson_options_can_be_filtered_by_category():
             "category": "B",
         }
     ]
+
+
+def test_school_lesson_options_carry_overdue_installment_amount():
+    """QA-WEB-024: the warning the student's card shows must travel with the
+    scheduling option, since the office schedules lessons from this screen
+    without ever opening the student's card."""
+    manager = create_user("lesson-overdue-manager@example.com")
+    school = create_school("OSK Zaleglosci")
+    get_category("B")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    student = create_user("lesson-overdue-student@example.com")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    today = timezone.localdate()
+    # Overdue: unpaid, due in the past.
+    CourseInstallment.objects.create(
+        enrollment=enrollment,
+        amount=1500,
+        due_on=today - timedelta(days=10),
+    )
+    # Not overdue: due in the future.
+    CourseInstallment.objects.create(
+        enrollment=enrollment,
+        amount=800,
+        due_on=today + timedelta(days=20),
+    )
+    # Not overdue: past due date, but already paid.
+    CourseInstallment.objects.create(
+        enrollment=enrollment,
+        amount=500,
+        due_on=today - timedelta(days=5),
+        paid_at=timezone.now(),
+    )
+
+    client = authenticated_client(manager)
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/options/",
+    )
+
+    assert response.status_code == 200
+    [student_option] = response.data["students"]
+    assert student_option["uuid"] == str(enrollment.uuid)
+    assert student_option["overdueInstallmentAmount"] == 1500
 
 
 def test_school_lesson_can_be_scheduled_outside_school_hours():

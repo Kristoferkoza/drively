@@ -1,8 +1,10 @@
-from django.db.models import Q
+from django.db.models import Q, Sum
+from django.utils import timezone
 
 from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
+    CourseInstallment,
     DrivingHourBalance,
     DrivingHourBalanceStatus,
     SchoolStaffMembership,
@@ -79,15 +81,42 @@ def build_school_driving_lesson_options(school, category=None):
 
 
 def build_school_lesson_student_options(enrollments):
+    enrollment_list = list(enrollments)
+    overdue_amounts = get_overdue_installment_amounts_by_enrollment(
+        enrollment.id for enrollment in enrollment_list
+    )
     return [
         {
             "uuid": str(enrollment.uuid),
             "name": get_user_display_name(enrollment.user),
             "email": enrollment.user.email,
             "category": enrollment.category,
+            # L26-FIN-02: the office decided this while browsing the student's
+            # card; it schedules the lesson from here, so the warning has to
+            # travel with the option instead of staying on the other screen.
+            "overdueInstallmentAmount": overdue_amounts.get(enrollment.id, 0),
         }
-        for enrollment in enrollments
+        for enrollment in enrollment_list
     ]
+
+
+def get_overdue_installment_amounts_by_enrollment(enrollment_ids):
+    """Sum of unpaid, past-due instalments per enrollment id, in one query."""
+    enrollment_ids = list(enrollment_ids)
+    if not enrollment_ids:
+        return {}
+
+    today = timezone.localdate()
+    rows = (
+        CourseInstallment.objects.filter(
+            enrollment_id__in=enrollment_ids,
+            paid_at__isnull=True,
+            due_on__lt=today,
+        )
+        .values("enrollment_id")
+        .annotate(overdue_amount=Sum("amount"))
+    )
+    return {row["enrollment_id"]: row["overdue_amount"] for row in rows}
 
 
 def build_school_lesson_instructor_options(instructors):

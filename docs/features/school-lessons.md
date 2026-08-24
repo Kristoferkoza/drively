@@ -39,6 +39,7 @@ minut).
 - **Dopasowanie do kategorii** - do wybranej kategorii da sie przypisac tylko instruktora i pojazd, ktore ja obsluguja. Jesli nie ma pasujacego instruktora ani aktywnego pojazdu, lekcji nie da sie zapisac.
 - **Temat i miejsce startu** - do lekcji mozna dopisac temat oraz miejsce i notatke o miejscu rozpoczecia (np. plac manewrowy). Miejsce startu widac potem na liscie lekcji i na karcie kursanta.
 - **Kolizje** - jesli termin sie nie zgadza, system pokazuje przy odpowiednim polu, co jest zajete: instruktor, pojazd albo kursant ma juz lekcje w tym czasie, albo zabraklo godzin praktyki. Ostateczna kontrola odbywa sie przy zapisie, wiec dwie osoby nie zarezerwuja tego samego okienka.
+- **Zaległość przy źródle lekcji** - jeśli kursant ma nieopłaconą, przeterminowaną ratę, jego pozycja na liście źródeł niesie kwotę zaległości od razu, bez przechodzenia na kartę kursanta. Ostrzeżenie niczego nie blokuje, decyzję o wstrzymaniu szkolenia podejmuje szkoła (L26-FIN-02).
 
 ## Propozycje terminow
 

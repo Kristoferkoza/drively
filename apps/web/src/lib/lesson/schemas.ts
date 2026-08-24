@@ -105,6 +105,8 @@ const lessonSchedulingStudentOptionSchema = z.object({
     name: z.string().min(1),
     email: z.email(),
     category: licenseCategoryCodeSchema,
+    // 0 means no overdue instalment; amounts are always whole positive zloty.
+    overdueInstallmentAmount: z.number().int().min(0),
 });
 
 const lessonSchedulingInstructorOptionSchema = z.object({

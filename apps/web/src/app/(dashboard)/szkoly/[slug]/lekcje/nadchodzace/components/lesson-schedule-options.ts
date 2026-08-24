@@ -1,4 +1,5 @@
 import type { LicenseCategoryCode } from '@/lib/category';
+import { formatMoney } from '@/lib/formatters/money';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import {
@@ -23,12 +24,23 @@ export const getMatchingLessonVehicles = (
 ): LessonVehicleOption[] =>
     options.vehicles.filter((vehicle) => vehicle.category === category);
 
+// L26-FIN-02: an overdue instalment warns whoever schedules a lesson, so the
+// warning has to reach the source picker, not only the student's own card.
+const getStudentLessonSourceLabel = (
+    student: LessonSchedulingOptions['students'][number],
+) => {
+    const base = `Kurs · ${student.name} · kat. ${student.category}`;
+    return student.overdueInstallmentAmount > 0
+        ? `${base} · Zaległość ${formatMoney(student.overdueInstallmentAmount)}`
+        : base;
+};
+
 export const getLessonSourceSelectOptions = (
     options: LessonSchedulingOptions,
 ) => [
     ...options.students.map((student) => ({
         value: buildCourseEnrollmentLessonSourceKey(student.uuid),
-        label: `Kurs · ${student.name} · kat. ${student.category}`,
+        label: getStudentLessonSourceLabel(student),
     })),
     ...options.drivingHourBalances.map((balance) => ({
         value: buildDrivingHourBalanceLessonSourceKey(balance.uuid),
