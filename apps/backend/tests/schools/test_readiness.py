@@ -403,3 +403,66 @@ def test_saving_the_checklist_still_lets_the_office_revoke_an_acceptance():
     assert document.status == CourseDocumentStatus.MISSING
     assert document.verified_by is None
     assert document.verified_at is None
+
+
+def test_saving_the_checklist_does_not_fabricate_a_document_the_course_never_required():
+    """QA-WEB-028: the form always submits every checkbox key, including ones
+    it never rendered a control for (an adult category B course has no
+    guardian-consent or psychological-certificate checkbox in the DOM).
+    Saving the checklist must not create rows for document types the
+    enrollment does not actually require."""
+    client, url, enrollment = _managed_enrollment("doc-scope-adult")
+
+    response = client.patch(
+        url,
+        {
+            "guardianConsentCompleted": False,
+            "psychologicalCertificateCompleted": False,
+            "notes": "Kursantka prosi o kontakt.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    created_types = set(
+        CourseDocument.objects.filter(enrollment=enrollment).values_list("type", flat=True)
+    )
+    assert CourseDocumentType.GUARDIAN_CONSENT not in created_types
+    assert CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE not in created_types
+
+
+def test_saving_the_checklist_still_creates_documents_the_course_does_require():
+    """The requiredness guard must not swallow the types the enrollment
+    genuinely needs: PKK and the medical certificate apply to every course."""
+    client, url, enrollment = _managed_enrollment("doc-scope-required")
+
+    response = client.patch(
+        url,
+        {"pkkCompleted": True, "medicalCertificateCompleted": True},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    created_types = set(
+        CourseDocument.objects.filter(enrollment=enrollment).values_list("type", flat=True)
+    )
+    assert CourseDocumentType.PKK in created_types
+    assert CourseDocumentType.MEDICAL_CERTIFICATE in created_types
+
+
+def test_a_preexisting_document_stays_editable_once_its_requirement_drops():
+    """A row that already exists represents something real even if the
+    requirement that first created it no longer applies (e.g. a minor who
+    turned 18 mid-course); only fabricating a brand-new row is the bug."""
+    client, url, enrollment = _managed_enrollment("doc-scope-preexisting")
+    document = CourseDocument.objects.create(
+        enrollment=enrollment,
+        type=CourseDocumentType.GUARDIAN_CONSENT,
+        status=CourseDocumentStatus.MISSING,
+    )
+
+    response = client.patch(url, {"guardianConsentCompleted": True}, format="json")
+
+    assert response.status_code == 200
+    document.refresh_from_db()
+    assert document.status == CourseDocumentStatus.ACCEPTED

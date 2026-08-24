@@ -65,6 +65,15 @@ zmienia, nawet jeśli formularz zapisuje się z polem odznaczonym, bo pole nigdy
 nie było zaznaczone. Zapis samej notatki, bez dotykania pól wyboru, nigdy nie
 zmienia żadnego statusu dokumentu.
 
+Formularz wysyła wszystkie pola checklisty naraz, także te, których nie
+pokazał (np. pole orzeczenia psychologicznego nie renderuje się dla kategorii,
+która go nie wymaga). Zapis checklisty tworzy nowy wiersz dokumentu wyłącznie
+dla typu, który ten kurs faktycznie wymaga wedle kategorii i wieku - inaczej
+dorosła osoba na kategorii B dostawałaby do dostarczenia zgodę opiekuna i
+orzeczenie psychologiczne, których nikt od niej nie wymaga. Wiersz, który już
+istnieje (bo powstał, gdy dany typ jeszcze był wymagany), checklista nadal
+może zaktualizować.
+
 ## Akceptacja i gotowosc do kursu
 
 Pracownik szkoly sprawdza najnowszy plik i moze go zaakceptowac, odrzucic albo poprosic

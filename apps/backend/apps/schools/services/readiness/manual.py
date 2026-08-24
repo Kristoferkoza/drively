@@ -12,7 +12,10 @@ from apps.schools.services.candidate_profile import (
     read_for as read_profile_for,
 )
 
-from .requirements import get_or_create_requirement_status
+from .requirements import (
+    get_or_create_requirement_status,
+    get_required_course_document_types,
+)
 
 READINESS_MANUAL_FIELD_MAP = {
     "pkkCompleted": "pkk_completed",
@@ -94,15 +97,37 @@ def update_manual_readiness(enrollment, validated_data, *, updated_by):
     requirement_status.updated_by = updated_by
     requirement_status.save()
 
+    required_document_types = get_required_course_document_types(enrollment)
     for input_key, document_type in READINESS_DOCUMENT_FIELD_MAP.items():
         if input_key not in validated_data:
             continue
 
-        completed = validated_data[input_key]
-        document, _ = CourseDocument.objects.get_or_create(
+        # QA-WEB-028: the form always submits every checkbox key, including
+        # ones it never rendered a control for (e.g. the psychological
+        # certificate box does not exist in the DOM for a category that does
+        # not require it). Creating a document row for a type the course
+        # never required turns a silent default into a fabricated
+        # requirement the candidate is then asked to fulfil. A type that is
+        # not required gets no new row; a row that already exists (created
+        # while it was required, or by another path) is still free to be
+        # updated, since it represents something real.
+        document = CourseDocument.objects.filter(
             enrollment=enrollment,
             type=document_type,
-        )
+        ).first()
+        if document is None:
+            if document_type not in required_document_types:
+                continue
+            # get_or_create, not create: two concurrent saves on the same
+            # enrollment can both see None above, and the unique constraint
+            # on (enrollment, type) would turn the loser's plain create()
+            # into an IntegrityError instead of the same row.
+            document, _ = CourseDocument.objects.get_or_create(
+                enrollment=enrollment,
+                type=document_type,
+            )
+
+        completed = validated_data[input_key]
 
         # "Completed" and "not accepted" are not opposites of one status: a
         # document can be MISSING, but also RECEIVED, PENDING, NEEDS_CORRECTION
