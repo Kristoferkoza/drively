@@ -7,9 +7,8 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-import { calculatePercent } from '@/lib/formatters/number';
-
 import type { PracticeProgress } from '../lib/schemas';
+import { getPracticeProgressSegments } from '../lib/utils';
 
 interface CoursePracticeProgressRowProps {
     progress: PracticeProgress;
@@ -21,26 +20,12 @@ const hoursFormatter = new Intl.NumberFormat('pl-PL', {
 
 const formatHours = (value: number) => hoursFormatter.format(value);
 
-const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
-
 export const CoursePracticeProgressRow = ({
     progress,
 }: CoursePracticeProgressRowProps) => {
     const { required } = progress;
-    // Fall back gracefully when an older backend response omits the richer
-    // accounting, so the course page never crashes on a missing field.
-    const used = progress.used ?? progress.done;
-    const reserved = progress.reserved ?? 0;
-    const usedWithReserved = used + reserved;
-
-    const usedPercent = clampPercent(calculatePercent(used, required));
-    const usedWithReservedPercent = clampPercent(
-        calculatePercent(usedWithReserved, required),
-    );
-    const reservedSegmentPercent = Math.max(
-        0,
-        usedWithReservedPercent - usedPercent,
-    );
+    const { used, usedWithReserved, usedPercent, reservedSegmentPercent } =
+        getPracticeProgressSegments(progress);
 
     const summaryLabel = `Praktyka: ${formatHours(used)} wykorzystanych, ${formatHours(
         usedWithReserved,
@@ -96,6 +81,15 @@ export const CoursePracticeProgressRow = ({
                     </Tooltip>
                 </span>
             </div>
+
+            {/* Always on screen, not just in the hover-only tooltip above, so
+                a duplicate first two numbers (nothing reserved yet) cannot be
+                misread as "done equals required" and touch users - who never
+                trigger the tooltip - still learn what each number means
+                (QA-WEB-021). */}
+            <p className="text-muted-foreground text-[11px] leading-tight">
+                wykorzystane / wykorzystane+zarezerwowane / limit
+            </p>
 
             <div
                 className="bg-primary/15 relative h-2 w-full overflow-hidden rounded-full"

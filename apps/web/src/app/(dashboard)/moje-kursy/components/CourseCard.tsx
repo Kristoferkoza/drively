@@ -4,7 +4,6 @@ import {
     BookOpen,
     Building2,
     Calendar,
-    Car,
     Clock,
     CreditCard,
     MessageSquare,
@@ -31,6 +30,7 @@ import { getPaymentStatusLabel } from '@/lib/status/payments';
 import type { MyCourse } from '../lib/schemas';
 import { formatCourseTitle, formatLessonLabel } from '../lib/utils';
 import { CourseInfoStat } from './CourseInfoStat';
+import { CoursePracticeProgressRow } from './CoursePracticeProgressRow';
 import { CourseProgressRow } from './CourseProgressRow';
 
 export const CourseCard = ({ course }: { course: MyCourse }) => {
@@ -179,9 +179,7 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                         label="Pierwsza pomoc"
                         progress={course.progress.firstAid}
                     />
-                    <CourseProgressRow
-                        icon={Car}
-                        label="Praktyka"
+                    <CoursePracticeProgressRow
                         progress={course.progress.practice}
                     />
                 </div>

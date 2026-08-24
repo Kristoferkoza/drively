@@ -97,16 +97,18 @@ Kurs przechodzi przez kolejne etapy - od wyboru oferty do egzaminu panstwowego:
 Zaliczenie kolejnych elementow - zaakceptowane dokumenty, zdane egzaminy
 wewnetrzne, zdana teoria - odhacza pozycje na **liscie gotowosci** kursanta.
 
-## Postep kursu
+## Postęp kursu
 
-W szczegolach kursu kursant widzi swoj postep, przede wszystkim godziny praktyki.
-Postep pokazuje godziny **wykorzystane**, **zarezerwowane** (zaplanowane lub
-zaproponowane na przyszlosc) oraz **limit** kursu, w formie
-wykorzystane / wykorzystane+zarezerwowane / limit. Zaplanowane jazdy z gory
-rezerwuja godziny, wiec nie da sie zaplanowac wiecej jazd, niz przewiduje kurs;
-godzina liczy sie ostatecznie dopiero po zakonczonej jezdzie, a odwolanie zwalnia
-rezerwacje. Obok postepu kursant widzi tez swoje dokumenty, egzaminy i liste
-gotowosci.
+Kursant widzi swój postęp praktyki jazdy w tej samej formie na karcie kursu na
+liście **Moje kursy** i w szczegółach kursu: godziny **wykorzystane**,
+**wykorzystane+zarezerwowane** (zaplanowane lub zaproponowane na przyszłość)
+oraz **limit** kursu, w formie wykorzystane / wykorzystane+zarezerwowane /
+limit. Znaczenie tych trzech liczb stoi obok nich na stałe, nie tylko w
+podpowiedzi po najechaniu kursorem, bo na dotykowym ekranie nie ma najechania.
+Zaplanowane jazdy z góry rezerwują godziny, więc nie da się zaplanować więcej
+jazd, niż przewiduje kurs; godzina liczy się ostatecznie dopiero po
+zakończonej jeździe, a odwołanie zwalnia rezerwację. Obok postępu kursant
+widzi też swoje dokumenty, egzaminy i listę gotowości.
 
 ## „Co teraz?" w aplikacji mobilnej
 

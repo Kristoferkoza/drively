@@ -1,8 +1,9 @@
 import { formatDateTime } from '@/lib/formatters/date';
+import { calculatePercent, clampPercent } from '@/lib/formatters/number';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 
 import { COURSE_STATUS_ORDER } from './constants';
-import type { MyCourse } from './schemas';
+import type { MyCourse, PracticeProgress } from './schemas';
 
 export const sortMyCourses = (courses: MyCourse[]): MyCourse[] =>
     [...courses].sort((a, b) => {
@@ -56,4 +57,45 @@ export const formatLessonLabel = (lesson: DrivingLesson | null): string => {
     if (!lesson) return 'Brak zaplanowanej lekcji';
 
     return `${formatDateTime(toLessonDateTime(lesson, lesson.startTime))} · ${lesson.instructorName}`;
+};
+
+export interface PracticeProgressSegments {
+    used: number;
+    reserved: number;
+    usedWithReserved: number;
+    usedPercent: number;
+    reservedSegmentPercent: number;
+}
+
+/**
+ * Shared used/reserved/limit math for the practice progress row (QA-WEB-021),
+ * so the course-list card and the course-detail page read the exact same
+ * numbers instead of two independently computed ones.
+ *
+ * `used` falls back to `done` for an older backend response that only sends
+ * done/required, keeping the row renderable without the richer accounting.
+ */
+export const getPracticeProgressSegments = (
+    progress: PracticeProgress,
+): PracticeProgressSegments => {
+    const used = progress.used ?? progress.done;
+    const reserved = progress.reserved ?? 0;
+    const usedWithReserved = used + reserved;
+
+    const usedPercent = clampPercent(calculatePercent(used, progress.required));
+    const usedWithReservedPercent = clampPercent(
+        calculatePercent(usedWithReserved, progress.required),
+    );
+    const reservedSegmentPercent = Math.max(
+        0,
+        usedWithReservedPercent - usedPercent,
+    );
+
+    return {
+        used,
+        reserved,
+        usedWithReserved,
+        usedPercent,
+        reservedSegmentPercent,
+    };
 };
