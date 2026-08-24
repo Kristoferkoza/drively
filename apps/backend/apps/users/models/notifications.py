@@ -26,6 +26,10 @@ class UserNotificationType(models.TextChoices):
         "Odpowiedź na propozycję instruktora",
     )
     NEW_STUDENT_ASSIGNED = "new_student_assigned", "Nowy kursant"
+    SCHOOL_JOIN_REQUEST_DECIDED = (
+        "school_join_request_decided",
+        "Decyzja w sprawie dołączenia do szkoły",
+    )
     REQUIREMENT_MISSING = "requirement_missing", "Brak wymagania"
     DEADLINE_REMINDER = "deadline_reminder", "Przypomnienie o terminie"
     EXAM_SCHEDULED = "exam_scheduled", "Egzamin zaplanowany"

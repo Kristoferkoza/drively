@@ -1,6 +1,6 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -16,10 +16,15 @@ from ..permissions import (
     WORK_PERMISSION_PRESET_LABELS,
     WORK_PERMISSION_PRESETS,
 )
+from ..selectors.common import get_pending_join_requests
 from ..serializers.staff.join_requests import (
+    MySchoolStaffJoinRequestSerializer,
     SchoolStaffJoinRequestApproveSerializer,
     SchoolStaffJoinRequestCreateSerializer,
     SchoolStaffJoinRequestSerializer,
+)
+from ..services.join_request_notifications import (
+    notify_user_about_join_request_decision,
 )
 from ..services.membership import (
     reject_permission_escalation,
@@ -29,11 +34,28 @@ from ..services.membership import (
 from .memberships import get_staff_join_request_management_membership
 
 
-@extend_schema(
-    request=SchoolStaffJoinRequestCreateSerializer,
-    responses={201: SchoolStaffJoinRequestSerializer},
+@extend_schema_view(
+    get=extend_schema(responses=MySchoolStaffJoinRequestSerializer(many=True)),
+    post=extend_schema(
+        request=SchoolStaffJoinRequestCreateSerializer,
+        responses={201: SchoolStaffJoinRequestSerializer},
+    ),
 )
-class SchoolStaffJoinRequestCreateView(APIView):
+class SchoolStaffJoinRequestListCreateView(APIView):
+    """The requester's own view of the join code they submitted.
+
+    Before this, ``join-requests/`` only accepted a ``POST``: the screen that
+    submits a code has no way to learn its own request is still pending, so it
+    resets to the empty form as if nothing had happened (QA-WEB-042). ``GET``
+    answers that with the caller's own pending requests, scoped by ``user``
+    alone - ``SchoolStaffJoinRequest`` carries no row level security policy
+    (unlike ``SchoolStaffMembership``), so no scope bootstrap is needed here.
+    """
+
+    def get(self, request):
+        join_requests = get_pending_join_requests(request.user)
+        serializer = MySchoolStaffJoinRequestSerializer(join_requests, many=True)
+        return Response(serializer.data)
 
     def post(self, request):
         serializer = SchoolStaffJoinRequestCreateSerializer(
@@ -131,6 +153,11 @@ class SchoolStaffJoinRequestApproveView(APIView):
         )
 
         join_request.approve(request.user)
+        notify_user_about_join_request_decision(
+            join_request,
+            school=membership.school,
+            approved=True,
+        )
         serializer = SchoolStaffJoinRequestSerializer(join_request)
         return Response(serializer.data)
 
@@ -152,5 +179,10 @@ class SchoolStaffJoinRequestRejectView(APIView):
         )
 
         join_request.reject(request.user)
+        notify_user_about_join_request_decision(
+            join_request,
+            school=membership.school,
+            approved=False,
+        )
         serializer = SchoolStaffJoinRequestSerializer(join_request)
         return Response(serializer.data)

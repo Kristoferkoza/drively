@@ -23,7 +23,7 @@ from ..api.documents import (
     MyCourseDocumentUploadView,
 )
 from ..api.exams import MyCourseExamDetailView, MyCourseExamListCreateView
-from ..api.join_requests import SchoolStaffJoinRequestCreateView
+from ..api.join_requests import SchoolStaffJoinRequestListCreateView
 from ..api.lessons import (
     MyCourseCalendarRangeView,
     MyCourseLessonAvailableSlotListView,
@@ -46,8 +46,8 @@ urlpatterns = [
     path("connections/", UserConnectionsView.as_view(), name="user-connections"),
     path(
         "join-requests/",
-        SchoolStaffJoinRequestCreateView.as_view(),
-        name="school-staff-join-request-create",
+        SchoolStaffJoinRequestListCreateView.as_view(),
+        name="school-staff-join-request-list-create",
     ),
     # No course in the path on purpose: a profile exists before a school does.
     path(

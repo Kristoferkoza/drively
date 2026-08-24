@@ -40,6 +40,7 @@ export const ProfileConnectionsTab = ({
             <TabsContent value="instructor">
                 <InstructorSchoolsSection
                     schools={connections.instructorAffiliations}
+                    pendingJoinRequests={connections.pendingJoinRequests}
                 />
             </TabsContent>
         </Tabs>

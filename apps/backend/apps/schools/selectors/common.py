@@ -4,7 +4,13 @@ from uuid import UUID
 from apps.common.db_scope import scope_bootstrap
 from apps.users.models import UserNotificationPreferences
 
-from ..models import DrivingSchool, SchoolStaffMembership, SchoolStaffMembershipStatus
+from ..models import (
+    DrivingSchool,
+    SchoolStaffJoinRequest,
+    SchoolStaffJoinRequestStatus,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
+)
 from .staff_counts import with_active_students_count
 
 
@@ -74,6 +80,24 @@ def get_active_staff_memberships(user):
     """
     with scope_bootstrap():
         return list(active_staff_membership_queryset(user))
+
+
+def get_pending_join_requests(user):
+    """This person's own join requests still waiting on a school (QA-WEB-042).
+
+    ``SchoolStaffJoinRequest`` carries no row level security policy (unlike
+    ``SchoolStaffMembership``), so unlike ``get_active_staff_memberships``
+    above, this read needs no ``scope_bootstrap()``: filtering by ``user``
+    alone is already exact.
+    """
+    return list(
+        SchoolStaffJoinRequest.objects.filter(
+            user=user,
+            status=SchoolStaffJoinRequestStatus.PENDING,
+        )
+        .select_related("school")
+        .order_by("-requested_at")
+    )
 
 
 def parse_date_query_param(request, name):

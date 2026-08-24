@@ -3,8 +3,9 @@ import type { Metadata } from 'next';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { SchoolCodeInput } from '@/components/school-code/SchoolCodeInput';
 
+import { PendingJoinRequestCard } from './components/PendingJoinRequestCard';
 import { WorkSchoolCard } from './components/WorkSchoolCard';
-import { getSchoolMemberships } from './lib/api';
+import { getPendingJoinRequests, getSchoolMemberships } from './lib/api';
 
 export const metadata: Metadata = {
     title: 'Wybór szkoły',
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
 };
 
 const SchoolsPickerPage = async () => {
-    const schoolMemberships = await getSchoolMemberships();
+    const [schoolMemberships, pendingJoinRequests] = await Promise.all([
+        getSchoolMemberships(),
+        getPendingJoinRequests(),
+    ]);
 
     return (
         <div className="space-y-6">
@@ -24,6 +28,17 @@ const SchoolsPickerPage = async () => {
                         <WorkSchoolCard
                             key={membership.uuid}
                             membership={membership}
+                        />
+                    ))}
+                </ul>
+            )}
+
+            {pendingJoinRequests.length > 0 && (
+                <ul className="space-y-3">
+                    {pendingJoinRequests.map((request) => (
+                        <PendingJoinRequestCard
+                            key={request.uuid}
+                            request={request}
                         />
                     ))}
                 </ul>

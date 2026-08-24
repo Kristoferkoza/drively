@@ -44,6 +44,23 @@ class SchoolStaffJoinRequestSerializer(serializers.ModelSerializer):
         )
 
 
+class MySchoolStaffJoinRequestSerializer(serializers.ModelSerializer):
+    """The requester's own view of a join request (QA-WEB-042).
+
+    Unlike ``SchoolStaffJoinRequestSerializer``, this identifies the *school*
+    rather than the candidate: the caller already knows who they are, they
+    need to know which pending request is waiting for a decision.
+    """
+
+    schoolName = serializers.CharField(source="school.name")
+    schoolCity = serializers.CharField(source="school.city")
+    requestDate = serializers.DateTimeField(source="requested_at")
+
+    class Meta:
+        model = SchoolStaffJoinRequest
+        fields = ("uuid", "schoolName", "schoolCity", "status", "requestDate")
+
+
 class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
     code = serializers.CharField(max_length=32, write_only=True)
 

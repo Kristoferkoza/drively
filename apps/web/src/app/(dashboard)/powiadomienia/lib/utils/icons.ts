@@ -34,6 +34,7 @@ const notificationIcons: Record<NotificationType, LucideIcon> = {
     lesson_proposal_expired: CalendarX,
     availability_request: Bell,
     new_student_assigned: UserPlus,
+    school_join_request_decided: UserCheck,
     instructor_assigned: UserCheck,
     instructor_proposal: UserPlus,
     instructor_proposal_response: UserCheck,

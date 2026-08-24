@@ -61,9 +61,20 @@ const instructorAffiliationSchema = z.object({
     permissions: z.array(z.string().min(1)).default([]),
 });
 
+// QA-WEB-042: a request still waiting on a school is a distinct state from
+// having no affiliations at all - this section used to show the same "Brak
+// współprac" empty state for both.
+const pendingJoinRequestSchema = z.object({
+    uuid: z.string(),
+    schoolName: z.string().min(1),
+    schoolCity: z.string().min(1),
+    requestDate: dateTimeSchema,
+});
+
 const userConnectionsSchema = z.object({
     studentCourses: z.array(studentCourseSchema).default([]),
     instructorAffiliations: z.array(instructorAffiliationSchema).default([]),
+    pendingJoinRequests: z.array(pendingJoinRequestSchema).default([]),
 });
 
 export const rawUserConnectionsSchema = createRawSchema(userConnectionsSchema);
@@ -72,5 +83,6 @@ export type StudentCourse = z.output<typeof studentCourseSchema>;
 export type InstructorAffiliation = z.output<
     typeof instructorAffiliationSchema
 >;
+export type PendingJoinRequest = z.output<typeof pendingJoinRequestSchema>;
 export type UserConnections = z.output<typeof userConnectionsSchema>;
 export type CourseStatus = z.output<typeof courseStatusSchema>;

@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from ...models import SchoolStaffMembership
 from ...permissions import WORK_PERMISSION_LABELS, has_school_permission
+from ..staff.join_requests import MySchoolStaffJoinRequestSerializer
 from .read import CourseEnrollmentSerializer
 
 
@@ -36,6 +37,10 @@ class InstructorAffiliationSerializer(serializers.ModelSerializer):
 class UserConnectionsSerializer(serializers.Serializer):
     studentCourses = CourseEnrollmentSerializer(many=True)
     instructorAffiliations = InstructorAffiliationSerializer(many=True)
+    # QA-WEB-042: a request still waiting on a school is a distinct state from
+    # "no affiliations at all", and this profile screen used to show the
+    # latter for both.
+    pendingJoinRequests = MySchoolStaffJoinRequestSerializer(many=True)
 
 
 __all__ = ["InstructorAffiliationSerializer", "UserConnectionsSerializer"]

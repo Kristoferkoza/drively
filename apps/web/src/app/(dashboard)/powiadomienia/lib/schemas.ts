@@ -24,6 +24,7 @@ const notificationTypeSchema = z
         'lesson_proposal_expired',
         'availability_request',
         'new_student_assigned',
+        'school_join_request_decided',
         'instructor_assigned',
         'instructor_proposal',
         'instructor_proposal_response',
