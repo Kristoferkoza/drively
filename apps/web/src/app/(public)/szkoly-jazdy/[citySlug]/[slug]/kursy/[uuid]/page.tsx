@@ -1,15 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
-
-import { ArrowRightIcon } from 'lucide-react';
 
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { JsonLd } from '@/components/JsonLd';
 import { SchoolInquiryCard } from '@/components/school-profile/inquiry/SchoolInquiryCard';
-import { Button } from '@/components/ui/button';
 
-import { createNextPathHref } from '@/lib/auth/next-path';
 import { describeSeatsLeft } from '@/lib/course-seats';
 import { formatMoney } from '@/lib/formatters/money';
 import { FunnelStep } from '@/lib/funnel/FunnelStep';
@@ -19,6 +14,7 @@ import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getPublicCourseOffer, getSchoolBySlug } from '../../../../lib/api';
 import { buildBreadcrumbJsonLd, buildCourseJsonLd } from '../../../../lib/seo';
 import { PublicOfferDetails } from './components/PublicOfferDetails';
+import { PublicOfferEnrollmentCta } from './components/PublicOfferEnrollmentCta';
 import { PublicOfferPriceSummary } from './components/PublicOfferPriceSummary';
 
 export const revalidate = 3600;
@@ -161,52 +157,10 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
                     />
                 </div>
             ) : (
-                <div className="border-border bg-muted/40 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-6">
-                    <div className="space-y-1">
-                        <p className="font-bold">
-                            Chcesz zapisać się na ten kurs?
-                        </p>
-                        <p className="text-muted-foreground text-sm">
-                            {describeSeatsLeft(offer.seatsLeft) ??
-                                'Konto pozwala dokończyć zapis, opłacić kurs i prowadzić go w aplikacji.'}
-                        </p>
-                    </div>
-
-                    {/*
-                     * "Zaloguj się, aby się zapisać" was the wrong sentence to
-                     * put in front of somebody arriving from a search engine:
-                     * they have no account, so the primary button told them
-                     * what they could not do. It now names what they get, and
-                     * signing in is the small link for people who are back.
-                     */}
-                    <div className="flex flex-col items-start gap-1">
-                        <Button
-                            asChild
-                            icon={ArrowRightIcon}
-                            iconPosition="end"
-                        >
-                            <Link
-                                href={createNextPathHref(
-                                    '/rejestracja',
-                                    enrollmentNextTarget,
-                                )}
-                                rel="nofollow"
-                            >
-                                Zapisz się na kurs
-                            </Link>
-                        </Button>
-                        <Link
-                            href={createNextPathHref(
-                                '/logowanie',
-                                enrollmentNextTarget,
-                            )}
-                            rel="nofollow"
-                            className="text-muted-foreground hover:text-foreground text-xs underline underline-offset-2"
-                        >
-                            Masz już konto? Zaloguj się
-                        </Link>
-                    </div>
-                </div>
+                <PublicOfferEnrollmentCta
+                    enrollmentNextTarget={enrollmentNextTarget}
+                    seatsHint={describeSeatsLeft(offer.seatsLeft)}
+                />
             )}
         </div>
     );
