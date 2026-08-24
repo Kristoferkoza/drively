@@ -13,6 +13,21 @@ export const formatPracticeUnits = formatPracticeHours;
 export const formatNullablePracticeUnits = (value: number | null): string =>
     value == null ? EMPTY_VALUE : formatPracticeUnits(value);
 
+// Practice units are the same 60-minute unit the backend divides by
+// (`calculate_practice_units_from_time_range`,
+// apps/backend/apps/schools/services/lessons.py) and the same one this panel
+// renders elsewhere via `formatPracticeUnits`. The field's hint used to claim
+// a 45-minute unit that nothing in the product computes (QA-WEB-012): an
+// instructor following it overstated logged hours by a third.
+const PRACTICE_UNITS_EXAMPLE_DURATION_MINUTES = 90;
+const MINUTES_PER_PRACTICE_UNIT = 60;
+
+export const getPracticeUnitsFieldDescription = (): string => {
+    const exampleUnits =
+        PRACTICE_UNITS_EXAMPLE_DURATION_MINUTES / MINUTES_PER_PRACTICE_UNIT;
+    return `Np. ${formatNumber(exampleUnits)} dla ${PRACTICE_UNITS_EXAMPLE_DURATION_MINUTES} minut przy jednostce ${MINUTES_PER_PRACTICE_UNIT}-minutowej.`;
+};
+
 export const formatSignatureMethod = (value?: string | null): string => {
     const trimmed = value?.trim();
     if (!trimmed) return '';

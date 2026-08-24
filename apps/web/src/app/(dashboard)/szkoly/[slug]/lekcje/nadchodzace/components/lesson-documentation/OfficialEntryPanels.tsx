@@ -25,6 +25,7 @@ import {
     formatOptionalText,
     formatPracticeUnits,
     formatSignatureMethod,
+    getPracticeUnitsFieldDescription,
 } from './lesson-documentation-formatters';
 
 const statusVariantMap: Record<LessonOfficialEntryStatus, BadgeVariant> = {
@@ -212,7 +213,7 @@ export const OfficialEntryEditPanel = ({
                     fieldErrors,
                     'officialEntry.practiceUnits',
                 )}
-                description="Np. 2 dla 90 minut przy jednostce 45-minutowej."
+                description={getPracticeUnitsFieldDescription()}
             />
             <EditTextField
                 label="Kilometry"
