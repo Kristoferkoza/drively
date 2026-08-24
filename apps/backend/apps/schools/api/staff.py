@@ -17,6 +17,7 @@ from ..models import (
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
 )
 from ..permissions import (
     STAFF_MANAGE_PERMISSION_KEYS,
@@ -41,12 +42,15 @@ from ..selectors.staff_workload import (
 from ..serializers.staff.members import (
     SchoolStaffDetailSerializer,
     SchoolStaffListResponseSerializer,
+    SchoolStaffMembershipStatusSerializer,
+    SchoolStaffMembershipStatusUpdateSerializer,
     SchoolStaffPermissionsUpdateSerializer,
 )
 from ..serializers.staff.workload import SchoolStaffWorkloadResponseSerializer
 from ..services.membership import (
     reject_permission_escalation,
     set_membership_permissions,
+    transition_membership_status,
 )
 from .memberships import (
     get_staff_list_membership,
@@ -259,6 +263,56 @@ class SchoolStaffPermissionsView(APIView):
             reason="Zmieniono uprawnienia pracownika w panelu kadry.",
         )
         return Response({"permissions": normalize_work_permissions(target.permissions)})
+
+
+# Reason recorded on the membership audit trail for each target status, one
+# sentence a school owner reading the history can act on without also reading
+# the enum (QA-WEB-037).
+_STATUS_CHANGE_REASONS = {
+    SchoolStaffMembershipStatus.ACTIVE: "Przywrócono aktywność członkostwa w panelu kadry.",
+    SchoolStaffMembershipStatus.SUSPENDED: "Zawieszono członkostwo w panelu kadry.",
+    SchoolStaffMembershipStatus.REVOKED: "Zakończono członkostwo w panelu kadry.",
+}
+
+
+@extend_schema(
+    request=SchoolStaffMembershipStatusUpdateSerializer,
+    responses=SchoolStaffMembershipStatusSerializer,
+)
+class SchoolStaffStatusView(APIView):
+    """Suspend, restore or revoke a membership from the staff card (QA-WEB-037).
+
+    ``transition_membership_status`` (suspend/revoke, with its audit trail and
+    mobile kill-switch) existed only for the join-request approval flow, so a
+    school that parted ways with someone had no way to act on it except
+    stripping every permission, which leaves that person an active member of
+    the team. This is the first panel endpoint to call it directly, sharing
+    the gate and the self-edit guard with the permission editor: narrowing
+    someone's access is narrowing their access.
+    """
+
+    @transaction.atomic
+    def patch(self, request, school_uuid, staff_uuid):
+        membership = get_staff_permissions_management_membership(request.user, school_uuid)
+        payload = SchoolStaffMembershipStatusUpdateSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        to_status = payload.validated_data["status"]
+
+        target = get_object_or_404(
+            SchoolStaffMembership.objects.select_for_update().select_related("user"),
+            school=membership.school,
+            user__uuid=staff_uuid,
+        )
+        if target.pk == membership.pk:
+            raise PermissionDenied("Nie możesz zmienić statusu własnego członkostwa.")
+
+        transition_membership_status(
+            target,
+            to_status,
+            actor=request.user,
+            reason=_STATUS_CHANGE_REASONS.get(to_status, ""),
+        )
+        return Response({"status": target.status})
 
 
 @extend_schema(responses=SchoolStaffWorkloadResponseSerializer)

@@ -8,6 +8,7 @@ import { StaffCertificatesCard } from './StaffCertificatesCard';
 import { StaffContactCard } from './StaffContactCard';
 import { StaffDateExceptionsCard } from './StaffDateExceptionsCard';
 import { StaffLessonsList } from './StaffLessonsList';
+import { StaffMembershipStatusCard } from './StaffMembershipStatusCard';
 import { StaffPermissionsCard } from './StaffPermissionsCard';
 import { StaffStudentsList } from './StaffStudentsList';
 import { StaffSummaryTiles } from './StaffSummaryTiles';
@@ -52,6 +53,13 @@ export const StaffMemberDetails = ({
 
         <div className="space-y-4">
             <StaffContactCard staff={staff} />
+            <StaffMembershipStatusCard
+                schoolSlug={schoolSlug}
+                staffUuid={staff.uuid}
+                status={staff.membershipStatus}
+                canEdit={canManagePermissions}
+                isSelf={isSelf}
+            />
             <StaffCertificatesCard staff={staff} />
             <StaffPermissionsCard
                 schoolSlug={schoolSlug}

@@ -100,6 +100,23 @@ Dwie rzeczy sa niemozliwe:
   dostepu do wlasnej szkoly, a nie ma gwarancji, ze jest druga osoba, ktora to
   cofnie. Swoj zestaw zmienia ktos inny z prawem do kadry.
 
+## Zawieszenie i zakończenie członkostwa
+
+Na karcie pracownika osoba z prawem do zarządzania uprawnieniami kadry widzi
+status członkostwa i, poza własnym profilem, może go zmienić:
+
+- **zawiesić** aktywne członkostwo - odwracalne, dostęp można później
+  przywrócić;
+- **przywrócić dostęp** zawieszonej osobie;
+- **zakończyć członkostwo** - nieodwracalne, jedyny status, z którego nie ma
+  powrotu.
+
+Każda zmiana wymaga potwierdzenia, działa **od razu** i zostawia wpis w
+historii członkostwa, tak samo jak zmiana uprawnień. Szkoła, która rozstaje
+się z pracownikiem, kończy w ten sposób jego członkostwo z tego samego
+miejsca, z którego wycofuje ofertę albo pojazd - samo odebranie uprawnień
+(preset „Bez uprawnień") zostawia go aktywnym członkiem zespołu.
+
 ## Cofniecie dostepu a aplikacja mobilna
 
 Cofniecie albo zawieszenie czlonkostwa dziala natychmiast po stronie serwera, ale

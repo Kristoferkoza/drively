@@ -90,6 +90,11 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     lessonHistory = serializers.SerializerMethodField()
     weeklyAvailability = serializers.SerializerMethodField()
     dateExceptions = serializers.SerializerMethodField()
+    # The raw transition-matrix value (QA-WEB-037), not the ACTIVE/INACTIVE
+    # label `status` collapses to. The card that ends a membership needs to
+    # tell "suspended" (reversible) from "revoked" (terminal) to offer the
+    # right actions; the list's collapsed label is a separate concern.
+    membershipStatus = serializers.CharField(source="status")
 
     class Meta(SchoolStaffMemberSerializer.Meta):
         fields = SchoolStaffMemberSerializer.Meta.fields + (
@@ -105,6 +110,7 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             "lessonHistory",
             "weeklyAvailability",
             "dateExceptions",
+            "membershipStatus",
         )
 
     def get_branchUuids(self, membership):
@@ -244,3 +250,29 @@ class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
         elif "permissions" not in attrs:
             raise serializers.ValidationError("Podaj zestaw uprawnień albo preset roli.")
         return attrs
+
+
+class SchoolStaffMembershipStatusUpdateSerializer(serializers.Serializer):
+    """The status an admin sends a membership to from the staff card (QA-WEB-037).
+
+    Only the three states an admin can choose from the panel: suspend (a
+    reversible pause), restore from a suspension, or revoke (the terminal end
+    of a membership, mirroring how a school retires a vehicle or an offer).
+    ``invited``/``pending`` describe how a membership starts, never a target an
+    admin picks here; ``transition_membership_status`` also rejects them, this
+    just gives an unreachable request a clear 400 instead of a generic one.
+    """
+
+    status = serializers.ChoiceField(
+        choices=(
+            SchoolStaffMembershipStatus.ACTIVE,
+            SchoolStaffMembershipStatus.SUSPENDED,
+            SchoolStaffMembershipStatus.REVOKED,
+        ),
+    )
+
+
+class SchoolStaffMembershipStatusSerializer(serializers.Serializer):
+    """The membership status after a transition (QA-WEB-037)."""
+
+    status = serializers.CharField()

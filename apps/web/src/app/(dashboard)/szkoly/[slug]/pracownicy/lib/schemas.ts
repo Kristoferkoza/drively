@@ -44,6 +44,18 @@ const staffStudentSummarySchema = z.object({
     nextLessonAt: dateTimeSchema.nullable(),
 });
 
+// The raw transition-matrix value (QA-WEB-037), not the ACTIVE/INACTIVE label
+// `status` collapses to. The card that ends a membership needs to tell
+// "suspended" (reversible) from "revoked" (terminal) apart to offer the right
+// actions; the list's collapsed label is a separate concern (QA-WEB-041).
+const membershipStatusSchema = z.enum([
+    'invited',
+    'pending',
+    'active',
+    'suspended',
+    'revoked',
+]);
+
 export const staffMemberDetailsSchema = staffMemberBaseSchema
     .extend({
         phoneNumber: z.string(),
@@ -59,6 +71,7 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
         lessonHistory: z.array(drivingLessonSchema),
         weeklyAvailability: weeklyAvailabilitySchema,
         dateExceptions: z.array(availabilityDateExceptionSchema),
+        membershipStatus: membershipStatusSchema,
     })
     .transform(appendFullName);
 
@@ -89,6 +102,7 @@ export const staffWorkloadSchema = z.object({
 
 export type StaffMember = z.infer<typeof staffMemberSchema>;
 export type StaffMemberDetails = z.infer<typeof staffMemberDetailsSchema>;
+export type MembershipStatus = z.infer<typeof membershipStatusSchema>;
 export type Staff = z.infer<typeof staffSchema>;
 export type StaffWorkloadRow = z.infer<typeof staffWorkloadRowSchema>;
 export type StaffWorkload = z.infer<typeof staffWorkloadSchema>;

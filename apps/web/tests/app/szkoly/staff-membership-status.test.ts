@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+    getMembershipStatusActionCopy,
+    getMembershipStatusPresentation,
+    getReachableMembershipStatusTargets,
+} from '@/app/(dashboard)/szkoly/[slug]/pracownicy/lib/membershipStatus';
+import type { MembershipStatus } from '@/app/(dashboard)/szkoly/[slug]/pracownicy/lib/schemas';
+
+describe('staff membership status transitions (QA-WEB-037)', () => {
+    it('offers suspend and revoke from an active membership', () => {
+        assert.deepEqual(getReachableMembershipStatusTargets('active'), [
+            'suspended',
+            'revoked',
+        ]);
+    });
+
+    it('offers restore and revoke from a suspended membership', () => {
+        assert.deepEqual(getReachableMembershipStatusTargets('suspended'), [
+            'active',
+            'revoked',
+        ]);
+    });
+
+    it('offers nothing from a revoked membership, it is terminal', () => {
+        assert.deepEqual(getReachableMembershipStatusTargets('revoked'), []);
+    });
+
+    it('offers nothing from the states a membership only starts in', () => {
+        assert.deepEqual(getReachableMembershipStatusTargets('invited'), []);
+        assert.deepEqual(getReachableMembershipStatusTargets('pending'), []);
+    });
+
+    it('gives every reachable target its own confirmation copy', () => {
+        const reachableTargets: MembershipStatus[] = [
+            'active',
+            'suspended',
+            'revoked',
+        ];
+
+        for (const target of reachableTargets) {
+            const copy = getMembershipStatusActionCopy(target);
+            assert.ok(copy.buttonLabel.length > 0);
+            assert.ok(copy.dialogDescription.length > 0);
+        }
+    });
+
+    it('marks suspend and revoke as destructive, restore as not', () => {
+        assert.equal(
+            getMembershipStatusActionCopy('suspended').destructive,
+            true,
+        );
+        assert.equal(
+            getMembershipStatusActionCopy('revoked').destructive,
+            true,
+        );
+        assert.equal(
+            getMembershipStatusActionCopy('active').destructive,
+            false,
+        );
+    });
+
+    it('refuses copy for a target this screen never offers', () => {
+        assert.throws(() => getMembershipStatusActionCopy('invited'));
+        assert.throws(() => getMembershipStatusActionCopy('pending'));
+    });
+
+    it('gives every status a label and a badge tone', () => {
+        assert.equal(
+            getMembershipStatusPresentation('active').variant,
+            'success',
+        );
+        assert.equal(
+            getMembershipStatusPresentation('suspended').variant,
+            'warning',
+        );
+        assert.equal(
+            getMembershipStatusPresentation('revoked').variant,
+            'destructive',
+        );
+    });
+});
