@@ -8,6 +8,8 @@ export interface SchoolLessonsParams {
     category?: string;
     enrollmentUuid?: string;
     drivingHourBalanceUuid?: string;
+    /** Narrows the list to lessons booked on one vehicle (QA-WEB-007). */
+    vehicleUuid?: string;
     /** Narrows the list to one branch (AUD-03), never widens it. */
     branch?: string;
     limit?: number;
@@ -35,6 +37,7 @@ export const buildLessonParams = (
     category: params.category,
     enrollmentUuid: params.enrollmentUuid,
     drivingHourBalanceUuid: params.drivingHourBalanceUuid,
+    vehicleUuid: params.vehicleUuid,
     branch: params.branch,
     limit: params.limit,
     offset: params.offset,

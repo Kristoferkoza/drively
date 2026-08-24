@@ -8,6 +8,7 @@ import {
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
+import { getSchoolLessons } from '../../lib/api';
 import {
     createSchoolVehicleService,
     deactivateSchoolVehicleService,
@@ -133,4 +134,53 @@ export const deactivateSchoolVehicle = async (
         errorMessage: UNEXPECTED_ERROR_MESSAGE,
         logLabel: 'deactivateSchoolVehicle',
     });
+};
+
+// Only what the deactivation dialog renders (date, time, student name to call).
+// The lesson list endpoint also carries the student's email, phone and lesson
+// notes, none of which belong in a fleet-management dialog, so this projects
+// them away rather than forwarding the full `DrivingLesson` to the browser.
+export interface VehicleUpcomingLesson {
+    uuid: string;
+    date: Date;
+    startTime: string;
+    endTime: string;
+    studentName: string;
+}
+
+export type VehicleUpcomingLessonsResult =
+    { success: true; lessons: VehicleUpcomingLesson[] } | { success: false };
+
+// QA-WEB-007: the deactivation dialog named no lesson it warned about, so
+// office staff had no list to work from. This asks for exactly the scheduled
+// lessons booked on this vehicle instead of a vague "may need a manual fix".
+export const getVehicleUpcomingLessons = async (
+    schoolSlug: string,
+    vehicleUuid: string,
+): Promise<VehicleUpcomingLessonsResult> => {
+    try {
+        const { items } = await getSchoolLessons(schoolSlug, {
+            status: 'SCHEDULED',
+            vehicleUuid,
+            limit: 100,
+        });
+        return {
+            success: true,
+            lessons: items.map(
+                ({ uuid, date, startTime, endTime, studentName }) => ({
+                    uuid,
+                    date,
+                    startTime,
+                    endTime,
+                    studentName,
+                }),
+            ),
+        };
+    } catch (error) {
+        console.error(
+            '[getVehicleUpcomingLessons] Failed to load lessons for vehicle:',
+            error,
+        );
+        return { success: false };
+    }
 };

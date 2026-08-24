@@ -14,6 +14,8 @@ from tests.helpers.schools import (
     create_membership,
     create_school,
     create_user,
+    create_vehicle,
+    get_category,
 )
 
 pytestmark = pytest.mark.django_db
@@ -97,6 +99,85 @@ def test_school_lessons_can_be_filtered_by_course_enrollment():
     assert response.data["items"][0]["uuid"] == str(second_lesson.uuid)
     assert response.data["items"][0]["courseEnrollmentUuid"] == str(second_enrollment.uuid)
     assert response.data["items"][0]["uuid"] != str(first_lesson.uuid)
+
+
+def test_school_lessons_can_be_filtered_by_vehicle():
+    # QA-WEB-007: the vehicle deactivation dialog names the lessons still
+    # booked on a vehicle, which needs exactly this filter.
+    _student, instructor_user, school, enrollment, instructor, first_lesson = (
+        create_lesson_fixture()
+    )
+    second_vehicle = create_vehicle(school, first_lesson.category, brand="Skoda", model="Fabia")
+    second_lesson = DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=second_vehicle,
+        category=first_lesson.category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=first_lesson.starts_at + timedelta(days=1),
+        ends_at=first_lesson.ends_at + timedelta(days=1),
+        practice_units=2,
+    )
+    client = authenticated_client(instructor_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"vehicleUuid": str(second_vehicle.uuid)},
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(second_lesson.uuid)
+    assert response.data["items"][0]["vehicleUuid"] == str(second_vehicle.uuid)
+    assert response.data["items"][0]["uuid"] != str(first_lesson.uuid)
+
+
+def test_school_lessons_vehicle_filter_from_another_school_returns_nothing():
+    # A vehicle UUID from outside the requested school must not leak that
+    # school's lessons, nor error: the queryset is already school-scoped
+    # before this filter runs, so an unrelated UUID simply matches nothing.
+    _student, instructor_user, school, _enrollment, _instructor, _lesson = create_lesson_fixture()
+    other_school = create_school("OSK Inna Szkoła")
+    other_vehicle = create_vehicle(other_school, get_category("B"))
+    client = authenticated_client(instructor_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"vehicleUuid": str(other_vehicle.uuid)},
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 0
+
+
+def test_school_lessons_vehicle_filter_rejects_a_malformed_uuid():
+    _student, instructor_user, school, _enrollment, _instructor, _lesson = create_lesson_fixture()
+    client = authenticated_client(instructor_user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"vehicleUuid": "not-a-uuid"},
+    )
+
+    assert response.status_code == 400
+    assert "vehicleUuid" in response.data
+
+
+def test_school_lessons_denied_for_a_vehicle_only_membership():
+    # QA-WEB-007: the deactivation dialog trusts the fleet page's own
+    # `scheduledLessonsCount` as the headline number and only tries to name the
+    # lessons on top of it, because `canManageVehicles` is not one of the
+    # `lessons:view` capability keys. A membership holding only that permission
+    # must be refused here, not handed an emptied-out lesson list.
+    _student, _instructor_user, school, _enrollment, _instructor, _lesson = create_lesson_fixture()
+    vehicle_manager = create_user("lesson-vehicle-manager@example.com")
+    create_membership(vehicle_manager, school, {"canManageVehicles": True})
+    client = authenticated_client(vehicle_manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/lessons/")
+
+    assert response.status_code == 403
 
 
 def test_school_lessons_return_paginated_response():

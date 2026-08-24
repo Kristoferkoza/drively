@@ -26,6 +26,7 @@ describe('buildLessonParams', () => {
                 category: 'B',
                 enrollmentUuid: undefined,
                 drivingHourBalanceUuid: undefined,
+                vehicleUuid: undefined,
                 branch: undefined,
                 limit: 10,
                 offset: 0,
@@ -38,6 +39,16 @@ describe('buildLessonParams', () => {
         // key here would answer with the whole school instead, which looks like
         // data rather than like a bug.
         assert.equal(buildLessonParams({ branch: 'a4b1' }).branch, 'a4b1');
+    });
+
+    it('forwards the vehicle filter under the name the backend reads', () => {
+        // QA-WEB-007: the vehicle deactivation dialog asks for exactly the
+        // lessons booked on one vehicle; a dropped or renamed key here would
+        // silently answer with the whole school's lessons instead.
+        assert.equal(
+            buildLessonParams({ vehicleUuid: 'a4b1' }).vehicleUuid,
+            'a4b1',
+        );
     });
 
     it('forwards no Polish key to the API', () => {

@@ -1,7 +1,9 @@
 from datetime import timedelta
+from uuid import UUID
 
 from django.db.models import Q
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from apps.common.day_bounds import get_local_day_bounds
 
@@ -100,6 +102,20 @@ def apply_school_lesson_filters(queryset, request):
     )
     if driving_hour_balance_uuid:
         queryset = queryset.filter(driving_hour_balance__uuid=driving_hour_balance_uuid)
+
+    # QA-WEB-007: retiring a vehicle needs to name the lessons still booked on
+    # it, which needs a way to ask for exactly those lessons. Validated rather
+    # than passed through raw: a malformed value must not turn into an
+    # unhandled 500 (get_requested_branch_uuid sets the same precedent).
+    vehicle_uuid = request.query_params.get("vehicleUuid") or request.query_params.get("vehicle")
+    if vehicle_uuid:
+        try:
+            UUID(vehicle_uuid)
+        except ValueError:
+            raise ValidationError(
+                {"vehicleUuid": "Podaj poprawny identyfikator pojazdu."},
+            ) from None
+        queryset = queryset.filter(vehicle__uuid=vehicle_uuid)
 
     term = request.query_params.get("term")
     today = timezone.localdate()

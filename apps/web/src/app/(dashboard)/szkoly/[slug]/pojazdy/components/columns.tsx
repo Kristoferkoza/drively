@@ -99,6 +99,9 @@ export const getVehicleColumns = ({
                           <DeactivateVehicleButton
                               schoolSlug={schoolSlug}
                               vehicleUuid={vehicle.uuid}
+                              scheduledLessonsCount={
+                                  vehicle.scheduledLessonsCount
+                              }
                               disabled={vehicle.status === 'RETIRED'}
                           />
                       </div>

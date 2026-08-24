@@ -39,6 +39,12 @@ status, daty przeglądu i ubezpieczenia oraz liczniki jazd. Stąd osoby
 zarządzające flotą dodają nowe pojazdy, edytują ich dane i wycofują te, które nie
 są już używane.
 
+Wycofanie pojazdu wymaga potwierdzenia. Dialog opisuje dokładnie, co się stanie
+(pojazd dostaje status „Wycofany” i znika z listy do wyboru przy planowaniu
+nowych jazd, ale zostaje widoczny w tabeli floty), a jeśli na pojeździe są
+zaplanowane jazdy, wymienia je z datą, godziną i imieniem i nazwiskiem
+kursanta, żeby biuro wiedziało, komu ręcznie przypisać inny pojazd.
+
 ## Dostępność
 
 Zakładka **Dostępność** grupuje pojazdy na aktywne, w serwisie i wycofane i
