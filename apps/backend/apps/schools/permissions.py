@@ -316,6 +316,32 @@ def resolve_role_label(permissions: Mapping[str, Any] | None) -> str:
     return "Dostęp niestandardowy"
 
 
+# Machine-readable counterpart to ``resolve_role_label``, same precedence, for
+# filtering and sorting the staff roster (QA-WEB-036). Kept separate from the
+# label so the two can change wording and matching independently; `None` is the
+# "Dostęp niestandardowy" case, which the roster filter never has to name.
+_ROLE_SLUG_PRECEDENCE = (
+    ("is_owner", "owner"),
+    ("is_manager", "manager"),
+    ("is_office", "office"),
+    ("is_instructor", "instructor"),
+)
+
+
+def resolve_role_slug(permissions: Mapping[str, Any] | None) -> str | None:
+    """Resolve the single machine-readable role slug for a work-permission map.
+
+    Same single-label precedence as ``resolve_role_label`` (owner > manager >
+    office > instructor), returned as a stable English key instead of the
+    Polish display label.
+    """
+    attributes = resolve_role_attributes(permissions)
+    for attribute_key, slug in _ROLE_SLUG_PRECEDENCE:
+        if attributes[attribute_key]:
+            return slug
+    return None
+
+
 def has_work_permission(
     permissions: Mapping[str, Any] | None,
     permission_key: str,

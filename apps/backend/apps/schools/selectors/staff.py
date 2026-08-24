@@ -1,18 +1,17 @@
 """Staff panel filtering helpers."""
 
-from django.db.models import Q
-
 from ..models import SchoolStaffMembershipStatus
-from ..permissions import get_role_attributes, normalize_work_permissions
+from ..permissions import get_role_attributes, normalize_work_permissions, resolve_role_slug
 from .object_scope import has_school_wide_scope
 
-STAFF_ROLE_FILTERS = {
-    "instructor": Q(position__icontains="instruktor"),
-    "office": Q(position__icontains="biuro"),
-    "admin": Q(position__icontains="admin"),
-    "owner": Q(position__icontains="właściciel") | Q(position__icontains="owner"),
-    "manager": Q(position__icontains="manager") | Q(position__icontains="menedżer"),
-}
+# Roles the "Rola" filter accepts (QA-WEB-036). Membership role is derived from
+# permissions (see ``resolve_role_slug``), never from the free-text `position`
+# field: nothing in the panel writes that field, so filtering on it always
+# returned zero results for a team built through the product's own approval
+# flow. An unrecognised value (including the legacy "admin", which never
+# matched a real role either) is treated as "no filter", the same fallback the
+# old text-matching dict used for a value it didn't recognise.
+STAFF_ROLE_SLUGS = frozenset({"instructor", "office", "manager", "owner"})
 
 
 def get_staff_member_status(value):
@@ -26,6 +25,16 @@ def get_staff_member_status(value):
 def has_full_staff_access(permissions):
     normalized_permissions = normalize_work_permissions(permissions)
     return all(normalized_permissions.values())
+
+
+def matches_staff_role(membership, role):
+    """Whether ``membership``'s derived role matches ``role``.
+
+    ``role`` is expected to be one of ``STAFF_ROLE_SLUGS``; any other value
+    (including an empty one) never matches, which the caller treats as "no
+    filter" rather than "zero results" - see ``STAFF_ROLE_SLUGS``.
+    """
+    return resolve_role_slug(membership.permissions) == role
 
 
 def apply_staff_scope(queryset, membership):

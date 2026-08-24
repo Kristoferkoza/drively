@@ -13,9 +13,7 @@ export const StaffSummaryTiles = ({ staff }: StaffSummaryTilesProps) => (
     <Card marker>
         <CardHeader>
             <CardTitle>{staff.fullName}</CardTitle>
-            <p className="text-muted-foreground text-sm">
-                {staff.position || 'Pracownik szkoły'}
-            </p>
+            <p className="text-muted-foreground text-sm">{staff.roleLabel}</p>
         </CardHeader>
         <CardContent>
             <MetricTileGrid className="md:grid-cols-3 xl:grid-cols-3">

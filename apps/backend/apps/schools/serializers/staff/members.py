@@ -7,7 +7,7 @@ from ...models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from ...permissions import WORK_PERMISSION_PRESETS, normalize_work_permissions
+from ...permissions import WORK_PERMISSION_PRESETS, normalize_work_permissions, resolve_role_label
 from ...presenters.availability import build_date_exceptions, build_weekly_availability
 from ...presenters.users import get_user_display_name
 from ..lessons import DrivingLessonSerializer
@@ -28,6 +28,12 @@ class SchoolStaffMemberSerializer(
     preferredLessonDurationMinutes = serializers.IntegerField(
         source="preferred_lesson_duration_minutes",
     )
+    # Derived from `permissions`, not the free-text `position` field: nothing
+    # in the panel writes `position`, so the "ROLA" column, the "Rola" filter
+    # and the workload tab all read empty for a team built through the
+    # product's own approval flow (QA-WEB-036). `position` stays in the
+    # response for now, the mobile staff card still reads it.
+    roleLabel = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolStaffMembership
@@ -37,6 +43,7 @@ class SchoolStaffMemberSerializer(
             "lastName",
             "email",
             "position",
+            "roleLabel",
             "preferredLessonDurationMinutes",
             "status",
             "joinDate",
@@ -49,6 +56,9 @@ class SchoolStaffMemberSerializer(
 
     def get_joinDate(self, membership):
         return membership.created_at.date().isoformat()
+
+    def get_roleLabel(self, membership):
+        return resolve_role_label(membership.permissions)
 
 
 class StaffStudentSummarySerializer(serializers.Serializer):

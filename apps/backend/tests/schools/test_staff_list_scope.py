@@ -52,7 +52,17 @@ def _school_with_team():
     school = create_school("OSK Scope Kadry")
     instructor_a = _member(school, "a", INSTRUCTOR_WITH_STAFF_VIEW)
     instructor_b = _member(school, "b", INSTRUCTOR_WITH_STAFF_VIEW)
-    manager = _member(school, "manager", MANAGER_WORK_PERMISSIONS, position="Kierownik")
+    # `MANAGER_WORK_PERMISSIONS` grants everything, including `canTeachLessons`
+    # (it is an alias of `OWNER_WORK_PERMISSIONS`). Drop that one key so this
+    # fixture stays a non-instructor: workload rows are now derived from
+    # `canTeachLessons` rather than the free-text `position` field
+    # (QA-WEB-036).
+    manager = _member(
+        school,
+        "manager",
+        {**MANAGER_WORK_PERMISSIONS, "canTeachLessons": False},
+        position="Kierownik",
+    )
     return school, instructor_a, instructor_b, manager
 
 
@@ -117,8 +127,9 @@ def test_workload_shows_an_instructor_only_their_own_week():
     assert own.status_code == 200
     assert len(own.data["items"]) == 1
     assert own.data["items"][0]["uuid"] == str(instructor_a.user.uuid)
-    # The manager still sees both instructors (the manager's own position is not
-    # an instructor one, so they are not a workload row themselves).
+    # The manager still sees both instructors (the manager's own permissions
+    # explicitly omit `canTeachLessons`, so they are not a workload row
+    # themselves).
     assert len(team.data["items"]) == 2
 
 

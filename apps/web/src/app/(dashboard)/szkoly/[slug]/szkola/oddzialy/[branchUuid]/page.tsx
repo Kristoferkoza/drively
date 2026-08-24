@@ -51,7 +51,7 @@ const staffColumns = [
         width: 'full',
     }),
     createColumn<StaffMember, string>({
-        accessorKey: 'position',
+        accessorKey: 'roleLabel',
         header: 'Rola',
     }),
     createColumn<StaffMember>({

@@ -57,7 +57,18 @@ def _make_instructor(school, *, active_students_count=3, categories=None):
 
 def _make_manager(school):
     manager = create_user("workload-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    # `MANAGER_WORK_PERMISSIONS` grants everything, including `canTeachLessons`
+    # (it is an alias of `OWNER_WORK_PERMISSIONS`). Drop that one key so this
+    # fixture stays a non-instructor: workload rows are now derived from
+    # `canTeachLessons` rather than the free-text `position` field
+    # (QA-WEB-036), and a manager who could still teach would be an instructor
+    # too and show up in the workload rows this file asserts they don't.
+    create_membership(
+        manager,
+        school,
+        {**MANAGER_WORK_PERMISSIONS, "canTeachLessons": False},
+        position="Manager",
+    )
     return manager
 
 
@@ -197,3 +208,29 @@ def test_workload_excludes_non_instructor_staff():
     uuids = {item["uuid"] for item in response.data["items"]}
     assert uuids == {str(instructor.user.uuid)}
     assert str(manager.uuid) not in uuids
+
+
+def test_workload_finds_an_instructor_with_no_position_value():
+    """QA-WEB-036: nothing in the panel writes the free-text `position` field,
+    so an instructor built the real way (join code + preset approval) has it
+    blank. The workload row must be found by the `canTeachLessons` permission,
+    not by a field the product never sets."""
+    school = create_school()
+    manager = _make_manager(school)
+    instructor_user = create_user(
+        "workload-no-position@example.com", first_name="Zofia", last_name="Bezpozycji"
+    )
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+
+    client = authenticated_client(manager)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/workload/")
+
+    assert response.status_code == 200
+    uuids = {item["uuid"] for item in response.data["items"]}
+    assert str(instructor.user.uuid) in uuids

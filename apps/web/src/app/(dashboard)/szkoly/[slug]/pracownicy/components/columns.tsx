@@ -16,7 +16,7 @@ export const buildStaffColumns = (schoolSlug: string) => [
         header: 'Imię i nazwisko',
     }),
     createColumn<StaffMember, string>({
-        accessorKey: 'position',
+        accessorKey: 'roleLabel',
         header: 'Rola',
     }),
     createColumn<StaffMember>({

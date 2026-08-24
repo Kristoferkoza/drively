@@ -22,14 +22,16 @@ from ..permissions import (
     STAFF_MANAGE_PERMISSION_KEYS,
     has_any_work_permission,
     normalize_work_permissions,
+    resolve_role_slug,
 )
 from ..selectors.branch_scope import get_requested_branch_uuid
 from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.staff import (
-    STAFF_ROLE_FILTERS,
+    STAFF_ROLE_SLUGS,
     apply_staff_scope,
     get_staff_member_status,
     has_full_staff_access,
+    matches_staff_role,
 )
 from ..selectors.staff_workload import (
     WEEK_LENGTH_DAYS,
@@ -50,6 +52,21 @@ from .memberships import (
     get_staff_list_membership,
     get_staff_permissions_management_membership,
 )
+
+# Same precedence as ``resolve_role_slug``/``resolve_role_label``; a role
+# nobody's permissions resolve to (``None``, "Dostęp niestandardowy") sorts
+# last rather than raising on a missing key.
+_STAFF_ROLE_SORT_RANK = {"owner": 0, "manager": 1, "office": 2, "instructor": 3}
+
+
+def _staff_role_sort_key(membership):
+    slug = resolve_role_slug(membership.permissions)
+    return (
+        _STAFF_ROLE_SORT_RANK.get(slug, len(_STAFF_ROLE_SORT_RANK)),
+        (membership.user.last_name or "").lower(),
+        (membership.user.first_name or "").lower(),
+        (membership.user.email or "").lower(),
+    )
 
 
 @extend_schema(responses=SchoolStaffListResponseSerializer)
@@ -85,36 +102,42 @@ class SchoolStaffListView(APIView):
             )
 
         role = request.query_params.get("role")
-        role_filter = STAFF_ROLE_FILTERS.get(role or "")
-        if role_filter is not None:
-            staff_memberships = staff_memberships.filter(role_filter)
+        role_filter_active = role in STAFF_ROLE_SLUGS
 
         staff_status = get_staff_member_status(request.query_params.get("status") or "")
         if staff_status is not None:
             staff_memberships = staff_memberships.filter(status=staff_status)
 
         access = request.query_params.get("access")
-        if access in {"full", "limited"}:
+        access_filter_active = access in {"full", "limited"}
+        sort_by = request.query_params.get("sortBy")
+
+        # Role (and its "sortBy=role" sibling) can only be resolved in Python:
+        # it is derived from the JSON `permissions` map (QA-WEB-036), not a
+        # column the database can filter or order by directly. Falls back to
+        # the same list-then-slice shape the access filter already used.
+        if role_filter_active or access_filter_active or sort_by == "role":
             memberships = list(staff_memberships)
-            memberships = [
-                item
-                for item in memberships
-                if has_full_staff_access(item.permissions or {}) == (access == "full")
-            ]
+            if role_filter_active:
+                memberships = [item for item in memberships if matches_staff_role(item, role)]
+            if access_filter_active:
+                memberships = [
+                    item
+                    for item in memberships
+                    if has_full_staff_access(item.permissions or {}) == (access == "full")
+                ]
             total_count = len(memberships)
-            sort_by = request.query_params.get("sortBy")
             if sort_by == "name-desc":
                 memberships.reverse()
             elif sort_by == "newest":
                 memberships.sort(key=lambda item: item.created_at, reverse=True)
             elif sort_by == "role":
-                memberships.sort(key=lambda item: item.position.lower())
+                memberships.sort(key=_staff_role_sort_key)
 
             offset = get_offset_query_param(request)
             limit = get_limit_query_param(request)
             items = memberships[offset : offset + limit]
         else:
-            sort_by = request.query_params.get("sortBy")
             if sort_by == "name-desc":
                 staff_memberships = staff_memberships.order_by(
                     "-user__last_name",
@@ -123,13 +146,6 @@ class SchoolStaffListView(APIView):
                 )
             elif sort_by == "newest":
                 staff_memberships = staff_memberships.order_by("-created_at")
-            elif sort_by == "role":
-                staff_memberships = staff_memberships.order_by(
-                    "position",
-                    "user__last_name",
-                    "user__first_name",
-                    "user__email",
-                )
 
             total_count = staff_memberships.count()
             offset = get_offset_query_param(request)

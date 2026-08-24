@@ -6,7 +6,12 @@ from apps.schools.models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import (
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+    OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
+)
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -101,6 +106,81 @@ def test_school_staff_list_supports_search_filters_and_pagination():
     assert response.data["totalCount"] == 1
     assert len(response.data["items"]) == 1
     assert response.data["items"][0]["email"] == instructor.email
+
+
+def test_school_staff_list_role_label_and_role_filter_ignore_the_position_field():
+    """QA-WEB-036: nothing in the panel writes the free-text `position` field,
+    so a team built the real way (join code + preset approval, no manual
+    `position`) must still have a correct "ROLA" label and a working "Rola"
+    filter, both derived from `permissions` instead."""
+    owner = create_user("qa-web-036-owner@example.com")
+    instructor = create_user(
+        "qa-web-036-instructor@example.com",
+        first_name="Ewa",
+        last_name="Uczy",
+    )
+    office = create_user(
+        "qa-web-036-office@example.com",
+        first_name="Marek",
+        last_name="Przyjmuje",
+    )
+    school = create_school()
+    create_membership(owner, school, OWNER_WORK_PERMISSIONS)
+    create_membership(instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
+    create_membership(office, school, OFFICE_WORK_PERMISSIONS)
+
+    client = authenticated_client(owner)
+
+    all_staff = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
+    assert all_staff.status_code == 200
+    role_labels = {item["email"]: item["roleLabel"] for item in all_staff.data["items"]}
+    assert role_labels[owner.email] == "Pełny dostęp"
+    assert role_labels[instructor.email] == "Instruktor"
+    assert role_labels[office.email] == "Biuro"
+
+    instructor_only = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/",
+        {"role": "instructor"},
+    )
+    assert instructor_only.status_code == 200
+    assert instructor_only.data["totalCount"] == 1
+    assert instructor_only.data["items"][0]["email"] == instructor.email
+
+    office_only = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/",
+        {"role": "office"},
+    )
+    assert office_only.data["totalCount"] == 1
+    assert office_only.data["items"][0]["email"] == office.email
+
+    # An unrecognised value (including the retired "admin") falls back to no
+    # filter rather than a silent zero-result page.
+    unknown_role = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/",
+        {"role": "admin"},
+    )
+    assert unknown_role.data["totalCount"] == 3
+
+
+def test_school_staff_list_sort_by_role_orders_owner_before_instructor():
+    owner = create_user("qa-web-036-sort-owner@example.com")
+    instructor = create_user("qa-web-036-sort-instructor@example.com")
+    school = create_school()
+    create_membership(instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
+    create_membership(owner, school, OWNER_WORK_PERMISSIONS)
+
+    client = authenticated_client(owner)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/",
+        {"sortBy": "role"},
+    )
+
+    assert response.status_code == 200
+    assert [item["email"] for item in response.data["items"]] == [
+        owner.email,
+        instructor.email,
+    ]
 
 
 def test_school_staff_list_requires_staff_view_permission():

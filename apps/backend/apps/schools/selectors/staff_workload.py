@@ -17,9 +17,10 @@ Metric definitions:
   (an existing, denormalized field - the queue of assigned students).
 
 The week runs from Monday (ISO) through Sunday inclusive. Rows cover active
-staff members whose position matches the ``STAFF_ROLE_FILTERS["instructor"]``
-filter (the same filter as the staff list) - office and management staff have
-no availability and no driving lessons, so they are not useful in this view.
+staff members whose permissions grant ``canTeachLessons`` (the same
+``is_instructor`` role attribute the staff-list scope narrowing already uses,
+see ``get_role_attributes`` in ``..permissions``) - staff without it have no
+availability and no driving lessons, so they are not useful in this view.
 """
 
 from __future__ import annotations
@@ -36,8 +37,9 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
+from ..permissions import get_role_attributes
 from ..services.time_ranges import merge_ranges, subtract_ranges, time_to_minutes
-from .staff import STAFF_ROLE_FILTERS, apply_staff_scope
+from .staff import apply_staff_scope
 from .staff_counts import with_active_students_count
 
 WEEK_LENGTH_DAYS = 7
@@ -145,8 +147,13 @@ def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict
     week_end_date = week_start + timedelta(days=WEEK_LENGTH_DAYS)
     week_starts_at, week_ends_at = _week_datetime_bounds(week_start)
 
-    memberships = list(
-        with_active_students_count(
+    # The instructor role can only be resolved in Python: it is derived from
+    # the JSON `permissions` map (QA-WEB-036), not a column the database can
+    # filter on directly, so the role check runs after the query materializes
+    # rather than as a `.filter(...)` clause.
+    memberships = [
+        candidate
+        for candidate in with_active_students_count(
             apply_staff_scope(
                 SchoolStaffMembership.objects.filter(
                     school=membership.school,
@@ -155,7 +162,6 @@ def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict
                 membership,
             )
         )
-        .filter(STAFF_ROLE_FILTERS["instructor"])
         .select_related("user")
         .prefetch_related(
             Prefetch(
@@ -176,5 +182,6 @@ def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict
             ),
         )
         .order_by("user__last_name", "user__first_name", "user__email")
-    )
+        if get_role_attributes(candidate)["is_instructor"]
+    ]
     return [_build_row(membership, week_start) for membership in memberships]
