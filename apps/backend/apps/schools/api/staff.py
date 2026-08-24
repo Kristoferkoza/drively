@@ -110,7 +110,7 @@ class SchoolStaffListView(APIView):
 
         staff_status = get_staff_member_status(request.query_params.get("status") or "")
         if staff_status is not None:
-            staff_memberships = staff_memberships.filter(status=staff_status)
+            staff_memberships = staff_memberships.filter(status__in=staff_status)
 
         access = request.query_params.get("access")
         access_filter_active = access in {"full", "limited"}

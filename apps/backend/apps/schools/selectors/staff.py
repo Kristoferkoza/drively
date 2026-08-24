@@ -15,10 +15,17 @@ STAFF_ROLE_SLUGS = frozenset({"instructor", "office", "manager", "owner"})
 
 
 def get_staff_member_status(value):
+    """The set of membership statuses the "status" query param resolves to.
+
+    Returns a set, not a single value: the list badge collapses ``suspended``
+    and ``revoked`` into the same "Nieaktywny" label (QA-WEB-041), so the
+    "Nieaktywni" filter has to match both, not just the reversible one. A
+    caller filters with ``status__in``.
+    """
     if value in {"active", "ACTIVE"}:
-        return SchoolStaffMembershipStatus.ACTIVE
+        return {SchoolStaffMembershipStatus.ACTIVE}
     if value in {"inactive", "blocked", "INACTIVE", "BLOCKED"}:
-        return SchoolStaffMembershipStatus.SUSPENDED
+        return {SchoolStaffMembershipStatus.SUSPENDED, SchoolStaffMembershipStatus.REVOKED}
     return None
 
 

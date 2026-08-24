@@ -108,6 +108,64 @@ def test_school_staff_list_supports_search_filters_and_pagination():
     assert response.data["items"][0]["email"] == instructor.email
 
 
+def test_school_staff_list_inactive_status_filter_finds_suspended_and_revoked_members():
+    """QA-WEB-041: the list row collapses `suspended` and `revoked` into the
+    same "Nieaktywny" label, so the "Nieaktywni" filter has to match both, not
+    only the reversible one it used to."""
+    manager = create_user("qa-web-041-manager@example.com")
+    suspended = create_user(
+        "qa-web-041-suspended@example.com",
+        first_name="Zawieszona",
+        last_name="Osoba",
+    )
+    revoked = create_user(
+        "qa-web-041-revoked@example.com",
+        first_name="Odwolana",
+        last_name="Osoba",
+    )
+    school = create_school()
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(
+        suspended,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        status=SchoolStaffMembershipStatus.SUSPENDED,
+    )
+    create_membership(
+        revoked,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        status=SchoolStaffMembershipStatus.REVOKED,
+    )
+
+    client = authenticated_client(manager)
+
+    unfiltered = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
+    assert unfiltered.status_code == 200
+    statuses_by_email = {item["email"]: item["status"] for item in unfiltered.data["items"]}
+    assert statuses_by_email[suspended.email] == "INACTIVE"
+    assert statuses_by_email[revoked.email] == "INACTIVE"
+
+    inactive_only = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/",
+        {"status": "inactive"},
+    )
+    assert inactive_only.status_code == 200
+    assert inactive_only.data["totalCount"] == 2
+    assert {item["email"] for item in inactive_only.data["items"]} == {
+        suspended.email,
+        revoked.email,
+    }
+
+    active_only = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/",
+        {"status": "active"},
+    )
+    assert active_only.status_code == 200
+    assert active_only.data["totalCount"] == 1
+    assert active_only.data["items"][0]["email"] == manager.email
+
+
 def test_school_staff_list_role_label_and_role_filter_ignore_the_position_field():
     """QA-WEB-036: nothing in the panel writes the free-text `position` field,
     so a team built the real way (join code + preset approval, no manual
