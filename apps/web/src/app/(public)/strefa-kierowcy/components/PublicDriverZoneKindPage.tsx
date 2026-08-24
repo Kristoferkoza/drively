@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation';
+
 import type { SearchParams } from 'nuqs/server';
 
 import { DriverZoneFilters } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneFilters';
@@ -27,6 +29,7 @@ import {
     getPublicDriverZonePosts,
 } from '../lib/api';
 import { PublicGuideHeader } from './PublicGuideHeader';
+import { personalListLoginRedirectHref } from './personalListRedirect';
 
 interface PublicDriverZoneKindPageProps {
     kind: DriverZonePostKind;
@@ -53,6 +56,19 @@ export const PublicDriverZoneKindPage = async ({
     const viewer = await getCurrentUserOptional();
     const isMaterialCatalogue = kind === 'EDUCATIONAL_MATERIAL';
     const { [MATERIAL_LIST_PARAM]: requestedList } = resolvedSearchParams;
+
+    // QA-DESIGN-053: a guest cannot have a saved/completed list, so the param
+    // used to be silently dropped and the full catalogue rendered instead,
+    // with nothing telling a reader with an expired session that this is not
+    // the four items they had. Send them to sign back in, the same way the
+    // panel routes for these two lists already do.
+    const redirectHref = personalListLoginRedirectHref({
+        viewer,
+        isMaterialCatalogue,
+        requestedList,
+    });
+    if (redirectHref) redirect(redirectHref);
+
     const activeList =
         viewer && isMaterialCatalogue
             ? parseDriverZoneMaterialList(requestedList)
