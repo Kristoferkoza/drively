@@ -88,9 +88,9 @@ export const DocumentUpdateForm = ({
                 <TextareaFormField
                     control={form.control}
                     name="note"
-                    label="Notatka dla szkoły"
+                    label="Notatka dla kursanta"
                     showLabel={false}
-                    placeholder="Notatka dla szkoły"
+                    placeholder="Notatka dla kursanta (np. co poprawić)"
                     textareaClassName="min-h-10 resize-y xl:min-h-10"
                 />
                 <Button type="submit" size="sm" icon={Save} loading={pending}>

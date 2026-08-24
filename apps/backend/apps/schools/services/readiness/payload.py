@@ -102,7 +102,7 @@ def build_theory_attendance_item(*, present, total):
     )
 
 
-def build_readiness_payload(enrollment):
+def build_readiness_payload(enrollment, *, include_staff_notes=False):
     requirement_status = get_or_create_requirement_status(enrollment)
     required_document_types = get_required_course_document_types(enrollment)
     documents = sync_required_course_documents(enrollment)
@@ -269,7 +269,13 @@ def build_readiness_payload(enrollment):
             if pkk_document is not None
             else _profile_number(requirement_status)
         ),
-        "notes": requirement_status.notes,
+        # QA-WEB-029: the checklist note's own placeholder promises staff-only
+        # visibility ("dla pracowników szkoły"), but the payload used to be
+        # sent unfiltered to the student's own readiness view too. Blank it
+        # out for that audience instead of relabeling the field as public,
+        # because the office already writes things here that are not meant
+        # for the student (e.g. suspicion about a mismatched PESEL).
+        "notes": requirement_status.notes if include_staff_notes else "",
         "updatedAt": requirement_status.updated_at,
         "items": items,
         "documents": documents,

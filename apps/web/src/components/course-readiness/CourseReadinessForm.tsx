@@ -168,7 +168,7 @@ export const CourseReadinessForm = ({
                 <TextareaFormField
                     control={form.control}
                     name="notes"
-                    label="Notatka szkoły"
+                    label="Notatka wewnętrzna"
                     rows={4}
                     placeholder="Dodaj informację dla pracowników szkoły..."
                 />

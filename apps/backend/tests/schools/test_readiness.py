@@ -182,6 +182,43 @@ def test_staff_can_update_course_readiness_and_documents():
     )
 
 
+def test_my_course_readiness_hides_the_staff_only_checklist_note():
+    """QA-WEB-029: the checklist note's own placeholder promises staff-only
+    visibility ("dla pracowników szkoły"), so the student's own readiness
+    view must not leak it, even though the school's view legitimately shows
+    the same note back to staff."""
+    manager = create_user("readiness-note-manager@example.com")
+    student = create_user("readiness-note-student@example.com", birth_date=date(1998, 1, 1))
+    school = create_school("OSK Readiness Note")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    manager_client = authenticated_client(manager)
+    manager_client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/readiness/",
+        {"notes": "Uwaga wewnetrzna: dopytac kierownika o PESEL."},
+        format="json",
+    )
+
+    student_response = authenticated_client(student).get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/readiness/"
+    )
+    staff_response = manager_client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/readiness/"
+    )
+
+    assert student_response.status_code == 200
+    assert student_response.data["notes"] == ""
+    assert staff_response.status_code == 200
+    assert staff_response.data["notes"] == "Uwaga wewnetrzna: dopytac kierownika o PESEL."
+
+
 def test_art23a_exemption_makes_the_practical_exam_ready_without_an_internal_theory_exam():
     """L26-LEX-05: a passed state theory exam exempts the student from the
     internal exam's theory part, the checklist self-corrects without a staff

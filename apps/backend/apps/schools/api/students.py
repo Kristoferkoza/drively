@@ -385,7 +385,10 @@ class SchoolStudentReadinessView(APIView):
             ),
             uuid=enrollment_uuid,
         )
-        serializer = CourseReadinessSerializer(build_readiness_payload(enrollment))
+        # QA-WEB-029: staff wrote the checklist note, staff reads it back.
+        serializer = CourseReadinessSerializer(
+            build_readiness_payload(enrollment, include_staff_notes=True)
+        )
         return Response(serializer.data)
 
     def patch(self, request, school_uuid, enrollment_uuid):
@@ -406,5 +409,7 @@ class SchoolStudentReadinessView(APIView):
             ),
             uuid=enrollment_uuid,
         )
-        response_serializer = CourseReadinessSerializer(build_readiness_payload(refreshed))
+        response_serializer = CourseReadinessSerializer(
+            build_readiness_payload(refreshed, include_staff_notes=True)
+        )
         return Response(response_serializer.data)

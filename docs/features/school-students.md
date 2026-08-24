@@ -141,9 +141,12 @@ Na zakladce **Formalnosci** szkola prowadzi checkliste gotowosci kursanta do
 egzaminu. Recznie zaznacza spelnione wymagania formalne - m.in. numer i uzyskanie
 PKK, badanie lekarskie, zgode opiekuna, badanie psychologiczne, ukonczona teorie i
 teorie zdana w WORD, pierwsza pomoc oraz, jesli wymagane, zdane wewnetrzne egzaminy
-teoretyczny i praktyczny. Mozna tez dopisac notatki. Checklista jest jedynym
-miejscem recznych korekt gotowosci; zaktualizowany stan od razu widac na liscie
-kursantow i na karcie.
+teoretyczny i praktyczny. Mozna tez dopisac notatke - to notatka wewnetrzna,
+widoczna wylacznie dla personelu szkoly; kursant jej nie widzi na wlasnej
+karcie formalnosci (inaczej niz notatka przy dokumencie, ktora czyta kursant,
+patrz `course-documents.md`). Checklista jest jedynym miejscem recznych
+korekt gotowosci; zaktualizowany stan od razu widac na liscie kursantow i na
+karcie.
 
 Edycja checklisty i wgrywanie dokumentow z karty kursanta sa dostepne tylko dla
 pracownikow, ktorzy moga zarzadzac kursantami.
