@@ -7,6 +7,7 @@ import { CalendarPlus } from 'lucide-react';
 import {
     DateFieldFormField,
     InputFormField,
+    SearchableSelectFormField,
     TextareaFormField,
     TimeRangeFormFields,
 } from '@/components/form-fields';
@@ -29,15 +30,27 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
 import { createTheorySession } from '../lib/actions';
-import { theorySessionFormSchema } from '../lib/schemas';
+import {
+    theorySessionFormSchema,
+    type TheoryInstructorOption,
+} from '../lib/schemas';
 
 /**
  * Schedule a theory class (L26-TEO-01).
  *
- * The dialog asks for exactly what the act expects of the schedule, topic,
- * place, day and the two hours, and nothing else; anything further is a note.
+ * The dialog asks for what the act expects of the schedule (topic, place, day
+ * and the two hours) plus who is going to teach it. The instructor is
+ * optional at the form level, a class without one is still valid, but stays
+ * off every instructor's own view until someone fills it in (QA-WEB-054):
+ * that scope narrowing is what makes the field worth asking for at all.
  */
-export const TheorySessionForm = ({ schoolSlug }: { schoolSlug: string }) => {
+export const TheorySessionForm = ({
+    schoolSlug,
+    instructorOptions,
+}: {
+    schoolSlug: string;
+    instructorOptions: TheoryInstructorOption[];
+}) => {
     const [open, setOpen] = useState(false);
     const defaultFormValues = useMemo(
         () => ({
@@ -48,6 +61,7 @@ export const TheorySessionForm = ({ schoolSlug }: { schoolSlug: string }) => {
             startTime: '',
             endTime: '',
             notes: '',
+            instructorUuid: '',
         }),
         [schoolSlug],
     );
@@ -63,6 +77,11 @@ export const TheorySessionForm = ({ schoolSlug }: { schoolSlug: string }) => {
     useDialogFormReset({ form, open, values: defaultFormValues });
 
     useFormStateToast(state, { onSuccess: closeDialogOnSuccess });
+
+    const instructorSelectOptions = instructorOptions.map((instructor) => ({
+        value: instructor.uuid,
+        label: instructor.name,
+    }));
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -116,6 +135,16 @@ export const TheorySessionForm = ({ schoolSlug }: { schoolSlug: string }) => {
                             toName="endTime"
                             fromLabel="Godzina rozpoczęcia"
                             toLabel="Godzina zakończenia"
+                        />
+                        <SearchableSelectFormField
+                            control={form.control}
+                            name="instructorUuid"
+                            label="Prowadzący (opcjonalnie)"
+                            placeholder="Wybierz prowadzącego"
+                            searchPlaceholder="Szukaj pracownika"
+                            emptyText="Nie znaleźliśmy takiego pracownika."
+                            clearOptionText="Bez przypisanego prowadzącego"
+                            options={instructorSelectOptions}
                         />
                         <TextareaFormField
                             control={form.control}

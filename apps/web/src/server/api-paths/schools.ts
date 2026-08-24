@@ -273,6 +273,9 @@ export const schoolsApiPaths = {
     membershipTheorySession: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/theory-sessions/{sessionUuid}/',
     ),
+    membershipTheorySessionInstructors: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/theory-sessions/instructors/',
+    ),
     membershipStudentCourseClosure: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/closure/',
     ),

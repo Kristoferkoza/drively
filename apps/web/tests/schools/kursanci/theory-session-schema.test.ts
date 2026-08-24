@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    rawTheoryInstructorOptionsResponseSchema,
     rawTheorySessionDetailSchema,
     rawTheorySessionListResponseSchema,
     theorySessionFormSchema,
@@ -74,6 +75,18 @@ describe('theory session schemas', () => {
         assert.equal(parsed.candidates[0].category, 'B');
         assert.equal(parsed.canManage, true);
     });
+
+    it('parses the instructor options offered to the scheduling form', () => {
+        const parsed = rawTheoryInstructorOptionsResponseSchema.parse([
+            {
+                uuid: '22222222-2222-2222-2222-222222222222',
+                name: 'Adam Instruktor',
+            },
+        ]);
+
+        assert.equal(parsed.length, 1);
+        assert.equal(parsed[0].name, 'Adam Instruktor');
+    });
 });
 
 describe('theorySessionFormSchema', () => {
@@ -112,6 +125,35 @@ describe('theorySessionFormSchema', () => {
         const result = theorySessionFormSchema.safeParse({
             ...validInput,
             location: '',
+        });
+
+        assert.equal(result.success, false);
+    });
+
+    it('accepts a class scheduled without naming an instructor', () => {
+        assert.equal(
+            theorySessionFormSchema.safeParse({
+                ...validInput,
+                instructorUuid: '',
+            }).success,
+            true,
+        );
+    });
+
+    it('accepts a class scheduled with an instructor (QA-WEB-054)', () => {
+        assert.equal(
+            theorySessionFormSchema.safeParse({
+                ...validInput,
+                instructorUuid: '22222222-2222-4222-a222-222222222222',
+            }).success,
+            true,
+        );
+    });
+
+    it('rejects an instructor value that is not a UUID', () => {
+        const result = theorySessionFormSchema.safeParse({
+            ...validInput,
+            instructorUuid: 'not-a-uuid',
         });
 
         assert.equal(result.success, false);

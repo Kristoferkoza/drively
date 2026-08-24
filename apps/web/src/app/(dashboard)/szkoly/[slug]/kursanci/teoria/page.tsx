@@ -12,7 +12,10 @@ import { StudentsAreaShell } from '../components/StudentsAreaShell';
 import { WaitingInstructorQueuePagination } from '../components/WaitingInstructorQueuePagination';
 import { TheorySessionForm } from './components/TheorySessionForm';
 import { TheorySessionList } from './components/TheorySessionList';
-import { getSchoolTheorySessions } from './lib/api';
+import {
+    getSchoolTheoryInstructorOptions,
+    getSchoolTheorySessions,
+} from './lib/api';
 
 export const metadata = privatePageMetadata(
     'Zajęcia teoretyczne',
@@ -41,6 +44,12 @@ const SchoolTheoryPage = async ({
         );
     }
     const sessions = await getSchoolTheorySessions(slug, { limit, offset });
+    // Fetched only for the role that can see the "Zaplanuj zajęcia" button:
+    // the endpoint is gated the same way, so anyone else would just get a
+    // 403 turned into an empty list by `query()`.
+    const instructorOptions = access.canManageStudents
+        ? ((await getSchoolTheoryInstructorOptions(slug)) ?? [])
+        : [];
 
     return (
         <StudentsAreaShell schoolDetails={access.schoolDetails}>
@@ -56,7 +65,10 @@ const SchoolTheoryPage = async ({
                         </p>
                     </div>
                     {access.canManageStudents && (
-                        <TheorySessionForm schoolSlug={slug} />
+                        <TheorySessionForm
+                            schoolSlug={slug}
+                            instructorOptions={instructorOptions}
+                        />
                     )}
                 </div>
 

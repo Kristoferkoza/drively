@@ -43,11 +43,23 @@ const theorySessionDetailSchema = z.object({
     canManage: z.boolean(),
 });
 
+const theoryInstructorOptionSchema = z.object({
+    uuid: z.string(),
+    name: z.string(),
+});
+
+const theoryInstructorOptionsResponseSchema = z.array(
+    theoryInstructorOptionSchema,
+);
+
 export const rawTheorySessionListResponseSchema = createRawSchema(
     theorySessionListResponseSchema,
 );
 export const rawTheorySessionDetailSchema = createRawSchema(
     theorySessionDetailSchema,
+);
+export const rawTheoryInstructorOptionsResponseSchema = createRawSchema(
+    theoryInstructorOptionsResponseSchema,
 );
 
 export type TheorySession = z.infer<typeof theorySessionSchema>;
@@ -55,6 +67,9 @@ export type TheorySessionListResponse = z.infer<
     typeof theorySessionListResponseSchema
 >;
 export type TheorySessionDetail = z.infer<typeof theorySessionDetailSchema>;
+export type TheoryInstructorOption = z.infer<
+    typeof theoryInstructorOptionSchema
+>;
 
 export const THEORY_ATTENDANCE_STATUS_LABELS: Record<string, string> = {
     PRESENT: 'Obecny',
@@ -71,6 +86,7 @@ export const theorySessionFormSchema = z
         startTime: z.string().min(1, 'Podaj godzinę rozpoczęcia.'),
         endTime: z.string().min(1, 'Podaj godzinę zakończenia.'),
         notes: z.string().max(2000).optional(),
+        instructorUuid: z.uuid().or(z.literal('')).optional(),
     })
     .refine((value) => value.endTime > value.startTime, {
         path: ['endTime'],

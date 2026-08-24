@@ -5,8 +5,10 @@ import { api, query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
+    rawTheoryInstructorOptionsResponseSchema,
     rawTheorySessionDetailSchema,
     rawTheorySessionListResponseSchema,
+    type TheoryInstructorOption,
     type TheorySessionDetail,
     type TheorySessionListResponse,
 } from './schemas';
@@ -36,12 +38,25 @@ export const getSchoolTheorySession = async (
     );
 };
 
+export const getSchoolTheoryInstructorOptions = async (
+    schoolSlug: string,
+): Promise<TheoryInstructorOption[] | null> => {
+    return query(
+        schoolsApiPaths.membershipTheorySessionInstructors.format({
+            schoolSlug,
+        }),
+        rawTheoryInstructorOptionsResponseSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
+};
+
 export interface TheorySessionCreateInput {
     topic: string;
     location: string;
     startsAt: string;
     endsAt: string;
     notes?: string;
+    instructorUuid?: string | null;
 }
 
 export const createSchoolTheorySession = async (

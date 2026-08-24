@@ -120,6 +120,7 @@ from ..api.students import (
 )
 from ..api.theory import (
     SchoolTheorySessionDetailView,
+    SchoolTheorySessionInstructorOptionsView,
     SchoolTheorySessionListView,
 )
 from ..api.theory_practice import SchoolStudentTheoryPracticeView
@@ -539,6 +540,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/theory-sessions/",
         SchoolTheorySessionListView.as_view(),
         name="school-theory-session-list",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/theory-sessions/instructors/",
+        SchoolTheorySessionInstructorOptionsView.as_view(),
+        name="school-theory-session-instructor-options",
     ),
     path(
         "memberships/<slug:school_uuid>/theory-sessions/<uuid:session_uuid>/",

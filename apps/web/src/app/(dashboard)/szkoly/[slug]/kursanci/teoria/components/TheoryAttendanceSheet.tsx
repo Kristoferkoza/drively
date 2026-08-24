@@ -7,6 +7,8 @@ import { Users } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
@@ -40,13 +42,29 @@ const buildInitialState = (detail: TheorySessionDetail): AttendanceState => {
     );
 };
 
+const NOTE_ELIGIBLE_STATUSES = new Set(['ABSENT', 'EXCUSED']);
+
+const buildInitialNotes = (detail: TheorySessionDetail): AttendanceState => {
+    const marked = new Map(
+        detail.attendance.map((entry) => [entry.enrollmentUuid, entry.note]),
+    );
+    return Object.fromEntries(
+        detail.candidates.map((candidate) => [
+            candidate.enrollmentUuid,
+            marked.get(candidate.enrollmentUuid) ?? '',
+        ]),
+    );
+};
+
 /**
  * Attendance sheet of one theory class (L26-TEO-01).
  *
  * A radio group per student rather than a checkbox: "absent" and "not marked
  * yet" are different answers, and a checkbox can only tell them apart by
  * convention. The whole sheet is saved in one submit, the way the register is
- * filled in the room.
+ * filled in the room. Marking someone absent or excused offers an optional
+ * reason field; the backend has always accepted it (QA-WEB-054), the panel
+ * just never asked.
  */
 export const TheoryAttendanceSheet = ({
     detail,
@@ -58,6 +76,9 @@ export const TheoryAttendanceSheet = ({
     const router = useRouter();
     const [statuses, setStatuses] = useState<AttendanceState>(() =>
         buildInitialState(detail),
+    );
+    const [notes, setNotes] = useState<AttendanceState>(() =>
+        buildInitialNotes(detail),
     );
     const [state, formAction, pending] = useActionState(
         saveTheoryAttendance,
@@ -141,6 +162,24 @@ export const TheoryAttendanceSheet = ({
                                 statuses[candidate.enrollmentUuid] ?? 'UNMARKED'
                             }
                         />
+                        <input
+                            type="hidden"
+                            name={`note:${candidate.enrollmentUuid}`}
+                            value={
+                                // Kept in state so the text survives toggling
+                                // the status back and forth, but only
+                                // submitted while a reason still applies: a
+                                // student flipped back to present should not
+                                // carry someone's old absence note onto a
+                                // record that says nothing was wrong.
+                                NOTE_ELIGIBLE_STATUSES.has(
+                                    statuses[candidate.enrollmentUuid] ??
+                                        'UNMARKED',
+                                )
+                                    ? (notes[candidate.enrollmentUuid] ?? '')
+                                    : ''
+                            }
+                        />
                         <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <legend className="sr-only">
                                 Obecność: {candidate.fullName}
@@ -188,6 +227,33 @@ export const TheoryAttendanceSheet = ({
                                 })}
                             </div>
                         </fieldset>
+                        {NOTE_ELIGIBLE_STATUSES.has(
+                            statuses[candidate.enrollmentUuid] ?? 'UNMARKED',
+                        ) && (
+                            <div className="mt-2 space-y-1">
+                                <Label
+                                    htmlFor={`note-${candidate.enrollmentUuid}`}
+                                    className="text-xs"
+                                >
+                                    Powód (opcjonalnie)
+                                </Label>
+                                <Input
+                                    id={`note-${candidate.enrollmentUuid}`}
+                                    value={
+                                        notes[candidate.enrollmentUuid] ?? ''
+                                    }
+                                    onChange={(event) =>
+                                        setNotes((current) => ({
+                                            ...current,
+                                            [candidate.enrollmentUuid]:
+                                                event.target.value,
+                                        }))
+                                    }
+                                    placeholder="Krótki opis, bez podawania danych wrażliwych"
+                                    disabled={!detail.canManage}
+                                />
+                            </div>
+                        )}
                     </li>
                 ))}
             </ul>

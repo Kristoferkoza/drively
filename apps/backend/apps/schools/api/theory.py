@@ -6,16 +6,23 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..capabilities import has_capability
-from ..models import CourseEnrollment, SchoolStaffMembership, TheorySession
+from ..models import (
+    CourseEnrollment,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
+    TheorySession,
+)
 from ..selectors.theory import (
     get_attendance_candidates,
     get_school_theory_sessions,
     get_session_attendance,
+    get_theory_instructor_options,
     with_attendance_counts,
 )
 from ..serializers.theory import (
     TheoryAttendanceWriteSerializer,
     TheorySessionDetailSerializer,
+    TheorySessionInstructorSerializer,
     TheorySessionListResponseSerializer,
     TheorySessionSerializer,
     TheorySessionWriteSerializer,
@@ -73,8 +80,16 @@ class SchoolTheorySessionListView(APIView):
         instructor = None
         instructor_uuid = data.get("instructorUuid")
         if instructor_uuid:
+            # Active only: matches `get_theory_instructor_options`, the list the
+            # form's picker offers. A lapsed membership cannot reach this school
+            # to authenticate, so this closes an inconsistency, not a hole, but
+            # letting a POST pin a class to someone the picker never offered
+            # would contradict the selector's own docstring.
             instructor = get_object_or_404(
-                SchoolStaffMembership.objects.filter(school=membership.school),
+                SchoolStaffMembership.objects.filter(
+                    school=membership.school,
+                    status=SchoolStaffMembershipStatus.ACTIVE,
+                ),
                 user__uuid=instructor_uuid,
             )
 
@@ -95,6 +110,26 @@ class SchoolTheorySessionListView(APIView):
             )
         ).first()
         return Response(TheorySessionSerializer(created).data, status=201)
+
+
+@extend_schema(responses=TheorySessionInstructorSerializer(many=True))
+class SchoolTheorySessionInstructorOptionsView(APIView):
+    """Staff the office may name as the instructor when planning a class.
+
+    Gated exactly like the ability to plan a class itself (``_may_manage``
+    without a session): the picker offers nothing to a role that could not
+    submit the field anyway.
+    """
+
+    def get(self, request, school_uuid):
+        membership = get_school_student_membership(request.user, school_uuid)
+        if not _may_manage(membership):
+            return Response(
+                {"detail": "Nie masz uprawnień do planowania zajęć teoretycznych."},
+                status=403,
+            )
+        options = get_theory_instructor_options(membership.school)
+        return Response(TheorySessionInstructorSerializer(options, many=True).data)
 
 
 @extend_schema_view(

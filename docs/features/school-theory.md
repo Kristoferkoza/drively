@@ -14,12 +14,16 @@ odnotowana. Wiersz prowadzi do listy obecności.
 Zajęcia planuje biuro przyciskiem **Zaplanuj zajęcia**. Formularz pyta o temat,
 miejsce, dzień oraz godziny rozpoczęcia i zakończenia - dokładnie o to, czego
 ustawa wymaga od harmonogramu zajęć teoretycznych. Notatka jest opcjonalna.
+Formularz pyta też o **prowadzącego** (dowolny aktywny pracownik szkoły):
+pole jest opcjonalne, ale bez niego zajęcia nie pojawią się na koncie żadnego
+instruktora - patrz „Kto co widzi i kto zapisuje" niżej.
 
 ## Lista obecności
 
 Na zajęciach każdy aktywny kursant szkoły ma jeden wpis: **Obecny**,
 **Nieobecny**, **Usprawiedliwiony** albo **Nie dotyczy** (kursant nie brał
-udziału w tych zajęciach). Cała lista zapisuje się jednym przyciskiem, tak jak
+udziału w tych zajęciach). Przy **Nieobecny** i **Usprawiedliwiony** można
+dopisać krótki powód. Cała lista zapisuje się jednym przyciskiem, tak jak
 wypełnia się ją w sali; przyciski **Zaznacz wszystkich obecnych** i **Wyczyść
 listę** skracają typową robotę.
 
@@ -32,6 +36,9 @@ listy przy kolejnym zapisie, znika też z ewidencji.
   planować oraz odnotowywać obecność.
 - **Instruktor** widzi wyłącznie zajęcia, które sam prowadzi, i tylko na nich
   zapisuje obecność. Zajęcia kolegi nie są dla niego widoczne.
+- Wskazanie prowadzącego to więcej niż etykieta: ta osoba dostaje prawo zapisu
+  obecności na tych zajęciach, a więc widzi tam listę wszystkich aktywnych
+  kursantów szkoły wraz z imionami i nazwiskami, nie tylko frekwencję.
 
 ## Po co to szkole
 

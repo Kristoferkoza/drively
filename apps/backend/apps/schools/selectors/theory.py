@@ -5,6 +5,8 @@ from django.db.models import Count, Q
 from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
     TheoryAttendance,
     TheoryAttendanceStatus,
     TheorySession,
@@ -36,6 +38,22 @@ def get_school_theory_sessions(membership):
         TheorySession.objects.filter(school=membership.school),
         membership,
     ).select_related("instructor", "instructor__user", "branch")
+
+
+def get_theory_instructor_options(school):
+    """Staff who can be named the instructor of a theory class.
+
+    Only active memberships are offered: someone whose membership lapsed does
+    not belong in a scheduling picker, even though a class already assigned to
+    them keeps pointing at that membership until the record itself changes.
+    """
+    return (
+        SchoolStaffMembership.objects.filter(
+            school=school, status=SchoolStaffMembershipStatus.ACTIVE
+        )
+        .select_related("user")
+        .order_by("user__last_name", "user__first_name", "user__email")
+    )
 
 
 def with_attendance_counts(queryset):

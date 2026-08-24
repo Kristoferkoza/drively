@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from apps.schools.models import (
     CourseEnrollment,
+    SchoolStaffMembershipStatus,
     TheoryAttendance,
     TheoryAttendanceStatus,
     TheorySession,
@@ -31,15 +32,17 @@ pytestmark = pytest.mark.django_db
 
 SESSIONS_URL = "/api/v1/schools/memberships/{uuid}/theory-sessions/"
 SESSION_URL = "/api/v1/schools/memberships/{uuid}/theory-sessions/{session}/"
+INSTRUCTOR_OPTIONS_URL = "/api/v1/schools/memberships/{uuid}/theory-sessions/instructors/"
 
 
-def _staff(school, slug, permissions, position="Kierownik"):
+def _staff(school, slug, permissions, position="Kierownik", **extra_fields):
     return create_membership(
         create_user(f"theory-{slug}@example.com", first_name="Imie", last_name=slug),
         school,
         permissions,
         position=position,
         categories=["B"],
+        **extra_fields,
     )
 
 
@@ -245,6 +248,87 @@ def test_a_school_outsider_reaches_nothing():
 
     assert listing.status_code == 404
     assert detail.status_code == 404
+
+
+def test_the_office_names_who_will_teach_the_class():
+    """QA-WEB-054: the field the panel never sent. Naming the instructor at
+    creation is what puts the class on that instructor's own scoped view."""
+    school = create_school("OSK Teoria Prowadzacy")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    lecturer = _staff(school, "lect", INSTRUCTOR_WORK_PERMISSIONS, position="Wykladowca")
+
+    response = _client(manager).post(
+        SESSIONS_URL.format(uuid=school.uuid),
+        _create_payload(instructorUuid=str(lecturer.user.uuid)),
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["instructor"]["uuid"] == str(lecturer.user.uuid)
+
+    scoped = _client(lecturer).get(SESSIONS_URL.format(uuid=school.uuid))
+    assert scoped.data["totalCount"] == 1
+
+
+def test_a_lapsed_membership_cannot_be_pinned_as_the_instructor():
+    """Write side must agree with the picker: a membership the options list
+    would never offer cannot be named through a raw request either."""
+    school = create_school("OSK Teoria Odwolany Zapis")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    gone = _staff(
+        school,
+        "gone-writer",
+        INSTRUCTOR_WORK_PERMISSIONS,
+        position="Byly instruktor",
+        status=SchoolStaffMembershipStatus.REVOKED,
+    )
+
+    response = _client(manager).post(
+        SESSIONS_URL.format(uuid=school.uuid),
+        _create_payload(instructorUuid=str(gone.user.uuid)),
+        format="json",
+    )
+
+    assert response.status_code == 404
+    assert not TheorySession.objects.filter(school=school).exists()
+
+
+def test_the_office_sees_every_active_staff_member_as_a_possible_instructor():
+    school = create_school("OSK Teoria Opcje")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    lecturer = _staff(school, "lect", INSTRUCTOR_WORK_PERMISSIONS, position="Wykladowca")
+
+    response = _client(manager).get(INSTRUCTOR_OPTIONS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    uuids = {item["uuid"] for item in response.data}
+    assert uuids == {str(manager.user.uuid), str(lecturer.user.uuid)}
+
+
+def test_instructor_options_exclude_a_membership_that_has_lapsed():
+    school = create_school("OSK Teoria Odwolany")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    _staff(
+        school,
+        "gone",
+        INSTRUCTOR_WORK_PERMISSIONS,
+        position="Byly instruktor",
+        status=SchoolStaffMembershipStatus.REVOKED,
+    )
+
+    response = _client(manager).get(INSTRUCTOR_OPTIONS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    assert [item["uuid"] for item in response.data] == [str(manager.user.uuid)]
+
+
+def test_a_role_that_cannot_plan_classes_cannot_list_instructor_options():
+    school = create_school("OSK Teoria Brak Uprawnien")
+    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
+
+    response = _client(instructor).get(INSTRUCTOR_OPTIONS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 403
 
 
 def test_attendance_feeds_the_course_readiness_checklist():

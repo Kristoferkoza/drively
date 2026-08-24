@@ -23,6 +23,7 @@ const getSessionInput = (
         startTime: getField('startTime') ?? '',
         endTime: getField('endTime') ?? '',
         notes: getField('notes') ?? '',
+        instructorUuid: getField('instructorUuid') ?? '',
     });
 
     if (!parsed.success) {
@@ -62,6 +63,7 @@ export const createTheorySession = async (
                 startsAt: `${input.date}T${input.startTime}`,
                 endsAt: `${input.date}T${input.endTime}`,
                 notes: input.notes ?? '',
+                instructorUuid: input.instructorUuid || null,
             }),
         isSuccess: (result) => result.ok,
         revalidate: ({ input }) => [
@@ -102,7 +104,7 @@ export const saveTheoryAttendance = async (
         ): ValidationResult<{
             schoolSlug: string;
             sessionUuid: string;
-            entries: { enrollmentUuid: string; status: string }[];
+            entries: { enrollmentUuid: string; status: string; note: string }[];
         }> => {
             const getField = createFieldGetter(data);
             const schoolSlug = getField('schoolSlug');
@@ -117,6 +119,7 @@ export const saveTheoryAttendance = async (
                     status: String(
                         data.get(`status:${enrollmentUuid}`) ?? 'PRESENT',
                     ),
+                    note: String(data.get(`note:${enrollmentUuid}`) ?? ''),
                 }))
                 .filter((entry) => entry.status !== 'UNMARKED');
 
