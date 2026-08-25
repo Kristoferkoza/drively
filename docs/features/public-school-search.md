@@ -98,6 +98,21 @@ wygrywa `citySlug`. Nazwa miasta, której nie ma w indeksie, wraca do
 dopasowania luźnego: pół odpowiedzi jest lepsze niż żadna, a niedostępny indeks
 miast nie może wyzerować wyników.
 
+### Liczba szkół w mieście liczy to, co pokazuje lista
+
+Nagłówek i tytuł strony lądowania miasta, kafelek miasta w katalogu i pinezka
+na mapie pokazują tę samą liczbę - `schoolCount` z indeksu miast. Liczy ona
+szkoły, które mają choć jedną aktywną, przyjmującą zapisy ofertę kursu, czyli
+dokładnie tę populację, którą pokazuje lista pod nagłówkiem. Szkoła z rejestru
+bez oferty ma własną, działającą stronę profilu (bo jest aktywna), ale nie
+wchodzi do tej liczby - inaczej nagłówek obiecywałby więcej szkół do
+porównania, niż lista rzeczywiście pokazuje.
+
+Miasto zostaje w indeksie nawet przy zerowej liczbie policzonych szkół: jego
+strona lądowania nadal istnieje i pokazuje pusty stan „Żadna szkoła w tym
+mieście nie przyjmuje teraz zapisów", więc nadal zasługuje na wewnętrzny link
+z katalogu.
+
 ### Najblizszy wolny termin
 
 Cena mowi, ile kurs kosztuje; nie mowi, czy szkola przyjmie kursanta w tym
