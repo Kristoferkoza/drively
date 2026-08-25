@@ -1118,3 +1118,205 @@ def test_a_signed_internal_exam_sheet_can_not_be_reassigned():
         user=other_student,
         type=UserNotificationType.EXAM_REASSIGNED,
     ).exists()
+
+
+def test_school_office_can_not_schedule_an_internal_exam_before_the_course_started():
+    """QA-WEB-063: `scheduledAt` carried no rule against the enrollment it
+    belongs to, so an internal exam could be filed with a date sitting before
+    the course itself even started."""
+    manager = create_user("before-start-manager@example.com")
+    student = create_user("before-start-student@example.com")
+    school = create_school("OSK Przed Startem")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 5, 22),
+    )
+
+    client = authenticated_client(manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "THEORY",
+            "status": "PASSED",
+            "scheduledAt": "2026-01-12T08:00:00Z",
+            "theoryPoints": 70,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert not CourseExam.objects.filter(enrollment=enrollment).exists()
+
+
+def test_student_can_not_add_a_word_exam_date_before_the_course_started():
+    """Same QA-WEB-063 gap, on the student's own WORD term form."""
+    student = create_user("before-start-word-student@example.com")
+    school = create_school("OSK WORD Przed Startem")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 5, 22),
+    )
+
+    client = authenticated_client(student)
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/",
+        {
+            "examType": "PRACTICAL",
+            "status": "SCHEDULED",
+            "scheduledAt": "2026-01-12T08:00:00Z",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert not CourseExam.objects.filter(enrollment=enrollment).exists()
+
+
+def test_school_office_can_not_schedule_two_exams_for_the_same_student_at_the_same_minute():
+    """QA-WEB-063: the same student ended up with three exams at the exact
+    same minute, two of them a plain duplicate, because nothing checked one
+    exam's `scheduledAt` against another's on the same enrollment."""
+    manager = create_user("collision-manager@example.com")
+    student = create_user("collision-student@example.com")
+    school = create_school("OSK Kolizja Terminow")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+    )
+
+    client = authenticated_client(manager)
+
+    duplicate_response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "THEORY",
+            "status": "SCHEDULED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
+        },
+        format="json",
+    )
+    different_type_response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "PRACTICAL",
+            "status": "SCHEDULED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
+        },
+        format="json",
+    )
+
+    assert duplicate_response.status_code == 400
+    assert different_type_response.status_code == 400
+    assert CourseExam.objects.filter(enrollment=enrollment).count() == 1
+
+
+def test_a_cancelled_exam_does_not_block_a_new_one_at_the_same_minute():
+    """A cancelled slot freed the time back up, so re-booking a real exam at
+    that exact minute is the expected correction, not a collision."""
+    manager = create_user("cancelled-slot-manager@example.com")
+    student = create_user("cancelled-slot-student@example.com")
+    school = create_school("OSK Odwolany Termin")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.CANCELLED,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+    )
+
+    client = authenticated_client(manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "THEORY",
+            "status": "SCHEDULED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert (
+        CourseExam.objects.filter(enrollment=enrollment, status=CourseExamStatus.SCHEDULED).count()
+        == 1
+    )
+
+
+def test_editing_an_exam_can_keep_its_own_unchanged_scheduled_at():
+    """The conflict check must exclude the exam being edited from itself,
+    otherwise a plain resubmit of an unchanged term would collide with
+    itself and lock the exam out of unrelated edits."""
+    manager = create_user("self-conflict-manager@example.com")
+    student = create_user("self-conflict-student@example.com")
+    school = create_school("OSK Wlasny Termin")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+    )
+
+    client = authenticated_client(manager)
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "resultNote": "Bez zmiany terminu.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    exam.refresh_from_db()
+    assert exam.scheduled_at == datetime(2026, 6, 10, 9, 0, tzinfo=UTC)

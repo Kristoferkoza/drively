@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from ..models import (
@@ -170,6 +171,13 @@ class CourseExamWriteSerializer(serializers.Serializer):
             "Wybrany egzaminator nie jest aktywnym pracownikiem szkoły "
             "uprawnionym do zarządzania egzaminami."
         ),
+        "scheduled_before_course_start": (
+            "Termin egzaminu nie może być wcześniejszy niż data rozpoczęcia kursu."
+        ),
+        "scheduled_at_conflict": (
+            "Ten kursant ma już zaplanowany inny egzamin dokładnie na ten sam termin. "
+            "Zmień godzinę albo odwołaj wcześniejszy wpis."
+        ),
     }
 
     def validate(self, attrs):
@@ -260,6 +268,32 @@ class CourseExamWriteSerializer(serializers.Serializer):
         except CourseEnrollment.DoesNotExist:
             self.fail("school_mismatch")
 
+    def _validate_scheduled_at(self, enrollment, *, instance=None):
+        """QA-WEB-063: `scheduledAt` used to carry no rule at all, so a school
+        or a student could record an exam for a course day that had not
+        started yet, or two exams for the same person at the exact same
+        minute (a duplicate submission, or two different exam types the
+        office never noticed collide). Both symptoms trace back to this one
+        missing check.
+        """
+        if "scheduledAt" not in self.validated_data:
+            return
+        scheduled_at = self.validated_data["scheduledAt"]
+        if scheduled_at is None:
+            return
+
+        if timezone.localtime(scheduled_at).date() < enrollment.started_at:
+            self.fail("scheduled_before_course_start")
+
+        conflicting_exams = CourseExam.objects.filter(
+            enrollment=enrollment,
+            scheduled_at=scheduled_at,
+        ).exclude(status=CourseExamStatus.CANCELLED)
+        if instance is not None:
+            conflicting_exams = conflicting_exams.exclude(pk=instance.pk)
+        if conflicting_exams.exists():
+            self.fail("scheduled_at_conflict")
+
     def _resolve_examiner(self, school, *, instance=None):
         if "examinerUuid" not in self.validated_data:
             return None
@@ -311,6 +345,8 @@ class CourseExamWriteSerializer(serializers.Serializer):
         enrollment = self.get_enrollment(membership=membership, enrollment=enrollment)
         if membership is not None and enrollment.school_id != membership.school_id:
             self.fail("school_mismatch")
+
+        self._validate_scheduled_at(enrollment, instance=instance)
 
         payload = {
             "enrollment": enrollment,

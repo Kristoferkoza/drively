@@ -46,6 +46,17 @@ Egzamin ma zaplanowana date i godzine oraz status:
 - **niezdany**,
 - **anulowany**.
 
+Termin egzaminu podlega dwóm regułom, wspólnym dla egzaminu wewnętrznego i
+terminu WORD wpisywanego przez kursanta:
+
+- **nie wcześniej niż start kursu** - data egzaminu nie może wypaść przed
+  dniem rozpoczęcia kursu, do którego należy,
+- **bez kolizji** - dany kursant nie może mieć dwóch egzaminów na dokładnie tę
+  samą datę i godzinę; odwołany egzamin zwalnia swój termin.
+
+Obie reguły sprawdza zapis terminu, więc próba dodania albo edycji egzaminu z
+takim błędem kończy się odmową, zanim wpis trafi na listę.
+
 ## Wyniki
 
 Wynik zalezy od typu egzaminu:
