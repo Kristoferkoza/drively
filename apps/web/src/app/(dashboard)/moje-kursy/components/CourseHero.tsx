@@ -9,6 +9,7 @@ import type { PaymentStatus } from '@/lib/status/payments';
 
 import type { MyCourse } from '../lib/schemas';
 import { formatCourseTitle } from '../lib/utils';
+import { CourseClosureNote } from './CourseClosureNote';
 import { CourseProgressCard } from './CourseProgressCard';
 
 interface CourseHeroProps {
@@ -45,6 +46,7 @@ export const CourseHero = ({ course, paymentStatus }: CourseHeroProps) => (
                                 </span>
                             )}
                         </div>
+                        <CourseClosureNote course={course} />
                     </div>
                 </div>
 

@@ -192,6 +192,15 @@ const myCourseSchema = z.object({
     courseOfferUuid: z.uuid().nullable(),
     status: courseStatusSchema,
 
+    // QA-WEB-091: `status` alone can't tell a course the student finished
+    // apart from one the school interrupted, both read INACTIVE. These carry
+    // the same closure reason and date the school panel shows; blank/null on
+    // a course that never closed.
+    closedAt: dateTimeSchema.nullable(),
+    closureReason: z.string(),
+    closureReasonLabel: z.string(),
+    closureNote: z.string(),
+
     school: z.object({
         uuid: z.uuid(),
         name: z.string().min(1),

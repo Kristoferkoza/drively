@@ -4,6 +4,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
+    CourseClosureReason,
     CourseEnrollment,
     CourseExam,
     CourseExamKind,
@@ -17,6 +18,7 @@ from apps.schools.models import (
     SchoolCourseOffer,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.schools.services.course_closure import close_course_enrollment
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -130,6 +132,88 @@ def test_my_courses_include_payment_status_and_next_lesson():
     assert item["payment"]["status"] == "SUCCEEDED"
     assert item["nextLesson"]["uuid"] == str(lesson.uuid)
     assert item["nextLesson"]["schoolName"] == "OSK Moje Kursy"
+
+
+def test_my_courses_have_blank_closure_fields_while_active():
+    user = create_user("open-course-closure@example.com")
+    school = create_school()
+    CourseEnrollment.objects.create(
+        user=user,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = authenticated_client(user)
+
+    response = client.get("/api/v1/schools/my-courses/")
+
+    assert response.status_code == 200
+    item = response.data[0]
+    assert item["closedAt"] is None
+    assert item["closureReason"] == ""
+    assert item["closureReasonLabel"] == ""
+    assert item["closureNote"] == ""
+
+
+def test_my_courses_expose_the_closure_reason_the_school_recorded():
+    """QA-WEB-091: a course the school interrupted must not read like one the
+    student completed. The list and detail endpoints both carry the same
+    reason label and closure date the school panel already shows, so the two
+    cases are distinguishable and not just two enrollments sharing the
+    generic INACTIVE status.
+    """
+    student = create_user("closed-course-student@example.com")
+    manager = create_user("closed-course-manager@example.com")
+    school = create_school("OSK Zamknięte Kursy")
+    completed = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        status="ACTIVE",
+        started_at=date(2026, 1, 5),
+    )
+    interrupted = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="A",
+        status="ACTIVE",
+        started_at=date(2026, 1, 5),
+    )
+    close_course_enrollment(completed, reason=CourseClosureReason.COMPLETED, closed_by=manager)
+    close_course_enrollment(
+        interrupted,
+        reason=CourseClosureReason.INTERRUPTED,
+        closed_by=manager,
+        note="Kursant przestał przychodzić.",
+    )
+
+    client = authenticated_client(student)
+
+    list_response = client.get("/api/v1/schools/my-courses/")
+    assert list_response.status_code == 200
+    by_uuid = {item["uuid"]: item for item in list_response.data}
+    completed_item = by_uuid[str(completed.uuid)]
+    interrupted_item = by_uuid[str(interrupted.uuid)]
+
+    assert completed_item["closureReason"] == "COMPLETED"
+    assert completed_item["closureReasonLabel"] == "Szkolenie ukończone"
+    assert completed_item["closedAt"] is not None
+    assert completed_item["closureNote"] == ""
+
+    assert interrupted_item["closureReason"] == "INTERRUPTED"
+    assert interrupted_item["closureReasonLabel"] == "Szkolenie przerwane"
+    assert interrupted_item["closedAt"] is not None
+    assert interrupted_item["closureNote"] == "Kursant przestał przychodzić."
+
+    # The whole point of the card: the two closures must not read the same.
+    assert completed_item["closureReasonLabel"] != interrupted_item["closureReasonLabel"]
+
+    detail_response = client.get(f"/api/v1/schools/my-courses/{interrupted.uuid}/")
+    assert detail_response.status_code == 200
+    assert detail_response.data["closureReasonLabel"] == "Szkolenie przerwane"
+    assert detail_response.data["closureNote"] == "Kursant przestał przychodzić."
 
 
 def test_my_course_detail_is_limited_to_current_user():

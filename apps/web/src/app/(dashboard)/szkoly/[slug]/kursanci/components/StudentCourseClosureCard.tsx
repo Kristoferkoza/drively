@@ -188,6 +188,10 @@ export const StudentCourseClosureCard = ({
                             onChange={(event) => setNote(event.target.value)}
                             placeholder="Np. kursant zrezygnował po 10 godzinach."
                         />
+                        <p className="text-muted-foreground text-xs">
+                            Kursant zobaczy tę notatkę na swoim koncie, przy
+                            zamkniętym kursie.
+                        </p>
                     </div>
 
                     <AlertDialog>

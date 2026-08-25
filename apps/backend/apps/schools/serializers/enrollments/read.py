@@ -30,6 +30,16 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     startedAt = serializers.DateField(source="started_at")
     lastLessonAt = serializers.DateTimeField(source="last_lesson_at", allow_null=True)
     nextLessonAt = serializers.DateTimeField(source="next_lesson_at", allow_null=True)
+    # QA-WEB-091: the enrollment `status` collapses "completed" and
+    # "interrupted" into the same INACTIVE value, so a closed course needs its
+    # own reason exposed too, the same one the school panel already shows
+    # (StudentCourseClosureCard). `closureReasonLabel` reuses Django's choice
+    # display rather than duplicating the Polish label here, so it can never
+    # drift from what the school sees. Blank/null on a course that never closed.
+    closedAt = serializers.DateTimeField(source="closed_at", allow_null=True)
+    closureReason = serializers.CharField(source="closure_reason", allow_blank=True)
+    closureReasonLabel = serializers.CharField(source="get_closure_reason_display")
+    closureNote = serializers.CharField(source="closure_note", allow_blank=True)
     nextLesson = serializers.SerializerMethodField()
     school = serializers.SerializerMethodField()
     instructor = serializers.SerializerMethodField()
@@ -49,6 +59,10 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "courseOfferUuid",
             "courseVariantUuid",
             "status",
+            "closedAt",
+            "closureReason",
+            "closureReasonLabel",
+            "closureNote",
             "school",
             "instructor",
             "startedAt",

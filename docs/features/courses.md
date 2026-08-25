@@ -245,3 +245,10 @@ Kurs jest gotowy do zamkniecia, gdy kursant przejdzie caly cykl - ma komplet
 zaakceptowanych dokumentow, zrealizowane godziny praktyki, zaliczone egzaminy
 wewnetrzne i zdany egzamin WORD. Ukonczony kurs przestaje byc aktywny i zostaje w
 historii kursanta, obok ewentualnych wczesniejszych kursow na inne kategorie.
+
+Szkoła zamyka kurs z jednym z dwóch powodów: **szkolenie ukończone** albo
+**szkolenie przerwane** (patrz „Zakończenie kursu" w opisie panelu szkoły).
+Oba powody kończą kurs tym samym statusem, więc kursant widzi na liście
+**Moje kursy** i w szczegółach kursu ten sam powód i tę samą datę zamknięcia,
+które zapisała szkoła, zamiast musieć zgadywać po samym słowie „Zakończony",
+czy ukończył szkolenie, czy został z niego wypisany.

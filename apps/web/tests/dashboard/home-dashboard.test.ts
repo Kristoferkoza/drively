@@ -61,6 +61,10 @@ const makeCourse = (overrides: Partial<MyCourse> = {}): MyCourse => ({
     category: 'B',
     courseOfferUuid: null,
     status: 'ACTIVE',
+    closedAt: null,
+    closureReason: '',
+    closureReasonLabel: '',
+    closureNote: '',
     school: {
         uuid: '00000000-0000-0000-0000-000000000011',
         name: 'OSK Testowa',

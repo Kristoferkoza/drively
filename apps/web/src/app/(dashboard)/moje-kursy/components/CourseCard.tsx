@@ -29,6 +29,7 @@ import { getPaymentStatusLabel } from '@/lib/status/payments';
 
 import type { MyCourse } from '../lib/schemas';
 import { formatCourseTitle, formatLessonLabel } from '../lib/utils';
+import { CourseClosureNote } from './CourseClosureNote';
 import { CourseInfoStat } from './CourseInfoStat';
 import { CoursePracticeProgressRow } from './CoursePracticeProgressRow';
 import { CourseProgressRow } from './CourseProgressRow';
@@ -83,6 +84,8 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                             >
                                 {course.school.name}, {course.school.city}
                             </IconText>
+
+                            <CourseClosureNote course={course} />
                         </div>
                     </div>
 
