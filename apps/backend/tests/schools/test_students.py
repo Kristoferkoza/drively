@@ -4,6 +4,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
+    CourseClosureReason,
     CourseDocument,
     CourseDocumentStatus,
     CourseDocumentType,
@@ -617,6 +618,50 @@ def test_school_can_assign_instructor_to_student_course():
         == "Adam Instruktor"
     )
     assert response.data["instructorAssignmentHistory"][0]["changedByName"] == manager.email
+
+
+def test_school_cannot_assign_an_instructor_to_a_closed_course():
+    """QA-WEB-077: the register entry already snapshots the instructor at
+    closing, so reassigning one afterwards must not silently rewrite it."""
+    manager = create_user("students-assign-closed-manager@example.com")
+    instructor_user = create_user(
+        "students-assign-closed-instructor@example.com",
+        first_name="Ewa",
+        last_name="Instruktorka",
+    )
+    student = create_user("students-assign-closed-student@example.com")
+    school = create_school("OSK Zamkniety Kurs Instruktor")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        position="Instruktor",
+        categories=["B"],
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="INACTIVE",
+        started_at=date(2026, 1, 10),
+        closed_at=timezone.now(),
+        closure_reason=CourseClosureReason.COMPLETED,
+    )
+
+    client = authenticated_client(manager)
+
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/instructor/",
+        {"instructorUuid": str(instructor.user.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    enrollment.refresh_from_db()
+    assert enrollment.assigned_instructor is None
+    assert not CourseInstructorAssignmentHistory.objects.filter(enrollment=enrollment).exists()
 
 
 def test_school_can_track_instructor_change_and_unassignment_history():

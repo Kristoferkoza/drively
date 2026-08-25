@@ -5,6 +5,8 @@ from apps.schools.models import (
     CourseEnrollment,
     CourseOfferVariantType,
 )
+from apps.schools.presenters.users import get_user_display_name
+from apps.schools.services.training_register import current_ordinal
 
 from .offers import get_active_service_addon_selections
 from .time_helpers import demo_datetime_at
@@ -241,27 +243,14 @@ def create_demo_enrollments(
         first_aid_required=6,
         practice_done=30,
     )
-    # L26-KUR-03/DOC-08/LEX-04: a demo school with no closed course would show
-    # an empty training register and an empty pkt 4 report, the two documents
-    # that only exist once training ends. One recent closure lands inside the
-    # 14-day reporting window, one old one only reaches the register.
-    _close_enrollment(
-        passed_b_enrollment,
-        reason=CourseClosureReason.COMPLETED,
-        closed_at=demo_datetime_at(now, days_offset=-5, hour=12),
-        note="Szkolenie ukończone, kursant zdał egzamin państwowy.",
-    )
-    _close_enrollment(
-        student_a_enrollment,
-        reason=CourseClosureReason.INTERRUPTED,
-        closed_at=demo_datetime_at(now, days_offset=-300, hour=10),
-        note="Kursant zrezygnował po części teoretycznej.",
-    )
-
     # L26-FIN-02: paying in instalments is the norm, so the demo shows all three
     # states the office deals with, paid, upcoming and overdue.
     _add_demo_installments(paperwork_b_enrollment, now)
 
+    # Closing happens later, in `close_demo_enrollments`, once instructors are
+    # assigned (QA-WEB-077): a closed course now refuses a new assignment the
+    # same way the real product does, so the order here has to match how the
+    # school would actually reach this state.
     return {
         "student_b": student_b_enrollment,
         "student_a": student_a_enrollment,
@@ -273,13 +262,62 @@ def create_demo_enrollments(
     }
 
 
+def close_demo_enrollments(*, enrollments, now):
+    """Close the two demo courses that should already be done.
+
+    Runs after `create_demo_instructor_assignments` (QA-WEB-077): a closed
+    course refuses a new assignment the same way the real product does, so
+    the seed has to reach "assigned, then closed" in that order, the one a
+    school actually goes through, rather than the other way round.
+
+    L26-KUR-03/DOC-08/LEX-04: a demo school with no closed course would show
+    an empty training register and an empty pkt 4 report, the two documents
+    that only exist once training ends. One recent closure lands inside the
+    14-day reporting window, one old one only reaches the register.
+    """
+    _close_enrollment(
+        enrollments["passed_b"],
+        reason=CourseClosureReason.COMPLETED,
+        closed_at=demo_datetime_at(now, days_offset=-5, hour=12),
+        note="Szkolenie ukończone, kursant zdał egzamin państwowy.",
+    )
+    _close_enrollment(
+        enrollments["student_a"],
+        reason=CourseClosureReason.INTERRUPTED,
+        closed_at=demo_datetime_at(now, days_offset=-300, hour=10),
+        note="Kursant zrezygnował po części teoretycznej.",
+    )
+
+
 def _close_enrollment(enrollment, *, reason, closed_at, note):
-    """Close a demo enrollment the same way the panel does (L26-KUR-03)."""
+    """Close a demo enrollment the same way the panel does (L26-KUR-03).
+
+    Backdates `closed_at`, which `close_course_enrollment` never does, so this
+    duplicates the snapshot it takes rather than calling it (QA-WEB-077): the
+    ordinal, name, birth date and instructor all freeze here too, the same
+    columns the register would otherwise keep reading live.
+    """
+    instructor = enrollment.assigned_instructor
     enrollment.closed_at = closed_at
     enrollment.closure_reason = reason
     enrollment.closure_note = note
     enrollment.closed_theory_hours = enrollment.theory_done
     enrollment.closed_practice_hours = enrollment.practice_done
+    enrollment.closed_ordinal = current_ordinal(enrollment)
+    # Same guard as `close_course_enrollment`: an already-anonymised account
+    # already carries the real identity here, reading the (cleared) live
+    # account now would overwrite it.
+    if not enrollment.user.anonymized_at:
+        enrollment.student_name = get_user_display_name(enrollment.user)
+        enrollment.student_birth_date = enrollment.user.birth_date
+    enrollment.closed_instructor_name = (
+        f"{instructor.user.first_name} {instructor.user.last_name}".strip()
+        if instructor
+        else enrollment.instructor_name
+    )
+    enrollment.closed_instructor_record_number = (
+        instructor.instructor_record_number if instructor else ""
+    )
     enrollment.save(
         update_fields=[
             "closed_at",
@@ -287,6 +325,11 @@ def _close_enrollment(enrollment, *, reason, closed_at, note):
             "closure_note",
             "closed_theory_hours",
             "closed_practice_hours",
+            "closed_ordinal",
+            "student_name",
+            "student_birth_date",
+            "closed_instructor_name",
+            "closed_instructor_record_number",
         ]
     )
 

@@ -15,13 +15,16 @@ The ordinal counts within the year training started, in start-date order, the
 way a paper register runs one book per year. Numbering per year rather than per
 school keeps an entry's number the same whether the whole register or a single
 year is on screen; a number that moved with a filter would be no number at all.
+A closed entry's number is frozen the same way its hours are (QA-WEB-077):
+inserting an earlier-starting course afterwards may still renumber the courses
+still in progress, but it may not touch a book that is already written.
 
 Identification is the date of birth, not the PESEL: § 6 asks for the date, and
 the product has no reason to collect a national identity number it would then
 have to protect for ten years.
 """
 
-from ..models import CourseClosureReason
+from ..models import CourseClosureReason, CourseEnrollment
 from ..presenters.users import get_user_display_name
 from ..selectors.theory import get_theory_attendance_summary
 from .candidate_profile import read_for as read_candidate_profile
@@ -54,33 +57,67 @@ def _open_theory_hours(enrollment) -> int:
     return theory_hours if theory_total else enrollment.theory_done
 
 
+def current_ordinal(enrollment) -> int:
+    """Where this entry sits in its start year's sequence right now.
+
+    `close_course_enrollment` calls this once, to freeze the number a closing
+    entry holds at that moment (QA-WEB-077); `build_training_register` below
+    keeps recomputing the same rule live for whatever has not closed yet, so
+    both share this one definition of "position" rather than two that could
+    drift apart.
+    """
+    if enrollment.started_at is None:
+        return 0
+    siblings = list(
+        CourseEnrollment.objects.filter(
+            school_id=enrollment.school_id,
+            started_at__year=enrollment.started_at.year,
+        )
+        .order_by("started_at", "created_at", "id")
+        .values_list("id", flat=True)
+    )
+    return siblings.index(enrollment.id) + 1
+
+
 def _entry(enrollment, ordinal, entry_year):
     user = enrollment.user
     instructor = enrollment.assigned_instructor
     closed = enrollment.closed_at is not None
+    # A closed entry is the register entry the regulation asks for; nothing
+    # that happens to the account or the assignment afterwards may move it.
+    # Anonymisation freezes the same way even while a course is still open,
+    # because the account it would read no longer describes anybody.
+    frozen_identity = closed or user.anonymized_at
 
     return {
-        "ordinal": ordinal,
+        # The live count keeps every entry's position honest while it is still
+        # a preview; once closed, the position that was true at closing wins,
+        # regardless of what gets inserted into the year afterwards.
+        "ordinal": enrollment.closed_ordinal if closed else ordinal,
         # The year the ordinal counts within, so the table can show where one
         # book ends and the next begins instead of printing two rows numbered 1.
         "registerYear": entry_year,
         "enrollmentUuid": enrollment.uuid,
-        # An anonymised account no longer describes the trainee, so the copy
-        # taken at erasure carries the entry the regulation asks for.
-        "fullName": (
-            enrollment.student_name if user.anonymized_at else get_user_display_name(user)
-        ),
-        "birthDate": (enrollment.student_birth_date if user.anonymized_at else user.birth_date),
+        "fullName": (enrollment.student_name if frozen_identity else get_user_display_name(user)),
+        "birthDate": (enrollment.student_birth_date if frozen_identity else user.birth_date),
         "pkkNumber": _pkk_number(enrollment),
         "category": enrollment.category,
         "courseLabel": enrollment.course_label,
         "startedAt": enrollment.started_at,
         "instructorName": (
-            f"{instructor.user.first_name} {instructor.user.last_name}".strip()
-            if instructor
-            else enrollment.instructor_name
+            enrollment.closed_instructor_name
+            if closed
+            else (
+                f"{instructor.user.first_name} {instructor.user.last_name}".strip()
+                if instructor
+                else enrollment.instructor_name
+            )
         ),
-        "instructorRecordNumber": (instructor.instructor_record_number if instructor else ""),
+        "instructorRecordNumber": (
+            enrollment.closed_instructor_record_number
+            if closed
+            else (instructor.instructor_record_number if instructor else "")
+        ),
         # Closed courses report the snapshot the register is meant to carry;
         # open ones report where the course stands today and are marked as such,
         # so nobody reads a running total as a final entry.

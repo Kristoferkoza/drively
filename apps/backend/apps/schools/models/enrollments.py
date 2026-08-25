@@ -105,11 +105,12 @@ class CourseEnrollment(models.Model):
     assigned_instructor_at = models.DateTimeField(null=True, blank=True)
     instructor_assignment_note = models.CharField(max_length=255, blank=True)
     instructor_name = models.CharField(max_length=255, blank=True)
-    # Filled when the trainee's account is anonymised. The training register is a
-    # document the regulation makes the school keep, and it reads the name and
-    # the birth date off the account, so without a copy here the erasure would
-    # empty a book that may not lose its entries. Same reason as the instructor
-    # snapshot above.
+    # Filled at closing (QA-WEB-077) and at anonymisation, whichever comes
+    # first. The training register is a document the regulation makes the
+    # school keep, and it reads the name and the birth date off the account, so
+    # without a copy here the erasure would empty a book that may not lose its
+    # entries, and a closed entry would keep following a name the trainee later
+    # changed. Same reason as the instructor snapshot below.
     student_name = models.CharField(max_length=255, blank=True)
     student_birth_date = models.DateField(null=True, blank=True)
     instructor_phone = models.CharField(max_length=32, blank=True)
@@ -175,6 +176,18 @@ class CourseEnrollment(models.Model):
     closed_practice_hours = models.DecimalField(
         max_digits=6, decimal_places=2, null=True, blank=True
     )
+    # QA-WEB-077: the register entry is more than its hours. The ordinal used to
+    # be recomputed from the live sort order on every read, so a course entered
+    # into the register with an earlier start date renumbered every closed entry
+    # after it; the instructor name and record number were read straight off the
+    # live assignment, so reassigning an instructor on a closed course rewrote a
+    # book that is supposed to be done. All three freeze at closing, the same way
+    # the hours above already do. `student_name`/`student_birth_date` already
+    # exist for this exact purpose (previously written only at anonymisation) and
+    # are reused here rather than duplicated.
+    closed_ordinal = models.PositiveIntegerField(null=True, blank=True)
+    closed_instructor_name = models.CharField(max_length=255, blank=True)
+    closed_instructor_record_number = models.CharField(max_length=64, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

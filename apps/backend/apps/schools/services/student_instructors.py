@@ -13,6 +13,7 @@ from ..models import (
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 from ..selectors.staff_counts import with_active_students_count
+from .course_closure import assert_enrollment_open
 from .instructor_notifications import notify_about_course_instructor_assignment
 
 
@@ -110,7 +111,13 @@ def create_assignment_history_entry(
 
 @transaction.atomic
 def assign_course_instructor(enrollment, *, instructor, note: str = "", changed_by=None):
-    """Persist actual instructor assignment chosen by the school."""
+    """Persist actual instructor assignment chosen by the school.
+
+    QA-WEB-077: a closed course's register entry already snapshots its
+    instructor; reassigning one afterwards used to succeed and quietly change
+    what the register printed for a course that had already ended.
+    """
+    assert_enrollment_open(enrollment)
 
     previous_instructor = enrollment.assigned_instructor
     previous_note = enrollment.instructor_assignment_note

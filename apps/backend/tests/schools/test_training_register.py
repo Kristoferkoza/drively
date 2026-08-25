@@ -28,6 +28,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from apps.schools.services.course_closure import close_course_enrollment
 from apps.schools.services.training_register import _pkk_number
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -124,6 +125,7 @@ def test_a_closed_course_reports_the_snapshot_not_the_live_counters():
         closure_reason=CourseClosureReason.INTERRUPTED,
         closed_theory_hours=20,
         closed_practice_hours=Decimal("14.00"),
+        closed_ordinal=1,
     )
     # The counters keep moving after closing; the entry must not follow them.
     enrollment.theory_done = 30
@@ -143,6 +145,79 @@ def test_a_closed_course_reports_the_snapshot_not_the_live_counters():
         "closedCount": 1,
         "openCount": 0,
     }
+
+
+def test_closing_freezes_the_ordinal_name_and_instructor_the_register_prints():
+    """QA-WEB-077: the register is the document the regulation asks for, so a
+    closed entry may not keep following the account, the assignment or later
+    insertions the way the live counters used to."""
+    school = create_school("OSK Ewidencja Zamrozony Wpis")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    instructor = _staff(
+        school,
+        "instructor",
+        INSTRUCTOR_WORK_PERMISSIONS,
+        first_name="Jan",
+        last_name="Instruktor",
+    )
+    instructor.instructor_record_number = "EWI-0001"
+    instructor.save(update_fields=["instructor_record_number"])
+    other_instructor = _staff(
+        school,
+        "instructor2",
+        INSTRUCTOR_WORK_PERMISSIONS,
+        first_name="Bogdan",
+        last_name="Zastepca",
+    )
+    other_instructor.instructor_record_number = "EWI-0002"
+    other_instructor.save(update_fields=["instructor_record_number"])
+    enrollment = _enrollment(school, "frozen", started_at=date(2026, 3, 1), instructor=instructor)
+
+    close_course_enrollment(
+        enrollment, reason=CourseClosureReason.COMPLETED, closed_by=manager.user
+    )
+
+    entry = _client(manager).get(REGISTER_URL.format(uuid=school.uuid)).data["entries"][0]
+    assert entry["ordinal"] == 1
+    assert entry["fullName"] == "Anna Kursantka frozen"
+    assert entry["instructorName"] == "Jan Instruktor"
+    assert entry["instructorRecordNumber"] == "EWI-0001"
+
+    # The account renames itself and, bypassing the guard entirely, the row
+    # is repointed at a different instructor - neither may move a book that
+    # is already written.
+    enrollment.user.first_name = "Anna"
+    enrollment.user.last_name = "Po Slubie"
+    enrollment.user.save(update_fields=["first_name", "last_name"])
+    enrollment.assigned_instructor = other_instructor
+    enrollment.save(update_fields=["assigned_instructor"])
+
+    entry = _client(manager).get(REGISTER_URL.format(uuid=school.uuid)).data["entries"][0]
+    assert entry["ordinal"] == 1
+    assert entry["fullName"] == "Anna Kursantka frozen"
+    assert entry["instructorName"] == "Jan Instruktor"
+    assert entry["instructorRecordNumber"] == "EWI-0001"
+
+
+def test_a_closed_courses_ordinal_does_not_move_when_an_earlier_course_is_added_later():
+    """QA-WEB-077: `Lp. 1` printed today has to stay `Lp. 1` on a re-print,
+    even once a course that started earlier is entered afterwards."""
+    school = create_school("OSK Ewidencja Numer Po Zamknieciu")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    closed = _enrollment(school, "closed-first", started_at=date(2026, 8, 17))
+
+    close_course_enrollment(closed, reason=CourseClosureReason.COMPLETED, closed_by=manager.user)
+    first_read = _client(manager).get(REGISTER_URL.format(uuid=school.uuid)).data["entries"]
+    assert [e["ordinal"] for e in first_read] == [1]
+
+    # Entered afterwards with an earlier start date - the kind of backdated
+    # row a roster import produces (roster_import.py).
+    _enrollment(school, "earlier-later", started_at=date(2026, 7, 1))
+
+    second_read = _client(manager).get(REGISTER_URL.format(uuid=school.uuid)).data["entries"]
+    closed_entry = next(e for e in second_read if e["enrollmentUuid"] == str(closed.uuid))
+    assert closed_entry["ordinal"] == 1
+    assert closed_entry["isClosed"] is True
 
 
 def test_an_open_course_reports_the_attendance_register_not_the_dead_counter():

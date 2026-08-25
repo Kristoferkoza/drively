@@ -16,6 +16,7 @@ from apps.schools.models import (
     CourseEnrollmentStatus,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
+from apps.users.services.anonymization import anonymize_user
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -81,6 +82,75 @@ def test_the_manager_closes_a_finished_course_and_the_hours_are_snapshotted():
     assert enrollment.closed_theory_hours == 28
     assert enrollment.closed_practice_hours == Decimal("30.00")
     assert enrollment.status == CourseEnrollmentStatus.INACTIVE
+
+
+def test_closing_snapshots_the_ordinal_name_and_instructor_too():
+    """QA-WEB-077: not only the hours freeze at closing, so does the rest of
+    what the register prints for the entry."""
+    school = create_school("OSK Zamkniecie Migawka")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    instructor = _staff(school, "instructor", MANAGER_WORK_PERMISSIONS)
+    instructor.instructor_record_number = "EWI-1234"
+    instructor.save(update_fields=["instructor_record_number"])
+    enrollment = _enrollment(school, instructor=instructor)
+
+    response = _client(manager).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "COMPLETED"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment.refresh_from_db()
+    assert enrollment.closed_ordinal == 1
+    assert enrollment.student_name == "Kursant"
+    assert enrollment.student_birth_date == enrollment.user.birth_date
+    assert enrollment.closed_instructor_name == (
+        f"{instructor.user.first_name} {instructor.user.last_name}".strip()
+    )
+    assert enrollment.closed_instructor_record_number == "EWI-1234"
+
+
+def test_closing_leaves_an_already_anonymised_identity_untouched():
+    """QA-WEB-077 regression: closing must not overwrite the one copy of the
+    name and birth date that erasure left on the enrollment with the live
+    account it deliberately cleared."""
+    school = create_school("OSK Zamkniecie Po Anonimizacji")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    student = create_user(
+        "closure-student-anon@example.com",
+        first_name="Ola",
+        last_name="Kursantka",
+        birth_date=date(2000, 3, 12),
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status=CourseEnrollmentStatus.ACTIVE,
+        started_at=date(2026, 1, 10),
+        theory_done=28,
+        theory_required=30,
+        practice_done=Decimal("30.00"),
+        practice_required=Decimal("30.00"),
+    )
+
+    anonymize_user(student)
+    enrollment.refresh_from_db()
+    assert enrollment.student_name == "Ola Kursantka"
+    assert enrollment.student_birth_date == date(2000, 3, 12)
+
+    response = _client(manager).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "COMPLETED"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment.refresh_from_db()
+    assert enrollment.student_name == "Ola Kursantka"
+    assert enrollment.student_birth_date == date(2000, 3, 12)
 
 
 def test_an_interrupted_course_is_closed_the_same_way():

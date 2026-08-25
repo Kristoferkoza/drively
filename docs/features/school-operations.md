@@ -151,13 +151,17 @@ numer PKK, zakres szkolenia, date rozpoczecia, instruktora wraz z jego numerem
 ewidencyjnym, liczbe zrealizowanych godzin oraz date i powod zakonczenia.
 
 Ksiazka **nie jest osobna tabela do wypelniania** - wynika z danych, ktore
-szkola juz prowadzi. Kurs zamkniety pokazuje godziny z chwili zamkniecia (§ 17),
-a kurs w toku pokazuje stan biezacy i jest tak oznaczony, zeby nikt nie odczytal
-biezacego licznika jako wpisu koncowego.
+szkola juz prowadzi. Kurs zamkniety pokazuje godziny, numer porzadkowy, dane
+kursanta i instruktora z chwili zamkniecia (§ 17) - zamkniety wpis juz sie nie
+zmienia, nawet gdy kursant zmieni potem nazwisko na koncie albo do kursu
+zostanie przypisany inny instruktor. Kurs w toku pokazuje stan biezacy i jest
+tak oznaczony, zeby nikt nie odczytal biezacego licznika jako wpisu koncowego.
 
 Numeracja biegnie **w obrebie rocznika rozpoczecia**, tak jak w papierowej
 ksiazce prowadzonej rocznikami. Numer wpisu nie zmienia sie po przelaczeniu
-widoku na pojedynczy rocznik.
+widoku na pojedynczy rocznik ani, dla wpisu zamknietego, w czasie - kolejny,
+wczesniej rozpoczety zapis w tym samym roczniku przesuwa tylko numery kursow
+wciaz w toku.
 
 Tozsamosc kursanta identyfikuje **data urodzenia, nie PESEL** - § 6 pyta o date,
 a produkt nie zbiera numeru, ktory musialby potem chronic przez dziesiec lat.

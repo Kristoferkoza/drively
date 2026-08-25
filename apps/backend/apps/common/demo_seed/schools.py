@@ -34,7 +34,7 @@ from .constants import (
     PRICING_CLERK_USER_EMAIL,
 )
 from .documents import create_demo_readiness
-from .enrollments import create_demo_enrollments
+from .enrollments import close_demo_enrollments, create_demo_enrollments
 from .exams import create_demo_course_exams
 from .lessons import create_demo_lessons
 from .notifications import (
@@ -175,6 +175,7 @@ def create_demo_school_data(
         memberships=memberships,
         changed_by=manager,
     )
+    close_demo_enrollments(enrollments=enrollments, now=now)
     create_demo_instructor_assignment_proposals(
         enrollments=enrollments,
         memberships=memberships,
@@ -297,8 +298,16 @@ def create_demo_instructor_assignments(*, enrollments, memberships, changed_by):
     }
 
     for enrollment_key, (instructor, note) in assignments.items():
+        enrollment = enrollments[enrollment_key]
+        # A re-seed reaches this with `passed_b`/`student_a` already closed
+        # from the previous run (`close_demo_enrollments`); the assignment
+        # they already carry is exactly the snapshot the closed register
+        # entry is supposed to keep, so QA-WEB-077's guard rightly refuses a
+        # repeat here, and there is nothing left to update.
+        if enrollment.closed_at is not None:
+            continue
         assign_course_instructor(
-            enrollments[enrollment_key],
+            enrollment,
             instructor=instructor,
             note=note,
             changed_by=changed_by,
