@@ -70,7 +70,13 @@ Strona główna strefy odpowiada na jedno pytanie i układa się w jedną kolumn
   szkołę i status PKK czytany z danych kursu, nie zgadywany z etapu.
 - **Teraz** to maksymalnie trzy rzeczy, które możesz domknąć sam: brakujący albo
   odesłany dokument, propozycja instruktora, termin jazdy do potwierdzenia.
-  Każda ma jeden przycisk wykonujący ruch.
+  Każda ma jeden przycisk wykonujący ruch. Panel wybiera jeden kurs do pokazania
+  nawet wtedy, gdy żaden nie jest aktywny (żeby nagłówek miał o czym mówić), ale
+  kurs zamknięty (zakończony albo przerwany szkoleniowo) nigdy nie generuje
+  pozycji w „Teraz": szkoła nie zapisze do WORD kogoś, kogo już wypisała, więc
+  żądanie dokumentu byłoby fałszywe. Ta sama zasada dotyczy listy „Moje kursy":
+  zdanie „masz aktywny kurs" pada tylko wtedy, gdy któryś kurs faktycznie ma
+  status aktywny.
 - **Czekasz na** nazywa instytucję trzymającą sprawę (szkoła, wydział
   komunikacji, WORD), mówi od kiedy trwa, ile zwykle trwa i od kiedy wypada
   zapytać.

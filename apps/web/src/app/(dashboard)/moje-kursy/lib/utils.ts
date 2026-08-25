@@ -1,6 +1,7 @@
 import { formatDateTime } from '@/lib/formatters/date';
 import { calculatePercent, clampPercent } from '@/lib/formatters/number';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
+import { isActiveCourseStatus } from '@/lib/status/courses';
 
 import { COURSE_STATUS_ORDER } from './constants';
 import type { MyCourse, PracticeProgress } from './schemas';
@@ -13,6 +14,17 @@ export const sortMyCourses = (courses: MyCourse[]): MyCourse[] =>
 
         return b.startedAt.getTime() - a.startedAt.getTime();
     });
+
+/**
+ * Whether the account has at least one course that is actually still running.
+ *
+ * QA-WEB-090: the "you have an active course" banner used to fire off
+ * `courses.length > 0`, so a school that closed the only course (completed or
+ * interrupted) kept hearing they had an active one with just no ride booked
+ * yet, which is false the moment the school closes the enrolment.
+ */
+export const hasActiveCourse = (courses: MyCourse[]): boolean =>
+    courses.some((course) => isActiveCourseStatus(course.status));
 
 /** Only the day is read off the lesson, so anything carrying a date fits. */
 export const toLessonDateTime = (

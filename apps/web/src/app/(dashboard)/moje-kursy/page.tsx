@@ -10,7 +10,11 @@ import { myCourseRoutes } from '@/lib/routes';
 import { CourseList } from './components/CourseList';
 import { NextLessonBanner } from './components/NextLessonBanner';
 import { getMyCourses } from './lib/api';
-import { findNearestLessonCourse, toLessonDateTime } from './lib/utils';
+import {
+    findNearestLessonCourse,
+    hasActiveCourse,
+    toLessonDateTime,
+} from './lib/utils';
 
 export const metadata: Metadata = {
     title: 'Moje kursy',
@@ -57,7 +61,7 @@ const MyCoursesPage = async () => {
                     )}
                     instructorFullName={nextLesson.instructorName}
                 />
-            ) : courses.length > 0 ? (
+            ) : hasActiveCourse(courses) ? (
                 <EmptyState
                     title="Brak zaplanowanych jazd"
                     description="Masz aktywny kurs, ale nie masz jeszcze zaplanowanej najbliższej jazdy."

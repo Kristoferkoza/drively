@@ -4,6 +4,7 @@ import type {
     CourseReadiness,
 } from '@/lib/course-readiness/schemas';
 import { myCourseRoutes } from '@/lib/routes';
+import { isActiveCourseStatus } from '@/lib/status/courses';
 
 /**
  * What the learner can do right now, and only that.
@@ -78,7 +79,12 @@ export const getDriverZoneMoves = ({
     course,
     now,
 }: DriverZoneMovesInput): DriverZoneMove[] => {
-    if (!course) return [];
+    // QA-WEB-090: the panel falls back to the most recent closed course when
+    // the learner has no active one (so the header still has something to
+    // say), but a closed course is not a source of tasks: the school cannot
+    // act on a document for an enrolment it already ended, so nudging the
+    // learner to supply one is a false "you must do this" claim.
+    if (!course || !isActiveCourseStatus(course.status)) return [];
 
     const moves: DriverZoneMove[] = [];
     const formalitiesHref = myCourseRoutes.detailsFormalities.format({

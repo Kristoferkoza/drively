@@ -42,6 +42,7 @@ const lesson = (fields: {
 const course = (overrides: Partial<MyCourse> = {}): MyCourse =>
     ({
         uuid: '22222222-2222-4222-8222-222222222222',
+        status: 'ACTIVE',
         instructorAssignmentProposals: [],
         nextLesson: null,
         ...overrides,
@@ -53,6 +54,29 @@ describe('getDriverZoneMoves', () => {
             getDriverZoneMoves({ readiness: null, course: null, now: NOW }),
             [],
         );
+    });
+
+    // QA-WEB-090: the panel picks the most recently closed course when
+    // nothing is active, so it still has something to show, but that course
+    // is not a source of tasks.
+    it('has nothing to say once the picked course is closed', () => {
+        const moves = getDriverZoneMoves({
+            readiness: readiness([document()]),
+            course: course({ status: 'INACTIVE' }),
+            now: NOW,
+        });
+
+        assert.deepEqual(moves, []);
+    });
+
+    it('has nothing to say for a suspended course either', () => {
+        const moves = getDriverZoneMoves({
+            readiness: readiness([document()]),
+            course: course({ status: 'SUSPENDED' }),
+            now: NOW,
+        });
+
+        assert.deepEqual(moves, []);
     });
 
     it('stays silent when every required document is in', () => {
