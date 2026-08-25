@@ -66,3 +66,12 @@ Przy planowaniu jazdy szkoła przypisuje do niej konkretny pojazd - tylko spośr
 aktywnych i pasujących do kategorii kursu. Jeśli dla danej kategorii nie ma
 żadnego aktywnego pojazdu, jazdy nie można zaplanować. Kursant rezerwujący wolny
 termin online widzi, jakim autem odbędzie się jazda.
+
+Status pozostaje jedyną twardą bramką planowania - pojazd aktywny z
+przeterminowanym przeglądem albo OC nadal da się wybrać w oknie planowania.
+Lista pojazdów oznacza taką pozycję wprost, a po jej wybraniu okno pokazuje
+ostrzeżenie z nazwaną datą, której dotyczy przeterminowanie, zamiast milczeć i
+zostawiać tę informację wyłącznie na zakładce Serwis. Rezerwacja kursanta
+online i podgląd wolnych terminów nigdy same z siebie nie przydzielą takiego
+pojazdu - jeśli to jedyne auto w danej kategorii, termin po prostu nie pojawia
+się jako wolny, bo tam nie ma komu pokazać ostrzeżenia.

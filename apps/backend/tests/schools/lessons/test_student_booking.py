@@ -28,7 +28,7 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 
-def _create_student_booking_fixture(**enrollment_kwargs):
+def _create_student_booking_fixture(*, vehicle_kwargs=None, **enrollment_kwargs):
     student = create_user(
         "student-booking@example.com",
         first_name="Julia",
@@ -54,7 +54,7 @@ def _create_student_booking_fixture(**enrollment_kwargs):
         start=time(9, 0),
         end=time(14, 0),
     )
-    vehicle = create_vehicle(school, category)
+    vehicle = create_vehicle(school, category, **(vehicle_kwargs or {}))
     enrollment_defaults = {
         "user": student,
         "school": school,
@@ -251,6 +251,56 @@ def test_my_course_lesson_booking_requires_assigned_instructor():
 
     assert response.status_code == 400
     assert "przypisać instruktora" in str(response.data)
+
+
+def test_my_course_available_slots_exclude_vehicle_past_inspection():
+    """QA-WEB-070: the student never sees a vehicle picker, so a vehicle past
+    its inspection date must never be the one silently offered here, unlike
+    the office's own scheduling dialog, there is nowhere to put a warning."""
+    today = timezone.localdate()
+    student, _school, enrollment, _instructor, _vehicle, _category, _bookable_slot = (
+        _create_student_booking_fixture(
+            vehicle_kwargs={"inspection_valid_until": today - timedelta(days=1)},
+        )
+    )
+    starts_at = get_next_available_lesson_start(days_ahead=2)
+
+    client = authenticated_client(student)
+    response = client.get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
+        {
+            "dateFrom": starts_at.date().isoformat(),
+            "dateTo": starts_at.date().isoformat(),
+            "durationMinutes": 90,
+            "stepMinutes": 30,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.data["days"][0]["slots"] == []
+
+
+def test_my_course_lesson_reservation_rejects_when_only_vehicle_past_oc():
+    """QA-WEB-070: same rule for the actual reservation, not just the
+    preview, an expired-OC vehicle is excluded from the candidates instead
+    of being silently assigned, so with no other vehicle the booking fails
+    the same clean way it already does for a genuinely double-booked one."""
+    today = timezone.localdate()
+    student, _school, enrollment, _instructor, _vehicle, _category, bookable_slot = (
+        _create_student_booking_fixture(
+            vehicle_kwargs={"insurance_valid_until": today - timedelta(days=1)},
+        )
+    )
+
+    client = authenticated_client(student)
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/",
+        {"bookableSlotUuid": str(bookable_slot.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "Brak wolnego pojazdu" in str(response.data)
 
 
 def test_my_course_lesson_reservation_respects_course_practice_capacity():

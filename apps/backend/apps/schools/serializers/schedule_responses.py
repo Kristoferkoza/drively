@@ -44,6 +44,13 @@ class LessonVehicleOptionSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
     name = serializers.CharField()
     category = serializers.CharField()
+    # QA-WEB-070: the office picks a vehicle from this list, so an expired
+    # inspection or OC insurance has to be visible here, not only on the
+    # separate Serwis tab.
+    inspectionValidUntil = serializers.DateField(allow_null=True)
+    inspectionExpired = serializers.BooleanField()
+    insuranceValidUntil = serializers.DateField(allow_null=True)
+    insuranceExpired = serializers.BooleanField()
 
 
 class SchoolLessonOptionsSerializer(serializers.Serializer):

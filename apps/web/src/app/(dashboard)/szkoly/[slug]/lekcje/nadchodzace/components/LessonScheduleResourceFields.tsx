@@ -1,5 +1,7 @@
 import type { UseFormReturn } from 'react-hook-form';
+import { useWatch } from 'react-hook-form';
 
+import { NoticeBox } from '@/components/NoticeBox';
 import { SearchableSelectFormField } from '@/components/form-fields';
 
 import type { LicenseCategoryCode } from '@/lib/category';
@@ -16,6 +18,7 @@ import { LessonScheduleReadOnlyField } from './LessonScheduleReadOnlyField';
 import {
     getLessonInstructorSelectOptions,
     getLessonVehicleSelectOptions,
+    getVehicleComplianceWarning,
 } from './lesson-schedule-options';
 
 type LessonScheduleForm = UseFormReturn<
@@ -49,6 +52,19 @@ export const LessonScheduleResourceFields = ({
     const hasMatchingVehicle = vehicleOptions.length > 0;
     const lockedInstructorSupportsCategory =
         lockedInstructor?.categories.includes(selectedCategory) ?? false;
+
+    const selectedVehicleUuid = useWatch({
+        control: form.control,
+        name: 'vehicleUuid',
+    });
+    const selectedVehicle = vehicleOptions.find(
+        (vehicle) => vehicle.uuid === selectedVehicleUuid,
+    );
+    // QA-WEB-070: named right where the pick happens, not only two clicks
+    // away on the Serwis tab, and it stays visible while the rest of the
+    // form (the date and time fields below) is filled in.
+    const vehicleComplianceWarning =
+        getVehicleComplianceWarning(selectedVehicle);
 
     return (
         <>
@@ -115,6 +131,16 @@ export const LessonScheduleResourceFields = ({
                         : undefined
                 }
             />
+
+            {vehicleComplianceWarning && (
+                <NoticeBox
+                    variant="alert"
+                    size="sm"
+                    className="sm:col-span-2"
+                    title={vehicleComplianceWarning.title}
+                    description={vehicleComplianceWarning.description}
+                />
+            )}
         </>
     );
 };

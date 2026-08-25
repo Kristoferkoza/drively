@@ -1,4 +1,5 @@
 from django.db.models import Count, Q
+from django.utils import timezone
 
 from ..models import DrivingLessonStatus, SchoolVehicle, SchoolVehicleStatus
 from .branch_scope import get_requested_branch_uuid
@@ -21,6 +22,22 @@ def get_school_vehicle_queryset(school):
             ),
         )
         .order_by("license_category__display_order", "brand", "model")
+    )
+
+
+def exclude_vehicles_with_expired_documents(queryset):
+    """Drop a vehicle whose mandatory inspection or OC insurance has lapsed.
+
+    QA-WEB-070: the two callers of this helper (the student's own booking and
+    the available-slots preview behind it) never show the person a vehicle
+    picker, so there is nowhere to put a warning, silently handing out a
+    vehicle nobody may legally drive is simply not an option there. A null
+    date means the school never tracked it, not that it is expired, so that
+    vehicle stays eligible (same rule as ``SchoolVehicle.is_inspection_expired``).
+    """
+    today = timezone.localdate()
+    return queryset.exclude(
+        Q(inspection_valid_until__lt=today) | Q(insurance_valid_until__lt=today)
     )
 
 

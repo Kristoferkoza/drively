@@ -54,6 +54,10 @@ const options: LessonSchedulingOptions = {
             uuid: '00000000-0000-4000-8000-000000000201',
             name: 'Toyota Yaris',
             category: 'B',
+            inspectionValidUntil: null,
+            inspectionExpired: false,
+            insuranceValidUntil: null,
+            insuranceExpired: false,
         },
     ],
 };

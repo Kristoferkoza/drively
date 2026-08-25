@@ -1,11 +1,31 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getLessonSourceSelectOptions } from '@/app/(dashboard)/szkoly/[slug]/lekcje/nadchodzace/components/lesson-schedule-options';
+import {
+    getLessonSourceSelectOptions,
+    getLessonVehicleSelectOptions,
+    getVehicleComplianceWarning,
+} from '@/app/(dashboard)/szkoly/[slug]/lekcje/nadchodzace/components/lesson-schedule-options';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 const studentUuid = '00000000-0000-4000-8000-000000000101';
 const balanceUuid = '00000000-0000-4000-8000-000000000301';
+const vehicleUuid = '00000000-0000-4000-8000-000000000401';
+
+type LessonVehicleOption = LessonSchedulingOptions['vehicles'][number];
+
+const buildVehicle = (
+    overrides: Partial<LessonVehicleOption> = {},
+): LessonVehicleOption => ({
+    uuid: vehicleUuid,
+    name: 'Kia Rio',
+    category: 'B',
+    inspectionValidUntil: null,
+    inspectionExpired: false,
+    insuranceValidUntil: null,
+    insuranceExpired: false,
+    ...overrides,
+});
 
 // `formatMoney` renders the space before "zł" as a non-breaking space; the
 // exact character is an ICU formatting detail, not part of what this test
@@ -83,5 +103,59 @@ describe('getLessonSourceSelectOptions', () => {
         );
 
         assert.equal(options[0]?.label, 'Saldo · Piotr Kursant · 2 godz.');
+    });
+});
+
+describe('getLessonVehicleSelectOptions', () => {
+    it('marks a vehicle past its inspection or OC date (QA-WEB-070)', () => {
+        const [option] = getLessonVehicleSelectOptions([
+            buildVehicle({ inspectionExpired: true }),
+        ]);
+
+        assert.equal(option?.label, 'Kia Rio · kat. B · Po terminie');
+    });
+
+    it('leaves an in-order vehicle label untouched', () => {
+        const [option] = getLessonVehicleSelectOptions([buildVehicle()]);
+
+        assert.equal(option?.label, 'Kia Rio · kat. B');
+    });
+});
+
+describe('getVehicleComplianceWarning', () => {
+    it('returns null for an undefined selection', () => {
+        assert.equal(getVehicleComplianceWarning(undefined), null);
+    });
+
+    it('returns null for a vehicle in order', () => {
+        assert.equal(getVehicleComplianceWarning(buildVehicle()), null);
+    });
+
+    it('names the expired inspection date (QA-WEB-070)', () => {
+        const warning = getVehicleComplianceWarning(
+            buildVehicle({
+                inspectionExpired: true,
+                inspectionValidUntil: '2026-08-10',
+            }),
+        );
+
+        assert.equal(warning?.title, 'Wybrany pojazd jest po terminie');
+        assert.match(warning?.description ?? '', /przegląd do 10\.08\.2026/);
+    });
+
+    it('names both dates when inspection and OC are both expired', () => {
+        const warning = getVehicleComplianceWarning(
+            buildVehicle({
+                inspectionExpired: true,
+                inspectionValidUntil: '2026-08-10',
+                insuranceExpired: true,
+                insuranceValidUntil: '2026-08-18',
+            }),
+        );
+
+        assert.match(
+            warning?.description ?? '',
+            /przegląd do 10\.08\.2026, OC do 18\.08\.2026/,
+        );
     });
 });

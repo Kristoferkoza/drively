@@ -1,4 +1,5 @@
 import type { LicenseCategoryCode } from '@/lib/category';
+import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
@@ -56,10 +57,50 @@ export const getLessonInstructorSelectOptions = (
         label: instructor.name,
     }));
 
+// QA-WEB-070: an expired inspection or OC marks the option itself, the same
+// way an overdue instalment marks a student option above, instead of staying
+// on the separate Serwis tab two clicks away from this picker.
+const getVehicleSelectLabel = (vehicle: LessonVehicleOption) => {
+    const base = `${vehicle.name} · kat. ${vehicle.category}`;
+    return vehicle.inspectionExpired || vehicle.insuranceExpired
+        ? `${base} · Po terminie`
+        : base;
+};
+
 export const getLessonVehicleSelectOptions = (
     vehicles: LessonVehicleOption[],
 ) =>
     vehicles.map((vehicle) => ({
         value: vehicle.uuid,
-        label: `${vehicle.name} · kat. ${vehicle.category}`,
+        label: getVehicleSelectLabel(vehicle),
     }));
+
+export interface VehicleComplianceWarning {
+    title: string;
+    description: string;
+}
+
+/**
+ * The date-named warning shown once a non-compliant vehicle is selected
+ * (QA-WEB-070). Returns null for a vehicle in order, so the caller can render
+ * it unconditionally without an extra guard.
+ */
+export const getVehicleComplianceWarning = (
+    vehicle: LessonVehicleOption | undefined,
+): VehicleComplianceWarning | null => {
+    if (!vehicle) return null;
+
+    const reasons: string[] = [];
+    if (vehicle.inspectionExpired && vehicle.inspectionValidUntil) {
+        reasons.push(`przegląd do ${formatDate(vehicle.inspectionValidUntil)}`);
+    }
+    if (vehicle.insuranceExpired && vehicle.insuranceValidUntil) {
+        reasons.push(`OC do ${formatDate(vehicle.insuranceValidUntil)}`);
+    }
+    if (reasons.length === 0) return null;
+
+    return {
+        title: 'Wybrany pojazd jest po terminie',
+        description: `${vehicle.name} ma nieaktualny termin: ${reasons.join(', ')}. Możesz zaplanować jazdę mimo to, ale auto nie powinno wtedy jeździć.`,
+    };
+};

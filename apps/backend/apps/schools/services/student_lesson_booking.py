@@ -21,6 +21,7 @@ from ..models import (
     SchoolVehicleStatus,
 )
 from ..presenters.users import get_user_display_name
+from ..selectors.vehicles import exclude_vehicles_with_expired_documents
 from .lessons import (
     build_lesson_time_label,
     create_lesson_notification,
@@ -86,11 +87,17 @@ def _get_student_booking_vehicle(
     starts_at,
     ends_at,
 ):
-    vehicles = SchoolVehicle.objects.select_for_update(of=("self",)).filter(
-        school=school,
-        license_category=category,
-        is_active=True,
-        status=SchoolVehicleStatus.ACTIVE,
+    # QA-WEB-070: this flow assigns a vehicle without ever offering the
+    # student a picker, so a vehicle whose inspection or OC insurance has
+    # already lapsed is never a candidate here, not even silently, it is
+    # excluded the same way an already-busy vehicle is below.
+    vehicles = exclude_vehicles_with_expired_documents(
+        SchoolVehicle.objects.select_for_update(of=("self",)).filter(
+            school=school,
+            license_category=category,
+            is_active=True,
+            status=SchoolVehicleStatus.ACTIVE,
+        )
     )
 
     for vehicle in vehicles.order_by("brand", "model", "id"):

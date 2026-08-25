@@ -160,6 +160,14 @@ def build_school_lesson_vehicle_options(vehicles):
             "uuid": str(vehicle.uuid),
             "name": f"{vehicle.brand} {vehicle.model}",
             "category": vehicle.license_category.code,
+            # QA-WEB-070: the office picks a vehicle here without opening the
+            # separate Serwis tab, so an expired inspection or OC has to
+            # travel with the option, the same way an overdue instalment
+            # already travels with a student option (L26-FIN-02, above).
+            "inspectionValidUntil": vehicle.inspection_valid_until,
+            "inspectionExpired": vehicle.is_inspection_expired,
+            "insuranceValidUntil": vehicle.insurance_valid_until,
+            "insuranceExpired": vehicle.is_insurance_expired,
         }
         for vehicle in vehicles
     ]

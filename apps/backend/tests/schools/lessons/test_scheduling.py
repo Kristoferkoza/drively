@@ -142,6 +142,60 @@ def test_school_lesson_can_be_scheduled_by_manager():
     ).exists()
 
 
+def test_school_lesson_schedule_allows_manager_to_pick_expired_vehicle():
+    """QA-WEB-070: the office sees the expiry (test above) but still decides,
+    like it already does for an overdue instalment, so a vehicle past its
+    inspection or OC date is not hard-blocked from the panel's own create
+    endpoint, only status is a hard gate here (docs/features/vehicles.md)."""
+    manager = create_user("lesson-expired-vehicle-manager@example.com")
+    student = create_user("lesson-expired-vehicle-student@example.com")
+    instructor_user = create_user("lesson-expired-vehicle-instructor@example.com")
+    school = create_school("OSK Auto Po Terminie")
+    create_weekly_availability(school)
+    category = get_category("B")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    instructor = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(school, instructor)
+    today = timezone.localdate()
+    vehicle = create_vehicle(
+        school,
+        category,
+        inspection_valid_until=today - timedelta(days=9),
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    starts_at = get_next_available_lesson_start(days_ahead=2)
+
+    client = authenticated_client(manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "instructorUuid": str(instructor.user.uuid),
+            "vehicleUuid": str(vehicle.uuid),
+            "category": "B",
+            "startsAt": starts_at.isoformat(),
+            "endsAt": (starts_at + timedelta(minutes=90)).isoformat(),
+            "topic": DrivingLessonTopic.CITY_TRAFFIC,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["vehicleUuid"] == str(vehicle.uuid)
+
+
 def test_school_lesson_schedule_blocks_student_conflict():
     student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-conflict-manager@example.com")
@@ -247,8 +301,55 @@ def test_school_lesson_options_can_be_filtered_by_category():
             "uuid": str(vehicle_b.uuid),
             "name": "Toyota Yaris",
             "category": "B",
+            "inspectionValidUntil": None,
+            "inspectionExpired": False,
+            "insuranceValidUntil": None,
+            "insuranceExpired": False,
         }
     ]
+
+
+def test_school_lesson_options_carry_expired_vehicle_documents():
+    """QA-WEB-070: a vehicle past its inspection or OC insurance date is still
+    offered here (status is the only hard gate), so the expiry has to travel
+    with the option, the same way an overdue instalment already travels with
+    a student option, instead of staying on the separate Serwis tab."""
+    manager = create_user("lesson-vehicle-expiry-manager@example.com")
+    school = create_school("OSK Terminy Pojazdow")
+    category = get_category("B")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    today = timezone.localdate()
+    expired_vehicle = create_vehicle(
+        school,
+        category,
+        brand="Kia",
+        model="Rio",
+        inspection_valid_until=today - timedelta(days=9),
+        insurance_valid_until=today - timedelta(days=1),
+    )
+    compliant_vehicle = create_vehicle(
+        school,
+        category,
+        brand="Skoda",
+        model="Fabia",
+        inspection_valid_until=today + timedelta(days=30),
+        insurance_valid_until=today + timedelta(days=30),
+    )
+
+    client = authenticated_client(manager)
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/lessons/options/")
+
+    assert response.status_code == 200
+    vehicles_by_uuid = {item["uuid"]: item for item in response.data["vehicles"]}
+    expired_option = vehicles_by_uuid[str(expired_vehicle.uuid)]
+    assert expired_option["inspectionExpired"] is True
+    assert expired_option["inspectionValidUntil"] == today - timedelta(days=9)
+    assert expired_option["insuranceExpired"] is True
+    assert expired_option["insuranceValidUntil"] == today - timedelta(days=1)
+
+    compliant_option = vehicles_by_uuid[str(compliant_vehicle.uuid)]
+    assert compliant_option["inspectionExpired"] is False
+    assert compliant_option["insuranceExpired"] is False
 
 
 def test_school_lesson_options_carry_overdue_installment_amount():

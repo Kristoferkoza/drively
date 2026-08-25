@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from django.utils import timezone
 
 from .choices import SchoolVehicleStatus, VehicleTransmission
 
@@ -76,3 +77,24 @@ class SchoolVehicle(models.Model):
         if update_fields is not None and "status" in update_fields:
             kwargs["update_fields"] = set(update_fields) | {"is_active"}
         super().save(*args, **kwargs)
+
+    @property
+    def is_inspection_expired(self) -> bool:
+        """Whether the mandatory technical inspection has already lapsed.
+
+        A vehicle with no recorded date is treated as compliant (QA-WEB-070):
+        an empty field means the school never tracked the date, not that it
+        expired, the same rule the staff certificate expiry provider uses.
+        """
+        return (
+            self.inspection_valid_until is not None
+            and self.inspection_valid_until < timezone.localdate()
+        )
+
+    @property
+    def is_insurance_expired(self) -> bool:
+        """Whether the mandatory liability insurance (OC) has already lapsed."""
+        return (
+            self.insurance_valid_until is not None
+            and self.insurance_valid_until < timezone.localdate()
+        )

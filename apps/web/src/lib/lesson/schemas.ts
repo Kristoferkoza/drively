@@ -120,6 +120,12 @@ const lessonSchedulingVehicleOptionSchema = z.object({
     uuid: z.uuid(),
     name: z.string().min(1),
     category: licenseCategoryCodeSchema,
+    // QA-WEB-070: null means the school never tracked the date, not that it
+    // is expired; the `*Expired` flags are the backend's own verdict on it.
+    inspectionValidUntil: z.string().nullable(),
+    inspectionExpired: z.boolean(),
+    insuranceValidUntil: z.string().nullable(),
+    insuranceExpired: z.boolean(),
 });
 
 const lessonSchedulingDrivingHourBalanceOptionSchema = drivingHourBalanceSchema
