@@ -10,6 +10,7 @@ from .availability import (
     empty_weekly_availability,
 )
 from .dates import MONTH_LABELS, format_availability_time
+from .exams import describe_exam_update_conflict
 from .reviews import build_school_review_item, build_school_review_items
 from .users import get_user_display_name
 
@@ -24,6 +25,7 @@ __all__ = (
     "build_school_review_item",
     "build_school_review_items",
     "build_weekly_availability",
+    "describe_exam_update_conflict",
     "empty_weekly_availability",
     "format_availability_time",
     "get_user_display_name",

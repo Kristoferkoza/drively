@@ -1,6 +1,10 @@
 'use server';
 
-import { createMutationAction, type ValidationResult } from '@/lib/actions';
+import {
+    createMutationAction,
+    revalidatePaths,
+    type ValidationResult,
+} from '@/lib/actions';
 import { courseExamWriteSchema } from '@/lib/course-exams/schemas';
 import type { CourseExamWriteInput } from '@/lib/course-exams/schemas';
 import { schoolRoutes } from '@/lib/routes';
@@ -13,6 +17,9 @@ import {
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
 const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
+// QA-WEB-068: what the backend answers when `expectedUpdatedAt` no longer
+// matches the row (someone else's edit landed first).
+const UPDATE_CONFLICT_STATUS = 409;
 
 const getExamInput = (formData: FormData) =>
     courseExamWriteSchema.safeParse({
@@ -29,6 +36,7 @@ const getExamInput = (formData: FormData) =>
         resultNote: String(formData.get('resultNote') ?? ''),
         examinerUuid: formData.get('examinerUuid') || undefined,
         courseScope: String(formData.get('courseScope') ?? ''),
+        expectedUpdatedAt: formData.get('expectedUpdatedAt') || undefined,
     });
 
 const getExamCreateInput = (
@@ -127,10 +135,21 @@ export const updateSchoolCourseExam = createMutationAction<
     isSuccess: schoolCourseExamSaved,
     revalidate: ({ input, result }) =>
         getExamPaths(input.schoolSlug, result.data?.enrollmentUuid),
-    failure: ({ result }) => ({
-        success: false,
-        message: getExamMutationErrorMessage(result),
-    }),
+    failure: ({ input, result }) => {
+        // QA-WEB-068: a conflict means someone else's edit already landed, so
+        // the cached list/detail pages are stale too. Revalidating here (not
+        // just on success) is what lets a reopened dialog show that edit
+        // instead of 409-ing forever against the same expired expectation.
+        if (result.status === UPDATE_CONFLICT_STATUS) {
+            revalidatePaths(
+                getExamPaths(input.schoolSlug, input.enrollmentUuid),
+            );
+        }
+        return {
+            success: false,
+            message: getExamMutationErrorMessage(result),
+        };
+    },
     success: () => ({
         success: true,
         message: 'Egzamin został zaktualizowany.',

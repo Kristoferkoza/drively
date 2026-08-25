@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..models import CourseExamKind
+from ..presenters.exams import describe_exam_update_conflict
 from ..selectors.exams import (
     apply_school_exam_filters,
     get_course_exam_counts,
@@ -39,6 +40,36 @@ from .memberships import (
     get_school_exam_membership,
     get_staff_membership_with_capabilities,
 )
+
+
+def _truncate_to_milliseconds(value):
+    return value.replace(microsecond=(value.microsecond // 1000) * 1000)
+
+
+def _is_stale_write(expected_updated_at, current_updated_at) -> bool:
+    """QA-WEB-068: has the row moved since the client last read it.
+
+    `expected_updated_at` is the client's own copy of `updatedAt`, echoed back
+    as `expectedUpdatedAt`. `select_for_update` (see the two `.patch()` methods
+    below) already serializes two concurrent writers, so by the time either
+    request reaches this check it is reading the row's true, current, committed
+    `updated_at` under PostgreSQL's read-committed isolation, never a stale
+    snapshot from before the lock was granted. Without this comparison the
+    second writer to commit still just overwrites the first, unconditionally,
+    and its `200` response answers with its own submitted result as if nothing
+    else had happened.
+
+    Both sides are compared at millisecond precision: `updated_at` carries
+    microseconds from PostgreSQL, but a JS `Date` (what the web client's
+    `expectedUpdatedAt` round-trips through) cannot represent anything finer
+    than a millisecond, so comparing full precision would flag every write as
+    "stale" purely from that round trip, never from an actual second writer.
+    """
+    if expected_updated_at is None:
+        return False
+    return _truncate_to_milliseconds(expected_updated_at) != _truncate_to_milliseconds(
+        current_updated_at
+    )
 
 
 def get_school_quality_membership(user, school_uuid):
@@ -159,6 +190,11 @@ class SchoolCourseExamDetailView(APIView):
             context={"instance": exam},
         )
         serializer.is_valid(raise_exception=True)
+        if _is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), exam.updated_at):
+            return Response(
+                {"detail": describe_exam_update_conflict(exam)},
+                status=status.HTTP_409_CONFLICT,
+            )
         exam = serializer.save(
             user=request.user,
             membership=membership,
@@ -254,6 +290,11 @@ class MyCourseExamDetailView(APIView):
             context={"instance": exam},
         )
         serializer.is_valid(raise_exception=True)
+        if _is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), exam.updated_at):
+            return Response(
+                {"detail": describe_exam_update_conflict(exam)},
+                status=status.HTTP_409_CONFLICT,
+            )
         exam = serializer.save(
             user=request.user,
             enrollment=enrollment,

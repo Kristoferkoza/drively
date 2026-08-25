@@ -51,6 +51,12 @@ const toExamPayload = (
     resultNote: input.resultNote ?? '',
     examinerUuid: input.examinerUuid || null,
     courseScope: input.courseScope ?? '',
+    // QA-WEB-068: absent on create (no prior row to conflict with); JSON.stringify
+    // drops the key entirely when undefined, so the backend's optional field
+    // sees nothing sent, exactly as it did before this field existed.
+    ...(input.expectedUpdatedAt
+        ? { expectedUpdatedAt: input.expectedUpdatedAt }
+        : {}),
 });
 
 type CourseExamMutationResult = ApiMutationResult<CourseExam>;

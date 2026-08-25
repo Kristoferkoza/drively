@@ -57,6 +57,13 @@ terminu WORD wpisywanego przez kursanta:
 Obie reguły sprawdza zapis terminu, więc próba dodania albo edycji egzaminu z
 takim błędem kończy się odmową, zanim wpis trafi na listę.
 
+Jeśli dwie osoby edytują ten sam egzamin niemal jednocześnie (na przykład dwóch
+pracowników biura wpisuje wynik tego samego sprawdzianu), zapisuje się tylko
+pierwsza zmiana. Druga osoba nie dostaje fałszywego potwierdzenia własnego
+zapisu: widzi komunikat, że ktoś inny już zmienił ten egzamin, wraz z jego
+aktualnym stanem, i musi otworzyć formularz ponownie, żeby wprowadzić swoją
+zmianę na tym stanie.
+
 ## Wyniki
 
 Wynik zalezy od typu egzaminu:

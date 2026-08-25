@@ -380,6 +380,12 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
     examKind = serializers.ChoiceField(choices=CourseExamKind.values, required=False)
     examType = serializers.ChoiceField(choices=CourseExamType.values, required=False)
     status = serializers.ChoiceField(choices=CourseExamStatus.values, required=False)
+    # QA-WEB-068: the client's own copy of `updatedAt`, echoed back so the view
+    # can tell a stale read from the current row before writing over it. Optional
+    # so a caller that has not been updated to send it (today, no client outside
+    # the school office exam dialog) keeps writing unconditionally, exactly as
+    # before.
+    expectedUpdatedAt = serializers.DateTimeField(required=False)
 
     # What the internal exam sheet puts under the examiner's signature
     # (L26-EGZ-02). Changing any of these after that signature would leave the

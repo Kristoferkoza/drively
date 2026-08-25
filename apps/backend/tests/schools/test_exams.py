@@ -1459,3 +1459,164 @@ def test_editing_an_exam_can_keep_its_own_unchanged_scheduled_at():
     assert response.status_code == 200
     exam.refresh_from_db()
     assert exam.scheduled_at == datetime(2026, 6, 10, 9, 0, tzinfo=UTC)
+
+
+def test_a_stale_expected_updated_at_is_rejected_instead_of_silently_overwriting():
+    """QA-WEB-068: two office members each submit a result for the same exam
+    from the same stale copy. `select_for_update` alone lets the second
+    request through, unconditionally overwriting the first with a `200` that
+    names its own result as if nothing else had happened. The second request
+    must instead be told its copy is stale and what the exam now holds."""
+    manager = create_user("exam-race-manager@example.com")
+    student = create_user("exam-race-student@example.com")
+    school = create_school("OSK Wyscig Wynikow")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.SCHEDULED,
+    )
+    stale_expected_updated_at = exam.updated_at.isoformat()
+
+    client = authenticated_client(manager)
+
+    first_response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "status": CourseExamStatus.PASSED,
+            "theoryPoints": 74,
+            "expectedUpdatedAt": stale_expected_updated_at,
+        },
+        format="json",
+    )
+    assert first_response.status_code == 200
+    assert first_response.data["status"] == "PASSED"
+
+    second_response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "status": CourseExamStatus.FAILED,
+            "theoryPoints": 30,
+            "expectedUpdatedAt": stale_expected_updated_at,
+        },
+        format="json",
+    )
+
+    assert second_response.status_code == 409
+    assert "zdany" in second_response.data["detail"]
+    assert "74" in second_response.data["detail"]
+
+    exam.refresh_from_db()
+    assert exam.status == CourseExamStatus.PASSED
+    assert exam.theory_points == 74
+
+
+def test_expected_updated_at_survives_the_millisecond_precision_a_js_date_keeps():
+    """QA-WEB-068: `updated_at` carries microseconds from PostgreSQL, but the
+    web form round-trips `updatedAt` through a JS `Date`, which can only
+    represent milliseconds. A real, unstale edit must not be rejected as a
+    conflict purely because that round trip dropped sub-millisecond digits."""
+    manager = create_user("exam-precision-manager@example.com")
+    student = create_user("exam-precision-student@example.com")
+    school = create_school("OSK Precyzja Czasu")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.SCHEDULED,
+    )
+    # `.update()` bypasses `auto_now`, the only way to pin a specific
+    # sub-millisecond value for this assertion.
+    CourseExam.objects.filter(pk=exam.pk).update(
+        updated_at=datetime(2026, 6, 1, 10, 0, 0, 123456, tzinfo=UTC)
+    )
+
+    client = authenticated_client(manager)
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "status": CourseExamStatus.PASSED,
+            "theoryPoints": 74,
+            # What `new Date("2026-06-01T10:00:00.123456Z").toISOString()`
+            # actually produces: the trailing 456 microseconds are gone.
+            "expectedUpdatedAt": "2026-06-01T10:00:00.123Z",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    exam.refresh_from_db()
+    assert exam.status == CourseExamStatus.PASSED
+
+
+def test_a_student_rescheduling_a_word_exam_from_a_stale_copy_gets_a_conflict():
+    """QA-WEB-068: the same lost-update gap named for the office panel exists
+    on the student's own WORD reschedule endpoint, since both share
+    `CourseExamUpdateSerializer` and the same `.patch()` shape."""
+    student = create_user("word-reschedule-student@example.com")
+    school = create_school("OSK WORD Przelicz")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 7, 1, 10, 30, tzinfo=UTC),
+    )
+    stale_expected_updated_at = exam.updated_at.isoformat()
+
+    client = authenticated_client(student)
+
+    first_response = client.patch(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/{exam.uuid}/",
+        {
+            "scheduledAt": "2026-07-15T09:00:00Z",
+            "expectedUpdatedAt": stale_expected_updated_at,
+        },
+        format="json",
+    )
+    assert first_response.status_code == 200
+
+    second_response = client.patch(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/{exam.uuid}/",
+        {
+            "scheduledAt": "2026-07-20T09:00:00Z",
+            "expectedUpdatedAt": stale_expected_updated_at,
+        },
+        format="json",
+    )
+
+    assert second_response.status_code == 409
+    exam.refresh_from_db()
+    assert exam.scheduled_at == datetime(2026, 7, 15, 9, 0, tzinfo=UTC)

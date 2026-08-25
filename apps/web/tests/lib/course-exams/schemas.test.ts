@@ -63,3 +63,33 @@ describe('courseExamWriteSchema examiner and scope fields (QA-WEB-062)', () => {
         assert.equal(result.success, false);
     });
 });
+
+describe('courseExamWriteSchema expectedUpdatedAt field (QA-WEB-068)', () => {
+    it('accepts a valid offset ISO datetime, unchanged', () => {
+        const result = courseExamWriteSchema.safeParse({
+            ...baseInput,
+            expectedUpdatedAt: '2026-06-01T10:00:00.123Z',
+        });
+
+        assert.equal(result.success, true);
+        if (!result.success) return;
+        assert.equal(result.data.expectedUpdatedAt, '2026-06-01T10:00:00.123Z');
+    });
+
+    it('accepts a create request with no expectedUpdatedAt submitted at all', () => {
+        const result = courseExamWriteSchema.safeParse(baseInput);
+
+        assert.equal(result.success, true);
+        if (!result.success) return;
+        assert.equal(result.data.expectedUpdatedAt, undefined);
+    });
+
+    it('rejects a value that is not an ISO datetime', () => {
+        const result = courseExamWriteSchema.safeParse({
+            ...baseInput,
+            expectedUpdatedAt: 'not-a-date',
+        });
+
+        assert.equal(result.success, false);
+    });
+});

@@ -89,6 +89,13 @@ export const courseExamWriteSchema = z
         resultNote: z.string().max(1000).optional(),
         examinerUuid: z.uuid().or(z.literal('')).optional(),
         courseScope: z.string().max(2000).optional(),
+        // QA-WEB-068: the exam's own `updatedAt` at the moment the form was
+        // opened, echoed back so the backend can tell this write apart from one
+        // made against a row that has since changed. Kept as the raw ISO
+        // string (not transformed to `Date`, unlike `courseExamSchema.updatedAt`
+        // above) so it round-trips through the hidden form field unchanged
+        // instead of losing precision to a reformat.
+        expectedUpdatedAt: z.iso.datetime({ offset: true }).optional(),
     })
     .superRefine((value, ctx) => {
         addScheduledAtPartIssues(value, ctx);
