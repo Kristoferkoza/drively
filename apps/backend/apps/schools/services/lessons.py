@@ -32,6 +32,7 @@ from ..models import (
 )
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
+from ..selectors.lessons import apply_instructor_lesson_scope
 from .availability import create_availability_date_exception, is_lesson_within_availability
 from .course_closure import assert_enrollment_open
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
@@ -304,6 +305,47 @@ def build_lesson_conflict(field, message):
     }
 
 
+def _describe_conflicting_lesson_student(lesson):
+    student = lesson.get_student()
+    if student is None:
+        return "Kursant nieprzypisany"
+    return get_user_display_name(student)
+
+
+def _describe_conflicting_lesson_instructor(lesson):
+    if lesson.instructor_id is None:
+        return "Instruktor nieprzypisany"
+    return get_user_display_name(lesson.instructor.user)
+
+
+def _describe_conflict_vehicle(vehicle):
+    # QA-WEB-074/QA-WEB-069: the plate is what tells apart two vehicles of the
+    # same brand and model, which "brand model" alone (the convention used on
+    # the vehicle option list, `lesson_options.py`) cannot.
+    label = f"{vehicle.brand} {vehicle.model}"
+    return f"{label} {vehicle.registration_number}" if vehicle.registration_number else label
+
+
+def _conflict_details_visible(lesson, viewer_membership):
+    """Whether naming `lesson`'s own counterpart to `viewer_membership` is safe.
+
+    QA-SEC-002 (found in security review of QA-WEB-074): the office scope is
+    per-branch, not just per-school, so a branch-scoped member could otherwise
+    force a conflict against another branch's vehicle or instructor and read
+    that branch's student/instructor name out of the resulting error, a
+    lesson they could never open directly. `viewer_membership` is only ever a
+    real `SchoolStaffMembership` from an office call site; the two
+    self-service call sites never request details in the first place (see
+    `get_lesson_conflict_errors`), so the `isinstance` guard is a defensive
+    backstop, not the primary gate.
+    """
+    if not isinstance(viewer_membership, SchoolStaffMembership):
+        return False
+    return apply_instructor_lesson_scope(
+        DrivingLesson.objects.filter(pk=lesson.pk), viewer_membership
+    ).exists()
+
+
 def get_lesson_conflict_errors(
     *,
     school,
@@ -315,43 +357,90 @@ def get_lesson_conflict_errors(
     instructor,
     vehicle,
     excluded_lesson=None,
+    include_conflict_details=False,
+    viewer_membership=None,
 ):
+    """Find the lesson(s) the requested slot collides with.
+
+    `include_conflict_details` names the blocking lesson's own time and
+    counterpart in the message (QA-WEB-074: the office otherwise gets a bare
+    "already taken" with nothing to act on). It defaults to off because this
+    function also runs for a student's own self-service booking and reschedule
+    (`student_lesson_booking.py`, `student_lesson_changes.py`): naming another
+    student there would leak that student's identity to a peer who has no
+    business seeing it. Only office call sites, where the acting membership
+    already has visibility of its own branch's schedule, pass it True, and even
+    then `viewer_membership` narrows the detail to what that membership's own
+    branch scope may see (`_conflict_details_visible`); the block itself stays
+    school-wide regardless, a branch-A office must still be refused a
+    branch-B vehicle or instructor that is genuinely busy.
+    """
     queryset = DrivingLesson.objects.filter(
         school=school,
         status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
         starts_at__lt=ends_at,
         ends_at__gt=starts_at,
+    ).select_related(
+        "instructor__user",
+        "enrollment__user",
+        "driving_hour_balance__user",
     )
     if excluded_lesson is not None and excluded_lesson.pk:
         queryset = queryset.exclude(pk=excluded_lesson.pk)
 
     errors = []
-    if (
-        student_user
-        and queryset.filter(
-            Q(enrollment__user=student_user) | Q(driving_hour_balance__user=student_user)
-        ).exists()
-    ):
-        errors.append(
-            build_lesson_conflict(
-                "drivingHourBalanceUuid" if driving_hour_balance else "enrollmentUuid",
-                "Kursant ma już zaplanowaną lekcję w tym terminie.",
+    if student_user:
+        conflicting_lesson = (
+            queryset.filter(
+                Q(enrollment__user=student_user) | Q(driving_hour_balance__user=student_user)
             )
+            .order_by("starts_at", "id")
+            .first()
         )
-    if instructor and queryset.filter(instructor=instructor).exists():
-        errors.append(
-            build_lesson_conflict(
-                "instructorUuid",
-                "Instruktor ma już zaplanowaną lekcję w tym terminie.",
+        if conflicting_lesson is not None:
+            message = "Kursant ma już zaplanowaną lekcję w tym terminie."
+            if include_conflict_details and _conflict_details_visible(
+                conflicting_lesson, viewer_membership
+            ):
+                message = (
+                    "Kursant ma już zaplanowaną jazdę "
+                    f"{build_lesson_time_label(conflicting_lesson)} "
+                    f"z instruktorem {_describe_conflicting_lesson_instructor(conflicting_lesson)}."
+                )
+            errors.append(
+                build_lesson_conflict(
+                    "drivingHourBalanceUuid" if driving_hour_balance else "enrollmentUuid",
+                    message,
+                )
             )
+    if instructor:
+        conflicting_lesson = (
+            queryset.filter(instructor=instructor).order_by("starts_at", "id").first()
         )
-    if vehicle and queryset.filter(vehicle=vehicle).exists():
-        errors.append(
-            build_lesson_conflict(
-                "vehicleUuid",
-                "Pojazd jest już zajęty w tym terminie.",
-            )
-        )
+        if conflicting_lesson is not None:
+            message = "Instruktor ma już zaplanowaną lekcję w tym terminie."
+            if include_conflict_details and _conflict_details_visible(
+                conflicting_lesson, viewer_membership
+            ):
+                message = (
+                    "Instruktor ma już zaplanowaną jazdę "
+                    f"{build_lesson_time_label(conflicting_lesson)} "
+                    f"z kursantem {_describe_conflicting_lesson_student(conflicting_lesson)}."
+                )
+            errors.append(build_lesson_conflict("instructorUuid", message))
+    if vehicle:
+        conflicting_lesson = queryset.filter(vehicle=vehicle).order_by("starts_at", "id").first()
+        if conflicting_lesson is not None:
+            message = "Pojazd jest już zajęty w tym terminie."
+            if include_conflict_details and _conflict_details_visible(
+                conflicting_lesson, viewer_membership
+            ):
+                message = (
+                    f"{_describe_conflict_vehicle(vehicle)} ma już zaplanowaną jazdę "
+                    f"{build_lesson_time_label(conflicting_lesson)} "
+                    f"z kursantem {_describe_conflicting_lesson_student(conflicting_lesson)}."
+                )
+            errors.append(build_lesson_conflict("vehicleUuid", message))
     return errors
 
 
@@ -443,6 +532,8 @@ def resolve_scheduled_lesson_payload(
     membership,
     data,
     lesson=None,
+    *,
+    include_conflict_details=False,
 ):
     school = membership.school
     enrollment_uuid = get_schedule_payload_value(
@@ -636,6 +727,8 @@ def resolve_scheduled_lesson_payload(
         instructor=instructor,
         vehicle=vehicle,
         excluded_lesson=lesson,
+        include_conflict_details=include_conflict_details,
+        viewer_membership=membership,
     )
     if conflict_errors:
         raise ValidationError({"conflicts": conflict_errors})

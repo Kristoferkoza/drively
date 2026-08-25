@@ -8,6 +8,7 @@ from apps.schools.models import (
     DrivingLessonStatus,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.services.lessons import build_lesson_time_label
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -21,7 +22,7 @@ pytestmark = pytest.mark.django_db
 
 
 def test_school_lesson_reschedule_returns_structured_conflicts():
-    _student, _instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    student, _instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-reschedule-conflict-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     second_student = create_user("lesson-reschedule-conflict-student@example.com")
@@ -57,14 +58,24 @@ def test_school_lesson_reschedule_returns_structured_conflicts():
     )
 
     assert response.status_code == 400
+    # QA-WEB-074: the office gets the blocking lesson's own time, student and
+    # (for the vehicle) plate, not a bare "already taken".
+    blocking_time_label = build_lesson_time_label(lesson)
+    blocking_student_name = f"{student.first_name} {student.last_name}"
     assert response.data["conflicts"] == [
         {
             "field": "instructorUuid",
-            "message": "Instruktor ma już zaplanowaną lekcję w tym terminie.",
+            "message": (
+                f"Instruktor ma już zaplanowaną jazdę {blocking_time_label} "
+                f"z kursantem {blocking_student_name}."
+            ),
         },
         {
             "field": "vehicleUuid",
-            "message": "Pojazd jest już zajęty w tym terminie.",
+            "message": (
+                f"{lesson.vehicle.brand} {lesson.vehicle.model} ma już zaplanowaną jazdę "
+                f"{blocking_time_label} z kursantem {blocking_student_name}."
+            ),
         },
     ]
     second_lesson.refresh_from_db()

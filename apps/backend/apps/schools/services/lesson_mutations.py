@@ -44,7 +44,12 @@ def _get_school_lesson_for_update(membership, lesson_uuid):
 
 @transaction.atomic
 def create_school_driving_lesson(*, membership, data):
-    payload = resolve_scheduled_lesson_payload(membership, data)
+    # QA-WEB-074: unlike a student's self-service booking, the office is a
+    # candidate for naming the blocking lesson's counterpart. `membership`
+    # doubles as `viewer_membership` inside `resolve_scheduled_lesson_payload`,
+    # which still narrows the detail to this membership's own branch scope
+    # (QA-SEC-002); the block itself stays school-wide either way.
+    payload = resolve_scheduled_lesson_payload(membership, data, include_conflict_details=True)
     # L26-KUR-03: a closed course already has its register entry written; a
     # lesson added afterwards would make that entry wrong.
     assert_enrollment_open(payload.get("enrollment"))
@@ -122,6 +127,7 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
         membership,
         data,
         lesson=lesson,
+        include_conflict_details=True,
     )
 
     old_enrollment = lesson.enrollment

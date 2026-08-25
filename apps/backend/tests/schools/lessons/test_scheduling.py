@@ -10,6 +10,7 @@ from apps.schools.models import (
     InstructorAvailabilitySlot,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.services.lessons import build_lesson_time_label
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -197,7 +198,7 @@ def test_school_lesson_schedule_allows_manager_to_pick_expired_vehicle():
 
 
 def test_school_lesson_schedule_blocks_student_conflict():
-    student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    student, instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-conflict-manager@example.com")
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     category = get_category("B")
@@ -235,7 +236,13 @@ def test_school_lesson_schedule_blocks_student_conflict():
     assert response.data["conflicts"] == [
         {
             "field": "enrollmentUuid",
-            "message": "Kursant ma już zaplanowaną lekcję w tym terminie.",
+            # QA-WEB-074: the office gets the blocking lesson's own time and
+            # instructor, not a bare "already taken".
+            "message": (
+                "Kursant ma już zaplanowaną jazdę "
+                f"{build_lesson_time_label(lesson)} "
+                f"z instruktorem {instructor_user.first_name} {instructor_user.last_name}."
+            ),
         }
     ]
     assert UserNotification.objects.filter(user=student).count() == 0
