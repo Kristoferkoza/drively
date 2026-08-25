@@ -20,6 +20,7 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
     studentPhone = serializers.SerializerMethodField()
     instructorName = serializers.SerializerMethodField()
     vehicleName = serializers.SerializerMethodField()
+    vehicleUnavailable = serializers.SerializerMethodField()
     category = serializers.CharField(source="category.code")
     schoolUuid = serializers.UUIDField(source="school.uuid")
     schoolName = serializers.CharField(source="school.name")
@@ -66,6 +67,7 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
             "studentPhone",
             "instructorName",
             "vehicleName",
+            "vehicleUnavailable",
             "category",
             "schoolUuid",
             "schoolName",

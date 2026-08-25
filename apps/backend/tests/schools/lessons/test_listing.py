@@ -7,6 +7,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
     DrivingLessonTopic,
+    SchoolVehicleStatus,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -187,6 +188,34 @@ def test_school_lessons_vehicle_filter_rejects_a_malformed_uuid():
 
     assert response.status_code == 400
     assert "vehicleUuid" in response.data
+
+
+def test_school_lessons_do_not_flag_a_lesson_on_an_active_vehicle():
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    client = authenticated_client(instructor_user)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/lessons/")
+
+    assert response.status_code == 200
+    assert response.data["items"][0]["uuid"] == str(lesson.uuid)
+    assert response.data["items"][0]["vehicleUnavailable"] is False
+
+
+@pytest.mark.parametrize("status", [SchoolVehicleStatus.SERVICE, SchoolVehicleStatus.RETIRED])
+def test_school_lessons_flag_a_lesson_left_on_a_vehicle_pulled_from_service(status):
+    # QA-WEB-071: taking a vehicle out of service or retiring it never touches
+    # the lessons already booked on it, so the listing must flag them instead,
+    # since nothing else in the product does.
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    lesson.vehicle.status = status
+    lesson.vehicle.save(update_fields=["status"])
+    client = authenticated_client(instructor_user)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/lessons/")
+
+    assert response.status_code == 200
+    assert response.data["items"][0]["uuid"] == str(lesson.uuid)
+    assert response.data["items"][0]["vehicleUnavailable"] is True
 
 
 def test_school_lessons_denied_for_a_vehicle_only_membership():

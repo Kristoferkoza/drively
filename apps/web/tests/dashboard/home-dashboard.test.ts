@@ -30,6 +30,7 @@ const makeNextLesson = (
     studentPhone: '',
     instructorName: 'Adam Nowak',
     vehicleName: 'Toyota Yaris',
+    vehicleUnavailable: false,
     category: 'B',
     schoolUuid: '00000000-0000-0000-0000-000000000002',
     schoolName: 'OSK Test',

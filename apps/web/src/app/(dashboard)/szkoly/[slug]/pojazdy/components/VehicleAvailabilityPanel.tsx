@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { SchoolVehicle } from '../lib/schemas';
+import { isVehicleVisibleInAvailability } from '../lib/vehicle-availability';
 import { getVehicleName } from '../lib/vehicle-name';
 import { VehicleStatusBadge } from './VehicleStatusBadge';
 
@@ -50,9 +51,7 @@ export const VehicleAvailabilityPanel = ({
     vehicles,
 }: VehicleAvailabilityPanelProps) => {
     const summaries = summaryItems(vehicles);
-    const visibleVehicles = vehicles.filter(
-        (vehicle) => vehicle.status !== 'RETIRED',
-    );
+    const visibleVehicles = vehicles.filter(isVehicleVisibleInAvailability);
 
     return (
         <div className="space-y-6">

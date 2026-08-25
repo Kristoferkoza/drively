@@ -10,6 +10,7 @@ another.
 
 from django.utils import timezone
 
+from ..models import SchoolVehicleStatus
 from ..presenters.users import get_user_display_name
 
 
@@ -55,3 +56,13 @@ class LessonDisplayFieldsMixin:
         if lesson.vehicle_id:
             return f"{lesson.vehicle.brand} {lesson.vehicle.model}"
         return "Pojazd nieprzypisany"
+
+    def get_vehicleUnavailable(self, lesson):
+        """Whether the assigned vehicle can no longer be used (QA-WEB-071).
+
+        A vehicle's status can change to service or retired after a lesson was
+        already booked on it; the lesson itself is never touched by that
+        transition, so this flags it for whoever is looking at the lesson
+        list, since nothing else does.
+        """
+        return bool(lesson.vehicle_id and lesson.vehicle.status != SchoolVehicleStatus.ACTIVE)

@@ -141,6 +141,9 @@ export const UpcomingLessonItem = ({
                         <Badge variant="secondary">Saldo godzin</Badge>
                     )}
                     <Badge variant="primary">Kat. {lesson.category}</Badge>
+                    {lesson.vehicleUnavailable && (
+                        <Badge variant="warning">Pojazd niedostępny</Badge>
+                    )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
@@ -206,6 +209,14 @@ export const UpcomingLessonItem = ({
                         przed startem.
                     </p>
                 )}
+                {lesson.vehicleUnavailable &&
+                    (lesson.status === 'scheduled' ||
+                        lesson.status === 'proposed') && (
+                        <p className="text-danger-text text-xs">
+                            Status przypisanego pojazdu zmienił się po
+                            zaplanowaniu tej jazdy. Przypisz inny pojazd.
+                        </p>
+                    )}
                 {lesson.status === 'completed' && lesson.completionNote && (
                     <p className="text-muted-foreground text-xs">
                         Notatka: {lesson.completionNote}

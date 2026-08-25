@@ -56,6 +56,7 @@ export const drivingLessonSchema = z.object({
     studentPhone: z.string().default(''),
     instructorName: z.string().min(1),
     vehicleName: z.string().min(1),
+    vehicleUnavailable: z.boolean().default(false),
 
     category: licenseCategoryCodeSchema,
     schoolUuid: z.uuid(),

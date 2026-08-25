@@ -53,6 +53,12 @@ zaplanowanych i zakończonych, dzięki czemu łatwo ocenić, jak flota jest
 wykorzystywana. To uproszczony widok - pełny kalendarz rezerwacji pojazdów
 pojawi się później.
 
+Wycofany pojazd bez żadnej zaplanowanej jazdy znika z tej listy - został już
+tylko w historii. Jeśli jednak wciąż ma na sobie zaplanowane jazdy (np. odstawiono
+go do serwisu albo wycofano już po zaplanowaniu jazd), zostaje widoczny razem z
+tym licznikiem, żeby ta liczba zgadzała się z zakładką Flota, zamiast po prostu
+znikać razem z jazdami, które wciąż na nim stoją.
+
 ## Serwis
 
 Zakładka **Serwis** zbiera daty przeglądów i ubezpieczeń. Braki, terminy
@@ -75,3 +81,9 @@ zostawiać tę informację wyłącznie na zakładce Serwis. Rezerwacja kursanta
 online i podgląd wolnych terminów nigdy same z siebie nie przydzielą takiego
 pojazdu - jeśli to jedyne auto w danej kategorii, termin po prostu nie pojawia
 się jako wolny, bo tam nie ma komu pokazać ostrzeżenia.
+
+Zmiana statusu pojazdu na „w serwisie” albo „wycofany” nie rusza jazd, które są
+już na nim zaplanowane - trzeba ręcznie przypisać im inny pojazd. Taka jazda
+dostaje na liście **Nadchodzące** oznaczenie „Pojazd niedostępny” razem z
+przypomnieniem, żeby przypisać inny pojazd, dzięki czemu biuro widzi to bez
+konieczności pamiętania, na którym pojeździe co stoi.
