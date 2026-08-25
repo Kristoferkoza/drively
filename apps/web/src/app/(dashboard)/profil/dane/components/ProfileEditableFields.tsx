@@ -9,6 +9,7 @@ import {
 } from '@/components/form-fields';
 
 import type { UserProfileFormInput, UserProfileInput } from '../lib/schemas';
+import { EmailChangeNotice } from './EmailChangeNotice';
 import { ReadOnlyProfileField } from './ReadOnlyProfileField';
 
 interface ProfileEditableFieldsProps {
@@ -41,7 +42,7 @@ export const ProfileEditableFields = ({
             id={`${idPrefix}-email`}
             label="Adres e-mail"
             value={email}
-            helpText="Adresu e-mail nie da się na razie zmienić samodzielnie"
+            helpText={<EmailChangeNotice />}
             displayClassName="text-muted-foreground"
         />
 

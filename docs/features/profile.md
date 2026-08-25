@@ -12,9 +12,11 @@ Uzytkownik moze podejrzec i edytowac swoje dane:
 - **data urodzenia** - wplywa na dostepnosc kursow zaleznych od wieku,
 - **numer telefonu**.
 
-Adres **e-mail** oraz identyfikator konta sa widoczne, ale tylko do odczytu -
-nie zmienia sie ich z tego formularza. Przed zapisem trzeba potwierdzic, ze
-dane sa poprawne.
+Adres **e-mail** oraz identyfikator konta są widoczne, ale tylko do odczytu -
+nie zmienia się ich z tego formularza. Przy polu e-mail produkt nazywa
+wprost, co zrobić zamiast tego: napisać na adres kontaktowy marki, który
+obsługuje taką zmianę ręcznie. Przed zapisem trzeba potwierdzić, że dane są
+poprawne.
 
 ## Zdjecie profilowe
 

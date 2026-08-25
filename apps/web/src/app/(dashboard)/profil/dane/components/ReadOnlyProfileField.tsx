@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Label } from '@/components/ui/label';
 
 import { cn } from '@/lib/cn';
@@ -7,7 +9,7 @@ interface ReadOnlyProfileFieldProps {
     label: string;
     value: string;
     emptyValueText?: string;
-    helpText?: string;
+    helpText?: ReactNode;
     displayClassName?: string;
 }
 

@@ -1,6 +1,7 @@
 import { formatDate } from '@/lib/formatters/date';
 
 import type { UserProfile } from '../lib/schemas';
+import { EmailChangeNotice } from './EmailChangeNotice';
 import { ReadOnlyProfileField } from './ReadOnlyProfileField';
 
 interface ProfileReadOnlyFieldsProps {
@@ -29,7 +30,7 @@ export const ProfileReadOnlyFields = ({
             id={`${idPrefix}-email`}
             label="Adres e-mail"
             value={profile.email}
-            helpText="Adresu e-mail nie da się na razie zmienić samodzielnie"
+            helpText={<EmailChangeNotice />}
             displayClassName="text-muted-foreground"
         />
 
