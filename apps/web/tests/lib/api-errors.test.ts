@@ -79,6 +79,40 @@ describe('api error helpers', () => {
         );
     });
 
+    it('strips the technical field name from a three-way lesson conflict message', async () => {
+        // QA-WEB-072: the same defect as QA-WEB-004 above, reported again with
+        // a three-way conflict (enrollment + instructor + vehicle). Already
+        // fixed by the same collectConflictMessages() path; this pins the
+        // exact reproduction from that card, including the vehicle field the
+        // QA-WEB-004 test above does not cover.
+        const message = await parseApiErrorMessage(
+            jsonResponse({
+                conflicts: [
+                    {
+                        field: 'enrollmentUuid',
+                        message:
+                            'Kursant ma już zaplanowaną lekcję w tym terminie.',
+                    },
+                    {
+                        field: 'instructorUuid',
+                        message:
+                            'Instruktor ma już zaplanowaną lekcję w tym terminie.',
+                    },
+                    {
+                        field: 'vehicleUuid',
+                        message: 'Pojazd jest już zajęty w tym terminie.',
+                    },
+                ],
+            }),
+            'Nie udało się zapisać.',
+        );
+
+        assert.equal(
+            message,
+            'Kursant ma już zaplanowaną lekcję w tym terminie. Instruktor ma już zaplanowaną lekcję w tym terminie. Pojazd jest już zajęty w tym terminie.',
+        );
+    });
+
     it('keeps a plain-string availability conflict message unchanged', async () => {
         const message = await parseApiErrorMessage(
             jsonResponse({
