@@ -50,7 +50,7 @@ export const ExamDialog = ({ schoolSlug, students, exam }: ExamDialogProps) => {
                     </DialogTitle>
                     <DialogDescription>
                         {exam
-                            ? 'Zaktualizuj termin, status, wynik albo notatkę egzaminu wewnętrznego kursanta.'
+                            ? 'Zaktualizuj kursanta, termin, status, wynik albo notatkę egzaminu wewnętrznego.'
                             : 'Dodaj egzamin wewnętrzny dla wybranego kursanta. Terminy WORD pozostają poza edycją pracowników szkoły.'}
                     </DialogDescription>
                 </DialogHeader>

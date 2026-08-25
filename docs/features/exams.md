@@ -24,6 +24,19 @@ Kazdy egzamin ma rodzaj i typ:
   wewnetrzne: ustawiaja termin, status i wynik. Egzaminy WORD sa w panelu szkoly
   widoczne, ale tylko do podgladu - szkola ich nie edytuje.
 
+## Poprawa pomyłki przypisania
+
+Jeśli egzamin wewnętrzny trafił do złego kursanta, biuro poprawia to z tego
+samego okna edycji, bez proszenia o zmianę w bazie. Zmiana kursanta przenosi
+egzamin na wskazaną osobę i wysyła powiadomienie obu stronom: temu, komu
+egzamin zabrano, i temu, komu go przypisano - dotąd żadna z tych stron się o
+takiej korekcie nie dowiadywała.
+
+Egzaminu, którego arkusz przebiegu podpisał już egzaminator, nie da się w ten
+sposób przepisać na innego kursanta: podpis potwierdza tożsamość konkretnej
+osoby, więc poprawka po podpisie idzie przez nowe podejście, nie przez zmianę
+właściciela.
+
 ## Terminy i statusy
 
 Egzamin ma zaplanowana date i godzine oraz status:

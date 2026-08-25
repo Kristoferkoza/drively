@@ -68,3 +68,47 @@ def create_exam_notification(exam, *, created):
         action_url=f"/moje-kursy/{exam.enrollment.uuid}",
         action_label="Zobacz kurs",
     )
+
+
+def create_exam_reassignment_notifications(exam, *, previous_enrollment):
+    """Tell both sides when an exam is corrected onto a different enrollment.
+
+    Before this, `SchoolCourseExamDetailView.patch` accepted a new
+    `enrollmentUuid` and moved the exam silently: nobody heard that a result
+    left their history, and nobody heard that a new one arrived in theirs.
+    A reassignment is not a schedule or a result change, so it does not fit
+    `create_exam_notification` above and gets its own pair of messages.
+    """
+    label = f"{exam.get_kind_display().lower()} {exam.get_type_display().lower()}"
+
+    previous_user = previous_enrollment.user
+    if _exam_reminders_enabled(previous_user):
+        create_user_notification(
+            user=previous_user,
+            notification_type=UserNotificationType.EXAM_REASSIGNED,
+            title="Egzamin poprawiony",
+            message=f"Twój {label} został przeniesiony do innego kursanta po korekcie w panelu szkoły.",
+            status=UserNotificationStatus.WARNING,
+            priority=UserNotificationPriority.MEDIUM,
+            # The enrollment's own school, not `exam.school`: they now differ
+            # in kind (reassignment is same-school today), but naming the
+            # school this student was actually enrolled in stays correct even
+            # if that constraint is ever relaxed.
+            school_name=previous_enrollment.school.name,
+            action_url=f"/moje-kursy/{previous_enrollment.uuid}",
+            action_label="Zobacz kurs",
+        )
+
+    new_user = exam.enrollment.user
+    if _exam_reminders_enabled(new_user):
+        create_user_notification(
+            user=new_user,
+            notification_type=UserNotificationType.EXAM_REASSIGNED,
+            title="Egzamin przypisany do Ciebie",
+            message=f"Przypisano Ci {label} po korekcie w panelu szkoły.",
+            status=UserNotificationStatus.INFO,
+            priority=UserNotificationPriority.MEDIUM,
+            school_name=exam.school.name,
+            action_url=f"/moje-kursy/{exam.enrollment.uuid}",
+            action_label="Zobacz kurs",
+        )

@@ -29,7 +29,8 @@ from ..serializers.exams import (
     CourseExamWriteSerializer,
     PracticalExamAttemptListResponseSerializer,
 )
-from ..services.exams import create_exam_notification
+from ..services.exams import create_exam_notification, create_exam_reassignment_notifications
+from ..services.readiness import sync_readiness_from_exams
 from ..services.student_lesson_booking import get_user_active_course_or_404
 from .memberships import (
     get_school_exam_management_membership,
@@ -116,7 +117,7 @@ class SchoolCourseExamListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         exam = serializer.save(
             user=request.user,
-            school=membership.school,
+            membership=membership,
             allow_state=False,
         )
         create_exam_notification(exam, created=True)
@@ -136,6 +137,7 @@ class SchoolCourseExamDetailView(APIView):
         )
         old_status = exam.status
         old_scheduled_at = exam.scheduled_at
+        old_enrollment = exam.enrollment
         serializer = CourseExamUpdateSerializer(
             data=request.data,
             context={"instance": exam},
@@ -143,10 +145,21 @@ class SchoolCourseExamDetailView(APIView):
         serializer.is_valid(raise_exception=True)
         exam = serializer.save(
             user=request.user,
-            school=membership.school,
+            membership=membership,
             instance=exam,
             allow_state=False,
         )
+        if exam.enrollment_id != old_enrollment.id:
+            # The exam left the old enrollment's record, so its readiness
+            # flags (`internal_theory_exam_passed` and friends) need to drop
+            # a result that no longer belongs to it (`sync_readiness_from_exam`
+            # below only recomputes the *new* enrollment it now sits on).
+            sync_readiness_from_exams(old_enrollment, updated_by=request.user)
+            create_exam_reassignment_notifications(exam, previous_enrollment=old_enrollment)
+        # Not `elif`: a single request can both reassign and change the
+        # status or date (the panel form always submits the whole exam), and
+        # the newly-assigned student deserves the result, not just the fact
+        # that an exam landed on their account.
         if exam.status != old_status or exam.scheduled_at != old_scheduled_at:
             create_exam_notification(exam, created=False)
         response_serializer = CourseExamSerializer(exam)

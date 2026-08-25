@@ -3,7 +3,7 @@ from .documents import (
     sync_readiness_from_document,
     sync_required_course_documents,
 )
-from .exams import get_exam_display_label, sync_readiness_from_exam
+from .exams import get_exam_display_label, sync_readiness_from_exam, sync_readiness_from_exams
 from .manual import update_manual_readiness
 from .payload import build_readiness_payload
 from .requirements import get_required_course_document_types
@@ -15,6 +15,7 @@ __all__ = (
     "get_required_course_document_types",
     "sync_readiness_from_document",
     "sync_readiness_from_exam",
+    "sync_readiness_from_exams",
     "sync_required_course_documents",
     "update_manual_readiness",
 )

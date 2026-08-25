@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -570,3 +570,260 @@ def test_the_pass_rate_stays_school_wide_while_the_attempts_follow_the_scope():
     assert response.data["totalCount"] == 1
     assert response.data["summary"]["totalAttempts"] == 2
     assert response.data["summary"]["passRate"] == 100
+
+
+def test_school_can_correct_a_misassigned_internal_exam_by_reassigning_it():
+    """QA-WEB-061: the panel could not move a wrongly-assigned internal exam
+    to the right student, and the API itself did so silently, with neither
+    student notified and the wrongly-assigned student's readiness left stale."""
+    manager = create_user("reassign-manager@example.com")
+    wrong_student = create_user(
+        "reassign-wrong@example.com", first_name="Kinga", last_name="Pomylona"
+    )
+    right_student = create_user(
+        "reassign-right@example.com", first_name="Karol", last_name="Kursant"
+    )
+    school = create_school("OSK Korekta")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    wrong_enrollment = CourseEnrollment.objects.create(
+        user=wrong_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    right_enrollment = CourseEnrollment.objects.create(
+        user=right_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=wrong_enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.PASSED,
+        theory_points=70,
+    )
+    CourseRequirementStatus.objects.create(
+        enrollment=wrong_enrollment,
+        internal_theory_exam_passed=True,
+    )
+
+    client = authenticated_client(manager)
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {
+            "enrollmentUuid": str(right_enrollment.uuid),
+            "examType": "THEORY",
+            "status": "PASSED",
+            "theoryPoints": 70,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["enrollmentUuid"] == str(right_enrollment.uuid)
+    exam.refresh_from_db()
+    assert exam.enrollment_id == right_enrollment.id
+
+    wrong_enrollment_status = CourseRequirementStatus.objects.get(enrollment=wrong_enrollment)
+    assert wrong_enrollment_status.internal_theory_exam_passed is False
+
+    right_enrollment_status = CourseRequirementStatus.objects.get(enrollment=right_enrollment)
+    assert right_enrollment_status.internal_theory_exam_passed is True
+
+    assert UserNotification.objects.filter(
+        user=wrong_student,
+        type=UserNotificationType.EXAM_REASSIGNED,
+    ).exists()
+    assert UserNotification.objects.filter(
+        user=right_student,
+        type=UserNotificationType.EXAM_REASSIGNED,
+    ).exists()
+
+
+def test_a_scoped_instructor_can_not_reassign_an_exam_outside_their_own_students():
+    """ABAC-02: `exams:manage` sits on an instructor granted the key by hand
+    (L26-EGZ-01), and their object scope is their own students, not the whole
+    school. Reassigning an exam onto a student outside that scope must be
+    refused exactly like reading that student already is, not just checked
+    against the school."""
+    school = create_school("OSK Zakres Przepisania")
+    instructor = create_membership(
+        create_user("reassign-scope-instructor@example.com"),
+        school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True},
+    )
+    mine = CourseEnrollment.objects.create(
+        user=create_user("reassign-scope-mine@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        assigned_instructor=instructor,
+    )
+    theirs = CourseEnrollment.objects.create(
+        user=create_user("reassign-scope-theirs@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=mine,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.SCHEDULED,
+    )
+
+    client = authenticated_client(instructor.user)
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {"enrollmentUuid": str(theirs.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    exam.refresh_from_db()
+    assert exam.enrollment_id == mine.id
+    assert not UserNotification.objects.filter(
+        user=theirs.user,
+        type=UserNotificationType.EXAM_REASSIGNED,
+    ).exists()
+
+
+def test_a_scoped_instructor_can_not_create_an_exam_for_a_student_outside_their_scope():
+    """Same ABAC-02 gap, on creation instead of correction: the object scope
+    that already narrows the exam list must also narrow which enrollment a
+    new internal exam can be filed against."""
+    school = create_school("OSK Zakres Dodania")
+    instructor = create_membership(
+        create_user("create-scope-instructor@example.com"),
+        school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True},
+    )
+    theirs = CourseEnrollment.objects.create(
+        user=create_user("create-scope-theirs@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = authenticated_client(instructor.user)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(theirs.uuid),
+            "examKind": "INTERNAL",
+            "examType": "THEORY",
+            "status": "SCHEDULED",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert not CourseExam.objects.filter(enrollment=theirs).exists()
+
+
+def test_reassigning_an_internal_exam_to_another_school_is_rejected():
+    manager = create_user("reassign-cross-school-manager@example.com")
+    student = create_user("reassign-cross-school-student@example.com")
+    outsider = create_user("reassign-cross-school-outsider@example.com")
+    school = create_school("OSK Korekta Obca A")
+    other_school = create_school("OSK Korekta Obca B")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    other_school_enrollment = CourseEnrollment.objects.create(
+        user=outsider,
+        school=other_school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.SCHEDULED,
+    )
+
+    client = authenticated_client(manager)
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {"enrollmentUuid": str(other_school_enrollment.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    exam.refresh_from_db()
+    assert exam.enrollment_id == enrollment.id
+
+
+def test_a_signed_internal_exam_sheet_can_not_be_reassigned():
+    """A signature belongs to the examiner and the student who signed it;
+    moving the exam to a different student afterwards would leave the
+    printed sheet attributing someone else's signature to them."""
+    manager = create_user("reassign-signed-manager@example.com")
+    signed_student = create_user("reassign-signed-student@example.com")
+    other_student = create_user("reassign-signed-other@example.com")
+    school = create_school("OSK Podpisany Arkusz")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    signed_enrollment = CourseEnrollment.objects.create(
+        user=signed_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    other_enrollment = CourseEnrollment.objects.create(
+        user=other_student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=signed_enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.PASSED,
+        theory_points=68,
+        examiner_signed_at=datetime(2026, 6, 1, 10, 0, tzinfo=UTC),
+    )
+
+    client = authenticated_client(manager)
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {"enrollmentUuid": str(other_enrollment.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    exam.refresh_from_db()
+    assert exam.enrollment_id == signed_enrollment.id
+    assert not UserNotification.objects.filter(
+        user=other_student,
+        type=UserNotificationType.EXAM_REASSIGNED,
+    ).exists()

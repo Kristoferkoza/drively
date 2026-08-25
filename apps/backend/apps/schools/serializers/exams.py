@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from ..models import CourseEnrollment, CourseExam, CourseExamKind, CourseExamStatus, CourseExamType
 from ..presenters.users import get_user_display_name
+from ..selectors.students import get_scoped_enrollment_ids
 from ..services.readiness import get_exam_display_label, sync_readiness_from_exam
 
 
@@ -180,15 +181,24 @@ class CourseExamWriteSerializer(serializers.Serializer):
 
         return attrs
 
-    def get_enrollment(self, *, school=None, enrollment=None):
+    def get_enrollment(self, *, membership=None, enrollment=None):
         if enrollment is not None:
             return enrollment
         enrollment_uuid = self.validated_data.get("enrollmentUuid")
         if enrollment_uuid is None:
             self.fail("enrollment_required")
         queryset = CourseEnrollment.objects.select_related("user", "school", "course_offer")
-        if school is not None:
-            queryset = queryset.filter(school=school)
+        if membership is not None:
+            # School alone was too wide: `exams:manage` sits on branch-scoped
+            # office members and on instructors granted the key by hand
+            # (L26-EGZ-01), and either could otherwise create or reassign an
+            # exam onto a student outside their own object scope (ABAC-02).
+            # `get_scoped_enrollment_ids` is the same narrowing the exam list
+            # queryset already applies, so read and write scope now agree.
+            queryset = queryset.filter(
+                school=membership.school,
+                pk__in=get_scoped_enrollment_ids(membership),
+            )
         try:
             return queryset.get(uuid=enrollment_uuid)
         except CourseEnrollment.DoesNotExist:
@@ -198,7 +208,7 @@ class CourseExamWriteSerializer(serializers.Serializer):
         self,
         *,
         user,
-        school=None,
+        membership=None,
         enrollment=None,
         instance=None,
         allow_internal=True,
@@ -209,8 +219,8 @@ class CourseExamWriteSerializer(serializers.Serializer):
         if not allow_state and self.validated_data["examKind"] == CourseExamKind.STATE:
             self.fail("internal_only")
 
-        enrollment = self.get_enrollment(school=school, enrollment=enrollment)
-        if school is not None and enrollment.school_id != school.id:
+        enrollment = self.get_enrollment(membership=membership, enrollment=enrollment)
+        if membership is not None and enrollment.school_id != membership.school_id:
             self.fail("school_mismatch")
 
         payload = {
@@ -276,12 +286,18 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
             for key, field in self.SHEET_LOCKED_FIELDS
             if key in attrs and attrs[key] != getattr(instance, field)
         ]
-        if changed:
+        # The signature is the examiner's and the student's, so reassigning
+        # the exam to a different enrollment after it was signed would leave
+        # the printed sheet attributing someone else's signature to them.
+        reassigned = (
+            "enrollmentUuid" in attrs and attrs["enrollmentUuid"] != instance.enrollment.uuid
+        )
+        if changed or reassigned:
             raise serializers.ValidationError(
                 {
                     "detail": (
-                        "Arkusz egzaminu jest podpisany, wyniku nie można już zmienić. "
-                        "Powtórzony egzamin zapisz jako nowe podejście."
+                        "Arkusz egzaminu jest podpisany, wyniku ani kursanta nie można "
+                        "już zmienić. Powtórzony egzamin zapisz jako nowe podejście."
                     )
                 }
             )

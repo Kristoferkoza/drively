@@ -22,6 +22,7 @@ import type {
 } from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../lib/schemas';
+import { getExamStudentOptions } from './exam-form-defaults';
 
 type CourseExamFormInput = z.input<typeof courseExamWriteSchema>;
 type CourseExamFormOutput = z.output<typeof courseExamWriteSchema>;
@@ -46,17 +47,7 @@ export const ExamFields = ({
     isTheoryExam,
     isPracticalExam,
 }: ExamFieldsProps) => {
-    const studentOptions = exam
-        ? [
-              {
-                  value: exam.enrollmentUuid,
-                  label: `${exam.studentName} · Kat. ${exam.category}`,
-              },
-          ]
-        : students.map((student) => ({
-              value: student.uuid,
-              label: `${student.fullName} · Kat. ${student.category}`,
-          }));
+    const studentOptions = getExamStudentOptions(students, exam);
 
     return (
         <>
@@ -71,11 +62,15 @@ export const ExamFields = ({
                     control={form.control}
                     name="enrollmentUuid"
                     label="Kursant"
+                    description={
+                        exam
+                            ? 'Wybór innego kursanta przenosi ten egzamin na jego konto. Oboje kursanci dostaną powiadomienie o korekcie.'
+                            : undefined
+                    }
                     options={studentOptions}
                     placeholder="Wybierz kursanta"
                     searchPlaceholder="Szukaj kursanta"
                     emptyText="Nie znaleźliśmy takiego kursanta."
-                    disabled={Boolean(exam)}
                     showClearOption={!exam}
                 />
 

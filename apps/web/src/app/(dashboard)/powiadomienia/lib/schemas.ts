@@ -32,6 +32,7 @@ const notificationTypeSchema = z
         'deadline_reminder',
         'exam_scheduled',
         'exam_result',
+        'exam_reassigned',
         'payment_due',
         'payment_overdue',
         'payment_status',

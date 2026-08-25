@@ -34,6 +34,7 @@ class UserNotificationType(models.TextChoices):
     DEADLINE_REMINDER = "deadline_reminder", "Przypomnienie o terminie"
     EXAM_SCHEDULED = "exam_scheduled", "Egzamin zaplanowany"
     EXAM_RESULT = "exam_result", "Wynik egzaminu"
+    EXAM_REASSIGNED = "exam_reassigned", "Egzamin zmienił kursanta"
     PAYMENT_DUE = "payment_due", "Płatność wymagana"
     PAYMENT_OVERDUE = "payment_overdue", "Płatność po terminie"
     CHAT_MESSAGE = "chat_message", "Nowa wiadomość"

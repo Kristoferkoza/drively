@@ -1,5 +1,6 @@
 import {
     AlarmClock,
+    ArrowRightLeft,
     BadgeCheck,
     Bell,
     BriefcaseBusiness,
@@ -42,6 +43,7 @@ const notificationIcons: Record<NotificationType, LucideIcon> = {
     deadline_reminder: AlarmClock,
     exam_scheduled: GraduationCap,
     exam_result: BadgeCheck,
+    exam_reassigned: ArrowRightLeft,
     payment_due: CreditCard,
     payment_overdue: Receipt,
     payment_status: CreditCard,
