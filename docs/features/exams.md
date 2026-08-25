@@ -74,7 +74,10 @@ wczesniej zdanego egzaminu.
 
 Gdy zmieni sie termin lub wynik egzaminu, kursant dostaje powiadomienie w
 aplikacji z linkiem do szczegolow kursu. Na razie sa to powiadomienia o zmianie,
-a nie przypomnienia wysylane przed terminem egzaminu.
+a nie przypomnienia wysylane przed terminem egzaminu. Treść powiadomienia
+zawiera datę egzaminu, jeśli jest ustawiona, a przy wyniku egzaminu
+teoretycznego także liczbę zdobytych punktów - dwa różne egzaminy tego samego
+kursanta dają więc różne, rozpoznawalne wiadomości.
 
 ## Widok w panelu szkoly
 

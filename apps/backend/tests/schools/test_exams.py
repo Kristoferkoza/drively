@@ -1,6 +1,7 @@
 from datetime import UTC, date, datetime
 
 import pytest
+from django.utils import timezone
 
 from apps.schools.models import (
     CourseEnrollment,
@@ -114,6 +115,144 @@ def test_a_student_who_turned_off_exam_reminders_gets_no_exam_notification():
         user=student,
         type=UserNotificationType.EXAM_RESULT,
     ).exists()
+
+
+def test_exam_result_notification_names_the_date_and_theory_points():
+    """QA-WEB-064: the message must carry enough to tell one exam from another."""
+    manager = create_user("exam-result-manager@example.com")
+    student = create_user("exam-result-student@example.com")
+    school = create_school("OSK Wyniki")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = authenticated_client(manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "THEORY",
+            "status": "PASSED",
+            "scheduledAt": "2026-06-10T09:00:00Z",
+            "theoryPoints": 72,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    expected_date = timezone.localtime(datetime(2026, 6, 10, 9, 0, tzinfo=UTC)).strftime(
+        "%d.%m.%Y %H:%M"
+    )
+    notification = UserNotification.objects.get(
+        user=student,
+        type=UserNotificationType.EXAM_RESULT,
+    )
+    assert expected_date in notification.message
+    assert "72 pkt" in notification.message
+    assert "zdany" in notification.message
+
+
+def test_exam_result_notification_for_practical_omits_points_but_keeps_date():
+    """A practical exam has no `theoryPoints`, so only the date disambiguates it."""
+    manager = create_user("exam-result-practical-manager@example.com")
+    student = create_user("exam-result-practical-student@example.com")
+    school = create_school("OSK Wyniki Praktyczne")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = authenticated_client(manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "PRACTICAL",
+            "status": "FAILED",
+            "scheduledAt": "2026-06-11T10:00:00Z",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    expected_date = timezone.localtime(datetime(2026, 6, 11, 10, 0, tzinfo=UTC)).strftime(
+        "%d.%m.%Y %H:%M"
+    )
+    notification = UserNotification.objects.get(
+        user=student,
+        type=UserNotificationType.EXAM_RESULT,
+    )
+    assert expected_date in notification.message
+    assert "pkt" not in notification.message
+    assert "niezdany" in notification.message
+
+
+def test_two_exam_results_for_the_same_student_produce_distinguishable_notifications():
+    """QA-WEB-064's core complaint: two exams must not read as one duplicated message."""
+    manager = create_user("exam-result-two-manager@example.com")
+    student = create_user("exam-result-two-student@example.com")
+    school = create_school("OSK Dwa Podejscia")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = authenticated_client(manager)
+
+    first = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "THEORY",
+            "status": "FAILED",
+            "scheduledAt": "2026-01-20T09:00:00Z",
+            "theoryPoints": 40,
+        },
+        format="json",
+    )
+    second = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "THEORY",
+            "status": "PASSED",
+            "scheduledAt": "2026-06-20T09:00:00Z",
+            "theoryPoints": 72,
+        },
+        format="json",
+    )
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+    messages = set(
+        UserNotification.objects.filter(
+            user=student,
+            type=UserNotificationType.EXAM_RESULT,
+        ).values_list("message", flat=True)
+    )
+    assert len(messages) == 2
 
 
 def test_school_staff_can_not_manage_state_exams():

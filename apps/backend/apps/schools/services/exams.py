@@ -7,7 +7,7 @@ from apps.users.models import (
 )
 from apps.users.services.notifications import create_user_notification
 
-from ..models import CourseExamStatus
+from ..models import CourseExamStatus, CourseExamType
 
 
 def _exam_reminders_enabled(user) -> bool:
@@ -19,16 +19,32 @@ def _exam_reminders_enabled(user) -> bool:
     return preferences is None or preferences.exam_reminders
 
 
+def _format_scheduled_at(exam) -> str | None:
+    if exam.scheduled_at is None:
+        return None
+    return timezone.localtime(exam.scheduled_at).strftime("%d.%m.%Y %H:%M")
+
+
 def create_exam_notification(exam, *, created):
+    """Build the message that tells a student their exam changed.
+
+    QA-WEB-064: a student with more than one exam of the same kind and type
+    could not tell two "wynik dostępny" notifications apart, because the
+    message named neither the exam's date nor its score. The date and, for
+    theory, the points are already on `exam` by the time this runs (the
+    write serializer sets them before calling here), so every branch that
+    has a date to show now shows it.
+    """
     user = exam.enrollment.user
     if not _exam_reminders_enabled(user):
         return
+    label = f"{exam.get_kind_display().lower()} {exam.get_type_display().lower()}"
+    scheduled_at = _format_scheduled_at(exam)
     if exam.status == CourseExamStatus.SCHEDULED:
-        if exam.scheduled_at is None:
-            message = f"Dodano planowany {exam.get_kind_display().lower()} {exam.get_type_display().lower()}."
+        if scheduled_at is None:
+            message = f"Dodano planowany {label}."
         else:
-            scheduled_at = timezone.localtime(exam.scheduled_at).strftime("%d.%m.%Y %H:%M")
-            message = f"Twój {exam.get_kind_display().lower()} {exam.get_type_display().lower()} jest zaplanowany na {scheduled_at}."
+            message = f"Twój {label} jest zaplanowany na {scheduled_at}."
         title = "Egzamin zaplanowany" if created else "Termin egzaminu zaktualizowany"
         notification_type = UserNotificationType.EXAM_SCHEDULED
         notification_status = UserNotificationStatus.INFO
@@ -36,7 +52,13 @@ def create_exam_notification(exam, *, created):
     elif exam.status in {CourseExamStatus.PASSED, CourseExamStatus.FAILED}:
         result_label = "zdany" if exam.status == CourseExamStatus.PASSED else "niezdany"
         title = "Wynik egzaminu dostępny"
-        message = f"Oznaczono {exam.get_kind_display().lower()} {exam.get_type_display().lower()} jako {result_label}."
+        message = f"Oznaczono {label}"
+        if scheduled_at is not None:
+            message += f" z {scheduled_at}"
+        message += f" jako {result_label}"
+        if exam.type == CourseExamType.THEORY and exam.theory_points is not None:
+            message += f" ({exam.theory_points} pkt)"
+        message += "."
         notification_type = UserNotificationType.EXAM_RESULT
         notification_status = (
             UserNotificationStatus.SUCCESS
@@ -50,7 +72,10 @@ def create_exam_notification(exam, *, created):
         )
     elif exam.status == CourseExamStatus.CANCELLED:
         title = "Egzamin odwołany"
-        message = f"Oznaczono {exam.get_kind_display().lower()} {exam.get_type_display().lower()} jako odwołany."
+        if scheduled_at is None:
+            message = f"Oznaczono {label} jako odwołany."
+        else:
+            message = f"Oznaczono {label} z {scheduled_at} jako odwołany."
         notification_type = UserNotificationType.EXAM_SCHEDULED
         notification_status = UserNotificationStatus.WARNING
         priority = UserNotificationPriority.MEDIUM
