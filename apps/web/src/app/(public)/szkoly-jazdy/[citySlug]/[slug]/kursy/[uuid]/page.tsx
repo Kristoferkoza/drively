@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { JsonLd } from '@/components/JsonLd';
 import { SchoolInquiryCard } from '@/components/school-profile/inquiry/SchoolInquiryCard';
 
+import { getCourseSaleBlockedReason } from '@/app/(dashboard)/wyszukiwarka/kursy/[uuid]/lib/course-purchase-availability';
 import { describeSeatsLeft } from '@/lib/course-seats';
 import { formatMoney } from '@/lib/formatters/money';
 import { FunnelStep } from '@/lib/funnel/FunnelStep';
@@ -72,6 +73,8 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
         schoolSlug: school.slug,
         courseUuid: uuid,
     });
+    const saleBlockedReason = getCourseSaleBlockedReason(offer);
+    const isSoldOut = offer.seatsLeft === 0;
     // Where signing up returns them: the panel offer, because that is where
     // the checkout lives. The account is required to enrol (owner's decision of
     // 2026-08-22), so the gate stands at the end of the offer, not before it.
@@ -135,18 +138,23 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
 
             <PublicOfferPriceSummary offer={offer} />
 
-            {/* A full offer says so here and drops the sign-up button
-                (L26-MKT-04). Sending somebody to create an account for a course
-                they cannot buy is the dead end the demo gate forbids. */}
-            {offer.seatsLeft === 0 ? (
+            {/* A full offer, or a school that cannot yet take money, says so
+                here and drops the sign-up button (L26-MKT-04, QA-WEB-083).
+                Sending somebody to create an account for a course they cannot
+                buy is the dead end the demo gate forbids, and it is also the
+                worst place to learn that: after signing up, not before. */}
+            {saleBlockedReason ? (
                 <div className="space-y-4">
                     <div className="border-border bg-muted/40 space-y-1 rounded-lg border p-6">
                         <p className="text-warning-text font-bold">
-                            Brak wolnych miejsc
+                            {isSoldOut
+                                ? 'Brak wolnych miejsc'
+                                : 'Zapisy online chwilowo niedostępne'}
                         </p>
                         <p className="text-muted-foreground text-sm">
-                            Ten kurs jest w komplecie. Zostaw kontakt, a szkoła
-                            odezwie się, gdy miejsce się zwolni.
+                            {isSoldOut
+                                ? 'Ten kurs jest w komplecie. Zostaw kontakt, a szkoła odezwie się, gdy miejsce się zwolni.'
+                                : saleBlockedReason}
                         </p>
                     </div>
                     <SchoolInquiryCard

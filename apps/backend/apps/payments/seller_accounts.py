@@ -29,6 +29,11 @@ from .company_data import (
 )
 from .models import PaymentSellerAccount
 
+# The `source_type` a school's own seller account is filed under. Named once
+# rather than repeated as a bare string, so a typo in either call site fails
+# loudly instead of quietly reading every school as unable to sell.
+SCHOOL_SELLER_SOURCE_TYPE = "school"
+
 
 def _ensure(*, source_type: str, source_id: str, display_name: str, defaults: dict):
     seller_account, created = PaymentSellerAccount.objects.get_or_create(
@@ -44,7 +49,7 @@ def _ensure(*, source_type: str, source_id: str, display_name: str, defaults: di
 
 def ensure_school_seller_account(school) -> PaymentSellerAccount:
     return _ensure(
-        source_type="school",
+        source_type=SCHOOL_SELLER_SOURCE_TYPE,
         source_id=str(school.uuid),
         display_name=school.name,
         defaults={
@@ -161,3 +166,26 @@ def get_school_seller_account_for_sale(school) -> PaymentSellerAccount:
             }
         )
     return seller_account
+
+
+def school_can_accept_payments(school) -> bool:
+    """Whether the school's billing account is active enough to sell.
+
+    Read-only counterpart to `get_school_seller_account_for_sale` (QA-WEB-083):
+    public pages that decide whether to advertise a purchase read this instead
+    of calling an `ensure_*` helper, which would create a billing account row
+    as a side effect of an anonymous visitor merely looking at an offer. A
+    school that has never submitted anything simply has no account yet, and
+    that reads as "cannot accept payments", the same answer a submitted but
+    unapproved account gives.
+
+    Not an authorization gate: a school can be suspended between this read and
+    the checkout that follows it, so a caller that actually takes money still
+    goes through `get_school_seller_account_for_sale`, inside the same
+    transaction as the sale, not this one.
+    """
+    return PaymentSellerAccount.objects.filter(
+        source_type=SCHOOL_SELLER_SOURCE_TYPE,
+        source_id=str(school.uuid),
+        status=PaymentSellerAccountStatus.ACTIVE,
+    ).exists()

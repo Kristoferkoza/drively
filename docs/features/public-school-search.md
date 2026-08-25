@@ -189,7 +189,7 @@ jednostronną publikacją.
 **Po zakupie kursant widzi telefon i e-mail szkoły** na karcie swojego kursu
 („Moje kursy"). Wtedy strony mają już relację i nie ma czego chronić.
 
-- **Dostepnosc ofert** - kursy niedostepne dla danego uzytkownika zostaja widoczne, ale wyszarzone, z wyjasnieniem dlaczego (np. za wczesnie, brak daty urodzenia, wymagana inna kategoria). Ta sama zasada obowiazuje przy przejsciu do platnosci - zapisu na niedostepny kurs nie da sie obejsc.
+- **Dostepnosc ofert** - kursy niedostepne dla danego uzytkownika zostaja widoczne, ale wyszarzone, z wyjasnieniem dlaczego (np. za wczesnie, brak daty urodzenia, wymagana inna kategoria, szkoła nie może jeszcze przyjmować płatności bo jej konto rozliczeniowe czeka na weryfikację). Ta sama zasada obowiazuje przy przejsciu do platnosci - zapisu na niedostepny kurs nie da sie obejsc. Powód niedostępności widać już na ofercie, przed wyborem wariantu i dodatków, a nie dopiero po ostatnim kliknięciu płatności.
 - **Wariant i teoria** - przy kursie uzytkownik wybiera wariant (zakres i tempo) oraz osobno sposob realizacji teorii: online, stacjonarnie albo bez teorii. Teoria moze miec doplate lub rabat.
 - **Dodatki** - do kursu mozna dokupic uslugi (np. jazdy doszkalajace, badanie lekarskie, wynajem auta na egzamin) z iloscia i progami rabatowymi. Darmowe dodatki sa oznaczone jako "darmowe".
 - **Uslugi samodzielne** - szkola moze oferowac uslugi do kupienia niezaleznie od zapisu na kurs. Dziala to jak koszyk: uzytkownik zaznacza uslugi, ustawia ilosci, widzi sume i placi jedna platnoscia. Zalogowany kursant szkoly moze dostac nizsza cene kursanta.

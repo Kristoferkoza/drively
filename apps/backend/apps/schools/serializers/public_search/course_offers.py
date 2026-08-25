@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.payments.seller_accounts import school_can_accept_payments
+
 from ...models import SchoolCourseOffer, SchoolServicePurchaseContext
 from ...selectors.course_offers import get_seats_left
 from .common import build_public_offer_requirements
@@ -25,6 +27,12 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     # L26-MKT-04. `null` means the school never stated a capacity; the checkout
     # says nothing rather than inventing a number.
     seatsLeft = serializers.SerializerMethodField()
+    # QA-WEB-083. The seller-account-active check used to live only inside the
+    # enrollment call, so a visitor could configure a whole checkout for a
+    # school that cannot take money and only learn that after the last click.
+    # The offer page reads this to gate the "Przejdź do płatności" action
+    # before that point.
+    schoolAcceptsPayments = serializers.SerializerMethodField()
 
     class Meta:
         model = SchoolCourseOffer
@@ -42,10 +50,14 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
             "instructors",
             "requirements",
             "seatsLeft",
+            "schoolAcceptsPayments",
         )
 
     def get_seatsLeft(self, offer):
         return get_seats_left(offer)
+
+    def get_schoolAcceptsPayments(self, offer):
+        return school_can_accept_payments(offer.school)
 
     def get_serviceAddons(self, offer):
         services = getattr(

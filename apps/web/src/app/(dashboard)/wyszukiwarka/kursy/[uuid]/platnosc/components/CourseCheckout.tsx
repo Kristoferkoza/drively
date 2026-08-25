@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
+import { ErrorBox } from '@/components/ErrorBox';
 import { Form } from '@/components/ui/form';
 
 import { useIsClient } from '@/hooks/use-is-client';
@@ -16,6 +17,7 @@ import {
     readCourseCheckoutDraft,
     saveCourseCheckoutDraft,
 } from '../../lib/course-checkout-draft';
+import { SCHOOL_PAYMENTS_UNAVAILABLE_MESSAGE } from '../../lib/course-purchase-availability';
 import {
     getDefaultCourseServiceAddonSelection,
     sanitizeCourseServiceAddonSelection,
@@ -182,13 +184,14 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
         [selectedServiceAddonDetails],
     );
 
-    const { isProcessing, handleEnrollment } = useCourseEnrollmentSubmit({
-        courseUuid: course.uuid,
-        selectedInstructorUuid,
-        selectedServiceAddons: enrollmentSelectedServiceAddons,
-        selectedVariantUuid,
-        selectedTheoryMode,
-    });
+    const { isProcessing, submitError, handleEnrollment } =
+        useCourseEnrollmentSubmit({
+            courseUuid: course.uuid,
+            selectedInstructorUuid,
+            selectedServiceAddons: enrollmentSelectedServiceAddons,
+            selectedVariantUuid,
+            selectedTheoryMode,
+        });
 
     // A validated code that lowers the price is applied server-side at
     // enrollment (handleEnrollment forwards promotionCode), so the summary and
@@ -199,7 +202,16 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
             ? promotionPreview.finalAmount
             : totalPrice;
 
-    const canProceed = acceptedTerms === true && acceptedPolicy === true;
+    // QA-WEB-083. Defense in depth: the offer page already keeps a visitor
+    // from reaching this screen when the school cannot accept payments, but a
+    // stale draft, a bookmark or a status change mid-session can still land
+    // here directly, so the checkout screen re-checks the same signal instead
+    // of trusting that the earlier gate was the only way in.
+    const schoolAcceptsPayments = course.schoolAcceptsPayments;
+    const canProceed =
+        acceptedTerms === true &&
+        acceptedPolicy === true &&
+        schoolAcceptsPayments;
     const isPromotionPreviewDisabled = useMemo(
         () => isPreviewPending || !promotionCode?.trim(),
         [isPreviewPending, promotionCode],
@@ -220,6 +232,10 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
                 onSubmit={form.handleSubmit(handleEnrollment)}
             >
                 <CheckoutHeader courseUuid={course.uuid} />
+
+                {!schoolAcceptsPayments && (
+                    <ErrorBox>{SCHOOL_PAYMENTS_UNAVAILABLE_MESSAGE}</ErrorBox>
+                )}
 
                 <OrderSummaryCard
                     course={course}
@@ -244,10 +260,17 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
                     }
                 />
 
+                {submitError && <ErrorBox>{submitError}</ErrorBox>}
+
                 <PayCTA
                     totalPrice={effectiveTotalPrice}
                     canProceed={canProceed}
                     isProcessing={isProcessing}
+                    blockedMessage={
+                        !schoolAcceptsPayments
+                            ? SCHOOL_PAYMENTS_UNAVAILABLE_MESSAGE
+                            : null
+                    }
                 />
             </form>
         </Form>

@@ -22,6 +22,7 @@ from apps.payments.seller_accounts import (
     approve_school_seller_account,
     ensure_school_seller_account,
     get_school_seller_account_for_sale,
+    school_can_accept_payments,
     submit_school_company_data,
 )
 from apps.schools.models import DrivingSchool
@@ -121,6 +122,30 @@ def test_resubmitting_takes_the_approval_away(school):
 def test_a_number_with_a_typo_is_refused(validator, value):
     with pytest.raises(DjangoValidationError):
         validator(value)
+
+
+# QA-WEB-083: the public course-offer payload reads this read-only helper
+# instead of calling `get_school_seller_account_for_sale`/`ensure_*`, because
+# neither raising nor writing a row belongs behind an anonymous GET request.
+def test_a_school_that_never_submitted_anything_cannot_accept_payments(school):
+    assert school_can_accept_payments(school) is False
+
+
+def test_a_school_pending_verification_cannot_accept_payments(school):
+    submit_school_company_data(
+        school=school,
+        tax_id=VALID_TAX_ID,
+        registry_id=VALID_REGISTRY_ID,
+        bank_account=VALID_BANK_ACCOUNT,
+    )
+
+    assert school_can_accept_payments(school) is False
+
+
+def test_an_approved_school_can_accept_payments(school):
+    approve_school_seller_account(school)
+
+    assert school_can_accept_payments(school) is True
 
 
 @pytest.mark.parametrize(

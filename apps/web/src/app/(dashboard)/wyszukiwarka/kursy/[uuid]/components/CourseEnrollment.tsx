@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { useIsClient } from '@/hooks/use-is-client';
-import { getLicenseEligibilityUnavailableReason } from '@/lib/category';
 import type { CourseTheoryMode } from '@/lib/course-theory-options';
 import { searchRoutes } from '@/lib/routes';
 
@@ -12,6 +11,7 @@ import {
     readCourseCheckoutDraft,
     saveCourseCheckoutDraft,
 } from '../lib/course-checkout-draft';
+import { getCoursePurchaseUnavailableReason } from '../lib/course-purchase-availability';
 import {
     getDefaultCourseServiceAddonSelection,
     getSelectedCourseServiceAddonDetails,
@@ -247,15 +247,11 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
         courseUuid: course.uuid,
     });
 
-    // A full offer stops the checkout here rather than at the payment step
-    // (L26-MKT-04): the backend refuses it anyway, and finding that out after
-    // filling in the whole configuration is a worse way to learn it.
-    const unavailableReason =
-        course.seatsLeft === 0
-            ? 'Brak wolnych miejsc w tej ofercie. Zapytaj szkołę o najbliższy termin.'
-            : course.requirements.canStartCourse
-              ? null
-              : getLicenseEligibilityUnavailableReason(course.requirements);
+    // A full offer, or a school that cannot yet take money, stops the
+    // checkout here rather than at the payment step (L26-MKT-04, QA-WEB-083):
+    // the backend refuses it anyway, and finding that out after filling in
+    // the whole configuration is a worse way to learn it.
+    const unavailableReason = getCoursePurchaseUnavailableReason(course);
 
     return (
         <div className="mx-auto w-full space-y-6 px-4">

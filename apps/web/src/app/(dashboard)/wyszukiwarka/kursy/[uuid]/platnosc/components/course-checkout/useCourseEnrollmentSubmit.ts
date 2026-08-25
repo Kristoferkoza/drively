@@ -51,12 +51,18 @@ export const useCourseEnrollmentSubmit = ({
 }: UseCourseEnrollmentSubmitParams) => {
     const router = useRouter();
     const [isProcessing, setIsProcessing] = useState(false);
+    // QA-WEB-083. The toast alone used to be the only record of a checkout
+    // failure and it auto-dismissed after a few seconds, leaving the same
+    // screen with an active pay button and no visible reason. This mirrors it
+    // in a state that stays on screen until the next attempt.
+    const [submitError, setSubmitError] = useState<string | null>(null);
     const [, startEnrollmentTransition] = useTransition();
 
     const handleEnrollment = (values: CourseCheckoutInput) => {
         if (isProcessing) return;
 
         setIsProcessing(true);
+        setSubmitError(null);
 
         startEnrollmentTransition(async () => {
             const result = await createCourseEnrollmentAction({
@@ -70,10 +76,12 @@ export const useCourseEnrollmentSubmit = ({
 
             if (!result.success) {
                 setIsProcessing(false);
+                const message =
+                    result.message ??
+                    'Spróbuj ponownie za chwilę albo wybierz inny kurs.';
+                setSubmitError(message);
                 toast.error('Nie udało się zapisać na kurs', {
-                    description:
-                        result.message ??
-                        'Spróbuj ponownie za chwilę albo wybierz inny kurs.',
+                    description: message,
                 });
                 return;
             }
@@ -92,6 +100,7 @@ export const useCourseEnrollmentSubmit = ({
 
     return {
         isProcessing,
+        submitError,
         handleEnrollment,
     };
 };

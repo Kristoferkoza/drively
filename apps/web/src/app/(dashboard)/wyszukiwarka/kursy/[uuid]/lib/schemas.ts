@@ -47,6 +47,10 @@ const schoolCourseSchema = z.object({
     // L26-MKT-04. null is "the school never stated a capacity"; the checkout
     // says nothing rather than inventing a number.
     seatsLeft: z.coerce.number().int().nullable().optional().default(null),
+    // QA-WEB-083. Whether the school's billing account is active enough to
+    // take money; gates the enrollment CTA before checkout rather than
+    // letting the last click discover it.
+    schoolAcceptsPayments: z.boolean(),
 });
 
 export const rawSchoolCourseSchema = createRawSchema(schoolCourseSchema);

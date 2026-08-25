@@ -60,7 +60,9 @@ i pojedyncze transakcje rozliczeniowe.
 Szkoła nie sprzedaje, dopóki ktoś nie sprawdzi, kim jest. Konto rozliczeniowe
 powstaje razem ze szkołą, ale startuje jako **wymagające weryfikacji**: checkout
 odmawia wtedy zakupu i mówi kursantowi, że to szkoła ma coś do zrobienia, a nie
-on.
+on. Oferty takiej szkoły pokazują ten sam powód dużo wcześniej, na stronie
+kursu i na ekranie płatności, więc kursant nie konfiguruje całego zapisu
+tylko po to, by dowiedzieć się o tym po ostatnim kliknięciu.
 
 Szkoła podaje trzy numery: **NIP**, **REGON** i **numer rachunku**. Każdy z nich
 ma w sobie sumę kontrolną i produkt ją sprawdza, bo NIP pomylony o jedną cyfrę
