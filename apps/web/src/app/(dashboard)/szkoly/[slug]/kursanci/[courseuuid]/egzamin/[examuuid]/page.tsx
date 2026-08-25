@@ -15,6 +15,7 @@ import {
     isSchoolAreaDenied,
 } from '../../../../lib/access';
 import { SchoolAreaForbidden } from '../../../../shared/components/SchoolAreaForbidden';
+import { ExamSheetSignatureActions } from './components/ExamSheetSignatureActions';
 import { EXAM_SHEET_PRINT_STYLES } from './exam-sheet-print-styles';
 import {
     EXAM_SHEET_STATUS_LABELS,
@@ -59,6 +60,7 @@ const SchoolInternalExamSheetPage = async ({
     const typeLabel = safeGet(EXAM_SHEET_TYPE_LABELS, sheet.type) ?? sheet.type;
     const statusLabel =
         safeGet(EXAM_SHEET_STATUS_LABELS, sheet.status) ?? sheet.status;
+    const canManageExams = access.canManageExams || access.canManageStudents;
 
     return (
         <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
@@ -191,6 +193,16 @@ const SchoolInternalExamSheetPage = async ({
                         <p className="pt-6">............................</p>
                     </div>
                 </section>
+
+                <ExamSheetSignatureActions
+                    schoolSlug={slug}
+                    courseUuid={courseuuid}
+                    examUuid={examuuid}
+                    status={sheet.status}
+                    examinerSignedAt={sheet.examinerSignedAt}
+                    studentSignedAt={sheet.studentSignedAt}
+                    canSign={canManageExams}
+                />
             </article>
         </main>
     );

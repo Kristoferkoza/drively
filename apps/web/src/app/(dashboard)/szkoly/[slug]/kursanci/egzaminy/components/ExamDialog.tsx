@@ -14,7 +14,10 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 
-import type { CourseExam } from '@/lib/course-exams/schemas';
+import type {
+    CourseExam,
+    CourseExamExaminerOption,
+} from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../lib/schemas';
 import { ExamForm } from './ExamForm';
@@ -22,10 +25,16 @@ import { ExamForm } from './ExamForm';
 interface ExamDialogProps {
     schoolSlug: string;
     students: SchoolStudent[];
+    examinerOptions: CourseExamExaminerOption[];
     exam?: CourseExam;
 }
 
-export const ExamDialog = ({ schoolSlug, students, exam }: ExamDialogProps) => {
+export const ExamDialog = ({
+    schoolSlug,
+    students,
+    examinerOptions,
+    exam,
+}: ExamDialogProps) => {
     const [open, setOpen] = useState(false);
     const TriggerIcon = exam ? Edit : Plus;
     const closeDialog = useCallback(() => setOpen(false), []);
@@ -50,7 +59,7 @@ export const ExamDialog = ({ schoolSlug, students, exam }: ExamDialogProps) => {
                     </DialogTitle>
                     <DialogDescription>
                         {exam
-                            ? 'Zaktualizuj kursanta, termin, status, wynik albo notatkę egzaminu wewnętrznego.'
+                            ? 'Zaktualizuj kursanta, termin, status, wynik, egzaminatora i zakres arkusza egzaminu wewnętrznego.'
                             : 'Dodaj egzamin wewnętrzny dla wybranego kursanta. Terminy WORD pozostają poza edycją pracowników szkoły.'}
                     </DialogDescription>
                 </DialogHeader>
@@ -58,6 +67,7 @@ export const ExamDialog = ({ schoolSlug, students, exam }: ExamDialogProps) => {
                 <ExamForm
                     schoolSlug={schoolSlug}
                     students={students}
+                    examinerOptions={examinerOptions}
                     exam={exam}
                     onSuccess={closeDialog}
                 />

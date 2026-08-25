@@ -9,6 +9,7 @@ from apps.schools.models import (
     CourseExamStatus,
     CourseExamType,
     CourseRequirementStatus,
+    SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationPreferences, UserNotificationType
@@ -776,6 +777,296 @@ def test_reassigning_an_internal_exam_to_another_school_is_rejected():
     assert response.status_code == 400
     exam.refresh_from_db()
     assert exam.enrollment_id == enrollment.id
+
+
+def test_office_can_record_the_examiner_and_the_scope_of_an_internal_exam():
+    """QA-WEB-062: the examiner and the exam scope had model fields and a read
+    path (the sheet), but no write path anywhere. This is what closes it."""
+    manager = create_user("examiner-record-manager@example.com")
+    examiner_user = create_user(
+        "examiner-record-examiner@example.com", first_name="Ewa", last_name="Egzaminator"
+    )
+    student = create_user("examiner-record-student@example.com")
+    school = create_school("OSK Egzaminator")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    examiner_membership = create_membership(examiner_user, school, INSTRUCTOR_WORK_PERMISSIONS)
+    examiner_membership.permissions = {**examiner_membership.permissions, "canManageExams": True}
+    examiner_membership.save(update_fields=["permissions"])
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = authenticated_client(manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "PRACTICAL",
+            "status": "PASSED",
+            "practicePassed": True,
+            "examinerUuid": str(examiner_user.uuid),
+            "courseScope": "Plac manewrowy i jazda w ruchu miejskim",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.data["examinerUuid"] == examiner_user.uuid
+    assert response.data["courseScope"] == "Plac manewrowy i jazda w ruchu miejskim"
+
+    exam = CourseExam.objects.get(enrollment=enrollment)
+    assert exam.examiner_id == examiner_membership.id
+    assert exam.course_scope == "Plac manewrowy i jazda w ruchu miejskim"
+
+    sheet_response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/exams/{exam.uuid}/sheet/"
+    )
+    assert sheet_response.status_code == 200
+    assert sheet_response.data["examinerName"] == "Ewa Egzaminator"
+    assert sheet_response.data["courseScope"] == "Plac manewrowy i jazda w ruchu miejskim"
+
+
+def test_examiner_must_belong_to_the_same_school():
+    manager = create_user("examiner-cross-school-manager@example.com")
+    outside_examiner = create_user("examiner-cross-school-outsider@example.com")
+    student = create_user("examiner-cross-school-student@example.com")
+    school = create_school("OSK Egzaminator Wlasna")
+    other_school = create_school("OSK Egzaminator Obca")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(
+        outside_examiner,
+        other_school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True},
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = authenticated_client(manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "THEORY",
+            "status": "SCHEDULED",
+            "examinerUuid": str(outside_examiner.uuid),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert not CourseExam.objects.filter(enrollment=enrollment).exists()
+
+
+def test_examiner_must_have_exam_management_permission():
+    manager = create_user("examiner-no-permission-manager@example.com")
+    plain_instructor = create_user("examiner-no-permission-instructor@example.com")
+    student = create_user("examiner-no-permission-student@example.com")
+    school = create_school("OSK Egzaminator Bez Uprawnien")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(plain_instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = authenticated_client(manager)
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "examKind": "INTERNAL",
+            "examType": "THEORY",
+            "status": "SCHEDULED",
+            "examinerUuid": str(plain_instructor.uuid),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert not CourseExam.objects.filter(enrollment=enrollment).exists()
+
+
+def test_examiner_and_scope_are_rejected_for_a_state_exam():
+    """A WORD term is the state's document, not the school's own (L26-EGZ-02
+    only covers the internal exam sheet)."""
+    student = create_user("examiner-state-student@example.com")
+    school = create_school("OSK Egzaminator WORD")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = authenticated_client(student)
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/",
+        {
+            "examType": "PRACTICAL",
+            "status": "SCHEDULED",
+            "courseScope": "Plac manewrowy",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert not CourseExam.objects.filter(enrollment=enrollment).exists()
+
+
+def test_examiner_and_scope_can_not_be_changed_after_the_sheet_is_signed():
+    manager = create_user("examiner-locked-manager@example.com")
+    original_examiner = create_user("examiner-locked-original@example.com")
+    other_examiner = create_user("examiner-locked-other@example.com")
+    student = create_user("examiner-locked-student@example.com")
+    school = create_school("OSK Egzaminator Podpisany")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    original_membership = create_membership(
+        original_examiner, school, {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True}
+    )
+    create_membership(
+        other_examiner, school, {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True}
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.PASSED,
+        theory_points=68,
+        examiner=original_membership,
+        course_scope="Plac manewrowy",
+        examiner_signed_at=datetime(2026, 6, 1, 10, 0, tzinfo=UTC),
+    )
+
+    client = authenticated_client(manager)
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {
+            "examinerUuid": str(other_examiner.uuid),
+            "courseScope": "Ruch miejski",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    exam.refresh_from_db()
+    assert exam.examiner_id == original_membership.id
+    assert exam.course_scope == "Plac manewrowy"
+
+
+def test_examiner_options_lists_only_staff_who_can_manage_exams():
+    manager = create_user("examiner-options-manager@example.com")
+    plain_instructor = create_user(
+        "examiner-options-plain@example.com", first_name="Piotr", last_name="Prosty"
+    )
+    exam_manager_instructor = create_user(
+        "examiner-options-eligible@example.com", first_name="Ala", last_name="Uprawniona"
+    )
+    school = create_school("OSK Lista Egzaminatorow")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(plain_instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
+    create_membership(
+        exam_manager_instructor,
+        school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True},
+    )
+
+    client = authenticated_client(manager)
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/exams/examiner-options/")
+
+    assert response.status_code == 200
+    names = [option["name"] for option in response.data]
+    assert "Ala Uprawniona" in names
+    assert "Piotr Prosty" not in names
+
+
+def test_editing_an_unrelated_field_keeps_a_now_ineligible_recorded_examiner():
+    """QA-WEB-062 review: the panel form always resubmits the whole exam, so
+    re-validating an *unchanged* examiner against today's active/permission
+    state would lock the exam out of every future edit, unrelated ones
+    included, the moment that examiner is deactivated or loses the
+    permission that made them eligible in the first place."""
+    manager = create_user("examiner-stale-manager@example.com")
+    examiner_user = create_user(
+        "examiner-stale-examiner@example.com", first_name="Ewa", last_name="Egzaminator"
+    )
+    student = create_user("examiner-stale-student@example.com")
+    school = create_school("OSK Egzaminator Nieaktualny")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    examiner_membership = create_membership(
+        examiner_user, school, {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True}
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.PASSED,
+        theory_points=70,
+        examiner=examiner_membership,
+        course_scope="Plac manewrowy",
+    )
+    examiner_membership.status = SchoolStaffMembershipStatus.SUSPENDED
+    examiner_membership.save(update_fields=["status"])
+
+    client = authenticated_client(manager)
+    response = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {
+            # The panel form always resubmits the whole exam, enrollment
+            # included, which is exactly the request shape this regression
+            # needs: a full resubmit that happens to leave the examiner
+            # unchanged.
+            "enrollmentUuid": str(enrollment.uuid),
+            "examType": "THEORY",
+            "status": "PASSED",
+            "theoryPoints": 70,
+            "resultNote": "Notatka dodana po zawieszeniu egzaminatora.",
+            "examinerUuid": str(examiner_user.uuid),
+            "courseScope": "Plac manewrowy",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    exam.refresh_from_db()
+    assert exam.examiner_id == examiner_membership.id
+    assert exam.result_note == "Notatka dodana po zawieszeniu egzaminatora."
 
 
 def test_a_signed_internal_exam_sheet_can_not_be_reassigned():

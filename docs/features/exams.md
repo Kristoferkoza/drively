@@ -105,6 +105,24 @@ Kolejnosc podpisow nie jest przypadkowa:
 Arkusz dotyczy wylacznie egzaminow wewnetrznych; egzamin panstwowy dokumentuje
 WORD. Strone mozna wydrukowac lub zapisac jako PDF - w wydruku znikaja przyciski.
 
+**Dostęp do arkusza.** Przy każdym egzaminie wewnętrznym na liście **Kursanci >
+Egzaminy** jest przycisk „Arkusz”, który otwiera dokument tego egzaminu; dostęp
+do samego podglądu ma każdy, kto widzi listę egzaminów.
+
+**Egzaminator i zakres.** Pracownik z uprawnieniem do zarządzania egzaminami
+uzupełnia egzaminatora i zakres w tym samym oknie edycji egzaminu, w którym
+ustawia termin, status i wynik. Egzaminatora wybiera się z listy aktywnych
+pracowników szkoły uprawnionych do zarządzania egzaminami - arkusz nie nazywa
+osoby, która tego uprawnienia nie ma. Po podpisaniu arkusza przez egzaminatora
+ani egzaminatora, ani zakresu nie da się już zmienić - podobnie jak wyniku i
+kursanta.
+
+**Podpisanie arkusza.** Na stronie arkusza pracownik z uprawnieniem do
+zarządzania egzaminami podpisuje go w dwóch krokach: najpierw „Podpisz jako
+egzaminator” (dostępne dopiero po zapisaniu wyniku), potem „Potwierdź podpis
+kursanta” - obie akcje potwierdza obecność drugiej strony, elektroniczny
+podpis nie zastępuje własnoręcznego złożonego poza panelem.
+
 ## Egzaminy w aplikacji mobilnej
 
 ### Kursant sam podaje termin WORD

@@ -6,7 +6,10 @@ import { EntityListContent } from '@/components/entity';
 import { Pagination } from '@/components/pagination/Pagination';
 
 import type { LicenseCategory } from '@/lib/category';
-import type { CourseExamListResponse } from '@/lib/course-exams/schemas';
+import type {
+    CourseExamExaminerOption,
+    CourseExamListResponse,
+} from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../lib/schemas';
 import { ExamFilters } from './ExamFilters';
@@ -16,6 +19,7 @@ interface ExamsSectionProps {
     schoolSlug: string;
     exams: CourseExamListResponse;
     students: SchoolStudent[];
+    examinerOptions: CourseExamExaminerOption[];
     categories: LicenseCategory[];
     canManageExams: boolean;
 }
@@ -24,6 +28,7 @@ export const ExamsSection = ({
     schoolSlug,
     exams,
     students,
+    examinerOptions,
     categories,
     canManageExams,
 }: ExamsSectionProps) => {
@@ -41,6 +46,7 @@ export const ExamsSection = ({
                     schoolSlug={schoolSlug}
                     exams={exams.items}
                     students={students}
+                    examinerOptions={examinerOptions}
                     canManageExams={canManageExams}
                 />
                 <Pagination

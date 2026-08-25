@@ -13,6 +13,7 @@ from ..selectors.exams import (
     apply_school_exam_filters,
     get_course_exam_counts,
     get_course_exam_queryset,
+    get_exam_examiner_options,
     get_school_course_exam_queryset,
     order_course_exams,
 )
@@ -23,6 +24,7 @@ from ..selectors.pass_rate import (
 )
 from ..selectors.students import get_scoped_enrollment_ids, get_user_course_enrollments
 from ..serializers.exams import (
+    CourseExamExaminerOptionSerializer,
     CourseExamListResponseSerializer,
     CourseExamSerializer,
     CourseExamUpdateSerializer,
@@ -123,6 +125,20 @@ class SchoolCourseExamListCreateView(APIView):
         create_exam_notification(exam, created=True)
         response_serializer = CourseExamSerializer(exam)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+@extend_schema(responses=CourseExamExaminerOptionSerializer(many=True))
+class SchoolCourseExamExaminerOptionsView(APIView):
+    """Staff the office may name as the examiner (L26-EGZ-02).
+
+    Gated exactly like the ability to record it: the picker offers nothing to
+    a role that could not submit `examinerUuid` on the write endpoint anyway.
+    """
+
+    def get(self, request, school_uuid):
+        membership = get_school_exam_management_membership(request.user, school_uuid)
+        options = get_exam_examiner_options(membership.school)
+        return Response(CourseExamExaminerOptionSerializer(options, many=True).data)
 
 
 @extend_schema(request=CourseExamUpdateSerializer, responses=CourseExamSerializer)

@@ -18,11 +18,15 @@ import {
 } from '@/lib/course-exams/constants';
 import type {
     CourseExam,
+    CourseExamExaminerOption,
     courseExamWriteSchema,
 } from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../lib/schemas';
-import { getExamStudentOptions } from './exam-form-defaults';
+import {
+    getExamExaminerOptions,
+    getExamStudentOptions,
+} from './exam-form-defaults';
 
 type CourseExamFormInput = z.input<typeof courseExamWriteSchema>;
 type CourseExamFormOutput = z.output<typeof courseExamWriteSchema>;
@@ -35,6 +39,7 @@ type CourseExamForm = UseFormReturn<
 interface ExamFieldsProps {
     form: CourseExamForm;
     students: SchoolStudent[];
+    examinerOptions: CourseExamExaminerOption[];
     exam?: CourseExam;
     isTheoryExam: boolean;
     isPracticalExam: boolean;
@@ -43,11 +48,13 @@ interface ExamFieldsProps {
 export const ExamFields = ({
     form,
     students,
+    examinerOptions,
     exam,
     isTheoryExam,
     isPracticalExam,
 }: ExamFieldsProps) => {
     const studentOptions = getExamStudentOptions(students, exam);
+    const examinerSelectOptions = getExamExaminerOptions(examinerOptions, exam);
 
     return (
         <>
@@ -125,6 +132,29 @@ export const ExamFields = ({
                     />
                 )}
             </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+                <SearchableSelectFormField
+                    control={form.control}
+                    name="examinerUuid"
+                    label="Egzaminator"
+                    description="Trafia na arkusz przebiegu egzaminu wewnętrznego."
+                    options={examinerSelectOptions}
+                    placeholder="Wybierz egzaminatora"
+                    searchPlaceholder="Szukaj egzaminatora"
+                    emptyText="Nie znaleźliśmy takiego pracownika."
+                    clearOptionText="Brak przypisanego egzaminatora"
+                />
+            </div>
+
+            <TextareaFormField
+                control={form.control}
+                name="courseScope"
+                label="Zakres egzaminu"
+                placeholder="Np. plac manewrowy i jazda w ruchu miejskim."
+                description="Trafia na arkusz przebiegu egzaminu wewnętrznego."
+                textareaClassName="min-h-20 resize-y"
+            />
 
             <TextareaFormField
                 control={form.control}

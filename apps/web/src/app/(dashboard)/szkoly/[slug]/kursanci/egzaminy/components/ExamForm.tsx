@@ -15,6 +15,7 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import {
     courseExamWriteSchema,
     type CourseExam,
+    type CourseExamExaminerOption,
 } from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../lib/schemas';
@@ -25,6 +26,7 @@ import { getExamDefaultFormValues } from './exam-form-defaults';
 interface ExamFormProps {
     schoolSlug: string;
     students: SchoolStudent[];
+    examinerOptions: CourseExamExaminerOption[];
     exam?: CourseExam;
     onSuccess?: () => void;
 }
@@ -32,6 +34,7 @@ interface ExamFormProps {
 export const ExamForm = ({
     schoolSlug,
     students,
+    examinerOptions,
     exam,
     onSuccess,
 }: ExamFormProps) => {
@@ -82,6 +85,7 @@ export const ExamForm = ({
                 <ExamFields
                     form={form}
                     students={students}
+                    examinerOptions={examinerOptions}
                     exam={exam}
                     isTheoryExam={isTheoryExam}
                     isPracticalExam={isPracticalExam}

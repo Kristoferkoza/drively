@@ -3,7 +3,10 @@ import { ClipboardCheck } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { StaticTable } from '@/components/static-table';
 
-import type { CourseExam } from '@/lib/course-exams/schemas';
+import type {
+    CourseExam,
+    CourseExamExaminerOption,
+} from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../lib/schemas';
 import { getExamColumns } from './columns';
@@ -12,6 +15,7 @@ interface ExamsTableProps {
     schoolSlug: string;
     exams: CourseExam[];
     students: SchoolStudent[];
+    examinerOptions: CourseExamExaminerOption[];
     canManageExams: boolean;
 }
 
@@ -19,6 +23,7 @@ export const ExamsTable = ({
     schoolSlug,
     exams,
     students,
+    examinerOptions,
     canManageExams,
 }: ExamsTableProps) => {
     if (exams.length === 0) {
@@ -35,7 +40,12 @@ export const ExamsTable = ({
     return (
         <StaticTable
             data={exams}
-            columns={getExamColumns({ schoolSlug, students, canManageExams })}
+            columns={getExamColumns({
+                schoolSlug,
+                students,
+                examinerOptions,
+                canManageExams,
+            })}
             getRowKey={(exam) => exam.uuid}
         />
     );

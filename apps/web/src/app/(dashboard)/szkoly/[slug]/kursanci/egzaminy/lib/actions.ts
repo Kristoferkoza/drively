@@ -27,6 +27,8 @@ const getExamInput = (formData: FormData) =>
         theoryPoints: formData.get('theoryPoints'),
         practicePassed: formData.get('practicePassed'),
         resultNote: String(formData.get('resultNote') ?? ''),
+        examinerUuid: formData.get('examinerUuid') || undefined,
+        courseScope: String(formData.get('courseScope') ?? ''),
     });
 
 const getExamCreateInput = (

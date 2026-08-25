@@ -1,7 +1,14 @@
 from django.db.models import F, Q
 from django.utils import timezone
 
-from ..models import CourseExam, CourseExamKind, CourseExamStatus
+from ..models import (
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
+)
+from ..permissions import EXAM_MANAGE_PERMISSION_KEYS, has_any_school_permission
 from .common import parse_date_query_param
 
 
@@ -11,9 +18,33 @@ def get_course_exam_queryset():
         "enrollment__user",
         "enrollment__school",
         "school",
+        "examiner",
+        "examiner__user",
         "created_by",
         "updated_by",
     )
+
+
+def get_exam_examiner_options(school):
+    """Staff who may be named the examiner on an internal exam sheet (L26-EGZ-02).
+
+    Narrowed to active memberships with exam-management rights: whoever
+    conducted and recorded the exam had to be able to manage it in the first
+    place, so the picker offers the same population the write endpoint would
+    accept, not a wider "everyone on staff" list.
+    """
+    memberships = (
+        SchoolStaffMembership.objects.filter(
+            school=school, status=SchoolStaffMembershipStatus.ACTIVE
+        )
+        .select_related("user")
+        .order_by("user__last_name", "user__first_name", "user__email")
+    )
+    return [
+        membership
+        for membership in memberships
+        if has_any_school_permission(membership, EXAM_MANAGE_PERMISSION_KEYS)
+    ]
 
 
 def get_school_course_exam_queryset(membership):

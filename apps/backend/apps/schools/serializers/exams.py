@@ -1,9 +1,26 @@
 from rest_framework import serializers
 
-from ..models import CourseEnrollment, CourseExam, CourseExamKind, CourseExamStatus, CourseExamType
+from ..models import (
+    CourseEnrollment,
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
+    CourseExamType,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
+)
+from ..permissions import EXAM_MANAGE_PERMISSION_KEYS, has_any_school_permission
 from ..presenters.users import get_user_display_name
 from ..selectors.students import get_scoped_enrollment_ids
 from ..services.readiness import get_exam_display_label, sync_readiness_from_exam
+
+
+class CourseExamExaminerOptionSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField(source="user.uuid")
+    name = serializers.SerializerMethodField()
+
+    def get_name(self, membership) -> str:
+        return get_user_display_name(membership.user)
 
 
 class CourseExamSerializer(serializers.ModelSerializer):
@@ -19,6 +36,14 @@ class CourseExamSerializer(serializers.ModelSerializer):
     category = serializers.CharField(source="enrollment.category")
     courseLabel = serializers.CharField(source="enrollment.course_label", allow_blank=True)
     label = serializers.SerializerMethodField()
+    examinerUuid = serializers.SerializerMethodField()
+    # QA-WEB-062 review: the edit dialog's examiner picker only offers staff
+    # currently eligible to manage exams, so an already-recorded examiner who
+    # was since deactivated or lost that permission would otherwise vanish
+    # from the picker with no way to tell who it still is. Carrying the name
+    # here lets the picker keep showing them alongside the eligible list.
+    examinerName = serializers.SerializerMethodField()
+    courseScope = serializers.CharField(source="course_scope", allow_blank=True)
 
     class Meta:
         model = CourseExam
@@ -37,6 +62,9 @@ class CourseExamSerializer(serializers.ModelSerializer):
             "theoryPoints",
             "practicePassed",
             "resultNote",
+            "examinerUuid",
+            "examinerName",
+            "courseScope",
             "createdAt",
             "updatedAt",
         )
@@ -49,6 +77,12 @@ class CourseExamSerializer(serializers.ModelSerializer):
 
     def get_label(self, exam):
         return get_exam_display_label(exam)
+
+    def get_examinerUuid(self, exam):
+        return exam.examiner.user.uuid if exam.examiner_id else None
+
+    def get_examinerName(self, exam):
+        return get_user_display_name(exam.examiner.user) if exam.examiner_id else ""
 
 
 class CourseExamListResponseSerializer(serializers.Serializer):
@@ -113,6 +147,12 @@ class CourseExamWriteSerializer(serializers.Serializer):
     )
     practicePassed = serializers.BooleanField(required=False, allow_null=True)
     resultNote = serializers.CharField(required=False, allow_blank=True, max_length=1000)
+    # L26-EGZ-02: who ran the exam and what it covered, the two sheet fields
+    # that used to have no write path at all (QA-WEB-062). Both are internal
+    # exam matters only; a WORD term is the state's document, not the
+    # school's own.
+    examinerUuid = serializers.UUIDField(required=False, allow_null=True)
+    courseScope = serializers.CharField(required=False, allow_blank=True, max_length=2000)
 
     default_error_messages = {
         "enrollment_required": "Wybierz kursanta, którego dotyczy egzamin.",
@@ -123,6 +163,12 @@ class CourseExamWriteSerializer(serializers.Serializer):
         "school_mismatch": "Ten kurs nie należy do wybranej szkoły.",
         "state_practical_result_admin_only": (
             "Wynik egzaminu praktycznego WORD może być uzupełniony tylko w panelu administratora."
+        ),
+        "examiner_internal_only": "Egzaminatora można przypisać tylko egzaminowi wewnętrznemu.",
+        "course_scope_internal_only": "Zakres egzaminu można opisać tylko dla egzaminu wewnętrznego.",
+        "examiner_invalid": (
+            "Wybrany egzaminator nie jest aktywnym pracownikiem szkoły "
+            "uprawnionym do zarządzania egzaminami."
         ),
     }
 
@@ -179,6 +225,16 @@ class CourseExamWriteSerializer(serializers.Serializer):
         ):
             attrs["practicePassed"] = status == CourseExamStatus.PASSED
 
+        if exam_kind != CourseExamKind.INTERNAL:
+            if attrs.get("examinerUuid") is not None:
+                raise serializers.ValidationError(
+                    {"examinerUuid": self.error_messages["examiner_internal_only"]}
+                )
+            if attrs.get("courseScope"):
+                raise serializers.ValidationError(
+                    {"courseScope": self.error_messages["course_scope_internal_only"]}
+                )
+
         return attrs
 
     def get_enrollment(self, *, membership=None, enrollment=None):
@@ -203,6 +259,39 @@ class CourseExamWriteSerializer(serializers.Serializer):
             return queryset.get(uuid=enrollment_uuid)
         except CourseEnrollment.DoesNotExist:
             self.fail("school_mismatch")
+
+    def _resolve_examiner(self, school, *, instance=None):
+        if "examinerUuid" not in self.validated_data:
+            return None
+        examiner_uuid = self.validated_data["examinerUuid"]
+        if examiner_uuid is None:
+            return None
+        # An unchanged examiner is not re-validated against today's
+        # active/permission state. The panel form always resubmits the whole
+        # exam (QA-WEB-062 review), so treating "unchanged" the same as "newly
+        # chosen" would lock an exam out of every future edit, including ones
+        # unrelated to the examiner, the moment that person is deactivated or
+        # loses `exams:manage`.
+        if (
+            instance is not None
+            and instance.examiner_id
+            and instance.examiner.user.uuid == examiner_uuid
+        ):
+            return instance.examiner
+        membership = (
+            SchoolStaffMembership.objects.select_related("user")
+            .filter(
+                school=school,
+                user__uuid=examiner_uuid,
+                status=SchoolStaffMembershipStatus.ACTIVE,
+            )
+            .first()
+        )
+        if membership is None or not has_any_school_permission(
+            membership, EXAM_MANAGE_PERMISSION_KEYS
+        ):
+            self.fail("examiner_invalid")
+        return membership
 
     def save(
         self,
@@ -233,6 +322,8 @@ class CourseExamWriteSerializer(serializers.Serializer):
             "theory_points": self.validated_data.get("theoryPoints"),
             "practice_passed": self.validated_data.get("practicePassed"),
             "result_note": self.validated_data.get("resultNote", "").strip(),
+            "examiner": self._resolve_examiner(enrollment.school, instance=instance),
+            "course_scope": self.validated_data.get("courseScope", "").strip(),
             "updated_by": user,
         }
 
@@ -276,7 +367,13 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
             attrs.setdefault("theoryPoints", instance.theory_points)
             attrs.setdefault("practicePassed", instance.practice_passed)
             attrs.setdefault("resultNote", instance.result_note)
+            attrs.setdefault("examinerUuid", self._current_examiner_uuid(instance))
+            attrs.setdefault("courseScope", instance.course_scope)
         return super().validate(attrs)
+
+    @staticmethod
+    def _current_examiner_uuid(instance):
+        return instance.examiner.user.uuid if instance.examiner_id else None
 
     def _reject_changes_to_a_signed_sheet(self, attrs, instance):
         if instance.kind != CourseExamKind.INTERNAL or instance.examiner_signed_at is None:
@@ -292,7 +389,14 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
         reassigned = (
             "enrollmentUuid" in attrs and attrs["enrollmentUuid"] != instance.enrollment.uuid
         )
-        if changed or reassigned:
+        # Same reasoning extends to who the sheet names as the examiner and
+        # what it says was covered: both sit under the examiner's signature,
+        # so changing either afterwards would misattribute a signed document.
+        examiner_changed = "examinerUuid" in attrs and attrs[
+            "examinerUuid"
+        ] != self._current_examiner_uuid(instance)
+        scope_changed = "courseScope" in attrs and attrs["courseScope"] != instance.course_scope
+        if changed or reassigned or examiner_changed or scope_changed:
             raise serializers.ValidationError(
                 {
                     "detail": (

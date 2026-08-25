@@ -30,6 +30,7 @@ from ..api.documents import (
 )
 from ..api.exams import (
     SchoolCourseExamDetailView,
+    SchoolCourseExamExaminerOptionsView,
     SchoolCourseExamListCreateView,
     SchoolPracticalExamAttemptListView,
 )
@@ -138,6 +139,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/exams/",
         SchoolCourseExamListCreateView.as_view(),
         name="school-course-exam-list-create",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/exams/examiner-options/",
+        SchoolCourseExamExaminerOptionsView.as_view(),
+        name="school-course-exam-examiner-options",
     ),
     path(
         "memberships/<slug:school_uuid>/exams/<uuid:exam_uuid>/",

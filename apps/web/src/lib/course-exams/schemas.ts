@@ -49,8 +49,18 @@ export const courseExamSchema = z.object({
     theoryPoints: z.number().int().min(0).max(74).nullable(),
     practicePassed: z.boolean().nullable(),
     resultNote: z.string(),
+    examinerUuid: z.uuid().nullable(),
+    examinerName: z.string(),
+    courseScope: z.string(),
     createdAt: dateTimeSchema,
     updatedAt: dateTimeSchema,
+});
+
+// L26-EGZ-02: who may be named the examiner, offered to the exam form's
+// "Egzaminator" picker (QA-WEB-062).
+const courseExamExaminerOptionSchema = z.object({
+    uuid: z.uuid(),
+    name: z.string(),
 });
 
 const courseExamListResponseSchema = z.object({
@@ -77,6 +87,8 @@ export const courseExamWriteSchema = z
         theoryPoints: optionalTheoryPointsSchema,
         practicePassed: optionalPracticePassedSchema,
         resultNote: z.string().max(1000).optional(),
+        examinerUuid: z.uuid().or(z.literal('')).optional(),
+        courseScope: z.string().max(2000).optional(),
     })
     .superRefine((value, ctx) => {
         addScheduledAtPartIssues(value, ctx);
@@ -114,11 +126,17 @@ export const rawCourseExamSchema = createRawSchema(courseExamSchema);
 export const rawCourseExamListResponseSchema = createRawSchema(
     courseExamListResponseSchema,
 );
+export const rawCourseExamExaminerOptionsResponseSchema = createRawSchema(
+    z.array(courseExamExaminerOptionSchema),
+);
 
 export type CourseExam = z.output<typeof courseExamSchema>;
 export type CourseExamKind = z.output<typeof courseExamKindSchema>;
 export type CourseExamType = z.output<typeof courseExamTypeSchema>;
 export type CourseExamStatus = z.output<typeof courseExamStatusSchema>;
+export type CourseExamExaminerOption = z.output<
+    typeof courseExamExaminerOptionSchema
+>;
 export type CourseExamListResponse = z.output<
     typeof courseExamListResponseSchema
 >;

@@ -141,6 +141,9 @@ export const schoolsApiPaths = {
     membershipExams: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/exams/',
     ),
+    membershipExamExaminerOptions: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/exams/examiner-options/',
+    ),
     membershipExam: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/exams/{examUuid}/',
     ),

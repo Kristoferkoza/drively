@@ -5,9 +5,11 @@ import {
     type ApiMutationResult,
 } from '@/lib/api-errors';
 import {
+    rawCourseExamExaminerOptionsResponseSchema,
     rawCourseExamListResponseSchema,
     rawCourseExamSchema,
     type CourseExam,
+    type CourseExamExaminerOption,
     type CourseExamListResponse,
     type CourseExamWriteInput,
 } from '@/lib/course-exams/schemas';
@@ -27,6 +29,15 @@ export const getSchoolCourseExams = async (
     );
 };
 
+export const getSchoolCourseExamExaminerOptions = async (
+    schoolSlug: string,
+): Promise<CourseExamExaminerOption[]> => {
+    return queryRequired(
+        schoolsApiPaths.membershipExamExaminerOptions.format({ schoolSlug }),
+        rawCourseExamExaminerOptionsResponseSchema,
+    );
+};
+
 const toExamPayload = (
     input: CourseExamWriteInput,
 ): Record<string, unknown> => ({
@@ -38,6 +49,8 @@ const toExamPayload = (
     theoryPoints: input.theoryPoints ?? null,
     practicePassed: input.practicePassed ?? null,
     resultNote: input.resultNote ?? '',
+    examinerUuid: input.examinerUuid || null,
+    courseScope: input.courseScope ?? '',
 });
 
 type CourseExamMutationResult = ApiMutationResult<CourseExam>;

@@ -1,5 +1,8 @@
 import { splitScheduledAtParts } from '@/lib/course-exams/scheduledAtParts';
-import type { CourseExam } from '@/lib/course-exams/schemas';
+import type {
+    CourseExam,
+    CourseExamExaminerOption,
+} from '@/lib/course-exams/schemas';
 
 import type { SchoolStudent } from '../../lib/schemas';
 
@@ -9,7 +12,7 @@ const formatPracticePassed = (practicePassed: boolean | null): string => {
     return '';
 };
 
-interface ExamStudentOption {
+interface ExamSelectOption {
     value: string;
     label: string;
 }
@@ -21,6 +24,10 @@ type ExamStudentOptionSource = Pick<
 type ExamOptionSource = Pick<
     CourseExam,
     'enrollmentUuid' | 'studentName' | 'category'
+>;
+type ExamExaminerOptionSource = Pick<
+    CourseExam,
+    'examinerUuid' | 'examinerName'
 >;
 
 /**
@@ -35,7 +42,7 @@ type ExamOptionSource = Pick<
 export const getExamStudentOptions = (
     students: ExamStudentOptionSource[],
     exam?: ExamOptionSource,
-): ExamStudentOption[] => {
+): ExamSelectOption[] => {
     const otherStudentOptions = students
         .filter((student) => student.uuid !== exam?.enrollmentUuid)
         .map((student) => ({
@@ -51,6 +58,36 @@ export const getExamStudentOptions = (
             label: `${exam.studentName} · Kat. ${exam.category}`,
         },
         ...otherStudentOptions,
+    ];
+};
+
+/**
+ * Options for the "Egzaminator" select: every staff member currently
+ * eligible to be named examiner, plus the exam's own recorded examiner even
+ * when they no longer qualify (deactivated, or lost `exams:manage` since).
+ *
+ * Without the fallback branch, an examiner who left the eligible list would
+ * disappear from the picker with no way to tell who they still are, and the
+ * option list rendering with nothing selected would read as "nobody
+ * assigned" for an exam that in fact has an examiner (QA-WEB-062 review).
+ */
+export const getExamExaminerOptions = (
+    options: CourseExamExaminerOption[],
+    exam?: ExamExaminerOptionSource,
+): ExamSelectOption[] => {
+    const otherOptions = options
+        .filter((option) => option.uuid !== exam?.examinerUuid)
+        .map((option) => ({ value: option.uuid, label: option.name }));
+
+    if (!exam?.examinerUuid) return otherOptions;
+
+    const current = options.find((option) => option.uuid === exam.examinerUuid);
+    return [
+        {
+            value: exam.examinerUuid,
+            label: current?.name || exam.examinerName || 'Nieaktywny pracownik',
+        },
+        ...otherOptions,
     ];
 };
 
@@ -75,5 +112,7 @@ export const getExamDefaultFormValues = (
         theoryPoints: exam?.theoryPoints ?? '',
         practicePassed: formatPracticePassed(exam?.practicePassed ?? null),
         resultNote: exam?.resultNote ?? '',
+        examinerUuid: exam?.examinerUuid ?? '',
+        courseScope: exam?.courseScope ?? '',
     };
 };

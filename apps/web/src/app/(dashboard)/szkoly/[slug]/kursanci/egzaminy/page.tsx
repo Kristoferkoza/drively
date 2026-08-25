@@ -13,7 +13,10 @@ import { getSchoolStudents } from '../lib/api';
 import { ExamDialog } from './components/ExamDialog';
 import { ExamsSection } from './components/ExamsSection';
 import { ExamsSummaryCards } from './components/ExamsSummaryCards';
-import { getSchoolCourseExams } from './lib/api';
+import {
+    getSchoolCourseExamExaminerOptions,
+    getSchoolCourseExams,
+} from './lib/api';
 import { loadSchoolExamsSearchParams } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
@@ -53,7 +56,9 @@ const SchoolExamsPage = async ({
         );
     }
 
-    const [exams, students, categories] = await Promise.all([
+    const canManageExams = access.canManageExams || access.canManageStudents;
+
+    const [exams, students, categories, examinerOptions] = await Promise.all([
         getSchoolCourseExams(slug, {
             search: szukaj,
             category: kategoria,
@@ -80,15 +85,21 @@ const SchoolExamsPage = async ({
             offset: 0,
         }),
         getLicenseCategories(),
+        // The picker's own endpoint requires `exams:manage`, so a viewer who
+        // can only see the list would 403 on an unconditional call.
+        canManageExams ? getSchoolCourseExamExaminerOptions(slug) : [],
     ]);
-    const canManageExams = access.canManageExams || access.canManageStudents;
 
     return (
         <StudentsAreaShell
             schoolDetails={access.schoolDetails}
             headerActions={
                 canManageExams ? (
-                    <ExamDialog schoolSlug={slug} students={students.items} />
+                    <ExamDialog
+                        schoolSlug={slug}
+                        students={students.items}
+                        examinerOptions={examinerOptions}
+                    />
                 ) : null
             }
         >
@@ -97,6 +108,7 @@ const SchoolExamsPage = async ({
                 schoolSlug={slug}
                 exams={exams}
                 students={students.items}
+                examinerOptions={examinerOptions}
                 categories={categories}
                 canManageExams={canManageExams}
             />

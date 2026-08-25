@@ -1,8 +1,17 @@
+import Link from 'next/link';
+
+import { FileText } from 'lucide-react';
+
 import { createColumn } from '@/components/static-table';
 import { ExamStatusBadge } from '@/components/status';
 import { DateTime } from '@/components/time/DateTime';
+import { Button } from '@/components/ui/button';
 
-import type { CourseExam } from '@/lib/course-exams/schemas';
+import type {
+    CourseExam,
+    CourseExamExaminerOption,
+} from '@/lib/course-exams/schemas';
+import { schoolRoutes } from '@/lib/routes';
 import {
     getCourseExamKindLabel,
     getCourseExamTypeLabel,
@@ -14,6 +23,7 @@ import { ExamDialog } from './ExamDialog';
 interface ExamColumnsParams {
     schoolSlug: string;
     students: SchoolStudent[];
+    examinerOptions: CourseExamExaminerOption[];
     canManageExams: boolean;
 }
 
@@ -54,6 +64,7 @@ const ExamKindAndType = ({ exam }: { exam: CourseExam }) => (
 export const getExamColumns = ({
     schoolSlug,
     students,
+    examinerOptions,
     canManageExams,
 }: ExamColumnsParams) => [
     createColumn<CourseExam>({
@@ -85,6 +96,26 @@ export const getExamColumns = ({
         header: 'Wynik',
         cell: (exam) => <ExamResult exam={exam} />,
     }),
+    createColumn<CourseExam>({
+        header: 'Arkusz',
+        role: 'meta',
+        cell: (exam) =>
+            // QA-WEB-062: only an internal exam has a sheet (L26-EGZ-02); a
+            // WORD term is the state's document to record, not the school's.
+            canEditExam(exam) ? (
+                <Button asChild size="sm" variant="ghost" icon={FileText}>
+                    <Link
+                        href={schoolRoutes.studentExamSheet.format({
+                            schoolSlug,
+                            courseUuid: exam.enrollmentUuid,
+                            examUuid: exam.uuid,
+                        })}
+                    >
+                        Arkusz
+                    </Link>
+                </Button>
+            ) : null,
+    }),
     ...(canManageExams
         ? [
               createColumn<CourseExam>({
@@ -97,6 +128,7 @@ export const getExamColumns = ({
                           <ExamDialog
                               schoolSlug={schoolSlug}
                               students={students}
+                              examinerOptions={examinerOptions}
                               exam={exam}
                           />
                       ) : null,
