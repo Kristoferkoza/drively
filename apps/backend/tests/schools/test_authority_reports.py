@@ -209,6 +209,36 @@ def test_a_missed_deadline_stays_on_the_list_and_is_marked():
     assert entry["daysLeft"] < 0
 
 
+def test_two_courses_closed_the_same_day_agree_on_the_verdict():
+    """QA-WEB-079: the deadline is a day-granularity obligation, so two courses
+    closed on the same calendar day must not disagree on whether it has passed
+    just because one was closed a few minutes earlier than the other."""
+    school, client = _school_with_manager("OSK Starosta Ten Sam Dzien")
+    closed_early = _enrollment(school, "closed-early", "Wczesniejszy")
+    closed_early.closed_at = timezone.now() - timedelta(days=14, minutes=1)
+    closed_early.closure_reason = CourseClosureReason.COMPLETED
+    closed_early.save(update_fields=["closed_at", "closure_reason"])
+    closed_late = _enrollment(school, "closed-late", "Pozniejszy")
+    closed_late.closed_at = timezone.now() - timedelta(days=14) + timedelta(minutes=1)
+    closed_late.closure_reason = CourseClosureReason.COMPLETED
+    closed_late.save(update_fields=["closed_at", "closure_reason"])
+
+    response = client.get(COMPLETED_URL.format(uuid=school.uuid))
+
+    entries = {row["fullName"]: row for row in response.data["participants"]}
+    early_entry = entries["Wczesniejszy"]
+    late_entry = entries["Pozniejszy"]
+
+    # Both deadlines fall on the same calendar day as "now", one a minute
+    # before it and one a minute after: the pre-fix code compared raw
+    # instants and disagreed (`isOverdue` True for the earlier one, False for
+    # the later one) even though `daysLeft` called it 0 for both.
+    assert early_entry["daysLeft"] == 0
+    assert late_entry["daysLeft"] == 0
+    assert early_entry["isOverdue"] is False
+    assert late_entry["isOverdue"] is False
+
+
 def test_the_completed_report_ignores_open_courses_and_old_closures():
     school, client = _school_with_manager("OSK Starosta Zakres")
     _enrollment(school, "still-open", "Otwarty")

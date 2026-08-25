@@ -148,21 +148,29 @@ def build_completed_participants_report(membership):
     )
 
     closure_labels = dict(CourseClosureReason.choices)
+    today = timezone.localdate(now)
     participants = []
     for enrollment in enrollments:
         deadline = enrollment.closed_at + timedelta(days=REPORTING_WINDOW_DAYS)
+        # Both dates in Europe/Warsaw: `.date()` on a UTC-aware value still
+        # reads yesterday between local midnight and 02:00, so a school
+        # opening the report after midnight saw one day more than the
+        # calendar on its wall gives it.
+        deadline_date = timezone.localdate(deadline)
+        days_left = (deadline_date - today).days
         participants.append(
             {
                 **_person_row(enrollment),
                 "closedAt": enrollment.closed_at,
                 "closureReasonLabel": closure_labels.get(enrollment.closure_reason, ""),
                 "reportingDeadline": deadline,
-                # Both dates in Europe/Warsaw: `.date()` on a UTC-aware value
-                # still reads yesterday between local midnight and 02:00, so a
-                # school opening the report after midnight saw one day more
-                # than the calendar on its wall gives it.
-                "daysLeft": (timezone.localdate(deadline) - timezone.localdate(now)).days,
-                "isOverdue": deadline < now,
+                "daysLeft": days_left,
+                # The 14-day window is a day-granularity obligation, so it
+                # survives until the end of its last day. Comparing the raw
+                # instant here (QA-WEB-079) made two courses closed on the
+                # same calendar day disagree on whether the deadline had
+                # passed, purely because of the minute each was closed.
+                "isOverdue": days_left < 0,
             }
         )
 
