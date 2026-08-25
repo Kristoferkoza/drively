@@ -359,3 +359,33 @@ export const formatPhoneValue = (
 /** Keeps the whole number inside the E.164 budget, dialling code included. */
 export const clipNationalDigits = (digits: string, dialCode: string): string =>
     digits.replace(/\D/g, '').slice(0, MAX_E164_DIGITS - dialCode.length);
+
+/**
+ * Reconciles what a person just typed into the national-digits box against
+ * the dialling code already picked next to it.
+ *
+ * A bare digit string carries no signal either way: Radom's own Polish area
+ * code is "48", the same as the country's dialling code, so a national
+ * number a Radom resident types by hand can start with the picked code's own
+ * digits without being a duplicate of it. Guessing from digits alone would
+ * silently corrupt that real number, so a value without a plus is trusted as
+ * national digits, unchanged, exactly as before.
+ *
+ * A "+" is unambiguous. Nobody types a plus as a national digit, so its
+ * presence means the box holds a full international number, typed by hand,
+ * pasted from a contact list, or handed back by autofill (which frequently
+ * fills a "tel-national" field with the international shape anyway). That
+ * value is re-parsed instead of having the picked code glued onto it, which
+ * is what produced a nonexistent number before this existed.
+ */
+export const reconcileTypedPhoneInput = (
+    raw: string,
+    pickedDialCode: string,
+): { dialCode: string; nationalDigits: string } => {
+    if (!raw.includes('+')) {
+        return { dialCode: pickedDialCode, nationalDigits: raw };
+    }
+
+    const { country, nationalDigits } = parsePhoneValue(raw);
+    return { dialCode: country?.dial ?? pickedDialCode, nationalDigits };
+};

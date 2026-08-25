@@ -24,6 +24,7 @@ import {
     clipNationalDigits,
     formatPhoneValue,
     parsePhoneValue,
+    reconcileTypedPhoneInput,
 } from '@/lib/phone';
 
 import { CountryDialSelect } from './CountryDialSelect';
@@ -102,17 +103,20 @@ const PhoneControl = ({
                 value={nationalDigits}
                 disabled={disabled}
                 onBlur={onBlur}
-                onChange={(event) =>
+                onChange={(event) => {
+                    const { dialCode, nationalDigits: typedDigits } =
+                        reconcileTypedPhoneInput(
+                            event.target.value,
+                            country.dial,
+                        );
+
                     onChange(
                         formatPhoneValue(
-                            country.dial,
-                            clipNationalDigits(
-                                event.target.value,
-                                country.dial,
-                            ),
+                            dialCode,
+                            clipNationalDigits(typedDigits, dialCode),
                         ),
-                    )
-                }
+                    );
+                }}
             />
         </InputGroup>
     );

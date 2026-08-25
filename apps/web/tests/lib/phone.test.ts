@@ -7,6 +7,7 @@ import {
     clipNationalDigits,
     formatPhoneValue,
     parsePhoneValue,
+    reconcileTypedPhoneInput,
 } from '@/lib/phone';
 
 describe('parsePhoneValue', () => {
@@ -94,6 +95,77 @@ describe('clipNationalDigits', () => {
 
     it('drops anything that is not a digit before counting', () => {
         assert.equal(clipNationalDigits('12 34-56a', '48'), '123456');
+    });
+});
+
+describe('reconcileTypedPhoneInput', () => {
+    it('trusts plain digits as national digits for the picked code', () => {
+        assert.deepEqual(reconcileTypedPhoneInput('601234567', '48'), {
+            dialCode: '48',
+            nationalDigits: '601234567',
+        });
+    });
+
+    // QA-WEB-082: typing "+48 601 234 567" into the national-digits box used
+    // to have the picked code (48) glued onto the "48" already in the text,
+    // storing "+48 486 012 345 67", a number nobody could dial.
+    it('reparses a typed international number instead of gluing the picked code onto it', () => {
+        assert.deepEqual(
+            reconcileTypedPhoneInput('+48 601 234 567', '48'),
+            { dialCode: '48', nationalDigits: '601234567' },
+        );
+    });
+
+    it('reparses the same number pasted without spaces', () => {
+        assert.deepEqual(reconcileTypedPhoneInput('+48601234567', '48'), {
+            dialCode: '48',
+            nationalDigits: '601234567',
+        });
+    });
+
+    it('switches the dialling code when the typed plus carries a different country', () => {
+        assert.deepEqual(
+            reconcileTypedPhoneInput('+380 631 234 567', '48'),
+            { dialCode: '380', nationalDigits: '631234567' },
+        );
+    });
+
+    it('falls back to the picked code for an unrecognised plus prefix', () => {
+        assert.deepEqual(reconcileTypedPhoneInput('+999 123456', '48'), {
+            dialCode: '48',
+            nationalDigits: '999123456',
+        });
+    });
+});
+
+describe('QA-WEB-082: typed input reaching the stored value', () => {
+    // Mirrors PhoneFormField's onChange pipeline: reconcile what was typed
+    // against the picked code, clip it to the E.164 budget, then format it.
+    const storedValueFor = (typed: string, pickedDialCode: string): string => {
+        const { dialCode, nationalDigits } = reconcileTypedPhoneInput(
+            typed,
+            pickedDialCode,
+        );
+
+        return formatPhoneValue(dialCode, clipNationalDigits(nationalDigits, dialCode));
+    };
+
+    it('stores the dialable number for every variant that carries a plus', () => {
+        for (const typed of [
+            '+48 601 234 567',
+            '+48601234567',
+        ]) {
+            assert.equal(
+                storedValueFor(typed, '48'),
+                '+48 601 234 567',
+                `expected ${typed} to resolve to the real number`,
+            );
+        }
+    });
+
+    it('still stores the number typed with no code and no plus, unchanged', () => {
+        assert.equal(storedValueFor('601234567', '48'), '+48 601 234 567');
+        assert.equal(storedValueFor('601 234 567', '48'), '+48 601 234 567');
     });
 });
 
