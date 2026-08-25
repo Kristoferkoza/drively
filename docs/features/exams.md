@@ -17,8 +17,9 @@ Kazdy egzamin ma rodzaj i typ:
 
 ## Kto co moze zrobic
 
-- **Kursant** - dodaje i aktualizuje wlasne terminy oraz wyniki egzaminow WORD dla
-  swoich kursow. Nie zaklada sobie egzaminow wewnetrznych.
+- **Kursant** - dodaje i aktualizuje wlasne terminy egzaminow WORD dla swoich
+  kursow; wyniku panstwowego egzaminu nie wpisuje. Nie zaklada sobie egzaminow
+  wewnetrznych.
 - **Szkola** - pracownicy z uprawnieniami do egzaminow prowadza egzaminy
   wewnetrzne: ustawiaja termin, status i wynik. Egzaminy WORD sa w panelu szkoly
   widoczne, ale tylko do podgladu - szkola ich nie edytuje.

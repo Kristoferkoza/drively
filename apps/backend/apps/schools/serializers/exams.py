@@ -139,7 +139,25 @@ class CourseExamWriteSerializer(serializers.Serializer):
         exam_kind = attrs.get("examKind")
         status = attrs.get("status")
         status_was_submitted = "status" in self.initial_data
-        practice_result_was_submitted = "practicePassed" in self.initial_data
+        # A change, not just the key: the field is nullable, so a client that
+        # always serializes its optional keys (null instead of omitting them)
+        # must not trip the admin-only guard below for a plain null that
+        # matches what is already stored (`getattr` covers create, where
+        # there is no instance yet and the stored value reads as `None`).
+        # Comparing against the *raw* request rather than `attrs` matters for
+        # updates specifically: `CourseExamUpdateSerializer.validate()`
+        # defaults `attrs["practicePassed"]` from the existing instance
+        # before calling this method, so `attrs` alone can't tell "untouched"
+        # apart from "resubmitted unchanged". Requiring an actual change also
+        # closes the other direction: an explicit `practicePassed: null`
+        # would otherwise sail through this guard and then silently erase an
+        # already-recorded result in `save()` below.
+        instance = self.context.get("instance")
+        current_practice_passed = getattr(instance, "practice_passed", None)
+        practice_result_was_submitted = (
+            "practicePassed" in self.initial_data
+            and self.initial_data["practicePassed"] != current_practice_passed
+        )
         state_practical_result_was_submitted = (
             exam_kind == CourseExamKind.STATE
             and exam_type == CourseExamType.PRACTICAL

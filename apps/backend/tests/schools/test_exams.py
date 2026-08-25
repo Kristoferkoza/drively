@@ -218,6 +218,123 @@ def test_student_can_add_state_exam_date_to_own_course():
     assert forbidden_response.status_code == 400
 
 
+def test_student_can_add_state_practical_exam_date_with_explicit_null_result_fields():
+    """QA-WEB-060: a client that always serializes its optional result fields
+    (null instead of omitting the key) must not trip the admin-only guard that
+    is meant for a real result. This is exactly what the web client used to
+    send for a student's own WORD practical term, which made the create call
+    fail with an error about a panel the student cannot reach."""
+    student = create_user("word-null-result-student@example.com")
+    school = create_school("OSK WORD Null")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    client = authenticated_client(student)
+
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/",
+        {
+            "examType": "PRACTICAL",
+            "status": "SCHEDULED",
+            "scheduledAt": "2026-07-01T10:30:00Z",
+            "theoryPoints": None,
+            "practicePassed": None,
+            "resultNote": "",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    exam = CourseExam.objects.get(enrollment=enrollment)
+    assert exam.kind == CourseExamKind.STATE
+    assert exam.type == CourseExamType.PRACTICAL
+    assert exam.practice_passed is None
+
+
+def test_student_can_edit_state_practical_exam_note_after_result_was_recorded_elsewhere():
+    """QA-WEB-060: `CourseExamUpdateSerializer.validate()` defaults
+    `practicePassed` from the exam's current stored value before delegating to
+    the shared guard, so once a result exists on the row (set outside this
+    API, per docs/features/exams.md:109-111) an unrelated edit must not read
+    that default as "a result was just submitted" and lock the exam out of
+    every further edit."""
+    student = create_user("word-existing-result-student@example.com")
+    school = create_school("OSK WORD Existing Result")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.PASSED,
+        practice_passed=True,
+    )
+
+    client = authenticated_client(student)
+
+    response = client.patch(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/{exam.uuid}/",
+        {"resultNote": "Zdane za pierwszym podejsciem."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    exam.refresh_from_db()
+    assert exam.practice_passed is True
+    assert exam.result_note == "Zdane za pierwszym podejsciem."
+
+
+def test_student_cannot_erase_recorded_state_practical_result_by_submitting_null():
+    """QA-WEB-060: treating an explicit `practicePassed: null` as "no value"
+    must not become a way to blank out a result that is already stored. A
+    request that would actually change the stored result, including changing
+    it to null, still needs the admin-only guard."""
+    student = create_user("word-erase-attempt-student@example.com")
+    school = create_school("OSK WORD Erase Attempt")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.FAILED,
+        practice_passed=False,
+    )
+
+    client = authenticated_client(student)
+
+    response = client.patch(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/{exam.uuid}/",
+        {"status": "SCHEDULED", "practicePassed": None},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    exam.refresh_from_db()
+    assert exam.status == CourseExamStatus.FAILED
+    assert exam.practice_passed is False
+
+
 def test_practical_exam_attempts_summary_uses_state_practical_results_only():
     manager = create_user("attempt-manager@example.com")
     student = create_user("attempt-student@example.com", first_name="Anna", last_name="WORD")

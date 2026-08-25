@@ -263,21 +263,21 @@ const STATE_EXAM_CREATE_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
 type MyCourseStateExamWriteInput = CreateMyCourseStateExam & {
     examKind: 'STATE';
     status: CourseExamStatus;
-    theoryPoints?: number | null;
-    practicePassed?: boolean | null;
 };
 
 export const createMyCourseStateExam = async (
     uuid: string,
     input: MyCourseStateExamWriteInput,
 ): Promise<{ exam: CourseExam | null; errorMessage?: string }> => {
+    // The student sets only the term: a WORD result (theory points, practical
+    // pass/fail) is never theirs to submit, so those keys are omitted rather
+    // than sent as null (docs/features/exams.md:109-111), matching the mobile
+    // client (apps/mobile/src/features/courses/stateExamDraft.ts).
     const payload: Record<string, unknown> = {
         examKind: input.examKind,
         examType: input.examType,
         status: input.status,
         scheduledAt: input.scheduledAt || null,
-        theoryPoints: input.theoryPoints ?? null,
-        practicePassed: input.practicePassed ?? null,
         resultNote: input.resultNote ?? '',
     };
     const response = await api.post(
