@@ -29,8 +29,16 @@ export function PaymentCard({
 }) {
     const status = getPaymentStatus(payment.status);
     const detail = getPaymentDetail(payment);
-    const document = payment.billingDocuments[0];
-    const complaint = payment.complaints[0];
+    // Both arrays are the full history the backend keeps for this payment,
+    // newest first - a session can legally carry more than one sale document
+    // (receipt and invoice) and more than one complaint (a second ticket is a
+    // supported path once the first is no longer open, `canComplain` above).
+    // Reading only the first element used to erase an earlier complaint's
+    // resolution note and granted refund the moment a second one was filed.
+    const documents = payment.billingDocuments.filter(
+        (billingDocument) => billingDocument.downloadUrl,
+    );
+    const complaints = payment.complaints;
 
     return (
         <Card className="gap-2">
@@ -54,15 +62,18 @@ export function PaymentCard({
                 <Text className="text-sm text-muted-foreground">{detail}</Text>
             )}
 
-            {complaint && (
-                <Text className="text-sm text-muted-foreground">
+            {complaints.map((complaint) => (
+                <Text
+                    key={complaint.uuid}
+                    className="text-sm text-muted-foreground"
+                >
                     {`Reklamacja: ${getComplaintStatusLabel(complaint.status)}${
                         complaint.resolutionNote
                             ? ` · ${complaint.resolutionNote}`
                             : ''
                     }`}
                 </Text>
-            )}
+            ))}
 
             <View className="gap-2 pt-1">
                 {/* An unsettled payment is the one the learner came here about,
@@ -78,8 +89,9 @@ export function PaymentCard({
                     </Button>
                 )}
 
-                {document?.downloadUrl && (
+                {documents.map((document) => (
                     <Button
+                        key={document.uuid}
                         variant="outline"
                         size="sm"
                         onPress={() =>
@@ -88,7 +100,7 @@ export function PaymentCard({
                     >
                         {`Dokument ${document.number}`}
                     </Button>
-                )}
+                ))}
 
                 {canComplain(payment) && (
                     <Button
