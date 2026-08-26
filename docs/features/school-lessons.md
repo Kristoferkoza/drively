@@ -253,6 +253,12 @@ Zamknięcie karty **blokuje wpis**. Od tego momentu poprawka wymaga korekty z
 uzasadnieniem, zatwierdzanej przez szkołę, i potwierdzenie mówi to przed
 kliknięciem.
 
+Zgłoszenie korekty wymaga osobnego uprawnienia, którego domyślnie nie mają ani
+instruktor, ani sekretariat, tylko właściciel szkoły. Ekran karty w aplikacji
+mobilnej nazywa to wprost temu, kto go nie ma: karta zamknięta mówi, do kogo
+się zwrócić (właściciel albo biuro szkoły), zamiast zostawiać go bez punktu
+wyjścia po zauważeniu błędu we własnym podpisanym wpisie.
+
 ### Korekta zamkniętej karty i dziennik dostępów
 
 Po zamknięciu wpisu nic go już nie zmienia wprost, **zgłasza się korektę**,

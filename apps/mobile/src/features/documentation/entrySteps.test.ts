@@ -1,5 +1,9 @@
 import { type LessonDocumentation, type LessonOfficialEntry } from './api';
-import { getDocumentationStep, getMissingFields } from './entrySteps';
+import {
+    getDocumentationStep,
+    getMissingFields,
+    getStepCopy,
+} from './entrySteps';
 
 const entry = (
     overrides: Partial<LessonOfficialEntry> = {},
@@ -115,6 +119,20 @@ describe('getDocumentationStep', () => {
         expect(getDocumentationStep(documentation(null))).toBe('not-completed');
         expect(getDocumentationStep(documentation(entry(), 'scheduled'))).toBe(
             'not-completed',
+        );
+    });
+});
+
+describe('getStepCopy', () => {
+    // QA-MOBILE-004: the locked state used to end at "a correction approved
+    // by the school", without naming who that is. A staff member without
+    // `canCorrectLessonDocumentation` (instructor, office) had no way to find
+    // out from the screen itself. The neighbouring `missing-data` copy
+    // already names an addressee ("Skontaktuj się z biurem"); `locked` now
+    // does the same.
+    it('names who to contact for a correction on a locked entry', () => {
+        expect(getStepCopy('locked').description).toContain(
+            'Skontaktuj się z właścicielem szkoły lub biurem',
         );
     });
 });

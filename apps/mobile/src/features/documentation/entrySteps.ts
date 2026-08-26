@@ -91,7 +91,7 @@ const STEP_COPY: Record<DocumentationStep, StepCopy> = {
     locked: {
         title: 'Karta zamknięta',
         description:
-            'Wpis jest zablokowany. Poprawka jest możliwa tylko jako korekta, którą zatwierdza szkoła.',
+            'Wpis jest zablokowany. Poprawka jest możliwa tylko jako korekta, którą zatwierdza szkoła. Skontaktuj się z właścicielem szkoły lub biurem, żeby ją zgłosić.',
     },
 };
 
