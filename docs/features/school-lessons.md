@@ -195,7 +195,10 @@ miejscach to jazda policzona dwa razy.
 
 „Do rozliczenia" pyta backend dokładnie o to samo, co zakładka **Rozliczenia**
 w panelu (`status=SCHEDULED` i zakres przeszły), więc oba miejsca nie mogą
-się rozjechać w definicji zaległości.
+się rozjechać w definicji zaległości. Ten sam zbiór ma swój skrócony podgląd
+na pulpicie pracy (sekcja „Twój grafik"), pod tą samą nazwą **Do
+rozliczenia**, żeby nie kolidowała z kolejką dokumentacji poniżej, która ma
+własną nazwę.
 
 Lista pobiera 50 pozycji. Jeśli jest ich więcej, **mówi o tym wprost**,
 pokazanie pięćdziesięciu ze stu dwudziestu bez słowa czytałoby się jak

@@ -24,9 +24,15 @@ export function InstructorDashboard({ data }: { data: SchoolDashboard }) {
                 emptyText="Brak jazd na dziś."
             />
 
+            {/* "Do rozliczenia" matches the lesson list's own name for this
+                exact query (status=SCHEDULED, scope=past - see
+                LESSON_FILTERS in lessonFilters.ts). "Do uzupełnienia" is
+                already taken by the documentation-signature queue one tap
+                away ("Wszystkie jazdy i rozliczenia" -> that NavRow), so
+                reusing it here made two different backlogs read as one. */}
             {data.myPendingLessons.length > 0 && (
                 <LessonGroup
-                    title="Do uzupełnienia"
+                    title="Do rozliczenia"
                     lessons={data.myPendingLessons}
                     showDate
                 />

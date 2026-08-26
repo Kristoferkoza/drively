@@ -1,3 +1,4 @@
+import { LESSON_FILTERS } from '@/features/lessons/lessonFilters';
 import { renderWithProviders, screen } from '@/test';
 
 import { InstructorDashboard } from './InstructorDashboard';
@@ -66,7 +67,7 @@ describe('InstructorDashboard', () => {
 
         expect(screen.getByText('Brak jazd na dziś.')).toBeTruthy();
         // The pending group is hidden when empty.
-        expect(screen.queryByText('Do uzupełnienia')).toBeNull();
+        expect(screen.queryByText('Do rozliczenia')).toBeNull();
     });
 
     it('shows the pending-completion group only when there are pending lessons', () => {
@@ -76,8 +77,26 @@ describe('InstructorDashboard', () => {
             />,
         );
 
-        expect(screen.getByText('Do uzupełnienia')).toBeTruthy();
+        expect(screen.getByText('Do rozliczenia')).toBeTruthy();
         // The past lesson's date is shown for pending items.
         expect(screen.getByText('15.07.2026')).toBeTruthy();
+    });
+
+    it('names the pending-completion group after the lesson list filter for the same query (QA-MOBILE-005)', () => {
+        // myPendingLessons and the "settlement" filter both ask the backend
+        // for status=SCHEDULED, scope=past. They must share a label, or the
+        // dashboard and the lesson list read as two unrelated backlogs.
+        const settlementFilter = LESSON_FILTERS.find(
+            (option) => option.key === 'settlement',
+        );
+
+        renderWithProviders(
+            <InstructorDashboard
+                data={makeData({ myPendingLessons: [LESSON] })}
+            />,
+        );
+
+        expect(settlementFilter?.label).toBe('Do rozliczenia');
+        expect(screen.getByText(settlementFilter!.label)).toBeTruthy();
     });
 });
