@@ -12,7 +12,7 @@ const MAX_EXAM_SCORE = 74;
 export function TheoryProgressCard({ summary }: { summary: TheorySummary }) {
     return (
         <Card className="gap-4">
-            <View className="flex-row items-center justify-between">
+            <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <Text weight="bold">Twój postęp</Text>
                 <Text className="text-sm text-muted-foreground">
                     {summary.accuracy}% skuteczności
@@ -20,7 +20,7 @@ export function TheoryProgressCard({ summary }: { summary: TheorySummary }) {
             </View>
 
             <View className="gap-1.5">
-                <View className="flex-row items-center justify-between">
+                <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <Text className="text-sm">Przerobione pytania</Text>
                     <Text className="text-sm text-muted-foreground">
                         {summary.answeredQuestions}/{summary.totalQuestions}

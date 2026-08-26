@@ -28,7 +28,7 @@ export function TheoryAccessCard({ access }: { access: TheoryAccess }) {
     const remaining = Math.min(access.freeExamAttemptsRemainingToday, 1);
     return (
         <Card className="gap-2">
-            <View className="flex-row items-center justify-between">
+            <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <Text weight="bold">Dzisiejszy darmowy limit</Text>
                 <Text className="text-sm text-muted-foreground">
                     Pozostało: {remaining}/
