@@ -1,7 +1,12 @@
 import { saveTokens } from '@/lib/auth/storage';
 import { mockFetchJson, parseFixture } from '@/test';
 
-import { fetchSchoolVehicle, fetchSchoolVehicles, vehicleSchema } from './api';
+import {
+    fetchSchoolVehicle,
+    fetchSchoolVehicles,
+    updateSchoolVehicle,
+    vehicleSchema,
+} from './api';
 
 const RAW_VEHICLE = {
     uuid: 'v-1',
@@ -62,5 +67,51 @@ describe('fetchSchoolVehicle', () => {
             '/api/v1/schools/memberships/s-1/vehicles/v-1/',
         );
         expect(result.brand).toBe('Toyota');
+    });
+});
+
+describe('updateSchoolVehicle', () => {
+    it('PATCHes with every field the write serializer requires, not only the edited ones', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        const fetchMock = mockFetchJson({
+            ...RAW_VEHICLE,
+            status: 'SERVICE',
+            serviceNotes: 'Wymiana opon',
+        });
+
+        const result = await updateSchoolVehicle('s-1', 'v-1', {
+            brand: 'Toyota',
+            model: 'Yaris',
+            year: 2022,
+            registrationNumber: 'WA 12345',
+            licenseCategory: 'B',
+            transmission: 'MANUAL',
+            status: 'SERVICE',
+            inspectionValidUntil: '2026-12-01',
+            insuranceValidUntil: null,
+            autocascoValidUntil: null,
+            serviceNotes: 'Wymiana opon',
+        });
+
+        expect(fetchMock.mock.calls[0][0]).toContain(
+            '/api/v1/schools/memberships/s-1/vehicles/v-1/',
+        );
+        const init = fetchMock.mock.calls[0][1] as RequestInit;
+        expect(init.method).toBe('PATCH');
+        const body = JSON.parse(init.body as string);
+        expect(body).toEqual({
+            brand: 'Toyota',
+            model: 'Yaris',
+            year: 2022,
+            registrationNumber: 'WA 12345',
+            licenseCategory: 'B',
+            transmission: 'MANUAL',
+            status: 'SERVICE',
+            inspectionValidUntil: '2026-12-01',
+            insuranceValidUntil: null,
+            autocascoValidUntil: null,
+            serviceNotes: 'Wymiana opon',
+        });
+        expect(result.status).toBe('SERVICE');
     });
 });

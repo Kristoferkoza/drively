@@ -87,3 +87,15 @@ już na nim zaplanowane - trzeba ręcznie przypisać im inny pojazd. Taka jazda
 dostaje na liście **Nadchodzące** oznaczenie „Pojazd niedostępny” razem z
 przypomnieniem, żeby przypisać inny pojazd, dzięki czemu biuro widzi to bez
 konieczności pamiętania, na którym pojeździe co stoi.
+
+## Pojazdy na telefonie
+
+Aplikacja mobilna pokazuje tę samą flotę i te same dane pojazdu co panel na
+komputerze. Osoby z uprawnieniem do zarządzania flotą mogą też z telefonu
+poprawić status pojazdu (w tym przełączyć go na „wycofany”, co jest telefonicznym
+odpowiednikiem wycofania z panelu), daty ważności przeglądu, OC i AC oraz
+notatki serwisowe, wprost ze szczegółów pojazdu.
+
+Dodanie nowego pojazdu zostaje wyłącznie w panelu na komputerze - ekran listy na
+telefonie nazywa to wprost osobom z uprawnieniem do zarządzania flotą, zamiast
+zostawiać je bez wyjaśnienia, dlaczego nie widzą przycisku dodawania.

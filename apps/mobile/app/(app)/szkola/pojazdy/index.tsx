@@ -4,7 +4,7 @@ import { Stack, router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Car } from 'lucide-react-native';
 
-import { EmptyState, QueryState, Screen } from '@/components/ui';
+import { Card, EmptyState, QueryState, Screen, Text } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { VehicleCard } from '@/features/vehicles/VehicleCard';
 import { fetchSchoolVehicles } from '@/features/vehicles/api';
@@ -12,9 +12,12 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // School vehicle fleet. Concrete route overriding the [section] placeholder for
 // the 'pojazdy' slug. Deep link guarded on the vehicles section. Tapping a
-// vehicle opens its detail (G06). Filters and add/edit/service are later PRs.
+// vehicle opens its detail, which carries the edit form for vehicles:manage
+// members (QA-MOBILE-020). Filters are a later PR; adding a new vehicle stays
+// computer-only, named below instead of a silent missing button.
 export default function SchoolVehiclesScreen() {
     const access = useSchoolAccess('vehicles:view');
+    const manage = useSchoolAccess('vehicles:manage');
     const schoolUuid = access.schoolUuid;
 
     const vehicles = useQuery({
@@ -56,6 +59,19 @@ export default function SchoolVehiclesScreen() {
                         showsVerticalScrollIndicator={false}
                         onRefresh={vehicles.refetch}
                         refreshing={vehicles.isRefetching}
+                        ListHeaderComponent={
+                            manage.allowed ? (
+                                <Card className="mb-3 gap-1">
+                                    <Text className="text-sm text-muted-foreground">
+                                        Nowy pojazd dodasz w panelu na
+                                        komputerze. Status, terminy ważności i
+                                        notatki serwisowe istniejącego pojazdu
+                                        poprawisz też z telefonu, w jego
+                                        szczegółach.
+                                    </Text>
+                                </Card>
+                            ) : undefined
+                        }
                         ListEmptyComponent={
                             <EmptyState
                                 icon={Car}
