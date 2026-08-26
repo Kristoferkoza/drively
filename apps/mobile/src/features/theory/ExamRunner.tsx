@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import { Button, Card, Text } from '@/components/ui';
 import { formatDuration } from '@/lib/date';
@@ -38,6 +38,27 @@ export function ExamRunner({
 
     if (!question) return null;
     const canAnswer = phase === 'answer';
+
+    // Ending the timed attempt early is irreversible: it force-submits every
+    // unanswered question as wrong (including ones the learner never saw) and
+    // burns the daily free attempt, so it names that effect before it happens,
+    // matching the confirm-before-irreversible convention used for closing a
+    // lesson (LessonCloseCard).
+    const remainingQuestions = session.totalQuestions - session.currentIndex;
+    const confirmFinish = () => {
+        Alert.alert(
+            'Zakończyć egzamin?',
+            `Zostało jeszcze ${remainingQuestions} z ${session.totalQuestions} pytań. Nieodpowiedziane pytania policzą się jako błędne i trafią do „Twoje błędy”, a próba zapisze się w historii. Tego nie cofniesz.`,
+            [
+                { text: 'Anuluj', style: 'cancel' },
+                {
+                    text: 'Zakończ egzamin',
+                    style: 'destructive',
+                    onPress: onFinish,
+                },
+            ],
+        );
+    };
 
     return (
         <View className="gap-4">
@@ -105,7 +126,11 @@ export function ExamRunner({
             >
                 {phase === 'read' ? 'Zapoznaj się z pytaniem' : 'Odpowiedz'}
             </Button>
-            <Button variant="ghost" onPress={onFinish} disabled={submitting}>
+            <Button
+                variant="ghost"
+                onPress={confirmFinish}
+                disabled={submitting}
+            >
                 Zakończ egzamin
             </Button>
         </View>
