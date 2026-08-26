@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import logging
+
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.common.db_scope import global_scope
+from apps.common.observability import log_event
 from apps.common.panel_urls import school_outstanding_documentation_url
 from apps.schools.models import LessonDocumentationReminder, SchoolStaffMembershipStatus
 from apps.schools.models.choices import LessonDocumentationReminderLevel
@@ -18,6 +21,8 @@ from apps.users.models import (
     UserNotificationType,
 )
 from apps.users.services.notifications import create_user_notification
+
+logger = logging.getLogger("drively.events")
 
 INSTRUCTOR_LEVELS = (
     LessonDocumentationReminderLevel.INSTRUCTOR_NUDGE,
@@ -113,12 +118,54 @@ def send_documentation_reminder(*, entry, level, now=None) -> int:
     return created
 
 
+class DocumentationReminderPassIncomplete(RuntimeError):
+    """At least one outstanding entry could not be processed this pass."""
+
+
 def notify_lesson_documentation_reminders(*, now=None) -> int:
     now = now or timezone.now()
     total = 0
+    failed = 0
     for entry in outstanding_official_entries(now=now).iterator():
-        level = entry_due_level(entry, now=now)
-        if level is None:
-            continue
-        total += send_documentation_reminder(entry=entry, level=level, now=now)
+        try:
+            level = entry_due_level(entry, now=now)
+            if level is None:
+                continue
+            total += send_documentation_reminder(entry=entry, level=level, now=now)
+        except Exception as error:  # noqa: BLE001
+            # QA-MOBILE-006: this loop runs once daily across every school on
+            # the platform (`outstanding_official_entries()` carries no school
+            # filter), so one entry raising must not silence the reminder for
+            # every entry queued behind it. `escalation_recipients()` no
+            # longer raises `TenantScopeMissing` here (#935/QA-TESTS-001), but
+            # nothing in this loop stopped a *different* per-entry failure
+            # from having the same platform-wide blast radius, so it is
+            # isolated at the loop level rather than trusted to stay absent.
+            failed += 1
+            log_event(
+                logger,
+                "lesson_documentation_reminder.entry_failed",
+                level=logging.ERROR,
+                entry_id=entry.id,
+                school_id=entry.school_id,
+                error_type=type(error).__name__,
+            )
+    if failed:
+        # Isolating the failure must not also make it invisible: "Created 0
+        # ...", the command's own success line, is indistinguishable from a
+        # healthy day with nothing outstanding. Raising after the pass keeps
+        # every entry attempted while still failing the command loudly, the
+        # same "fails loudly" contract `db_scope.py` documents for a missing
+        # scope, so `run_scheduled_tasks._run()` still logs
+        # `scheduled_task.failed` for a day that had real failures.
+        log_event(
+            logger,
+            "lesson_documentation_reminder.pass_incomplete",
+            level=logging.ERROR,
+            sent=total,
+            failed=failed,
+        )
+        raise DocumentationReminderPassIncomplete(
+            f"{failed} lesson documentation entries failed to process"
+        )
     return total

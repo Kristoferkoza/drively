@@ -9,6 +9,7 @@ from apps.schools.models.choices import (
     LessonDocumentationReminderLevel,
     LessonOfficialEntryStatus,
 )
+from apps.schools.services import lesson_documentation_reminders as service
 from tests.schools.lessons.factories import LessonOfficialEntryFactory
 
 
@@ -50,3 +51,28 @@ def test_command_sends_a_manager_escalation_past_its_threshold(capsys):
         official_entry=entry,
         level=LessonDocumentationReminderLevel.MANAGER_ESCALATION,
     ).exists()
+
+
+@pytest.mark.django_db
+def test_command_fails_loudly_when_an_entry_cannot_be_processed(monkeypatch, capsys):
+    """QA-MOBILE-006: per-entry isolation in the service must not turn into
+    per-entry silence at the command boundary. `run_scheduled_tasks._run()`
+    only logs `scheduled_task.failed` when `call_command` raises, so a pass
+    that absorbed a real failure still has to raise here, or the daily
+    scheduler would treat a broken pass exactly like an ordinary empty one.
+    """
+    LessonOfficialEntryFactory(
+        status=LessonOfficialEntryStatus.COMPLETED,
+        ended_at=timezone.now() - timedelta(hours=80),
+    )
+
+    def always_raise(*, entry, level, now):
+        raise RuntimeError("simulated failure")
+
+    monkeypatch.setattr(service, "send_documentation_reminder", always_raise)
+
+    with pytest.raises(service.DocumentationReminderPassIncomplete):
+        call_command("notify_lesson_documentation_reminders")
+
+    # No success line: the command must not claim a count on a failed pass.
+    assert "Created" not in capsys.readouterr().out
