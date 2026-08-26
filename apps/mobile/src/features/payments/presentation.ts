@@ -1,4 +1,6 @@
-import { type Payment } from './api';
+import { formatDate } from '@/lib/date';
+
+import { type Payment, type PaymentSubscription } from './api';
 
 /**
  * Minor units to a Polish amount: 30000 -> "300,00 zł".
@@ -57,6 +59,48 @@ const BILLING_PERIOD: Record<string, string> = {
 
 export function getBillingPeriodLabel(billingPeriod: string): string {
     return BILLING_PERIOD[billingPeriod] ?? billingPeriod;
+}
+
+// Mirrors PaymentSubscriptionStatus (apps/backend/apps/payments/choices.py)
+// and the web labels (apps/web/src/lib/payments/labels/subscriptions.ts):
+// same four states, same wording, so a learner reads the same status on both
+// platforms. `ACTIVE` never reaches the badge today - SubscriptionCard shows
+// the renewal line instead - but it is listed here so the map still degrades
+// safely if that ever changes.
+const SUBSCRIPTION_STATUS: Record<string, PaymentPresentation> = {
+    ACTIVE: { label: 'Aktywna', variant: 'success' },
+    CANCELLED: { label: 'Anulowana', variant: 'secondary' },
+    EXPIRED: { label: 'Wygasła', variant: 'secondary' },
+    PAST_DUE: { label: 'Wymaga płatności', variant: 'warning' },
+};
+
+export function getSubscriptionStatus(status: string): PaymentPresentation {
+    return (
+        SUBSCRIPTION_STATUS[status] ?? { label: status, variant: 'secondary' }
+    );
+}
+
+/**
+ * The one line under a subscription that has stopped renewing.
+ *
+ * `EXPIRED` may quote `currentPeriodEnd` as the day access ended: the expiry
+ * job only sets that status once the period is actually over, so the field is
+ * in the past by construction. A full-refund `CANCELLED` revokes access the
+ * moment the refund lands instead (`revoke_access_after_full_refund`) without
+ * touching `currentPeriodEnd` at all, so that same field is usually still in
+ * the future - quoting it here would print a future date in the past tense,
+ * the same class of mismatch QA-MOBILE-011 reported, just inverted.
+ */
+export function getSubscriptionDetail(
+    subscription: PaymentSubscription,
+): string {
+    if (subscription.status === 'PAST_DUE') {
+        return 'Płatność za bieżący okres nie powiodła się. Dostęp może zostać wstrzymany.';
+    }
+    if (subscription.status === 'CANCELLED') {
+        return 'Subskrypcja została anulowana, dostęp z tego planu już nie obowiązuje.';
+    }
+    return `Dostęp zakończył się ${formatDate(subscription.currentPeriodEnd)}.`;
 }
 
 /**

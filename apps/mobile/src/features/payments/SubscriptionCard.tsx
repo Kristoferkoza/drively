@@ -6,7 +6,12 @@ import { Badge, Button, Card, Text } from '@/components/ui';
 import { formatDate } from '@/lib/date';
 
 import { cancelSubscription, type PaymentSubscription } from './api';
-import { formatAmount, getBillingPeriodLabel } from './presentation';
+import {
+    formatAmount,
+    getBillingPeriodLabel,
+    getSubscriptionDetail,
+    getSubscriptionStatus,
+} from './presentation';
 
 /**
  * A recurring charge, with the one thing the learner comes here for: stopping it.
@@ -37,6 +42,8 @@ export function SubscriptionCard({
     });
 
     const endsOn = formatDate(subscription.currentPeriodEnd);
+    const isActive = subscription.status === 'ACTIVE';
+    const status = getSubscriptionStatus(subscription.status);
 
     return (
         <Card className="gap-2">
@@ -49,43 +56,59 @@ export function SubscriptionCard({
                 </Text>
             </View>
 
-            <Text className="text-sm text-muted-foreground">
-                {`Odnawia się ${getBillingPeriodLabel(subscription.billingPeriod)}`}
-            </Text>
-
-            {subscription.cancelAtPeriodEnd ? (
+            {isActive ? (
                 <>
-                    <Badge variant="secondary">Anulowana</Badge>
                     <Text className="text-sm text-muted-foreground">
-                        {`Dostęp masz jeszcze do ${endsOn}.`}
+                        {`Odnawia się ${getBillingPeriodLabel(subscription.billingPeriod)}`}
                     </Text>
+
+                    {subscription.cancelAtPeriodEnd ? (
+                        <>
+                            <Badge variant="secondary">Anulowana</Badge>
+                            <Text className="text-sm text-muted-foreground">
+                                {`Dostęp masz jeszcze do ${endsOn}.`}
+                            </Text>
+                        </>
+                    ) : (
+                        <>
+                            <Text className="text-sm text-muted-foreground">
+                                {`Kolejne odnowienie ${endsOn}.`}
+                            </Text>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                loading={cancel.isPending}
+                                onPress={() =>
+                                    Alert.alert(
+                                        'Anulować subskrypcję?',
+                                        `Nie zostanie odnowiona, ale dostęp masz do końca opłaconego okresu, czyli do ${endsOn}.`,
+                                        [
+                                            { text: 'Wróć', style: 'cancel' },
+                                            {
+                                                text: 'Anuluję',
+                                                style: 'destructive',
+                                                onPress: () => cancel.mutate(),
+                                            },
+                                        ],
+                                    )
+                                }
+                            >
+                                Anuluj subskrypcję
+                            </Button>
+                        </>
+                    )}
                 </>
             ) : (
+                // Not active: already cancelled, expired or unpaid. None of
+                // these renews, so there is nothing left to cancel here - the
+                // badge and this line are the whole story (QA-MOBILE-011: this
+                // branch used to fall through to the "renews" copy above,
+                // reading a dead subscription as a healthy one).
                 <>
+                    <Badge variant={status.variant}>{status.label}</Badge>
                     <Text className="text-sm text-muted-foreground">
-                        {`Kolejne odnowienie ${endsOn}.`}
+                        {getSubscriptionDetail(subscription)}
                     </Text>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        loading={cancel.isPending}
-                        onPress={() =>
-                            Alert.alert(
-                                'Anulować subskrypcję?',
-                                `Nie zostanie odnowiona, ale dostęp masz do końca opłaconego okresu, czyli do ${endsOn}.`,
-                                [
-                                    { text: 'Wróć', style: 'cancel' },
-                                    {
-                                        text: 'Anuluję',
-                                        style: 'destructive',
-                                        onPress: () => cancel.mutate(),
-                                    },
-                                ],
-                            )
-                        }
-                    >
-                        Anuluj subskrypcję
-                    </Button>
                 </>
             )}
         </Card>

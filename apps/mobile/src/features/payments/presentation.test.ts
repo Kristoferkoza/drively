@@ -1,11 +1,27 @@
-import { type Payment } from './api';
+import { type Payment, type PaymentSubscription } from './api';
 import {
     canComplain,
     formatAmount,
     getBillingPeriodLabel,
     getPaymentDetail,
     getPaymentStatus,
+    getSubscriptionDetail,
+    getSubscriptionStatus,
 } from './presentation';
+
+const subscription = (
+    overrides: Partial<PaymentSubscription> = {},
+): PaymentSubscription => ({
+    uuid: 'sub-1',
+    productName: 'Nauka teorii',
+    status: 'ACTIVE',
+    amount: 4999,
+    currency: 'PLN',
+    billingPeriod: 'MONTHLY',
+    currentPeriodEnd: '2026-09-16T00:00:00+02:00',
+    cancelAtPeriodEnd: false,
+    ...overrides,
+});
 
 const payment = (overrides: Partial<Payment> = {}): Payment => ({
     uuid: 'payment-1',
@@ -49,6 +65,76 @@ describe('getPaymentStatus', () => {
             label: 'CHARGED_BACK',
             variant: 'secondary',
         });
+    });
+});
+
+describe('getSubscriptionStatus', () => {
+    it('names every status PaymentSubscription can carry, in the same words as web', () => {
+        // apps/backend/apps/payments/choices.py: PaymentSubscriptionStatus has
+        // four members; apps/web/src/lib/payments/labels/subscriptions.ts uses
+        // the same wording, so a learner reads the same status on both platforms.
+        expect(getSubscriptionStatus('ACTIVE')).toEqual({
+            label: 'Aktywna',
+            variant: 'success',
+        });
+        expect(getSubscriptionStatus('CANCELLED')).toEqual({
+            label: 'Anulowana',
+            variant: 'secondary',
+        });
+        expect(getSubscriptionStatus('EXPIRED')).toEqual({
+            label: 'Wygasła',
+            variant: 'secondary',
+        });
+        expect(getSubscriptionStatus('PAST_DUE')).toEqual({
+            label: 'Wymaga płatności',
+            variant: 'warning',
+        });
+    });
+
+    it('degrades a status it has never seen instead of crashing', () => {
+        expect(getSubscriptionStatus('TRIALING')).toEqual({
+            label: 'TRIALING',
+            variant: 'secondary',
+        });
+    });
+});
+
+describe('getSubscriptionDetail', () => {
+    it('reports when access actually ended for an expired subscription', () => {
+        expect(
+            getSubscriptionDetail(
+                subscription({
+                    status: 'EXPIRED',
+                    currentPeriodEnd: '2026-08-18T00:00:00+02:00',
+                }),
+            ),
+        ).toBe('Dostęp zakończył się 18.08.2026.');
+    });
+
+    // A full refund revokes access immediately and never touches
+    // `currentPeriodEnd`, so on a CANCELLED subscription that field is
+    // usually still in the future. Quoting it as "access ended on <date>"
+    // would print a future date in the past tense.
+    it('never quotes currentPeriodEnd for a refund-cancelled subscription', () => {
+        const detail = getSubscriptionDetail(
+            subscription({
+                status: 'CANCELLED',
+                currentPeriodEnd: '2026-12-31T00:00:00+01:00',
+            }),
+        );
+
+        expect(detail).toBe(
+            'Subskrypcja została anulowana, dostęp z tego planu już nie obowiązuje.',
+        );
+        expect(detail).not.toContain('31.12.2026');
+    });
+
+    it('names the failed payment for a past-due subscription instead of a date', () => {
+        expect(
+            getSubscriptionDetail(subscription({ status: 'PAST_DUE' })),
+        ).toBe(
+            'Płatność za bieżący okres nie powiodła się. Dostęp może zostać wstrzymany.',
+        );
     });
 });
 
