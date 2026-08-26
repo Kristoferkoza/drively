@@ -6,13 +6,7 @@ import { Badge, Button, Card, Text } from '@/components/ui';
 import { formatDate } from '@/lib/date';
 
 import { cancelSubscription, type PaymentSubscription } from './api';
-import { formatAmount } from './presentation';
-
-const PERIOD_LABEL: Record<string, string> = {
-    MONTHLY: 'miesięcznie',
-    QUARTERLY: 'kwartalnie',
-    YEARLY: 'rocznie',
-};
+import { formatAmount, getBillingPeriodLabel } from './presentation';
 
 /**
  * A recurring charge, with the one thing the learner comes here for: stopping it.
@@ -56,10 +50,7 @@ export function SubscriptionCard({
             </View>
 
             <Text className="text-sm text-muted-foreground">
-                {`Odnawia się ${
-                    PERIOD_LABEL[subscription.billingPeriod] ??
-                    subscription.billingPeriod
-                }`}
+                {`Odnawia się ${getBillingPeriodLabel(subscription.billingPeriod)}`}
             </Text>
 
             {subscription.cancelAtPeriodEnd ? (

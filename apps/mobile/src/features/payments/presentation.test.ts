@@ -2,6 +2,7 @@ import { type Payment } from './api';
 import {
     canComplain,
     formatAmount,
+    getBillingPeriodLabel,
     getPaymentDetail,
     getPaymentStatus,
 } from './presentation';
@@ -78,6 +79,22 @@ describe('getPaymentDetail', () => {
 
     it('falls back to what was bought', () => {
         expect(getPaymentDetail(payment())).toBe('OSK Start');
+    });
+});
+
+describe('getBillingPeriodLabel', () => {
+    it('names every period the backend can send, not just the common ones', () => {
+        // apps/backend/apps/payments/choices.py: PaymentBillingPeriod has five
+        // members; TWO_WEEKS and ONE_TIME used to fall through to their raw code.
+        expect(getBillingPeriodLabel('ONE_TIME')).toBe('jednorazowo');
+        expect(getBillingPeriodLabel('TWO_WEEKS')).toBe('co 2 tygodnie');
+        expect(getBillingPeriodLabel('MONTHLY')).toBe('miesięcznie');
+        expect(getBillingPeriodLabel('QUARTERLY')).toBe('kwartalnie');
+        expect(getBillingPeriodLabel('YEARLY')).toBe('rocznie');
+    });
+
+    it('degrades a period it has never seen instead of crashing', () => {
+        expect(getBillingPeriodLabel('BIENNIAL')).toBe('BIENNIAL');
     });
 });
 

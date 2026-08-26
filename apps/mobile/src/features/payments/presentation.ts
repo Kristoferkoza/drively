@@ -44,6 +44,21 @@ export function getComplaintStatusLabel(status: string): string {
     return COMPLAINT_STATUS[status] ?? status;
 }
 
+// Mirrors PaymentBillingPeriod (apps/backend/apps/payments/choices.py), the
+// full set a subscription's price can carry, not just the periods today's
+// catalog happens to sell.
+const BILLING_PERIOD: Record<string, string> = {
+    ONE_TIME: 'jednorazowo',
+    TWO_WEEKS: 'co 2 tygodnie',
+    MONTHLY: 'miesięcznie',
+    QUARTERLY: 'kwartalnie',
+    YEARLY: 'rocznie',
+};
+
+export function getBillingPeriodLabel(billingPeriod: string): string {
+    return BILLING_PERIOD[billingPeriod] ?? billingPeriod;
+}
+
 /**
  * Whether a complaint about this payment still makes sense.
  *
