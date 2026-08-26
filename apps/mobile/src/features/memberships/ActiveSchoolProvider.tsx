@@ -111,6 +111,18 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
     // user stays logged in and keeps their other schools. What must not survive
     // is the old school's cached data sitting under a screen that now belongs
     // to a different one.
+    //
+    // QA-MOBILE-031: the revoke is frequently detected while the user is still
+    // on a pushed school subscreen (`szkola/[section]`, `szkola/kadra`, ...),
+    // so `router.replace('/praca')` only swapped the top of the outer Stack,
+    // leaving the earlier `(tabs)` entry (still internally focused on the
+    // "praca" tab) sitting underneath. A manual "Navigate up" from that point
+    // popped back into that stale, orphaned entry, whose tab had since been
+    // hidden from the bar (no active school left), and nothing rendered.
+    // `router.dismissTo` issues React Navigation's POP_TO action instead: it
+    // pops back to the existing `/praca` entry when there is one (discarding
+    // whatever was pushed on top of it) and falls back to a normal navigation
+    // when there is not, so no orphaned entry is ever left behind to return to.
     const lastActive = useRef<SchoolMembership | null>(null);
     useEffect(() => {
         const previous = lastActive.current;
@@ -123,7 +135,7 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
             predicate: (query) => query.queryKey.includes(previous.uuid),
         });
         setRevokedSchool({ uuid: previous.uuid, name: previous.schoolName });
-        router.replace('/praca');
+        router.dismissTo('/praca');
     }, [activeSchool, memberships, queryClient]);
 
     // Keep the persisted value in step with the resolved school (covers both the

@@ -22,10 +22,14 @@ import {
     setActiveSchoolUuid,
 } from './activeSchoolStorage';
 
-jest.mock('expo-router', () => ({ router: { replace: jest.fn() } }));
+jest.mock('expo-router', () => ({
+    router: { replace: jest.fn(), dismissTo: jest.fn() },
+}));
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { router } = require('expo-router') as { router: { replace: jest.Mock } };
+const { router } = require('expo-router') as {
+    router: { replace: jest.Mock; dismissTo: jest.Mock };
+};
 
 // ABAC-01 slice 6: the session serializer also emits server-resolved
 // authorization; empty permissions resolve to no attributes and a custom label.
@@ -171,10 +175,14 @@ describe('ActiveSchoolProvider', () => {
         expect(await screen.findByText('active:school-2')).toBeTruthy();
         expect(await screen.findByText('revoked:OSK Alfa')).toBeTruthy();
         expect(screen.getByText('count:1')).toBeTruthy();
-        // Pushed out of the revoked school's screens, still inside the app.
+        // QA-MOBILE-031: `dismissTo`, not `replace`, so a school subscreen
+        // pushed on top of the tab navigator (szkola/[section] and friends) is
+        // unwound instead of leaving an orphaned, hidden-tab entry behind it
+        // that a later "Navigate up" could land on with nothing to render.
         await waitFor(() =>
-            expect(router.replace).toHaveBeenCalledWith('/praca'),
+            expect(router.dismissTo).toHaveBeenCalledWith('/praca'),
         );
+        expect(router.replace).not.toHaveBeenCalled();
     });
 
     it('says nothing when the active school merely changes by choice', async () => {
@@ -188,6 +196,7 @@ describe('ActiveSchoolProvider', () => {
         await screen.findByText('active:school-2');
         expect(screen.getByText('revoked:-')).toBeTruthy();
         expect(router.replace).not.toHaveBeenCalled();
+        expect(router.dismissTo).not.toHaveBeenCalled();
     });
 
     it('re-reads the memberships when a school-scoped request says no', async () => {
