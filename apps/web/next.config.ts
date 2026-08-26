@@ -95,6 +95,15 @@ const nextConfig: NextConfig = {
         serverActions: {
             bodySizeLimit: '5mb',
         },
+        // `optimizeCss` (Critters/Beasties) only runs under the Webpack
+        // compiler; this project's production build uses Turbopack (Next 16
+        // default for `next build`, see package.json), where the flag is
+        // silently a no-op. `inlineCss` is the Turbopack-compatible
+        // replacement: it converts the render-blocking `<link
+        // rel="stylesheet">` into an inline `<style>` on first load, which is
+        // exactly what a Tailwind app needs to avoid a blank first paint
+        // (QA-DESIGN-036). No extra dependency required.
+        inlineCss: true,
     },
     images: {
         remotePatterns: [
