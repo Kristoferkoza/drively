@@ -31,18 +31,24 @@ const layerSchema = z.object({
     bytes: z.number().int().nonnegative(),
 });
 
+// An empty media type is the backend's way of saying "this question is text
+// only", so it is a value the contract allows, not a missing field.
+const mediaTypeSchema = z.enum(['image', 'video', '']);
+
 const manifestQuestionSchema = z.object({
     id: z.string().min(1),
     contentHash: z.string().min(1),
     mediaUrl: mediaUrlSchema,
-    mediaType: z.string(),
+    mediaType: mediaTypeSchema,
     mediaBytes: z.number().int().nonnegative(),
 });
+
+const scopeSchema = z.enum(['basic', 'specialist']);
 
 const examRulesSchema = z.object({
     blueprint: z.array(
         z.object({
-            scope: z.string().min(1),
+            scope: scopeSchema,
             points: z.number().int().positive(),
             count: z.number().int().positive(),
         }),
@@ -69,12 +75,20 @@ export const catalogManifestSchema = z.object({
 
 export type CatalogManifest = z.infer<typeof catalogManifestSchema>;
 export type ManifestQuestion = z.infer<typeof manifestQuestionSchema>;
+/**
+ * How an exam is drawn and timed, as data rather than a second copy of the rule.
+ *
+ * The blueprint and the clocks live in `apps/theory/constants.py`. The phone
+ * draws by them offline, but does not own them, so changing the exam does not
+ * need a new app release.
+ */
+export type ExamRules = z.infer<typeof examRulesSchema>;
 
 // GET /api/v1/theory/catalog/bundle/ (backend TheoryCatalogBundleSerializer).
 const bundleQuestionSchema = z.object({
     id: z.string().min(1),
     contentHash: z.string().min(1),
-    scope: z.string().min(1),
+    scope: scopeSchema,
     points: z.number().int().positive(),
     category: z.string(),
     text: z.string().min(1),
@@ -83,7 +97,7 @@ const bundleQuestionSchema = z.object({
     // downloaded catalog, and the spec records it as a decision.
     correctAnswer: z.string().min(1),
     explanation: z.string(),
-    mediaType: z.string(),
+    mediaType: mediaTypeSchema,
     mediaUrl: mediaUrlSchema,
     mediaBytes: z.number().int().nonnegative(),
     options: z.array(
@@ -102,6 +116,7 @@ const bundleSchema = z.object({
 });
 
 export type CatalogBundle = z.infer<typeof bundleSchema>;
+export type BundleQuestion = z.infer<typeof bundleQuestionSchema>;
 
 export function fetchCatalogManifest(
     licenseCategory: string,

@@ -81,6 +81,29 @@ widzisz na tym samym ekranie. Po wygaśnięciu pobrane pliki zostają jeszcze pr
 jakiś czas, żeby odnowienie subskrypcji nie oznaczało pobierania wszystkiego od
 nowa. Bazę możesz usunąć w każdej chwili jednym przyciskiem.
 
+### Jak wygląda nauka bez zasięgu
+
+Nie trzeba niczego przełączać. Gdy aplikacja nie może połączyć się z serwerem, a
+masz pobraną bazę, zakładka **Teoria** sama pokazuje, z czego możesz korzystać:
+wersję katalogu, datę pobrania i dwie pozycje, które paczka obsługuje sama.
+
+- **Egzamin próbny** losuje się na telefonie, według tego samego schematu i tych
+  samych limitów czasu co egzamin online. Wynik widzisz od razu, razem z
+  przeglądem pytań i poprawnymi odpowiedziami. Rozpoczęty egzamin przeżywa
+  zamknięcie aplikacji: wracasz do tego samego pytania, a czas biegnie dalej.
+- **Szybka powtórka** bierze pytania z pobranej bazy i od razu mówi, czy
+  odpowiedź była dobra.
+
+Bez internetu **odpowiedzi nie zapisują się w postępie ani w historii
+egzaminów**, a wynik pokazany na telefonie jest podglądem: do historii trafia
+przeliczenie serwera. **Twoje błędy** i **nauka z kategorii** wymagają
+połączenia, bo opierają się na Twoich wynikach, których nie ma w paczce.
+
+Jeśli pobrałeś samą warstwę tekstową, egzamin próbny może się nie ułożyć.
+Pytania sytuacyjne za trzy punkty to właśnie te ze zdjęciem albo filmem, a
+pytanie bez pobranego materiału nie jest offline oferowane. Aplikacja powie o tym
+wprost i odeśle po dobranie zdjęć i filmów.
+
 ## Skąd biorą się pytania
 
 Pytania pochodzą z urzędowego katalogu Ministerstwa Infrastruktury, tego samego,

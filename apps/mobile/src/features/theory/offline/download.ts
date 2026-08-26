@@ -6,6 +6,7 @@ import {
     type CatalogManifest,
     type MediaLayer,
 } from './api';
+import { forgetCachedCatalog } from './catalog';
 import {
     hasMediaFile,
     mediaFile,
@@ -134,7 +135,12 @@ function writeDownloadState({
         layers,
         accessExpiresAt: manifest.accessExpiresAt,
         highestSeenAt: stamp,
+        // The exam blueprint and its clocks come down with the catalog, because
+        // an exam drawn with no network still has to be the ministry's exam.
+        exam: manifest.exam,
     });
+    // What is on disk just changed, so a package read earlier is out of date.
+    forgetCachedCatalog();
 }
 
 /** Delete local media the manifest stopped declaring. */

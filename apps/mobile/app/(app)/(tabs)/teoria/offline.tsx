@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { useQuery } from '@tanstack/react-query';
-import { HardDrive, TriangleAlert, Wifi } from 'lucide-react-native';
+import { TriangleAlert, Wifi } from 'lucide-react-native';
 
 import {
     Button,
@@ -18,6 +18,7 @@ import {
     resolveLicenseCategory,
 } from '@/features/theory/api';
 import { LayerRow } from '@/features/theory/offline/LayerRow';
+import { OfflineStatusCard } from '@/features/theory/offline/OfflineStatusCard';
 import {
     evaluateOfflineAccess,
     isSweepable,
@@ -28,6 +29,7 @@ import {
     totalBytesFor,
     type MediaLayer,
 } from '@/features/theory/offline/api';
+import { forgetCachedCatalog } from '@/features/theory/offline/catalog';
 import {
     createDownloadHandle,
     downloadCatalog,
@@ -35,7 +37,6 @@ import {
     type DownloadProgress,
 } from '@/features/theory/offline/download';
 import { formatBytes } from '@/features/theory/offline/format';
-import type { OfflineState } from '@/features/theory/offline/storage';
 import {
     availableDiskSpace,
     deleteDownload,
@@ -99,8 +100,12 @@ export default function TheoryOfflineScreen() {
         // kilobytes and the media are hundreds of megabytes.
         removeWithdrawnMedia(code, manifest);
         // Contact with the server is the only moment the expiry can be trusted,
-        // and it is also what moves the guard against a clock turned back.
-        const refreshed = recordContact(current, manifest.accessExpiresAt);
+        // and it is also what moves the guard against a clock turned back. The
+        // exam rules ride along, because they are only ever published here.
+        const refreshed = {
+            ...recordContact(current, manifest.accessExpiresAt),
+            exam: manifest.exam,
+        };
         writeState(code, refreshed);
         setStored(refreshed);
         setOnDisk(downloadedBytes(code));
@@ -140,6 +145,7 @@ export default function TheoryOfflineScreen() {
 
     const remove = useCallback(() => {
         deleteDownload(code);
+        forgetCachedCatalog();
         setStored(null);
         setProgress(null);
         setOnDisk(0);
@@ -283,25 +289,18 @@ export default function TheoryOfflineScreen() {
                             )}
 
                             {stored ? (
-                                <Card className="gap-3">
-                                    <View className="flex-row items-center gap-2">
-                                        <HardDrive
-                                            size={18}
-                                            color={colors['muted-foreground']}
-                                        />
-                                        <Text className="flex-1 text-sm">
-                                            Wersja katalogu{' '}
-                                            {stored.releaseVersion}, zajmuje{' '}
-                                            {formatBytes(onDisk)}
-                                        </Text>
-                                    </View>
+                                <OfflineStatusCard
+                                    state={stored}
+                                    access={evaluateOfflineAccess(stored)}
+                                    onDisk={onDisk}
+                                >
                                     <Button
                                         variant="secondary"
                                         onPress={remove}
                                     >
-                                        Usuń pobraną bazę
+                                        {`Usuń pobraną bazę (${formatBytes(onDisk)})`}
                                     </Button>
-                                </Card>
+                                </OfflineStatusCard>
                             ) : null}
                         </View>
                     ) : null}
@@ -309,28 +308,4 @@ export default function TheoryOfflineScreen() {
             </View>
         </Screen>
     );
-}
-
-function describeAccess(state: OfflineState): string {
-    const access = evaluateOfflineAccess(state);
-    switch (access.state) {
-        case 'valid':
-            return access.expiresAt
-                ? `Nauka bez internetu działa do ${formatDate(access.expiresAt)}`
-                : 'Nauka bez internetu działa bezterminowo';
-        case 'expired':
-            return 'Dostęp wygasł. Odnów subskrypcję, żeby uczyć się dalej. Pobrane pliki zostają.';
-        case 'stale':
-            return 'Telefon od dawna nie łączył się z serwerem. Połącz się, żeby sprawdzić aktualność bazy.';
-        case 'clock-rolled-back':
-            return 'Zegar telefonu został cofnięty. Połącz się z internetem, żeby potwierdzić dostęp.';
-    }
-}
-
-function formatDate(date: Date): string {
-    return date.toLocaleDateString('pl-PL', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    });
 }

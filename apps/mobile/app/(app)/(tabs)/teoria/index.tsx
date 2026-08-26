@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
@@ -26,6 +26,9 @@ import {
     fetchTheorySummary,
     resolveLicenseCategory,
 } from '@/features/theory/api';
+import { OfflineHub } from '@/features/theory/offline/OfflineHub';
+import { useOfflineStudy } from '@/features/theory/offline/useOfflineStudy';
+import { NetworkError } from '@/lib/api/client';
 import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
@@ -71,6 +74,14 @@ export default function TheoryHubScreen() {
             attemptsQuery.error,
     );
 
+    // An unreachable server is not the same failure as a broken one: a phone
+    // that already downloaded the catalog can still study, so it gets the
+    // offline hub rather than a retry button that will not work in the metro.
+    const disconnected =
+        categoriesQuery.error instanceof NetworkError ||
+        accessQuery.error instanceof NetworkError;
+    const study = useOfflineStudy(code, disconnected);
+
     const attempts = attemptsQuery.data ?? [];
     // Defaulting to false was the bug: an access call that failed looked exactly
     // like an account that had not paid, so a dead session was rendered as a
@@ -89,142 +100,156 @@ export default function TheoryHubScreen() {
                 onChange={setSelected}
             />
 
-            <QueryState
-                isLoading={categoriesQuery.isLoading}
-                isError={!!categoriesQuery.error || accessFailed}
-                onRetry={() => {
-                    categoriesQuery.refetch();
-                    accessQuery.refetch();
-                    summaryQuery.refetch();
-                }}
-                errorText="Nie udało się wczytać teorii. Sprawdź połączenie i spróbuj ponownie."
-            >
-                <>
-                    {summaryQuery.data && (
-                        <TheoryProgressCard summary={summaryQuery.data} />
-                    )}
+            {disconnected && study.state ? (
+                <OfflineHub
+                    licenseCategory={code}
+                    study={study}
+                    onRetry={() => {
+                        categoriesQuery.refetch();
+                        accessQuery.refetch();
+                        summaryQuery.refetch();
+                    }}
+                />
+            ) : (
+                <QueryState
+                    isLoading={categoriesQuery.isLoading}
+                    isError={!!categoriesQuery.error || accessFailed}
+                    onRetry={() => {
+                        categoriesQuery.refetch();
+                        accessQuery.refetch();
+                        summaryQuery.refetch();
+                    }}
+                    errorText="Nie udało się wczytać teorii. Sprawdź połączenie i spróbuj ponownie."
+                >
+                    <>
+                        {summaryQuery.data && (
+                            <TheoryProgressCard summary={summaryQuery.data} />
+                        )}
 
-                    {accessQuery.data && (
-                        <TheoryAccessCard access={accessQuery.data} />
-                    )}
+                        {accessQuery.data && (
+                            <TheoryAccessCard access={accessQuery.data} />
+                        )}
 
-                    <View className="gap-3">
-                        <Text weight="bold">Egzamin</Text>
-                        <TheoryEntryCard
-                            icon={GraduationCap}
-                            title="Egzamin próbny"
-                            subtitle="32 pytania · 25 min"
-                            onPress={() =>
-                                router.push({
-                                    pathname: '/teoria/egzamin',
-                                    params: { licenseCategory: code },
-                                })
-                            }
-                        />
-                    </View>
-
-                    <View className="gap-3">
-                        <Text weight="bold">Ćwiczenia</Text>
-                        <TheoryEntryCard
-                            icon={Zap}
-                            title="Szybka powtórka"
-                            subtitle="5 losowych pytań, ~2 min"
-                            disabled={!hasAccess}
-                            disabledHint="Dostępne po aktywacji subskrypcji"
-                            onPress={() =>
-                                router.push({
-                                    pathname: '/teoria/powtorka',
-                                    params: { licenseCategory: code },
-                                })
-                            }
-                        />
-                        <TheoryEntryCard
-                            icon={RotateCcw}
-                            title="Twoje błędy"
-                            subtitle={`${mistakesCount} ${plural(mistakesCount, 'pytanie', 'pytania', 'pytań')} do poprawy`}
-                            disabled={!hasAccess || mistakesCount === 0}
-                            disabledHint={
-                                hasAccess
-                                    ? 'Brak błędów do powtórki'
-                                    : 'Dostępne po aktywacji subskrypcji'
-                            }
-                            onPress={() =>
-                                router.push({
-                                    pathname: '/teoria/bledy',
-                                    params: { licenseCategory: code },
-                                })
-                            }
-                        />
-                        <TheoryEntryCard
-                            icon={CloudDownload}
-                            title="Nauka bez internetu"
-                            subtitle="Pobierz bazę pytań na telefon"
-                            disabled={!hasAccess}
-                            disabledHint="Dostępne po aktywacji subskrypcji"
-                            onPress={() =>
-                                router.push({
-                                    pathname: '/teoria/offline',
-                                    params: { licenseCategory: code },
-                                })
-                            }
-                        />
-                        <TheoryEntryCard
-                            icon={LayoutGrid}
-                            title="Nauka z kategorii"
-                            subtitle="Pytania podzielone na tematy"
-                            disabled={!hasAccess}
-                            disabledHint="Dostępne po aktywacji subskrypcji"
-                            onPress={() =>
-                                router.push({
-                                    pathname: '/teoria/kategorie',
-                                    params: { licenseCategory: code },
-                                })
-                            }
-                        />
-                    </View>
-
-                    <View className="gap-3">
-                        <View className="flex-row items-center justify-between">
-                            <Text weight="bold">Historia egzaminów</Text>
-                            {attempts.length > HISTORY_PREVIEW && (
-                                <Pressable
-                                    accessibilityRole="button"
-                                    className="flex-row items-center"
-                                    onPress={() =>
-                                        router.push({
-                                            pathname: '/teoria/historia',
-                                            params: { licenseCategory: code },
-                                        })
-                                    }
-                                >
-                                    <Text className="text-sm text-primary">
-                                        Zobacz wszystkie
-                                    </Text>
-                                    <ChevronRight
-                                        size={16}
-                                        color={colors.primary}
-                                    />
-                                </Pressable>
-                            )}
+                        <View className="gap-3">
+                            <Text weight="bold">Egzamin</Text>
+                            <TheoryEntryCard
+                                icon={GraduationCap}
+                                title="Egzamin próbny"
+                                subtitle="32 pytania · 25 min"
+                                onPress={() =>
+                                    router.push({
+                                        pathname: '/teoria/egzamin',
+                                        params: { licenseCategory: code },
+                                    })
+                                }
+                            />
                         </View>
 
-                        {attempts.length === 0 ? (
-                            <Text className="text-sm text-muted-foreground">
-                                Nie masz jeszcze żadnych egzaminów próbnych.
-                            </Text>
-                        ) : (
-                            attempts
-                                .slice(0, HISTORY_PREVIEW)
-                                .map((attempt) => (
-                                    <ExamAttemptCard
-                                        key={attempt.sessionId}
-                                        attempt={attempt}
-                                    />
-                                ))
-                        )}
-                    </View>
-                </>
-            </QueryState>
+                        <View className="gap-3">
+                            <Text weight="bold">Ćwiczenia</Text>
+                            <TheoryEntryCard
+                                icon={Zap}
+                                title="Szybka powtórka"
+                                subtitle="5 losowych pytań, ~2 min"
+                                disabled={!hasAccess}
+                                disabledHint="Dostępne po aktywacji subskrypcji"
+                                onPress={() =>
+                                    router.push({
+                                        pathname: '/teoria/powtorka',
+                                        params: { licenseCategory: code },
+                                    })
+                                }
+                            />
+                            <TheoryEntryCard
+                                icon={RotateCcw}
+                                title="Twoje błędy"
+                                subtitle={`${mistakesCount} ${plural(mistakesCount, 'pytanie', 'pytania', 'pytań')} do poprawy`}
+                                disabled={!hasAccess || mistakesCount === 0}
+                                disabledHint={
+                                    hasAccess
+                                        ? 'Brak błędów do powtórki'
+                                        : 'Dostępne po aktywacji subskrypcji'
+                                }
+                                onPress={() =>
+                                    router.push({
+                                        pathname: '/teoria/bledy',
+                                        params: { licenseCategory: code },
+                                    })
+                                }
+                            />
+                            <TheoryEntryCard
+                                icon={CloudDownload}
+                                title="Nauka bez internetu"
+                                subtitle="Pobierz bazę pytań na telefon"
+                                disabled={!hasAccess}
+                                disabledHint="Dostępne po aktywacji subskrypcji"
+                                onPress={() =>
+                                    router.push({
+                                        pathname: '/teoria/offline',
+                                        params: { licenseCategory: code },
+                                    })
+                                }
+                            />
+                            <TheoryEntryCard
+                                icon={LayoutGrid}
+                                title="Nauka z kategorii"
+                                subtitle="Pytania podzielone na tematy"
+                                disabled={!hasAccess}
+                                disabledHint="Dostępne po aktywacji subskrypcji"
+                                onPress={() =>
+                                    router.push({
+                                        pathname: '/teoria/kategorie',
+                                        params: { licenseCategory: code },
+                                    })
+                                }
+                            />
+                        </View>
+
+                        <View className="gap-3">
+                            <View className="flex-row items-center justify-between">
+                                <Text weight="bold">Historia egzaminów</Text>
+                                {attempts.length > HISTORY_PREVIEW && (
+                                    <Pressable
+                                        accessibilityRole="button"
+                                        className="flex-row items-center"
+                                        onPress={() =>
+                                            router.push({
+                                                pathname: '/teoria/historia',
+                                                params: {
+                                                    licenseCategory: code,
+                                                },
+                                            })
+                                        }
+                                    >
+                                        <Text className="text-sm text-primary">
+                                            Zobacz wszystkie
+                                        </Text>
+                                        <ChevronRight
+                                            size={16}
+                                            color={colors.primary}
+                                        />
+                                    </Pressable>
+                                )}
+                            </View>
+
+                            {attempts.length === 0 ? (
+                                <Text className="text-sm text-muted-foreground">
+                                    Nie masz jeszcze żadnych egzaminów próbnych.
+                                </Text>
+                            ) : (
+                                attempts
+                                    .slice(0, HISTORY_PREVIEW)
+                                    .map((attempt) => (
+                                        <ExamAttemptCard
+                                            key={attempt.sessionId}
+                                            attempt={attempt}
+                                        />
+                                    ))
+                            )}
+                        </View>
+                    </>
+                </QueryState>
+            )}
         </Screen>
     );
 }

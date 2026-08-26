@@ -1,3 +1,5 @@
+import { formatDate, toWarsawISODate } from '@/lib/date';
+
 import type { OfflineState } from './storage';
 
 /**
@@ -58,6 +60,28 @@ export function evaluateOfflineAccess(
             ? new Date(state.accessExpiresAt)
             : null,
     };
+}
+
+/**
+ * The one sentence the learner needs about a download they already have.
+ *
+ * Every branch names what to do next, because "offline mode is unavailable" with
+ * no reason reads as a broken app rather than a lapsed subscription or a clock
+ * somebody moved.
+ */
+export function describeOfflineAccess(access: OfflineAccess): string {
+    switch (access.state) {
+        case 'valid':
+            return access.expiresAt
+                ? `Nauka bez internetu działa do ${formatDate(toWarsawISODate(access.expiresAt))}`
+                : 'Nauka bez internetu działa bezterminowo';
+        case 'expired':
+            return 'Dostęp wygasł. Odnów subskrypcję, żeby uczyć się dalej. Pobrane pliki zostają na telefonie.';
+        case 'stale':
+            return `Telefon nie łączył się z serwerem od ${formatDate(toWarsawISODate(access.lastContactAt))}. Połącz się, żeby sprawdzić aktualność bazy.`;
+        case 'clock-rolled-back':
+            return 'Zegar telefonu został cofnięty. Połącz się z internetem, żeby potwierdzić dostęp.';
+    }
 }
 
 /** Whether the downloaded files are old enough to be swept. */

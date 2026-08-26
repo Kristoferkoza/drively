@@ -1,17 +1,29 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { CloudOff } from 'lucide-react-native';
 
-import { Button, Card, Heading, Screen, Text } from '@/components/ui';
+import {
+    Button,
+    Card,
+    EmptyState,
+    Heading,
+    Screen,
+    Text,
+} from '@/components/ui';
 import { ExamResultView } from '@/features/theory/ExamResultView';
 import { ExamRunner } from '@/features/theory/ExamRunner';
 import {
     DEFAULT_LICENSE_CATEGORY,
     fetchTheoryAccess,
 } from '@/features/theory/api';
+import { onlineExamEngine } from '@/features/theory/examEngine';
+import { offlineExamEngine } from '@/features/theory/offline/examEngine';
+import { useOfflineStudy } from '@/features/theory/offline/useOfflineStudy';
 import { useExamSession } from '@/features/theory/useExamSession';
+import { NetworkError } from '@/lib/api/client';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 export default function ExamScreen() {
@@ -24,12 +36,29 @@ export default function ExamScreen() {
         queryFn: fetchTheoryAccess,
     });
     useAuthErrorSignOut(accessQuery.error);
-    const canStart = accessQuery.data?.canCreateExamSession ?? false;
     const remainingToday =
         accessQuery.data?.freeExamAttemptsRemainingToday ?? 0;
     const hasAccess = accessQuery.data?.hasTheoryAccess ?? false;
 
-    const exam = useExamSession(code);
+    // With no server to ask, the downloaded package runs the exam: it carries
+    // the blueprint, the clocks and the questions. The daily free limit is a
+    // server-side count, so it plays no part here.
+    const disconnected = accessQuery.error instanceof NetworkError;
+    const study = useOfflineStudy(code, disconnected);
+    const offlineCatalog = study.catalog;
+    const engine = useMemo(
+        () =>
+            offlineCatalog
+                ? offlineExamEngine(offlineCatalog)
+                : onlineExamEngine(code),
+        [offlineCatalog, code],
+    );
+    const offline = offlineCatalog !== null;
+    const canStart = offline
+        ? true
+        : (accessQuery.data?.canCreateExamSession ?? false);
+
+    const exam = useExamSession(engine);
 
     // Starting/finishing an exam shifts the free limit, progress, and history,
     // refresh the hub queries on leave.
@@ -80,6 +109,12 @@ export default function ExamScreen() {
                             {exam.error}
                         </Text>
                     )}
+                    {offline && (
+                        <Text className="text-sm text-muted-foreground">
+                            Wynik policzony na telefonie. Do historii egzaminów
+                            trafi przeliczenie serwera, gdy wróci połączenie.
+                        </Text>
+                    )}
                     <ExamResultView
                         session={exam.session}
                         canStart={canStart}
@@ -87,6 +122,20 @@ export default function ExamScreen() {
                         onRestart={exam.start}
                     />
                 </>
+            );
+        }
+
+        if (disconnected && !offline) {
+            return (
+                <EmptyState
+                    icon={CloudOff}
+                    title="Brak połączenia"
+                    description={
+                        study.state
+                            ? 'Pobrana baza nie może być teraz użyta. Połącz się z internetem, żeby potwierdzić dostęp.'
+                            : 'Egzamin próbny wymaga połączenia albo bazy pobranej w „Nauka bez internetu”.'
+                    }
+                />
             );
         }
 
@@ -100,7 +149,12 @@ export default function ExamScreen() {
                         Pytania mają limit czasu; brak odpowiedzi liczy się jako
                         błędna.
                     </Text>
-                    {hasAccess ? (
+                    {offline ? (
+                        <Text className="text-sm text-muted-foreground">
+                            Bez internetu: pytania z pobranej bazy, wynik
+                            policzony na telefonie.
+                        </Text>
+                    ) : hasAccess ? (
                         <Text className="text-sm text-muted-foreground">
                             Masz nielimitowany dostęp do egzaminów.
                         </Text>

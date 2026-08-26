@@ -17,6 +17,14 @@ function makeState(overrides: Partial<OfflineState> = {}): OfflineState {
         layers: ['images'],
         accessExpiresAt: '2026-09-01T10:00:00.000Z',
         highestSeenAt: downloadedAt,
+        exam: {
+            blueprint: [{ scope: 'basic', points: 3, count: 10 }],
+            totalSeconds: 1500,
+            basicReadSeconds: 20,
+            basicAnswerSeconds: 15,
+            specialistTotalSeconds: 50,
+            passScore: 68,
+        },
         ...overrides,
     };
 }

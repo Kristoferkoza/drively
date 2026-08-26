@@ -40,7 +40,7 @@ function makeManifest(
 
 function makeQuestion(
     id: string,
-    mediaType: string,
+    mediaType: CatalogManifest['questions'][number]['mediaType'],
     { mediaBytes = 1000, mediaUrl = `/media/${id}.bin` } = {},
 ): CatalogManifest['questions'][number] {
     return {

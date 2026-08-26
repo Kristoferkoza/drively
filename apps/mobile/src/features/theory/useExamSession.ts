@@ -2,19 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ApiError } from '@/lib/api/client';
 
-import {
-    createExamSession,
-    fetchExamSession,
-    finishExamSession,
-    submitExamAnswer,
-    type AnswerKey,
-    type ExamSession,
-} from './api';
-import {
-    clearStoredExamSession,
-    getStoredExamSessionId,
-    storeExamSessionId,
-} from './examStorage';
+import { type AnswerKey, type ExamSession } from './api';
+import { type ExamEngine } from './examEngine';
+import { NotEnoughOfflineQuestionsError } from './offline/exam';
 
 const ms = (iso: string) => Date.parse(iso);
 
@@ -26,10 +16,12 @@ export type ExamState =
     | 'running' // exam in progress
     | 'done'; // finished/expired, show the result
 
-// Drives the mock exam against the server-authoritative clock. The client only
-// renders countdowns off the payload deadlines and force-submits an empty answer
-// when a deadline passes (so a stalled question can't freeze the session).
-export function useExamSession(licenseCategory: string) {
+// Drives the mock exam against the clock in the payload. The client only renders
+// countdowns off the payload deadlines and force-submits an empty answer when a
+// deadline passes (so a stalled question can't freeze the session). Where the
+// exam actually runs is the engine's business: online it is the server, offline
+// it is the downloaded package.
+export function useExamSession(engine: ExamEngine) {
     const [session, setSession] = useState<ExamSession | null>(null);
     const [state, setState] = useState<ExamState>('loading');
     const [starting, setStarting] = useState(false);
@@ -48,45 +40,38 @@ export function useExamSession(licenseCategory: string) {
             setSession(next);
             setState(next.status === 'in-progress' ? 'running' : 'done');
             if (next.status !== 'in-progress') {
-                clearStoredExamSession(licenseCategory);
+                engine.release(next);
             }
         },
-        [licenseCategory],
+        [engine],
     );
 
-    // Restore a stored session on mount (do NOT auto-create, creating burns a
-    // free daily attempt; the user starts explicitly).
+    // Restore a session already under way (do NOT auto-create: online, creating
+    // burns a free daily attempt, and the user starts explicitly either way).
     useEffect(() => {
         let active = true;
-        const stored = getStoredExamSessionId(licenseCategory);
-        if (!stored) {
-            setState('idle');
-            return;
-        }
-        fetchExamSession(stored)
-            .then((s) => {
-                if (active) applySession(s);
-            })
-            .catch((e) => {
+        engine
+            .restore()
+            .then((restored) => {
                 if (!active) return;
-                // Only a session that is genuinely gone (404) drops its pointer.
-                // A transient network/server error must NOT clear it: attempts are
-                // counted by sessions created that day, so a blip that discarded
-                // the pointer would strand an in-progress exam and show "limit
-                // used" while it is still live on the server.
-                if (e instanceof ApiError && e.status === 404) {
-                    clearStoredExamSession(licenseCategory);
-                } else {
-                    setError(
-                        'Nie udało się wczytać rozpoczętego egzaminu. Sprawdź połączenie i spróbuj ponownie.',
-                    );
-                }
+                // A restore that succeeded clears whatever the previous engine
+                // failed at: losing the network swaps the engine mid-screen, and
+                // the message from the attempt that failed must not outlive it.
+                setError(null);
+                if (restored) applySession(restored);
+                else setState('idle');
+            })
+            .catch(() => {
+                if (!active) return;
+                setError(
+                    'Nie udało się wczytać rozpoczętego egzaminu. Sprawdź połączenie i spróbuj ponownie.',
+                );
                 setState('idle');
             });
         return () => {
             active = false;
         };
-    }, [licenseCategory, applySession]);
+    }, [engine, applySession]);
 
     // Tick while running so the countdowns update and timeouts fire.
     useEffect(() => {
@@ -101,27 +86,15 @@ export function useExamSession(licenseCategory: string) {
             submitLock.current = true;
             setSubmitting(true);
             try {
-                const next = await submitExamAnswer(
-                    session.sessionId,
-                    session.currentQuestion.id,
-                    answer,
-                );
-                applySession(next);
-            } catch (e) {
-                // Stale question (server already advanced), resync.
-                if (e instanceof ApiError && e.status === 409) {
-                    try {
-                        applySession(await fetchExamSession(session.sessionId));
-                    } catch {
-                        // leave the timeout effect to retry on the next tick
-                    }
-                }
+                applySession(await engine.submit(session, answer));
+            } catch {
+                // leave the timeout effect to retry on the next tick
             } finally {
                 submitLock.current = false;
                 setSubmitting(false);
             }
         },
-        [session, applySession],
+        [session, engine, applySession],
     );
 
     // Auto-submit an empty answer once the current question or the whole exam
@@ -139,31 +112,25 @@ export function useExamSession(licenseCategory: string) {
         setStarting(true);
         setError(null);
         try {
-            const s = await createExamSession(licenseCategory);
-            storeExamSessionId(licenseCategory, s.sessionId);
-            applySession(s);
+            applySession(await engine.start());
         } catch (e) {
-            setError(
-                e instanceof ApiError && e.status === 403
-                    ? 'Darmowy limit egzaminów na dziś został wykorzystany.'
-                    : 'Nie udało się rozpocząć egzaminu. Spróbuj ponownie.',
-            );
+            setError(startErrorMessage(e));
         } finally {
             setStarting(false);
         }
-    }, [licenseCategory, applySession]);
+    }, [engine, applySession]);
 
     const finish = useCallback(async () => {
         if (!session || submitLock.current) return;
         submitLock.current = true;
         try {
-            applySession(await finishExamSession(session.sessionId));
+            applySession(await engine.finish(session));
         } catch {
             // ignore; the user can retry
         } finally {
             submitLock.current = false;
         }
-    }, [session, applySession]);
+    }, [session, engine, applySession]);
 
     // Derived clock for the current question.
     const clock = deriveClock(session, now + offsetRef.current);
@@ -179,6 +146,16 @@ export function useExamSession(licenseCategory: string) {
         finish,
         ...clock,
     };
+}
+
+function startErrorMessage(error: unknown): string {
+    if (error instanceof NotEnoughOfflineQuestionsError) {
+        return 'Pobrana baza nie ma tylu pytań, ile potrzebuje egzamin. Dobierz zdjęcia i filmy w „Nauka bez internetu”.';
+    }
+    if (error instanceof ApiError && error.status === 403) {
+        return 'Darmowy limit egzaminów na dziś został wykorzystany.';
+    }
+    return 'Nie udało się rozpocząć egzaminu. Spróbuj ponownie.';
 }
 
 function deriveClock(session: ExamSession | null, serverNow: number) {
