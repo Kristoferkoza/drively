@@ -160,8 +160,13 @@ export function CourseDetail({ course }: { course: MyCourseDetail }) {
             {/* Booking sits next to the lessons row, not inside it: the list
                 answers "when am I driving", this answers "let me book". Only an
                 assigned instructor materialises slots, so without one the
-                button would lead to a permanently empty screen. */}
-            {course.instructor.assigned && (
+                button would lead to a permanently empty screen. The backend's
+                available-slots lookup only resolves an ACTIVE enrollment
+                (get_user_active_course_or_404), so a suspended or finished
+                course 404s there too; gating on status here mirrors the web
+                parity check (CourseLessonBookingCard.tsx) instead of sending
+                the learner to a "network error" that can never succeed. */}
+            {course.status === 'ACTIVE' && course.instructor.assigned && (
                 <Button
                     variant="outline"
                     onPress={() => router.push(`/kurs/${course.uuid}/umow`)}

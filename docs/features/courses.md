@@ -188,8 +188,12 @@ przychodzą wyglądając identycznie. Odesłanie kursanta do szkoły, gdy napraw
 skończyły mu się godziny kursu, byłoby wysłaniem go w złe miejsce.
 
 Przycisk **Umów kolejną jazdę** pokazuje się na ekranie kursu tylko wtedy, gdy
-kursant ma przypisanego instruktora, bez niego nikt nie wystawia terminów, a
-przycisk prowadziłby na ekran trwale pusty.
+kurs ma status **aktywny** i kursant ma przypisanego instruktora. Bez
+przypisanego instruktora nikt nie wystawia terminów, a przycisk prowadziłby na
+ekran trwale pusty. Dla kursu zawieszonego albo zakończonego backend w ogóle
+nie rozpoznaje zapisu jako aktywnego (`available-slots` odpowiada wtedy błędem
+404), więc przycisk bez tego warunku prowadziłby na ekran z komunikatem
+wyglądającym jak przejściowa awaria sieci, mimo że przyczyna jest trwała.
 
 **Brak przypisanego instruktora na poziomie kursu chowa tylko nowe wolne
 terminy, nigdy już zaplanowanych jazd.** Kalendarz kursu (na webie w
