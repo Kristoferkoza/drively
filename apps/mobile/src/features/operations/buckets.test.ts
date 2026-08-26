@@ -1,6 +1,8 @@
 import { type InboxItem } from './api';
 import {
     QUEUES,
+    buildBucketFilterOptions,
+    describeHiddenBucketsNotice,
     describeParties,
     filterByQueue,
     getItemHref,
@@ -51,6 +53,68 @@ describe('groupByBucket', () => {
 
     it('says nothing about an inbox with nothing in it', () => {
         expect(groupByBucket([])).toEqual([]);
+    });
+});
+
+describe('buildBucketFilterOptions', () => {
+    it('labels every real bucket with the school-wide count (QA-MOBILE-018)', () => {
+        // The 383/OVERDUE-340/TODAY-14/THIS_WEEK-7/LATER-22 split observed on
+        // the AUTOWERA seed: the number a manager needs is the one from
+        // `counts.byBucket`, not how many of that bucket made the fetched page.
+        const options = buildBucketFilterOptions([
+            { bucket: 'OVERDUE', count: 340 },
+            { bucket: 'TODAY', count: 14 },
+            { bucket: 'THIS_WEEK', count: 7 },
+            { bucket: 'LATER', count: 22 },
+        ]);
+
+        expect(options).toEqual([
+            { key: 'OVERDUE', label: 'Przeterminowane', count: 340 },
+            { key: 'TODAY', label: 'Dziś', count: 14 },
+            { key: 'THIS_WEEK', label: 'W tym tygodniu', count: 7 },
+            { key: 'LATER', label: 'Później', count: 22 },
+        ]);
+    });
+
+    it('never offers the legacy URGENT bucket, which no item is ever placed in', () => {
+        const options = buildBucketFilterOptions([
+            { bucket: 'URGENT', count: 5 },
+        ]);
+
+        expect(options.map((option) => option.key)).not.toContain('URGENT');
+    });
+
+    it('counts a bucket at zero rather than omitting it', () => {
+        const options = buildBucketFilterOptions([
+            { bucket: 'OVERDUE', count: 340 },
+        ]);
+
+        const today = options.find((option) => option.key === 'TODAY');
+        expect(today?.count).toBe(0);
+    });
+});
+
+describe('describeHiddenBucketsNotice', () => {
+    it('says nothing when the fetched page already has everything', () => {
+        expect(describeHiddenBucketsNotice(50, 50)).toBeNull();
+        expect(describeHiddenBucketsNotice(0, 0)).toBeNull();
+    });
+
+    it('names both numbers and points at the bucket chips, not the web panel', () => {
+        // The AUTOWERA seed from QA-MOBILE-018: 100 of 383 items on the page.
+        // 383 ends in 3 (outside 12-14), so it takes the "few" noun form,
+        // same as "22 sprawy" below.
+        expect(describeHiddenBucketsNotice(100, 383)).toBe(
+            'Widocznych 100 z 383 sprawy. Wybierz termin powyżej, aby zobaczyć resztę.',
+        );
+    });
+
+    it('agrees the noun with the Polish plural rule', () => {
+        expect(describeHiddenBucketsNotice(1, 2)).toContain('2 sprawy');
+        expect(describeHiddenBucketsNotice(1, 5)).toContain('5 spraw');
+        // 22 takes the "few" form and 12 does not.
+        expect(describeHiddenBucketsNotice(1, 22)).toContain('22 sprawy');
+        expect(describeHiddenBucketsNotice(1, 12)).toContain('12 spraw');
     });
 });
 

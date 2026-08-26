@@ -30,6 +30,8 @@ import {
 } from '@/features/operations/api';
 import {
     QUEUES,
+    buildBucketFilterOptions,
+    describeHiddenBucketsNotice,
     describeParties,
     filterByQueue,
     getItemHref,
@@ -59,11 +61,17 @@ export default function SchoolInboxScreen() {
     const schoolUuid = access.schoolUuid;
     const queryClient = useQueryClient();
     const [queue, setQueue] = useState('all');
+    // `null` = every time bucket, exactly like the "Wszystko" queue chip.
+    // Selecting one sends `bucket` to the backend (QA-MOBILE-018): the school's
+    // buckets are sorted worst-first, so a single unfiltered page can be
+    // entirely "Przeterminowane" and never reach "Dziś"/"W tym tygodniu" at all.
+    const [bucket, setBucket] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     const inbox = useQuery({
-        queryKey: ['operations-inbox', schoolUuid],
-        queryFn: () => fetchOperationsInbox(schoolUuid as string),
+        queryKey: ['operations-inbox', schoolUuid, bucket],
+        queryFn: () =>
+            fetchOperationsInbox(schoolUuid as string, bucket ?? undefined),
         enabled: !!schoolUuid,
     });
     useAuthErrorSignOut(inbox.error);
@@ -88,6 +96,19 @@ export default function SchoolInboxScreen() {
     const groups = inbox.data
         ? groupByBucket(filterByQueue(inbox.data.items, queue))
         : [];
+    const bucketOptions = buildBucketFilterOptions(
+        inbox.data?.counts.byBucket ?? [],
+    );
+    const isFiltered = queue !== 'all' || bucket !== null;
+    // Only meaningful for "every bucket": once one bucket is picked, its own
+    // real count from `bucketOptions` already fits inside the page limit.
+    const hiddenBucketsNotice =
+        bucket === null && inbox.data
+            ? describeHiddenBucketsNotice(
+                  inbox.data.items.length,
+                  inbox.data.totalCount,
+              )
+            : null;
 
     return (
         <Screen scroll edges={['bottom']} className="gap-4 p-6">
@@ -140,6 +161,39 @@ export default function SchoolInboxScreen() {
                     ))}
                 </ScrollView>
 
+                {/*
+                 * The buckets are sorted worst-first: a school with more
+                 * overdue items than fit on one page never reaches "Dziś" at
+                 * all under "Wszystko" (QA-MOBILE-018). This row's counts come
+                 * from the unfiltered backend totals, not from the page that
+                 * arrived, and picking one narrows the fetch to just it.
+                 */}
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerClassName="gap-2 pb-4 pr-6"
+                >
+                    <Chip
+                        label="Wszystko"
+                        selected={bucket === null}
+                        onPress={() => setBucket(null)}
+                    />
+                    {bucketOptions.map((option) => (
+                        <Chip
+                            key={option.key}
+                            label={`${option.label} (${option.count})`}
+                            selected={option.key === bucket}
+                            onPress={() => setBucket(option.key)}
+                        />
+                    ))}
+                </ScrollView>
+
+                {hiddenBucketsNotice && (
+                    <Text className="text-sm text-muted-foreground">
+                        {hiddenBucketsNotice}
+                    </Text>
+                )}
+
                 {error && (
                     <Text
                         className="text-sm text-destructive"
@@ -160,8 +214,16 @@ export default function SchoolInboxScreen() {
                     {groups.length === 0 ? (
                         <EmptyState
                             icon={CheckCircle2}
-                            title="Nic nie czeka"
-                            description="Szkoła nie ma otwartych spraw operacyjnych. Nowe pojawią się tu same."
+                            title={
+                                isFiltered
+                                    ? 'Brak spraw dla wybranego filtra'
+                                    : 'Nic nie czeka'
+                            }
+                            description={
+                                isFiltered
+                                    ? 'Zmień termin lub kolejkę, aby zobaczyć pozostałe sprawy.'
+                                    : 'Szkoła nie ma otwartych spraw operacyjnych. Nowe pojawią się tu same.'
+                            }
                         />
                     ) : (
                         <View className="gap-6">

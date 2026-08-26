@@ -1,3 +1,5 @@
+import { plural } from '@/lib/plural';
+
 import { type InboxItem } from './api';
 
 /**
@@ -16,6 +18,58 @@ const BUCKETS: { key: string; label: string }[] = [
 ];
 
 export type BucketGroup = { key: string; label: string; items: InboxItem[] };
+
+/**
+ * The time buckets a person can actually filter to (QA-MOBILE-018).
+ *
+ * `URGENT` is a real member of the backend's enum but no provider ever
+ * assigns it to an item (`apps.schools.selectors.operations_inbox`), so a
+ * filter chip for it would always be empty; the web panel's own bucket order
+ * leaves it out for the same reason.
+ */
+const FILTERABLE_BUCKETS = BUCKETS.filter((bucket) => bucket.key !== 'URGENT');
+
+export type BucketFilterOption = { key: string; label: string; count: number };
+
+/**
+ * Bucket filter chips, labelled with the school's real per-bucket counts.
+ *
+ * `byBucket` comes from the unfiltered set regardless of which bucket is
+ * currently selected, so a chip always names how many items actually wait in
+ * it, not how many happened to land on the fetched page - the gap this card
+ * is about.
+ */
+export function buildBucketFilterOptions(
+    byBucket: readonly { bucket: string; count: number }[],
+): BucketFilterOption[] {
+    return FILTERABLE_BUCKETS.map((bucket) => ({
+        key: bucket.key,
+        label: bucket.label,
+        count:
+            byBucket.find((entry) => entry.bucket === bucket.key)?.count ?? 0,
+    }));
+}
+
+/**
+ * What to say under the bucket chips when "Wszystko" is not showing
+ * everything (QA-MOBILE-018).
+ *
+ * Deliberately not `describeListTruncation` from `@/lib/listPage`: that
+ * helper's closing sentence points to the web panel, which is the right
+ * answer for a flat list with no way to see more from the phone. Here the
+ * phone already offers one - a bucket chip above - so sending the office to
+ * the panel instead would be pointing past a button that is already on the
+ * screen.
+ */
+export function describeHiddenBucketsNotice(
+    shown: number,
+    total: number,
+): string | null {
+    if (total <= shown) return null;
+
+    const noun = plural(total, 'sprawy', 'sprawy', 'spraw');
+    return `Widocznych ${shown} z ${total} ${noun}. Wybierz termin powyżej, aby zobaczyć resztę.`;
+}
 
 /**
  * Items grouped into their buckets, worst first, empty buckets dropped.

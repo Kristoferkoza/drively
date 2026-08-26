@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
+import { LIST_PAGE_LIMIT } from '@/lib/listPage';
 
 /**
  * One thing the school still owes somebody.
@@ -31,10 +32,17 @@ const inboxItemSchema = z.object({
         .nullish(),
 });
 
-const inboxSchema = z.object({
+export const inboxSchema = z.object({
     items: z.array(inboxItemSchema),
     counts: z.object({
         urgent: z.number().int().default(0),
+        // Computed by the backend from the school's whole, unfiltered set
+        // (apps.schools.selectors.operations_inbox.build_school_operations_inbox),
+        // so it stays true even when `items` above is one page or one bucket:
+        // it is what labels the bucket picker, not a count of what arrived.
+        byBucket: z
+            .array(z.object({ bucket: z.string(), count: z.number().int() }))
+            .default([]),
     }),
     totalCount: z.number().int(),
 });
@@ -46,7 +54,12 @@ export function fetchOperationsInbox(
     schoolUuid: string,
     bucket?: string,
 ): Promise<OperationsInbox> {
-    const query = new URLSearchParams({ limit: '50' });
+    // The backend caps `limit` at its own ceiling (100), so asking for more
+    // would be refused; asking for less would hide rows for no reason. Picking
+    // one bucket (QA-MOBILE-018) narrows the *set*, not this page size, which
+    // is why a single bucket the school has fewer than 100 of always shows in
+    // full even though the unfiltered inbox does not.
+    const query = new URLSearchParams({ limit: String(LIST_PAGE_LIMIT) });
     if (bucket) query.set('bucket', bucket);
 
     return fetchValidated(
