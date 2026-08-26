@@ -22,13 +22,13 @@ import {
 } from '@/features/courses/documentUpload';
 import {
     DOCUMENT_STATUS,
+    documentReviewedLabel,
     fetchCourseReadiness,
     outstandingDocuments,
     readinessBadgeLabel,
     type CourseDocument,
     type CourseReadinessItem,
 } from '@/features/courses/readiness';
-import { formatDate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -183,6 +183,7 @@ function DocumentCard({
     canUpload?: boolean;
 }) {
     const status = DOCUMENT_STATUS[document.status];
+    const reviewedLabel = documentReviewedLabel(document);
     const colors = useThemeColors();
 
     return (
@@ -214,9 +215,9 @@ function DocumentCard({
                             {document.note}
                         </Text>
                     )}
-                    {document.verifiedAt && (
+                    {reviewedLabel && (
                         <Text className="text-sm text-muted-foreground">
-                            Zweryfikowany: {formatDate(document.verifiedAt)}
+                            {reviewedLabel}
                         </Text>
                     )}
                 </View>

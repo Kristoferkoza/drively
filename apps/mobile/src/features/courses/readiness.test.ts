@@ -1,5 +1,6 @@
 import {
     DOCUMENT_STATUS,
+    documentReviewedLabel,
     outstandingDocuments,
     readinessBadgeLabel,
     type CourseDocument,
@@ -58,6 +59,31 @@ describe('document statuses', () => {
             ].sort(),
         );
     });
+});
+
+describe('documentReviewedLabel', () => {
+    it('says nothing until the school has looked at the document', () => {
+        expect(
+            documentReviewedLabel(document({ verifiedAt: null })),
+        ).toBeNull();
+    });
+
+    it.each(['NEEDS_CORRECTION', 'REJECTED', 'ACCEPTED', 'PENDING'] as const)(
+        'reads as a neutral check, not an approval, for status %s',
+        (status) => {
+            // "Zweryfikowany" reads as a positive confirmation, and `write.py`
+            // sets `verified_at` identically for accepted, corrected and
+            // rejected documents. Printing it right under a rejection reason
+            // told the learner the opposite of what happened, so the wording
+            // has to stay neutral regardless of status, matching the
+            // staff-facing FormalitiesCard's "Sprawdzony".
+            const label = documentReviewedLabel(
+                document({ status, verifiedAt: '2026-08-17T10:00:00Z' }),
+            );
+
+            expect(label).toBe('Sprawdzony: 17.08.2026');
+        },
+    );
 });
 
 describe('outstandingDocuments', () => {

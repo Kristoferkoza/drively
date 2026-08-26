@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
+import { formatDate } from '@/lib/date';
 
 // Read subset of GET /api/v1/schools/my-courses/{uuid}/readiness/
 // (CourseReadinessSerializer). The payload also carries `manual`, the flags a
@@ -86,6 +87,20 @@ export const DOCUMENT_STATUS: Record<
     ACCEPTED: { label: 'Zaakceptowany', variant: 'success', actionable: false },
     REJECTED: { label: 'Odrzucony', variant: 'destructive', actionable: true },
 };
+
+/**
+ * The "someone looked at this" line under a document, worded the same
+ * neutral way the staff-facing `FormalitiesCard` already words it
+ * ("Sprawdzony", not "Zweryfikowany"). `verifiedAt` means the school reviewed
+ * the document, not that it approved it (`write.py` sets it identically for
+ * `ACCEPTED`, `NEEDS_CORRECTION` and `REJECTED`), so the same confirmation-
+ * sounding word directly under a rejection reason told the learner the
+ * opposite of what happened.
+ */
+export function documentReviewedLabel(document: CourseDocument): string | null {
+    if (!document.verifiedAt) return null;
+    return `Sprawdzony: ${formatDate(document.verifiedAt)}`;
+}
 
 /** Documents the learner still has to do something about, most urgent first. */
 export function outstandingDocuments(
