@@ -4,6 +4,7 @@ import pytest
 from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
+from apps.payments.choices import PaymentCheckoutConsentType
 from apps.payments.models import PaymentCheckoutSession, PaymentOrder
 from apps.payments.seller_accounts import approve_school_seller_account
 from apps.schools.models import (
@@ -85,6 +86,7 @@ def test_course_offer_enrollment_creates_active_course_from_checkout_selection(
             "selectedInstructorUuid": str(instructor.user.uuid),
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )
@@ -155,6 +157,7 @@ def test_course_offer_enrollment_uses_selected_theory_mode(django_user_model):
             "selectedTheoryMode": CourseTheoryMode.ON_SITE,
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )
@@ -204,6 +207,7 @@ def test_course_offer_enrollment_rejects_no_theory_for_theory_variant(
             "selectedTheoryMode": CourseTheoryMode.NONE,
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )
@@ -236,6 +240,7 @@ def test_course_offer_enrollment_forces_no_theory_for_practice_only_variant(
         {
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )
@@ -283,6 +288,7 @@ def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_
         {
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )
@@ -315,6 +321,7 @@ def test_course_offer_enrollment_requires_eligible_user(django_user_model):
         {
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )
@@ -347,6 +354,7 @@ def test_course_offer_enrollment_rejects_failed_demo_payment(django_user_model):
         {
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
             "paymentScenario": "failure",
         },
         format="json",
@@ -388,7 +396,11 @@ def test_course_offer_enrollment_rolls_back_charge_when_enrollment_fails(
     ):
         response = client.post(
             f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
-            {"acceptedTerms": True, "acceptedPolicy": True},
+            {
+                "acceptedTerms": True,
+                "acceptedPolicy": True,
+                "acceptedServiceStart": True,
+            },
             format="json",
         )
 
@@ -435,6 +447,7 @@ def test_course_offer_enrollment_uses_selected_course_variant(django_user_model)
             "selectedVariantUuid": str(variant.uuid),
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )
@@ -478,6 +491,7 @@ def test_course_offer_enrollment_allows_be_course_without_existing_b_license(
         {
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )
@@ -531,6 +545,7 @@ def test_course_offer_enrollment_accepts_catalog_service_addons(django_user_mode
             ],
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )
@@ -645,6 +660,7 @@ def test_course_offer_enrollment_creates_multiple_service_orders_for_addons(
             ],
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )
@@ -711,6 +727,7 @@ def test_course_offer_enrollment_rejects_unmatched_service_addon_category(
             ],
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )
@@ -718,3 +735,135 @@ def test_course_offer_enrollment_rejects_unmatched_service_addon_category(
     assert response.status_code == 400
     assert CourseEnrollment.objects.filter(user=user).count() == 0
     assert PaymentCheckoutSession.objects.filter(user=user).count() == 0
+
+
+def test_course_offer_enrollment_requires_the_early_service_start_request(
+    django_user_model,
+):
+    """QA-PRAWO-002. Art. 15 ust. 3 / art. 21 ust. 2 u.p.k. require an explicit
+    request to start performance before the withdrawal deadline; the checkout
+    must refuse to charge without it, not assume the request was made."""
+    user = create_user(
+        email="brak-zgody@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = _selling_school(name="OSK Brak Zgody", city="Warszawa")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+        theory_hours=30,
+        practice_hours=30,
+    )
+
+    client = authenticated_client(user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+            "acceptedServiceStart": False,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert CourseEnrollment.objects.filter(user=user).count() == 0
+    assert PaymentCheckoutSession.objects.filter(user=user).count() == 0
+
+
+def test_course_offer_enrollment_requires_the_early_service_start_field(
+    django_user_model,
+):
+    """QA-PRAWO-002. The field is required, not merely checked for truthiness:
+    an old client that never sends it must 400 too, not fall back to a
+    default that silently grants the request nobody made."""
+    user = create_user(
+        email="pole-brakuje@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = _selling_school(name="OSK Pole Brakuje", city="Warszawa")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+        theory_hours=30,
+        practice_hours=30,
+    )
+
+    client = authenticated_client(user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert CourseEnrollment.objects.filter(user=user).count() == 0
+    assert PaymentCheckoutSession.objects.filter(user=user).count() == 0
+
+
+def test_course_offer_enrollment_records_the_early_service_start_consent(
+    django_user_model,
+):
+    """QA-PRAWO-002. Once accepted, the request has to be stored the same way
+    the driver-zone material and subscription checkouts already store it: a
+    PaymentCheckoutConsent row with its version, statement, IP and user agent,
+    not just a boolean nobody persists."""
+    user = create_user(
+        email="zgoda-zapisana@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    category_b = LicenseCategory.objects.get(code="B")
+    school = _selling_school(name="OSK Zgoda Zapisana", city="Warszawa")
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category_b,
+        base_price=3900,
+        theory_hours=30,
+        practice_hours=30,
+    )
+
+    client = authenticated_client(user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+            "acceptedServiceStart": True,
+        },
+        format="json",
+        HTTP_USER_AGENT="pytest-agent/1.0",
+        REMOTE_ADDR="203.0.113.10",
+    )
+
+    assert response.status_code == 201
+    payment = CoursePayment.objects.get(user=user)
+    checkout = PaymentCheckoutSession.objects.get(
+        provider_reference=payment.provider_reference,
+    )
+    assert {consent.consent_type for consent in checkout.consents.all()} == {
+        PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
+        PaymentCheckoutConsentType.REFUND_POLICY,
+        PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
+    }
+    service_start_consent = checkout.consents.get(
+        consent_type=PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
+    )
+    assert service_start_consent.version
+    # The stored statement has to name the course, not the generic "digital
+    # content" wording written for materials and subscriptions - a driving
+    # course is not digital content, and the evidence has to say what the
+    # buyer actually requested (QA-PRAWO-002).
+    assert "szkolenia" in service_start_consent.statement
+    assert "dostępu cyfrowego" not in service_start_consent.statement
+    assert service_start_consent.ip_address == "203.0.113.10"
+    assert service_start_consent.user_agent == "pytest-agent/1.0"

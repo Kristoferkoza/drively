@@ -161,6 +161,7 @@ def test_course_enrollment_uses_central_checkout_session(django_user_model):
         {
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
         },
         format="json",
     )

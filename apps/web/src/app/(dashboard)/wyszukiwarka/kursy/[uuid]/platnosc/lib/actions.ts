@@ -58,6 +58,7 @@ export const createCourseEnrollmentAction = async (
         selectedTheoryMode,
         acceptedTerms,
         acceptedPolicy,
+        acceptedServiceStart,
         paymentScenario,
         promotionCode,
     } = parsed.data;
@@ -72,6 +73,7 @@ export const createCourseEnrollmentAction = async (
                 selectedTheoryMode,
                 acceptedTerms,
                 acceptedPolicy,
+                acceptedServiceStart,
                 ...(promotionCode ? { promotionCode } : {}),
                 ...(paymentScenario ? { paymentScenario } : {}),
             },

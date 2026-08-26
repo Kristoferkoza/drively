@@ -36,7 +36,11 @@ def _selling_school(**fields):
 
 
 ENROLL_URL = "/api/v1/schools/course-offers/{uuid}/enroll/"
-PAYLOAD = {"acceptedTerms": True, "acceptedPolicy": True}
+PAYLOAD = {
+    "acceptedTerms": True,
+    "acceptedPolicy": True,
+    "acceptedServiceStart": True,
+}
 
 
 def _offer():

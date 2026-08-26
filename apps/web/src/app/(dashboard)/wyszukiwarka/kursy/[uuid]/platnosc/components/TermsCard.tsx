@@ -77,6 +77,14 @@ export const TermsCard = ({ control }: TermsCardProps) => (
                     </>
                 }
             />
+
+            <CheckboxFormField
+                control={control}
+                name="acceptedServiceStart"
+                contentClassName="space-y-0"
+                labelClassName="text-muted-foreground cursor-pointer text-sm font-normal"
+                label="Żądam rozpoczęcia szkolenia przed upływem terminu odstąpienia od umowy. Wiem, że w razie odstąpienia zapłacę za zrealizowane już zajęcia."
+            />
         </CardContent>
     </Card>
 );

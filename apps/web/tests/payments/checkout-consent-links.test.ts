@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getConsentSegments } from '@/components/payments/checkout-button/checkoutHelpers';
+import {
+    getCheckoutConsents,
+    getConsentSegments,
+} from '@/components/payments/checkout-button/checkoutHelpers';
 
 import { legalRoutes } from '@/lib/routes';
 
@@ -55,4 +58,17 @@ describe('checkout consent', () => {
             assert.doesNotMatch(sentence, /\s{2}|\s,/);
         });
     }
+});
+
+describe('checkout consents', () => {
+    it('requires the early service-start request for school service purchases', () => {
+        // QA-PRAWO-002. Signing up for a school service can start delivery
+        // inside the 14-day withdrawal window, exactly like a subscription,
+        // so it needs the same explicit request.
+        assert.ok(
+            getCheckoutConsents('school_service').includes(
+                'DIGITAL_CONTENT_ACCESS',
+            ),
+        );
+    });
 });

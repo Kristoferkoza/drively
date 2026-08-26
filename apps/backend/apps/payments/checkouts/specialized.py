@@ -27,6 +27,10 @@ def create_course_enrollment_checkout(
     course_base_amount: int | None = None,
     service_addons=None,
     theory_option=None,
+    accepted_consents=None,
+    consent_ip_address: str = "",
+    consent_user_agent: str = "",
+    require_consents: bool = False,
 ) -> CheckoutResult:
     service_addons = list(service_addons or [])
     theory_option = dict(theory_option or {})
@@ -65,6 +69,10 @@ def create_course_enrollment_checkout(
         metadata=metadata,
         idempotency_key=idempotency_key,
         promotion_code=promotion_code,
+        accepted_consents=accepted_consents,
+        consent_ip_address=consent_ip_address,
+        consent_user_agent=consent_user_agent,
+        require_consents=require_consents,
     )
 
 

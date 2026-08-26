@@ -53,7 +53,11 @@ def _buyer():
 
 
 def _checkout_payload():
-    return {"acceptedTerms": True, "acceptedPolicy": True}
+    return {
+        "acceptedTerms": True,
+        "acceptedPolicy": True,
+        "acceptedServiceStart": True,
+    }
 
 
 class TestVisibleSeats:

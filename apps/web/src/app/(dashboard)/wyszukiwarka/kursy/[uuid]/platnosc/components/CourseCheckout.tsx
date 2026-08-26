@@ -142,14 +142,21 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
         defaultValues: {
             acceptedTerms: false,
             acceptedPolicy: false,
+            acceptedServiceStart: false,
             promotionCode: '',
         },
     });
 
-    const [acceptedTerms, acceptedPolicy, promotionCode] = useWatch({
-        control: form.control,
-        name: ['acceptedTerms', 'acceptedPolicy', 'promotionCode'],
-    });
+    const [acceptedTerms, acceptedPolicy, acceptedServiceStart, promotionCode] =
+        useWatch({
+            control: form.control,
+            name: [
+                'acceptedTerms',
+                'acceptedPolicy',
+                'acceptedServiceStart',
+                'promotionCode',
+            ],
+        });
 
     const {
         selectedServiceAddons: selectedServiceAddonDetails,
@@ -211,6 +218,7 @@ const CourseCheckoutContent = ({ course, category }: CourseCheckoutProps) => {
     const canProceed =
         acceptedTerms === true &&
         acceptedPolicy === true &&
+        acceptedServiceStart === true &&
         schoolAcceptsPayments;
     const isPromotionPreviewDisabled = useMemo(
         () => isPreviewPending || !promotionCode?.trim(),

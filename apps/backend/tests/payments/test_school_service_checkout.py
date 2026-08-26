@@ -2,7 +2,10 @@ from datetime import date
 
 import pytest
 
-from apps.payments.choices import PaymentPromotionDiscountType
+from apps.payments.choices import (
+    PaymentCheckoutConsentType,
+    PaymentPromotionDiscountType,
+)
 from apps.payments.models import (
     PaymentCheckoutSession,
     PaymentEntitlement,
@@ -106,6 +109,64 @@ def test_school_service_checkout_uses_standalone_quantity_discount(user):
         code=f"school.service.{service.uuid}",
         expires_at__isnull=True,
     ).exists()
+
+
+def test_school_service_checkout_requires_the_early_service_start_request(user):
+    """QA-PRAWO-002. Buying a school service can start delivery inside the
+    14-day withdrawal window, so it needs the same explicit request the
+    driver-zone material and subscription checkouts already require."""
+    school = create_selling_school("OSK Brak Zgody")
+    service = create_standalone_driving_service(school)
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        {
+            "sourceType": "school_service",
+            "sourceUuid": str(service.uuid),
+            "acceptedConsents": [
+                PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
+                PaymentCheckoutConsentType.REFUND_POLICY,
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert PaymentCheckoutSession.objects.filter(user=user).count() == 0
+
+
+def test_school_service_checkout_records_the_early_service_start_consent(user):
+    """QA-PRAWO-002. Once accepted, the request is stored the same way the
+    driver-zone material and subscription checkouts already store it: a
+    PaymentCheckoutConsent row with its IP and user agent."""
+    school = create_selling_school("OSK Zgoda Zapisana")
+    service = create_standalone_driving_service(school)
+
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        school_service_checkout_payload(service.uuid),
+        format="json",
+        HTTP_USER_AGENT="pytest-agent/1.0",
+        REMOTE_ADDR="203.0.113.20",
+    )
+
+    assert response.status_code == 201
+    session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
+    assert {consent.consent_type for consent in session.consents.all()} == {
+        PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
+        PaymentCheckoutConsentType.REFUND_POLICY,
+        PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
+    }
+    service_start_consent = session.consents.get(
+        consent_type=PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
+    )
+    # The stored statement has to name the service, not the generic "digital
+    # content" wording written for materials and subscriptions - a school
+    # service is not digital content (QA-PRAWO-002).
+    assert "usługi" in service_start_consent.statement
+    assert "dostępu cyfrowego" not in service_start_consent.statement
+    assert service_start_consent.ip_address == "203.0.113.20"
+    assert service_start_consent.user_agent == "pytest-agent/1.0"
 
 
 def test_school_service_bundle_checkout_creates_single_payment_for_multiple_services(user):

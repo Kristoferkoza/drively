@@ -10,11 +10,17 @@ const acceptedPolicySchema = z.boolean().refine((value) => value, {
     message: 'Zaakceptuj politykę zwrotów i rezygnacji, aby kontynuować.',
 });
 
+const acceptedServiceStartSchema = z.boolean().refine((value) => value, {
+    message:
+        'Zaakceptuj zgodę na rozpoczęcie szkolenia przed upływem terminu odstąpienia, aby kontynuować.',
+});
+
 const paymentScenarioSchema = z.enum(['success', 'failure']);
 
 export const courseCheckoutSchema = z.object({
     acceptedTerms: acceptedTermsSchema,
     acceptedPolicy: acceptedPolicySchema,
+    acceptedServiceStart: acceptedServiceStartSchema,
     promotionCode: z.string().trim().max(40).optional(),
 });
 

@@ -13,6 +13,7 @@ from ..checkouts import (
     create_school_service_checkout,
 )
 from ..choices import PaymentCheckoutConsentType, PaymentScenario
+from ..consents import get_checkout_request_ip_address, get_checkout_request_user_agent
 from ..exceptions import PaymentCheckoutError
 from ..models import PaymentCheckoutSession, PaymentOrder
 from ..refunds import get_refunded_amount_for_session
@@ -263,15 +264,10 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
     }
 
     def get_client_ip_address(self) -> str:
-        request = self.context["request"]
-        forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "")
-        if forwarded_for:
-            return forwarded_for.split(",")[0].strip()
-        return request.META.get("REMOTE_ADDR", "")
+        return get_checkout_request_ip_address(self.context["request"])
 
     def get_user_agent(self) -> str:
-        request = self.context["request"]
-        return request.META.get("HTTP_USER_AGENT", "")
+        return get_checkout_request_user_agent(self.context["request"])
 
     def validate(self, attrs):
         price_code = attrs.get("priceCode", "")

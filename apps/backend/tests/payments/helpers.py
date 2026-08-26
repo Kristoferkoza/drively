@@ -82,6 +82,7 @@ def material_checkout_payload(source_uuid, **overrides):
 SCHOOL_SERVICE_CHECKOUT_CONSENTS = [
     PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
     PaymentCheckoutConsentType.REFUND_POLICY,
+    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
 ]
 
 

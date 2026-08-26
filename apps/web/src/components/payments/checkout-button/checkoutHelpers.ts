@@ -15,6 +15,7 @@ const SUBSCRIPTION_CHECKOUT_CONSENTS = [
 const SCHOOL_SERVICE_CHECKOUT_CONSENTS = [
     'TERMS_AND_CONDITIONS',
     'REFUND_POLICY',
+    'DIGITAL_CONTENT_ACCESS',
 ] as const;
 
 interface CheckoutPayloadInput {
@@ -77,7 +78,7 @@ export const getConsentSegments = (
             TERMS,
             ', ',
             REFUNDS,
-            ' i warunki realizacji usługi przez szkołę jazdy. Wiem, że szczegóły terminu lub realizacji mogą wymagać kontaktu ze szkołą po zakupie.',
+            ' i żądam rozpoczęcia realizacji usługi przed upływem terminu odstąpienia od umowy. Wiem, że w razie odstąpienia zapłacę za część usługi zrealizowaną do chwili odstąpienia.',
         ];
     }
 

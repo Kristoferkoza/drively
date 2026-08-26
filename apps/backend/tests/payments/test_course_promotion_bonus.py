@@ -54,6 +54,7 @@ def test_course_checkout_promotion_can_grant_theory_bonus(django_user_model):
         {
             "acceptedTerms": True,
             "acceptedPolicy": True,
+            "acceptedServiceStart": True,
             "promotionCode": "KURS-TEORIA7",
         },
         format="json",

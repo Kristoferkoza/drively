@@ -8,7 +8,12 @@ from apps.payments.checkouts import (
     create_course_enrollment_checkout,
     normalize_payment_scenario,
 )
-from apps.payments.choices import PaymentScenario
+from apps.payments.choices import PaymentCheckoutConsentType, PaymentScenario
+from apps.payments.consents import (
+    get_checkout_request_ip_address,
+    get_checkout_request_user_agent,
+)
+from apps.payments.exceptions import PaymentCheckoutError
 
 from ...models import (
     CourseEnrollment,
@@ -51,6 +56,7 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
     )
     acceptedTerms = serializers.BooleanField(write_only=True)
     acceptedPolicy = serializers.BooleanField(write_only=True)
+    acceptedServiceStart = serializers.BooleanField(write_only=True)
     paymentScenario = serializers.ChoiceField(
         choices=(
             (PaymentScenario.SUCCESS, PaymentScenario.SUCCESS.label),
@@ -69,7 +75,10 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
     )
 
     default_error_messages = {
-        "terms_required": "Zaakceptuj regulamin i politykę zwrotów, aby zapisać się na kurs.",
+        "terms_required": (
+            "Zaakceptuj regulamin, politykę zwrotów i zgodę na rozpoczęcie "
+            "kursu przed upływem terminu odstąpienia, aby zapisać się na kurs."
+        ),
         "not_eligible": "Nie możesz jeszcze rozpocząć kursu w tej kategorii.",
         "invalid_instructor": "Wybrany instruktor nie jest dostępny dla tego kursu.",
         "invalid_variant": "Wybrany wariant kursu nie jest dostępny.",
@@ -87,7 +96,11 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
         request = self.context["request"]
         offer = self.context["offer"]
 
-        if not attrs.get("acceptedTerms") or not attrs.get("acceptedPolicy"):
+        if (
+            not attrs.get("acceptedTerms")
+            or not attrs.get("acceptedPolicy")
+            or not attrs.get("acceptedServiceStart")
+        ):
             raise serializers.ValidationError(self.error_messages["terms_required"])
 
         eligibility = build_eligibility(
@@ -357,18 +370,36 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                         {"detail": self.error_messages["no_seats_left"]}
                     )
 
-            checkout = create_course_enrollment_checkout(
-                user=request.user,
-                course_offer=offer,
-                amount=total_price,
-                scenario=payment_scenario,
-                promotion_code=validated_data.get("promotionCode", ""),
-                source_label=course_label,
-                course_variant=variant,
-                course_base_amount=validated_data.get("courseBasePrice", total_price),
-                service_addons=validated_data.get("selectedServiceAddons", []),
-                theory_option=selected_theory_option,
-            ).session
+            try:
+                checkout = create_course_enrollment_checkout(
+                    user=request.user,
+                    course_offer=offer,
+                    amount=total_price,
+                    scenario=payment_scenario,
+                    promotion_code=validated_data.get("promotionCode", ""),
+                    source_label=course_label,
+                    course_variant=variant,
+                    course_base_amount=validated_data.get("courseBasePrice", total_price),
+                    service_addons=validated_data.get("selectedServiceAddons", []),
+                    theory_option=selected_theory_option,
+                    # `validate()` already refused the request unless all three
+                    # boxes were checked, so the accepted set below is exactly
+                    # the required one. `require_consents=True` still asks the
+                    # payments layer to enforce it, the same defense-in-depth
+                    # material and subscription checkouts already rely on, and
+                    # is what actually turns the request into a stored
+                    # PaymentCheckoutConsent row (QA-PRAWO-002).
+                    accepted_consents=[
+                        PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
+                        PaymentCheckoutConsentType.REFUND_POLICY,
+                        PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
+                    ],
+                    consent_ip_address=get_checkout_request_ip_address(request),
+                    consent_user_agent=get_checkout_request_user_agent(request),
+                    require_consents=True,
+                ).session
+            except PaymentCheckoutError as exc:
+                raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
             payment = CoursePayment.objects.create(
                 user=request.user,
                 course_offer=offer,
