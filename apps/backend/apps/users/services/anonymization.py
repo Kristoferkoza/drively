@@ -2,7 +2,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD, delete_owned_media_url
-from apps.users.models import User
+from apps.users.models import SocialAccount, User
 
 # What replaces the person's name once the account no longer describes anybody.
 # It has to read as a state rather than as a name, because it appears in staff
@@ -46,6 +46,22 @@ def _anonymize_reviews(user: User) -> None:
     )
 
 
+def _delete_social_accounts(user: User) -> None:
+    """Removes the person's linked social identities entirely.
+
+    QA-STORE-007: unlike ``User``, a ``SocialAccount`` row carries no
+    regulatory or audit purpose, only the raw email, display name and avatar
+    URL the provider (Google/Apple) handed over at login, so it is deleted
+    rather than masked. Leaving it in place both retained real PII past
+    account deletion and kept its unique ``(provider, provider_user_id)``
+    key claimed, which permanently blocked the same person from linking the
+    same social account to a new signup (the callback found the surviving
+    row, saw ``user.is_active == False`` and returned ``inactive_account``
+    instead of reaching onboarding).
+    """
+    SocialAccount.objects.filter(user=user).delete()
+
+
 @transaction.atomic
 def anonymize_user(user: User) -> User:
     """Strips the person from the account and releases their email address.
@@ -63,6 +79,7 @@ def anonymize_user(user: User) -> User:
 
     _snapshot_identity(user)
     _anonymize_reviews(user)
+    _delete_social_accounts(user)
 
     # QA-STORE-004: clearing the field only stops the app from linking to the
     # photo; the file itself stayed in storage under a public, unauthenticated

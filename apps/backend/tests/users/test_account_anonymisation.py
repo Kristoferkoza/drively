@@ -2,6 +2,7 @@ from datetime import date
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.test import override_settings
@@ -9,9 +10,17 @@ from rest_framework.test import APIClient
 
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD
 from apps.schools.models import SchoolReview, SchoolReviewStatus
+from apps.users.models import SocialAccount, SocialAuthProvider
 from apps.users.services.anonymization import ANONYMIZED_DISPLAY_NAME, anonymize_user
 from tests.helpers.schools import create_school, get_category
 from tests.helpers.users import create_user
+from tests.users.test_social_auth import (
+    configure_social_auth,
+    finish_google_callback,
+    get_redirect_query,
+    mock_google_profile,
+    start_google_flow,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -145,3 +154,54 @@ def test_anonymising_twice_changes_nothing():
     # support.
     assert person.email == first_email
     assert person.anonymized_at == first_stamp
+
+
+def test_anonymisation_deletes_the_linked_social_account():
+    """QA-STORE-007: a SocialAccount carries the provider's own email, name
+    and avatar, none of which is masked by stripping the User row. It has no
+    regulatory purpose like the enrollment snapshot does, so it must be gone
+    entirely, not just have its user marked inactive."""
+    person = _create_person(email="polaczony@example.com")
+    SocialAccount.objects.create(
+        user=person,
+        provider=SocialAuthProvider.GOOGLE,
+        provider_user_id="google-999",
+        email="polaczony@example.com",
+        display_name="Anna Kowalska",
+        avatar_url="https://example.com/google-avatar.png",
+    )
+
+    anonymize_user(person)
+
+    assert not SocialAccount.objects.filter(user=person).exists()
+
+
+def test_deleting_an_account_frees_the_social_link_for_the_same_person(settings, monkeypatch):
+    """The social counterpart of test_deleting_an_account_frees_the_address_
+    for_the_same_person: before the fix, the surviving SocialAccount row kept
+    its (provider, provider_user_id) key claimed, so the callback found it,
+    saw the anonymized user's is_active == False and returned
+    inactive_account instead of routing to onboarding."""
+    cache.clear()
+    configure_social_auth(settings)
+    person = _create_person(email="wraca@example.com")
+    SocialAccount.objects.create(
+        user=person,
+        provider=SocialAuthProvider.GOOGLE,
+        provider_user_id="google-999",
+        email="wraca@example.com",
+    )
+
+    anonymize_user(person)
+
+    mock_google_profile(monkeypatch, email="wraca@example.com", provider_user_id="google-999")
+    client = APIClient()
+    state = start_google_flow(client)
+
+    callback_response = finish_google_callback(client, state)
+
+    assert callback_response.status_code == 302
+    assert callback_response["Location"].startswith(
+        "http://frontend.test/rejestracja/social/uzupelnij/start?token="
+    )
+    assert get_redirect_query(callback_response)["token"]
