@@ -82,6 +82,7 @@ export const OPERATIONS_INBOX_EVENT_TYPE_LABELS: Record<string, string> = {
     STUDENT_WAITING_FOR_INSTRUCTOR: 'Kursant czeka na instruktora',
     STUDENT_WITHOUT_FIRST_LESSON: 'Brak pierwszej jazdy',
     STAFF_CERTIFICATE_EXPIRING: 'Kończąca się ważność uprawnień',
+    STUDENT_MEDICAL_CERTIFICATE_EXPIRING: 'Kończąca się ważność orzeczenia',
 };
 
 const FALLBACK_EVENT_TYPE_LABEL = 'Sprawa operacyjna';
@@ -103,6 +104,7 @@ const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
     STUDENT_WAITING_FOR_INSTRUCTOR: 'Przypisz instruktora',
     STUDENT_WITHOUT_FIRST_LESSON: 'Zaplanuj pierwszą jazdę',
     STAFF_CERTIFICATE_EXPIRING: 'Odnów uprawnienia',
+    STUDENT_MEDICAL_CERTIFICATE_EXPIRING: 'Uzupełnij orzeczenie',
 };
 
 const FALLBACK_ACTION_LABEL = 'Zajmij się sprawą';
@@ -155,6 +157,12 @@ export const getOperationsInboxItemHref = (
             return schoolRoutes.students.format({ schoolSlug });
         case 'VEHICLE_DOCUMENT_EXPIRING':
             return schoolRoutes.vehicles.format({ schoolSlug });
+        case 'STUDENT_MEDICAL_CERTIFICATE_EXPIRING':
+            return schoolRoutes.studentTab.format({
+                schoolSlug,
+                courseUuid: item.subjectUuid,
+                tab: 'formalnosci',
+            });
         default:
             return null;
     }

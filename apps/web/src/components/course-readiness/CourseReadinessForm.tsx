@@ -6,6 +6,7 @@ import { Save } from 'lucide-react';
 
 import {
     CheckboxFormField,
+    DatePickerFormField,
     PkkNumberFormField,
     TextareaFormField,
 } from '@/components/form-fields';
@@ -32,6 +33,15 @@ interface CourseReadinessFormProps {
 const formatPkkDate = (value: Date | null): string =>
     value ? `Odnotowano ${formatDate(value)}.` : '';
 
+// `dateSchema` (`@/lib/schemas/transforms`) parses the backend's ISO date as
+// UTC midnight (`new Date('2027-01-15')`), so round-tripping through the
+// date-picker's `yyyy-MM-dd` wire format has to read the UTC calendar date
+// back, not the browser's local one (QA-WEB-031, mirrors
+// `StaffCertificatesCard`'s instructor-certificate dates): a visitor west of
+// UTC reading local time would otherwise see, and resave, the day before.
+const toDateInputValue = (value: Date | null): string =>
+    value ? value.toISOString().slice(0, 10) : '';
+
 export const CourseReadinessForm = ({
     readiness,
     action,
@@ -51,6 +61,9 @@ export const CourseReadinessForm = ({
                 pkkReturned: readiness.manual.pkkReturnedAt !== null,
                 medicalCertificateCompleted:
                     readiness.manual.medicalCertificateCompleted,
+                medicalCertificateValidUntil: toDateInputValue(
+                    readiness.manual.medicalCertificateValidUntil,
+                ),
                 guardianConsentCompleted:
                     readiness.manual.guardianConsentCompleted,
                 psychologicalCertificateCompleted:
@@ -115,6 +128,12 @@ export const CourseReadinessForm = ({
                         control={form.control}
                         name="medicalCertificateCompleted"
                         label="Orzeczenie lekarskie dostarczone"
+                    />
+                    <DatePickerFormField
+                        control={form.control}
+                        name="medicalCertificateValidUntil"
+                        label="Orzeczenie lekarskie ważne do"
+                        placeholder="Bez terminu"
                     />
                     <CheckboxFormField
                         control={form.control}

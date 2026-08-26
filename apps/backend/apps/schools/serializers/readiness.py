@@ -41,6 +41,14 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
         return profile.released_at if profile else None
 
     medicalCertificateCompleted = serializers.BooleanField(source="medical_certificate_completed")
+    # QA-WEB-031: the same "when does this stop being valid" signal the school
+    # already tracks for an instructor's medical exam and a vehicle's
+    # inspection, applied to the candidate's own certificate. Nullable: a
+    # school that does not track the date leaves it empty and gets no alert
+    # for it, rather than a false one.
+    medicalCertificateValidUntil = serializers.DateField(
+        source="medical_certificate_valid_until", allow_null=True, required=False
+    )
     guardianConsentCompleted = serializers.BooleanField(source="guardian_consent_completed")
     psychologicalCertificateCompleted = serializers.BooleanField(
         source="psychological_certificate_completed"
@@ -60,6 +68,7 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
             "pkkDownloadedAt",
             "pkkReturnedAt",
             "medicalCertificateCompleted",
+            "medicalCertificateValidUntil",
             "guardianConsentCompleted",
             "psychologicalCertificateCompleted",
             "theoryCompleted",
@@ -95,6 +104,7 @@ class CourseReadinessUpdateSerializer(serializers.Serializer):
     pkkDownloaded = serializers.BooleanField(required=False)
     pkkReturned = serializers.BooleanField(required=False)
     medicalCertificateCompleted = serializers.BooleanField(required=False)
+    medicalCertificateValidUntil = serializers.DateField(required=False, allow_null=True)
     guardianConsentCompleted = serializers.BooleanField(required=False)
     psychologicalCertificateCompleted = serializers.BooleanField(required=False)
     theoryCompleted = serializers.BooleanField(required=False)

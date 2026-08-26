@@ -244,6 +244,12 @@ class CourseRequirementStatus(models.Model):
     )
     pkk_completed = models.BooleanField(default=False)
     medical_certificate_completed = models.BooleanField(default=False)
+    # QA-WEB-031: the office recorded "delivered" as a fact without an end,
+    # the same gap the school had already closed for instructors
+    # (`SchoolStaffMembership.medical_exam_valid_until`) and vehicles. Optional:
+    # a category B exam that never issued a bounded certificate leaves this
+    # empty and gets no alert for it, rather than a false one.
+    medical_certificate_valid_until = models.DateField(null=True, blank=True)
     guardian_consent_completed = models.BooleanField(default=False)
     psychological_certificate_completed = models.BooleanField(default=False)
     theory_completed = models.BooleanField(default=False)

@@ -6,8 +6,9 @@ providers for the implemented event types: ``STUDENT_WAITING_FOR_INSTRUCTOR``,
 ``STUDENT_WITHOUT_FIRST_LESSON``,
 ``LESSON_DOCUMENTATION_MISSING``,
 ``LESSON_SIGNATURE_MISSING``, ``INSTRUCTOR_PROPOSAL_PENDING``,
-``LESSON_REQUIRES_SETTLEMENT``, ``EXAM_UPCOMING`` and
-``VEHICLE_DOCUMENT_EXPIRING``. The remaining backlog event types are
+``LESSON_REQUIRES_SETTLEMENT``, ``EXAM_UPCOMING``,
+``VEHICLE_DOCUMENT_EXPIRING``, ``STAFF_CERTIFICATE_EXPIRING`` and
+``STUDENT_MEDICAL_CERTIFICATE_EXPIRING``. The remaining backlog event types are
 deliberately left for later slices to keep each one within budget; see
 ``PROVIDERS`` below for the registry later slices extend without
 changing this shape.
@@ -44,8 +45,10 @@ from django.utils import timezone
 
 from ..capabilities import can_manage_student_assignments, has_capability
 from ..models import (
+    CourseEnrollmentStatus,
     CourseExam,
     CourseExamStatus,
+    CourseRequirementStatus,
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAssignmentProposal,
@@ -571,6 +574,59 @@ def _staff_certificate_expiring_items(membership, *, now):
     return items
 
 
+def _has_student_permission(membership):
+    return has_capability(membership, "students:view")
+
+
+def _student_medical_certificate_expiring_item(requirement_status, *, now):
+    enrollment = requirement_status.enrollment
+    due_at = _date_to_due_at(requirement_status.medical_certificate_valid_until)
+    bucket, urgent = bucket_for_due_at(due_at, now=now)
+    instructor = enrollment.assigned_instructor
+    return {
+        **_build_item(
+            event_type=OperationsInboxEventType.STUDENT_MEDICAL_CERTIFICATE_EXPIRING,
+            bucket=bucket,
+            urgent=urgent,
+            due_at=due_at,
+            state_since=None,
+            title="Kończy się ważność orzeczenia lekarskiego",
+            subject_type="course_enrollment",
+            subject_uuid=enrollment.uuid,
+            enrollment_uuid=enrollment.uuid,
+            student=_person(enrollment.user),
+            instructor=_person(instructor.user) if instructor else None,
+            owner=_owner(instructor),
+        ),
+        "id": (
+            f"{OperationsInboxEventType.STUDENT_MEDICAL_CERTIFICATE_EXPIRING}:{enrollment.uuid}"
+        ),
+    }
+
+
+def _student_medical_certificate_expiring_items(membership, *, now):
+    """A candidate's medical certificate about to lapse (QA-WEB-031).
+
+    Mirrors ``_staff_certificate_expiring_items``: only a date the school
+    actually recorded produces an item, an empty field means "not tracked",
+    never "expired". Scoped through ``get_scoped_enrollment_ids``, the same
+    predicate the readiness endpoint and the documents list already use, so an
+    instructor holding only their own students' view does not gain every other
+    candidate's health-adjacent expiry date.
+    """
+    from .students import get_scoped_enrollment_ids
+
+    requirement_statuses = CourseRequirementStatus.objects.filter(
+        enrollment_id__in=get_scoped_enrollment_ids(membership),
+        enrollment__status=CourseEnrollmentStatus.ACTIVE,
+        medical_certificate_valid_until__isnull=False,
+    ).select_related("enrollment__user", "enrollment__assigned_instructor__user")
+    return [
+        _student_medical_certificate_expiring_item(requirement_status, now=now)
+        for requirement_status in requirement_statuses
+    ]
+
+
 PROVIDERS = {
     OperationsInboxEventType.LESSON_DOCUMENTATION_MISSING: (
         _has_documentation_permission,
@@ -607,6 +663,10 @@ PROVIDERS = {
     OperationsInboxEventType.STAFF_CERTIFICATE_EXPIRING: (
         _has_staff_permission,
         _staff_certificate_expiring_items,
+    ),
+    OperationsInboxEventType.STUDENT_MEDICAL_CERTIFICATE_EXPIRING: (
+        _has_student_permission,
+        _student_medical_certificate_expiring_items,
     ),
 }
 

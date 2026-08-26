@@ -565,3 +565,107 @@ def test_a_preexisting_document_stays_editable_once_its_requirement_drops():
     assert response.status_code == 200
     document.refresh_from_db()
     assert document.status == CourseDocumentStatus.ACCEPTED
+
+
+def test_the_office_can_record_the_medical_certificate_expiry_date():
+    """QA-WEB-031: mirrors `medical_exam_valid_until` on
+    `SchoolStaffMembership` - the office records when the candidate's own
+    medical certificate stops being valid, the same signal already kept for
+    an instructor's exam and a vehicle's inspection."""
+    client, url, enrollment = _managed_enrollment("medcert-record")
+    valid_until = timezone.localdate() + timedelta(days=400)
+
+    response = client.patch(
+        url,
+        {"medicalCertificateValidUntil": valid_until.isoformat()},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["manual"]["medicalCertificateValidUntil"] == valid_until.isoformat()
+    requirement_status = CourseRequirementStatus.objects.get(enrollment=enrollment)
+    assert requirement_status.medical_certificate_valid_until == valid_until
+
+
+def test_the_medical_certificate_expiry_date_stays_empty_until_recorded():
+    """An empty field means "not tracked", never "expired" - same rule as the
+    instructor and vehicle dates this mirrors."""
+    client, url, _enrollment = _managed_enrollment("medcert-empty")
+
+    response = client.get(url)
+
+    assert response.status_code == 200
+    assert response.data["manual"]["medicalCertificateValidUntil"] is None
+
+
+def test_the_office_can_clear_a_recorded_medical_certificate_expiry_date():
+    client, url, enrollment = _managed_enrollment("medcert-clear")
+    client.patch(
+        url,
+        {"medicalCertificateValidUntil": (timezone.localdate() + timedelta(days=30)).isoformat()},
+        format="json",
+    )
+
+    response = client.patch(url, {"medicalCertificateValidUntil": None}, format="json")
+
+    assert response.status_code == 200
+    assert response.data["manual"]["medicalCertificateValidUntil"] is None
+    requirement_status = CourseRequirementStatus.objects.get(enrollment=enrollment)
+    assert requirement_status.medical_certificate_valid_until is None
+
+
+def test_a_student_reads_but_cannot_write_their_medical_certificate_expiry_date():
+    """The student's own readiness endpoint has no PATCH method at all, so
+    there is no route through which a learner could set this date - only
+    read it back once the office has recorded it."""
+    client, url, enrollment = _managed_enrollment("medcert-student-read")
+    valid_until = timezone.localdate() + timedelta(days=200)
+    client.patch(
+        url,
+        {"medicalCertificateValidUntil": valid_until.isoformat()},
+        format="json",
+    )
+
+    student_response = authenticated_client(enrollment.user).get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/readiness/"
+    )
+
+    assert student_response.status_code == 200
+    assert (
+        student_response.data["manual"]["medicalCertificateValidUntil"] == valid_until.isoformat()
+    )
+    # The student's own readiness route only ever registered a GET (`courses.py`
+    # -> `MyCourseReadinessView`), so there is no PATCH handler to reach at all,
+    # regardless of what a request tries to send.
+    patch_response = authenticated_client(enrollment.user).patch(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/readiness/",
+        {"medicalCertificateValidUntil": None},
+        format="json",
+    )
+    assert patch_response.status_code == 405
+
+
+def test_the_medical_certificate_document_row_carries_the_recorded_expiry_date():
+    """QA-WEB-031: the date lives on `CourseRequirementStatus`, but the office
+    and the candidate both see it on the medical certificate's own row in the
+    documents list, not only inside the manual checklist block."""
+    client, url, enrollment = _managed_enrollment("medcert-document-row")
+    valid_until = timezone.localdate() + timedelta(days=100)
+    client.patch(
+        url,
+        {
+            "medicalCertificateCompleted": True,
+            "medicalCertificateValidUntil": valid_until.isoformat(),
+        },
+        format="json",
+    )
+
+    response = client.get(url)
+
+    assert response.status_code == 200
+    documents_by_type = {document["type"]: document for document in response.data["documents"]}
+    # A SerializerMethodField carries the raw model value into `response.data`
+    # (the JSON renderer, not this test client, is what turns a `date` into a
+    # wire-format string), so the comparison is against the date itself.
+    assert documents_by_type[CourseDocumentType.MEDICAL_CERTIFICATE]["validUntil"] == valid_until
+    assert documents_by_type[CourseDocumentType.PKK]["validUntil"] is None

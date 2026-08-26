@@ -3,6 +3,8 @@ import { FileText } from 'lucide-react';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { DocumentStatusBadge } from '@/components/status';
 
+import { formatDate } from '@/lib/formatters/date';
+
 import type { SchoolStudentDetail } from '../lib/schemas';
 
 interface StudentCourseDocumentsCardProps {
@@ -32,6 +34,11 @@ export const StudentCourseDocumentsCard = ({
                                 {document.documentNumber ||
                                     document.typeDescription}
                             </div>
+                            {document.validUntil && (
+                                <div className="text-muted-foreground text-xs">
+                                    Ważne do {formatDate(document.validUntil)}.
+                                </div>
+                            )}
                         </div>
                         <DocumentStatusBadge status={document.status} />
                     </div>

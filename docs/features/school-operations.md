@@ -21,8 +21,9 @@ oznaczenie pilnosci, na koncu sam termin.
 
 Skrzynka zbiera sprawy z calego panelu - brak dokumentacji jazdy, brak podpisu
 wpisu, propozycje instruktora do decyzji, jazdy do rozliczenia, zblizajace sie
-egzaminy i konczace sie dokumenty pojazdow. Kazda pozycja jest klikalna i
-prowadzi do wlasciwego kontekstu pracy.
+egzaminy, konczace sie dokumenty pojazdow i konczace sie orzeczenia lekarskie
+kursantow. Kazda pozycja jest klikalna i prowadzi do wlasciwego kontekstu
+pracy.
 
 ### Filtry i powrot do stanu
 

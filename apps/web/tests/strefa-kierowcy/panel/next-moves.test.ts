@@ -23,6 +23,7 @@ const document = (overrides: Partial<CourseDocument> = {}): CourseDocument => ({
     verifiedByName: '',
     attachments: [],
     latestAttachment: null,
+    validUntil: null,
     ...overrides,
 });
 

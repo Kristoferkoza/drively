@@ -8,6 +8,7 @@ import {
     IdCard,
     Inbox,
     PenLine,
+    Stethoscope,
     UserRoundCheck,
     UserRoundCog,
     Wallet,
@@ -49,6 +50,7 @@ const OPERATIONS_INBOX_EVENT_TYPE_ICONS: Record<string, LucideIcon> = {
     STUDENT_WAITING_FOR_INSTRUCTOR: UserRoundCheck,
     STUDENT_WITHOUT_FIRST_LESSON: CalendarPlus,
     STAFF_CERTIFICATE_EXPIRING: IdCard,
+    STUDENT_MEDICAL_CERTIFICATE_EXPIRING: Stethoscope,
 };
 
 /**

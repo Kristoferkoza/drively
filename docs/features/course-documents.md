@@ -92,6 +92,21 @@ orzeczenie psychologiczne, których nikt od niej nie wymaga. Wiersz, który już
 istnieje (bo powstał, gdy dany typ jeszcze był wymagany), checklista nadal
 może zaktualizować.
 
+## Ważność orzeczenia lekarskiego
+
+Checklista formalności ma przy pozycji „Orzeczenie lekarskie dostarczone" drugie
+pole: **datę ważności orzeczenia**. To ten sam mechanizm, który szkoła ma już
+dla badań instruktora i przeglądu/OC/AC pojazdu - pole jest opcjonalne, a puste
+oznacza „termin nieprowadzony", nigdy „wygasło".
+
+Datę wpisuje i zmienia biuro (uprawnienie do zarządzania kursantami), z tego
+samego okna „Obsłuż" formalności. Kursant widzi datę wyłącznie do odczytu - na
+karcie kursu i na liście dokumentów formalności - bez możliwości edycji.
+
+Kończąca się data trafia do **skrzynki spraw operacyjnych** tak samo jak
+terminy pracowników i pojazdów, więc biuro widzi ją razem z resztą zaległości
+zamiast szukać po kartach poszczególnych kursantów.
+
 ## Akceptacja i gotowosc do kursu
 
 Pracownik szkoly sprawdza najnowszy plik i moze go zaakceptowac, odrzucic albo poprosic

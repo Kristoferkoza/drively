@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
 import { PKK_DIGITS, isPkkNumberComplete } from '@/lib/pkk';
-import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
+import {
+    createRawSchema,
+    dateSchema,
+    dateTimeSchema,
+} from '@/lib/schemas/transforms';
 
 const courseReadinessItemStatusSchema = z.enum([
     'COMPLETED',
@@ -75,6 +79,9 @@ export const courseDocumentSchema = z.object({
     verifiedByName: z.string(),
     attachments: z.array(courseDocumentAttachmentSchema).default([]),
     latestAttachment: courseDocumentAttachmentSchema.nullable().default(null),
+    // Populated only for MEDICAL_CERTIFICATE today (QA-WEB-031); every other
+    // type reads null rather than a fabricated date.
+    validUntil: dateSchema.nullable(),
 });
 
 const courseReadinessManualSchema = z.object({
@@ -85,6 +92,11 @@ const courseReadinessManualSchema = z.object({
     pkkDownloadedAt: dateTimeSchema.nullable(),
     pkkReturnedAt: dateTimeSchema.nullable(),
     medicalCertificateCompleted: z.boolean(),
+    // Read as a date, sent as a date string (QA-WEB-031): unlike the PKK ticks
+    // above, the office types this one directly, so the write side keeps the
+    // wire string the date-picker adapter produces instead of round-tripping
+    // through a tick.
+    medicalCertificateValidUntil: dateSchema.nullable(),
     guardianConsentCompleted: z.boolean(),
     psychologicalCertificateCompleted: z.boolean(),
     theoryCompleted: z.boolean(),
@@ -99,7 +111,11 @@ export const courseReadinessUpdateSchema = courseReadinessManualSchema
     // The form ticks a box; the server writes the date. A client that sent the
     // timestamp could backdate the record the starostwo cares about, so the two
     // read-only dates leave the payload and two ticks take their place.
-    .omit({ pkkDownloadedAt: true, pkkReturnedAt: true })
+    .omit({
+        pkkDownloadedAt: true,
+        pkkReturnedAt: true,
+        medicalCertificateValidUntil: true,
+    })
     .extend({
         pkkDownloaded: z.boolean(),
         pkkReturned: z.boolean(),
@@ -114,6 +130,10 @@ export const courseReadinessUpdateSchema = courseReadinessManualSchema
                 message: `Numer PKK ma ${PKK_DIGITS} cyfr. Zostaw pole puste, jeśli kursant jeszcze go nie ma.`,
             }),
         notes: z.string().trim(),
+        // The date-picker adapter's wire format ("yyyy-MM-dd") or empty when
+        // cleared; the empty case becomes null only once it reaches the API
+        // layer (QA-WEB-031), same as a vehicle's inspection date.
+        medicalCertificateValidUntil: z.string().trim().optional(),
     });
 
 const courseReadinessSchema = z.object({

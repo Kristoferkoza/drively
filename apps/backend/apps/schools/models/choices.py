@@ -379,6 +379,10 @@ class OperationsInboxEventType(models.TextChoices):
         "STAFF_CERTIFICATE_EXPIRING",
         "Wygasające uprawnienie instruktora",
     )
+    STUDENT_MEDICAL_CERTIFICATE_EXPIRING = (
+        "STUDENT_MEDICAL_CERTIFICATE_EXPIRING",
+        "Wygasające orzeczenie lekarskie kursanta",
+    )
     INSTRUCTOR_ABSENCE_AFFECTS_LESSONS = (
         "INSTRUCTOR_ABSENCE_AFFECTS_LESSONS",
         "Nieobecność instruktora wpływa na jazdy",

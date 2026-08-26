@@ -416,7 +416,9 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     def get_documents(self, enrollment):
         documents = getattr(enrollment, "prefetched_course_documents", None)
         if documents is None:
-            documents = enrollment.documents.select_related("verified_by")
+            documents = enrollment.documents.select_related(
+                "verified_by", "enrollment__requirement_status"
+            )
         return CourseDocumentSerializer(
             documents,
             many=True,

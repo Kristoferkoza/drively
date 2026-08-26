@@ -52,6 +52,11 @@ export const getDocumentColumns = ({
                 <p className="text-muted-foreground max-w-sm text-xs">
                     {document.typeDescription}
                 </p>
+                {document.validUntil && (
+                    <p className="text-muted-foreground text-xs">
+                        Ważne do {formatDate(document.validUntil)}.
+                    </p>
+                )}
                 {!document.required && (
                     <Badge variant="secondary" showIcon={false}>
                         Opcjonalny

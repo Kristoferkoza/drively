@@ -51,6 +51,8 @@ const getReadinessInput = (
             formData,
             'medicalCertificateCompleted',
         ),
+        medicalCertificateValidUntil:
+            getField('medicalCertificateValidUntil') ?? '',
         guardianConsentCompleted: getBooleanValue(
             formData,
             'guardianConsentCompleted',

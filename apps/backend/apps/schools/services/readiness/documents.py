@@ -97,7 +97,12 @@ def get_course_documents_for_enrollment(enrollment):
     fallback_order = len(required_order)
     documents = list(
         CourseDocument.objects.filter(enrollment=enrollment)
-        .select_related("verified_by", "enrollment", "enrollment__user")
+        .select_related(
+            "verified_by",
+            "enrollment",
+            "enrollment__user",
+            "enrollment__requirement_status",
+        )
         .order_by("type", "id")
     )
     return sorted(

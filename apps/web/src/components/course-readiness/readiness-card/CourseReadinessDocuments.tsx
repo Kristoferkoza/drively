@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { attachmentHref } from '@/lib/documents/attachment-href';
+import { formatDate } from '@/lib/formatters/date';
 import {
     getDocumentStatusLabel,
     getDocumentStatusVariant,
@@ -52,6 +53,11 @@ export const CourseReadinessDocuments = ({
                             <p className="text-muted-foreground text-xs">
                                 {document.typeDescription}
                             </p>
+                            {document.validUntil && (
+                                <p className="text-muted-foreground text-xs">
+                                    Ważne do {formatDate(document.validUntil)}.
+                                </p>
+                            )}
                             {document.latestAttachment && (
                                 <p className="text-muted-foreground text-xs">
                                     Ostatni plik:{' '}

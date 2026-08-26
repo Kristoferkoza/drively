@@ -133,7 +133,13 @@ export const updateSchoolStudentReadiness = async (
             schoolSlug,
             courseUuid,
         }),
-        input,
+        {
+            ...input,
+            // The date-picker adapter sends '' when cleared; the backend's
+            // DateField only accepts a real date or null (QA-WEB-031).
+            medicalCertificateValidUntil:
+                input.medicalCertificateValidUntil || null,
+        },
     );
 
     if (response.status === 403 || response.status === 404) return null;

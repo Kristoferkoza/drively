@@ -20,6 +20,7 @@ from .requirements import (
 READINESS_MANUAL_FIELD_MAP = {
     "pkkCompleted": "pkk_completed",
     "medicalCertificateCompleted": "medical_certificate_completed",
+    "medicalCertificateValidUntil": "medical_certificate_valid_until",
     "guardianConsentCompleted": "guardian_consent_completed",
     "psychologicalCertificateCompleted": "psychological_certificate_completed",
     "theoryCompleted": "theory_completed",

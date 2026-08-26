@@ -23,6 +23,10 @@ def get_school_course_document_queryset(membership):
             "enrollment__school",
             "enrollment__course_offer",
             "enrollment__course_offer__category",
+            # QA-WEB-031: CourseDocumentSerializer.get_validUntil reads this
+            # for every row; joining it here keeps a page of the list at one
+            # query instead of one extra per document.
+            "enrollment__requirement_status",
         )
         .prefetch_related(
             Prefetch(

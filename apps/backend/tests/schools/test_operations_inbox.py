@@ -11,6 +11,7 @@ from apps.schools.models import (
     CourseExamKind,
     CourseExamStatus,
     CourseExamType,
+    CourseRequirementStatus,
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAssignmentProposal,
@@ -19,7 +20,11 @@ from apps.schools.models import (
     SchoolStaffMembershipStatus,
 )
 from apps.schools.models.choices import OperationsInboxEventType
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
+    INSTRUCTOR_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+)
 from apps.schools.selectors.operations_inbox import PROVIDERS, bucket_for_due_at
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
@@ -932,3 +937,140 @@ def test_a_student_still_waiting_for_an_instructor_is_only_one_case():
 
     assert OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR in types
     assert OperationsInboxEventType.STUDENT_WITHOUT_FIRST_LESSON not in types
+
+
+def test_student_medical_certificate_expiring_appears_and_disappears():
+    """QA-WEB-031: mirrors `test_staff_certificate_expiring_appears_and_disappears`
+    for the candidate's own medical certificate. An empty date means "not
+    tracked", never "expired"."""
+    school = create_school("OSK Waznosci Kursantow")
+    manager, _ = _make_manager(school)
+    enrollment = CourseEnrollment.objects.create(
+        user=create_user("qawe031-student@example.com", last_name="Kandydatka"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    requirement_status = CourseRequirementStatus.objects.create(
+        enrollment=enrollment,
+        medical_certificate_valid_until=timezone.localdate() + timedelta(days=10),
+    )
+    client = authenticated_client(manager)
+
+    response = _inbox(client, school)
+    items = [
+        row
+        for row in response.data["items"]
+        if row["eventType"] == "STUDENT_MEDICAL_CERTIFICATE_EXPIRING"
+    ]
+    assert len(items) == 1
+    assert items[0]["title"] == "Kończy się ważność orzeczenia lekarskiego"
+    assert items[0]["student"]["uuid"] == str(enrollment.user.uuid)
+    assert items[0]["enrollmentUuid"] == str(enrollment.uuid)
+
+    requirement_status.medical_certificate_valid_until = None
+    requirement_status.save(update_fields=["medical_certificate_valid_until"])
+
+    cleared = _inbox(client, school)
+    assert all(
+        row["eventType"] != "STUDENT_MEDICAL_CERTIFICATE_EXPIRING" for row in cleared.data["items"]
+    )
+
+
+def test_student_medical_certificates_need_the_students_capability():
+    """Checked at the provider rather than through the API, same reasoning as
+    the staff-certificate equivalent: the inbox route already requires
+    `students:view`, so this gate is what keeps that true if the route ever
+    widens."""
+    school = create_school("OSK Waznosci Kursantow Bez Uprawnien")
+    membership = create_membership(
+        create_user("qawe031-no-students-view@example.com"),
+        school,
+        EMPTY_WORK_PERMISSIONS,
+        position="Ksiegowa",
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=create_user("qawe031-no-view-student@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    CourseRequirementStatus.objects.create(
+        enrollment=enrollment,
+        medical_certificate_valid_until=timezone.localdate() + timedelta(days=5),
+    )
+
+    permission_check, provider = PROVIDERS[
+        OperationsInboxEventType.STUDENT_MEDICAL_CERTIFICATE_EXPIRING
+    ]
+
+    assert permission_check(membership) is False
+    # The provider itself still finds the date; the gate is what withholds it.
+    assert provider(membership, now=timezone.now())
+
+
+def test_student_medical_certificates_are_scoped_like_the_student_list():
+    """An instructor's `students:view` reaches only their own assigned
+    students (ABAC-02), so an unrelated colleague's candidate must not show up
+    here either, the same scope `get_scoped_enrollment_ids` already enforces
+    for the readiness endpoint and the documents list."""
+    school = create_school("OSK Waznosci Kursantow Zasieg")
+    own_instructor = create_membership(
+        create_user("qawe031-own-instructor@example.com"),
+        school,
+        # `staff:view` only opens the inbox route itself
+        # (`get_staff_list_membership`); the provider's own scope, not this
+        # capability, is what is under test here.
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canViewStaff": True},
+        position="Instruktor",
+        categories=["B"],
+        status=SchoolStaffMembershipStatus.ACTIVE,
+    )
+    other_instructor = create_membership(
+        create_user("qawe031-other-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        position="Instruktor",
+        categories=["B"],
+        status=SchoolStaffMembershipStatus.ACTIVE,
+    )
+    own_enrollment = CourseEnrollment.objects.create(
+        user=create_user("qawe031-own-student@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        assigned_instructor=own_instructor,
+    )
+    CourseRequirementStatus.objects.create(
+        enrollment=own_enrollment,
+        medical_certificate_valid_until=timezone.localdate() + timedelta(days=5),
+    )
+    other_enrollment = CourseEnrollment.objects.create(
+        user=create_user("qawe031-other-student@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        assigned_instructor=other_instructor,
+    )
+    CourseRequirementStatus.objects.create(
+        enrollment=other_enrollment,
+        medical_certificate_valid_until=timezone.localdate() + timedelta(days=5),
+    )
+    client = authenticated_client(own_instructor.user)
+
+    response = _inbox(client, school)
+
+    items = [
+        row
+        for row in response.data["items"]
+        if row["eventType"] == "STUDENT_MEDICAL_CERTIFICATE_EXPIRING"
+    ]
+    assert [item["enrollmentUuid"] for item in items] == [str(own_enrollment.uuid)]

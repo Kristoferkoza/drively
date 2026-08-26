@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from ...models import CourseDocument, CourseDocumentAttachment
+from ...models import CourseDocument, CourseDocumentAttachment, CourseDocumentType
 from ...presenters.users import get_user_display_name
 from ...services.readiness import get_course_document_meta, get_required_course_document_types
 
@@ -78,6 +78,11 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
     required = serializers.SerializerMethodField()
     attachments = serializers.SerializerMethodField()
     latestAttachment = serializers.SerializerMethodField()
+    # QA-WEB-031: mirrors the instructor/vehicle expiry mechanism, but only for
+    # the medical certificate so far (the requirement status this reads has no
+    # date for the other document types yet). None for every other type,
+    # never a fabricated date.
+    validUntil = serializers.SerializerMethodField()
 
     class Meta:
         model = CourseDocument
@@ -94,6 +99,7 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
             "verifiedByName",
             "attachments",
             "latestAttachment",
+            "validUntil",
         )
 
     def get_typeLabel(self, document):
@@ -128,6 +134,14 @@ class CourseDocumentSerializer(serializers.ModelSerializer):
             many=True,
             context={**self.context, "document": document},
         ).data
+
+    def get_validUntil(self, document):
+        if document.type != CourseDocumentType.MEDICAL_CERTIFICATE:
+            return None
+        requirement_status = getattr(document.enrollment, "requirement_status", None)
+        if requirement_status is None:
+            return None
+        return requirement_status.medical_certificate_valid_until
 
     def get_latestAttachment(self, document):
         attachments = getattr(document, "prefetched_attachments", None)
