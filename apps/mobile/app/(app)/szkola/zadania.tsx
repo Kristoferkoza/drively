@@ -15,6 +15,7 @@ import {
     Text,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { OfficeTaskForm } from '@/features/operations/OfficeTaskForm';
 import {
     fetchOfficeTasks,
     setOfficeTaskDone,
@@ -120,6 +121,13 @@ export default function SchoolOfficeTasksScreen() {
                         showsVerticalScrollIndicator={false}
                         onRefresh={tasks.refetch}
                         refreshing={tasks.isRefetching}
+                        ListHeaderComponent={
+                            schoolUuid ? (
+                                <View className="mb-3">
+                                    <OfficeTaskForm schoolUuid={schoolUuid} />
+                                </View>
+                            ) : null
+                        }
                         ListEmptyComponent={
                             <EmptyState
                                 icon={ClipboardList}

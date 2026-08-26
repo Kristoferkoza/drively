@@ -326,6 +326,12 @@ samą kolejkę na dwóch telefonach widzą jedną prawdę, a nie dwie optymistyc
 Termin dostaje własną linię tylko wtedy, gdy istnieje. Zadanie bez terminu nie
 jest spóźnione i nie może tak wyglądać.
 
+Nad listą stoi formularz **Dodaj zadanie** (tytuł wymagany, notatka i termin
+opcjonalne): telefon jest dokładnie tym urządzeniem, które jest pod ręką w
+momencie, gdy ktoś się na coś umówił, więc zapisanie sprawy nie może czekać na
+powrót do komputera. Zapisanie odświeża oba warianty listy (z i bez zrobionych),
+bo backend zawsze odpowiada widokiem otwartych zadań.
+
 ### Zapytania na telefonie
 
 Zapytania to jedyna kolejka szkoły dotycząca kogoś, kogo szkoła **jeszcze nie

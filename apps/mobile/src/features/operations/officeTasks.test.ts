@@ -1,6 +1,7 @@
 import { mockFetchJson } from '@/test';
 
 import {
+    createOfficeTask,
     fetchOfficeTasks,
     officeTaskSchema,
     setOfficeTaskDone,
@@ -79,6 +80,41 @@ describe('fetchOfficeTasks', () => {
 
         expect(list.openCount).toBe(4);
         expect(list.overdueCount).toBe(2);
+    });
+});
+
+describe('createOfficeTask', () => {
+    it('posts the task and reads the whole open-task list back', async () => {
+        mockFetchJson({ ...LIVE_LIST, openCount: 2 });
+
+        const list = await createOfficeTask('s-1', {
+            title: 'Zamówić duplikat zaświadczenia',
+            note: 'Kursantka czeka na telefon',
+            dueOn: '2026-08-30',
+        });
+
+        const { url, init } = lastRequest();
+        expect(url).toContain('/office-tasks/');
+        expect(url).not.toContain('zrobione');
+        expect(init.method).toBe('POST');
+        expect(JSON.parse(init.body as string)).toEqual({
+            title: 'Zamówić duplikat zaświadczenia',
+            note: 'Kursantka czeka na telefon',
+            dueOn: '2026-08-30',
+        });
+        expect(list.openCount).toBe(2);
+    });
+
+    it('sends an empty note and no deadline as the backend expects them', async () => {
+        mockFetchJson(LIVE_LIST);
+
+        await createOfficeTask('s-1', { title: 'Zadzwonić do kursanta' });
+
+        expect(JSON.parse(lastRequest().init.body as string)).toEqual({
+            title: 'Zadzwonić do kursanta',
+            note: '',
+            dueOn: null,
+        });
     });
 });
 

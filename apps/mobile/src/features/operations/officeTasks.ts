@@ -32,10 +32,11 @@ const officeTaskListSchema = z.object({
 
 export type OfficeTaskList = z.infer<typeof officeTaskListSchema>;
 
+const tasksPath = (schoolUuid: string) =>
+    `/api/v1/schools/memberships/${schoolUuid}/office-tasks/`;
+
 const listPath = (schoolUuid: string, includeDone: boolean) =>
-    `/api/v1/schools/memberships/${schoolUuid}/office-tasks/${
-        includeDone ? '?zrobione=1' : ''
-    }`;
+    `${tasksPath(schoolUuid)}${includeDone ? '?zrobione=1' : ''}`;
 
 export function fetchOfficeTasks(
     schoolUuid: string,
@@ -45,6 +46,27 @@ export function fetchOfficeTasks(
         officeTaskListSchema,
         listPath(schoolUuid, includeDone),
     );
+}
+
+/**
+ * Write a new task down (QA-MOBILE-017).
+ *
+ * The backend answers with the whole open-task list, same as toggling one, so
+ * the caller can drop the new row straight into the screen without guessing
+ * where the server sorted it.
+ */
+export function createOfficeTask(
+    schoolUuid: string,
+    input: { title: string; note?: string; dueOn?: string | null },
+): Promise<OfficeTaskList> {
+    return apiFetch(tasksPath(schoolUuid), {
+        method: 'POST',
+        body: {
+            title: input.title,
+            note: input.note ?? '',
+            dueOn: input.dueOn ?? null,
+        },
+    }).then((payload) => officeTaskListSchema.parse(payload));
 }
 
 /**
@@ -59,8 +81,8 @@ export function setOfficeTaskDone(
     taskUuid: string,
     done: boolean,
 ): Promise<OfficeTaskList> {
-    return apiFetch(
-        `/api/v1/schools/memberships/${schoolUuid}/office-tasks/${taskUuid}/`,
-        { method: 'PATCH', body: { done } },
-    ).then((payload) => officeTaskListSchema.parse(payload));
+    return apiFetch(`${tasksPath(schoolUuid)}${taskUuid}/`, {
+        method: 'PATCH',
+        body: { done },
+    }).then((payload) => officeTaskListSchema.parse(payload));
 }
