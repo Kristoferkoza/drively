@@ -1,5 +1,5 @@
 import { fetchSchoolDetail, type SchoolDetail } from '@/features/discovery/api';
-import { renderWithProviders, screen } from '@/test';
+import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 
 import PublicSchoolScreen from './[uuid]';
 
@@ -8,9 +8,11 @@ import PublicSchoolScreen from './[uuid]';
 // szkol") for the three-school comparator only. The public profile is not
 // that view, so it must show the price the same way the web profile does:
 // unconditionally.
+const mockRouterReplace = jest.fn();
 jest.mock('expo-router', () => ({
     useLocalSearchParams: () => ({ uuid: 'school-1' }),
     Stack: { Screen: () => null },
+    router: { replace: (...args: unknown[]) => mockRouterReplace(...args) },
 }));
 
 jest.mock('@/features/discovery/api', () => ({
@@ -66,5 +68,24 @@ describe('PublicSchoolScreen', () => {
 
         expect(await screen.findByText('4800,00 zł')).toBeTruthy();
         expect(screen.queryByText('Do potwierdzenia w szkole')).toBeNull();
+    });
+
+    // QA-MOBILE-029: this route is reachable as a deep link (ad, saved link,
+    // notification) and can therefore be the root of the navigation stack,
+    // with no back arrow. A school that genuinely does not exist means
+    // "Spróbuj ponownie" never succeeds, so the error state must offer a way
+    // back into the app instead of leaving the system back button as the
+    // only exit.
+    it('offers a way back to the search screen when the school fails to load', async () => {
+        mockedFetchSchoolDetail.mockRejectedValue(new Error('404'));
+
+        renderWithProviders(<PublicSchoolScreen />);
+
+        const backToSearch = await screen.findByText('Wróć do wyszukiwarki');
+        fireEvent.press(backToSearch);
+
+        await waitFor(() => {
+            expect(mockRouterReplace).toHaveBeenCalledWith('/wyszukiwarka');
+        });
     });
 });

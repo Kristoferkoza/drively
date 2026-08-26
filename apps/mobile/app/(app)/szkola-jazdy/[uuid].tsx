@@ -1,5 +1,5 @@
 import { Linking, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 import { Star } from 'lucide-react-native';
@@ -28,6 +28,12 @@ import { useThemeColors } from '@/theme/useThemeColors';
  * own row (`L26-PAY-04`) and its own open question about store commission, so
  * the button here hands over to the web rather than pretending the flow
  * continues natively.
+ *
+ * Reachable as a deep link (ad, saved link, notification), which makes it the
+ * root of the navigation stack with no back arrow. When the school genuinely
+ * does not exist, `onRetry` never succeeds, so the error state also offers a
+ * way back into the app instead of leaving the system back button as the only
+ * exit (QA-MOBILE-029).
  */
 export default function PublicSchoolScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
@@ -51,6 +57,10 @@ export default function PublicSchoolScreen() {
                 isError={!!school.error}
                 onRetry={school.refetch}
                 errorText="Nie udało się wczytać szkoły."
+                secondaryAction={{
+                    label: 'Wróć do wyszukiwarki',
+                    onPress: () => router.replace('/wyszukiwarka'),
+                }}
             >
                 {data && (
                     <View className="gap-6">

@@ -98,4 +98,53 @@ describe('QueryState', () => {
         fireEvent.press(screen.getByText('Spróbuj ponownie'));
         expect(onRetry).toHaveBeenCalledTimes(1);
     });
+
+    // QA-MOBILE-029: a screen that can be the root of the navigation stack
+    // (opened by a deep link or notification) has no back arrow, so a failed
+    // `onRetry` for a resource that genuinely does not exist must not leave
+    // the whole app as the only way out.
+    it('offers the secondary action alongside retry and calls it on press', () => {
+        const onRetry = jest.fn();
+        const onSecondaryPress = jest.fn();
+        render(
+            <QueryState
+                isLoading={false}
+                isError
+                onRetry={onRetry}
+                errorText="Nie udało się wczytać szkoły."
+                secondaryAction={{
+                    label: 'Wróć do wyszukiwarki',
+                    onPress: onSecondaryPress,
+                }}
+            >
+                <Child />
+            </QueryState>,
+        );
+
+        expect(screen.getByText('Spróbuj ponownie')).toBeTruthy();
+        fireEvent.press(screen.getByText('Wróć do wyszukiwarki'));
+        expect(onSecondaryPress).toHaveBeenCalledTimes(1);
+        expect(onRetry).not.toHaveBeenCalled();
+    });
+
+    it('offers the secondary action even without a retry handler', () => {
+        const onSecondaryPress = jest.fn();
+        render(
+            <QueryState
+                isLoading={false}
+                isError
+                errorText="Nie udało się wczytać szkoły."
+                secondaryAction={{
+                    label: 'Wróć do wyszukiwarki',
+                    onPress: onSecondaryPress,
+                }}
+            >
+                <Child />
+            </QueryState>,
+        );
+
+        expect(screen.queryByText('Spróbuj ponownie')).toBeNull();
+        fireEvent.press(screen.getByText('Wróć do wyszukiwarki'));
+        expect(onSecondaryPress).toHaveBeenCalledTimes(1);
+    });
 });

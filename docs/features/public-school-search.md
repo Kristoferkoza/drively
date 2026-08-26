@@ -194,6 +194,15 @@ jednostronną publikacją.
 - **Dodatki** - do kursu mozna dokupic uslugi (np. jazdy doszkalajace, badanie lekarskie, wynajem auta na egzamin) z iloscia i progami rabatowymi. Darmowe dodatki sa oznaczone jako "darmowe".
 - **Uslugi samodzielne** - szkola moze oferowac uslugi do kupienia niezaleznie od zapisu na kurs. Dziala to jak koszyk: uzytkownik zaznacza uslugi, ustawia ilosci, widzi sume i placi jedna platnoscia. Zalogowany kursant szkoly moze dostac nizsza cene kursanta.
 
+### Profil otwarty spoza aplikacji, który akurat się nie wczyta
+
+Na telefonie profil bywa otwierany linkiem spoza aplikacji (reklama, zapisany
+link, powiadomienie), co czyni go korzeniem stosu nawigacji, bez strzałki
+powrotu. Gdy szkoła akurat nie istnieje albo wczytanie się nie powiedzie,
+ekran błędu obok „Spróbuj ponownie" pokazuje też „Wróć do wyszukiwarki" -
+retry nigdy się nie powiedzie dla naprawdę usuniętego rekordu, więc wyjście z
+błędu nie może zależeć wyłącznie od niego.
+
 ## Opinie
 
 Na profilu jest krotki podglad opinii; pelna lista jest pod "Opinie". Mozna

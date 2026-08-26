@@ -16,6 +16,7 @@ export function QueryState({
     isError,
     onRetry,
     errorText = 'Nie udało się wczytać danych.',
+    secondaryAction,
     skeleton,
     loadingLabel = 'Wczytuję dane',
     children,
@@ -24,6 +25,15 @@ export function QueryState({
     isError: boolean;
     onRetry?: () => void;
     errorText?: string;
+    /**
+     * A way out of the error state that does not depend on `onRetry`
+     * succeeding. A screen reached by a deep link or notification can be the
+     * root of the navigation stack, so it has no back arrow; if the resource
+     * genuinely does not exist, retrying never succeeds and the only way out
+     * left the whole app (QA-MOBILE-029). Pass this only from a screen that
+     * can be a stack root.
+     */
+    secondaryAction?: { label: string; onPress: () => void };
     /**
      * What to show while waiting. `'list'` and `'detail'` are the two shapes most
      * screens land on; omit it and the spinner stays, so no screen changes until
@@ -69,6 +79,15 @@ export function QueryState({
                 {onRetry && (
                     <Button variant="outline" size="sm" onPress={onRetry}>
                         Spróbuj ponownie
+                    </Button>
+                )}
+                {secondaryAction && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onPress={secondaryAction.onPress}
+                    >
+                        {secondaryAction.label}
                     </Button>
                 )}
             </View>
