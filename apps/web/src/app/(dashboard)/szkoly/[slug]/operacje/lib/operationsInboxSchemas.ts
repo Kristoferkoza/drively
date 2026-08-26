@@ -14,6 +14,16 @@ const operationsInboxOwnerSchema = z.object({
     name: z.string(),
 });
 
+// Present only on VEHICLE_DOCUMENT_EXPIRING: the subject is a vehicle rather
+// than a person, so it cannot ride in student/instructor/owner above
+// (QA-MOBILE-019) - apps/backend/apps/schools/selectors/operations_inbox.py.
+const operationsInboxVehicleSchema = z.object({
+    uuid: z.string(),
+    brand: z.string(),
+    model: z.string(),
+    registrationNumber: z.string(),
+});
+
 export const operationsInboxItemSchema = z.object({
     id: z.string(),
     eventType: z.string(),
@@ -30,6 +40,7 @@ export const operationsInboxItemSchema = z.object({
     student: operationsInboxPersonSchema.nullable(),
     instructor: operationsInboxPersonSchema.nullable(),
     owner: operationsInboxOwnerSchema.nullable(),
+    vehicle: operationsInboxVehicleSchema.nullable(),
 });
 
 const operationsInboxResponseSchema = z.object({

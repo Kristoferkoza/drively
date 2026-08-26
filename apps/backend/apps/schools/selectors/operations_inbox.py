@@ -102,6 +102,22 @@ def _owner(instructor_membership):
     return {"membershipUuid": person["uuid"], "name": person["name"]}
 
 
+def _vehicle(vehicle):
+    """Identify the vehicle a document-expiry item is about (QA-MOBILE-019).
+
+    A vehicle has no single responsible staff member, unlike an instructor, so
+    it cannot ride in ``instructor``/``owner``. Without this, two vehicles due
+    on the same date produce two rows with an identical title and date and no
+    way to tell them apart short of opening each one.
+    """
+    return {
+        "uuid": vehicle.uuid,
+        "brand": vehicle.brand,
+        "model": vehicle.model,
+        "registrationNumber": vehicle.registration_number,
+    }
+
+
 def _build_item(
     *,
     event_type,
@@ -116,6 +132,7 @@ def _build_item(
     instructor,
     owner,
     enrollment_uuid=None,
+    vehicle=None,
 ):
     return {
         "id": f"{event_type}:{subject_uuid}",
@@ -135,6 +152,9 @@ def _build_item(
         "student": student,
         "instructor": instructor,
         "owner": owner,
+        # Present only on VEHICLE_DOCUMENT_EXPIRING, where the subject is a
+        # vehicle rather than a person (QA-MOBILE-019).
+        "vehicle": vehicle,
     }
 
 
@@ -426,6 +446,7 @@ def _vehicle_document_item(vehicle, *, qualifier, valid_until, title, now):
             # A vehicle document has no single responsible staff member by
             # default -- an explicit engineering default, not a product rule.
             owner=None,
+            vehicle=_vehicle(vehicle),
         ),
         "id": f"{OperationsInboxEventType.VEHICLE_DOCUMENT_EXPIRING}:{vehicle.uuid}:{qualifier}",
     }

@@ -11,6 +11,13 @@ class OperationsInboxOwnerSerializer(serializers.Serializer):
     name = serializers.CharField()
 
 
+class OperationsInboxVehicleSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    brand = serializers.CharField()
+    model = serializers.CharField()
+    registrationNumber = serializers.CharField(allow_blank=True)
+
+
 class OperationsInboxItemSerializer(serializers.Serializer):
     id = serializers.CharField()
     eventType = serializers.CharField()
@@ -32,6 +39,9 @@ class OperationsInboxItemSerializer(serializers.Serializer):
     student = OperationsInboxPersonSerializer(allow_null=True)
     instructor = OperationsInboxPersonSerializer(allow_null=True)
     owner = OperationsInboxOwnerSerializer(allow_null=True)
+    # Present only on VEHICLE_DOCUMENT_EXPIRING (QA-MOBILE-019): the subject is
+    # a vehicle, which has no responsible person to carry it in the fields above.
+    vehicle = OperationsInboxVehicleSerializer(allow_null=True)
 
 
 class OperationsInboxBucketCountSerializer(serializers.Serializer):

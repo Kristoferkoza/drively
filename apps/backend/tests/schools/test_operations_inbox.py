@@ -525,6 +525,12 @@ def test_vehicle_document_expiring_emits_two_items_for_both_dates():
     assert inspection_item["bucket"] == "OVERDUE"
     assert inspection_item["owner"] is None
     assert inspection_item["stateSince"] is None
+    assert inspection_item["vehicle"] == {
+        "uuid": str(vehicle.uuid),
+        "brand": "Skoda",
+        "model": "Fabia",
+        "registrationNumber": "",
+    }
 
 
 def test_vehicle_document_expiring_includes_autocasco():
@@ -589,6 +595,54 @@ def test_vehicle_document_expiring_disappears_once_date_cleared():
 
     response = _inbox(client, school)
     assert all(row["eventType"] != "VEHICLE_DOCUMENT_EXPIRING" for row in response.data["items"])
+
+
+def test_vehicle_document_expiring_identifies_which_vehicle():
+    # QA-MOBILE-019: two vehicles due on the exact same date produce two rows
+    # with an identical title and dueAt; only the vehicle field tells them apart.
+    school = create_school("OSK Dwa Pojazdy Ten Sam Termin")
+    manager, _ = _make_manager(school)
+    category = LicenseCategory.objects.get(code="B")
+    same_due_date = timezone.localdate() + timedelta(days=30)
+    first = create_vehicle(
+        school,
+        category,
+        brand="Skoda",
+        model="Fabia",
+        registration_number="WA12345",
+        insurance_valid_until=same_due_date,
+    )
+    second = create_vehicle(
+        school,
+        category,
+        brand="Toyota",
+        model="Yaris",
+        registration_number="WA67890",
+        insurance_valid_until=same_due_date,
+    )
+    client = authenticated_client(manager)
+
+    response = _inbox(client, school)
+
+    vehicle_items = {
+        row["vehicle"]["uuid"]: row
+        for row in response.data["items"]
+        if row["eventType"] == "VEHICLE_DOCUMENT_EXPIRING"
+    }
+    assert vehicle_items[str(first.uuid)]["title"] == vehicle_items[str(second.uuid)]["title"]
+    assert vehicle_items[str(first.uuid)]["dueAt"] == vehicle_items[str(second.uuid)]["dueAt"]
+    assert vehicle_items[str(first.uuid)]["vehicle"] == {
+        "uuid": str(first.uuid),
+        "brand": "Skoda",
+        "model": "Fabia",
+        "registrationNumber": "WA12345",
+    }
+    assert vehicle_items[str(second.uuid)]["vehicle"] == {
+        "uuid": str(second.uuid),
+        "brand": "Toyota",
+        "model": "Yaris",
+        "registrationNumber": "WA67890",
+    }
 
 
 def test_vehicle_document_expiring_hidden_without_permission():

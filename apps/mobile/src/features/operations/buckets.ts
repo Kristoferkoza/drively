@@ -104,9 +104,28 @@ export function getItemHref(item: InboxItem): string | null {
     return null;
 }
 
-/** "Kursant · Instruktor" for the line under the title, without empty pieces. */
+/** "Marka Model (numer rejestracyjny)", or without the parens when there is none. */
+function describeVehicle(vehicle: NonNullable<InboxItem['vehicle']>): string {
+    const name = [vehicle.brand, vehicle.model].filter(Boolean).join(' ');
+    return vehicle.registrationNumber
+        ? `${name} (${vehicle.registrationNumber})`
+        : name;
+}
+
+/**
+ * "Kursant · Instruktor" for the line under the title, without empty pieces.
+ *
+ * A vehicle-document item has neither a student nor an instructor (QA-MOBILE-019):
+ * a vehicle is not a person, so its identity rides in `item.vehicle` instead.
+ * Without this, several vehicles expiring on the same date produce rows with
+ * an identical title and date that nothing here tells apart.
+ */
 export function describeParties(item: InboxItem): string {
-    return [item.student?.name, item.instructor?.name]
+    return [
+        item.student?.name,
+        item.instructor?.name,
+        item.vehicle && describeVehicle(item.vehicle),
+    ]
         .filter((name): name is string => Boolean(name))
         .join(' · ');
 }

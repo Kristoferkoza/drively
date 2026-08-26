@@ -22,6 +22,7 @@ const lessonItem = {
     },
     instructor: null,
     owner: null,
+    vehicle: null,
 };
 
 // Backend celowo zwraca state_since=None dla dokumentów pojazdu
@@ -39,6 +40,15 @@ const vehicleDocumentItem = {
     subjectType: 'school_vehicle',
     subjectUuid: 'a930a748-3e7b-476e-bae5-eed5b9621010',
     student: null,
+    // QA-MOBILE-019: the vehicle is the row's only identity, since it has no
+    // student, instructor or owner - several vehicles due the same day would
+    // otherwise render as identical, indistinguishable rows.
+    vehicle: {
+        uuid: 'a930a748-3e7b-476e-bae5-eed5b9621010',
+        brand: 'Skoda',
+        model: 'Fabia',
+        registrationNumber: 'WA12345',
+    },
 };
 
 describe('operationsInboxItemSchema', () => {
@@ -52,6 +62,13 @@ describe('operationsInboxItemSchema', () => {
         const parsed = operationsInboxItemSchema.parse(vehicleDocumentItem);
         assert.equal(parsed.stateSince, null);
         assert.equal(parsed.eventType, 'VEHICLE_DOCUMENT_EXPIRING');
+    });
+
+    it('carries the vehicle identity for a vehicle document item', () => {
+        const parsed = operationsInboxItemSchema.parse(vehicleDocumentItem);
+        assert.equal(parsed.vehicle?.brand, 'Skoda');
+        assert.equal(parsed.vehicle?.model, 'Fabia');
+        assert.equal(parsed.vehicle?.registrationNumber, 'WA12345');
     });
 });
 

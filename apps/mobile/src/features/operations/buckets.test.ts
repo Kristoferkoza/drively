@@ -22,6 +22,7 @@ const item = (overrides: Partial<InboxItem> = {}): InboxItem => ({
     enrollmentUuid: null,
     student: null,
     instructor: null,
+    vehicle: null,
     ...overrides,
 });
 
@@ -152,6 +153,40 @@ describe('describeParties', () => {
             describeParties(item({ student: { uuid: 's', name: 'Lena' } })),
         ).toBe('Lena');
         expect(describeParties(item())).toBe('');
+    });
+
+    it('names the vehicle a document-expiry row is about (QA-MOBILE-019)', () => {
+        // A vehicle is not a person, so it has no student or instructor; two
+        // vehicles due on the same date would otherwise be indistinguishable.
+        expect(
+            describeParties(
+                item({
+                    eventType: 'VEHICLE_DOCUMENT_EXPIRING',
+                    vehicle: {
+                        uuid: 'v-1',
+                        brand: 'Skoda',
+                        model: 'Fabia',
+                        registrationNumber: 'WA12345',
+                    },
+                }),
+            ),
+        ).toBe('Skoda Fabia (WA12345)');
+    });
+
+    it('drops the parens when the vehicle has no registration number on file', () => {
+        expect(
+            describeParties(
+                item({
+                    eventType: 'VEHICLE_DOCUMENT_EXPIRING',
+                    vehicle: {
+                        uuid: 'v-1',
+                        brand: 'Skoda',
+                        model: 'Fabia',
+                        registrationNumber: '',
+                    },
+                }),
+            ),
+        ).toBe('Skoda Fabia');
     });
 });
 

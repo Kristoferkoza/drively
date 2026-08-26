@@ -30,6 +30,17 @@ const inboxItemSchema = z.object({
     instructor: z
         .object({ uuid: z.string().nullish(), name: z.string().default('') })
         .nullish(),
+    // Present only on VEHICLE_DOCUMENT_EXPIRING, where the subject is a
+    // vehicle rather than a person, so it cannot ride in student/instructor
+    // above (QA-MOBILE-019).
+    vehicle: z
+        .object({
+            uuid: z.string(),
+            brand: z.string(),
+            model: z.string(),
+            registrationNumber: z.string(),
+        })
+        .nullish(),
 });
 
 export const inboxSchema = z.object({

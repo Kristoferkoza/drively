@@ -44,6 +44,36 @@ describe('inboxSchema', () => {
         expect(inboxSchema.safeParse(LIVE_RESPONSE).success).toBe(true);
     });
 
+    it('accepts a vehicle-document item carrying the vehicle field (QA-MOBILE-019)', () => {
+        const result = inboxSchema.safeParse({
+            ...LIVE_RESPONSE,
+            items: [
+                {
+                    id: 'VEHICLE_DOCUMENT_EXPIRING:vehicle-1:insurance',
+                    eventType: 'VEHICLE_DOCUMENT_EXPIRING',
+                    bucket: 'LATER',
+                    urgent: false,
+                    dueAt: '2027-05-14T00:00:00+02:00',
+                    title: 'Kończy się ważność ubezpieczenia',
+                    subjectType: 'school_vehicle',
+                    subjectUuid: 'vehicle-1',
+                    enrollmentUuid: null,
+                    student: null,
+                    instructor: null,
+                    vehicle: {
+                        uuid: 'vehicle-1',
+                        brand: 'Skoda',
+                        model: 'Fabia',
+                        registrationNumber: 'WA12345',
+                    },
+                },
+            ],
+        });
+
+        expect(result.success).toBe(true);
+        expect(result.data?.items[0].vehicle?.brand).toBe('Skoda');
+    });
+
     it('keeps every bucket count, not just the urgent one', () => {
         const parsed = inboxSchema.parse(LIVE_RESPONSE);
 

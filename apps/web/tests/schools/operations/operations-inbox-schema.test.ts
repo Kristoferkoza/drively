@@ -26,6 +26,7 @@ const buildRawItem = (overrides: Record<string, unknown> = {}) => ({
     },
     instructor: null,
     owner: null,
+    vehicle: null,
     ...overrides,
 });
 
@@ -73,6 +74,29 @@ describe('operations inbox schema', () => {
         );
         assert.equal(parsed.counts.urgent, 5);
         assert.equal(parsed.totalCount, 0);
+    });
+
+    it('carries the vehicle identity through the deep camelCase transform (QA-MOBILE-019)', () => {
+        const parsed = rawOperationsInboxResponseSchema.parse({
+            items: [
+                buildRawItem({
+                    event_type: 'VEHICLE_DOCUMENT_EXPIRING',
+                    subject_type: 'school_vehicle',
+                    student: null,
+                    vehicle: {
+                        uuid: '33333333-3333-3333-3333-333333333333',
+                        brand: 'Skoda',
+                        model: 'Fabia',
+                        registration_number: 'WA12345',
+                    },
+                }),
+            ],
+            counts: { by_bucket: [], by_type: [], urgent: 0, total: 1 },
+            total_count: 1,
+        });
+
+        assert.equal(parsed.items[0].vehicle?.brand, 'Skoda');
+        assert.equal(parsed.items[0].vehicle?.registrationNumber, 'WA12345');
     });
 
     it('parses an item with an unrecognized eventType/bucket instead of throwing', () => {
@@ -143,6 +167,7 @@ describe('groupOperationsInboxItemsByBucket', () => {
         student: null,
         instructor: null,
         owner: null,
+        vehicle: null,
     });
 
     it('orders known buckets by fixed urgency regardless of input order', () => {
