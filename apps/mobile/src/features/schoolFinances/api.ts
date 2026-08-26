@@ -10,7 +10,12 @@ import { fetchValidated } from '@/lib/api/client';
  * charts and reconciliation. What a phone answers is "did this month work out and
  * is anybody late", so only the summary is read here.
  *
- * Amounts are minor units, like everywhere else in this product.
+ * QA-MOBILE-023: these amounts are already whole zloty, not minor units. They
+ * trace back to `SchoolCourseOffer.base_price` (a plain `PositiveIntegerField`
+ * with no cents scaling, `apps/backend/apps/schools/models/offers.py`), the
+ * same field the web panel reads unconverted on this endpoint. Format them
+ * with `formatPlnAmount` (`apps/mobile/src/lib/money.ts`), never `formatAmount`
+ * from the payments module.
  */
 const summarySchema = z.object({
     monthlyRevenue: z.number().int(),

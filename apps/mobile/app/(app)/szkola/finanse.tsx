@@ -14,8 +14,8 @@ import {
     Text,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
-import { formatAmount } from '@/features/payments/presentation';
 import { fetchSchoolFinances } from '@/features/schoolFinances/api';
+import { formatPlnAmount } from '@/lib/money';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
@@ -73,7 +73,7 @@ export default function SchoolFinancesScreen() {
                                             weight="bold"
                                             className="text-2xl"
                                         >
-                                            {formatAmount(
+                                            {formatPlnAmount(
                                                 summary.monthlyRevenue,
                                                 'PLN',
                                             )}
@@ -81,14 +81,14 @@ export default function SchoolFinancesScreen() {
                                     </View>
                                     <DetailRow
                                         label="Dla szkoły"
-                                        value={formatAmount(
+                                        value={formatPlnAmount(
                                             summary.monthlySellerAmount,
                                             'PLN',
                                         )}
                                     />
                                     <DetailRow
                                         label="Prowizja Drively"
-                                        value={formatAmount(
+                                        value={formatPlnAmount(
                                             summary.monthlyPlatformFeeAmount,
                                             'PLN',
                                         )}
@@ -103,7 +103,7 @@ export default function SchoolFinancesScreen() {
                                 <Card className="gap-2">
                                     <DetailRow
                                         label="Nierozliczone"
-                                        value={formatAmount(
+                                        value={formatPlnAmount(
                                             summary.outstandingAmount,
                                             'PLN',
                                         )}
@@ -134,14 +134,14 @@ export default function SchoolFinancesScreen() {
                                 <Card className="gap-2">
                                     <DetailRow
                                         label="Wpłaty kursantów"
-                                        value={formatAmount(
+                                        value={formatPlnAmount(
                                             summary.totalRevenue,
                                             'PLN',
                                         )}
                                     />
                                     <DetailRow
                                         label="Dla szkoły"
-                                        value={formatAmount(
+                                        value={formatPlnAmount(
                                             summary.totalSellerAmount,
                                             'PLN',
                                         )}
