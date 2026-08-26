@@ -1,9 +1,13 @@
 """L26-LEX-04, the reports a school owes the starosta.
 
 Art. 27 ust. 1: the list of participants with the date of the first class
-(pkt 1), the date of an internal exam three days ahead (pkt 3) and the data of
-participants within 14 days of the course ending (pkt 4). The product generates
-the document; the school files it, the same decision as PKK.
+(pkt 1) and the annual report on the courses run (pkt 6). The product
+generates the document; the school files it, the same decision as PKK.
+
+Pkt 3 and pkt 4 reports (internal exam dates, completed participants' data)
+were removed under QA-PRAWO-001: both provisions are repealed in the current
+consolidated text, and pkt 4 additionally disclosed a graduate's PESEL, date
+and place of birth and address to the starosta without a valid legal basis.
 """
 
 from datetime import date, timedelta
@@ -14,10 +18,6 @@ from django.utils import timezone
 from apps.schools.models import (
     CourseClosureReason,
     CourseEnrollment,
-    CourseExam,
-    CourseExamKind,
-    CourseExamStatus,
-    CourseExamType,
     TheorySession,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
@@ -31,9 +31,7 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 PARTICIPANTS_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/participants/"
-EXAMS_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/internal-exams/"
 ANNUAL_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/annual/"
-COMPLETED_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/completed-participants/"
 
 
 def _school_with_manager(name):
@@ -119,43 +117,6 @@ def test_the_participants_report_says_when_no_class_is_planned():
     assert response.data["firstSession"] is None
 
 
-def test_the_exam_report_lists_upcoming_internal_exams_only():
-    school, client = _school_with_manager("OSK Starosta Egzaminy")
-    enrollment = _enrollment(school, "a", "Egzaminowany")
-    upcoming = timezone.now() + timedelta(days=4)
-    CourseExam.objects.create(
-        enrollment=enrollment,
-        school=school,
-        kind=CourseExamKind.INTERNAL,
-        type=CourseExamType.PRACTICAL,
-        status=CourseExamStatus.SCHEDULED,
-        scheduled_at=upcoming,
-    )
-    CourseExam.objects.create(
-        enrollment=enrollment,
-        school=school,
-        kind=CourseExamKind.STATE,
-        type=CourseExamType.PRACTICAL,
-        status=CourseExamStatus.SCHEDULED,
-        scheduled_at=upcoming,
-    )
-    CourseExam.objects.create(
-        enrollment=enrollment,
-        school=school,
-        kind=CourseExamKind.INTERNAL,
-        type=CourseExamType.THEORY,
-        status=CourseExamStatus.PASSED,
-        scheduled_at=timezone.now() - timedelta(days=3),
-    )
-
-    response = client.get(EXAMS_URL.format(uuid=school.uuid))
-
-    assert response.status_code == 200
-    assert len(response.data["exams"]) == 1
-    assert response.data["exams"][0]["category"] == "B"
-    assert response.data["legalBasis"].startswith("art. 27 ust. 1 pkt 3")
-
-
 def test_the_reports_name_their_layout_version_and_claim_no_compliance():
     school, client = _school_with_manager("OSK Starosta Wzor")
 
@@ -173,83 +134,6 @@ def test_a_school_outsider_gets_nothing():
     response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid))
 
     assert response.status_code == 404
-
-
-def test_the_completed_report_counts_the_deadline_from_the_closing_date():
-    """Art. 27 ust. 1 pkt 4: 14 days from the end of training."""
-    school, client = _school_with_manager("OSK Starosta Zakonczone")
-    recent = _enrollment(school, "closed-recent", "Zamkniety")
-    recent.closed_at = timezone.now() - timedelta(days=2)
-    recent.closure_reason = CourseClosureReason.COMPLETED
-    recent.save(update_fields=["closed_at", "closure_reason"])
-
-    response = client.get(COMPLETED_URL.format(uuid=school.uuid))
-
-    assert response.status_code == 200
-    entry = response.data["participants"][0]
-    assert entry["fullName"].endswith("Zamkniety")
-    assert entry["daysLeft"] == 12
-    assert entry["isOverdue"] is False
-    assert entry["closureReasonLabel"]
-    assert response.data["reportingWindowDays"] == 14
-
-
-def test_a_missed_deadline_stays_on_the_list_and_is_marked():
-    """Hiding a missed obligation would be worse than missing it."""
-    school, client = _school_with_manager("OSK Starosta Po Terminie")
-    overdue = _enrollment(school, "closed-overdue", "Spozniony")
-    overdue.closed_at = timezone.now() - timedelta(days=20)
-    overdue.closure_reason = CourseClosureReason.INTERRUPTED
-    overdue.save(update_fields=["closed_at", "closure_reason"])
-
-    response = client.get(COMPLETED_URL.format(uuid=school.uuid))
-
-    entry = response.data["participants"][0]
-    assert entry["isOverdue"] is True
-    assert entry["daysLeft"] < 0
-
-
-def test_two_courses_closed_the_same_day_agree_on_the_verdict():
-    """QA-WEB-079: the deadline is a day-granularity obligation, so two courses
-    closed on the same calendar day must not disagree on whether it has passed
-    just because one was closed a few minutes earlier than the other."""
-    school, client = _school_with_manager("OSK Starosta Ten Sam Dzien")
-    closed_early = _enrollment(school, "closed-early", "Wczesniejszy")
-    closed_early.closed_at = timezone.now() - timedelta(days=14, minutes=1)
-    closed_early.closure_reason = CourseClosureReason.COMPLETED
-    closed_early.save(update_fields=["closed_at", "closure_reason"])
-    closed_late = _enrollment(school, "closed-late", "Pozniejszy")
-    closed_late.closed_at = timezone.now() - timedelta(days=14) + timedelta(minutes=1)
-    closed_late.closure_reason = CourseClosureReason.COMPLETED
-    closed_late.save(update_fields=["closed_at", "closure_reason"])
-
-    response = client.get(COMPLETED_URL.format(uuid=school.uuid))
-
-    entries = {row["fullName"]: row for row in response.data["participants"]}
-    early_entry = entries["Wczesniejszy"]
-    late_entry = entries["Pozniejszy"]
-
-    # Both deadlines fall on the same calendar day as "now", one a minute
-    # before it and one a minute after: the pre-fix code compared raw
-    # instants and disagreed (`isOverdue` True for the earlier one, False for
-    # the later one) even though `daysLeft` called it 0 for both.
-    assert early_entry["daysLeft"] == 0
-    assert late_entry["daysLeft"] == 0
-    assert early_entry["isOverdue"] is False
-    assert late_entry["isOverdue"] is False
-
-
-def test_the_completed_report_ignores_open_courses_and_old_closures():
-    school, client = _school_with_manager("OSK Starosta Zakres")
-    _enrollment(school, "still-open", "Otwarty")
-    stale = _enrollment(school, "closed-stale", "Dawny")
-    stale.closed_at = timezone.now() - timedelta(days=60)
-    stale.closure_reason = CourseClosureReason.COMPLETED
-    stale.save(update_fields=["closed_at", "closure_reason"])
-
-    response = client.get(COMPLETED_URL.format(uuid=school.uuid))
-
-    assert response.data["participants"] == []
 
 
 def test_the_annual_report_counts_what_the_school_ran_in_one_year():

@@ -195,14 +195,8 @@ export const schoolsApiPaths = {
     membershipAuthorityParticipantsReport: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/authority-reports/participants/',
     ),
-    membershipAuthorityInternalExamReport: routePath(
-        '/api/v1/schools/memberships/{schoolSlug}/authority-reports/internal-exams/',
-    ),
     membershipAuthorityAnnualReport: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/authority-reports/annual/',
-    ),
-    membershipAuthorityCompletedParticipantsReport: routePath(
-        '/api/v1/schools/memberships/{schoolSlug}/authority-reports/completed-participants/',
     ),
     membershipStudentContract: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/contract/',

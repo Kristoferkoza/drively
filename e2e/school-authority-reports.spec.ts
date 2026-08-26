@@ -5,6 +5,12 @@ import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-LEX-04: the school reaches both art. 27 documents from the operations
 // module and can print them. The product generates; the school files.
+//
+// Pkt 3 and pkt 4 reports (internal exam dates, completed participants' data)
+// were removed under QA-PRAWO-001: both provisions are repealed in the
+// current consolidated text, and pkt 4 additionally disclosed a graduate's
+// PESEL, date and place of birth and address to the starosta without a valid
+// legal basis.
 test("the starosta reports render and print", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
 
@@ -14,15 +20,6 @@ test("the starosta reports render and print", async ({ page }) => {
 
   await expect(page.getByText("Zgłoszenia do starosty")).toBeVisible();
   await expect(page.getByText("art. 27 ust. 1 pkt 1")).toBeVisible();
-  await expect(page.getByText("art. 27 ust. 1 pkt 3")).toBeVisible();
-  await expect(page.getByText("art. 27 ust. 1 pkt 4")).toBeVisible();
-
-  // The pkt 4 section is about deadlines, so it has to name one rather than
-  // leaving the school to count days from the closing date.
-  await expect(
-    page.getByRole("heading", { name: "Dane uczestników po zakończeniu kursu" }),
-  ).toBeVisible();
-  await expect(page.getByText(/pozostało \d+ dni|po terminie/).first()).toBeVisible();
   await expect(page.getByText(/układ roboczy/).first()).toBeVisible();
 
   // L26-LEX-03: the annual report, due 31 January for the previous year.

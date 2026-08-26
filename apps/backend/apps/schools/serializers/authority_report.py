@@ -23,40 +23,6 @@ class AuthorityParticipantsReportSerializer(serializers.Serializer):
     participants = AuthorityReportParticipantSerializer(many=True)
 
 
-class AuthorityReportExamSerializer(serializers.Serializer):
-    examUuid = serializers.UUIDField()
-    fullName = serializers.CharField()
-    category = serializers.CharField()
-    type = serializers.CharField()
-    scheduledAt = serializers.DateTimeField(allow_null=True)
-
-
-class AuthorityInternalExamReportSerializer(serializers.Serializer):
-    schoolName = serializers.CharField()
-    generatedAt = serializers.DateTimeField()
-    reportVersion = serializers.CharField()
-    legalBasis = serializers.CharField()
-    exams = AuthorityReportExamSerializer(many=True)
-
-
-class AuthorityCompletedParticipantSerializer(AuthorityReportParticipantSerializer):
-    closedAt = serializers.DateTimeField()
-    closureReasonLabel = serializers.CharField(allow_blank=True)
-    reportingDeadline = serializers.DateTimeField()
-    daysLeft = serializers.IntegerField()
-    isOverdue = serializers.BooleanField()
-
-
-class AuthorityCompletedParticipantsReportSerializer(serializers.Serializer):
-    schoolName = serializers.CharField()
-    generatedAt = serializers.DateTimeField()
-    reportVersion = serializers.CharField()
-    legalBasis = serializers.CharField()
-    reportingWindowDays = serializers.IntegerField()
-    lookbackDays = serializers.IntegerField()
-    participants = AuthorityCompletedParticipantSerializer(many=True)
-
-
 class AuthorityAnnualCategorySerializer(serializers.Serializer):
     category = serializers.CharField()
     startedCount = serializers.IntegerField()

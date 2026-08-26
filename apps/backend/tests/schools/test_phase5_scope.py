@@ -32,8 +32,6 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 PARTICIPANTS_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/participants/"
-INTERNAL_EXAMS_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/internal-exams/"
-COMPLETED_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/completed-participants/"
 ANNUAL_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/annual/"
 INSTALLMENTS_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/installments/"
 DOCUMENTS_URL = "/api/v1/schools/memberships/{uuid}/documents/"
@@ -76,7 +74,7 @@ def test_instructor_cannot_read_the_starosta_reports():
 
     client = _client(instructor.user)
 
-    for url in (PARTICIPANTS_URL, INTERNAL_EXAMS_URL, COMPLETED_URL, ANNUAL_URL):
+    for url in (PARTICIPANTS_URL, ANNUAL_URL):
         response = client.get(url.format(uuid=school.uuid))
         assert response.status_code == 403, url
 

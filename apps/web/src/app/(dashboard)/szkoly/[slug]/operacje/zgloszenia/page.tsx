@@ -16,7 +16,6 @@ import {
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
-import { formatDaysPl } from '@/utils/pluralizePl';
 
 import {
     getSchoolAccessOrForbidden,
@@ -27,21 +26,17 @@ import { canAccessStudentOperations } from '../../shared/lib/schoolAreaNavigatio
 import { AuthorityReportPrintButton } from './AuthorityReportPrintButton';
 import {
     annualCategoryColumns,
-    completedParticipantColumns,
-    internalExamColumns,
     participantColumns,
 } from './authority-report-columns';
 import { AUTHORITY_REPORT_PRINT_STYLES } from './authority-report-print-styles';
 import {
     rawAuthorityAnnualReportSchema,
-    rawAuthorityCompletedParticipantsReportSchema,
-    rawAuthorityInternalExamReportSchema,
     rawAuthorityParticipantsReportSchema,
 } from './authority-report-schemas';
 
 export const metadata = privatePageMetadata(
     'Zgłoszenia do starosty',
-    'Dokumenty wymagane art. 27 ustawy: lista uczestników z terminem pierwszych zajęć oraz terminy egzaminów wewnętrznych.',
+    'Dokumenty wymagane art. 27 ustawy: lista uczestników z terminem pierwszych zajęć oraz roczne sprawozdanie o przeprowadzonych kursach.',
 );
 
 const SchoolAuthorityReportsPage = async ({
@@ -62,7 +57,7 @@ const SchoolAuthorityReportsPage = async ({
         );
     }
 
-    // The four endpoints below gate at `students:manage`, not at the
+    // The two endpoints below gate at `students:manage`, not at the
     // `students:view` this page requires, because art. 27 obliges the manager
     // and the reports carry the whole roster. Asking the same question here is
     // what turns their 403 into a sentence: the fetch layer nulls a 403, and the
@@ -76,26 +71,12 @@ const SchoolAuthorityReportsPage = async ({
         );
     }
 
-    const [participants, exams, completed, annual] = await Promise.all([
+    const [participants, annual] = await Promise.all([
         query(
             schoolsApiPaths.membershipAuthorityParticipantsReport.format({
                 schoolSlug: slug,
             }),
             rawAuthorityParticipantsReportSchema,
-            { nullableStatuses: [401, 403, 404] },
-        ),
-        query(
-            schoolsApiPaths.membershipAuthorityInternalExamReport.format({
-                schoolSlug: slug,
-            }),
-            rawAuthorityInternalExamReportSchema,
-            { nullableStatuses: [401, 403, 404] },
-        ),
-        query(
-            schoolsApiPaths.membershipAuthorityCompletedParticipantsReport.format(
-                { schoolSlug: slug },
-            ),
-            rawAuthorityCompletedParticipantsReportSchema,
             { nullableStatuses: [401, 403, 404] },
         ),
         query(
@@ -106,7 +87,7 @@ const SchoolAuthorityReportsPage = async ({
             { nullableStatuses: [401, 403, 404] },
         ),
     ]);
-    if (!participants || !exams || !completed || !annual) notFound();
+    if (!participants || !annual) notFound();
 
     return (
         <div className="space-y-6" data-authority-report-document>
@@ -183,79 +164,6 @@ const SchoolAuthorityReportsPage = async ({
 
                     <p className="text-muted-foreground text-xs">
                         {participants.reportVersion}
-                    </p>
-                </CardContent>
-            </Card>
-
-            <Card data-authority-report-root>
-                <CardHeader>
-                    <CardTitle as="h3">
-                        Terminy egzaminów wewnętrznych
-                    </CardTitle>
-                    <CardDescription className="text-xs">
-                        {exams.legalBasis} · zgłoszenie składa się na trzy dni
-                        przed egzaminem
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    {exams.exams.length === 0 ? (
-                        <EmptyState
-                            icon={FileText}
-                            title="Brak zaplanowanych egzaminów wewnętrznych"
-                            description="Zgłoszenie obejmuje egzaminy z ustalonym terminem."
-                            variant="inline"
-                            titleAs="p"
-                        />
-                    ) : (
-                        <StaticTable
-                            data={exams.exams}
-                            columns={internalExamColumns}
-                            caption="Egzaminy wewnętrzne zgłaszane staroście"
-                            getRowKey={(exam) => exam.examUuid}
-                            classNames={{ table: 'tabular-nums' }}
-                        />
-                    )}
-
-                    <p className="text-muted-foreground text-xs">
-                        {exams.reportVersion}
-                    </p>
-                </CardContent>
-            </Card>
-
-            <Card data-authority-report-root>
-                <CardHeader>
-                    <CardTitle as="h3">
-                        Dane uczestników po zakończeniu kursu
-                    </CardTitle>
-                    <CardDescription className="text-xs">
-                        {completed.legalBasis} · zgłoszenie składa się w{' '}
-                        {formatDaysPl(completed.reportingWindowDays)} od
-                        zakończenia lub przerwania szkolenia
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    {completed.participants.length === 0 ? (
-                        <EmptyState
-                            icon={FileText}
-                            title="Brak kursów zakończonych w ostatnich dniach"
-                            description={`Zestawienie obejmuje kursy zamknięte w ciągu ostatnich ${completed.lookbackDays} dni.`}
-                            variant="inline"
-                            titleAs="p"
-                        />
-                    ) : (
-                        <StaticTable
-                            data={completed.participants}
-                            columns={completedParticipantColumns}
-                            caption="Uczestnicy zakończonych kursów zgłaszani staroście"
-                            getRowKey={(participant) =>
-                                participant.enrollmentUuid
-                            }
-                            classNames={{ table: 'tabular-nums' }}
-                        />
-                    )}
-
-                    <p className="text-muted-foreground text-xs">
-                        {completed.reportVersion}
                     </p>
                 </CardContent>
             </Card>

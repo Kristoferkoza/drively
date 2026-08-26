@@ -20,8 +20,6 @@ from ..api.announcements import (
 )
 from ..api.authority_report import (
     SchoolAuthorityAnnualReportView,
-    SchoolAuthorityCompletedParticipantsReportView,
-    SchoolAuthorityInternalExamReportView,
     SchoolAuthorityParticipantsReportView,
 )
 from ..api.branches import (
@@ -401,19 +399,9 @@ urlpatterns = [
         name="school-authority-report-participants",
     ),
     path(
-        "memberships/<slug:school_uuid>/authority-reports/internal-exams/",
-        SchoolAuthorityInternalExamReportView.as_view(),
-        name="school-authority-report-internal-exams",
-    ),
-    path(
         "memberships/<slug:school_uuid>/authority-reports/annual/",
         SchoolAuthorityAnnualReportView.as_view(),
         name="school-authority-report-annual",
-    ),
-    path(
-        "memberships/<slug:school_uuid>/authority-reports/completed-participants/",
-        SchoolAuthorityCompletedParticipantsReportView.as_view(),
-        name="school-authority-report-completed-participants",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/contract/",
