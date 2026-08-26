@@ -1,7 +1,9 @@
 import {
     DOCUMENT_STATUS,
     outstandingDocuments,
+    readinessBadgeLabel,
     type CourseDocument,
+    type CourseReadiness,
 } from './readiness';
 
 const document = (overrides: Partial<CourseDocument>): CourseDocument =>
@@ -17,6 +19,18 @@ const document = (overrides: Partial<CourseDocument>): CourseDocument =>
         verifiedAt: null,
         ...overrides,
     }) as CourseDocument;
+
+const readiness = (overrides: Partial<CourseReadiness>): CourseReadiness =>
+    ({
+        status: 'IN_PROGRESS',
+        badgeLabel: 'W trakcie',
+        theoryExamReady: false,
+        practicalExamReady: false,
+        pkkNumber: '',
+        items: [],
+        documents: [],
+        ...overrides,
+    }) as CourseReadiness;
 
 describe('document statuses', () => {
     it('separates "we are looking at it" from "we are waiting for you"', () => {
@@ -67,5 +81,63 @@ describe('outstandingDocuments', () => {
         ]);
 
         expect(outstanding).toEqual([]);
+    });
+});
+
+describe('readinessBadgeLabel', () => {
+    it('renames the missing-documents badge once nothing is left for the learner', () => {
+        // Every document is PENDING: `documents_ready` is still false because
+        // none is ACCEPTED yet, but `outstandingDocuments` is empty because
+        // PENDING is not actionable. The raw "Brakuje dokumentów" label would
+        // contradict the same screen's "nic Cię nie blokuje" caption here.
+        const label = readinessBadgeLabel(
+            readiness({
+                status: 'MISSING_DOCUMENTS',
+                badgeLabel: 'Brakuje dokumentów',
+                documents: [
+                    document({ uuid: 'pkk', status: 'PENDING' }),
+                    document({ uuid: 'medical', status: 'PENDING' }),
+                ],
+            }),
+        );
+
+        expect(label).toBe('Dokumenty w weryfikacji');
+    });
+
+    it('keeps the backend label while a document still needs the learner', () => {
+        const label = readinessBadgeLabel(
+            readiness({
+                status: 'MISSING_DOCUMENTS',
+                badgeLabel: 'Brakuje dokumentów',
+                documents: [
+                    document({ uuid: 'pkk', status: 'MISSING' }),
+                    document({ uuid: 'medical', status: 'PENDING' }),
+                ],
+            }),
+        );
+
+        expect(label).toBe('Brakuje dokumentów');
+    });
+
+    it('passes every other status through unchanged', () => {
+        expect(
+            readinessBadgeLabel(
+                readiness({
+                    status: 'READY_FOR_PRACTICAL_EXAM',
+                    badgeLabel: 'Gotowy do egzaminu',
+                    documents: [document({ uuid: 'pkk', status: 'ACCEPTED' })],
+                }),
+            ),
+        ).toBe('Gotowy do egzaminu');
+
+        expect(
+            readinessBadgeLabel(
+                readiness({
+                    status: 'MISSING_LESSONS',
+                    badgeLabel: 'Brakuje jazd',
+                    documents: [document({ uuid: 'pkk', status: 'ACCEPTED' })],
+                }),
+            ),
+        ).toBe('Brakuje jazd');
     });
 });

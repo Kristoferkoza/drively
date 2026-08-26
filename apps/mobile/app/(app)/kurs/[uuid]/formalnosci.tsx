@@ -24,6 +24,7 @@ import {
     DOCUMENT_STATUS,
     fetchCourseReadiness,
     outstandingDocuments,
+    readinessBadgeLabel,
     type CourseDocument,
     type CourseReadinessItem,
 } from '@/features/courses/readiness';
@@ -72,8 +73,15 @@ export default function CourseFormalitiesScreen() {
                 {readiness && (
                     <View className="gap-6">
                         <Card className="gap-2">
-                            <View className="flex-row items-center justify-between gap-2">
-                                <Text weight="bold">Gotowość do egzaminu</Text>
+                            {/* Same wrap-safe row as DocumentCard below: the
+                                badge drops to its own line at 320 dp instead
+                                of clipping, which matters more now that the
+                                pending-review label runs longer than the raw
+                                backend text. */}
+                            <View className="flex-row flex-wrap items-center gap-2">
+                                <Text weight="bold" className="flex-1">
+                                    Gotowość do egzaminu
+                                </Text>
                                 <Badge
                                     variant={
                                         readiness.practicalExamReady
@@ -81,7 +89,7 @@ export default function CourseFormalitiesScreen() {
                                             : 'pending'
                                     }
                                 >
-                                    {readiness.badgeLabel}
+                                    {readinessBadgeLabel(readiness)}
                                 </Badge>
                             </View>
                             <Text className="text-sm text-muted-foreground">

@@ -96,3 +96,27 @@ export function outstandingDocuments(
             document.required && DOCUMENT_STATUS[document.status].actionable,
     );
 }
+
+/**
+ * The exam-readiness badge text, corrected for the one state where the raw
+ * backend label reads like homework the learner has not done.
+ *
+ * `status` reaches `MISSING_DOCUMENTS` whenever a required document is not
+ * yet `ACCEPTED`, which is also true while every document sits in `PENDING`
+ * review with nothing left for the learner to send: the same screen's own
+ * caption ("nic Cię nie blokuje") reads `actionable` instead, and disagrees
+ * with the badge for exactly that state. This keeps the backend's compound
+ * exam-readiness status untouched (it also covers lesson hours and internal
+ * exams, and the office still filters courses by it) and only renames the
+ * one document sub-case where "brakuje" ("missing") is the wrong word for
+ * "submitted, awaiting review".
+ */
+export function readinessBadgeLabel(readiness: CourseReadiness): string {
+    if (readiness.status !== 'MISSING_DOCUMENTS') return readiness.badgeLabel;
+
+    const learnerOwesADocument =
+        outstandingDocuments(readiness.documents).length > 0;
+    return learnerOwesADocument
+        ? readiness.badgeLabel
+        : 'Dokumenty w weryfikacji';
+}
