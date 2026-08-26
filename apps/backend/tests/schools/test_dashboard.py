@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from apps.common.day_bounds import get_local_day_bounds
 from apps.schools.models import (
+    Branch,
     CourseEnrollment,
     CoursePayment,
     DrivingLesson,
@@ -22,6 +23,7 @@ from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
+    OFFICE_WORK_PERMISSIONS,
 )
 from apps.users.models import UserNotification, UserNotificationPreferences
 from tests.helpers.api import authenticated_client
@@ -649,6 +651,154 @@ def test_school_dashboard_returns_students_without_first_lesson():
     assert item["courseLabel"] == "Kurs standardowy"
     assert item["assignedInstructorName"] == "Adam Instruktor"
     assert item["daysSinceInstructorAssigned"] == 4
+
+
+def test_students_without_first_lesson_hides_other_branch_for_branch_scoped_office():
+    # QA-SEC-011: an office member scoped to one branch must not see contact
+    # data for students assigned to instructors from the school's other
+    # branches, while their own branch stays visible.
+    office_worker = create_user("first-lesson-office@example.com")
+    own_branch_instructor = create_user(
+        "first-lesson-own-branch-instructor@example.com",
+        first_name="Ewa",
+        last_name="Zachodnia",
+    )
+    other_branch_instructor = create_user(
+        "first-lesson-other-branch-instructor@example.com",
+        first_name="Piotr",
+        last_name="Wschodni",
+    )
+    own_branch_student = create_user(
+        "first-lesson-own-branch-student@example.com",
+        first_name="Kasia",
+        last_name="Swoja",
+        phone="+48 511 000 111",
+    )
+    other_branch_student = create_user(
+        "first-lesson-other-branch-student@example.com",
+        first_name="Tomasz",
+        last_name="Obcy",
+        phone="+48 511 999 222",
+    )
+    school = create_school("OSK Oddziały Pierwsze Jazdy")
+    own_branch = Branch.objects.create(school=school, name="Zachodni")
+    other_branch = Branch.objects.create(school=school, name="Wschodni")
+    own_branch_instructor_membership = create_membership(
+        own_branch_instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    other_branch_instructor_membership = create_membership(
+        other_branch_instructor,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    office_membership = create_membership(
+        office_worker,
+        school,
+        OFFICE_WORK_PERMISSIONS,
+        all_branches=False,
+    )
+    office_membership.branches.set([own_branch])
+    assigned_at = timezone.now() - timedelta(days=4)
+    own_branch_enrollment = CourseEnrollment.objects.create(
+        user=own_branch_student,
+        school=school,
+        branch=own_branch,
+        category="B",
+        course_label="Kurs standardowy",
+        status="ACTIVE",
+        assigned_instructor=own_branch_instructor_membership,
+        assigned_instructor_at=assigned_at,
+        started_at=timezone.localdate() - timedelta(days=6),
+    )
+    CourseEnrollment.objects.create(
+        user=other_branch_student,
+        school=school,
+        branch=other_branch,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=other_branch_instructor_membership,
+        assigned_instructor_at=assigned_at,
+        started_at=timezone.localdate() - timedelta(days=6),
+    )
+
+    client = authenticated_client(office_worker)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert response.data["studentsWithoutFirstLessonCount"] == 1
+    assert len(response.data["studentsWithoutFirstLesson"]) == 1
+    item = response.data["studentsWithoutFirstLesson"][0]
+    assert item["uuid"] == str(own_branch_enrollment.uuid)
+    assert item["fullName"] == "Kasia Swoja"
+    assert item["phoneNumber"] == "+48 511 000 111"
+
+
+def test_students_without_first_lesson_stays_school_wide_for_all_branches_office():
+    # Regression guard: an office member without branch scoping (the common
+    # single-branch school) must keep seeing the whole school, matching the
+    # behaviour ``get_students_waiting_for_instructor`` already had.
+    office_worker = create_user("first-lesson-all-branches-office@example.com")
+    instructor_a = create_user(
+        "first-lesson-all-branches-instructor-a@example.com",
+        first_name="Ala",
+        last_name="Jedna",
+    )
+    instructor_b = create_user(
+        "first-lesson-all-branches-instructor-b@example.com",
+        first_name="Bartek",
+        last_name="Dwa",
+    )
+    student_a = create_user("first-lesson-all-branches-student-a@example.com")
+    student_b = create_user("first-lesson-all-branches-student-b@example.com")
+    school = create_school("OSK Cała Szkoła Pierwsze Jazdy")
+    branch_a = Branch.objects.create(school=school, name="Oddział A")
+    branch_b = Branch.objects.create(school=school, name="Oddział B")
+    instructor_a_membership = create_membership(
+        instructor_a,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    instructor_b_membership = create_membership(
+        instructor_b,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_membership(office_worker, school, OFFICE_WORK_PERMISSIONS, all_branches=True)
+    assigned_at = timezone.now() - timedelta(days=4)
+    CourseEnrollment.objects.create(
+        user=student_a,
+        school=school,
+        branch=branch_a,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=instructor_a_membership,
+        assigned_instructor_at=assigned_at,
+        started_at=timezone.localdate() - timedelta(days=6),
+    )
+    CourseEnrollment.objects.create(
+        user=student_b,
+        school=school,
+        branch=branch_b,
+        category="B",
+        status="ACTIVE",
+        assigned_instructor=instructor_b_membership,
+        assigned_instructor_at=assigned_at,
+        started_at=timezone.localdate() - timedelta(days=6),
+    )
+
+    client = authenticated_client(office_worker)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
+    assert response.data["studentsWithoutFirstLessonCount"] == 2
 
 
 def test_school_dashboard_returns_pending_instructor_proposals():

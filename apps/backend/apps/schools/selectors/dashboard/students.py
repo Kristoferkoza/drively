@@ -69,6 +69,11 @@ def get_students_waiting_for_instructor_count(membership):
 
 
 def get_enrollments_without_first_lesson(membership):
+    # QA-SEC-011: this used to filter only by school, so an office member
+    # scoped to one branch saw contact data for students assigned to
+    # instructors from the school's other branches. ``apply_student_scope`` is
+    # the same narrowing ``get_students_waiting_for_instructor`` in this
+    # module already applies.
     if not (
         has_capability(membership, "students:view")
         and has_capability(membership, "lessons:view")
@@ -76,12 +81,15 @@ def get_enrollments_without_first_lesson(membership):
     ):
         return CourseEnrollment.objects.none()
 
-    return CourseEnrollment.objects.filter(
-        school=membership.school,
-        status=CourseEnrollmentStatus.ACTIVE,
-        assigned_instructor__isnull=False,
-        last_lesson_at__isnull=True,
-        next_lesson_at__isnull=True,
+    return apply_student_scope(
+        CourseEnrollment.objects.filter(
+            school=membership.school,
+            status=CourseEnrollmentStatus.ACTIVE,
+            assigned_instructor__isnull=False,
+            last_lesson_at__isnull=True,
+            next_lesson_at__isnull=True,
+        ),
+        membership,
     )
 
 
