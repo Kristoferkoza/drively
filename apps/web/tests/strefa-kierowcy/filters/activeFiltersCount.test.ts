@@ -15,7 +15,6 @@ const emptyValues: DriverZoneFilterValues = {
     typMaterialu: '',
     tematNauki: '',
     etapKursu: '',
-    typCeny: '',
     poziomMaterialu: '',
     czasMaterialu: '',
     statusAutora: '',

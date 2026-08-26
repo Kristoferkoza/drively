@@ -2,7 +2,6 @@ import {
     AlertTriangle,
     CalendarClock,
     CalendarDays,
-    CircleDollarSign,
     Eye,
     FileCheck2,
     Gauge,
@@ -16,7 +15,6 @@ import { formatDate } from '@/lib/formatters/date';
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { DriverZonePost } from '../../lib/schemas';
-import { getDriverZoneMaterialPriceSummary } from '../../lib/utils';
 import { DriverZoneDetailInfoItem } from './DriverZoneDetailInfoItem';
 
 interface DriverZonePostMetaGridProps {
@@ -27,7 +25,6 @@ export const DriverZonePostMetaGrid = ({
     post,
 }: DriverZonePostMetaGridProps) => {
     const displayAuthor = post.organizationName || post.authorName;
-    const priceSummary = getDriverZoneMaterialPriceSummary(post);
 
     return (
         <div className="text-muted-foreground grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-3">
@@ -97,12 +94,6 @@ export const DriverZonePostMetaGrid = ({
                         {post.estimatedLearningMinutes} min
                     </DriverZoneDetailInfoItem>
                 )}
-
-            {post.kind === 'EDUCATIONAL_MATERIAL' && priceSummary && (
-                <DriverZoneDetailInfoItem icon={CircleDollarSign}>
-                    {priceSummary}
-                </DriverZoneDetailInfoItem>
-            )}
         </div>
     );
 };

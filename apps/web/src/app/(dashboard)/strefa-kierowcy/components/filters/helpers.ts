@@ -17,7 +17,6 @@ export const getActiveSheetFiltersCount = (
             values.miasto,
             values.tematNauki,
             values.etapKursu,
-            values.typCeny,
             values.poziomMaterialu,
             values.czasMaterialu,
             values.statusAutora,

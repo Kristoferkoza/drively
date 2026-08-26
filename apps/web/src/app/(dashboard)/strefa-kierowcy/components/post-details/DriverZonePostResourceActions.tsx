@@ -9,7 +9,6 @@ import { getCurrentUserOptional } from '@/server/auth/user';
 
 import type { DriverZonePost } from '../../lib/schemas';
 import { CompletedMaterialButton } from '../CompletedMaterialButton';
-import { DriverZoneMaterialCheckoutButton } from '../DriverZoneMaterialCheckoutButton';
 import { SavedMaterialButton } from '../SavedMaterialButton';
 import { DriverZoneResourceActionLink } from './DriverZoneResourceActionLink';
 
@@ -44,34 +43,18 @@ export const DriverZonePostResourceActions = async ({
                 </>
             )}
 
-            {viewer && post.requiresPayment && (
-                <DriverZoneMaterialCheckoutButton
-                    postUuid={post.uuid}
-                    hasAccess={post.hasAccess}
-                    priceAmount={post.priceAmount}
-                    priceCurrency={post.priceCurrency}
+            {!viewer && post.kind === 'EDUCATIONAL_MATERIAL' && (
+                <Button
+                    asChild
+                    variant="ghost"
+                    size="sm"
                     className="w-full sm:w-auto"
-                />
+                >
+                    <Link href={createNextPathHref('/logowanie', detailsHref)}>
+                        Zaloguj się, aby zapisać
+                    </Link>
+                </Button>
             )}
-
-            {!viewer &&
-                (post.kind === 'EDUCATIONAL_MATERIAL' ||
-                    post.requiresPayment) && (
-                    <Button
-                        asChild
-                        variant="ghost"
-                        size="sm"
-                        className="w-full sm:w-auto"
-                    >
-                        <Link
-                            href={createNextPathHref('/logowanie', detailsHref)}
-                        >
-                            {post.requiresPayment
-                                ? 'Zaloguj się, aby kupić'
-                                : 'Zaloguj się, aby zapisać'}
-                        </Link>
-                    </Button>
-                )}
 
             {post.contactEmail && (
                 <DriverZoneResourceActionLink

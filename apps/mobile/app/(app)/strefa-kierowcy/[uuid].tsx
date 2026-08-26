@@ -2,7 +2,6 @@ import { Linking, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { Lock } from 'lucide-react-native';
 
 import {
     Badge,
@@ -15,21 +14,19 @@ import {
 } from '@/components/ui';
 import { SaveMaterialButton } from '@/features/driverZone/SaveMaterialButton';
 import { fetchDriverZonePost } from '@/features/driverZone/api';
-import { isLockedMaterial, isSavable } from '@/features/driverZone/postMeta';
+import { isSavable } from '@/features/driverZone/postMeta';
 import { formatDate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
-import { useThemeColors } from '@/theme/useThemeColors';
 
 /**
  * One article, read start to finish (L26-MOB-E01).
  *
- * Reading only: saving, rating and reporting stay off this screen for now, and
- * buying stays on the desktop. What the screen does owe the reader is the truth
- * about which of those it is showing, hence the locked-material notice below.
+ * Reading only: saving, rating and reporting stay off this screen for now.
+ * Buying material is gone from the web panel too (QA-FIN-005 slice 1/3), so
+ * there is no purchase notice to show here either.
  */
 export default function DriverZonePostScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
-    const colors = useThemeColors();
 
     const post = useQuery({
         queryKey: ['driver-zone-post', uuid],
@@ -102,33 +99,6 @@ export default function DriverZonePostScreen() {
                                 </Text>
                             ))}
                         </View>
-
-                        {/*
-                         * The backend already swapped the body for the excerpt,
-                         * so without this the reader sees two sentences and no
-                         * reason why. Buying happens in the panel: mobile has no
-                         * checkout for driver-zone materials, and a button that
-                         * cannot finish the job is worse than a sentence saying
-                         * where it can.
-                         */}
-                        {isLockedMaterial(data) && (
-                            <Card className="gap-2">
-                                <View className="flex-row items-center gap-2">
-                                    <Lock
-                                        size={16}
-                                        color={colors['muted-foreground']}
-                                    />
-                                    <Text weight="bold" className="text-sm">
-                                        Materiał płatny
-                                    </Text>
-                                </View>
-                                <Text className="text-sm text-muted-foreground">
-                                    Powyżej jest tylko zapowiedź. Pełną treść
-                                    otworzysz po wykupieniu dostępu w panelu na
-                                    komputerze.
-                                </Text>
-                            </Card>
-                        )}
 
                         {isSavable(data) && (
                             <SaveMaterialButton

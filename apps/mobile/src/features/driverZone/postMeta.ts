@@ -31,21 +31,6 @@ export function describePostMeta(post: DriverZonePost): string {
 const join = (parts: string[]) => parts.filter(Boolean).join(' · ');
 
 /**
- * Whether the body on screen is the article or only its teaser.
- *
- * `requiresPayment` alone does not mean locked: the backend computes it from
- * the price and the Drively intermediation flag, and answers `hasAccess: true`
- * for a reader who bought it or holds premium. Reading only the first flag would
- * put a "materiał płatny" notice under content the reader already paid for.
- */
-export function isLockedMaterial(post: {
-    requiresPayment: boolean;
-    hasAccess: boolean;
-}): boolean {
-    return post.requiresPayment && !post.hasAccess;
-}
-
-/**
  * Whether this entry can go on the reader's own list.
  *
  * The backend scopes `posts/<uuid>/saved-material/` to educational materials and

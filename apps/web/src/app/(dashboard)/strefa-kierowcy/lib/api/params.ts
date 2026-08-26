@@ -17,7 +17,6 @@ export type DriverZonePostsParams = DriverZonePaginationParams & {
     materialType?: string;
     learningCategory?: string;
     courseStage?: string;
-    priceType?: string;
     materialDifficultyLevel?: string;
     materialDurationRange?: string;
     authorVerificationStatus?: string;
@@ -41,7 +40,6 @@ export const buildDriverZonePostsParams = ({
     materialType,
     learningCategory,
     courseStage,
-    priceType,
     materialDifficultyLevel,
     materialDurationRange,
     authorVerificationStatus,
@@ -67,7 +65,6 @@ export const buildDriverZonePostsParams = ({
     materialType,
     learningCategory,
     courseStage,
-    priceType,
     materialDifficultyLevel,
     materialDurationRange,
     authorVerificationStatus,

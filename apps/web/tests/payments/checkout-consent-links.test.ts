@@ -13,11 +13,7 @@ import { legalRoutes } from '@/lib/routes';
  * their account. Asserting the shape rather than the copy means the sentence can
  * be reworded without the link quietly falling out of it.
  */
-const SOURCE_TYPES = [
-    undefined,
-    'driver_zone_material',
-    'school_service',
-] as const;
+const SOURCE_TYPES = [undefined, 'school_service'] as const;
 
 const linkSegments = (sourceType: (typeof SOURCE_TYPES)[number]) =>
     getConsentSegments(sourceType).filter(

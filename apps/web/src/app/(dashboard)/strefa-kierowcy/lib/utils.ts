@@ -1,5 +1,3 @@
-export { getDriverZoneMaterialPriceSummary } from './utils/prices';
-
 export type { DriverZoneSectionDefinition } from './utils/definitions';
 
 export {

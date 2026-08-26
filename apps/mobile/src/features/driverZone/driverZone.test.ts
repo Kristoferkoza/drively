@@ -3,7 +3,7 @@ import {
     driverZonePostSchema,
     type DriverZonePost,
 } from './api';
-import { describePostMeta, isLockedMaterial } from './postMeta';
+import { describePostMeta } from './postMeta';
 
 // Trimmed from a live GET /api/v1/driver-zone/posts/?kind=LEGAL_UPDATE answer.
 // The real one carries 102 fields per entry; the ones below are the subset this
@@ -117,28 +117,5 @@ describe('describePostMeta', () => {
         });
 
         expect(describePostMeta(material)).toBe('Artykuł');
-    });
-});
-
-describe('isLockedMaterial', () => {
-    it('is locked only when payment is required and access is missing', () => {
-        expect(
-            isLockedMaterial({ requiresPayment: true, hasAccess: false }),
-        ).toBe(true);
-    });
-
-    it('is not locked for a reader who already has access', () => {
-        // The backend answers hasAccess: true for a bought material and for a
-        // premium reader. Reading requiresPayment alone would put a "materiał
-        // płatny, kup w panelu" notice under content they paid for.
-        expect(
-            isLockedMaterial({ requiresPayment: true, hasAccess: true }),
-        ).toBe(false);
-    });
-
-    it('is not locked for a free entry', () => {
-        expect(
-            isLockedMaterial({ requiresPayment: false, hasAccess: true }),
-        ).toBe(false);
     });
 });

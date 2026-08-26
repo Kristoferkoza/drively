@@ -1,5 +1,4 @@
-export type PaymentCheckoutSourceType =
-    'driver_zone_material' | 'school_service';
+export type PaymentCheckoutSourceType = 'school_service';
 
 export interface PaymentSchoolServiceCheckoutItem {
     serviceUuid: string;

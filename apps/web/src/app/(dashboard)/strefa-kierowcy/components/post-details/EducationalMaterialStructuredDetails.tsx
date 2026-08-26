@@ -1,7 +1,6 @@
 import {
     BadgeCheck,
     BookOpenCheck,
-    CircleDollarSign,
     Gauge,
     GraduationCap,
     Route,
@@ -11,7 +10,6 @@ import {
 } from 'lucide-react';
 
 import type { DriverZonePost } from '../../lib/schemas';
-import { getDriverZoneMaterialPriceSummary } from '../../lib/utils';
 import { DriverZoneDetailInfoItem } from './DriverZoneDetailInfoItem';
 
 interface EducationalMaterialStructuredDetailsProps {
@@ -23,7 +21,6 @@ export const EducationalMaterialStructuredDetails = ({
 }: EducationalMaterialStructuredDetailsProps) => {
     if (post.kind !== 'EDUCATIONAL_MATERIAL') return null;
 
-    const priceSummary = getDriverZoneMaterialPriceSummary(post);
     const learningDetails = [
         post.materialTypeLabel,
         post.learningCategoryLabel,
@@ -45,7 +42,6 @@ export const EducationalMaterialStructuredDetails = ({
 
     if (
         learningDetails.length === 0 &&
-        !priceSummary &&
         !post.learningGoal &&
         !post.practiceTasks &&
         !post.recommendedAfterProblem &&
@@ -56,7 +52,7 @@ export const EducationalMaterialStructuredDetails = ({
 
     return (
         <div className="grid gap-4 md:grid-cols-2">
-            {(learningDetails.length > 0 || priceSummary) && (
+            {learningDetails.length > 0 && (
                 <div className="bg-muted/40 space-y-3 rounded-md border p-4">
                     <h2 className="text-base font-bold">Szczegóły materiału</h2>
                     <div className="text-muted-foreground space-y-3 text-sm">
@@ -87,12 +83,6 @@ export const EducationalMaterialStructuredDetails = ({
                         {post.estimatedLearningMinutes && (
                             <DriverZoneDetailInfoItem icon={TimerReset}>
                                 {post.estimatedLearningMinutes} min
-                            </DriverZoneDetailInfoItem>
-                        )}
-
-                        {priceSummary && (
-                            <DriverZoneDetailInfoItem icon={CircleDollarSign}>
-                                {priceSummary}
                             </DriverZoneDetailInfoItem>
                         )}
                     </div>

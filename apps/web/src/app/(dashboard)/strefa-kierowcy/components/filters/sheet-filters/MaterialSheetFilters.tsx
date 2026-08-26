@@ -57,14 +57,6 @@ const MaterialSheetFilters = ({
             />
 
             <DriverZoneFilterSelect
-                label="Dostępność"
-                placeholder="Dostępność"
-                options={filterOptions.priceTypes}
-                value={values.typCeny}
-                onValueChange={actions.onPriceTypeChange}
-            />
-
-            <DriverZoneFilterSelect
                 label="Poziom materiału"
                 placeholder="Poziom"
                 options={filterOptions.materialDifficultyLevels}

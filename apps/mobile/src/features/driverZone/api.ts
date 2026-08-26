@@ -53,14 +53,6 @@ const driverZonePostDetailSchema = driverZonePostSchema.extend({
     sourceLabel: z.string().default(''),
     sourceUrl: z.string().default(''),
     contentLastReviewedAt: z.string().nullable().default(null),
-    /**
-     * A paid material without access comes back with `content` replaced by the
-     * excerpt (DriverZonePaidContentMixin.get_content). Read both flags so the
-     * screen can say that is what happened: rendering the stub as the article
-     * would tell the reader the material is two sentences long.
-     */
-    requiresPayment: z.boolean().default(false),
-    hasAccess: z.boolean().default(true),
 });
 
 type DriverZonePostDetail = z.infer<typeof driverZonePostDetailSchema>;

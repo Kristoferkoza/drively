@@ -12,12 +12,6 @@ const SUBSCRIPTION_CHECKOUT_CONSENTS = [
     'SUBSCRIPTION_RENEWAL',
 ] as const;
 
-const MATERIAL_CHECKOUT_CONSENTS = [
-    'TERMS_AND_CONDITIONS',
-    'REFUND_POLICY',
-    'DIGITAL_CONTENT_ACCESS',
-] as const;
-
 const SCHOOL_SERVICE_CHECKOUT_CONSENTS = [
     'TERMS_AND_CONDITIONS',
     'REFUND_POLICY',
@@ -49,9 +43,6 @@ export const getCheckoutPayload = ({
 };
 
 export const getCheckoutConsents = (sourceType?: PaymentCheckoutSourceType) => {
-    if (sourceType === 'driver_zone_material')
-        return MATERIAL_CHECKOUT_CONSENTS;
-
     if (sourceType === 'school_service')
         return SCHOOL_SERVICE_CHECKOUT_CONSENTS;
 
@@ -80,16 +71,6 @@ const REFUNDS: ConsentSegment = {
 export const getConsentSegments = (
     sourceType?: PaymentCheckoutSourceType,
 ): ConsentSegment[] => {
-    if (sourceType === 'driver_zone_material') {
-        return [
-            'Akceptuję ',
-            TERMS,
-            ', ',
-            REFUNDS,
-            ' i rozpoczęcie świadczenia dostępu cyfrowego. Wiem, że po rozpoczęciu dostępu do materiału zwrot nie jest standardowym procesem.',
-        ];
-    }
-
     if (sourceType === 'school_service') {
         return [
             'Akceptuję ',

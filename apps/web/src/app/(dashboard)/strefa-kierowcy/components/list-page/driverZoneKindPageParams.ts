@@ -10,7 +10,6 @@ export interface DriverZoneListSearchParams {
     typMaterialu: string;
     tematNauki: string;
     etapKursu: string;
-    typCeny: string;
     poziomMaterialu: string;
     czasMaterialu: string;
     statusAutora: string;
@@ -34,7 +33,6 @@ export const hasActiveDriverZoneListFilters = ({
     typMaterialu,
     tematNauki,
     etapKursu,
-    typCeny,
     poziomMaterialu,
     czasMaterialu,
     statusAutora,
@@ -55,7 +53,6 @@ export const hasActiveDriverZoneListFilters = ({
         typMaterialu ||
         tematNauki ||
         etapKursu ||
-        typCeny ||
         poziomMaterialu ||
         czasMaterialu ||
         statusAutora ||
@@ -80,7 +77,6 @@ export const buildDriverZoneListRequestParams = (
         typMaterialu,
         tematNauki,
         etapKursu,
-        typCeny,
         poziomMaterialu,
         czasMaterialu,
         statusAutora,
@@ -104,7 +100,6 @@ export const buildDriverZoneListRequestParams = (
     materialType: typMaterialu,
     learningCategory: tematNauki,
     courseStage: etapKursu,
-    priceType: typCeny,
     materialDifficultyLevel: poziomMaterialu,
     materialDurationRange: czasMaterialu,
     authorVerificationStatus: statusAutora,

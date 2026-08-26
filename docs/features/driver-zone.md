@@ -108,7 +108,7 @@ wyroznione przez Drively) i **Najpopularniejsze**.
 
 Filtry zalezne od sekcji:
 
-- **Materialy** - typ materialu, temat nauki, etap kursu, rodzaj dostepu (platne/darmowe), poziom trudnosci, czas nauki, status autora (zweryfikowany instruktor, szkola albo partner Drively), kategoria prawa jazdy, miasto i tagi.
+- **Materialy** - typ materialu, temat nauki, etap kursu, poziom trudnosci, czas nauki, status autora (zweryfikowany instruktor, szkola albo partner Drively), kategoria prawa jazdy, miasto i tagi.
 - **Aktualnosci** - zakres (krajowy albo lokalny), poziom wplywu, tylko alerty oraz daty publikacji, obowiazywania i ostatniej weryfikacji.
 
 Karty tresci moga pokazywac odznake **Polecane**, licznik wyswietlen oraz
@@ -128,10 +128,6 @@ Materiał czyta się na miejscu. Nie ma z niego wyjścia do cudzego serwisu i ni
 ma profilu zewnętrznego autora: te dwa przyciski prowadziły do adresu, którego
 serwer weba nie obsługiwał, i zwracały 404, a po rozstrzygnięciu z 2026-08-10
 materiał jest tekstem redakcji Drively.
-
-Czesc materialow jest platna lub czesciowo platna (freemium). Te sprzedawane
-przez Drively kupisz od razu w strefie. Aktywny dostep premium odblokowuje
-platne materialy premium oferowane przez Drively.
 
 ## Aktualnosci prawne
 

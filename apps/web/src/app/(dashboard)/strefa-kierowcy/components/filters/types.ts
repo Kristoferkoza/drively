@@ -10,7 +10,6 @@ export interface DriverZoneFilterValues {
     typMaterialu: string;
     tematNauki: string;
     etapKursu: string;
-    typCeny: string;
     poziomMaterialu: string;
     czasMaterialu: string;
     statusAutora: string;
@@ -31,7 +30,6 @@ export interface DriverZoneFilterActions {
     onMaterialTypeChange: DriverZoneFilterSetter;
     onLearningCategoryChange: DriverZoneFilterSetter;
     onCourseStageChange: DriverZoneFilterSetter;
-    onPriceTypeChange: DriverZoneFilterSetter;
     onMaterialDifficultyLevelChange: DriverZoneFilterSetter;
     onMaterialDurationRangeChange: DriverZoneFilterSetter;
     onAuthorVerificationStatusChange: DriverZoneFilterSetter;

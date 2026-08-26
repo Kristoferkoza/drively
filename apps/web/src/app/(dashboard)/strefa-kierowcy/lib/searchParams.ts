@@ -20,7 +20,6 @@ export const driverZoneFilterParsers = {
     typMaterialu: parseAsString.withDefault(''),
     tematNauki: parseAsString.withDefault(''),
     etapKursu: parseAsString.withDefault(''),
-    typCeny: parseAsString.withDefault(''),
     poziomMaterialu: parseAsString.withDefault(''),
     czasMaterialu: parseAsString.withDefault(''),
     statusAutora: parseAsString.withDefault(''),

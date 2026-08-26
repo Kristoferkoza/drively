@@ -25,7 +25,6 @@ export const driverZonePostFilterOptionsSchema = z.object({
     materialTypes: z.array(driverZoneFilterOptionSchema),
     learningCategories: z.array(driverZoneFilterOptionSchema),
     courseStages: z.array(driverZoneFilterOptionSchema),
-    priceTypes: z.array(driverZoneFilterOptionSchema),
     materialDifficultyLevels: z.array(driverZoneFilterOptionSchema),
     materialDurationRanges: z.array(driverZoneFilterOptionSchema),
     authorVerificationStatuses: z.array(driverZoneFilterOptionSchema),

@@ -1,7 +1,6 @@
 import { formatDate } from '@/lib/formatters/date';
 
 import type { DriverZoneModerationSubmission } from '../../lib/schemas';
-import { getDriverZoneMaterialPriceSummary } from '../../lib/utils';
 import { SubmissionModerationField } from './SubmissionModerationField';
 
 interface SubmissionModerationDetailsGridProps {
@@ -69,10 +68,6 @@ export const SubmissionModerationDetailsGrid = ({
             <SubmissionModerationField
                 label="Polecaj po problemie"
                 value={post.recommendedAfterProblem}
-            />
-            <SubmissionModerationField
-                label="Dostępność"
-                value={getDriverZoneMaterialPriceSummary(post)}
             />
             <SubmissionModerationField
                 label="Oznaczenie komercyjne"

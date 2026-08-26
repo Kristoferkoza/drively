@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 const checkoutSessionRequestSchema = z.object({
     priceCode: z.string().min(1).optional(),
-    sourceType: z.enum(['driver_zone_material', 'school_service']).optional(),
+    sourceType: z.enum(['school_service']).optional(),
     sourceUuid: z.uuid().optional(),
     quantity: z.number().int().min(1).max(100).optional(),
     schoolServiceItems: z.array(schoolServiceItemRequestSchema).optional(),
