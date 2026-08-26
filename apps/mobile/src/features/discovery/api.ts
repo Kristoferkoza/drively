@@ -17,6 +17,9 @@ import { fetchValidated } from '@/lib/api/client';
 const courseSchema = z.object({
     uuid: z.string(),
     category: z.string(),
+    // Whole zloty, not grosze: format with `formatPlnAmount`
+    // (`@/lib/money`), never the payment module's `formatAmount`, which
+    // divides by 100 for a field that is scaled differently (QA-MOBILE-021).
     basePrice: z.coerce.number(),
     theoryHours: z.coerce.number().int().optional(),
     practiceHours: z.coerce.number().int().optional(),

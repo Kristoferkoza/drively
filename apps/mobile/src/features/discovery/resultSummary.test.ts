@@ -20,7 +20,7 @@ const result = (overrides: Partial<SearchResult> = {}): SearchResult =>
             {
                 uuid: 'offer-1',
                 category: 'B',
-                basePrice: 420000,
+                basePrice: 4200,
                 installmentsAvailable: true,
                 isVerified: true,
                 priceSource: 'PRICE_LIST',
@@ -52,7 +52,7 @@ describe('describeResult', () => {
                     {
                         uuid: 'offer-1',
                         category: 'B',
-                        basePrice: 420000,
+                        basePrice: 4200,
                         installmentsAvailable: false,
                         isVerified: false,
                         priceSource: '',

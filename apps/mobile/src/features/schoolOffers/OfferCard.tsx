@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 
 import { Badge, Card, Text } from '@/components/ui';
-import { formatAmount } from '@/features/payments/presentation';
 import { formatDate } from '@/lib/date';
+import { formatPlnAmount } from '@/lib/money';
 
 import { type SchoolOffer } from './api';
 import { missingForComparison, offerAvailability } from './comparability';
@@ -36,7 +36,7 @@ export function OfferCard({ offer }: { offer: SchoolOffer }) {
 
             <View className="gap-1">
                 <Text weight="bold" className="text-lg">
-                    {formatAmount(offer.basePrice, 'PLN')}
+                    {formatPlnAmount(offer.basePrice, 'PLN')}
                 </Text>
                 <Text className="text-xs text-muted-foreground">
                     {[

@@ -16,8 +16,8 @@ import {
 } from '@/components/ui';
 import { fetchSchoolDetail } from '@/features/discovery/api';
 import { trackFunnelEvent } from '@/features/discovery/funnel';
-import { formatAmount } from '@/features/payments/presentation';
 import { WEB_URL } from '@/lib/env';
+import { formatPlnAmount } from '@/lib/money';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -105,7 +105,7 @@ export default function PublicSchoolScreen() {
                                             label="Cena"
                                             value={
                                                 course.priceSource
-                                                    ? formatAmount(
+                                                    ? formatPlnAmount(
                                                           course.basePrice,
                                                           'PLN',
                                                       )

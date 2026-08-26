@@ -1,5 +1,5 @@
-import { formatAmount } from '@/features/payments/presentation';
 import { formatDate } from '@/lib/date';
+import { formatPlnAmount } from '@/lib/money';
 
 import type { SearchResult } from './api';
 
@@ -48,7 +48,7 @@ function describePrice(school: SearchResult): string {
         .map((course) => course.basePrice);
 
     if (prices.length === 0) return 'Cena do potwierdzenia';
-    return `od ${formatAmount(Math.min(...prices), 'PLN')}`;
+    return `od ${formatPlnAmount(Math.min(...prices), 'PLN')}`;
 }
 
 function describeRating(school: SearchResult): string | null {

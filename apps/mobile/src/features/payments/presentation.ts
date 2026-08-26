@@ -1,4 +1,5 @@
 import { formatDate } from '@/lib/date';
+import { formatPlnAmount } from '@/lib/money';
 
 import { type Payment, type PaymentSubscription } from './api';
 
@@ -7,11 +8,12 @@ import { type Payment, type PaymentSubscription } from './api';
  *
  * Money is stored in grosze all the way through the payment module, so the
  * division happens once, here, at the last possible moment - a screen that
- * divides on its own is a screen that eventually forgets to.
+ * divides on its own is a screen that eventually forgets to. Fields outside
+ * this module (a course offer's price, for example) are already in whole
+ * zloty and use `formatPlnAmount` instead, never this function.
  */
 export function formatAmount(minorUnits: number, currency: string): string {
-    const value = (minorUnits / 100).toFixed(2).replace('.', ',');
-    return `${value} ${currency === 'PLN' ? 'zł' : currency}`;
+    return formatPlnAmount(minorUnits / 100, currency);
 }
 
 type PaymentPresentation = {

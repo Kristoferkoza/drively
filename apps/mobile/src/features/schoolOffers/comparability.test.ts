@@ -6,7 +6,7 @@ const offer = (overrides: Partial<SchoolOffer> = {}): SchoolOffer => ({
     name: 'Kurs B',
     category: 'B',
     categoryName: 'Kategoria B',
-    basePrice: 320000,
+    basePrice: 3200,
     theoryHours: 30,
     practiceHours: 30,
     installmentsAvailable: true,
