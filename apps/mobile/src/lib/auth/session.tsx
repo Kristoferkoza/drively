@@ -8,6 +8,8 @@ import {
     type ReactNode,
 } from 'react';
 
+import { useQueryClient } from '@tanstack/react-query';
+
 import { login as apiLogin, logout as apiLogout } from '@/lib/api/client';
 import { getTokens } from '@/lib/auth/storage';
 
@@ -25,6 +27,7 @@ type SessionValue = {
 const SessionContext = createContext<SessionValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
+    const queryClient = useQueryClient();
     const [status, setStatus] = useState<Status>('loading');
     const [storageFailed, setStorageFailed] = useState(false);
 
@@ -65,11 +68,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
                 setStatus('authenticated');
             },
             signOut: async () => {
-                await apiLogout();
-                setStatus('guest');
+                try {
+                    await apiLogout();
+                } finally {
+                    // The query cache is one process-wide singleton shared by
+                    // every account that signs in on this device. Without
+                    // clearing it here, the next person to log in could
+                    // briefly see the previous account's cached data on any
+                    // screen, until a fresh response overwrites each key
+                    // (QA-MOBILE-016). Runs in `finally` so a keystore failure
+                    // clearing tokens (the same SecureStore failure class as
+                    // L26-MOB-B03) cannot skip it and leave the stale cache
+                    // readable by whoever logs in next.
+                    queryClient.clear();
+                    setStatus('guest');
+                }
             },
         }),
-        [status, storageFailed, readTokens],
+        [status, storageFailed, readTokens, queryClient],
     );
 
     return (
