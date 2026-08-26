@@ -2,6 +2,7 @@ import { type Payment, type PaymentSubscription } from './api';
 import {
     canComplain,
     formatAmount,
+    formatPaymentAmount,
     getBillingPeriodLabel,
     getPaymentDetail,
     getPaymentStatus,
@@ -27,6 +28,7 @@ const payment = (overrides: Partial<Payment> = {}): Payment => ({
     uuid: 'payment-1',
     productName: 'Kurs kat. B',
     sourceLabel: 'OSK Start',
+    sourceType: '',
     status: 'SUCCEEDED',
     amount: 300000,
     currency: 'PLN',
@@ -51,6 +53,34 @@ describe('formatAmount', () => {
 
     it('leaves an unfamiliar currency as its code', () => {
         expect(formatAmount(1000, 'EUR')).toBe('10,00 EUR');
+    });
+});
+
+describe('formatPaymentAmount', () => {
+    // QA-MOBILE-024: a course-enrollment payment's `amount` is
+    // `CheckoutSession.amount` copied straight from
+    // `SchoolCourseOffer.base_price`, already whole zloty, not the minor
+    // units the rest of the payment module uses.
+    it('reads a course-enrollment amount as whole zloty', () => {
+        expect(
+            formatPaymentAmount(
+                payment({ sourceType: 'course_enrollment', amount: 4960 }),
+                4960,
+            ),
+        ).toBe('4960,00 zł');
+    });
+
+    // Every source other than `course_enrollment` keeps the historical
+    // (unverified, possibly also wrong - see `formatAmount`'s docstring)
+    // minor-units reading unchanged: this pins the current behavior, not a
+    // claim that it is correct.
+    it('leaves every other source on the unchanged formatAmount path', () => {
+        expect(
+            formatPaymentAmount(
+                payment({ sourceType: '', amount: 4900 }),
+                4900,
+            ),
+        ).toBe('49,00 zł');
     });
 });
 
@@ -158,6 +188,18 @@ describe('getPaymentDetail', () => {
                 payment({
                     status: 'PARTIALLY_REFUNDED',
                     refundedAmount: 50000,
+                }),
+            ),
+        ).toBe('Zwrócono 500,00 zł');
+    });
+
+    it('states a course-enrollment refund at its real zloty scale too', () => {
+        expect(
+            getPaymentDetail(
+                payment({
+                    sourceType: 'course_enrollment',
+                    status: 'PARTIALLY_REFUNDED',
+                    refundedAmount: 500,
                 }),
             ),
         ).toBe('Zwrócono 500,00 zł');

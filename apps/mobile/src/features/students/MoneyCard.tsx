@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 
 import { Badge, Card, DetailRow, Text } from '@/components/ui';
-import { formatAmount } from '@/features/payments/presentation';
 import { formatDate } from '@/lib/date';
+import { formatPlnAmount } from '@/lib/money';
 
 import { type StudentDetail } from './api';
 import { formatUnits, isMoneyWithheld, paymentStatus } from './formalities';
@@ -40,14 +40,25 @@ export function MoneyCard({ student }: { student: StudentDetail }) {
                         </Text>
                     ) : (
                         <>
+                            {/* This roster row is always a course payment
+                                (`CoursePayment`, mirrored from
+                                `CheckoutSession.amount` for a
+                                `course_enrollment` session): whole zloty, not
+                                the minor units the payments module uses
+                                elsewhere, so it uses `formatPlnAmount`
+                                directly instead of `formatAmount`
+                                (QA-MOBILE-024). */}
                             <DetailRow
                                 label="Kwota"
-                                value={formatAmount(payment.amount ?? 0, 'PLN')}
+                                value={formatPlnAmount(
+                                    payment.amount ?? 0,
+                                    'PLN',
+                                )}
                             />
                             {payment.refundedAmount ? (
                                 <DetailRow
                                     label="Zwrócone"
-                                    value={formatAmount(
+                                    value={formatPlnAmount(
                                         payment.refundedAmount,
                                         'PLN',
                                     )}

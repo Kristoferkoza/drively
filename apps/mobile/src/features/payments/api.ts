@@ -25,8 +25,20 @@ const paymentSchema = z.object({
     uuid: z.string(),
     productName: z.string(),
     sourceLabel: z.string().default(''),
+    // Mirrors `CheckoutSession.source_type`. A `course_enrollment` payment
+    // copies `SchoolCourseOffer.base_price` straight across - already whole
+    // zloty, not the minor units this field's own comment used to claim for
+    // the whole module (QA-MOBILE-024). `formatPaymentAmount` in
+    // `./presentation` is the only place that should branch on this field.
+    sourceType: z.string().default(''),
     status: z.string(),
-    // Minor units (grosze), like everywhere else in the payment module.
+    // Confirmed whole zloty for `course_enrollment` (see `sourceType`
+    // above). Every other source still goes through the historical
+    // minor-units (grosze) reading below; QA-MOBILE-024 did not re-verify
+    // that for the rest of the module, and there is early evidence (the
+    // demo payment catalog's whole-zloty seed prices, and web rendering this
+    // same field without dividing) that it may be wrong there too. Chasing
+    // that is out of this fix's scope; see the PR description.
     amount: z.number().int(),
     currency: z.string(),
     refundedAmount: z.number().int().default(0),

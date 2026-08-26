@@ -7,7 +7,7 @@ import { formatDateTime } from '@/lib/date';
 import { type Payment } from './api';
 import {
     canComplain,
-    formatAmount,
+    formatPaymentAmount,
     getComplaintStatusLabel,
     getPaymentDetail,
     getPaymentStatus,
@@ -52,7 +52,7 @@ export function PaymentCard({
                     </Text>
                 </View>
                 <Text weight="bold">
-                    {formatAmount(payment.amount, payment.currency)}
+                    {formatPaymentAmount(payment, payment.amount)}
                 </Text>
             </View>
 

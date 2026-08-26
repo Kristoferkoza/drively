@@ -9,6 +9,7 @@ const payment = (overrides: Partial<Payment> = {}): Payment => ({
     uuid: 'payment-1',
     productName: 'Kurs teorii',
     sourceLabel: '',
+    sourceType: '',
     status: 'SUCCEEDED',
     amount: 15,
     currency: 'PLN',
@@ -25,6 +26,24 @@ const payment = (overrides: Partial<Payment> = {}): Payment => ({
 const onComplain = () => {};
 
 describe('PaymentCard', () => {
+    // QA-MOBILE-024: a course-enrollment payment's `amount` is already whole
+    // zloty (copied from `SchoolCourseOffer.base_price`), not the minor
+    // units the card divides by for every other payment source.
+    it('shows a course-enrollment amount at its real zloty scale, not divided by 100', () => {
+        renderWithProviders(
+            <PaymentCard
+                payment={payment({
+                    productName: 'Kurs B programowy',
+                    sourceType: 'course_enrollment',
+                    amount: 4960,
+                })}
+                onComplain={onComplain}
+            />,
+        );
+
+        expect(screen.getByText('4960,00 zł')).toBeTruthy();
+    });
+
     // QA-MOBILE-012: filing a second complaint against the same payment used
     // to hide the first one's resolution note and granted refund, because the
     // card only ever read `complaints[0]`. The backend already returns the

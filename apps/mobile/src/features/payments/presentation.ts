@@ -6,14 +6,39 @@ import { type Payment, type PaymentSubscription } from './api';
 /**
  * Minor units to a Polish amount: 30000 -> "300,00 zł".
  *
- * Money is stored in grosze all the way through the payment module, so the
- * division happens once, here, at the last possible moment - a screen that
- * divides on its own is a screen that eventually forgets to. Fields outside
- * this module (a course offer's price, for example) are already in whole
- * zloty and use `formatPlnAmount` instead, never this function.
+ * This function's long-standing assumption was "money is grosze all the way
+ * through the payment module", but QA-MOBILE-024 disproved that for
+ * `course_enrollment` (`formatPaymentAmount` below routes around it for that
+ * source) and turned up early evidence it may be wrong for every other
+ * source too - the demo payment catalog's prices
+ * (`apps/backend/apps/payments/catalog.py`) read as whole zloty, and web
+ * renders this same field without dividing. That wider question was not
+ * settled and is out of this fix's scope (see the PR description); until it
+ * is, every source other than `course_enrollment` keeps going through this
+ * function unchanged. Fields outside the payment module entirely (a course
+ * offer's price, for example) were already confirmed whole zloty and use
+ * `formatPlnAmount` directly, never this function.
  */
 export function formatAmount(minorUnits: number, currency: string): string {
     return formatPlnAmount(minorUnits / 100, currency);
+}
+
+/**
+ * A payment's amount, in its real scale.
+ *
+ * A `course_enrollment` payment carries `CheckoutSession.amount` copied
+ * straight from `SchoolCourseOffer.base_price`
+ * (`apps/backend/apps/schools/serializers/enrollments/create.py`): whole
+ * zloty, not the minor units `formatAmount` assumes (QA-MOBILE-024). Every
+ * other source keeps going through `formatAmount` unchanged, not because
+ * that has been confirmed correct, but because re-deriving the unit for the
+ * rest of the payment module is out of this fix's scope.
+ */
+export function formatPaymentAmount(payment: Payment, amount: number): string {
+    if (payment.sourceType === 'course_enrollment') {
+        return formatPlnAmount(amount, payment.currency);
+    }
+    return formatAmount(amount, payment.currency);
 }
 
 type PaymentPresentation = {
@@ -138,10 +163,7 @@ export function getPaymentDetail(payment: Payment): string {
         return payment.failureReason;
     }
     if (payment.refundedAmount > 0) {
-        return `Zwrócono ${formatAmount(
-            payment.refundedAmount,
-            payment.currency,
-        )}`;
+        return `Zwrócono ${formatPaymentAmount(payment, payment.refundedAmount)}`;
     }
     return payment.sourceLabel;
 }

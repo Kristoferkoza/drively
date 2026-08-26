@@ -19,7 +19,7 @@ import {
     nextPollDelayMs,
 } from '@/features/payments/checkoutState';
 import { openCheckout } from '@/features/payments/openCheckout';
-import { formatAmount } from '@/features/payments/presentation';
+import { formatPaymentAmount } from '@/features/payments/presentation';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
@@ -110,9 +110,9 @@ export default function CheckoutHandoffScreen() {
                                 {payment.data.productName}
                             </Heading>
                             <Text weight="bold">
-                                {formatAmount(
+                                {formatPaymentAmount(
+                                    payment.data,
                                     payment.data.amount,
-                                    payment.data.currency,
                                 )}
                             </Text>
                             <Text className="text-sm text-muted-foreground">

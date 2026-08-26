@@ -5,6 +5,7 @@ const payment = (status: string, failureReason = ''): Payment => ({
     uuid: 'payment-1',
     productName: 'Teoria online',
     sourceLabel: '',
+    sourceType: '',
     status,
     amount: 4999,
     currency: 'PLN',
