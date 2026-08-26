@@ -4,13 +4,14 @@ import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 from apps.schools.models import (
+    Branch,
     CourseDocument,
     CourseDocumentAttachment,
     CourseDocumentStatus,
     CourseDocumentType,
     CourseEnrollment,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -138,3 +139,116 @@ def test_document_upload_rejects_file_with_missing_content_type(settings, tmp_pa
 
     assert response.status_code == 400
     assert CourseDocumentAttachment.objects.filter(document=document).count() == 0
+
+
+def _create_branch_scoped_office_fixture(school_name):
+    """An office member scoped to one branch, plus one document per branch.
+
+    Mirrors the fixture `test_document_attachment_delete.py` uses for the
+    same scope gap on delete (IDENT-02): a school with two branches, an
+    office membership restricted to one of them, and one course document per
+    branch.
+    """
+    school = create_school(school_name)
+    own_branch = Branch.objects.create(school=school, name="Centrum", city="Warszawa")
+    other_branch = Branch.objects.create(school=school, name="Praga", city="Warszawa")
+    office_membership = create_membership(
+        create_user(f"biuro-oddzial-{school.pk}@example.com"),
+        school,
+        OFFICE_WORK_PERMISSIONS,
+        all_branches=False,
+    )
+    office_membership.branches.set([own_branch])
+    own_enrollment = CourseEnrollment.objects.create(
+        user=create_user(f"wlasny-oddzial-{school.pk}@example.com"),
+        school=school,
+        branch=own_branch,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    other_enrollment = CourseEnrollment.objects.create(
+        user=create_user(f"obcy-oddzial-{school.pk}@example.com"),
+        school=school,
+        branch=other_branch,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    own_document = CourseDocument.objects.create(
+        enrollment=own_enrollment,
+        type=CourseDocumentType.MEDICAL_CERTIFICATE,
+        status=CourseDocumentStatus.MISSING,
+    )
+    other_document = CourseDocument.objects.create(
+        enrollment=other_enrollment,
+        type=CourseDocumentType.MEDICAL_CERTIFICATE,
+        status=CourseDocumentStatus.MISSING,
+    )
+    return school, office_membership, own_document, other_document
+
+
+def test_branch_scoped_office_member_cannot_change_another_branchs_document_status():
+    """QA-SEC-007: the PATCH lookup used to resolve access through
+    `enrollment__school=membership.school` alone, the same school-wide floor
+    the attachment delete lookup had before IDENT-02. An office member scoped
+    to one branch could read and change the status of a document belonging to
+    a student of another branch of the same school, through the document's
+    bare uuid."""
+    school, office_membership, own_document, other_document = _create_branch_scoped_office_fixture(
+        "OSK Dokumenty Oddzialy Status"
+    )
+    client = authenticated_client(office_membership.user)
+
+    refused = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/documents/{other_document.uuid}/",
+        {"status": CourseDocumentStatus.ACCEPTED, "note": ""},
+        format="json",
+    )
+    allowed = client.patch(
+        f"/api/v1/schools/memberships/{school.uuid}/documents/{own_document.uuid}/",
+        {"status": CourseDocumentStatus.ACCEPTED, "note": ""},
+        format="json",
+    )
+
+    assert refused.status_code == 404
+    other_document.refresh_from_db()
+    assert other_document.status == CourseDocumentStatus.MISSING
+    assert allowed.status_code == 200
+    own_document.refresh_from_db()
+    assert own_document.status == CourseDocumentStatus.ACCEPTED
+
+
+def test_branch_scoped_office_member_cannot_upload_to_another_branchs_document(settings, tmp_path):
+    """QA-SEC-007: same school-wide floor as the status update, this time on
+    upload. A branch-scoped office member must not be able to attach a file,
+    and read back the resulting student data, for a document belonging to a
+    branch outside their scope."""
+    settings.MEDIA_ROOT = tmp_path
+    school, office_membership, own_document, other_document = _create_branch_scoped_office_fixture(
+        "OSK Dokumenty Oddzialy Upload"
+    )
+    client = authenticated_client(office_membership.user)
+
+    def _upload(document, filename):
+        return client.post(
+            f"/api/v1/schools/memberships/{school.uuid}/documents/{document.uuid}/upload/",
+            {
+                "file": SimpleUploadedFile(
+                    filename,
+                    b"%PDF-1.4 test",
+                    content_type="application/pdf",
+                )
+            },
+            format="multipart",
+        )
+
+    refused = _upload(other_document, "obcy-oddzial.pdf")
+    allowed = _upload(own_document, "wlasny-oddzial.pdf")
+
+    assert refused.status_code == 404
+    assert CourseDocumentAttachment.objects.filter(document=other_document).count() == 0
+    assert allowed.status_code == 201
+    assert CourseDocumentAttachment.objects.filter(document=own_document).count() == 1

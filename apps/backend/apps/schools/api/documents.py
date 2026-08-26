@@ -82,8 +82,8 @@ class SchoolCourseDocumentDetailView(APIView):
                 "enrollment__course_offer",
                 "enrollment__course_offer__category",
             )
-            .prefetch_related("attachments__uploaded_by"),
-            enrollment__school=membership.school,
+            .prefetch_related("attachments__uploaded_by")
+            .filter(enrollment__in=get_scoped_enrollment_ids(membership)),
             uuid=document_uuid,
         )
         serializer = CourseDocumentUpdateSerializer(
@@ -121,8 +121,8 @@ class SchoolCourseDocumentUploadView(APIView):
                 "enrollment__course_offer",
                 "enrollment__course_offer__category",
             )
-            .prefetch_related("attachments__uploaded_by"),
-            enrollment__school=membership.school,
+            .prefetch_related("attachments__uploaded_by")
+            .filter(enrollment__in=get_scoped_enrollment_ids(membership)),
             uuid=document_uuid,
         )
         serializer = CourseDocumentUploadSerializer(data=request.data)
