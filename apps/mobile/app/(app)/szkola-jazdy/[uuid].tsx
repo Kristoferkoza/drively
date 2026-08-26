@@ -103,15 +103,10 @@ export default function PublicSchoolScreen() {
                                         </Text>
                                         <DetailRow
                                             label="Cena"
-                                            value={
-                                                course.priceSource
-                                                    ? formatPlnAmount(
-                                                          course.basePrice,
-                                                          'PLN',
-                                                      )
-                                                    : ''
-                                            }
-                                            fallback="Do potwierdzenia w szkole"
+                                            value={formatPlnAmount(
+                                                course.basePrice,
+                                                'PLN',
+                                            )}
                                         />
                                         <DetailRow
                                             label="Godziny praktyki"

@@ -37,15 +37,19 @@ const result = (overrides: Partial<SearchResult> = {}): SearchResult =>
     }) as SearchResult;
 
 describe('describeResult', () => {
-    it('shows the cheapest price whose source the school stated', () => {
+    it('shows the cheapest offer price', () => {
         const summary = describeResult(result());
 
         expect(summary.price).toContain('4200,00');
     });
 
-    it('does not present a price nobody can vouch for', () => {
-        // The web comparison refuses the same number for the same reason: an
-        // unverifiable price next to a verified one reads as equivalent.
+    it('shows the price even when the school has not stated its source', () => {
+        // The comparator (schoolOffers/comparability.ts) hides an unverifiable
+        // price so it does not read as equivalent to a verified one, but that
+        // rule is documented for the three-school comparison view only
+        // (docs/features/public-school-search.md, "Porownanie szkol"). A
+        // search result card is not that view, and the web search result card
+        // shows the same basePrice regardless of priceSource.
         const summary = describeResult(
             result({
                 courses: [
@@ -64,7 +68,13 @@ describe('describeResult', () => {
             }),
         );
 
-        expect(summary.price).toBe('Cena do potwierdzenia');
+        expect(summary.price).toContain('4200,00');
+    });
+
+    it('has no course to price when the school has no offers', () => {
+        expect(describeResult(result({ courses: [] })).price).toBe(
+            'Cena do potwierdzenia',
+        );
     });
 
     it('has no rating to show when nobody rated the school', () => {

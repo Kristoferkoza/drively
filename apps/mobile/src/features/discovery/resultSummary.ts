@@ -6,10 +6,12 @@ import type { SearchResult } from './api';
 /**
  * What one search result says on a phone (L26-DISC-04).
  *
- * Same honesty rule as the web comparison (L26-DISC-03): a number nobody can
- * vouch for is not shown as a number. A card has room for three facts, so the
- * ones that survive are the price, whether anyone has rated the school, and
- * whether it can actually take a learner.
+ * A card has room for three facts, so the ones that survive are the price,
+ * whether anyone has rated the school, and whether it can actually take a
+ * learner. The "unverifiable price stays hidden" rule belongs only to the
+ * three-school comparator (L26-DISC-03, `schoolOffers/comparability.ts`);
+ * this card, like the web search result card, shows `basePrice` regardless
+ * of `priceSource`.
  */
 
 // Below this a percentage computed from a handful of attempts is noise, so the
@@ -41,11 +43,7 @@ function describeLocation(school: SearchResult): string {
 }
 
 function describePrice(school: SearchResult): string {
-    // Only offers whose price has a stated source count as a price. The rest
-    // would put an unverifiable number next to a verified one.
-    const prices = school.courses
-        .filter((course) => course.priceSource)
-        .map((course) => course.basePrice);
+    const prices = school.courses.map((course) => course.basePrice);
 
     if (prices.length === 0) return 'Cena do potwierdzenia';
     return `od ${formatPlnAmount(Math.min(...prices), 'PLN')}`;
