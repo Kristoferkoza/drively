@@ -394,6 +394,15 @@ class LessonEntryAmendment(models.Model):
     reason = models.TextField()
     resolution_note = models.TextField(blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
+    # QA-DATA-003: set only for an approved `practiceUnits` correction, in the
+    # same transaction as the `practice_done` propagation it records having
+    # happened (or having been checked and found to need no write, for a
+    # balance-sourced entry with no matched enrollment). Stays `None` forever
+    # for every other field, which never touches `practice_done` at all.
+    # Exists so a future backfill can tell "already synced" from "not yet"
+    # without recomputing anything, and so the correction history can answer
+    # whether and when a given amendment moved the course counter.
+    practice_done_synced_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

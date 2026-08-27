@@ -328,6 +328,7 @@ const enrollmentDocumentationCardTotalsSchema = z.object({
     totalDurationMinutes: z.number().int().min(0),
     totalPracticeUnits: decimalNumberSchema,
     totalKilometers: nullableDecimalNumberSchema,
+    practiceHoursReconciled: z.boolean(),
 });
 
 const enrollmentDocumentationCompletenessStatusSchema = z.preprocess(

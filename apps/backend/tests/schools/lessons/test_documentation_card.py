@@ -395,6 +395,46 @@ def test_card_includes_a_matched_package_lesson_alongside_course_lessons():
     assert entry.enrollment_id == enrollment.id
 
 
+def test_card_reconciled_is_true_when_the_entry_sum_matches_practice_done():
+    """D5 (QA-DATA-003): the card flags whether the record book's sum and the
+    course's `practice_done` counter agree."""
+    _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    enrollment.practice_done = Decimal("0.00")
+    enrollment.save(update_fields=["practice_done"])
+    manager = create_user("doc-card-reconciled-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    lesson.complete(completed_by=manager, completion_note="Test.")
+    ensure_lesson_completion_documentation(lesson=lesson, created_by=manager)
+    client = authenticated_client(manager)
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["totals"]["totalPracticeUnits"] == "2.00"
+    assert response.data["course"]["practiceDone"] == "2.00"
+    assert response.data["totals"]["practiceHoursReconciled"] is True
+
+
+def test_card_reconciled_is_false_when_a_completed_lesson_has_no_official_entry():
+    """D5: the credit already landed on `practice_done` via `.complete()`, but
+    the record book has no entry yet for it - a normal in-progress state that
+    the card must name, not hide behind a single number."""
+    _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    enrollment.practice_done = Decimal("0.00")
+    enrollment.save(update_fields=["practice_done"])
+    manager = create_user("doc-card-not-reconciled-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    lesson.complete(completed_by=manager, completion_note="Test.")
+    client = authenticated_client(manager)
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["totals"]["totalPracticeUnits"] == "0.00"
+    assert response.data["course"]["practiceDone"] == "2.00"
+    assert response.data["totals"]["practiceHoursReconciled"] is False
+
+
 def test_card_denies_user_without_lesson_documentation_permission():
     _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("doc-card-setup-manager@example.com")

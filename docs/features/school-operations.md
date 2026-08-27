@@ -156,6 +156,12 @@ jazda doszkalająca kupiona w trakcie kursu jest godziną szkolenia w
 rozumieniu § 17. Nadwyżka ponad plan kursu zostaje widoczna, nie jest
 ucinana do liczby godzin z planu.
 
+Zatwierdzona korekta liczby jednostek praktycznych na zamkniętej karcie jazdy
+przesuwa też liczbę godzin zrealizowanych o dokładnie tę różnicę, więc kurs w
+toku widzi poprawioną liczbę od razu, bez dodatkowego kroku. Korekta jest
+możliwa tylko dla kursu wciąż otwartego - po zamknięciu wpis w książce jest
+zamrożony (§ 17) i nie ma już czego przesuwać.
+
 Numeracja biegnie **w obrebie rocznika rozpoczecia**, tak jak w papierowej
 ksiazce prowadzonej rocznikami. Numer wpisu nie zmienia sie po przelaczeniu
 widoku na pojedynczy rocznik ani, dla wpisu zamknietego, w czasie - kolejny,

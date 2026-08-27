@@ -96,8 +96,21 @@ export const EnrollmentDocumentationCardDocument = ({
             value: formatTotalDuration(card.totals.totalDurationMinutes),
         },
         {
-            label: 'Suma jednostek praktycznych',
+            label: 'Suma jednostek praktycznych (książka jazd)',
             value: formatPracticeHours(card.totals.totalPracticeUnits),
+        },
+        {
+            label: 'Postęp kursu (licznik)',
+            value:
+                card.course.practiceDone == null
+                    ? formatOptionalText(null)
+                    : formatPracticeHours(card.course.practiceDone),
+        },
+        {
+            label: 'Zgodność liczników',
+            value: card.totals.practiceHoursReconciled
+                ? 'Zgodne'
+                : 'Rozbieżne, sprawdź brakujące wpisy oficjalne',
         },
         {
             label: 'Suma kilometrów',

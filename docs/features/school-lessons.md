@@ -281,6 +281,11 @@ Do jednego pola może być otwarta **tylko jedna korekta naraz**. Dwie
 oczekujące zostawiałyby szkole wybór, którą zatwierdzić, a przegrana i tak
 zostawałaby w rejestrze jako odrzucona zmiana, której nikt nie chciał.
 
+Zgłoszenie i zatwierdzenie korekty każdego pola poza statusem wymaga, żeby
+kurs, do którego jazda należy, był wciąż otwarty: zamknięcie zamraża wpis w
+książce ewidencji (§ 17), więc korekta zatwierdzona po zamknięciu nie miałaby
+już dokąd trafić.
+
 **Status lekcji** jest jednym z korygowalnych pól, ale jedynym bez wymogu
 zablokowanego wpisu: zamknięcie nie ma żadnej innej drogi cofnięcia, więc
 korektę statusu można zgłosić nawet dla świeżego, niepodpisanego wpisu.
@@ -288,6 +293,16 @@ Zatwierdzenie cofa też godziny zaliczone kursantowi przy zamknięciu, z salda
 albo z limitu kursu, w zależności skąd lekcja je wzięła. Dziś działa tylko
 kierunek zakończona → odwołana/nieobecność; odwrotny kierunek (przywrócenie
 błędnie zamkniętej jazdy do zakończonej) nie jest jeszcze obsługiwany.
+
+Zatwierdzona korekta pola **Jednostki praktyczne** przesuwa też godziny
+zaliczone kursantowi, dokładnie o różnicę starej i nowej wartości, więc
+książka ewidencji, rejestr § 17 i zaświadczenie art. 27 pokazują poprawioną
+liczbę bez żadnego dodatkowego kroku. Nadwyżkę ponad plan kursu, którą taka
+korekta może odsłonić, produkt zostawia widoczną, tak samo jak przy jeździe z
+pakietu godzin dokupionego w trakcie kursu. Korekta nie cofa sama z siebie
+już wydanego zaświadczenia ani nie zgłasza z automatu, że kurs stał się
+gotowy do jego wydania — to osobna decyzja szkoły, nie coś, co dzieje się
+przy okazji.
 
 Pod korektami stoi **dziennik dostępów**: kto czytał, edytował, podpisał i
 zamknął kartę. Jest wyłącznie do odczytu, dziennik, do którego klient mógłby

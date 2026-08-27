@@ -176,7 +176,20 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
         lesson=lesson,
         created_by=requested_by,
     )
-    official_entry = LessonOfficialEntry.objects.select_for_update().get(pk=official_entry.pk)
+    official_entry = (
+        LessonOfficialEntry.objects.select_related("enrollment")
+        # `of=("self",)` only: `enrollment` is a nullable FK, and Postgres
+        # refuses `FOR UPDATE` on the nullable side of an outer join.
+        .select_for_update(of=("self",)).get(pk=official_entry.pk)
+    )
+    # QA-DATA-003 D2: guards the enrollment this entry's hours actually belong
+    # to (`official_entry.enrollment`, resolved once at completion and equal
+    # to `lesson.enrollment` for a course-linked lesson, but the *matched*
+    # enrollment for a package-hour one, QA-DATA-007), symmetrically with the
+    # status branch above. A closed course's register entry is frozen; a
+    # correction accepted afterwards would target a counter the register no
+    # longer reads.
+    assert_enrollment_open(official_entry.enrollment)
     if not _is_official_entry_frozen(official_entry):
         raise ValidationError(
             "Ten wpis nie jest jeszcze podpisany ani zablokowany. Użyj zwykłej edycji."
@@ -352,10 +365,39 @@ def _mark_amendment_resolved(amendment, *, status, resolved_by, resolution_note)
             "resolved_by",
             "resolved_at",
             "resolution_note",
+            # QA-DATA-003 D4: harmless to always include - only the approved
+            # `practiceUnits` branch ever sets this before this call runs, so
+            # every other field and every rejection save it back as the
+            # `None` it already was.
+            "practice_done_synced_at",
             "updated_at",
         ]
     )
     return amendment
+
+
+def _apply_practice_units_correction(official_entry, *, delta):
+    """Move `practice_done` by exactly what a `practiceUnits` amendment changed.
+
+    Mirrors `DrivingLesson.update_enrollment_progress` (credit) and
+    `release_enrollment_progress` (reversal): both already move this same
+    counter by a signed amount rather than recomputing it from every lesson,
+    so an approved record-book correction uses the identical idiom instead of
+    a third way to write the same field. No upper clamp, symmetrically with
+    `update_enrollment_progress` since QA-DATA-007: a correction that raises
+    hours above the course's plan should stay visible, not disappear a second
+    time. `official_entry.enrollment_id` is `None` when no enrollment was open
+    to credit in the first place (no match at completion time, QA-DATA-007
+    D1), so there is no counter to move - a deliberate no-op, not a missing
+    case.
+    """
+    if not official_entry.enrollment_id:
+        return
+    enrollment = CourseEnrollment.objects.select_for_update(of=("self",)).get(
+        pk=official_entry.enrollment_id,
+    )
+    enrollment.practice_done = max(Decimal("0.00"), enrollment.practice_done + delta)
+    enrollment.save(update_fields=["practice_done", "updated_at"])
 
 
 @transaction.atomic
@@ -374,9 +416,16 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
             resolved_by=resolved_by,
         )
 
-    official_entry = LessonOfficialEntry.objects.select_for_update().get(
-        pk=amendment.official_entry_id
+    official_entry = (
+        LessonOfficialEntry.objects.select_related("enrollment")
+        # `of=("self",)` only: `enrollment` is a nullable FK, and Postgres
+        # refuses `FOR UPDATE` on the nullable side of an outer join.
+        .select_for_update(of=("self",)).get(pk=amendment.official_entry_id)
     )
+    # QA-DATA-003 D2: same guard as the request side, re-checked at approval
+    # time so a course closed between request and approval cannot still slip
+    # a correction into a frozen register entry.
+    assert_enrollment_open(official_entry.enrollment)
     if amendment.field_name not in LESSON_ENTRY_AMENDMENT_FIELDS:
         raise ValidationError("Nieobsługiwane pole korekty.")
 
@@ -405,6 +454,10 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
     if amendment.field_name in {"startedAt", "endedAt"}:
         update_fields.add("duration_minutes")
     official_entry.save(update_fields=[*update_fields])
+
+    if amendment.field_name == "practiceUnits":
+        _apply_practice_units_correction(official_entry, delta=parsed_value - current_value)
+        amendment.practice_done_synced_at = timezone.now()
 
     _mark_amendment_resolved(
         amendment,

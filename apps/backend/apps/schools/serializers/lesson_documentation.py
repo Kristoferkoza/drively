@@ -524,6 +524,7 @@ class EnrollmentDocumentationCardTotalsSerializer(serializers.Serializer):
         decimal_places=1,
         allow_null=True,
     )
+    practiceHoursReconciled = serializers.BooleanField()
 
 
 class EnrollmentDocumentationCompletenessIssueSerializer(serializers.Serializer):
