@@ -78,9 +78,12 @@ def evaluate_completion_eligibility(enrollment) -> dict:
 
     theory_present, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
     if theory_total:
-        # The register is the measure the act asks for: a share of the classes
-        # that were actually held for this student.
-        theory_ratio = Decimal(theory_present) / Decimal(theory_total)
+        # QA-WEB-057: the act's 80% is a share of the course's planned theory
+        # (`theory_required`), not a share of the classes marked so far. Two
+        # classes recorded out of two marked is not "100%" on a thirty-hour
+        # course; the numerator is the hours the register says the student
+        # actually attended, the denominator stays the course's own plan.
+        theory_ratio = _ratio(theory_hours, enrollment.theory_required)
     else:
         # No register for this student, online theory, or a school still
         # keeping the declared count. Fall back to what it declares.

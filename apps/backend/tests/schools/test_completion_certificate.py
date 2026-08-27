@@ -7,7 +7,7 @@ acceptance criterion is a **refusal gate**, the system must not issue one when
 the conditions are unmet, and the attempt must leave a trace.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -16,6 +16,9 @@ from django.utils import timezone
 from apps.schools.models import (
     CourseEnrollment,
     CourseRequirementStatus,
+    TheoryAttendance,
+    TheoryAttendanceStatus,
+    TheorySession,
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
 )
@@ -152,6 +155,58 @@ def test_a_theory_attendance_of_exactly_80_percent_is_enough():
     school = create_school("OSK Próg")
     enrollment = _enrollment(school, theory_done=24, theory_required=30)
     client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+
+    response = _issue(client, school, enrollment)
+
+    assert response.status_code == 201
+    assert response.data["snapshot"]["theoryAttendancePercent"] == 80
+
+
+def _mark_theory_attendance(school, enrollment, *, present_sessions, hours_each=3):
+    """Record ``present_sessions`` theory classes of ``hours_each`` hours,
+    all attended, so the enrollment carries a real attendance register."""
+    starts_at = timezone.now()
+    for offset in range(present_sessions):
+        session = TheorySession.objects.create(
+            school=school,
+            topic="Znaki drogowe",
+            location="Sala 1",
+            starts_at=starts_at + timedelta(days=offset),
+            ends_at=starts_at + timedelta(days=offset, hours=hours_each),
+        )
+        TheoryAttendance.objects.create(
+            session=session,
+            enrollment=enrollment,
+            status=TheoryAttendanceStatus.PRESENT,
+        )
+
+
+def test_two_recorded_theory_classes_do_not_satisfy_the_threshold_against_the_plan():
+    """QA-WEB-057: the register's own count of marked classes is not the
+    denominator. Two classes recorded, both attended, is not "100%" against a
+    thirty-hour course plan; the act's 80% is measured against
+    ``theory_required``, the course's own planned theory hours."""
+    school = create_school("OSK Dwa Zajecia")
+    enrollment = _enrollment(school, theory_done=0, theory_required=30)
+    _mark_theory_attendance(school, enrollment, present_sessions=2)
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+
+    response = _issue(client, school, enrollment)
+
+    assert response.status_code == 400
+    refusal = TrainingCompletionCertificateRefusal.objects.get(enrollment=enrollment)
+    assert "theory_attendance" in refusal.missing_requirements
+    assert refusal.requirements_snapshot["theoryAttendancePercent"] == 20
+
+
+def test_theory_attendance_reaching_80_percent_of_the_plan_is_enough():
+    """The counterpart of the regression above: a student who genuinely
+    attended 80% of the course's planned theory hours clears the gate, even
+    though the register only ever marks the classes actually held so far."""
+    school = create_school("OSK Realizacja Planu")
+    enrollment = _enrollment(school, theory_done=0, theory_required=30)
+    _mark_theory_attendance(school, enrollment, present_sessions=8)
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-plan")
 
     response = _issue(client, school, enrollment)
 

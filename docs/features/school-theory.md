@@ -50,6 +50,12 @@ Obecność na zajęciach teoretycznych jest przesłanką ustawową zaświadczeni
 ukończeniu szkolenia (art. 27 ust. 4: co najmniej 80% zajęć). Ręcznie wpisanego
 licznika nie da się obronić przy kontroli - listy obecności tak.
 
+Przy zaświadczeniu próg 80% liczy się względem **planu kursu** (liczby godzin
+teorii zapisanej na karcie kursanta), nie względem liczby zajęć, które szkoła
+zdążyła dotąd odnotować. Dwa odnotowane zajęcia, oba z obecnością, na kursie
+trzydziestogodzinnym to nie „100%" - to tyle godzin, ile faktycznie odbyto,
+podzielone przez cały plan.
+
 ## Obecność a gotowość kursanta
 
 Checklista gotowości na karcie kursanta ma pozycję **Obecność na zajęciach
