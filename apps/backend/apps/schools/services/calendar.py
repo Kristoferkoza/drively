@@ -10,6 +10,7 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..presenters.users import get_user_display_name
+from ..presenters.vehicles import get_vehicle_display_name
 from .availability import build_resolved_availability_segments
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 
@@ -110,9 +111,7 @@ def _lesson_source_label(lesson):
 def _build_lesson_event(lesson):
     student_name = _lesson_student_name(lesson)
     vehicle_name = (
-        f"{lesson.vehicle.brand} {lesson.vehicle.model}"
-        if lesson.vehicle_id
-        else "Pojazd nieprzypisany"
+        get_vehicle_display_name(lesson.vehicle) if lesson.vehicle_id else "Pojazd nieprzypisany"
     )
     status = lesson.status
     return {

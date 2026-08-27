@@ -283,7 +283,10 @@ def test_school_lesson_options_can_be_filtered_by_category():
         status="ACTIVE",
         started_at=date(2026, 1, 10),
     )
-    vehicle_b = create_vehicle(school, category_b)
+    # QA-WEB-069: the registration number is what tells two same-model cars
+    # apart, so it travels in the name this option list offers, not only in
+    # the fleet table.
+    vehicle_b = create_vehicle(school, category_b, registration_number="WI 10001")
     create_vehicle(school, category_a, brand="Yamaha", model="MT-07", year=2024)
 
     client = authenticated_client(manager)
@@ -306,7 +309,7 @@ def test_school_lesson_options_can_be_filtered_by_category():
     assert response.data["vehicles"] == [
         {
             "uuid": str(vehicle_b.uuid),
-            "name": "Toyota Yaris",
+            "name": "Toyota Yaris · WI 10001",
             "category": "B",
             "inspectionValidUntil": None,
             "inspectionExpired": False,

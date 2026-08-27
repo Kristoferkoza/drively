@@ -24,7 +24,7 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 
-def _create_student_calendar_fixture(**enrollment_kwargs):
+def _create_student_calendar_fixture(*, vehicle_kwargs=None, **enrollment_kwargs):
     student = create_user(
         "calendar-student@example.com",
         first_name="Julia",
@@ -45,7 +45,7 @@ def _create_student_calendar_fixture(**enrollment_kwargs):
         categories=["B"],
     )
     create_weekly_availability(school, instructor, start=time(9, 0), end=time(14, 0))
-    vehicle = create_vehicle(school, category)
+    vehicle = create_vehicle(school, category, **(vehicle_kwargs or {}))
     enrollment_defaults = {
         "user": student,
         "school": school,
@@ -80,8 +80,11 @@ def _events_by_type(response, event_type):
 
 
 def test_my_course_calendar_returns_lessons_and_bookable_slots():
+    # QA-WEB-069: the registration number is what tells two same-model cars
+    # apart, so it travels in the vehicle name shown on the learner's own
+    # calendar, not only in the fleet table.
     student, _school, enrollment, instructor, vehicle, category, bookable_slot = (
-        _create_student_calendar_fixture()
+        _create_student_calendar_fixture(vehicle_kwargs={"registration_number": "WI 10001"})
     )
     slot_date = get_next_available_lesson_start(days_ahead=2).date()
     DrivingLesson.objects.create(
@@ -127,7 +130,7 @@ def test_my_course_calendar_returns_lessons_and_bookable_slots():
     [slot_event] = _events_by_type(response, "bookable_slot")
     assert slot_event["bookableSlotUuid"] == str(bookable_slot.uuid)
     assert slot_event["vehicleUuid"] == str(vehicle.uuid)
-    assert slot_event["vehicleName"] == "Toyota Yaris"
+    assert slot_event["vehicleName"] == "Toyota Yaris · WI 10001"
     assert slot_event["durationMinutes"] == 90
     assert slot_event["canReserve"] is True
     assert slot_event["isBlocking"] is False

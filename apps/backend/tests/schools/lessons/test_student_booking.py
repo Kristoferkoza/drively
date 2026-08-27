@@ -86,8 +86,11 @@ def _create_student_booking_fixture(*, vehicle_kwargs=None, **enrollment_kwargs)
 
 
 def test_my_course_available_slots_include_assigned_instructor_and_vehicle():
+    # QA-WEB-069: the registration number is what tells two same-model cars
+    # apart, so it travels in the vehicle name shown before the student picks
+    # a slot, not only in the fleet table.
     student, _school, enrollment, instructor, vehicle, _category, bookable_slot = (
-        _create_student_booking_fixture()
+        _create_student_booking_fixture(vehicle_kwargs={"registration_number": "WI 10001"})
     )
     starts_at = get_next_available_lesson_start(days_ahead=2)
 
@@ -112,7 +115,7 @@ def test_my_course_available_slots_include_assigned_instructor_and_vehicle():
     [first_slot] = response.data["days"][0]["slots"][:1]
     assert first_slot["bookableSlotUuid"] == str(bookable_slot.uuid)
     assert first_slot["vehicleUuid"] == str(vehicle.uuid)
-    assert first_slot["vehicleName"] == "Toyota Yaris"
+    assert first_slot["vehicleName"] == "Toyota Yaris · WI 10001"
 
 
 def test_my_course_bookable_slots_use_instructor_availability_without_school_hours():

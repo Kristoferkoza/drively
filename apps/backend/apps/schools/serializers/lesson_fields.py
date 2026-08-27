@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from ..models import SchoolVehicleStatus
 from ..presenters.users import get_user_display_name
+from ..presenters.vehicles import get_vehicle_display_name
 
 
 class LessonDisplayFieldsMixin:
@@ -54,7 +55,7 @@ class LessonDisplayFieldsMixin:
 
     def get_vehicleName(self, lesson):
         if lesson.vehicle_id:
-            return f"{lesson.vehicle.brand} {lesson.vehicle.model}"
+            return get_vehicle_display_name(lesson.vehicle)
         return "Pojazd nieprzypisany"
 
     def get_vehicleUnavailable(self, lesson):

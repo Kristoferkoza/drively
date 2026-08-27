@@ -25,7 +25,7 @@ const buildDocumentation = (): LessonDocumentation =>
             endTime: '10:30:00',
             studentName: 'Anna Kursantka',
             instructorName: 'Jan Instruktor',
-            vehicleName: 'Toyota Yaris',
+            vehicleName: 'Toyota Yaris · WI 10001',
             category: 'B',
             schoolUuid: '22222222-2222-4222-8222-222222222222',
             schoolName: 'OSK Demo',

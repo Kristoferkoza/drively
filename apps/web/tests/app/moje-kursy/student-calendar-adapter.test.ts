@@ -18,7 +18,7 @@ const makeSlotEvent = (
     startTime: '10:00',
     endTime: '11:30',
     title: 'Wolny termin',
-    subtitle: 'Toyota Yaris',
+    subtitle: 'Toyota Yaris · WI 10001',
     status: 'bookable',
     statusLabel: 'Możesz zarezerwować',
     tone: 'success',
@@ -27,7 +27,7 @@ const makeSlotEvent = (
     source: 'bookable_slot',
     instructorUuid: 'instr-1',
     instructorName: 'Adam Instruktor',
-    vehicleName: 'Toyota Yaris',
+    vehicleName: 'Toyota Yaris · WI 10001',
     bookableSlotUuid: 'slot-1',
     vehicleUuid: 'veh-1',
     durationMinutes: 90,
@@ -46,7 +46,7 @@ const makeLessonEvent = (
     startTime: '12:00',
     endTime: '13:00',
     title: 'Twoja jazda',
-    subtitle: 'Adam Instruktor · Toyota Yaris',
+    subtitle: 'Adam Instruktor · Toyota Yaris · WI 10001',
     status: 'scheduled',
     statusLabel: 'Zaplanowana i potwierdzona',
     tone: 'primary',
@@ -55,7 +55,7 @@ const makeLessonEvent = (
     source: 'lesson',
     instructorUuid: 'instr-1',
     instructorName: 'Adam Instruktor',
-    vehicleName: 'Toyota Yaris',
+    vehicleName: 'Toyota Yaris · WI 10001',
     category: 'B',
     isOwnLesson: true,
     ...overrides,
@@ -104,7 +104,7 @@ describe('getStudentScheduleCalendarEventDetails', () => {
 
         assert.deepEqual(details, [
             { label: 'Instruktor', value: 'Adam Instruktor' },
-            { label: 'Pojazd', value: 'Toyota Yaris' },
+            { label: 'Pojazd', value: 'Toyota Yaris · WI 10001' },
             { label: 'Długość jazdy', value: '1.5 h' },
         ]);
     });

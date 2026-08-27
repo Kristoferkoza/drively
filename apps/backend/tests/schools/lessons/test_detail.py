@@ -89,6 +89,11 @@ def _second_instructor_lesson(school):
 
 def test_instructor_reads_own_lesson_with_full_context():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    # QA-WEB-069: the registration number is what tells two same-model cars
+    # apart, so it travels in the vehicle name a lesson shows, not only in the
+    # fleet table.
+    lesson.vehicle.registration_number = "WI 10001"
+    lesson.vehicle.save(update_fields=["registration_number"])
 
     response = _detail(instructor_user, school, lesson)
 
@@ -97,7 +102,7 @@ def test_instructor_reads_own_lesson_with_full_context():
     assert response.data["status"] == "scheduled"
     assert response.data["studentName"] == "Lena Kursantka"
     assert response.data["studentPhone"] == ""
-    assert response.data["vehicleName"] == "Toyota Yaris"
+    assert response.data["vehicleName"] == "Toyota Yaris · WI 10001"
     assert response.data["instructorName"] == "Adam Instruktor"
 
 

@@ -6,6 +6,7 @@ from apps.common.db_scope import set_current_user
 
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
+from ..presenters.vehicles import get_vehicle_display_name
 from .calendar import (
     CALENDAR_LESSON_STATUS_LABELS,
     CALENDAR_LESSON_STATUS_TONES,
@@ -50,7 +51,7 @@ STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_TONE = "warning"
 
 
 def _vehicle_label(vehicle):
-    return f"{vehicle.brand} {vehicle.model}"
+    return get_vehicle_display_name(vehicle)
 
 
 def _student_lesson_status(lesson):

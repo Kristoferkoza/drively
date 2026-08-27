@@ -73,6 +73,12 @@ aktywnych i pasujących do kategorii kursu. Jeśli dla danej kategorii nie ma
 żadnego aktywnego pojazdu, jazdy nie można zaplanować. Kursant rezerwujący wolny
 termin online widzi, jakim autem odbędzie się jazda.
 
+Wszędzie, gdzie ktoś wybiera pojazd albo sprawdza, którym autem odbyła się
+jazda - lista wyboru przy planowaniu, kalendarz, dokumentacja jazdy - nazwa
+pojazdu niesie razem z marką i modelem numer rejestracyjny, żeby dwa auta tego
+samego modelu pozostały rozróżnialne. Samą tabelę floty ta zasada omija: tam
+numer rejestracyjny ma od razu własną kolumnę.
+
 Status pozostaje jedyną twardą bramką planowania - pojazd aktywny z
 przeterminowanym przeglądem albo OC nadal da się wybrać w oknie planowania.
 Lista pojazdów oznacza taką pozycję wprost, a po jej wybraniu okno pokazuje

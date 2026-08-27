@@ -14,6 +14,7 @@ from ..models import (
     SchoolVehicle,
     SchoolVehicleStatus,
 )
+from ..presenters.vehicles import get_vehicle_display_name
 from ..selectors.vehicles import exclude_vehicles_with_expired_documents
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
@@ -152,7 +153,7 @@ def _build_slot_payload_with_vehicle(
     payload = {
         **_build_slot_payload(date_value, start_minutes, end_minutes),
         "vehicleUuid": str(vehicle.uuid),
-        "vehicleName": f"{vehicle.brand} {vehicle.model}",
+        "vehicleName": get_vehicle_display_name(vehicle),
     }
     if bookable_slot is not None:
         payload["bookableSlotUuid"] = str(bookable_slot.uuid)

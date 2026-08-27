@@ -25,6 +25,11 @@ pytestmark = pytest.mark.django_db
 
 def test_my_upcoming_lessons_returns_student_lessons():
     student, _instructor_user, _school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    # QA-WEB-069: the registration number is what tells two same-model cars
+    # apart, so it travels in the vehicle name a lesson shows, not only in the
+    # fleet table.
+    lesson.vehicle.registration_number = "WI 10001"
+    lesson.vehicle.save(update_fields=["registration_number"])
     client = authenticated_client(student)
 
     response = client.get("/api/v1/schools/my-lessons/upcoming/")
@@ -33,7 +38,7 @@ def test_my_upcoming_lessons_returns_student_lessons():
     assert len(response.data) == 1
     assert response.data[0]["uuid"] == str(lesson.uuid)
     assert response.data[0]["studentName"] == "Lena Kursantka"
-    assert response.data[0]["vehicleName"] == "Toyota Yaris"
+    assert response.data[0]["vehicleName"] == "Toyota Yaris · WI 10001"
     assert response.data[0]["status"] == "scheduled"
     assert response.data[0]["topic"] == DrivingLessonTopic.GENERAL
     assert response.data[0]["topicLabel"] == "Praktyka ogólna"

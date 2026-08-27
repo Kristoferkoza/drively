@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { SchoolVehicle } from '../lib/schemas';
 import { isVehicleVisibleInAvailability } from '../lib/vehicle-availability';
-import { getVehicleName } from '../lib/vehicle-name';
+import { getVehicleIdentityName } from '../lib/vehicle-name';
 import { VehicleStatusBadge } from './VehicleStatusBadge';
 
 interface VehicleAvailabilityPanelProps {
@@ -75,12 +75,14 @@ export const VehicleAvailabilityPanel = ({
                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                         <div className="min-w-0">
                                             <div className="truncate font-bold">
-                                                {getVehicleName(vehicle)}
+                                                {getVehicleIdentityName(
+                                                    vehicle,
+                                                )}
                                             </div>
                                             <div className="text-muted-foreground text-xs">
-                                                {vehicle.registrationNumber ||
-                                                    'Brak numeru rej.'}{' '}
-                                                · kat. {vehicle.licenseCategory}
+                                                {vehicle.registrationNumber
+                                                    ? `kat. ${vehicle.licenseCategory}`
+                                                    : `Brak numeru rej. · kat. ${vehicle.licenseCategory}`}
                                             </div>
                                         </div>
                                         <VehicleStatusBadge

@@ -14,6 +14,7 @@ from ..models import (
 )
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
+from ..presenters.vehicles import get_vehicle_display_name
 from .lessons import get_bookable_driving_hour_units
 
 
@@ -158,7 +159,7 @@ def build_school_lesson_vehicle_options(vehicles):
     return [
         {
             "uuid": str(vehicle.uuid),
-            "name": f"{vehicle.brand} {vehicle.model}",
+            "name": get_vehicle_display_name(vehicle),
             "category": vehicle.license_category.code,
             # QA-WEB-070: the office picks a vehicle here without opening the
             # separate Serwis tab, so an expired inspection or OC has to

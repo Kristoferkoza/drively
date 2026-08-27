@@ -29,7 +29,7 @@ const makeNextLesson = (
     studentName: 'Jan Kowalski',
     studentPhone: '',
     instructorName: 'Adam Nowak',
-    vehicleName: 'Toyota Yaris',
+    vehicleName: 'Toyota Yaris · WI 10001',
     vehicleUnavailable: false,
     category: 'B',
     schoolUuid: '00000000-0000-0000-0000-000000000002',

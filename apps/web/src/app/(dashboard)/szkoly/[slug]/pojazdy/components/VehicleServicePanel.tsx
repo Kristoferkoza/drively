@@ -13,7 +13,7 @@ import { formatDate } from '@/lib/formatters/date';
 import { formatDaysPl } from '@/utils/pluralizePl';
 
 import type { SchoolVehicle } from '../lib/schemas';
-import { getVehicleName } from '../lib/vehicle-name';
+import { getVehicleIdentityName, getVehicleName } from '../lib/vehicle-name';
 import { VehicleStatusBadge } from './VehicleStatusBadge';
 
 interface VehicleServicePanelProps {
@@ -117,12 +117,14 @@ export const VehicleServicePanel = ({ vehicles }: VehicleServicePanelProps) => {
                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                         <div className="min-w-0">
                                             <div className="truncate font-bold">
-                                                {getVehicleName(vehicle)}
+                                                {getVehicleIdentityName(
+                                                    vehicle,
+                                                )}
                                             </div>
                                             <div className="text-muted-foreground text-xs">
-                                                {vehicle.registrationNumber ||
-                                                    'Brak numeru rej.'}{' '}
-                                                · kat. {vehicle.licenseCategory}
+                                                {vehicle.registrationNumber
+                                                    ? `kat. ${vehicle.licenseCategory}`
+                                                    : `Brak numeru rej. · kat. ${vehicle.licenseCategory}`}
                                             </div>
                                         </div>
                                         <VehicleStatusBadge
