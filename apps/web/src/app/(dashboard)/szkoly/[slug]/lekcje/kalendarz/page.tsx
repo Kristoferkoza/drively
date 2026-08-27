@@ -48,27 +48,14 @@ const getSearchParam = (
 const lessonCalendarEventTypes = new Set<SchoolCalendarEvent['type']>([
     'lesson',
     'bookable_slot',
-    'instructor_availability',
-    'instructor_unavailable',
+    'availability_segment',
 ]);
 
 const lessonCalendarLegendTypes = new Set([
     'lesson',
     'bookable_slot',
-    'instructor_availability',
-    'unavailable',
+    'availability_segment',
 ]);
-
-const getInstructorCalendarLegendEventTypes = (
-    type: string,
-): readonly string[] => {
-    switch (type) {
-        case 'unavailable':
-            return ['instructor_unavailable'];
-        default:
-            return [type];
-    }
-};
 
 const getDefaultInstructorUuid = (
     calendarInstructors: readonly { uuid: string; isCurrentUser: boolean }[],
@@ -152,12 +139,9 @@ const LessonCalendarPage = async ({
         getInstructorCalendarEvents(calendar.events, selectedInstructorUuid),
     );
     const legend = [
-        ...calendar.legend
-            .filter((item) => lessonCalendarLegendTypes.has(item.type))
-            .map((item) => ({
-                ...item,
-                eventTypes: getInstructorCalendarLegendEventTypes(item.type),
-            })),
+        ...calendar.legend.filter((item) =>
+            lessonCalendarLegendTypes.has(item.type),
+        ),
         ...lessonCalendarPatternLegend,
     ];
     return (

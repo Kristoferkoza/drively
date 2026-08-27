@@ -897,11 +897,12 @@ describe('bookable slot generation helpers', () => {
             getBookableSlotDraftAvailabilityRangesFromEvents(
                 [
                     {
-                        type: 'instructor_availability',
+                        type: 'availability_segment',
                         date: '2026-07-14',
                         startTime: '07:00',
                         endTime: '11:00',
                         instructorUuid: '11111111-1111-4111-8111-111111111111',
+                        isBlocking: false,
                     },
                     {
                         type: 'bookable_slot',
@@ -909,13 +910,25 @@ describe('bookable slot generation helpers', () => {
                         startTime: '08:00',
                         endTime: '09:00',
                         instructorUuid: '11111111-1111-4111-8111-111111111111',
+                        isBlocking: false,
                     },
                     {
-                        type: 'instructor_availability',
+                        type: 'availability_segment',
                         date: '2026-07-14',
                         startTime: '13:00',
                         endTime: '17:00',
                         instructorUuid: '22222222-2222-4222-8222-222222222222',
+                        isBlocking: false,
+                    },
+                    {
+                        // QA-001: a blocking segment for the same instructor
+                        // must not count as an availability range either.
+                        type: 'availability_segment',
+                        date: '2026-07-14',
+                        startTime: '11:00',
+                        endTime: '12:00',
+                        instructorUuid: '11111111-1111-4111-8111-111111111111',
+                        isBlocking: true,
                     },
                 ],
                 '11111111-1111-4111-8111-111111111111',

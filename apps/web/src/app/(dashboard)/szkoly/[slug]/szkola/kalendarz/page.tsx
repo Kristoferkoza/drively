@@ -40,21 +40,14 @@ const getSearchParam = (
     value: string | string[] | undefined,
 ): string | undefined => (Array.isArray(value) ? value.at(0) : value);
 
-const schoolEventTypes = new Set<SchoolCalendarEvent['type']>([
-    'school_extra_availability',
-    'school_unavailable',
-]);
+const schoolLegendTypes = new Set(['availability_segment']);
 
-const schoolLegendTypes = new Set(['school_extra_availability', 'unavailable']);
-
-const getSchoolCalendarLegendEventTypes = (type: string): readonly string[] => {
-    switch (type) {
-        case 'unavailable':
-            return ['school_unavailable'];
-        default:
-            return [type];
-    }
-};
+// The school calendar shows only the school's own segments, not any
+// instructor's: `instructorUuid: null` is how `availability_segment` marks a
+// school-scoped range (`_build_base_event`'s "Szkoła" branch), since the
+// unified type no longer carries that distinction on its own (QA-001 F6).
+const isSchoolLevelEvent = (event: SchoolCalendarEvent): boolean =>
+    event.type === 'availability_segment' && event.instructorUuid === null;
 
 const SchoolCalendarPage = async ({
     params,
@@ -92,14 +85,11 @@ const SchoolCalendarPage = async ({
     if (!calendar) notFound();
 
     const schoolEvents = withSchoolScheduleCalendarVisualRoles(
-        calendar.events.filter((event) => schoolEventTypes.has(event.type)),
+        calendar.events.filter(isSchoolLevelEvent),
     );
-    const schoolLegend = calendar.legend
-        .filter((item) => schoolLegendTypes.has(item.type))
-        .map((item) => ({
-            ...item,
-            eventTypes: getSchoolCalendarLegendEventTypes(item.type),
-        }));
+    const schoolLegend = calendar.legend.filter((item) =>
+        schoolLegendTypes.has(item.type),
+    );
     return (
         <SchoolProfileAreaShell
             schoolSlug={slug}

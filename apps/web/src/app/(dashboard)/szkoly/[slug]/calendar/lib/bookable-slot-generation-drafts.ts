@@ -57,6 +57,7 @@ export interface BookableSlotDraftAvailabilityEvent {
     startTime: string;
     endTime: string;
     instructorUuid: string | null;
+    isBlocking: boolean;
 }
 
 interface NormalizedDraftSlot {
@@ -313,7 +314,10 @@ export const getBookableSlotDraftAvailabilityRangesFromEvents = (
     instructorUuid?: string,
 ): BookableSlotDraftAvailabilityRange[] =>
     events
-        .filter((event) => event.type === 'instructor_availability')
+        .filter(
+            (event) =>
+                event.type === 'availability_segment' && !event.isBlocking,
+        )
         .filter(
             (event) =>
                 !instructorUuid || event.instructorUuid === instructorUuid,

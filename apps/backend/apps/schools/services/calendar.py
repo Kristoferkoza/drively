@@ -10,6 +10,7 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..presenters.users import get_user_display_name
+from .availability import build_resolved_availability_segments
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 
 CALENDAR_LESSON_STATUS_LABELS = {
@@ -29,13 +30,6 @@ CALENDAR_LESSON_STATUS_TONES = {
     "EXPIRED": "muted",
     "NO_SHOW": "destructive",
 }
-
-
-def _date_range(date_from, date_to):
-    current = date_from
-    while current <= date_to:
-        yield current
-        current += timedelta(days=1)
 
 
 def _local_datetime(day, value):
@@ -172,14 +166,6 @@ def _build_bookable_slot_event(slot):
     )
 
 
-def _availability_event_type(slot):
-    if slot.instructor_id:
-        return "instructor_availability" if slot.is_available else "instructor_unavailable"
-    if slot.is_available:
-        return "school_extra_availability"
-    return "school_unavailable"
-
-
 def _availability_title(slot):
     if slot.instructor_id and slot.is_available:
         return "Grafik instruktora"
@@ -218,11 +204,17 @@ def _availability_status_label(slot):
     return "Stała niedostępność"
 
 
-def _build_availability_event(slot, day):
-    starts_at = _local_datetime(day, slot.starts_at)
-    ends_at = _local_datetime(day, slot.ends_at)
+def _build_availability_segment_event(segment):
+    # `segment.slot` is whichever raw record (weekly schedule or date
+    # exception) the precedence rule picked as the winner for this range; the
+    # event's own boundaries come from the resolved segment, which may be
+    # narrower than that record's own stored range when something else only
+    # partially overrides it.
+    slot = segment.slot
+    starts_at = _local_datetime(segment.day, segment.starts_at)
+    ends_at = _local_datetime(segment.day, segment.ends_at)
     return _build_base_event(
-        event_type=_availability_event_type(slot),
+        event_type="availability_segment",
         uuid=str(slot.uuid),
         title=_availability_title(slot),
         subtitle=(
@@ -304,38 +296,34 @@ def build_school_calendar_range(
 
     events = []
 
-    availability_slots = (
-        InstructorAvailabilitySlot.objects.filter(school=school)
-        .filter(
-            instructor__isnull=True,
-        )
-        .select_related("instructor", "instructor__user")
-    )
-    if instructor_ids:
-        instructor_availability_slots = InstructorAvailabilitySlot.objects.filter(
+    # Precedence only ever applies within one owner's own schedule, so the
+    # school's own slots and each instructor's own slots are segmented
+    # separately, never mixed together (QA-001 F6: the same mechanism closes
+    # the school-level pair, not just the instructor one).
+    school_level_slots = [
+        slot
+        for slot in InstructorAvailabilitySlot.objects.filter(
             school=school,
-            instructor_id__in=instructor_ids,
+            instructor__isnull=True,
         ).select_related("instructor", "instructor__user")
-        availability_slots = list(availability_slots) + list(instructor_availability_slots)
-    else:
-        availability_slots = list(availability_slots)
-
-    for slot in availability_slots:
-        if slot.date is not None:
-            if date_from <= slot.date <= date_to:
-                events.append(_build_availability_event(slot, slot.date))
-            continue
-
         # Weekly school opening hours are a soft signal, not a calendar layer.
-        if slot.instructor_id is None and slot.is_available:
-            continue
+        if not (slot.date is None and slot.is_available)
+    ]
+    events.extend(
+        _build_availability_segment_event(segment)
+        for segment in build_resolved_availability_segments(school_level_slots, date_from, date_to)
+    )
 
-        if slot.weekday is None:
-            continue
+    for instructor_id in instructor_ids:
+        instructor_slots = InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor_id=instructor_id,
+        ).select_related("instructor", "instructor__user")
         events.extend(
-            _build_availability_event(slot, day)
-            for day in _date_range(date_from, date_to)
-            if day.weekday() == slot.weekday
+            _build_availability_segment_event(segment)
+            for segment in build_resolved_availability_segments(
+                instructor_slots, date_from, date_to
+            )
         )
 
     if instructor_ids:
@@ -400,16 +388,8 @@ def build_school_calendar_range(
                 "label": "Sloty dostępne do rezerwacji",
             },
             {
-                "type": "school_extra_availability",
-                "label": "Dodatkowa dostępność szkoły",
-            },
-            {
-                "type": "instructor_availability",
-                "label": "Grafik instruktora",
-            },
-            {
-                "type": "unavailable",
-                "label": "Urlopy i niedostępność",
+                "type": "availability_segment",
+                "label": "Dostępność i niedostępność",
             },
         ],
     }

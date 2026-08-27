@@ -25,12 +25,9 @@ ROLE_INSTRUCTOR = "Instruktor"
 USER_CALENDAR_LEGEND = (
     ("student_lesson", "Twoje jazdy (kursant)", False),
     ("instructor_lesson", "Jazdy, które prowadzisz", False),
-    ("instructor_unavailable", "Twoje urlopy i niedostępność", False),
+    ("availability_segment", "Dostępność i niedostępność", False),
     ("student_bookable_slot", "Wolne terminy do rezerwacji", True),
     ("instructor_bookable_slot", "Twoje sloty do rezerwacji", True),
-    ("instructor_availability", "Twój grafik instruktora", True),
-    ("school_extra_availability", "Dodatkowa dostępność szkoły", True),
-    ("school_unavailable", "Niedostępność szkoły", True),
 )
 _STUDENT_TYPE_REMAP = {
     "lesson": "student_lesson",
@@ -185,11 +182,16 @@ def build_user_calendar_range(*, user, date_from, date_to):
     # Leaving the last school named would widen every query after this loop.
     set_current_school(None)
 
-    # Defensive dedupe by (uuid, role) before sorting.
+    # Defensive dedupe by (uuid, role, start) before sorting. `startsAt` is part
+    # of the key because one availability record can now resolve into several
+    # distinct segments sharing its uuid (QA-001: a weekly schedule partially
+    # overridden by a date exception splits into more than one range) - an
+    # uuid-only key would keep just the first fragment and silently drop the
+    # rest.
     seen = set()
     deduped = []
     for event in events:
-        key = (event["uuid"], event["roleLabel"])
+        key = (event["uuid"], event["roleLabel"], event["startsAt"])
         if key in seen:
             continue
         seen.add(key)

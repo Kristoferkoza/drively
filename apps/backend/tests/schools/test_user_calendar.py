@@ -8,6 +8,7 @@ from apps.schools.models import (
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
+    InstructorAvailabilitySlot,
     SchoolStaffMembership,
     SchoolVehicle,
 )
@@ -292,6 +293,43 @@ def test_aggregate_calendar_marks_past_unclosed_student_lesson_awaiting_school_c
     assert event["status"] == "awaiting_school_confirmation"
     assert event["statusLabel"] == "Czeka na potwierdzenie szkoły"
     assert event["tone"] == "warning"
+
+
+def test_split_availability_segments_are_not_deduped_away():
+    """QA-001: a weekly schedule partially overridden by a date exception
+    resolves into more than one segment sharing the winning weekly slot's
+    uuid. The aggregate calendar's defensive (uuid, role) dedupe must not
+    collapse those distinct segments into one."""
+    instructor_user = create_user("split-segments-instructor@example.com")
+    school = create_school("OSK Podzielony Grafik")
+    membership = create_membership(
+        instructor_user,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(school, membership, start=time(8, 0), end=time(16, 0))
+    target_date = get_next_available_lesson_start(days_ahead=3).date()
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=membership,
+        date=target_date,
+        starts_at=time(12, 0),
+        ends_at=time(13, 0),
+        is_available=False,
+        note="Przerwa",
+    )
+
+    payload = build_user_calendar_range(
+        user=instructor_user,
+        date_from=target_date,
+        date_to=target_date,
+    )
+
+    segments = [event for event in payload["events"] if event["type"] == "availability_segment"]
+    assert len(segments) == 3
+    ranges = sorted((event["startTime"], event["endTime"]) for event in segments)
+    assert ranges == [("08:00", "12:00"), ("12:00", "13:00"), ("13:00", "16:00")]
 
 
 def test_endpoint_requires_authentication():

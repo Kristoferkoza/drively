@@ -40,7 +40,7 @@ describe('bookable slot availability status', () => {
             endTime: '14:30',
             calendarEvents: [
                 makeEvent({
-                    type: 'instructor_availability',
+                    type: 'availability_segment',
                     title: 'Dostępność',
                     startTime: '12:00',
                     endTime: '18:00',
@@ -61,7 +61,7 @@ describe('bookable slot availability status', () => {
             endTime: '19:30',
             calendarEvents: [
                 makeEvent({
-                    type: 'instructor_availability',
+                    type: 'availability_segment',
                     title: 'Dostępność',
                     startTime: '12:00',
                     endTime: '18:00',
@@ -82,7 +82,7 @@ describe('bookable slot availability status', () => {
             endTime: '14:30',
             calendarEvents: [
                 makeEvent({
-                    type: 'instructor_availability',
+                    type: 'availability_segment',
                     title: 'Dostępność',
                     startTime: '12:00',
                     endTime: '18:00',
@@ -102,6 +102,32 @@ describe('bookable slot availability status', () => {
         assert.match(status.description, /Jazda z kursantem/);
     });
 
+    it('reports collisions with a blocking availability segment (QA-001 resolved state)', () => {
+        // The calendar now resolves a weekly schedule and an overlapping
+        // unavailability into one segment per range instead of drawing them
+        // as competing peers; the blocking one must still read as a collision
+        // here exactly like the old dedicated "unavailable" type did.
+        const status = getBookableSlotAvailabilityStatus({
+            calendarInstructorUuid: instructorUuid,
+            selectedInstructorUuid: instructorUuid,
+            date: '2026-06-23',
+            startTime: '13:00',
+            endTime: '14:30',
+            calendarEvents: [
+                makeEvent({
+                    type: 'availability_segment',
+                    title: 'Niedostępność instruktora',
+                    startTime: '12:00',
+                    endTime: '18:00',
+                    isBlocking: true,
+                }),
+            ],
+        });
+
+        assert.equal(status.kind, 'destructive');
+        assert.match(status.description, /Niedostępność instruktora/);
+    });
+
     it('does not show stale availability after instructor change outside the current calendar context', () => {
         const status = getBookableSlotAvailabilityStatus({
             calendarInstructorUuid: instructorUuid,
@@ -111,7 +137,7 @@ describe('bookable slot availability status', () => {
             endTime: '14:30',
             calendarEvents: [
                 makeEvent({
-                    type: 'instructor_availability',
+                    type: 'availability_segment',
                     title: 'Dostępność',
                     startTime: '12:00',
                     endTime: '18:00',

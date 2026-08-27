@@ -5,25 +5,18 @@ import type {
 
 import { getLessonCalendarEventPattern } from '@/lib/lesson/calendar-pattern';
 
-import type {
-    SchoolCalendarEvent,
-    SchoolCalendarEventType,
-} from './calendar-schemas';
+import type { SchoolCalendarEvent } from './calendar-schemas';
 
 const backgroundOverlayCalendarEventTypes = new Set<
     SchoolCalendarEvent['type']
->(['instructor_availability']);
+>(['availability_segment']);
 
-const schoolScheduleCalendarKindLabels: Record<
-    SchoolCalendarEventType,
+const staticCalendarEventKindLabels: Record<
+    'lesson' | 'bookable_slot',
     string
 > = {
     lesson: 'Lekcja',
     bookable_slot: 'Slot',
-    school_extra_availability: 'Dodatkowa dostępność szkoły',
-    instructor_availability: 'Grafik instruktora',
-    school_unavailable: 'Niedostępność',
-    instructor_unavailable: 'Niedostępność',
 };
 
 /**
@@ -31,7 +24,13 @@ const schoolScheduleCalendarKindLabels: Record<
  *
  * Keeping this decision in the school feature folder prevents the shared
  * calendar package from importing or branching on Drively-specific API event
- * names such as instructor availability or school unavailability.
+ * names such as `availability_segment`.
+ *
+ * Every resolved availability segment (QA-001: one already-decided state per
+ * range, not two competing raw records) is a background wash regardless of
+ * whether it is available or blocking; the tone carried on the event itself
+ * is what tells them apart (destructive red for a blocking segment, secondary
+ * or success for an open one), the same way it always has.
  */
 export const getSchoolScheduleCalendarVisualRole = (
     event: Pick<SchoolCalendarEvent, 'type'>,
@@ -42,8 +41,13 @@ export const getSchoolScheduleCalendarVisualRole = (
 
 /** Returns a short text label that helps distinguish calendar event kinds. */
 export const getSchoolScheduleCalendarKindLabel = (
-    event: Pick<SchoolCalendarEvent, 'type'>,
-): string => schoolScheduleCalendarKindLabels[event.type];
+    event: Pick<SchoolCalendarEvent, 'type' | 'isBlocking'>,
+): string =>
+    event.type === 'availability_segment'
+        ? event.isBlocking
+            ? 'Niedostępność'
+            : 'Dostępność'
+        : staticCalendarEventKindLabels[event.type];
 
 /** Adds generic visual metadata expected by the global schedule calendar. */
 export const withSchoolScheduleCalendarVisualRoles = <

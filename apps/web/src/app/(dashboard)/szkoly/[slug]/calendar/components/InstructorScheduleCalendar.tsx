@@ -95,7 +95,10 @@ export const InstructorScheduleCalendar = ({
     // Promote own schedule and editable exceptions to the foreground when
     // self-scoped, so the instructor sees the block as interactive (not silent
     // background). isBlocking stays unchanged - empty slots inside availability
-    // can still be booked. (Unavailability blocks are already foreground.)
+    // can still be booked. Every other resolved availability segment, blocking
+    // or not, stays a quiet background wash (QA-001): the tone alone marks a
+    // blocking one, drawing it as a competing foreground card is exactly the
+    // "two peers" problem this component no longer has.
     const mappedEvents = useMemo(
         () =>
             events.map((event) =>
@@ -130,9 +133,7 @@ export const InstructorScheduleCalendar = ({
     // - availability/unavailability from a day exception (source == availability_exception) -> DateExceptionDragConfirmDialog
     const draftEventSource = (draft?.event as { source?: string } | undefined)
         ?.source;
-    const isAvailabilityDraft =
-        draft?.event.type === 'instructor_availability' ||
-        draft?.event.type === 'instructor_unavailable';
+    const isAvailabilityDraft = draft?.event.type === 'availability_segment';
     const bookableSlotDraft =
         draft?.event.type === 'bookable_slot' ? draft : null;
     const exceptionDraft =

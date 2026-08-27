@@ -170,12 +170,8 @@ export const getScheduleCalendarLegendDotClassName = (type: string): string => {
             return 'bg-blue-600';
         case 'bookable_slot':
             return 'bg-green-600';
-        case 'school_extra_availability':
-            return 'bg-green-600/20 ring-1 ring-green-600/30';
-        case 'instructor_availability':
+        case 'availability_segment':
             return 'bg-secondary/10 ring-1 ring-secondary/30';
-        case 'unavailable':
-            return 'bg-red-600/20 ring-1 ring-red-600/30';
         default:
             return 'bg-muted';
     }

@@ -9,10 +9,7 @@ import { licenseCategoryCodeSchema } from '@/lib/category';
 const calendarEventTypeSchema = z.enum([
     'lesson',
     'bookable_slot',
-    'school_extra_availability',
-    'instructor_availability',
-    'school_unavailable',
-    'instructor_unavailable',
+    'availability_segment',
 ]);
 
 const preferredLessonDurationMinutesSchema = z.union([
@@ -68,4 +65,3 @@ export type SchoolCalendarInstructorPreferences = z.infer<
 >;
 export type SchoolCalendarEvent = z.infer<typeof rawSchoolCalendarEventSchema>;
 export type SchoolCalendarRange = z.infer<typeof rawSchoolCalendarRangeSchema>;
-export type SchoolCalendarEventType = z.infer<typeof calendarEventTypeSchema>;

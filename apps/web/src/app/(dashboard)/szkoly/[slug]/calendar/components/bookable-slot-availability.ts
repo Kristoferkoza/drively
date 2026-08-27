@@ -20,9 +20,8 @@ interface GetBookableSlotAvailabilityStatusInput {
     endTime: string;
 }
 
-const availabilityEventTypes = new Set<SchoolCalendarEvent['type']>([
-    'instructor_availability',
-]);
+const isAvailabilitySegmentEvent = (event: SchoolCalendarEvent): boolean =>
+    event.type === 'availability_segment' && event.isBlocking === false;
 
 const formatEventRange = (
     event: Pick<SchoolCalendarEvent, 'startTime' | 'endTime'>,
@@ -51,7 +50,7 @@ const containsRange = (
 };
 
 const isBlockingCalendarEvent = (event: SchoolCalendarEvent) =>
-    !availabilityEventTypes.has(event.type) && event.isBlocking !== false;
+    event.isBlocking !== false;
 
 const matchesDateAndInstructor = (
     event: SchoolCalendarEvent,
@@ -122,8 +121,8 @@ export const getBookableSlotAvailabilityStatus = ({
         };
     }
 
-    const availabilityEvents = relevantEvents.filter((event) =>
-        availabilityEventTypes.has(event.type),
+    const availabilityEvents = relevantEvents.filter(
+        isAvailabilitySegmentEvent,
     );
 
     if (availabilityEvents.length === 0) {

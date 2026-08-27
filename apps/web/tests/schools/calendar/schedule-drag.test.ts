@@ -31,7 +31,7 @@ const scheduleEvent = (
     overrides: Partial<ScheduleCalendarEvent> = {},
 ): ScheduleCalendarEvent => ({
     uuid: 'slot-1',
-    type: 'instructor_availability',
+    type: 'availability_segment',
     date: MONDAY,
     startsAt: new Date(`${MONDAY}T13:00:00`),
     startTime: '13:00',
@@ -39,6 +39,7 @@ const scheduleEvent = (
     title: 'Dostępność',
     tone: 'success',
     manageable: true,
+    isBlocking: false,
     ...overrides,
 });
 
@@ -89,6 +90,35 @@ describe('isOwnWeeklyScheduleEditable', () => {
                 selfScoped: true,
                 weeklyAvailability: null,
             }),
+            false,
+        );
+    });
+
+    it('is false for a blocking segment even if its hours match the weekly range', () => {
+        // A full-day urlop can coincidentally share its stored range with the
+        // weekly schedule; isBlocking, not the (from, to) match alone, is what
+        // must keep it out of "every week / this week" schedule-dragging.
+        assert.equal(
+            isOwnWeeklyScheduleEditable(scheduleEvent({ isBlocking: true }), {
+                selfScoped: true,
+                weeklyAvailability: weekly(),
+            }),
+            false,
+        );
+    });
+
+    it('is false for a school-level segment even if its hours match the weekly range', () => {
+        // instructorUuid: null marks a school-scoped segment (QA-001 F6); it
+        // must never be treated as this instructor's own schedule, even when
+        // its hours happen to coincide with one of their weekly ranges.
+        assert.equal(
+            isOwnWeeklyScheduleEditable(
+                {
+                    ...scheduleEvent(),
+                    instructorUuid: null,
+                } as ScheduleCalendarEvent,
+                { selfScoped: true, weeklyAvailability: weekly() },
+            ),
             false,
         );
     });
@@ -258,11 +288,12 @@ const exceptionEvent = (
     ({
         ...scheduleEvent({
             uuid: 'exc-1',
-            type: 'instructor_unavailable',
+            type: 'availability_segment',
             startTime: '10:00',
             endTime: '12:00',
             title: 'Niedostępność instruktora',
             note: 'Urlop',
+            isBlocking: true,
             ...overrides,
         }),
         source: 'availability_exception',
@@ -289,15 +320,12 @@ describe('isOwnDateExceptionEditable', () => {
         );
     });
 
-    it('is true for an extra-availability exception (instructor_availability + exception source)', () => {
+    it('is true for an extra-availability exception (non-blocking segment + exception source)', () => {
         assert.equal(
-            isOwnDateExceptionEditable(
-                exceptionEvent({ type: 'instructor_availability' }),
-                {
-                    selfScoped: true,
-                    dateExceptions: loadedExceptions(['exc-1']),
-                },
-            ),
+            isOwnDateExceptionEditable(exceptionEvent({ isBlocking: false }), {
+                selfScoped: true,
+                dateExceptions: loadedExceptions(['exc-1']),
+            }),
             true,
         );
     });
@@ -328,6 +356,23 @@ describe('isOwnDateExceptionEditable', () => {
                 selfScoped: true,
                 dateExceptions: loadedExceptions(['other']),
             }),
+            false,
+        );
+    });
+
+    it('is false when the segment is narrower than the exception it came from', () => {
+        // A partial override (QA-001) can shrink the drawn segment below the
+        // exception's own stored range. Dragging that fragment would delete
+        // the whole exception and only recreate the dragged slice, silently
+        // losing the rest - so the fragment must not be offered as editable.
+        assert.equal(
+            isOwnDateExceptionEditable(
+                exceptionEvent({ startTime: '10:00', endTime: '11:00' }),
+                {
+                    selfScoped: true,
+                    dateExceptions: loadedExceptions(['exc-1']),
+                },
+            ),
             false,
         );
     });
@@ -363,11 +408,11 @@ describe('buildDateExceptionEditSubmission', () => {
         });
     });
 
-    it('moves an extra-availability exception (isAvailable derived from type)', () => {
+    it('moves an extra-availability exception (isAvailable derived from isBlocking)', () => {
         const result = buildDateExceptionEditSubmission({
             draft: {
                 event: exceptionEvent({
-                    type: 'instructor_availability',
+                    isBlocking: false,
                     note: 'Dodatkowy termin',
                 }),
                 mode: 'move',

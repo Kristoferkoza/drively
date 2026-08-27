@@ -1,3 +1,6 @@
+from dataclasses import dataclass
+from datetime import timedelta
+
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -32,6 +35,10 @@ def _slot_ends_at(slot):
 
 def _slot_is_available(slot):
     return slot.get("is_available") if isinstance(slot, dict) else slot.is_available
+
+
+def _slot_uuid(slot):
+    return slot.get("uuid") if isinstance(slot, dict) else slot.uuid
 
 
 def _slot_scope(slot):
@@ -128,6 +135,136 @@ def is_lesson_within_availability(school, instructor, starts_at, ends_at):
         instructor=instructor,
     )
     return is_lesson_within_availability_slots(slots, starts_at, ends_at)
+
+
+@dataclass(frozen=True)
+class ResolvedAvailabilitySegment:
+    """One decided (available/unavailable) time range on a single calendar day.
+
+    `slot` is whichever raw record decided this segment: its `is_available`,
+    `note`, `date`/`weekday` and `uuid` are what the calendar shows.
+    """
+
+    day: object
+    starts_at: object
+    ends_at: object
+    slot: object
+
+
+def _availability_segment_boundaries(day_slots):
+    boundaries = set()
+    for slot in day_slots:
+        boundaries.add(_slot_starts_at(slot))
+        boundaries.add(_slot_ends_at(slot))
+    return sorted(boundaries)
+
+
+def _resolve_availability_segment_slot(day_slots, segment_start, segment_end):
+    # Precedence mirrors `is_lesson_within_availability_slots`: an unavailable
+    # record always wins, a date exception overrides the weekly schedule, and
+    # the weekly schedule is the fallback when nothing overrides it.
+    for slot in day_slots:
+        if (
+            not _slot_is_available(slot)
+            and _slot_starts_at(slot) < segment_end
+            and _slot_ends_at(slot) > segment_start
+        ):
+            return slot
+
+    for slot in day_slots:
+        if (
+            _slot_is_available(slot)
+            and _slot_date(slot) is not None
+            and _slot_starts_at(slot) <= segment_start
+            and _slot_ends_at(slot) >= segment_end
+        ):
+            return slot
+
+    for slot in day_slots:
+        if (
+            _slot_is_available(slot)
+            and _slot_date(slot) is None
+            and _slot_starts_at(slot) <= segment_start
+            and _slot_ends_at(slot) >= segment_end
+        ):
+            return slot
+
+    return None
+
+
+def _slots_touching_day(slots, day):
+    weekday = day.weekday()
+    return [
+        slot
+        for slot in slots
+        if _slot_date(slot) == day or (_slot_date(slot) is None and _slot_weekday(slot) == weekday)
+    ]
+
+
+def _merge_adjacent_availability_segments(segments):
+    # Adjacent elementary segments decided by the same record collapse into
+    # one: a full-day override should read as a single block, not three.
+    merged = []
+    for segment in segments:
+        previous = merged[-1] if merged else None
+        if (
+            previous is not None
+            and previous.ends_at == segment.starts_at
+            and _slot_uuid(previous.slot) == _slot_uuid(segment.slot)
+        ):
+            merged[-1] = ResolvedAvailabilitySegment(
+                day=segment.day,
+                starts_at=previous.starts_at,
+                ends_at=segment.ends_at,
+                slot=previous.slot,
+            )
+            continue
+        merged.append(segment)
+    return merged
+
+
+def _build_resolved_availability_segments_for_day(day, day_slots):
+    boundaries = _availability_segment_boundaries(day_slots)
+    segments = []
+    for segment_start, segment_end in zip(boundaries, boundaries[1:], strict=False):
+        winning_slot = _resolve_availability_segment_slot(day_slots, segment_start, segment_end)
+        if winning_slot is None:
+            continue
+        segments.append(
+            ResolvedAvailabilitySegment(
+                day=day,
+                starts_at=segment_start,
+                ends_at=segment_end,
+                slot=winning_slot,
+            )
+        )
+    return _merge_adjacent_availability_segments(segments)
+
+
+def build_resolved_availability_segments(slots, date_from, date_to):
+    """Splits `[date_from, date_to]` into resolved, non-overlapping segments.
+
+    `slots` must all belong to one owner scope (a single instructor's own
+    rows, or the school's own `instructor=None` rows): precedence is only
+    meaningful within one person's or the school's own schedule, never across
+    two different instructors.
+
+    Used to render the calendar as one already-decided state per (owner, day,
+    hour) instead of drawing the weekly schedule and a date exception as two
+    competing peers (QA-001). A day with no raw record at all - or the part of
+    a day no raw record touches - stays unrendered rather than defaulting to
+    "unavailable": the calendar shows what somebody actually declared, not the
+    precedence rule's fallback for an unmatched lesson booking.
+    """
+    resolved_slots = list(slots)
+    segments = []
+    current_day = date_from
+    while current_day <= date_to:
+        day_slots = _slots_touching_day(resolved_slots, current_day)
+        if day_slots:
+            segments.extend(_build_resolved_availability_segments_for_day(current_day, day_slots))
+        current_day += timedelta(days=1)
+    return segments
 
 
 def _build_weekly_slot_dicts(school, instructor, weekly_availability):

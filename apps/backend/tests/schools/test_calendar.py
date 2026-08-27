@@ -137,23 +137,45 @@ def test_school_calendar_range_returns_calendar_layers():
     assert response.data["legend"] == [
         {"type": "lesson", "label": "Jazdy i propozycje terminów"},
         {"type": "bookable_slot", "label": "Sloty dostępne do rezerwacji"},
-        {"type": "school_extra_availability", "label": "Dodatkowa dostępność szkoły"},
-        {"type": "instructor_availability", "label": "Grafik instruktora"},
-        {"type": "unavailable", "label": "Urlopy i niedostępność"},
+        {"type": "availability_segment", "label": "Dostępność i niedostępność"},
     ]
     event_types = {event["type"] for event in response.data["events"]}
     assert "school_availability" not in event_types
     assert {
-        "instructor_availability",
-        "instructor_unavailable",
+        "availability_segment",
         "bookable_slot",
         "lesson",
     }.issubset(event_types)
-    instructor_availability_event = next(
-        event for event in response.data["events"] if event["type"] == "instructor_availability"
-    )
-    assert instructor_availability_event["title"] == "Grafik instruktora"
-    assert instructor_availability_event["tone"] == "secondary"
+
+    # The instructor's date exception (12:00-13:00, unavailable) only partially
+    # overlaps the weekly schedule (08:00-16:00): the calendar must resolve this
+    # into three non-overlapping segments (QA-001), not two competing peers for
+    # the whole day.
+    availability_segments = [
+        event
+        for event in response.data["events"]
+        if event["type"] == "availability_segment"
+        and event["instructorUuid"] == str(instructor.user.uuid)
+    ]
+    assert len(availability_segments) == 3
+    segments_by_range = {
+        (segment["startTime"], segment["endTime"]): segment for segment in availability_segments
+    }
+    morning = segments_by_range[("08:00", "12:00")]
+    assert morning["title"] == "Grafik instruktora"
+    assert morning["tone"] == "secondary"
+    assert morning["isBlocking"] is False
+
+    blocked = segments_by_range[("12:00", "13:00")]
+    assert blocked["title"] == "Niedostępność instruktora"
+    assert blocked["tone"] == "destructive"
+    assert blocked["isBlocking"] is True
+    assert blocked["note"] == "Przerwa w pracy"
+
+    afternoon = segments_by_range[("13:00", "16:00")]
+    assert afternoon["title"] == "Grafik instruktora"
+    assert afternoon["isBlocking"] is False
+
     bookable_event = next(
         event for event in response.data["events"] if event["type"] == "bookable_slot"
     )
@@ -707,12 +729,29 @@ def test_school_calendar_range_marks_school_date_exceptions():
 
     assert response.status_code == 200
     types = {event["type"] for event in response.data["events"]}
-    assert "school_extra_availability" in types
-    assert "school_unavailable" in types
+    assert "availability_segment" in types
     # Weekly school hours (08-16) are no longer emitted as a background layer.
     assert "school_availability" not in types
-    extra = next(e for e in response.data["events"] if e["type"] == "school_extra_availability")
+
+    # The school-level pair (extra availability vs. closure) resolves through
+    # the same mechanism as the instructor pair (QA-001 F6), scoped separately
+    # by `instructorUuid: null` so it never mixes with the instructor's own
+    # segments also present in this response.
+    school_segments = [
+        event
+        for event in response.data["events"]
+        if event["type"] == "availability_segment" and event["instructorUuid"] is None
+    ]
+    assert len(school_segments) == 2
+    extra = next(event for event in school_segments if event["isBlocking"] is False)
     assert extra["title"] == "Dodatkowa dostępność szkoły"
+    assert extra["startTime"] == "18:00"
+    assert extra["endTime"] == "20:00"
+
+    closed = next(event for event in school_segments if event["isBlocking"] is True)
+    assert closed["title"] == "Szkoła niedostępna"
+    assert closed["startTime"] == "06:00"
+    assert closed["endTime"] == "07:00"
 
 
 def test_instructor_cannot_hide_another_instructors_bookable_slot():

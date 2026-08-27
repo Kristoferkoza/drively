@@ -8,16 +8,10 @@ import {
 } from '@/app/(dashboard)/szkoly/[slug]/lib/calendar-visual-role';
 
 describe('school calendar visual roles', () => {
-    it('renders school extra availability and instructor availability as distinct roles', () => {
+    it('renders every resolved availability segment as a background overlay', () => {
         assert.equal(
             getSchoolScheduleCalendarVisualRole({
-                type: 'school_extra_availability',
-            }),
-            'event',
-        );
-        assert.equal(
-            getSchoolScheduleCalendarVisualRole({
-                type: 'instructor_availability',
+                type: 'availability_segment',
             }),
             'background-overlay',
         );
@@ -29,24 +23,32 @@ describe('school calendar visual roles', () => {
 
     it('adds short kind labels to school-domain calendar events', () => {
         assert.equal(
-            getSchoolScheduleCalendarKindLabel({ type: 'lesson' }),
+            getSchoolScheduleCalendarKindLabel({
+                type: 'lesson',
+                isBlocking: false,
+            }),
             'Lekcja',
         );
         assert.equal(
-            getSchoolScheduleCalendarKindLabel({ type: 'bookable_slot' }),
+            getSchoolScheduleCalendarKindLabel({
+                type: 'bookable_slot',
+                isBlocking: false,
+            }),
             'Slot',
         );
         assert.equal(
             getSchoolScheduleCalendarKindLabel({
-                type: 'instructor_unavailable',
+                type: 'availability_segment',
+                isBlocking: true,
             }),
             'Niedostępność',
         );
         assert.equal(
             getSchoolScheduleCalendarKindLabel({
-                type: 'school_extra_availability',
+                type: 'availability_segment',
+                isBlocking: false,
             }),
-            'Dodatkowa dostępność szkoły',
+            'Dostępność',
         );
     });
 

@@ -75,7 +75,19 @@ export const isOwnWeeklyScheduleEditable = (
     if (
         !ctx.selfScoped ||
         !ctx.weeklyAvailability ||
-        event.type !== 'instructor_availability'
+        event.type !== 'availability_segment' ||
+        // Excludes a blocking segment (e.g. an urlop) up front, so one that
+        // coincidentally shares a weekly range's exact hours is never treated
+        // as that weekly block. Below, the exact (from, to) match against the
+        // *stored* weekly range also rejects a segment the calendar narrowed
+        // to a fragment because something else partially overrides it - the
+        // drag can only ever apply to the whole stored range, never a slice.
+        event.isBlocking !== false ||
+        // A school-level segment (instructorUuid: null) is never "this
+        // instructor's own" schedule, even if its hours happen to coincide
+        // with one of their weekly ranges - the four raw types used to keep
+        // these apart on type alone, the unified type no longer does.
+        (event as { instructorUuid?: string | null }).instructorUuid === null
     ) {
         return false;
     }
@@ -150,6 +162,13 @@ export const buildScheduleDragSubmission = ({
  * unavailability or a one-off extra availability) editable directly on the
  * self-scoped calendar. Weekly-derived blocks are handled by
  * isOwnWeeklyScheduleEditable instead; lessons and other viewers are excluded.
+ *
+ * The (from, to) match against the *loaded* exception, not just its uuid,
+ * matters since the calendar segment may be narrower than the exception's own
+ * stored range when something else partially overrides it: dragging a
+ * fragment would delete the whole exception (`buildDateExceptionEditSubmission`
+ * removes by uuid) and only recreate the dragged slice, silently losing the
+ * rest of it.
  */
 export const isOwnDateExceptionEditable = (
     event: ScheduleCalendarEvent,
@@ -160,9 +179,13 @@ export const isOwnDateExceptionEditable = (
 ): boolean =>
     ctx.selfScoped &&
     (event as { source?: string }).source === 'availability_exception' &&
-    (event.type === 'instructor_unavailable' ||
-        event.type === 'instructor_availability') &&
-    ctx.dateExceptions.some((exception) => exception.uuid === event.uuid);
+    event.type === 'availability_segment' &&
+    ctx.dateExceptions.some(
+        (exception) =>
+            exception.uuid === event.uuid &&
+            exception.from === event.startTime &&
+            exception.to === event.endTime,
+    );
 
 export interface ScheduleDateExceptionEditSubmission {
     removeUuid: string;
@@ -186,7 +209,7 @@ export const buildDateExceptionEditSubmission = ({
             date: event.date,
             from: newStartTime,
             to: newEndTime,
-            isAvailable: event.type === 'instructor_availability',
+            isAvailable: event.isBlocking === false,
             note: event.note ?? '',
         },
     };

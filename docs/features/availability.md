@@ -60,6 +60,15 @@ ich przelozenia lub odwolania.
 - **Szkola > Kalendarz** pokazuje wylacznie godziny pracy szkoly i jej
   zamkniecia. Nie miesza w to lekcji ani dostepnosci instruktorow; to miejsce na
   przyszle wydarzenia ogolnoszkolne.
+- Gdy w tej samej godzinie tego samego dnia nakładają się grafik i wyjątek
+  (niedostępność albo dodatkowy termin), kalendarz nie rysuje ich jako dwóch
+  równorzędnych wpisów. Pokazuje jeden już rozstrzygnięty stan, według tej
+  samej reguły pierwszeństwa, która obowiązuje przy zapisie lekcji:
+  niedostępność zawsze wygrywa, a dodatkowy termin nadpisuje tylko tę część
+  grafiku, której naprawdę dotyczy. Blokada różni się od zwykłego grafiku
+  plakietką i kolorem w tym samym wpisie, nie osobnym, konkurującym kaflem.
+  Dotyczy to zarówno kalendarza instruktora, jak i pary dostępność/
+  niedostępność szkoły.
 
 ## Sloty do rezerwacji
 

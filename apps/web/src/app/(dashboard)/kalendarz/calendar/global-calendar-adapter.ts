@@ -15,10 +15,11 @@ import type {
     UserCalendarRange,
 } from './global-calendar-schemas';
 
-const BACKGROUND_TYPES = new Set([
-    'instructor_availability',
-    'school_unavailable',
-]);
+// QA-001: the school and instructor calendars already resolve availability
+// and unavailability into one `availability_segment` type per range instead
+// of drawing them as competing raw records; this aggregate view keeps it a
+// quiet background layer the same way.
+const BACKGROUND_TYPES = new Set(['availability_segment']);
 
 export interface GlobalScheduleCalendarEvent extends ScheduleCalendarEvent {
     sourceContextKind: 'course' | 'school';
