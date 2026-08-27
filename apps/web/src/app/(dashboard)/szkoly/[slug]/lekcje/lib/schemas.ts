@@ -144,3 +144,63 @@ export const lessonScheduleSchema = z
 export type CancelLessonInput = z.output<typeof cancelLessonSchema>;
 export type LessonScheduleFormInput = z.input<typeof lessonScheduleSchema>;
 export type LessonScheduleFormData = z.output<typeof lessonScheduleSchema>;
+
+// QA-WEB-010: recording a lesson that already happened. A separate schema
+// rather than a variant of `lessonScheduleSchema` - it has no
+// `requiresStudentConfirmation` (a lesson that already happened is never a
+// pending proposal) and no `lessonUuid` (it only ever creates a lesson, never
+// edits one), and adds `completionNote` because the backend creates and
+// completes the lesson in the same request.
+export const backdatedLessonScheduleSchema = z
+    .object({
+        schoolSlug: schoolSlugSchema,
+        lessonSourceKey: z
+            .string()
+            .trim()
+            .min(1, { error: 'Wybierz kursanta albo saldo godzin.' }),
+        instructorUuid: z.uuid({ error: 'Wybierz instruktora.' }),
+        vehicleUuid: z.uuid({ error: 'Wybierz pojazd.' }),
+        category: licenseCategoryCodeSchema,
+        lessonDate: lessonDateSchema,
+        startTime: timeInputSchema,
+        durationMinutes: durationMinutesSchema,
+        topic: drivingLessonTopicSchema,
+        startLocation: z
+            .string()
+            .trim()
+            .max(255, {
+                error: 'Lokalizacja startu może mieć maksymalnie 255 znaków.',
+            })
+            .default(''),
+        startLocationNote: z
+            .string()
+            .trim()
+            .max(1200, {
+                error: 'Notatka lokalizacji może mieć maksymalnie 1200 znaków.',
+            })
+            .default(''),
+        completionNote: z
+            .string()
+            .trim()
+            .max(1200, { error: 'Notatka może mieć maksymalnie 1200 znaków.' })
+            .default(''),
+        // QA-WEB-001: the same recovery for a slot outside the instructor's
+        // declared availability, reused unchanged for a backdated entry.
+        extendAvailability: booleanFormSchema,
+    })
+    .superRefine((value, ctx) => {
+        if (buildLessonDateTimeRange(value)) return;
+
+        ctx.addIssue({
+            code: 'custom',
+            path: ['durationMinutes'],
+            message: 'Lekcja musi zakończyć się tego samego dnia.',
+        });
+    });
+
+export type BackdatedLessonScheduleFormInput = z.input<
+    typeof backdatedLessonScheduleSchema
+>;
+export type BackdatedLessonScheduleFormData = z.output<
+    typeof backdatedLessonScheduleSchema
+>;

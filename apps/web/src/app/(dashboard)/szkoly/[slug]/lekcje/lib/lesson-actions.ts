@@ -16,8 +16,10 @@ import {
 } from './lesson-action-errors';
 import {
     getCancelLessonInput,
+    getCreateBackdatedLessonInput,
     getCreateLessonInput,
     getRescheduleLessonInput,
+    type BackdatedLessonMutationInput,
     type LessonMutationInput,
     type LessonRescheduleInput,
 } from './lesson-action-payload';
@@ -74,6 +76,31 @@ export const createLessonAction = createMutationAction<
     invalidMessage: 'Uzupełnij poprawnie dane lekcji.',
     errorMessage: 'Nie udało się zaplanować lekcji.',
     logLabel: 'createLessonAction',
+});
+
+export const recordBackdatedLessonAction = createMutationAction<
+    BackdatedLessonMutationInput,
+    Response,
+    LessonFormState
+>({
+    parse: getCreateBackdatedLessonInput,
+    mutate: ({ schoolSlug, payload }) =>
+        api.post(
+            schoolsApiPaths.membershipLessonBackdated.format({ schoolSlug }),
+            payload,
+        ),
+    isSuccess: responseSucceeded,
+    failure: ({ result }) =>
+        getLessonErrorState(result, 'Nie udało się zapisać jazdy.'),
+    revalidate: ({ input }) => getLessonPaths(input.schoolSlug),
+    success: () => ({
+        success: true,
+        message: 'Jazda została zapisana i oznaczona jako zakończona.',
+        description: 'Wpis jest widoczny w historii jako dodany później.',
+    }),
+    invalidMessage: 'Uzupełnij poprawnie dane jazdy.',
+    errorMessage: 'Nie udało się zapisać jazdy.',
+    logLabel: 'recordBackdatedLessonAction',
 });
 
 export const rescheduleLessonAction = createMutationAction<

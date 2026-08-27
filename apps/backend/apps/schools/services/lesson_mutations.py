@@ -9,10 +9,14 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from apps.users.models import UserNotificationType
 
 from ..models import DrivingLesson, DrivingLessonStatus
-from ..models.choices import LessonDocumentationReminderLevel
+from ..models.choices import LessonDocumentationAuditAction, LessonDocumentationReminderLevel
+from ..permissions import has_school_permission
 from .availability import create_availability_date_exception, is_lesson_within_availability
 from .course_closure import assert_enrollment_open
-from .lesson_documentation import ensure_lesson_completion_documentation
+from .lesson_documentation import (
+    ensure_lesson_completion_documentation,
+    record_lesson_documentation_audit_event,
+)
 from .lesson_documentation_reminders import send_documentation_reminder
 from .lessons import (
     build_lesson_time_label,
@@ -88,6 +92,81 @@ def create_school_driving_lesson(*, membership, data):
             ("Wysłano kursantowi propozycję jazdy na " f"{build_lesson_time_label(lesson)}."),
         )
     return lesson
+
+
+@transaction.atomic
+def record_backdated_school_driving_lesson(*, membership, data, recorded_by, completion_note=""):
+    """Record a driving lesson that already happened but was never scheduled.
+
+    Office/owner only (`canManageLessons`): the same gate that already guards
+    every other new lesson. Creates the lesson directly in the past and
+    completes it inside one transaction, so a lesson entered this way is
+    never left sitting as a "scheduled" past lesson waiting for a second step
+    - the settlement queue is for lessons the school forgot to close, not a
+    required second click for lessons the office is entering on purpose
+    (QA-WEB-010).
+    """
+    if not has_school_permission(membership, "canManageLessons"):
+        raise PermissionDenied("Nie masz uprawnień do zapisania jazdy, która już się odbyła.")
+
+    payload = resolve_scheduled_lesson_payload(membership, data, allow_backdated=True)
+    # QA-WEB-011: a lesson outcome cannot precede the lesson, the same rule
+    # `complete_school_driving_lesson`/`mark_school_driving_lesson_no_show`
+    # already enforce. `allow_backdated=True` above removes the "only
+    # future" bound entirely rather than inverting it, so this is the only
+    # place left that refuses a *future* `startsAt` on this path - without
+    # it, this endpoint could mark a lesson that has not happened yet as
+    # COMPLETED, consuming practice hours and writing a signed register
+    # entry for a drive that never took place.
+    if payload["starts_at"] > timezone.now():
+        raise ValidationError({"startsAt": "Wpis wsteczny dotyczy jazdy, która już się odbyła."})
+    # L26-KUR-03: a closed course's register entry is already written; a
+    # backdated lesson added afterwards would make that entry wrong twice over.
+    assert_enrollment_open(payload.get("enrollment"))
+
+    lesson = DrivingLesson.objects.create(
+        **payload,
+        scheduled_backdated_at=timezone.now(),
+        scheduled_backdated_by=recorded_by,
+    )
+    record_lesson_documentation_audit_event(
+        action=LessonDocumentationAuditAction.LESSON_SCHEDULED_BACKDATED,
+        membership=membership,
+        lesson=lesson,
+        actor=recorded_by,
+        metadata={"startsAt": lesson.starts_at.isoformat()},
+    )
+
+    try:
+        lesson.complete(completed_by=recorded_by, completion_note=completion_note)
+        official_entry, _teaching_note = ensure_lesson_completion_documentation(
+            lesson=lesson, created_by=recorded_by
+        )
+    except DjangoValidationError as exc:
+        raise ValidationError(exc.messages) from exc
+
+    # Same student/instructor notifications as an ordinary completion
+    # (`complete_school_driving_lesson`): a backdated entry still spends the
+    # student's practice hours and still snapshots the instructor's name
+    # into a document they will be asked to sign, so both should hear about
+    # it rather than discover it only by reading the audit log.
+    try:
+        send_documentation_reminder(
+            entry=official_entry,
+            level=LessonDocumentationReminderLevel.INSTRUCTOR_NUDGE,
+        )
+    except Exception:
+        logger.exception("Failed to send lesson documentation completion nudge")
+    create_lesson_notification(
+        lesson,
+        UserNotificationType.SYSTEM,
+        "Jazda zakończona",
+        (
+            f"Twoja jazda w {lesson.school.name} "
+            f"z dnia {build_lesson_time_label(lesson)} została oznaczona jako zakończona."
+        ),
+    )
+    return lesson, official_entry
 
 
 @transaction.atomic

@@ -43,6 +43,10 @@ class LessonOfficialEntrySerializer(serializers.ModelSerializer):
     )
     officialTopic = serializers.CharField(source="official_topic", allow_blank=True)
     startLocation = serializers.CharField(source="lesson.start_location", allow_blank=True)
+    scheduledBackdated = serializers.SerializerMethodField()
+    scheduledBackdatedAt = serializers.DateTimeField(
+        source="lesson.scheduled_backdated_at", allow_null=True
+    )
     studentNameSnapshot = serializers.CharField(source="student_name_snapshot", allow_blank=True)
     categorySnapshot = serializers.CharField(source="category_snapshot")
     vehicleRegistrationSnapshot = serializers.CharField(
@@ -86,6 +90,8 @@ class LessonOfficialEntrySerializer(serializers.ModelSerializer):
             "kilometers",
             "officialTopic",
             "startLocation",
+            "scheduledBackdated",
+            "scheduledBackdatedAt",
             "studentNameSnapshot",
             "categorySnapshot",
             "vehicleRegistrationSnapshot",
@@ -103,6 +109,9 @@ class LessonOfficialEntrySerializer(serializers.ModelSerializer):
 
     def get_status(self, entry):
         return entry.status.lower()
+
+    def get_scheduledBackdated(self, entry):
+        return entry.lesson.scheduled_backdated_at is not None
 
     def get_lockedByName(self, entry):
         if entry.locked_by_id:

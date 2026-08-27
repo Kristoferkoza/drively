@@ -33,6 +33,9 @@ export const schoolsApiPaths = {
     membershipLessonOptions: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/options/',
     ),
+    membershipLessonBackdated: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/lessons/backdated/',
+    ),
     membershipLessonAvailableSlots: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/lessons/available-slots/',
     ),

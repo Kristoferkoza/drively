@@ -41,6 +41,36 @@ minut).
 - **Kolizje** - jesli termin sie nie zgadza, system pokazuje przy odpowiednim polu, co jest zajete: instruktor, pojazd albo kursant ma juz lekcje w tym czasie, albo zabraklo godzin praktyki. Ostateczna kontrola odbywa sie przy zapisie, wiec dwie osoby nie zarezerwuja tego samego okienka.
 - **Zaległość przy źródle lekcji** - jeśli kursant ma nieopłaconą, przeterminowaną ratę, jego pozycja na liście źródeł niesie kwotę zaległości od razu, bez przechodzenia na kartę kursanta. Ostrzeżenie niczego nie blokuje, decyzję o wstrzymaniu szkolenia podejmuje szkoła (L26-FIN-02).
 
+Okno „Zaplanuj jazdę" (oraz „Zmień termin") przyjmuje wyłącznie datę w
+przyszłości - kalendarz blokuje wybór dnia, który już minął.
+
+### Wpisanie jazdy, która już się odbyła
+
+Jeśli instruktor zapomni wpisać jazdę z góry, biuro albo właściciel (osoba z
+uprawnieniem do zarządzania lekcjami) może zapisać ją wstecznie osobnym
+oknem „Wpisz jazdę, która się odbyła", obok „Zaplanuj jazdę". To okno
+przyjmuje wyłącznie dzisiejszą albo wcześniejszą datę - dokładne
+uzupełnienie okna zwykłego planowania, bez dnia, który przyjęłyby oba naraz
+albo żadne z nich.
+
+Zapis wsteczny tworzy lekcję od razu jako zakończoną: jedno przesłanie
+formularza zapisuje jazdę i zamyka ją, zamiast zostawiać drugi krok w
+zakładce „Jazdy do rozliczenia" (ta zakładka służy zaległościom, które
+szkoła zapomniała zamknąć, nie jazdom wpisywanym świadomie po fakcie).
+Wszystkie zwykłe reguły nadal obowiązują: limit godzin kursu albo salda,
+kolizja instruktora, pojazdu i kursanta, zamknięty kurs blokuje wpis tak
+samo jak zwykłe planowanie, a termin poza zadeklarowaną dostępnością
+instruktora wymaga tego samego potwierdzenia „Dodaj dostępność i zapisz
+mimo to", co zwykłe planowanie.
+
+Taki wpis jest trwale oznaczony jako **dodany później**: lekcja i wpis w
+książce ewidencji niosą datę i osobę zapisu, a historia dokumentacji lekcji
+ma osobne zdarzenie „Zapisano jazdę wsteczną". Instruktor przypisany do
+jazdy nadal musi ją podpisać jak każdą inną - jeśli jazda nie miała
+miejsca, to jest naturalny moment odmowy. Brak górnego limitu, jak daleko
+wstecz można wpisać jazdę - jedynym zabezpieczeniem przed nadużyciem jest
+uprawnienie, ślad audytowy i proces podpisu instruktora i kursanta.
+
 ## Propozycje terminow
 
 Zamiast od razu planowac jazde, szkola moze wyslac ja jako **propozycje terminu**.

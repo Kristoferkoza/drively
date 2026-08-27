@@ -168,6 +168,10 @@ class LessonDocumentationAuditAction(models.TextChoices):
         "OFFICIAL_ENTRY_DESTROYED",
         "Zniszczono kartę zajęć po okresie retencji",
     )
+    LESSON_SCHEDULED_BACKDATED = (
+        "LESSON_SCHEDULED_BACKDATED",
+        "Zapisano jazdę wsteczną",
+    )
 
 
 class LessonEntryAmendmentStatus(models.TextChoices):

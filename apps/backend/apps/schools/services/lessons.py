@@ -534,6 +534,7 @@ def resolve_scheduled_lesson_payload(
     lesson=None,
     *,
     include_conflict_details=False,
+    allow_backdated=False,
 ):
     school = membership.school
     enrollment_uuid = get_schedule_payload_value(
@@ -625,7 +626,12 @@ def resolve_scheduled_lesson_payload(
     # `fold` and misreads the autumn DST hour (apps/common/aware_datetimes.py).
     if to_real_utc(ends_at) <= to_real_utc(starts_at):
         raise ValidationError("Godzina zakończenia musi być późniejsza niż rozpoczęcia.")
-    if starts_at <= timezone.now():
+    # QA-WEB-010: `allow_backdated` is a caller opt-in, never a default. Only
+    # `record_backdated_school_driving_lesson` passes `True`; the other three
+    # callers of this shared function (office reschedule, both student
+    # self-service paths) keep rejecting a past `starts_at` exactly as before,
+    # by construction rather than by remembering to check this at review time.
+    if not allow_backdated and starts_at <= timezone.now():
         raise ValidationError("Lekcję można zaplanować wyłącznie w przyszłości.")
 
     enrollment, driving_hour_balance, student_user = resolve_lesson_source(

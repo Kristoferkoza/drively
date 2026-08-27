@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn';
 
 import { DatePickerTrigger } from './DatePickerTrigger';
 import {
+    buildDatePickerDisabledMatcher,
     formatDateInputValue,
     formatDateLabel,
     parseDateInputValue,
@@ -35,6 +36,8 @@ export const SingleDatePicker = ({
     'aria-describedby': ariaDescribedBy,
     'aria-invalid': ariaInvalid,
     onBlur,
+    disablePastDates,
+    disableFutureDates,
 }: SingleDatePickerProps) => {
     const [open, setOpen] = useState(false);
     const [localValue, setLocalValue] = useState(defaultValue);
@@ -84,7 +87,10 @@ export const SingleDatePicker = ({
                         onSelect={(date) =>
                             updateValue(formatDateInputValue(date))
                         }
-                        disabled={disabled}
+                        disabled={buildDatePickerDisabledMatcher(disabled, {
+                            disablePastDates,
+                            disableFutureDates,
+                        })}
                         defaultMonth={selectedDate}
                         locale={pl}
                     />

@@ -7,6 +7,7 @@ import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { getSchoolLessonSchedulingOptions } from '../lib/api';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { SchoolLessonsTabs } from '../shared/components/SchoolAreaTabs';
+import { LessonBackdatedScheduleDialog } from './nadchodzace/components/LessonBackdatedScheduleDialog';
 import { LessonScheduleDialog } from './nadchodzace/components/LessonScheduleDialog';
 
 const LessonsLayout = async ({
@@ -53,10 +54,16 @@ const LessonsLayout = async ({
                 backLinkText="Wróć do centrum szkoły"
             >
                 {canScheduleLessons && schedulingOptions && (
-                    <LessonScheduleDialog
-                        schoolSlug={slug}
-                        options={schedulingOptions}
-                    />
+                    <>
+                        <LessonBackdatedScheduleDialog
+                            schoolSlug={slug}
+                            options={schedulingOptions}
+                        />
+                        <LessonScheduleDialog
+                            schoolSlug={slug}
+                            options={schedulingOptions}
+                        />
+                    </>
                 )}
             </DashboardHeader>
 

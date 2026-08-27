@@ -9,9 +9,11 @@ import {
 } from './lesson-action-errors';
 import { parseLessonSourceKey } from './lesson-source';
 import {
+    backdatedLessonScheduleSchema,
     buildLessonDateTimeRange,
     cancelLessonSchema,
     lessonScheduleSchema,
+    type BackdatedLessonScheduleFormData,
     type CancelLessonInput,
     type LessonScheduleFormData,
 } from './schemas';
@@ -176,6 +178,91 @@ export const getRescheduleLessonInput = (
             lessonUuid: parsed.data.lessonUuid,
             payload,
         },
+    };
+};
+
+interface BackdatedLessonPayload {
+    enrollmentUuid?: string;
+    drivingHourBalanceUuid?: string;
+    instructorUuid: string;
+    vehicleUuid: string;
+    category: string;
+    startsAt: string;
+    endsAt: string;
+    topic: string;
+    startLocation: string;
+    startLocationNote: string;
+    completionNote: string;
+    extendAvailability?: boolean;
+}
+
+export interface BackdatedLessonMutationInput {
+    schoolSlug: string;
+    payload: BackdatedLessonPayload;
+}
+
+const getBackdatedLessonScheduleFormInput = (formData: FormData) => ({
+    schoolSlug: getStringValue(formData, 'schoolSlug'),
+    lessonSourceKey: getStringValue(formData, 'lessonSourceKey'),
+    instructorUuid: getStringValue(formData, 'instructorUuid'),
+    vehicleUuid: getStringValue(formData, 'vehicleUuid'),
+    category: getStringValue(formData, 'category'),
+    lessonDate: getStringValue(formData, 'lessonDate'),
+    startTime: getStringValue(formData, 'startTime'),
+    durationMinutes: getStringValue(formData, 'durationMinutes'),
+    topic: getStringValue(formData, 'topic'),
+    startLocation: getStringValue(formData, 'startLocation'),
+    startLocationNote: getStringValue(formData, 'startLocationNote'),
+    completionNote: getStringValue(formData, 'completionNote'),
+    extendAvailability: getStringValue(formData, 'extendAvailability'),
+});
+
+const buildBackdatedLessonPayload = (
+    input: BackdatedLessonScheduleFormData,
+): BackdatedLessonPayload | null => {
+    const dateTimes = buildLessonDateTimeRange(input);
+    if (!dateTimes) return null;
+
+    const source = parseLessonSourceKey(input.lessonSourceKey);
+    if (!source) return null;
+
+    return {
+        ...(source.type === 'course'
+            ? { enrollmentUuid: source.uuid }
+            : { drivingHourBalanceUuid: source.uuid }),
+        instructorUuid: input.instructorUuid,
+        vehicleUuid: input.vehicleUuid,
+        category: input.category,
+        startsAt: dateTimes.startsAt,
+        endsAt: dateTimes.endsAt,
+        topic: input.topic,
+        startLocation: input.startLocation,
+        startLocationNote: input.startLocationNote,
+        completionNote: input.completionNote,
+        extendAvailability: input.extendAvailability,
+    };
+};
+
+export const getCreateBackdatedLessonInput = (
+    formData: FormData,
+): ValidationResult<BackdatedLessonMutationInput> => {
+    const parsed = backdatedLessonScheduleSchema.safeParse(
+        getBackdatedLessonScheduleFormInput(formData),
+    );
+    if (!parsed.success) {
+        return getScheduleValidationFailure(parsed.error);
+    }
+
+    const payload = buildBackdatedLessonPayload(parsed.data);
+    if (!payload) {
+        return buildValidationFailure({
+            lessonSourceKey: 'Wybierz poprawnego kursanta albo saldo godzin.',
+        });
+    }
+
+    return {
+        success: true,
+        data: { schoolSlug: parsed.data.schoolSlug, payload },
     };
 };
 

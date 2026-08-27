@@ -20,6 +20,7 @@ export interface LessonFieldErrors {
     startLocation?: string;
     startLocationNote?: string;
     requiresStudentConfirmation?: string;
+    completionNote?: string;
 }
 
 export interface LessonFormState extends FormState {
@@ -71,6 +72,8 @@ const LESSON_FIELD_MAP: Record<string, LessonFieldName> = {
     start_location_note: 'startLocationNote',
     requiresStudentConfirmation: 'requiresStudentConfirmation',
     requires_student_confirmation: 'requiresStudentConfirmation',
+    completionNote: 'completionNote',
+    completion_note: 'completionNote',
 };
 
 export const lessonFieldErrorKeys = [
@@ -92,6 +95,7 @@ export const lessonFieldErrorKeys = [
     'startLocation',
     'startLocationNote',
     'requiresStudentConfirmation',
+    'completionNote',
 ] as const satisfies readonly LessonFieldName[];
 
 const hasAvailabilityCode = (body: unknown): boolean => {

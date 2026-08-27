@@ -12,6 +12,7 @@ import { cn } from '@/lib/cn';
 
 import { DatePickerTrigger } from './DatePickerTrigger';
 import {
+    buildDatePickerDisabledMatcher,
     formatDateInputValue,
     formatRangeLabel,
     parseDateInputValue,
@@ -36,6 +37,8 @@ export const RangeDatePicker = ({
     'aria-describedby': ariaDescribedBy,
     'aria-invalid': ariaInvalid,
     onBlur,
+    disablePastDates,
+    disableFutureDates,
 }: RangeDatePickerProps) => {
     const [open, setOpen] = useState(false);
     const [hasRangeStartClick, setHasRangeStartClick] = useState(false);
@@ -118,7 +121,10 @@ export const RangeDatePicker = ({
                                 to: formatDateInputValue(range?.to),
                             })
                         }
-                        disabled={disabled}
+                        disabled={buildDatePickerDisabledMatcher(disabled, {
+                            disablePastDates,
+                            disableFutureDates,
+                        })}
                         defaultMonth={selectedRange.from ?? selectedRange.to}
                         locale={pl}
                     />

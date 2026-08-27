@@ -42,6 +42,10 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
     completionNote = serializers.CharField(source="completion_note", allow_blank=True)
     completedByName = serializers.SerializerMethodField()
     completedAt = serializers.DateTimeField(source="completed_at", allow_null=True)
+    scheduledBackdatedAt = serializers.DateTimeField(
+        source="scheduled_backdated_at", allow_null=True
+    )
+    scheduledBackdatedByName = serializers.SerializerMethodField()
     noShowNote = serializers.CharField(source="no_show_note", allow_blank=True)
     noShowMarkedByName = serializers.SerializerMethodField()
     noShowMarkedAt = serializers.DateTimeField(source="no_show_marked_at", allow_null=True)
@@ -86,6 +90,8 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
             "completionNote",
             "completedByName",
             "completedAt",
+            "scheduledBackdatedAt",
+            "scheduledBackdatedByName",
             "noShowNote",
             "noShowMarkedByName",
             "noShowMarkedAt",
@@ -128,6 +134,11 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
     def get_completedByName(self, lesson):
         if lesson.completed_by_id:
             return get_user_display_name(lesson.completed_by)
+        return ""
+
+    def get_scheduledBackdatedByName(self, lesson):
+        if lesson.scheduled_backdated_by_id:
+            return get_user_display_name(lesson.scheduled_backdated_by)
         return ""
 
     def get_noShowMarkedByName(self, lesson):
@@ -236,6 +247,68 @@ class DrivingLessonWriteSerializer(serializers.Serializer):
     )
     requiresStudentConfirmation = serializers.BooleanField(required=False, default=False)
     extendAvailability = serializers.BooleanField(required=False, default=False)
+
+    def validate(self, attrs):
+        starts_at = attrs.get("startsAt")
+        ends_at = attrs.get("endsAt")
+        # Compare on the real UTC instant, not the Europe/Warsaw wall clock:
+        # both fields share one tzinfo instance, so a naive `<=` here ignores
+        # `fold` and misreads the autumn DST hour (apps/common/aware_datetimes.py).
+        if starts_at and ends_at and to_real_utc(ends_at) <= to_real_utc(starts_at):
+            raise serializers.ValidationError(
+                {"endsAt": "Godzina zakończenia musi być późniejsza niż rozpoczęcia."}
+            )
+        if attrs.get("enrollmentUuid") and attrs.get("drivingHourBalanceUuid"):
+            raise serializers.ValidationError(
+                {
+                    "fields": (
+                        "Lekcja może korzystać z kursu albo salda godzin, "
+                        "ale nie z obu źródeł jednocześnie."
+                    )
+                }
+            )
+        return attrs
+
+
+class DrivingLessonBackdatedCreateSerializer(serializers.Serializer):
+    """Payload for recording a lesson that already happened (QA-WEB-010).
+
+    Deliberately not a subclass of `DrivingLessonWriteSerializer`: it has no
+    `requiresStudentConfirmation` (a lesson that already happened is never a
+    pending proposal) and adds `completionNote`, since a backdated entry is
+    created and completed in the same request.
+    """
+
+    enrollmentUuid = serializers.UUIDField(required=False)
+    drivingHourBalanceUuid = serializers.UUIDField(required=False)
+    instructorUuid = serializers.UUIDField(required=False, allow_null=True)
+    vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
+    category = serializers.CharField(required=False, max_length=16)
+    startsAt = serializers.DateTimeField(required=False)
+    endsAt = serializers.DateTimeField(required=False)
+    topic = serializers.ChoiceField(
+        choices=DrivingLesson._meta.get_field("topic").choices,
+        required=False,
+    )
+    startLocation = serializers.CharField(
+        max_length=255,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )
+    startLocationNote = serializers.CharField(
+        max_length=1200,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )
+    extendAvailability = serializers.BooleanField(required=False, default=False)
+    completionNote = serializers.CharField(
+        max_length=1200,
+        required=False,
+        allow_blank=True,
+        trim_whitespace=True,
+    )
 
     def validate(self, attrs):
         starts_at = attrs.get("startsAt")

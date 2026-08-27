@@ -37,6 +37,7 @@ from ..api.exams import (
 from ..api.internal_exam_sheet import SchoolInternalExamSheetView
 from ..api.lesson_slots import SchoolDrivingLessonAvailableSlotListView
 from ..api.lessons import (
+    SchoolDrivingLessonBackdatedCreateView,
     SchoolDrivingLessonCancelView,
     SchoolDrivingLessonCompleteView,
     SchoolDrivingLessonDetailView,
@@ -186,6 +187,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/lessons/",
         SchoolDrivingLessonListView.as_view(),
         name="school-driving-lesson-list",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/lessons/backdated/",
+        SchoolDrivingLessonBackdatedCreateView.as_view(),
+        name="school-driving-lesson-backdated-create",
     ),
     path(
         "memberships/<slug:school_uuid>/lessons/documentation/outstanding/",

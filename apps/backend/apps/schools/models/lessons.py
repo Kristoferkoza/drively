@@ -112,6 +112,19 @@ class DrivingLesson(models.Model):
     )
     start_location = models.CharField(max_length=255, blank=True)
     start_location_note = models.TextField(blank=True)
+    # QA-WEB-010: set once, at creation, exclusively by
+    # `record_backdated_school_driving_lesson`. Deliberately not derived from
+    # comparing `created_at` to `starts_at` - that heuristic would also catch
+    # an ordinary lesson entered a moment after it actually started, and would
+    # not tie the fact to one accountable person's deliberate decision.
+    scheduled_backdated_at = models.DateTimeField(null=True, blank=True)
+    scheduled_backdated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="scheduled_backdated_driving_lessons",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
     cancellation_reason = models.CharField(max_length=255, blank=True)
     cancelled_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

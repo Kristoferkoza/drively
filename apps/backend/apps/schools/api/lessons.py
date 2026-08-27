@@ -35,6 +35,7 @@ from ..serializers.lesson_documentation import (
 )
 from ..serializers.lesson_documentation_outstanding import LessonDocumentationOutstandingSerializer
 from ..serializers.lessons import (
+    DrivingLessonBackdatedCreateSerializer,
     DrivingLessonCancelSerializer,
     DrivingLessonCompleteSerializer,
     DrivingLessonNoShowSerializer,
@@ -75,6 +76,7 @@ from ..services.lesson_mutations import (
     complete_school_driving_lesson,
     create_school_driving_lesson,
     mark_school_driving_lesson_no_show,
+    record_backdated_school_driving_lesson,
     reschedule_school_driving_lesson,
 )
 from ..services.lesson_options import build_school_driving_lesson_options
@@ -365,6 +367,35 @@ class SchoolDrivingLessonListView(APIView):
         lesson = create_school_driving_lesson(
             membership=membership,
             data=serializer.validated_data,
+        )
+        response_serializer = DrivingLessonSerializer(
+            lesson,
+            context=build_lesson_serializer_context(membership),
+        )
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+@extend_schema(
+    request=DrivingLessonBackdatedCreateSerializer, responses={201: DrivingLessonSerializer}
+)
+class SchoolDrivingLessonBackdatedCreateView(APIView):
+    """Record a lesson that already happened but was never entered (QA-WEB-010).
+
+    Gated the same way as ordinary lesson creation
+    (`get_school_lesson_management_membership` = `canManageLessons`), on
+    purpose: the set of people who can reach this endpoint is exactly the set
+    who could already reach "Zaplanuj jazdę".
+    """
+
+    def post(self, request, school_uuid):
+        membership = get_school_lesson_management_membership(request.user, school_uuid)
+        serializer = DrivingLessonBackdatedCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        lesson, _official_entry = record_backdated_school_driving_lesson(
+            membership=membership,
+            data=serializer.validated_data,
+            recorded_by=request.user,
+            completion_note=serializer.validated_data.get("completionNote", ""),
         )
         response_serializer = DrivingLessonSerializer(
             lesson,

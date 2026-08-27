@@ -42,6 +42,7 @@ import {
     completeLessonAction as completeLesson,
     createLessonAction as createLesson,
     markLessonNoShowAction as markLessonNoShow,
+    recordBackdatedLessonAction as recordBackdatedLesson,
     rescheduleLessonAction as rescheduleLesson,
 } from './lesson-actions';
 
@@ -50,6 +51,13 @@ export async function createLessonAction(
     formData: FormData,
 ): Promise<LessonFormState> {
     return createLesson(previousState, formData);
+}
+
+export async function recordBackdatedLessonAction(
+    previousState: LessonFormState,
+    formData: FormData,
+): Promise<LessonFormState> {
+    return recordBackdatedLesson(previousState, formData);
 }
 
 export async function rescheduleLessonAction(
