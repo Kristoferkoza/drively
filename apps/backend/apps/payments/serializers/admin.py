@@ -1,9 +1,13 @@
 from rest_framework import serializers
 
 from ..checkout_lifecycle import manually_resolve_checkout_session
-from ..choices import CheckoutSessionStatus, PaymentRefundType
+from ..choices import CheckoutSessionStatus, PaymentRefundStatus, PaymentRefundType
 from ..models import PaymentOrder, PaymentTransaction
-from ..refunds import create_refund_for_session, get_refundable_amount_for_session
+from ..refunds import (
+    create_refund_for_session,
+    get_refundable_amount_for_session,
+    manually_resolve_refund,
+)
 from .base import PaymentOrderLineSerializer
 
 
@@ -148,3 +152,29 @@ class PaymentAdminRefundCreateSerializer(serializers.Serializer):
         refund.metadata = metadata
         refund.save(update_fields=("metadata", "updated_at"))
         return refund
+
+
+class PaymentAdminRefundResolveSerializer(serializers.Serializer):
+    targetStatus = serializers.ChoiceField(
+        choices=(
+            (PaymentRefundStatus.SUCCEEDED, PaymentRefundStatus.SUCCEEDED.label),
+            (PaymentRefundStatus.FAILED, PaymentRefundStatus.FAILED.label),
+        )
+    )
+    reason = serializers.CharField(
+        max_length=4000,
+        trim_whitespace=True,
+    )
+
+    def validate_reason(self, value):
+        if len(value.strip()) < 5:
+            raise serializers.ValidationError("Podaj powód ręcznego rozstrzygnięcia zwrotu.")
+        return value
+
+    def save(self, **kwargs):
+        return manually_resolve_refund(
+            refund=self.context["refund"],
+            target_status=self.validated_data["targetStatus"],
+            reason=self.validated_data["reason"],
+            actor=self.context["request"].user,
+        )

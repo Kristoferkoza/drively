@@ -3,6 +3,7 @@ from .base import (
     CheckoutRegistration,
     PaymentProviderAdapter,
     RefundIntent,
+    RefundStatusResult,
 )
 from .registry import (
     UnknownPaymentProvider,
@@ -18,6 +19,7 @@ __all__ = (
     "CheckoutRegistration",
     "PaymentProviderAdapter",
     "RefundIntent",
+    "RefundStatusResult",
     "UnknownPaymentProvider",
     "get_active_provider_adapter",
     "get_active_provider_code",

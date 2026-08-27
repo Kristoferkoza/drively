@@ -4,8 +4,9 @@ import time
 from django.contrib.auth.models import Permission
 from rest_framework.test import APIClient
 
-from apps.payments.choices import PaymentCheckoutConsentType
+from apps.payments.choices import PaymentCheckoutConsentType, PaymentRefundStatus
 from apps.payments.demo_provider import build_demo_webhook_signature
+from apps.payments.refunds import apply_refund_verdict
 from tests.helpers.users import create_user
 
 
@@ -21,6 +22,16 @@ def grant_payment_admin(user):
 
 def create_payment_admin_user(email="payment-admin@example.com"):
     return grant_payment_admin(create_user(email=email, is_staff=True))
+
+
+def settle_refund(refund, *, verdict=PaymentRefundStatus.SUCCEEDED, source="poll_reconciliation"):
+    """Move a PENDING refund straight to a terminal verdict.
+
+    QA-OPS-005: create_refund_for_session only ever creates a PENDING refund
+    now; tests that only care about the settled end state call this the way
+    the reconciliation poll or a manual admin resolution would.
+    """
+    return apply_refund_verdict(refund=refund, verdict=verdict, source=source)
 
 
 DEMO_WEBHOOK_URL = "/api/v1/payments/provider-events/demo/"

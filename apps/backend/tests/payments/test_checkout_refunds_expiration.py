@@ -25,7 +25,7 @@ from apps.payments.models import (
 )
 from apps.payments.refunds import create_refund_for_session
 from tests.helpers.api import authenticated_client
-from tests.payments.helpers import subscription_checkout_payload
+from tests.payments.helpers import settle_refund, subscription_checkout_payload
 
 pytestmark = pytest.mark.django_db
 
@@ -59,6 +59,7 @@ def test_full_refund_updates_order_and_revokes_access(user):
         refund_type=PaymentRefundType.WITHDRAWAL,
         reason="Zwrot testowy",
     )
+    refund = settle_refund(refund)
     detail_response = authenticated_client(user).get(
         f"/api/v1/payments/checkout-sessions/{session.uuid}/",
     )
@@ -122,6 +123,7 @@ def test_partial_refund_keeps_access_and_marks_order_partially_refunded(user):
         amount=25,
         reason="Częściowy zwrot testowy",
     )
+    refund = settle_refund(refund)
     session.order.refresh_from_db()
     session.refresh_from_db()
 

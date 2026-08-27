@@ -21,7 +21,7 @@ from apps.schools.models import (
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_selling_school
-from tests.payments.helpers import school_service_checkout_payload
+from tests.payments.helpers import school_service_checkout_payload, settle_refund
 from tests.payments.test_school_service_checkout import create_standalone_driving_service
 
 pytestmark = pytest.mark.django_db
@@ -45,10 +45,12 @@ def test_a_full_refund_cancels_the_order_and_its_hours(user):
     session, order = _buy_ten_hours(user)
     assert DrivingHourBalance.objects.get(service_order=order).purchased_units == 10
 
-    create_refund_for_session(
-        session=session,
-        refund_type=PaymentRefundType.WITHDRAWAL,
-        reason="Rezygnacja kursanta.",
+    settle_refund(
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            reason="Rezygnacja kursanta.",
+        )
     )
 
     order.refresh_from_db()
@@ -64,10 +66,12 @@ def test_hours_already_driven_are_not_taken_back(user):
     balance.used_units = Decimal("3.00")
     balance.save(update_fields=["used_units"])
 
-    create_refund_for_session(
-        session=session,
-        refund_type=PaymentRefundType.WITHDRAWAL,
-        reason="Zwrot po trzech jazdach.",
+    settle_refund(
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            reason="Zwrot po trzech jazdach.",
+        )
     )
 
     balance.refresh_from_db()
@@ -80,11 +84,13 @@ def test_hours_already_driven_are_not_taken_back(user):
 def test_a_partial_refund_leaves_the_package_alone(user):
     session, order = _buy_ten_hours(user)
 
-    create_refund_for_session(
-        session=session,
-        refund_type=PaymentRefundType.WITHDRAWAL,
-        amount=500,
-        reason="Częściowy zwrot.",
+    settle_refund(
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            amount=500,
+            reason="Częściowy zwrot.",
+        )
     )
 
     order.refresh_from_db()

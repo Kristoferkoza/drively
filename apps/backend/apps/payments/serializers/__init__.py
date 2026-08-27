@@ -7,6 +7,7 @@ from .admin import (
     PaymentAdminCheckoutResolveSerializer,
     PaymentAdminOrderSerializer,
     PaymentAdminRefundCreateSerializer,
+    PaymentAdminRefundResolveSerializer,
     PaymentAdminTransactionSerializer,
 )
 from .base import (
@@ -58,6 +59,7 @@ __all__ = [
     "PaymentAdminCheckoutResolveSerializer",
     "PaymentAdminOrderSerializer",
     "PaymentAdminRefundCreateSerializer",
+    "PaymentAdminRefundResolveSerializer",
     "PaymentAdminTransactionSerializer",
     "PaymentBillingDocumentSerializer",
     "PaymentCheckoutConsentDefinitionSerializer",

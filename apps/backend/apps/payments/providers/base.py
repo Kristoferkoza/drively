@@ -77,6 +77,17 @@ class RefundIntent:
     reference: str
 
 
+class RefundStatusResult(TypedDict):
+    """The operator's answer to "what happened to the refund you accepted".
+
+    A verdict is never assumed from a webhook alone; it is asked for directly,
+    the same discipline `confirm_payment` already applies to a checkout.
+    """
+
+    status: str  # PaymentRefundStatus.PENDING | .SUCCEEDED | .FAILED
+    raw: dict  # the operator's own answer, kept for audit, never trusted blindly
+
+
 class PaymentProviderAdapter(Protocol):
     """The seam a real operator plugs into.
 
@@ -103,4 +114,11 @@ class PaymentProviderAdapter(Protocol):
 
         Raises PaymentCheckoutError if the operator does not accept the request,
         so a caller never records a refund the payer will not receive.
+        """
+
+    def check_refund_status(self, intent: RefundIntent) -> RefundStatusResult:
+        """Ask the operator what actually happened to a refund it accepted.
+
+        Same shape as confirm_payment: a verdict is never assumed from a
+        message alone, it is asked for directly.
         """

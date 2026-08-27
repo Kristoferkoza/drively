@@ -33,6 +33,7 @@ from tests.helpers.api import authenticated_client
 from tests.payments.helpers import (
     SUBSCRIPTION_CHECKOUT_CONSENTS,
     create_payment_admin_user,
+    settle_refund,
     subscription_checkout_payload,
 )
 
@@ -326,11 +327,19 @@ def test_staff_can_create_direct_demo_refund(user):
     )
 
     assert response.status_code == 201, response.data
-    assert response.data["status"] == PaymentRefundStatus.SUCCEEDED
+    # QA-OPS-005: creation only starts the refund PENDING; the order and access
+    # wait for apply_refund_verdict, not for the admin's own request.
+    assert response.data["status"] == PaymentRefundStatus.PENDING
     assert response.data["amount"] == refund_amount
     assert response.data["refundType"] == PaymentRefundType.WITHDRAWAL
     refund = PaymentRefund.objects.get(uuid=response.data["uuid"])
     assert refund.metadata["createdByAdmin"]["email"] == "payment-admin@example.com"
+    assert PaymentOrder.objects.get(checkout_session=checkout_session).status == (
+        PaymentOrderStatus.PAID
+    )
+
+    settle_refund(refund)
+
     expected_order_status = (
         PaymentOrderStatus.PARTIALLY_REFUNDED
         if refund_amount < checkout_session.amount

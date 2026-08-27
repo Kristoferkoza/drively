@@ -30,7 +30,7 @@ from django.conf import settings
 
 from ..choices import CheckoutSessionStatus, PaymentProvider, PaymentTransactionStatus
 from ..exceptions import PaymentCheckoutError
-from .base import CheckoutIntent, CheckoutRegistration, RefundIntent
+from .base import CheckoutIntent, CheckoutRegistration, RefundIntent, RefundStatusResult
 
 SANDBOX_HOST = "https://sandbox.przelewy24.pl"
 PRODUCTION_HOST = "https://secure.przelewy24.pl"
@@ -299,4 +299,23 @@ class Przelewy24Adapter:
             payload=payload,
             config=config,
             method="POST",
+        )
+
+    def check_refund_status(self, intent: RefundIntent) -> RefundStatusResult:
+        """Ask Przelewy24 what happened to a refund it already accepted.
+
+        Not implemented against the real API: QA-OPS-005's design (`docs/
+        superpowers/specs/2026-08-26-zwrot-pending-do-succeeded-design.md`, D2)
+        found no verifiable documentation for the exact request shape and no
+        sandbox account to confirm one against, both required by `L26-PAY-03`
+        slice 3/3, which has not run. The interface exists so this adapter does
+        not differ in shape from `DemoProviderAdapter` and so the reconciliation
+        task has something to call through the same protocol; the gap is
+        `L26-PAY-03` slice 3/3's, named here rather than hidden behind a silent
+        `pass`.
+        """
+
+        del intent
+        raise PaymentCheckoutError(
+            "Operator płatności nie obsługuje jeszcze zapytania o status zwrotu."
         )

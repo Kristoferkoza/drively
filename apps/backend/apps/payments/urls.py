@@ -28,6 +28,7 @@ from .views import (
     PaymentAdminOrderListView,
     PaymentAdminProviderEventListView,
     PaymentAdminRefundListView,
+    PaymentAdminRefundResolveView,
     PaymentAdminSubscriptionListView,
     PaymentAdminTransactionListView,
     PaymentBillingDocumentListView,
@@ -233,6 +234,11 @@ admin_operations_urlpatterns = [
         "admin/refunds/",
         PaymentAdminRefundListView.as_view(),
         name="payment-admin-refund-list",
+    ),
+    path(
+        "admin/refunds/<uuid:refund_uuid>/resolve/",
+        PaymentAdminRefundResolveView.as_view(),
+        name="payment-admin-refund-resolve",
     ),
     path(
         "admin/provider-events/",

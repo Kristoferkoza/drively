@@ -48,6 +48,13 @@ class ScheduledTask:
 # An expired checkout still holds its slot, so it goes first.
 SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     ScheduledTask("expire_payment_checkouts", 5 * 60),
+    # QA-OPS-005: a refund only ever starts PENDING now; this is the automatic
+    # half of getting it to a terminal status (the other half is the permanent
+    # manual admin override, for a provider with no reconciliation call yet).
+    # Slower than the checkout clock above because nobody is watching a screen
+    # for a refund the way a payer watches a checkout redirect, but far from a
+    # daily cadence because real money is sitting unconfirmed.
+    ScheduledTask("reconcile_pending_refunds", 15 * 60),
     ScheduledTask("expire_lesson_proposals", 15 * 60),
     ScheduledTask("expire_payment_subscriptions", 60 * 60),
     # Lesson reminders (L26-KOM-01/KOM-02). Both commands existed and nothing

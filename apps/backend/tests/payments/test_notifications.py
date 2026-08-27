@@ -9,6 +9,7 @@ from apps.payments.checkout_lifecycle import (
 )
 from apps.payments.choices import (
     PaymentProviderEventType,
+    PaymentRefundStatus,
     PaymentRefundType,
 )
 from apps.payments.models import (
@@ -18,7 +19,7 @@ from apps.payments.models import (
     PaymentSubscription,
 )
 from apps.payments.notifications import notify_payment_subscriptions_ending_soon
-from apps.payments.refunds import create_refund_for_session
+from apps.payments.refunds import apply_refund_verdict, create_refund_for_session
 from apps.payments.subscriptions import expire_payment_subscriptions
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
@@ -115,7 +116,9 @@ def test_expired_checkout_notifies_user(user):
     ).exists()
 
 
-def test_demo_refund_notifies_user(user):
+def test_demo_refund_notifies_user_once_confirmed(user):
+    """QA-OPS-005: the notification follows confirmation, not the request the
+    operator merely accepted, so create_refund_for_session alone sends nothing."""
     checkout = create_checkout(user)
 
     refund = create_refund_for_session(
@@ -125,13 +128,50 @@ def test_demo_refund_notifies_user(user):
         reason="Zwrot testowy po reklamacji.",
     )
 
+    assert not UserNotification.objects.filter(
+        user=user,
+        type=UserNotificationType.PAYMENT_REFUND,
+    ).exists()
+
+    apply_refund_verdict(
+        refund=refund,
+        verdict=PaymentRefundStatus.SUCCEEDED,
+        source="poll_reconciliation",
+    )
+
     assert UserNotification.objects.filter(
         user=user,
         type=UserNotificationType.PAYMENT_REFUND,
-        title="Zwrot płatności został zapisany",
+        title="Zwrot płatności został zrealizowany",
         action_url=f"/platnosci/{checkout.uuid}",
     ).exists()
+    refund.refresh_from_db()
     assert refund.metadata["notifications"][f"refund:{refund.uuid}:succeeded"]
+
+
+def test_demo_refund_failure_notifies_user(user):
+    checkout = create_checkout(user)
+
+    refund = create_refund_for_session(
+        session=checkout,
+        refund_type=PaymentRefundType.WITHDRAWAL,
+        amount=checkout.amount,
+        reason="Zwrot testowy po reklamacji.",
+    )
+    apply_refund_verdict(
+        refund=refund,
+        verdict=PaymentRefundStatus.FAILED,
+        source="poll_reconciliation",
+    )
+
+    assert UserNotification.objects.filter(
+        user=user,
+        type=UserNotificationType.PAYMENT_REFUND,
+        title="Zwrot płatności się nie powiódł",
+        action_url=f"/platnosci/{checkout.uuid}",
+    ).exists()
+    refund.refresh_from_db()
+    assert refund.metadata["notifications"][f"refund:{refund.uuid}:failed"]
 
 
 def test_subscription_ending_soon_notification_is_idempotent(user):

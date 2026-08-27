@@ -20,6 +20,7 @@ from ..serializers import (
     PaymentAdminCheckoutResolveSerializer,
     PaymentAdminOrderSerializer,
     PaymentAdminRefundCreateSerializer,
+    PaymentAdminRefundResolveSerializer,
     PaymentAdminTransactionSerializer,
     PaymentCheckoutSessionSerializer,
     PaymentEntitlementSerializer,
@@ -236,6 +237,28 @@ class PaymentAdminCheckoutRefundCreateView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(
+    request=PaymentAdminRefundResolveSerializer,
+    responses=PaymentRefundSerializer,
+)
+class PaymentAdminRefundResolveView(APIView):
+    permission_classes = (IsPaymentAdmin,)
+
+    def post(self, request, refund_uuid):
+        refund = get_admin_refund_or_404(refund_uuid)
+        serializer = PaymentAdminRefundResolveSerializer(
+            data=request.data,
+            context={"request": request, "refund": refund},
+        )
+        serializer.is_valid(raise_exception=True)
+        try:
+            refund = serializer.save()
+        except PaymentCheckoutError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        response_serializer = PaymentRefundSerializer(refund)
+        return Response(response_serializer.data)
+
+
 @extend_schema(responses=PaymentOperationsSummarySerializer)
 class PaymentOperationsSummaryView(APIView):
     permission_classes = (IsPaymentAdmin,)
@@ -249,6 +272,13 @@ def get_admin_checkout_session_or_404(session_uuid):
     return get_object_or_404(
         get_admin_checkout_session_queryset(),
         uuid=session_uuid,
+    )
+
+
+def get_admin_refund_or_404(refund_uuid):
+    return get_object_or_404(
+        PaymentRefund.objects.select_related("checkout_session", "order", "transaction"),
+        uuid=refund_uuid,
     )
 
 

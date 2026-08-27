@@ -3,12 +3,13 @@ import pytest
 from apps.payments.choices import (
     PaymentComplaintStatus,
     PaymentProviderEventType,
+    PaymentRefundStatus,
     PaymentRefundType,
 )
-from apps.payments.models import PaymentProviderEvent
+from apps.payments.models import PaymentProviderEvent, PaymentRefund
 from tests.helpers.api import authenticated_client
 from tests.payments.complaint_helpers import create_checkout
-from tests.payments.helpers import create_payment_admin_user
+from tests.payments.helpers import create_payment_admin_user, settle_refund
 
 pytestmark = pytest.mark.django_db
 
@@ -38,14 +39,21 @@ def test_staff_can_resolve_refund_complaint_and_create_refund(user):
         },
         format="json",
     )
-    detail_response = client.get(f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/")
-
     assert response.status_code == 200
     assert response.data["status"] == PaymentComplaintStatus.RESOLVED
     assert response.data["refund"]["amount"] == checkout["amount"]
-    assert response.data["refund"]["status"] == "SUCCEEDED"
+    # QA-OPS-005: an accepted complaint creates a PENDING refund, not a
+    # settled one; the operator still has to confirm the money actually moved.
+    assert response.data["refund"]["status"] == PaymentRefundStatus.PENDING
     assert response.data["refund"]["refundType"] == PaymentRefundType.WITHDRAWAL
+    # The full amount is already committed to this PENDING refund, so nothing
+    # is left to refund again while it awaits confirmation.
     assert response.data["refundableAmount"] == 0
+
+    refund = PaymentRefund.objects.get(uuid=response.data["refund"]["uuid"])
+    settle_refund(refund)
+
+    detail_response = client.get(f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/")
     assert detail_response.status_code == 200
     assert detail_response.data["refundedAmount"] == checkout["amount"]
     assert detail_response.data["orderStatus"] == "REFUNDED"

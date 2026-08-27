@@ -6,12 +6,12 @@ adapter only gives them a name the rest of the code can ask for by configuration
 instead of by import.
 """
 
-from ..choices import PaymentProvider
+from ..choices import PaymentProvider, PaymentRefundStatus
 from ..demo_provider import (
     get_demo_provider_status_for_scenario,
     verify_demo_webhook_signature,
 )
-from .base import CheckoutIntent, CheckoutRegistration, RefundIntent
+from .base import CheckoutIntent, CheckoutRegistration, RefundIntent, RefundStatusResult
 
 
 class DemoProviderAdapter:
@@ -30,3 +30,9 @@ class DemoProviderAdapter:
         # No remote call: the demo settles a refund the moment it is asked for,
         # the same honest difference from a real adapter as register_checkout.
         del intent
+
+    def check_refund_status(self, intent: RefundIntent) -> RefundStatusResult:
+        # No remote call and no delay: the demo has already "settled" the
+        # refund in refund() above, so a poll always finds it done.
+        del intent
+        return {"status": PaymentRefundStatus.SUCCEEDED, "raw": {"provider": "demo"}}

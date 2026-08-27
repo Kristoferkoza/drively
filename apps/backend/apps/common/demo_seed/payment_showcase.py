@@ -35,7 +35,7 @@ from apps.payments.models import (
     PaymentSellerAccount,
     PaymentSubscription,
 )
-from apps.payments.refunds import create_refund_for_session
+from apps.payments.refunds import apply_refund_verdict, create_refund_for_session
 from apps.payments.subscriptions import (
     cancel_subscription_at_period_end,
     expire_payment_subscriptions,
@@ -252,11 +252,19 @@ def create_demo_refund_states(*, users):
         metadata={"demoSeed": True, "scenario": "partial-refund"},
     )
     if not material_result.session.refunds.filter(status=PaymentRefundStatus.SUCCEEDED).exists():
-        create_refund_for_session(
+        # QA-OPS-005: create_refund_for_session only starts the refund PENDING
+        # now, so the demo settles it explicitly to keep showing one fully
+        # confirmed refund alongside the PENDING/FAILED rows below.
+        settled_refund = create_refund_for_session(
             session=material_result.session,
             refund_type=PaymentRefundType.WITHDRAWAL,
             amount=20,
             reason="Demo: częściowy zwrot po korekcie ceny materiału.",
+        )
+        apply_refund_verdict(
+            refund=settled_refund,
+            verdict=PaymentRefundStatus.SUCCEEDED,
+            source="demo_seed",
         )
 
     transaction = material_result.session.transactions.first()

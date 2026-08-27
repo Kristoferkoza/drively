@@ -99,14 +99,19 @@ w historii profilu.
 
 ## Zwroty
 
-Zwrot koryguje platnosc bez kasowania jej historii.
+Zwrot koryguje platnosc bez kasowania jej historii. Nowy zwrot zaczyna sie w
+statusie oczekujacym: operator dopiero przyjal zlecenie, pieniadze jeszcze nie
+wrocily. Dopiero potwierdzenie operatora (automatyczne w tle albo reczne przez
+obsluge, patrz "Obsluga i administracja") przestawia zwrot na zrealizowany
+albo nieudany - dostep i status zamowienia zmieniaja sie dopiero wtedy.
 
-- **Pelny zwrot** - oznacza zamowienie jako zwrocone, odbiera dostep z tego zakupu i anuluje powiazana subskrypcje.
-- **Czesciowy zwrot** - zwraca czesc kwoty, ale nie odbiera dostepu.
+- **Pelny zwrot zrealizowany** - oznacza zamowienie jako zwrocone, odbiera dostep z tego zakupu i anuluje powiazana subskrypcje.
+- **Czesciowy zwrot zrealizowany** - zwraca czesc kwoty, ale nie odbiera dostepu.
+- **Zwrot nieudany** - operator nie potwierdzil zwrotu; dostep i status zamowienia zostaja bez zmian, a uzytkownik dostaje powiadomienie z prosba o kontakt z obsluga.
 
 Zwrot najczesciej powstaje po zaakceptowanej reklamacji z prosba o zwrot.
-Uzytkownik widzi zwrocona kwote i status zwrotu na stronie statusu platnosci
-oraz dostaje powiadomienie.
+Uzytkownik widzi kwote i status zwrotu (oczekuje, zrealizowany, nieudany) na
+stronie statusu platnosci oraz dostaje powiadomienie o kazdej zmianie statusu.
 
 ## Reklamacje i zgloszenia
 
@@ -177,8 +182,8 @@ za koszyk uslug tworzy osobne zamowienie dla kazdej pozycji.
 Zespol obslugi i administracji Drively ma osobne, wewnetrzne widoki platnosci:
 
 - **Kolejka reklamacji** - lista zgloszen z filtrem po statusie; obsluga podejmuje decyzje (przyjecie, odrzucenie, zamkniecie) z notatka, a przy zaakceptowanej prosbie o zwrot moze od razu utworzyc zwrot w dostepnym limicie.
-- **Monitoring operacyjny** - liczniki przeterminowanych i za dlugo oczekujacych platnosci, otwartych reklamacji, zwrotow wymagajacych uwagi i zaleglych subskrypcji. Widok tylko wskazuje, co wymaga uwagi - nie zmienia sam stanu platnosci.
-- **Reczne rozstrzygniecia** - obsluga moze recznie oznaczyc utknieta platnosc jako oplacona, odrzucona, anulowana albo wygasla oraz utworzyc reczny zwrot (pelny albo czesciowy); kazda akcja wymaga podania powodu.
+- **Monitoring operacyjny** - liczniki przeterminowanych i za dlugo oczekujacych platnosci, otwartych reklamacji, zwrotow wymagajacych uwagi i zaleglych subskrypcji. Sekcja zwrotow prowadzi do ich recznego rozstrzygniecia, nie tylko do podgladu.
+- **Reczne rozstrzygniecia** - obsluga moze recznie oznaczyc utknieta platnosc jako oplacona, odrzucona, anulowana albo wygasla, utworzyc reczny zwrot (pelny albo czesciowy) oraz recznie potwierdzic albo odrzucic zwrot oczekujacy na operatora, gdy automatyczne sprawdzenie nie jest dostepne; kazda akcja wymaga podania powodu.
 - **Zarzadzanie kampaniami i katalogiem** - administracja tworzy i edytuje kody promocyjne (limity, zakres, dezaktywacja), sprawdza ich wykorzystanie oraz zarzadza produktami, cenami, politykami prowizji i oplat operatora, kontami sprzedajacych i rozliczeniami.
 
 Widoki obslugi i administracji sa dostepne tylko dla staffu; zwykly uzytkownik

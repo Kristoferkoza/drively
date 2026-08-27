@@ -1,5 +1,10 @@
+import logging
+import uuid
+
 from django.db import models, transaction
 from django.utils import timezone
+
+from apps.common.observability import log_event
 
 from .choices import (
     CheckoutSessionStatus,
@@ -21,10 +26,17 @@ from .models import (
     PaymentSubscription,
 )
 from .money import calculate_proportional_amount
-from .notifications import notify_payment_refund_succeeded
+from .notifications import notify_payment_refund_failed, notify_payment_refund_succeeded
 from .orders import get_order_status_for_checkout_status
-from .providers import RefundIntent, get_provider_adapter
+from .providers import RefundIntent, UnknownPaymentProvider, get_provider_adapter
 from .signals import payment_refund_succeeded
+
+logger = logging.getLogger("drively.events")
+
+REFUND_MANUAL_RESOLUTION_TARGET_STATUSES = (
+    PaymentRefundStatus.SUCCEEDED,
+    PaymentRefundStatus.FAILED,
+)
 
 
 def _provider_order_id(session: PaymentCheckoutSession) -> int | None:
@@ -83,8 +95,28 @@ def get_refunded_amount_for_session(session: PaymentCheckoutSession) -> int:
     )
 
 
+def get_committed_refund_amount_for_session(session: PaymentCheckoutSession) -> int:
+    """Money already back with the payer, plus money already asked for.
+
+    QA-OPS-005: a refund now spends time PENDING before it is SUCCEEDED, so a
+    second refund request must not be allowed to ask for more than is left
+    once the first one settles. Counting only SUCCEEDED here would let two
+    requests each pass the availability check while the first is still
+    unconfirmed, and both later succeeding would ask the operator to return
+    more money than it ever took. A refund that later resolves FAILED drops
+    out of this sum on its own, freeing the amount for a new attempt.
+    """
+    return (
+        PaymentRefund.objects.filter(
+            checkout_session=session,
+            status__in=(PaymentRefundStatus.PENDING, PaymentRefundStatus.SUCCEEDED),
+        ).aggregate(amount=models.Sum("amount"))["amount"]
+        or 0
+    )
+
+
 def get_refundable_amount_for_session(session: PaymentCheckoutSession) -> int:
-    return max(0, session.amount - get_refunded_amount_for_session(session))
+    return max(0, session.amount - get_committed_refund_amount_for_session(session))
 
 
 def build_refund_provider_reference(session: PaymentCheckoutSession) -> str:
@@ -216,6 +248,9 @@ def create_refund_for_session(
         total_amount=session.amount,
     )
     refunded_seller_amount = refund_amount - refunded_platform_fee_amount
+    # QA-OPS-005: the operator accepting a refund request is not settlement.
+    # The refund starts PENDING and only apply_refund_verdict below is allowed
+    # to move it to SUCCEEDED or FAILED, once the operator actually confirms.
     refund = PaymentRefund.objects.create(
         checkout_session=session,
         order=getattr(session, "order", None),
@@ -223,7 +258,7 @@ def create_refund_for_session(
         seller_account=session.seller_account,
         provider=session.provider,
         provider_reference=build_refund_provider_reference(session),
-        status=PaymentRefundStatus.SUCCEEDED,
+        status=PaymentRefundStatus.PENDING,
         refund_type=refund_type,
         amount=refund_amount,
         platform_fee_amount=refunded_platform_fee_amount,
@@ -231,7 +266,6 @@ def create_refund_for_session(
         seller_amount=refunded_seller_amount,
         currency=session.currency,
         reason=reason.strip()[:255],
-        processed_at=timezone.now(),
         metadata={
             "checkoutSessionUuid": str(session.uuid),
             "providerReference": session.provider_reference,
@@ -256,24 +290,177 @@ def create_refund_for_session(
             "reason": refund.reason,
         },
     )
+    return refund
+
+
+@transaction.atomic
+def apply_refund_verdict(
+    *,
+    refund: PaymentRefund,
+    verdict: str,
+    source: str,
+    actor=None,
+    note: str = "",
+) -> PaymentRefund:
+    """The one place that ever writes SUCCEEDED or FAILED onto a refund.
+
+    Called only from the reconciliation poll and from manual admin resolution
+    (QA-OPS-005), never from refund creation. Mirrors settle_checkout_event's
+    terminal-status guard (checkout_lifecycle/settlement.py): a refund already
+    at a terminal status is not moved again by a same verdict (idempotent
+    replay, e.g. two overlapping poll ticks) and never overwritten by a
+    conflicting one (money already moved must not flip to FAILED after
+    SUCCEEDED, or the reverse).
+    """
+
+    refund = PaymentRefund.objects.select_for_update(of=("self",)).get(pk=refund.pk)
+    if refund.status in (PaymentRefundStatus.SUCCEEDED, PaymentRefundStatus.FAILED):
+        if refund.status != verdict:
+            log_event(
+                logger,
+                "refund_reconciliation.verdict_conflict",
+                level=logging.WARNING,
+                refund_uuid=str(refund.uuid),
+                current_status=refund.status,
+                incoming_verdict=verdict,
+                source=source,
+            )
+        return refund
+
+    now = timezone.now()
+    refund.status = verdict
+    refund.processed_at = now
+    metadata = dict(refund.metadata or {})
+    confirmed_by = {"source": source, "confirmedAt": now.isoformat()}
+    if actor is not None:
+        confirmed_by["actorId"] = actor.id
+        confirmed_by["actorEmail"] = actor.email
+    if note:
+        confirmed_by["note"] = note.strip()[:255]
+    metadata["confirmedBy"] = confirmed_by
+    refund.metadata = metadata
+    refund.save(update_fields=("status", "processed_at", "metadata", "updated_at"))
+
     record_provider_event(
-        event_type=PaymentProviderEventType.REFUND_SUCCEEDED,
+        event_type=(
+            PaymentProviderEventType.REFUND_SUCCEEDED
+            if verdict == PaymentRefundStatus.SUCCEEDED
+            else PaymentProviderEventType.REFUND_FAILED
+        ),
         event_id=build_provider_event_id(
             provider_reference=refund.provider_reference,
-            event_type=PaymentProviderEventType.REFUND_SUCCEEDED,
+            event_type=f"{verdict}:{uuid.uuid4().hex[:8]}",
         ),
-        checkout_session=session,
-        payment_transaction=transaction_obj,
+        checkout_session=refund.checkout_session,
         refund=refund,
-        payload={
-            "refundUuid": str(refund.uuid),
-            "platformFeeAmount": refund.platform_fee_amount,
-            "providerFeeAmount": refund.provider_fee_amount,
-            "sellerAmount": refund.seller_amount,
-        },
+        payload={"refundUuid": str(refund.uuid), "verdict": verdict, "source": source},
     )
-    update_order_status_after_refund(session)
-    revoke_access_after_full_refund(session)
-    payment_refund_succeeded.send(sender=PaymentRefund, session=session, refund=refund)
-    notify_payment_refund_succeeded(refund)
+
+    if verdict == PaymentRefundStatus.SUCCEEDED:
+        update_order_status_after_refund(refund.checkout_session)
+        revoke_access_after_full_refund(refund.checkout_session)
+        payment_refund_succeeded.send(
+            sender=PaymentRefund,
+            session=refund.checkout_session,
+            refund=refund,
+        )
+        notify_payment_refund_succeeded(refund)
+    else:
+        notify_payment_refund_failed(refund)
     return refund
+
+
+@transaction.atomic
+def manually_resolve_refund(
+    *,
+    refund: PaymentRefund,
+    target_status: str,
+    reason: str,
+    actor,
+) -> PaymentRefund:
+    """The refund-side twin of manually_resolve_checkout_session.
+
+    A refund that never gets a webhook (no sandbox account today, see D2 of the
+    QA-OPS-005 spec) still needs a way out of PENDING, so this is a permanent
+    operational door, not a stopgap for the missing Przelewy24 integration.
+    """
+
+    normalized_reason = reason.strip()
+    if target_status not in REFUND_MANUAL_RESOLUTION_TARGET_STATUSES:
+        raise PaymentCheckoutError("Nieobsługiwany docelowy status zwrotu.")
+    if len(normalized_reason) < 5:
+        raise PaymentCheckoutError("Podaj powód ręcznego rozstrzygnięcia zwrotu.")
+
+    refund = PaymentRefund.objects.select_for_update(of=("self",)).get(pk=refund.pk)
+    if refund.status in (PaymentRefundStatus.SUCCEEDED, PaymentRefundStatus.FAILED):
+        raise PaymentCheckoutError("Zwrot ma już status końcowy.")
+
+    return apply_refund_verdict(
+        refund=refund,
+        verdict=target_status,
+        source="manual_admin",
+        actor=actor,
+        note=normalized_reason,
+    )
+
+
+def reconcile_pending_refund(*, refund: PaymentRefund) -> PaymentRefund:
+    """Ask the operator about one PENDING refund and apply what it says.
+
+    Raises whatever the adapter raises (PaymentCheckoutError for a provider
+    that cannot answer yet, UnknownPaymentProvider for one with no adapter at
+    all) so the caller can decide whether that failure should stop the batch
+    behind it.
+    """
+
+    adapter = get_provider_adapter(refund.provider)
+    intent = RefundIntent(
+        provider_reference=refund.checkout_session.provider_reference,
+        order_id=_provider_order_id(refund.checkout_session),
+        amount=refund.amount,
+        currency=refund.currency,
+        reference=refund.provider_reference,
+    )
+    result = adapter.check_refund_status(intent)
+    verdict = result["status"]
+    if verdict not in (PaymentRefundStatus.SUCCEEDED, PaymentRefundStatus.FAILED):
+        return refund
+    return apply_refund_verdict(refund=refund, verdict=verdict, source="poll_reconciliation")
+
+
+def reconcile_pending_refunds(*, batch_size: int = 100) -> int:
+    """RT-01 poll: settle every PENDING refund the operator now has an answer for.
+
+    One provider not being ready yet (Przelewy24, see providers/przelewy24.py)
+    must not block the demo refunds behind it in the same batch, so a failure
+    is logged and the loop moves on, the same discipline
+    expire_stale_checkout_sessions already applies to its own batch.
+    """
+
+    refund_ids = list(
+        PaymentRefund.objects.filter(status=PaymentRefundStatus.PENDING)
+        .order_by("created_at", "id")
+        .values_list("id", flat=True)[:batch_size]
+    )
+
+    reconciled_count = 0
+    for refund_id in refund_ids:
+        refund = PaymentRefund.objects.select_related("checkout_session").get(pk=refund_id)
+        try:
+            updated_refund = reconcile_pending_refund(refund=refund)
+        except (PaymentCheckoutError, UnknownPaymentProvider, KeyError, TypeError) as error:
+            # A malformed adapter answer (KeyError/TypeError on result["status"])
+            # gets the same treatment as a provider that cannot answer yet: one
+            # bad refund must not abort the whole batch behind it.
+            log_event(
+                logger,
+                "refund_reconciliation.provider_not_ready",
+                level=logging.WARNING,
+                provider=refund.provider,
+                refund_uuid=str(refund.uuid),
+                error=str(error),
+            )
+            continue
+        if updated_refund.status != PaymentRefundStatus.PENDING:
+            reconciled_count += 1
+    return reconciled_count

@@ -34,6 +34,7 @@ from tests.helpers.schools import (
     create_user,
     get_category,
 )
+from tests.payments.helpers import settle_refund
 
 pytestmark = pytest.mark.django_db
 
@@ -136,11 +137,13 @@ def create_finance_fixture():
 def test_refund_service_mirrors_course_payment_state():
     _manager, _school, (enrollment, payment, session), _kept = create_finance_fixture()
 
-    create_refund_for_session(
-        session=session,
-        refund_type=PaymentRefundType.WITHDRAWAL,
-        amount=700,
-        reason="Korekta",
+    settle_refund(
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            amount=700,
+            reason="Korekta",
+        )
     )
 
     payment.refresh_from_db()
@@ -148,10 +151,12 @@ def test_refund_service_mirrors_course_payment_state():
     assert payment.refunded_amount == 700
     assert payment.refunded_at is not None
 
-    create_refund_for_session(
-        session=session,
-        refund_type=PaymentRefundType.WITHDRAWAL,
-        reason="Rezygnacja",
+    settle_refund(
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            reason="Rezygnacja",
+        )
     )
 
     payment.refresh_from_db()
@@ -161,10 +166,12 @@ def test_refund_service_mirrors_course_payment_state():
 
 def test_finances_overview_has_no_summary_settlement_contradiction():
     manager, school, (enrollment, payment, session), _kept = create_finance_fixture()
-    create_refund_for_session(
-        session=session,
-        refund_type=PaymentRefundType.WITHDRAWAL,
-        reason="Rezygnacja z kursu",
+    settle_refund(
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            reason="Rezygnacja z kursu",
+        )
     )
 
     client = authenticated_client(manager)
@@ -207,11 +214,13 @@ def test_finances_overview_has_no_summary_settlement_contradiction():
 
 def test_partial_refund_keeps_net_revenue_and_outstanding():
     manager, school, (enrollment, payment, session), _kept = create_finance_fixture()
-    create_refund_for_session(
-        session=session,
-        refund_type=PaymentRefundType.WITHDRAWAL,
-        amount=700,
-        reason="Korekta",
+    settle_refund(
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            amount=700,
+            reason="Korekta",
+        )
     )
 
     client = authenticated_client(manager)
@@ -236,10 +245,12 @@ def test_partial_refund_keeps_net_revenue_and_outstanding():
 
 def test_students_roster_filters_and_reports_refunded_payment():
     manager, school, (enrollment, payment, session), _kept = create_finance_fixture()
-    create_refund_for_session(
-        session=session,
-        refund_type=PaymentRefundType.WITHDRAWAL,
-        reason="Rezygnacja",
+    settle_refund(
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            reason="Rezygnacja",
+        )
     )
 
     client = authenticated_client(manager)
@@ -269,10 +280,12 @@ def test_students_roster_filters_and_reports_refunded_payment():
 
 def test_my_courses_shows_refund_to_student():
     _manager, _school, (enrollment, payment, session), _kept = create_finance_fixture()
-    create_refund_for_session(
-        session=session,
-        refund_type=PaymentRefundType.WITHDRAWAL,
-        reason="Rezygnacja",
+    settle_refund(
+        create_refund_for_session(
+            session=session,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+            reason="Rezygnacja",
+        )
     )
 
     client = authenticated_client(enrollment.user)

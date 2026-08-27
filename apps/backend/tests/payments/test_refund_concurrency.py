@@ -3,10 +3,15 @@ import threading
 import pytest
 from django.db import connections
 
-from apps.payments.choices import PaymentRefundType
+from apps.payments.choices import (
+    PaymentProviderEventType,
+    PaymentRefundStatus,
+    PaymentRefundType,
+)
+from apps.payments.catalog_sync import sync_payment_catalog
 from apps.payments.exceptions import PaymentCheckoutError
-from apps.payments.models import PaymentCheckoutSession, PaymentRefund
-from apps.payments.refunds import create_refund_for_session
+from apps.payments.models import PaymentCheckoutSession, PaymentProviderEvent, PaymentRefund
+from apps.payments.refunds import apply_refund_verdict, create_refund_for_session
 from tests.helpers.api import authenticated_client
 from tests.payments.helpers import subscription_checkout_payload
 
@@ -78,3 +83,64 @@ def test_concurrent_refunds_never_exceed_session_amount(user):
     assert len(succeeded) == 1
     assert len(failed) == 1
     assert "przekracza dostępną kwotę" in failed[0]
+
+
+def test_concurrent_apply_refund_verdict_settles_exactly_once(user):
+    """Two concurrent poll ticks race to confirm the same PENDING refund.
+
+    Without locking the refund row (select_for_update) while checking its
+    status, both could observe PENDING and both apply the side effects (revoke
+    access, close the order, send the notification) twice. With the lock in
+    place, the second call must serialize behind the first, observe the
+    already-terminal status, and no-op.
+    """
+    # The previous test in this module is also transaction=True and really
+    # commits, so its teardown flushes every table, including the catalog rows
+    # a data migration seeded (0008_sync_subscription_catalog_prices). Other
+    # tests in this codebase hit the same gap and re-sync defensively
+    # (test_provider_registry.py, test_przelewy24_adapter.py); this one needs
+    # it too, being the second transaction=True test in the file.
+    sync_payment_catalog()
+    response = authenticated_client(user).post(
+        "/api/v1/payments/checkout-sessions/",
+        subscription_checkout_payload("theory-monthly"),
+        format="json",
+    )
+    assert response.status_code == 201, response.data
+    session = PaymentCheckoutSession.objects.get(uuid=response.data["uuid"])
+    refund = create_refund_for_session(
+        session=session,
+        refund_type=PaymentRefundType.WITHDRAWAL,
+        reason="Zwrot testowy - wspolbieznosc.",
+    )
+
+    barrier = threading.Barrier(2)
+
+    def apply_verdict():
+        try:
+            barrier.wait(timeout=5)
+            apply_refund_verdict(
+                refund=PaymentRefund.objects.get(pk=refund.pk),
+                verdict=PaymentRefundStatus.SUCCEEDED,
+                source="poll_reconciliation",
+            )
+        finally:
+            connections.close_all()
+
+    threads = [threading.Thread(target=apply_verdict) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=10)
+
+    refund.refresh_from_db()
+    session.refresh_from_db()
+    assert refund.status == PaymentRefundStatus.SUCCEEDED
+    assert session.access_granted is False
+    assert (
+        PaymentProviderEvent.objects.filter(
+            refund=refund,
+            event_type=PaymentProviderEventType.REFUND_SUCCEEDED,
+        ).count()
+        == 1
+    )

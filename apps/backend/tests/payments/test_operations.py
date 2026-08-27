@@ -9,6 +9,7 @@ from apps.payments.choices import (
     PaymentProviderEventStatus,
     PaymentProviderEventType,
     PaymentRefundStatus,
+    PaymentRefundType,
     PaymentSubscriptionStatus,
 )
 from apps.payments.models import (
@@ -18,6 +19,7 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentSubscription,
 )
+from apps.payments.refunds import apply_refund_verdict, create_refund_for_session
 from tests.helpers.api import authenticated_client
 from tests.payments.helpers import (
     SUBSCRIPTION_CHECKOUT_CONSENTS,
@@ -126,3 +128,38 @@ def test_staff_can_read_payment_operations_summary(user):
     assert sections["STALE_CHECKOUTS"]["severity"] == "warning"
     assert sections["PROVIDER_EVENTS"]["count"] == 2
     assert sections["OPEN_COMPLAINTS"]["actionUrl"] == "/platnosci/reklamacje?status=NEW"
+
+
+def test_refund_attention_count_reflects_real_pending_and_failed_refunds(user):
+    """QA-OPS-005: refund_attention_count used to be structurally zero outside
+    demo data, because create_refund_for_session always landed on SUCCEEDED.
+    A real PENDING refund and a real FAILED verdict must now be counted."""
+    staff_user = create_payment_admin_user(email="payment-ops-refunds@example.com")
+    client = authenticated_client(user)
+
+    pending_checkout = create_checkout(client)
+    pending_refund = create_refund_for_session(
+        session=pending_checkout,
+        refund_type=PaymentRefundType.WITHDRAWAL,
+        reason="Zwrot oczekujący na potwierdzenie operatora.",
+    )
+    assert pending_refund.status == PaymentRefundStatus.PENDING
+
+    failed_checkout = create_checkout(client)
+    failed_refund = create_refund_for_session(
+        session=failed_checkout,
+        refund_type=PaymentRefundType.WITHDRAWAL,
+        reason="Zwrot odrzucony przez operatora.",
+    )
+    apply_refund_verdict(
+        refund=failed_refund,
+        verdict=PaymentRefundStatus.FAILED,
+        source="poll_reconciliation",
+    )
+
+    response = authenticated_client(staff_user).get("/api/v1/payments/admin/operations/")
+
+    assert response.status_code == 200
+    assert response.data["totals"]["refundAttentionCount"] >= 2
+    sections = {section["code"]: section for section in response.data["sections"]}
+    assert sections["REFUNDS"]["severity"] == "critical"
