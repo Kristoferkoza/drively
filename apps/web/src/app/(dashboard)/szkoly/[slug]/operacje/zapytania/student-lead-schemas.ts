@@ -36,3 +36,10 @@ export const studentLeadStatusSchema = z.object({
     leadUuid: z.string().min(1),
     status: z.enum(['NEW', 'CONTACTED', 'CLOSED']),
 });
+
+// QA-WEB-052: deleting an inquiry at the request of the person who left it,
+// independent of the school's status buttons above.
+export const studentLeadDeleteSchema = z.object({
+    schoolSlug: z.string().min(1),
+    leadUuid: z.string().min(1),
+});

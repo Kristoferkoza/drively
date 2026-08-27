@@ -7,7 +7,7 @@ addressed to.
 """
 
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -25,6 +25,7 @@ from ..services.student_leads import (
     assert_offer_has_no_seats,
     build_student_lead_list,
     create_student_lead,
+    delete_student_lead,
     set_student_lead_status,
 )
 from .memberships import get_school_student_management_membership
@@ -98,7 +99,10 @@ class SchoolStudentLeadListView(APIView):
         return Response(StudentLeadListSerializer(payload).data)
 
 
-@extend_schema(request=StudentLeadUpdateSerializer, responses=StudentLeadListSerializer)
+@extend_schema_view(
+    patch=extend_schema(request=StudentLeadUpdateSerializer, responses=StudentLeadListSerializer),
+    delete=extend_schema(request=None, responses={204: None}),
+)
 class SchoolStudentLeadDetailView(APIView):
 
     def patch(self, request, school_uuid, lead_uuid):
@@ -117,3 +121,18 @@ class SchoolStudentLeadDetailView(APIView):
         include_closed = request.query_params.get("zamkniete") == "1"
         payload = build_student_lead_list(membership, include_closed=include_closed)
         return Response(StudentLeadListSerializer(payload).data)
+
+    def delete(self, request, school_uuid, lead_uuid):
+        """Delete one inquiry on the request of the person who left it (QA-WEB-052).
+
+        Same gate as every other action on this row: the front desk that can
+        mark an inquiry contacted or closed is the same front desk that can
+        erase it. This is independent of the 24-month retention job, which
+        only ever reaches inquiries nobody asked about.
+        """
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        lead = get_object_or_404(
+            StudentLead.objects.filter(school=membership.school), uuid=lead_uuid
+        )
+        delete_student_lead(lead)
+        return Response(status=status.HTTP_204_NO_CONTENT)

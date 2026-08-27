@@ -59,6 +59,12 @@ przełącznikiem „Razem z zamkniętymi", a przycisk **Przywróć** cofa je do 
 Oba oznaczenia da się cofnąć tym samym przyciskiem, który je wprowadził:
 wiersz „Skontaktowano się" ma przycisk **Cofnij**, który zwraca go do „Nowe".
 
+**„Usuń dane"** kasuje jeden wiersz trwale, na żądanie osoby, która zostawiła
+zapytanie - niezależnie od tego, ile zostało z dwudziestoczteromiesięcznego
+okresu przechowywania. Dostępna w obu widokach, wymaga potwierdzenia w oknie
+nazywającym skutek, i tej operacji nie da się cofnąć. Bramkowana tym samym
+uprawnieniem co pozostałe akcje na wierszu.
+
 **Osoby czekające na miejsce stoją na początku listy i od najstarszej** -
 kolejka, która obsługuje ostatniego przybysza, nie jest kolejką. Zwykłe pytania
 zostają w porządku od najnowszego, bo tam świeże jest to, które ktoś zadał
@@ -97,6 +103,12 @@ Czyszczenie robi codziennie `purge_expired_student_leads` w schedulerze.
 Konsekwencja jest jawna: licznik zapytań w lejku operacyjnym (`AN-07`) czyta te
 wiersze na żywo, więc skasowany miesiąc przestaje być liczony. Nie da się
 jednocześnie skasować danych i dalej o nich raportować.
+
+**To zegar prywatności, a nie jedyna droga do usunięcia** (QA-WEB-052).
+Sekretariat może usunąć pojedyncze zapytanie przyciskiem **„Usuń dane"** od
+razu, na żądanie osoby, która je zostawiła - retencja odpowiada wyłącznie na
+pytanie „jak długo trzymamy, jeśli nikt nie poprosił", nie na żądanie
+konkretnej osoby.
 
 ## Pomiar
 

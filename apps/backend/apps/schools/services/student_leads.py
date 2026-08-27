@@ -127,3 +127,15 @@ def set_student_lead_status(lead, *, status, actor):
         lead.handled_by = actor
     lead.save(update_fields=["status", "handled_at", "handled_by", "updated_at"])
     return lead
+
+
+def delete_student_lead(lead):
+    """Erase one inquiry at the request of the person who left it (QA-WEB-052).
+
+    The twenty-four-month window in ``student_lead_retention`` is a privacy
+    clock: it answers "how long may we keep this if nobody asks". It says
+    nothing about somebody who does ask, today, to have their inquiry gone -
+    that is a different event and this function is the whole answer to it,
+    independent of how much of the window remains.
+    """
+    lead.delete()

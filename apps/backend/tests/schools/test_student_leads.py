@@ -250,6 +250,71 @@ class TestPanel:
         assert lead.handled_by is None
         assert lead.handled_at is None
 
+    def test_the_person_who_asked_can_have_their_inquiry_erased(self):
+        # QA-WEB-052: deletion on request is independent of the 24-month
+        # retention job, so this must work the moment the inquiry exists.
+        school = create_school("OSK Zapytania Usun")
+        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        APIClient().post(PUBLIC_URL.format(uuid=school.uuid), _inquiry(), format="json")
+        lead = StudentLead.objects.get()
+
+        response = client.delete(PANEL_DETAIL_URL.format(uuid=school.uuid, lead=lead.uuid))
+
+        assert response.status_code == 204
+        assert not StudentLead.objects.filter(uuid=lead.uuid).exists()
+
+    def test_a_deleted_inquiry_is_gone_from_both_views(self):
+        school = create_school("OSK Zapytania Usun Widoki")
+        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        APIClient().post(PUBLIC_URL.format(uuid=school.uuid), _inquiry(), format="json")
+        lead = StudentLead.objects.get()
+        client.patch(
+            PANEL_DETAIL_URL.format(uuid=school.uuid, lead=lead.uuid),
+            {"status": StudentLeadStatus.CLOSED},
+            format="json",
+        )
+
+        client.delete(PANEL_DETAIL_URL.format(uuid=school.uuid, lead=lead.uuid))
+
+        open_view = client.get(PANEL_URL.format(uuid=school.uuid))
+        closed_view = client.get(PANEL_URL.format(uuid=school.uuid), {"zamkniete": "1"})
+
+        assert open_view.data["leads"] == []
+        assert closed_view.data["leads"] == []
+
+    def test_an_instructor_cannot_delete_an_inquiry(self):
+        school = create_school("OSK Zapytania Usun Instruktor")
+        APIClient().post(PUBLIC_URL.format(uuid=school.uuid), _inquiry(), format="json")
+        lead = StudentLead.objects.get()
+        client, _ = _panel_client(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
+
+        response = client.delete(PANEL_DETAIL_URL.format(uuid=school.uuid, lead=lead.uuid))
+
+        assert response.status_code == 403
+        assert StudentLead.objects.filter(uuid=lead.uuid).exists()
+
+    def test_a_foreign_inquiry_cannot_be_deleted(self):
+        school = create_school("OSK Zapytania Usun Obce")
+        other = create_school("OSK Zapytania Usun Sasiad")
+        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        APIClient().post(PUBLIC_URL.format(uuid=other.uuid), _inquiry(), format="json")
+        foreign = StudentLead.objects.get()
+
+        response = client.delete(PANEL_DETAIL_URL.format(uuid=school.uuid, lead=foreign.uuid))
+
+        assert response.status_code == 404
+        assert StudentLead.objects.filter(uuid=foreign.uuid).exists()
+
+    def test_deleting_an_inquiry_requires_authentication(self):
+        school = create_school("OSK Zapytania Usun Anon")
+        APIClient().post(PUBLIC_URL.format(uuid=school.uuid), _inquiry(), format="json")
+        lead = StudentLead.objects.get()
+
+        response = APIClient().delete(PANEL_DETAIL_URL.format(uuid=school.uuid, lead=lead.uuid))
+
+        assert response.status_code in (401, 403)
+        assert StudentLead.objects.filter(uuid=lead.uuid).exists()
+
     def test_a_closed_inquiry_leaves_the_queue_but_stays_readable(self):
         school = create_school("OSK Zapytania Zamkniete")
         client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)

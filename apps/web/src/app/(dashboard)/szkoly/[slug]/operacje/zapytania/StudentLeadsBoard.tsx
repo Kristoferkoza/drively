@@ -4,10 +4,20 @@ import { useActionState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { Mail, MessageSquare, Phone } from 'lucide-react';
+import { Mail, MessageSquare, Phone, Trash2 } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { DateTime } from '@/components/time/DateTime';
+import {
+    AlertDialog,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -15,7 +25,7 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
-import { setStudentLeadStatus } from './actions';
+import { deleteStudentLead, setStudentLeadStatus } from './actions';
 import {
     resolveClosedButton,
     resolveContactedButton,
@@ -45,6 +55,17 @@ export const StudentLeadsBoard = ({
         INITIAL_STATE,
     );
     useFormStateToast(state, { onSuccess: () => router.refresh() });
+
+    const [deleteState, deleteAction, deletePending] = useActionState(
+        deleteStudentLead,
+        INITIAL_STATE,
+    );
+    useFormStateToast(deleteState, { onSuccess: () => router.refresh() });
+
+    // Either action mutates the same row, so both disable every button on the
+    // board: a status change firing mid-delete (or the reverse) would race
+    // against a row that may no longer exist.
+    const busy = pending || deletePending;
 
     const basePath = schoolRoutes.operationsTab.format({
         schoolSlug,
@@ -230,7 +251,7 @@ export const StudentLeadsBoard = ({
                                             type="submit"
                                             size="sm"
                                             variant="outline"
-                                            disabled={pending}
+                                            disabled={busy}
                                         >
                                             {contactedButton.label}
                                         </Button>
@@ -255,11 +276,65 @@ export const StudentLeadsBoard = ({
                                             type="submit"
                                             size="sm"
                                             variant="outline"
-                                            disabled={pending}
+                                            disabled={busy}
                                         >
                                             {closedButton.label}
                                         </Button>
                                     </form>
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="ghost"
+                                                icon={Trash2}
+                                                disabled={busy}
+                                            >
+                                                Usuń dane
+                                            </Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>
+                                                    Usunąć zapytanie od{' '}
+                                                    {lead.name}?
+                                                </AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    Imię, kontakt i treść
+                                                    wiadomości zostaną trwale
+                                                    usunięte z listy zapytań,
+                                                    niezależnie od
+                                                    dwudziestoczteromiesięcznego
+                                                    okresu przechowywania. Tej
+                                                    operacji nie można cofnąć.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>
+                                                    Anuluj
+                                                </AlertDialogCancel>
+                                                <form action={deleteAction}>
+                                                    <input
+                                                        type="hidden"
+                                                        name="schoolSlug"
+                                                        value={schoolSlug}
+                                                    />
+                                                    <input
+                                                        type="hidden"
+                                                        name="leadUuid"
+                                                        value={lead.uuid}
+                                                    />
+                                                    <Button
+                                                        type="submit"
+                                                        variant="destructive"
+                                                        disabled={busy}
+                                                    >
+                                                        Usuń dane
+                                                    </Button>
+                                                </form>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
                                 </div>
                             </li>
                         );
