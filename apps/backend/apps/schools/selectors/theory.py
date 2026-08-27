@@ -54,6 +54,22 @@ def get_school_theory_sessions(membership):
     ).select_related("instructor", "instructor__user", "branch")
 
 
+def get_enrollment_theory_sessions(enrollment):
+    """Theory classes an enrollment's own student needs the date and place of.
+
+    Mirrors `get_attendance_candidates`'s branch rule in reverse: a session that
+    could mark this enrollment present is a session whose date and place the
+    student needs before it happens, not only after the register is filled in
+    (QA-WEB-059). Scoped to the enrollment's own school, with the same
+    "no home branch yet" fallback the candidate list uses, so an enrollment
+    never reaches another school's schedule.
+    """
+    queryset = TheorySession.objects.filter(school=enrollment.school)
+    if enrollment.branch_id is not None:
+        queryset = queryset.filter(Q(branch__isnull=True) | Q(branch_id=enrollment.branch_id))
+    return queryset.select_related("instructor", "instructor__user", "branch")
+
+
 def get_theory_instructor_options(school):
     """Staff who can be named the instructor of a theory class.
 

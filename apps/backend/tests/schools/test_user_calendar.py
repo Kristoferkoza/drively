@@ -5,12 +5,14 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.schools.models import (
+    Branch,
     CourseEnrollment,
     DrivingLesson,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
     SchoolStaffMembership,
     SchoolVehicle,
+    TheorySession,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.services.user_calendar import build_user_calendar_range
@@ -330,6 +332,187 @@ def test_split_availability_segments_are_not_deduped_away():
     assert len(segments) == 3
     ranges = sorted((event["startTime"], event["endTime"]) for event in segments)
     assert ranges == [("08:00", "12:00"), ("12:00", "13:00"), ("13:00", "16:00")]
+
+
+def _theory_enrollment(school, *, branch=None, last_name="Kursant"):
+    return CourseEnrollment.objects.create(
+        user=create_user(f"theory-cal-{last_name.lower()}@example.com", last_name=last_name),
+        school=school,
+        branch=branch,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+
+def _theory_session(
+    school, *, branch=None, topic="Znaki drogowe", location="Sala 2", offset_days=1
+):
+    starts_at = timezone.now() + timedelta(days=offset_days)
+    return TheorySession.objects.create(
+        school=school,
+        branch=branch,
+        topic=topic,
+        location=location,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(hours=2),
+    )
+
+
+def test_theory_session_event_shows_the_students_own_class():
+    # QA-WEB-059: the student needs the date and place of a scheduled theory
+    # class, not only its counter towards the 30-hour requirement.
+    school = create_school("OSK Teoria Kalendarz")
+    enrollment = _theory_enrollment(school)
+    session = _theory_session(school, topic="Pierwsza pomoc", location="Sala 1, ul. Prosta 5")
+
+    payload = build_user_calendar_range(
+        user=enrollment.user,
+        date_from=timezone.localdate(),
+        date_to=timezone.localdate() + timedelta(days=7),
+    )
+
+    [event] = [e for e in payload["events"] if e["uuid"] == str(session.uuid)]
+    assert event["type"] == "student_theory_session"
+    assert "Pierwsza pomoc" in event["subtitle"]
+    assert "Sala 1, ul. Prosta 5" in event["subtitle"]
+    assert event["roleLabel"] == "Kursant"
+    assert event["sourceContextKind"] == "course"
+    assert event["sourceContextUuid"] == str(enrollment.uuid)
+
+
+def test_theory_session_of_another_school_is_not_shown():
+    school = create_school("OSK Teoria Wlasna")
+    other_school = create_school("OSK Teoria Cudza")
+    enrollment = _theory_enrollment(school)
+    other_session = _theory_session(other_school)
+
+    payload = build_user_calendar_range(
+        user=enrollment.user,
+        date_from=timezone.localdate(),
+        date_to=timezone.localdate() + timedelta(days=7),
+    )
+
+    uuids = {e["uuid"] for e in payload["events"]}
+    assert str(other_session.uuid) not in uuids
+
+
+def test_theory_session_scoped_to_a_different_branch_is_not_shown():
+    """A class run for one branch is not this student's other-branch class:
+    the branch is the closest thing this model has to a group (L26-TEO-01
+    keeps theory groupless by design), so mixing branches would show a
+    kursant a class for a group they are not in."""
+    school = create_school("OSK Teoria Oddzialy")
+    own_branch = Branch.objects.create(school=school, name="Mokotów")
+    other_branch = Branch.objects.create(school=school, name="Praga")
+    enrollment = _theory_enrollment(school, branch=own_branch)
+    other_branch_session = _theory_session(school, branch=other_branch, topic="Cudzy oddzial")
+    own_branch_session = _theory_session(school, branch=own_branch, topic="Moj oddzial")
+    school_wide_session = _theory_session(school, branch=None, topic="Cala szkola")
+
+    payload = build_user_calendar_range(
+        user=enrollment.user,
+        date_from=timezone.localdate(),
+        date_to=timezone.localdate() + timedelta(days=7),
+    )
+
+    uuids = {e["uuid"] for e in payload["events"]}
+    assert str(other_branch_session.uuid) not in uuids
+    assert str(own_branch_session.uuid) in uuids
+    assert str(school_wide_session.uuid) in uuids
+
+
+def test_theory_session_visible_when_enrollment_has_no_home_branch_yet():
+    """Mirrors `get_attendance_candidates`'s own fallback: a student without a
+    resolved home branch is still a candidate for a branch-scoped class, so
+    they must also see it coming rather than only being marked for it after
+    the fact."""
+    school = create_school("OSK Teoria Brak Oddzialu")
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    enrollment = _theory_enrollment(school, branch=None)
+    session = _theory_session(school, branch=branch)
+
+    payload = build_user_calendar_range(
+        user=enrollment.user,
+        date_from=timezone.localdate(),
+        date_to=timezone.localdate() + timedelta(days=7),
+    )
+
+    uuids = {e["uuid"] for e in payload["events"]}
+    assert str(session.uuid) in uuids
+
+
+def test_past_theory_session_is_marked_completed():
+    school = create_school("OSK Teoria Przeszla")
+    enrollment = _theory_enrollment(school)
+    session = _theory_session(school, offset_days=-3)
+
+    payload = build_user_calendar_range(
+        user=enrollment.user,
+        date_from=timezone.localdate() - timedelta(days=5),
+        date_to=timezone.localdate(),
+    )
+
+    [event] = [e for e in payload["events"] if e["uuid"] == str(session.uuid)]
+    assert event["status"] == "completed"
+    assert event["statusLabel"] == "Zajęcia się odbyły"
+
+
+def test_endpoint_returns_the_students_own_theory_session():
+    school = create_school("OSK Teoria Endpoint")
+    enrollment = _theory_enrollment(school)
+    session = _theory_session(school)
+    client = authenticated_client(enrollment.user)
+
+    response = client.get(
+        "/api/v1/schools/calendar/range/",
+        {
+            "dateFrom": timezone.localdate().isoformat(),
+            "dateTo": (timezone.localdate() + timedelta(days=7)).isoformat(),
+        },
+    )
+
+    assert response.status_code == 200
+    uuids = {event["uuid"] for event in response.data["events"]}
+    assert str(session.uuid) in uuids
+
+
+def test_endpoint_returns_the_named_instructor_of_the_students_theory_session():
+    """The instructor named on a theory class reaches the student's own
+    calendar through the same row-level-security path a lesson's instructor
+    already relies on (`schools_schoolstaffmembership`'s "school the caller is
+    enrolled at" clause). Run through the authenticated endpoint, not the
+    service function directly, so `RowLevelSecurityMiddleware` is actually in
+    the loop rather than assumed."""
+    school = create_school("OSK Teoria Prowadzacy Kalendarz")
+    lecturer = create_membership(
+        create_user(
+            "theory-cal-lecturer@example.com",
+            first_name="Adam",
+            last_name="Wykladowca",
+        ),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    enrollment = _theory_enrollment(school)
+    session = _theory_session(school)
+    session.instructor = lecturer
+    session.save(update_fields=["instructor"])
+    client = authenticated_client(enrollment.user)
+
+    response = client.get(
+        "/api/v1/schools/calendar/range/",
+        {
+            "dateFrom": timezone.localdate().isoformat(),
+            "dateTo": (timezone.localdate() + timedelta(days=7)).isoformat(),
+        },
+    )
+
+    assert response.status_code == 200
+    [event] = [e for e in response.data["events"] if e["uuid"] == str(session.uuid)]
+    assert event["instructorName"] == "Adam Wykladowca"
 
 
 def test_endpoint_requires_authentication():

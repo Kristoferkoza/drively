@@ -12,7 +12,7 @@ import { getUserCalendarRange } from './lib/api';
 
 export const metadata = privatePageMetadata(
     'Kalendarz',
-    'Sprawdzaj zaplanowane jazdy, terminy i ważne wydarzenia kursu w jednym widoku.',
+    'Sprawdzaj zaplanowane jazdy, zajęcia teoretyczne i ważne wydarzenia kursu w jednym widoku.',
 );
 const getSearchParam = (
     value: string | string[] | undefined,
@@ -46,7 +46,7 @@ const CalendarPage = async ({
         <div className="space-y-6">
             <DashboardHeader
                 title="Mój kalendarz"
-                description="Wszystkie Twoje jazdy - jako kursant i jako instruktor - w jednym miejscu."
+                description="Wszystkie Twoje zajęcia i jazdy - jako kursant i jako instruktor - w jednym miejscu."
             />
             <GlobalUserCalendar
                 calendar={calendar}

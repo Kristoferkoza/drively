@@ -10,7 +10,8 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from .calendar import _local_datetime, build_school_calendar_range
+from ..selectors.theory import get_enrollment_theory_sessions
+from .calendar import _build_base_event, _local_datetime, build_school_calendar_range
 from .lessons import get_bookable_course_practice_units
 from .student_calendar import (
     _build_student_bookable_slot_events,
@@ -25,6 +26,7 @@ ROLE_INSTRUCTOR = "Instruktor"
 USER_CALENDAR_LEGEND = (
     ("student_lesson", "Twoje jazdy (kursant)", False),
     ("instructor_lesson", "Jazdy, które prowadzisz", False),
+    ("student_theory_session", "Twoje zajęcia teoretyczne", False),
     ("availability_segment", "Dostępność i niedostępność", False),
     ("student_bookable_slot", "Wolne terminy do rezerwacji", True),
     ("instructor_bookable_slot", "Twoje sloty do rezerwacji", True),
@@ -65,10 +67,48 @@ def _stamp_event(
     return event
 
 
+def _theory_session_status(session):
+    """(status, label, tone) for a class the learner may not have marked
+    attendance for yet: attendance is only ever recorded once the class has
+    been held (`set_session_attendance`), so a future class has no register
+    row to read a status from."""
+    if session.ends_at < timezone.now():
+        return "completed", "Zajęcia się odbyły", "muted"
+    return "scheduled", "Zaplanowane zajęcia", "info"
+
+
+def _build_student_theory_session_events(enrollment, start_bound, end_bound):
+    sessions = get_enrollment_theory_sessions(enrollment).filter(
+        starts_at__lt=end_bound,
+        ends_at__gt=start_bound,
+    )
+    events = []
+    for session in sessions:
+        status, status_label, tone = _theory_session_status(session)
+        events.append(
+            _build_base_event(
+                event_type="student_theory_session",
+                uuid=str(session.uuid),
+                title="Zajęcia teoretyczne",
+                subtitle=f"{session.topic} · {session.location}",
+                starts_at=session.starts_at,
+                ends_at=session.ends_at,
+                instructor=session.instructor,
+                status=status,
+                status_label=status_label,
+                tone=tone,
+                is_blocking=False,
+                source="theory_session",
+            )
+        )
+    return events
+
+
 def _build_student_source_events(enrollment, date_from, date_to):
     start_bound = _local_datetime(date_from, datetime.min.time())
     end_bound = _local_datetime(date_to + timedelta(days=1), datetime.min.time())
     events = _build_student_lesson_events(enrollment, start_bound, end_bound)
+    events.extend(_build_student_theory_session_events(enrollment, start_bound, end_bound))
     # Bookable slots need an assigned, active instructor; skip when missing so a
     # learner's own lessons still show even before the school assigns one.
     if (

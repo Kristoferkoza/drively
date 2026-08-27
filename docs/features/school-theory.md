@@ -44,6 +44,21 @@ listy przy kolejnym zapisie, znika też z ewidencji.
   pierwszych zajęć, bo ta czynność jest zarezerwowana dla biura. Lista
   zawężona do zera wierszy to co innego niż szkoła bez żadnych zajęć.
 
+## Widok kursanta
+
+Zanim ktokolwiek odnotuje obecność, kursant widzi w swoim „Moim kalendarzu"
+(`/kalendarz`) termin i miejsce każdych zaplanowanych zajęć teoretycznych, obok
+swoich jazd. Wpis pokazuje temat i miejsce, a po zajęciach zmienia opis na „Zajęcia
+się odbyły" - obecność jako taka (kto był, kto nie) zostaje wyłącznie na koncie
+szkoły, kursant widzi tu jedynie fakt terminu i miejsca, nie cudzej frekwencji.
+
+Kursant widzi wyłącznie zajęcia swojej szkoły: swojego oddziału oraz zajęcia bez
+przypisanego oddziału (czyli dla całej szkoły) - dokładnie ten sam zakres, który
+biuro widzi jako kandydatów do listy obecności. Kursant bez przypisanego
+oddziału widzi zajęcia każdego oddziału tej szkoły, tak samo jak biuro
+traktowałoby go jako kandydata do obecności na dowolnym z nich. Zajęcia innej
+szkoły nigdy się nie pojawiają.
+
 ## Po co to szkole
 
 Obecność na zajęciach teoretycznych jest przesłanką ustawową zaświadczenia o
