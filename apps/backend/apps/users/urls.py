@@ -6,6 +6,7 @@ from apps.users.api.auth import (
     LogoutView,
     RegisterView,
 )
+from apps.users.api.email_events import ResendEmailWebhookView
 from apps.users.api.email_verification import (
     EmailVerificationConfirmView,
     EmailVerificationRequestView,
@@ -93,6 +94,11 @@ urlpatterns = [
         "email/verification/confirm/",
         EmailVerificationConfirmView.as_view(),
         name="auth-email-verification-confirm",
+    ),
+    path(
+        "email-events/resend/",
+        ResendEmailWebhookView.as_view(),
+        name="auth-email-events-resend",
     ),
     path(
         "preferences/",

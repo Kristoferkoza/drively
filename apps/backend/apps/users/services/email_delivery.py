@@ -56,6 +56,7 @@ from ..models.notifications import (
     UserNotificationDeliveryChannel,
     UserNotificationDeliveryStatus,
 )
+from .email_suppression import is_suppressed, record_smtp_recipient_refused
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +97,18 @@ DEFAULT_BLOCKED_DOMAINS = ("drively.com",)
 
 class EmailDeliveryError(Exception):
     """Account mail did not leave the building, and the caller must not pretend it did."""
+
+
+class EmailSuppressedError(EmailDeliveryError):
+    """The address is on the suppression list, not merely a busy channel.
+
+    A distinct class from the plain outage above (QA-MAIL-011): a caller that
+    answers differently depending on which one it caught would turn "this
+    specific address is suppressed" into an oracle for account existence,
+    exactly the enumeration ``send_password_reset_message`` and
+    ``send_email_verification_message`` are already built to avoid. Callers
+    that need to preserve that neutrality catch this before the parent class.
+    """
 
 
 @dataclass(frozen=True)
@@ -161,10 +174,30 @@ class SmtpEmailAdapter(EmailAdapter):
 
         try:
             accepted = message.send(fail_silently=False)
-        except (SMTPRecipientsRefused, SMTPSenderRefused) as error:
-            # The relay answered and said "not this address": the same "not now"
-            # vs. "not ever" split the REST road already makes with
-            # ``is_retryable_status``. Waiting does not fix a rejected address.
+        except SMTPRecipientsRefused as error:
+            # The relay answered and said "not this address": the same "not
+            # now" vs. "not ever" split the REST road already makes with
+            # ``is_retryable_status``. Waiting does not fix a rejected address,
+            # and QA-MAIL-011 folds a *permanent* rejection into the same
+            # suppression table the Resend webhook writes to, so a later
+            # switch to SMTP still remembers a dead address discovered here.
+            # ``SMTPRecipientsRefused`` also fires for a transient 4xx (a
+            # greylist, a momentarily full mailbox), and an unauthenticated
+            # caller can trigger one against any address through registration
+            # or password reset: suppressing on that would let one greylisted
+            # attempt block a real address forever.
+            logger.warning("SMTP delivery refused the address: %s", type(error).__name__)
+            if _is_permanent_smtp_rejection(error):
+                record_smtp_recipient_refused(to)
+            return DeliveryOutcome(
+                delivered=False,
+                error="Serwer poczty odrzucił adres. Sprawdź, czy jest poprawny.",
+                retryable=False,
+            )
+        except SMTPSenderRefused as error:
+            # The relay rejected our own sender address, not the recipient's:
+            # suppressing the recipient for a mistake in our configuration
+            # would be a bug, not a bounce.
             logger.warning("SMTP delivery refused the address: %s", type(error).__name__)
             return DeliveryOutcome(
                 delivered=False,
@@ -186,6 +219,20 @@ class SmtpEmailAdapter(EmailAdapter):
                 error="Serwer poczty nie przyjął wiadomości.",
             )
         return DeliveryOutcome(delivered=True)
+
+
+def _is_permanent_smtp_rejection(error: SMTPRecipientsRefused) -> bool:
+    """Whether every refused recipient got a permanent (5xx) SMTP code.
+
+    ``error.recipients`` maps each refused address to ``(code, message)``. A
+    4xx (greylisting, a momentarily full mailbox) is the relay asking to try
+    again later, not a dead address, so only a rejection where nothing came
+    back below 500 counts as the kind of "not this address, ever" QA-MAIL-011
+    suppresses on.
+    """
+
+    codes = [code for code, _ in error.recipients.values()]
+    return bool(codes) and all(isinstance(code, int) and code >= 500 for code in codes)
 
 
 class ResendEmailAdapter(EmailAdapter):
@@ -326,6 +373,17 @@ def send_account_email(*, to: str, subject: str, body: str, html: str = "") -> N
     """
     if is_blocked_recipient(to):
         raise EmailDeliveryError("Adres należy do danych demonstracyjnych, nie wysyłamy.")
+    if is_suppressed(to):
+        # QA-MAIL-011: an address that already bounced hard, was reported as
+        # spam, or never confirmed delivery after repeated attempts does not
+        # become deliverable by trying again with the same identical address.
+        # A distinct exception class (not the plain outage below), so a caller
+        # with an enumeration-safe response (password reset, e-mail
+        # verification) can keep answering the same neutral message it
+        # already gives for an address with no account at all.
+        raise EmailSuppressedError(
+            "Ten adres e-mail nie odbiera poczty (wcześniejsze odbicie lub zgłoszenie spamu)."
+        )
 
     outcome = get_email_adapter(sender=getattr(settings, "DEFAULT_FROM_EMAIL", "")).send(
         to=to,
@@ -369,6 +427,18 @@ def process_pending_email_deliveries(*, adapter: EmailAdapter | None = None) -> 
                 delivery,
                 UserNotificationDeliveryStatus.SKIPPED,
                 error="Adres należy do danych demonstracyjnych, nie wysyłamy.",
+            )
+            counts["skipped"] += 1
+            continue
+
+        if is_suppressed(recipient):
+            # QA-MAIL-011: a hard bounce, a complaint or a repeated soft
+            # failure already recorded for this address. This is a different
+            # reason than "no address" or "demo domain", and the row says so.
+            _record(
+                delivery,
+                UserNotificationDeliveryStatus.SKIPPED,
+                error="Adres jest na liście tłumień (wcześniejsze odbicie lub zgłoszenie spamu).",
             )
             counts["skipped"] += 1
             continue

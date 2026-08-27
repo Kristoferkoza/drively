@@ -6,6 +6,11 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.users.emails import REGISTRATION_PENDING_DETAIL
+from apps.users.models.email_events import (
+    EmailSuppression,
+    EmailSuppressionReason,
+    EmailSuppressionSource,
+)
 from apps.users.serializers.birth_date import MAX_BIRTH_AGE_YEARS
 from tests.helpers.email import FAILING_EMAIL_BACKEND
 
@@ -187,3 +192,19 @@ def test_registration_rolls_back_the_account_when_the_provider_rejects_the_messa
     # An account nobody can confirm, on an address nobody can register again,
     # is the state this rollback exists to prevent.
     assert not get_user_model().objects.filter(email="new-driver@example.com").exists()
+
+
+def test_registration_is_refused_for_an_address_that_already_bounced_hard():
+    """QA-MAIL-011: a previously bounced address does not deserve a fresh account."""
+    EmailSuppression.objects.create(
+        email=REGISTRATION_PAYLOAD["email"],
+        reason=EmailSuppressionReason.HARD_BOUNCE,
+        source=EmailSuppressionSource.RESEND_WEBHOOK,
+        suppressed_at=timezone.now(),
+    )
+    client = APIClient()
+
+    response = client.post("/api/v1/auth/register/", REGISTRATION_PAYLOAD, format="json")
+
+    assert response.status_code == 503
+    assert not get_user_model().objects.filter(email=REGISTRATION_PAYLOAD["email"]).exists()

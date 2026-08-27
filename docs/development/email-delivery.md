@@ -69,6 +69,7 @@ that part is the same whichever road the message takes.
    # apps/backend/.env, this file is git-ignored and must stay that way
    EMAIL_PROVIDER=resend
    RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
+   RESEND_WEBHOOK_SECRET=whsec_xxxxxxxxxxxxxxxxxxxxxxxx
    NOTIFICATION_EMAIL_FROM=Drively <powiadomienia@twoja-domena.pl>
    ```
 
@@ -100,6 +101,108 @@ that part is the same whichever road the message takes.
    # local development, from apps/backend
    podman compose ps scheduler
    ```
+
+## Bounces, complaints and the suppression list (QA-MAIL-011)
+
+`delivered` used to mean only "the provider accepted the message", never
+"the mailbox exists and took it". A dead address, a full inbox or a spam
+complaint were invisible: the row said `delivered`, nobody heard about the
+bounce, and the next reminder went to the same dead address, spending the
+sending domain's reputation for nothing. Two tables close that gap:
+
+- **`EmailProviderEvent`** is the raw, append-only log of every webhook
+  delivery Resend sends, one row per `(provider, provider_event_id)`. It
+  exists for audit ("why is this address blocked, since when, from which
+  event") and to make a Svix retry of the same delivery harmless: the second
+  delivery finds its row already there and has no further effect.
+- **`EmailSuppression`** is the derived, enforced state: one row per address,
+  read before every send. It is **not scoped to a school** on purpose - a
+  dead mailbox is a property of the address and of the sender's own
+  reputation, not of the school-student relationship, so the same address
+  stays suppressed for every school that might otherwise send to it.
+
+**The webhook.** Resend posts to `POST /api/v1/auth/email-events/resend/`
+(configure it in the Resend dashboard, *Webhooks → Add Endpoint*, subscribed
+to `email.bounced`, `email.complained`, `email.delivery_delayed`,
+`suppression.added` and `suppression.removed`). The request is signed through
+Svix (`svix-id`, `svix-timestamp`, `svix-signature` headers), verified in
+`apps/users/providers/resend.py` with the standard library only
+(`hmac`/`hashlib`/`base64`, the same choice this module already made for the
+REST adapter itself) against `RESEND_WEBHOOK_SECRET`. A signature that does
+not check out gets `403` and nothing is saved; an unsigned or wrongly signed
+request never resurrects data. Outside `DEBUG`, `config/settings.py` refuses
+to start with `EMAIL_PROVIDER=resend` and no `RESEND_WEBHOOK_SECRET`, for the
+same reason it refuses to start without `RESEND_API_KEY`: silently, bounces
+and complaints would never be attributed to anything.
+
+**What each event does** (`apps/users/services/email_suppression.py`):
+
+| Event | Effect |
+|---|---|
+| `email.bounced` | Suppresses the address immediately (`reason=hard_bounce`). Resend limits this event to permanent rejections; there is no separate "soft" `email.bounced`. |
+| `email.complained` | Suppresses the address immediately (`reason=complaint`). A spam complaint is never treated more leniently than a bounce. |
+| `email.delivery_delayed` | A temporary signal (full mailbox, transient server error), not a bounce by itself. Counted toward the threshold below. |
+| `suppression.added` (`origin=manual`) | Suppresses the address if it is not already tracked (`reason=manual`), so a manual addition in Resend's own dashboard is honoured here too. |
+| `suppression.removed` | Lifts an existing suppression (sets `released_at`). This is the only way besides Django admin to un-suppress an address. |
+
+**Soft failures escalate after three distinct messages.** Repeated
+`email.delivery_delayed` events for **different** `provider_message_id`
+values, without a confirmed `email.delivered` between them, within a 30-day
+window, suppress the address the same way a hard bounce does
+(`reason=repeated_soft_failure`). Retries of the *same* message's own
+delivery attempt do not count more than once - the count is of unresolved
+messages, not of events. An address that eventually delivers resets the
+streak. (Owner-confirmed starting point, 2026-08-27: the threshold and window
+are not derived from real traffic yet and may need revisiting after the
+first weeks of pilot use.)
+
+**Enforcement.** `is_suppressed()` is checked immediately before every send:
+
+- in the notification queue (`process_pending_email_deliveries`), a
+  suppressed recipient is recorded `skipped` with a reason distinct from "no
+  address" or "demo domain";
+- in account mail (`send_account_email`), a suppressed recipient raises
+  `EmailSuppressedError`, a subclass of `EmailDeliveryError`.
+
+Registration treats `EmailSuppressedError` like any other delivery failure
+and answers `503`, because the spec's owner-confirmed decision is that a
+brand-new registration on a suppressed address deserves an early, readable
+error rather than a silent loop. Password reset and e-mail verification
+catch it *separately* and answer with the same neutral response they already
+give for an address with no account at all: answering `503` only when an
+account exists would turn the suppression list into an account-existence
+oracle, exactly what those two endpoints' neutral responses exist to prevent.
+
+A hard bounce or a complaint blocks **forever**, with no retry limit, until
+something releases it. A soft failure keeps being retried until it crosses
+the threshold above.
+
+**The SMTP road gets one cheap win, not the full mechanism.** SMTP has no
+webhook to receive a DSN on, and building a parser for bounce mail (RFC 3464)
+is a separate, much larger decision tied to whether a return-path mailbox
+ever exists (`kom-06-wybor-dostawcy-poczty.md`) - deliberately out of scope
+here. What SMTP does get: `SmtpEmailAdapter.send()` already catches
+`SMTPRecipientsRefused`, a synchronous rejection from the same SMTP
+conversation, and a **permanent** one (every refused recipient answered with
+a 5xx, "550 no such user" being the common case) now also writes an
+`EmailSuppression` (`source=smtp_inline`). A transient 4xx (greylisting, a
+momentarily full mailbox) does not suppress: `SMTPRecipientsRefused` fires for
+both, and an unauthenticated caller can trigger a 4xx against any address
+through registration or password reset, so suppressing on it would let one
+greylisted attempt block a real address forever. `SMTPSenderRefused` does not
+suppress either: that is our own sender address being rejected, not the
+recipient's, and suppressing the recipient for a configuration mistake would
+be a bug. The suppression table itself is shared across both roads: an
+address discovered dead through Resend's webhook stays suppressed if the
+installation later switches to `EMAIL_PROVIDER=smtp`.
+
+**What support sees.** Both tables are in Django admin
+(`EmailProviderEvent`, `EmailSuppression`) for "why isn't this student
+getting reminders", including the ability to lift a suppression by clearing
+`released_at`. There is no school-panel or mobile surface for this in the
+current scope; a dead address is invisible to school staff today the same
+way delivery status always has been, and adding that visibility is a
+separate, later change.
 
 ## Addresses that are never e-mailed
 

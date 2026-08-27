@@ -14,7 +14,7 @@ from apps.users.serializers.auth import (
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
 )
-from apps.users.services.email_delivery import EmailDeliveryError
+from apps.users.services.email_delivery import EmailDeliveryError, EmailSuppressedError
 from apps.users.services.sessions import revoke_user_refresh_tokens
 from apps.users.throttling import (
     PasswordResetConfirmUidRateThrottle,
@@ -40,6 +40,15 @@ class PasswordResetRequestView(APIView):
         if user:
             try:
                 reset_url = send_password_reset_message(user)
+            except EmailSuppressedError:
+                # QA-MAIL-011: suppression is a stable fact about this exact
+                # address, not a transient outage, so answering 503 only when
+                # an account exists would turn the suppression list into an
+                # account-existence oracle - the same enumeration this
+                # endpoint's neutral response otherwise prevents. The address
+                # gets no link either way, which the response below already
+                # says without distinguishing why.
+                pass
             except EmailDeliveryError:
                 # The neutral 200 below is what keeps this endpoint from
                 # confirming which addresses have accounts, and answering 503

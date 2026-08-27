@@ -13,6 +13,11 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.mail import EmailMultiAlternatives
 from django.utils import timezone
 
+from apps.users.models.email_events import (
+    EmailSuppression,
+    EmailSuppressionReason,
+    EmailSuppressionSource,
+)
 from apps.users.models.notifications import (
     UserNotification,
     UserNotificationDelivery,
@@ -26,6 +31,7 @@ from apps.users.services.email_delivery import (
     DisabledEmailAdapter,
     EmailAdapter,
     EmailDeliveryError,
+    EmailSuppressedError,
     ResendEmailAdapter,
     SmtpEmailAdapter,
     delivery_attempts,
@@ -34,6 +40,7 @@ from apps.users.services.email_delivery import (
     process_pending_email_deliveries,
     send_account_email,
 )
+from apps.users.services.email_suppression import is_suppressed
 from tests.helpers.schools import create_user
 
 pytestmark = pytest.mark.django_db
@@ -405,3 +412,126 @@ def test_a_refused_address_ends_after_one_try_not_a_connection_retry(monkeypatch
     assert outcome.retryable is False
     assert "połączyć" not in outcome.error
     assert "odrzucił" in outcome.error
+
+
+# --- QA-MAIL-011: the suppression list is checked before every send --------
+
+
+def _suppress(email, reason=EmailSuppressionReason.HARD_BOUNCE):
+    return EmailSuppression.objects.create(
+        email=email,
+        reason=reason,
+        source=EmailSuppressionSource.RESEND_WEBHOOK,
+        suppressed_at=timezone.now(),
+    )
+
+
+def test_a_suppressed_recipient_is_skipped_without_calling_the_adapter():
+    _suppress("bounced@example.com")
+    delivery = _pending_delivery("bounced@example.com")
+    adapter = _RecordingAdapter(DeliveryOutcome(delivered=True, message_id="never-sent"))
+
+    counts = process_pending_email_deliveries(adapter=adapter)
+
+    delivery.refresh_from_db()
+    assert adapter.sent == []
+    assert counts == {"delivered": 0, "failed": 0, "skipped": 1, "retrying": 0}
+    assert delivery.status == UserNotificationDeliveryStatus.SKIPPED
+    assert "tłumień" in delivery.error_message
+
+
+def test_a_released_suppression_no_longer_blocks_delivery():
+    suppression = _suppress("recovered@example.com")
+    suppression.released_at = timezone.now()
+    suppression.save(update_fields=["released_at"])
+    delivery = _pending_delivery("recovered@example.com")
+    adapter = _RecordingAdapter(DeliveryOutcome(delivered=True, message_id="msg-recovered"))
+
+    counts = process_pending_email_deliveries(adapter=adapter)
+
+    delivery.refresh_from_db()
+    assert counts["delivered"] == 1
+    assert delivery.status == UserNotificationDeliveryStatus.DELIVERED
+    assert is_suppressed("recovered@example.com") is False
+
+
+def test_account_mail_is_blocked_for_a_suppressed_address(monkeypatch):
+    """The same guard applies to registration and password reset, not only the queue."""
+    _suppress("dead-mailbox@example.com")
+
+    def _adapter_must_not_be_reached(**kwargs):
+        raise AssertionError("get_email_adapter was reached for a suppressed recipient")
+
+    monkeypatch.setattr(
+        "apps.users.services.email_delivery.get_email_adapter",
+        _adapter_must_not_be_reached,
+    )
+
+    with pytest.raises(EmailSuppressedError, match="nie odbiera poczty"):
+        send_account_email(to="dead-mailbox@example.com", subject="Reset hasła", body="tresc")
+
+
+def test_a_suppressed_address_raises_the_distinct_suppressed_error():
+    """QA-MAIL-011: callers that need to answer enumeration-safely (password
+    reset, e-mail verification) catch this apart from a plain channel outage.
+    """
+    _suppress("dead-mailbox@example.com")
+
+    with pytest.raises(EmailSuppressedError):
+        send_account_email(to="dead-mailbox@example.com", subject="Reset hasła", body="tresc")
+
+
+def test_an_smtp_recipient_refusal_suppresses_the_address(monkeypatch):
+    def _refuse(self, fail_silently=False):
+        raise SMTPRecipientsRefused({"nieistnieje@example.com": (550, b"User unknown")})
+
+    monkeypatch.setattr(EmailMultiAlternatives, "send", _refuse)
+
+    outcome = SmtpEmailAdapter("no-reply@drively.pl").send(
+        to="nieistnieje@example.com", subject="Reset hasła", body="tresc"
+    )
+
+    assert outcome.delivered is False
+    suppression = EmailSuppression.objects.get(email="nieistnieje@example.com")
+    assert suppression.reason == EmailSuppressionReason.HARD_BOUNCE
+    assert suppression.source == EmailSuppressionSource.SMTP_INLINE
+    assert is_suppressed("nieistnieje@example.com") is True
+
+
+def test_a_transient_smtp_refusal_does_not_suppress_the_address(monkeypatch):
+    """A 4xx (greylisting, a momentarily full mailbox) is "not now", not "not ever".
+
+    `SMTPRecipientsRefused` fires for this too, and an unauthenticated caller
+    can trigger one against any address through registration or password
+    reset: suppressing on a transient code would let one greylisted attempt
+    block a real address forever.
+    """
+
+    def _refuse(self, fail_silently=False):
+        raise SMTPRecipientsRefused({"zajety@example.com": (450, b"Mailbox temporarily full")})
+
+    monkeypatch.setattr(EmailMultiAlternatives, "send", _refuse)
+
+    outcome = SmtpEmailAdapter("no-reply@drively.pl").send(
+        to="zajety@example.com", subject="Reset hasła", body="tresc"
+    )
+
+    assert outcome.delivered is False
+    assert not EmailSuppression.objects.filter(email="zajety@example.com").exists()
+    assert is_suppressed("zajety@example.com") is False
+
+
+def test_an_smtp_sender_refusal_does_not_suppress_the_recipient(monkeypatch):
+    """Our own sender being rejected is a configuration bug, not a bounce."""
+
+    def _refuse(self, fail_silently=False):
+        raise SMTPSenderRefused(550, b"Sender rejected", "no-reply@drively.pl")
+
+    monkeypatch.setattr(EmailMultiAlternatives, "send", _refuse)
+
+    outcome = SmtpEmailAdapter("no-reply@drively.pl").send(
+        to="niewinny@example.com", subject="Reset hasła", body="tresc"
+    )
+
+    assert outcome.delivered is False
+    assert not EmailSuppression.objects.filter(email="niewinny@example.com").exists()

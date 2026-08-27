@@ -1,4 +1,11 @@
 from .audit import UserLoginEvent
+from .email_events import (
+    EmailProvider,
+    EmailProviderEvent,
+    EmailSuppression,
+    EmailSuppressionReason,
+    EmailSuppressionSource,
+)
 from .notifications import (
     UserNotification,
     UserNotificationDelivery,
@@ -20,6 +27,11 @@ from .users import User, UserManager, UserNotificationPreferences
 __all__ = [
     "User",
     "UserLoginEvent",
+    "EmailProvider",
+    "EmailProviderEvent",
+    "EmailSuppression",
+    "EmailSuppressionReason",
+    "EmailSuppressionSource",
     "SocialAccount",
     "SocialAuthProvider",
     "SocialAuthToken",

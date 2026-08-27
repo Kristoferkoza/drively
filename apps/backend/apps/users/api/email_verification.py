@@ -12,7 +12,7 @@ from apps.users.serializers.auth import (
     EmailVerificationConfirmSerializer,
     EmailVerificationRequestSerializer,
 )
-from apps.users.services.email_delivery import EmailDeliveryError
+from apps.users.services.email_delivery import EmailDeliveryError, EmailSuppressedError
 
 
 @extend_schema(
@@ -50,6 +50,13 @@ class EmailVerificationRequestView(APIView):
 
         try:
             verification_url = send_email_verification_message(user)
+        except EmailSuppressedError:
+            # QA-MAIL-011: suppression is a stable fact about this exact
+            # address, not a transient outage. Answering 503 only when an
+            # account exists would turn the suppression list into an
+            # account-existence oracle, exactly what the neutral response
+            # above already exists to prevent.
+            return Response(data, status=status.HTTP_200_OK)
         except EmailDeliveryError:
             return Response(
                 {"detail": EMAIL_UNAVAILABLE_DETAIL},

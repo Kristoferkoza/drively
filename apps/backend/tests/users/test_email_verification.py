@@ -1,6 +1,12 @@
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.users.models.email_events import (
+    EmailSuppression,
+    EmailSuppressionReason,
+    EmailSuppressionSource,
+)
 from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_user
 
@@ -28,6 +34,31 @@ def test_public_email_verification_request_sends_generic_message(settings, mailo
         "http://localhost:3000/potwierdz-email/"
     )
     assert len(mailoutbox) == 1
+
+
+def test_verification_request_does_not_reveal_a_suppressed_address_has_an_account(
+    settings, mailoutbox
+):
+    """QA-MAIL-011: the same enumeration-safety fix as the password reset endpoint."""
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    create_user(email="bounced@example.com", password="StrongPass123!")
+    EmailSuppression.objects.create(
+        email="bounced@example.com",
+        reason=EmailSuppressionReason.HARD_BOUNCE,
+        source=EmailSuppressionSource.RESEND_WEBHOOK,
+        suppressed_at=timezone.now(),
+    )
+    client = APIClient()
+
+    response = client.post(
+        "/api/v1/auth/email/verification/request/",
+        {"email": "bounced@example.com"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert "debugEmailVerificationUrl" not in response.data
+    assert len(mailoutbox) == 0
 
 
 def test_authenticated_user_can_request_email_verification_link(settings):

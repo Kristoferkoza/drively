@@ -1,6 +1,12 @@
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.users.models.email_events import (
+    EmailSuppression,
+    EmailSuppressionReason,
+    EmailSuppressionSource,
+)
 from tests.helpers.api import authenticated_client
 from tests.helpers.email import FAILING_EMAIL_BACKEND
 from tests.helpers.users import create_user
@@ -155,6 +161,37 @@ def test_password_reset_request_does_not_reveal_missing_email(settings, mailoutb
 
     assert response.status_code == 200
     assert "detail" in response.data
+    assert "debugResetUrl" not in response.data
+    assert len(mailoutbox) == 0
+
+
+def test_password_reset_request_does_not_reveal_a_suppressed_address_has_an_account(
+    settings, mailoutbox
+):
+    """QA-MAIL-011: suppression must not become an account-existence oracle.
+
+    Answering 503 only when an account exists would let a caller tell a
+    suppressed address with an account (503) apart from one without (200),
+    exactly the enumeration this endpoint's neutral 200 already exists to
+    prevent for a plain missing address.
+    """
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    create_user(email="bounced@example.com", password="StrongPass123!")
+    EmailSuppression.objects.create(
+        email="bounced@example.com",
+        reason=EmailSuppressionReason.HARD_BOUNCE,
+        source=EmailSuppressionSource.RESEND_WEBHOOK,
+        suppressed_at=timezone.now(),
+    )
+    client = APIClient()
+
+    response = client.post(
+        "/api/v1/auth/password/reset/request/",
+        {"email": "bounced@example.com"},
+        format="json",
+    )
+
+    assert response.status_code == 200
     assert "debugResetUrl" not in response.data
     assert len(mailoutbox) == 0
 

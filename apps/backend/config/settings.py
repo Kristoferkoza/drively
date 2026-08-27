@@ -16,6 +16,7 @@ env = environ.Env(
     FRONTEND_APP_URL=(str, "http://localhost:3001"),
     DEFAULT_FROM_EMAIL=(str, "no-reply@drively.local"),
     RESEND_API_KEY=(str, ""),
+    RESEND_WEBHOOK_SECRET=(str, ""),
     NOTIFICATION_EMAIL_FROM=(str, ""),
     NOTIFICATION_EMAIL_BLOCKED_DOMAINS=(list, ["drively.com"]),
     EMAIL_DEBUG_LINKS=(bool, False),
@@ -299,6 +300,9 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
 # L26-KOM-02: no key means no sending, and the queue records why rather than
 # failing. Setup lives in docs/development/email-delivery.md.
 RESEND_API_KEY = env("RESEND_API_KEY")
+# QA-MAIL-011: the shared secret (`whsec_...`) Resend signs its bounce/complaint
+# webhook with. Verified in apps/users/providers/resend.py.
+RESEND_WEBHOOK_SECRET = env("RESEND_WEBHOOK_SECRET")
 NOTIFICATION_EMAIL_FROM = env("NOTIFICATION_EMAIL_FROM")
 # Demo accounts live on a domain nobody reads; sending there would burn the
 # sending reputation on bounces before the first real message goes out.
@@ -362,6 +366,16 @@ if not DEBUG:
         raise ImproperlyConfigured(
             "RESEND_API_KEY is empty while EMAIL_PROVIDER=resend. Every message would "
             "be recorded as skipped and no account could be verified."
+        )
+    if EMAIL_PROVIDER == "resend" and not RESEND_WEBHOOK_SECRET:
+        # QA-MAIL-011: production on Resend without a configured webhook secret
+        # is back to the exact state the card describes, only quietly instead
+        # of loudly - "delivered" means nothing and nothing ever hears about a
+        # bounce or a complaint.
+        raise ImproperlyConfigured(
+            "RESEND_WEBHOOK_SECRET is empty while EMAIL_PROVIDER=resend. Bounces and "
+            "complaints could never be attributed, and a suppressed address would "
+            "never be recorded."
         )
 
 if EMAIL_DEBUG_LINKS and not DEBUG:
