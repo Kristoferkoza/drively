@@ -3,8 +3,10 @@ import {
     documentReviewedLabel,
     outstandingDocuments,
     readinessBadgeLabel,
+    visibleReadinessItems,
     type CourseDocument,
     type CourseReadiness,
+    type CourseReadinessItem,
 } from './readiness';
 
 const document = (overrides: Partial<CourseDocument>): CourseDocument =>
@@ -20,6 +22,19 @@ const document = (overrides: Partial<CourseDocument>): CourseDocument =>
         verifiedAt: null,
         ...overrides,
     }) as CourseDocument;
+
+const readinessItem = (
+    overrides: Partial<CourseReadinessItem>,
+): CourseReadinessItem =>
+    ({
+        key: 'item',
+        label: 'Pozycja',
+        description: '',
+        status: 'MISSING',
+        required: true,
+        automatic: true,
+        ...overrides,
+    }) as CourseReadinessItem;
 
 const readiness = (overrides: Partial<CourseReadiness>): CourseReadiness =>
     ({
@@ -165,5 +180,39 @@ describe('readinessBadgeLabel', () => {
                 }),
             ),
         ).toBe('Brakuje jazd');
+    });
+});
+
+describe('visibleReadinessItems', () => {
+    it('keeps items the learner still has to complete or already finished', () => {
+        const visible = visibleReadinessItems([
+            readinessItem({ key: 'practice', status: 'MISSING' }),
+            readinessItem({ key: 'firstAid', status: 'COMPLETED' }),
+        ]);
+
+        expect(visible.map((item) => item.key)).toEqual([
+            'practice',
+            'firstAid',
+        ]);
+    });
+
+    it('hides a genuinely not-required item (e.g. guardian consent for an adult)', () => {
+        const visible = visibleReadinessItems([
+            readinessItem({ key: 'guardian_consent', status: 'NOT_REQUIRED' }),
+        ]);
+
+        expect(visible).toEqual([]);
+    });
+
+    // QA-DESIGN-042: an empty theory-attendance register reports NO_DATA, not
+    // NOT_REQUIRED. This screen has no action to offer for either case, so it
+    // hides NO_DATA the same way, the web checklist is where the distinction
+    // is shown to school staff.
+    it('hides a "no data yet" item the same way as a not-required one', () => {
+        const visible = visibleReadinessItems([
+            readinessItem({ key: 'theoryAttendance', status: 'NO_DATA' }),
+        ]);
+
+        expect(visible).toEqual([]);
     });
 });

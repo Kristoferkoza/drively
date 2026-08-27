@@ -412,8 +412,12 @@ def test_attendance_feeds_the_course_readiness_checklist():
     assert "80%" in item["description"]
 
 
-def test_a_course_without_recorded_classes_is_not_marked_missing():
-    """No recorded classes is a different statement from 0% attendance."""
+def test_a_course_without_recorded_classes_reports_no_data_not_not_required():
+    """QA-DESIGN-042: no recorded classes is a missing observation, a different
+    claim from "attendance does not apply here", so it gets its own status
+    instead of the NOT_REQUIRED a genuinely inapplicable item still uses
+    (guardian consent for this same, birth-date-less, adult-by-default
+    student)."""
     school = create_school("OSK Teoria Bez Zajec")
     manager = _staff(school, "empty-manager", MANAGER_WORK_PERMISSIONS)
     student = _enrollment(school, "empty")
@@ -422,5 +426,13 @@ def test_a_course_without_recorded_classes_is_not_marked_missing():
         f"/api/v1/schools/memberships/{school.uuid}/students/{student.uuid}/readiness/"
     )
 
-    item = next(entry for entry in response.data["items"] if entry["key"] == "theoryAttendance")
-    assert item["status"] == "NOT_REQUIRED"
+    theory_attendance = next(
+        entry for entry in response.data["items"] if entry["key"] == "theoryAttendance"
+    )
+    assert theory_attendance["status"] == "NO_DATA"
+    assert theory_attendance["required"] is False
+
+    guardian_consent = next(
+        entry for entry in response.data["items"] if entry["key"] == "guardian_consent"
+    )
+    assert guardian_consent["status"] == "NOT_REQUIRED"

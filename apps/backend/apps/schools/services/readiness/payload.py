@@ -43,13 +43,20 @@ def build_requirement_item(
     required=True,
     automatic=False,
     description="",
+    status=None,
 ):
-    if not required:
-        status = "NOT_REQUIRED"
-    elif completed:
-        status = "COMPLETED"
-    else:
-        status = "MISSING"
+    """`status` lets a caller report a genuine third state (QA-DESIGN-042):
+    "no data yet" is a different claim from "does not apply here", so it must
+    not collapse into the same `NOT_REQUIRED` value the default derivation
+    below produces. Leave it `None` to keep that derivation.
+    """
+    if status is None:
+        if not required:
+            status = "NOT_REQUIRED"
+        elif completed:
+            status = "COMPLETED"
+        else:
+            status = "MISSING"
 
     return {
         "key": key,
@@ -75,26 +82,30 @@ def build_document_requirement_item(document_type, document, *, required=True):
 # Art. 27 ust. 4: the certificate needs attendance at at least 80% of the
 # theory classes. The checklist reports what the register says; it does not
 # grade the course, the statutory gate itself lives with the certificate
-# (L26-DOC-07). "Not required" here means the school has not recorded any
-# theory classes for this student, which is a different statement from "0%".
+# (L26-DOC-07). QA-DESIGN-042: an empty register is a missing observation,
+# not a rule that says attendance does not apply here, so an empty register
+# reports its own "NO_DATA" status instead of reusing NOT_REQUIRED for a
+# different claim.
 THEORY_ATTENDANCE_THRESHOLD = Decimal("0.8")
 
 
 def build_theory_attendance_item(*, present, total):
     """Readiness item fed by the theory attendance register (L26-TEO-01)."""
-    share = Decimal(present) / Decimal(total) if total else Decimal(0)
+    has_register = total > 0
+    share = Decimal(present) / Decimal(total) if has_register else Decimal(0)
     percent = int(share * 100)
 
     return build_requirement_item(
         "theoryAttendance",
         "Obecność na zajęciach teoretycznych",
-        total > 0 and share >= THEORY_ATTENDANCE_THRESHOLD,
-        required=total > 0,
+        has_register and share >= THEORY_ATTENDANCE_THRESHOLD,
+        required=has_register,
         automatic=True,
+        status=None if has_register else "NO_DATA",
         description=(
             f"Odnotowano obecność na {present} z {total} zajęć ({percent}%). "
             "Ustawa wymaga co najmniej 80%."
-            if total
+            if has_register
             # The learner reads this card too, so it does not talk about them
             # in the third person.
             else "Szkoła nie odnotowała jeszcze obecności na zajęciach teoretycznych."

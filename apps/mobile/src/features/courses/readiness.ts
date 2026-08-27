@@ -35,7 +35,13 @@ const readinessItemSchema = z.object({
     key: z.string(),
     label: z.string(),
     description: z.string().default(''),
-    status: z.enum(['COMPLETED', 'MISSING', 'NOT_REQUIRED']),
+    // QA-DESIGN-042: NO_DATA is a backend automatic item with nothing
+    // recorded yet (for example an empty theory-attendance register), kept
+    // distinct from NOT_REQUIRED so the web checklist can label it as "brak
+    // danych" instead of the misleading "niewymagane". This screen treats the
+    // two the same (see `visibleReadinessItems`), the enum only needs to
+    // accept the value so a fresh course does not fail validation.
+    status: z.enum(['COMPLETED', 'MISSING', 'NOT_REQUIRED', 'NO_DATA']),
     required: z.boolean(),
     automatic: z.boolean(),
 });
@@ -109,6 +115,24 @@ export function outstandingDocuments(
     return documents.filter(
         (document) =>
             document.required && DOCUMENT_STATUS[document.status].actionable,
+    );
+}
+
+/**
+ * Items worth a row on "Lista gotowości".
+ *
+ * NOT_REQUIRED and NO_DATA (QA-DESIGN-042) both mean the item blocks nothing
+ * for the learner right now, they only disagree on *why*: NOT_REQUIRED is a
+ * rule that does not apply to this course, NO_DATA is the school not having
+ * recorded anything yet. The web checklist, read by school staff who can act
+ * on "nothing recorded yet", spells out that difference; this learner-facing
+ * list has no action to offer for either case, so both stay off it.
+ */
+export function visibleReadinessItems(
+    items: readonly CourseReadinessItem[],
+): CourseReadinessItem[] {
+    return items.filter(
+        (item) => item.status !== 'NOT_REQUIRED' && item.status !== 'NO_DATA',
     );
 }
 

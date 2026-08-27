@@ -11,6 +11,11 @@ const courseReadinessItemStatusSchema = z.enum([
     'COMPLETED',
     'MISSING',
     'NOT_REQUIRED',
+    // QA-DESIGN-042: an automatic item with no data from the school yet (for
+    // example an empty theory-attendance register) is a different claim from
+    // "this does not apply to this course", so it gets its own status
+    // instead of reusing NOT_REQUIRED.
+    'NO_DATA',
 ]);
 
 const courseReadinessStatusSchema = z.enum([

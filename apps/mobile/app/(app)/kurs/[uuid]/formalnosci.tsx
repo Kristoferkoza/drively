@@ -26,6 +26,7 @@ import {
     fetchCourseReadiness,
     outstandingDocuments,
     readinessBadgeLabel,
+    visibleReadinessItems,
     type CourseDocument,
     type CourseReadinessItem,
 } from '@/features/courses/readiness';
@@ -132,17 +133,14 @@ export default function CourseFormalitiesScreen() {
                         {readiness.items.length > 0 && (
                             <Section title="Lista gotowości">
                                 <Card className="gap-4">
-                                    {readiness.items
-                                        .filter(
-                                            (item) =>
-                                                item.status !== 'NOT_REQUIRED',
-                                        )
-                                        .map((item) => (
+                                    {visibleReadinessItems(readiness.items).map(
+                                        (item) => (
                                             <ReadinessRow
                                                 key={item.key}
                                                 item={item}
                                             />
-                                        ))}
+                                        ),
+                                    )}
                                 </Card>
                             </Section>
                         )}
