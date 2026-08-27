@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 import { TriangleAlert, Wifi } from 'lucide-react-native';
@@ -17,23 +18,22 @@ import {
     fetchLicenseCategories,
     resolveLicenseCategory,
 } from '@/features/theory/api';
+import { CatalogUpdateNotice } from '@/features/theory/offline/CatalogUpdateNotice';
 import { LayerRow } from '@/features/theory/offline/LayerRow';
 import { OfflineStatusCard } from '@/features/theory/offline/OfflineStatusCard';
-import {
-    evaluateOfflineAccess,
-    isSweepable,
-    recordContact,
-} from '@/features/theory/offline/access';
+import { evaluateOfflineAccess } from '@/features/theory/offline/access';
 import {
     fetchCatalogManifest,
-    totalBytesFor,
     type MediaLayer,
 } from '@/features/theory/offline/api';
-import { forgetCachedCatalog } from '@/features/theory/offline/catalog';
+import {
+    countCatalogChanges,
+    forgetCachedCatalog,
+} from '@/features/theory/offline/catalog';
 import {
     createDownloadHandle,
     downloadCatalog,
-    removeWithdrawnMedia,
+    missingBytesFor,
     type DownloadProgress,
 } from '@/features/theory/offline/download';
 import { formatBytes } from '@/features/theory/offline/format';
@@ -41,21 +41,26 @@ import {
     availableDiskSpace,
     deleteDownload,
     downloadedBytes,
+    readBundle,
     readState,
-    writeState,
 } from '@/features/theory/offline/storage';
+import { applyManifest } from '@/features/theory/offline/sync';
+import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 export default function TheoryOfflineScreen() {
     const colors = useThemeColors();
+    const params = useLocalSearchParams<{ licenseCategory?: string }>();
     const [layers, setLayers] = useState<MediaLayer[]>(['images']);
     const [progress, setProgress] = useState<DownloadProgress | null>(null);
+    const [failure, setFailure] = useState<string | null>(null);
+    const [withdrawn, setWithdrawn] = useState(0);
     const [handle, setHandle] = useState<ReturnType<
         typeof createDownloadHandle
     > | null>(null);
     const [stored, setStored] = useState(() =>
-        readState(DEFAULT_LICENSE_CATEGORY),
+        readState(params.licenseCategory || DEFAULT_LICENSE_CATEGORY),
     );
     // Both are native filesystem reads: walking a directory of two thousand
     // files on every render would stall the screen each time a box is ticked.
@@ -66,9 +71,11 @@ export default function TheoryOfflineScreen() {
         queryKey: ['theory', 'categories'],
         queryFn: fetchLicenseCategories,
     });
+    // The hub passes the category the learner is studying. Ignoring it meant
+    // picking category A and downloading category B, silently.
     const code = resolveLicenseCategory(
         categoriesQuery.data ?? [],
-        DEFAULT_LICENSE_CATEGORY,
+        params.licenseCategory,
     );
 
     const manifestQuery = useQuery({
@@ -84,30 +91,9 @@ export default function TheoryOfflineScreen() {
         if (!manifest) {
             return;
         }
-        const current = readState(code);
-        if (!current) {
-            return;
-        }
-        if (isSweepable(current)) {
-            // Unusable for long enough that keeping hundreds of megabytes is
-            // just occupying the phone.
-            deleteDownload(code);
-            setStored(null);
-            return;
-        }
-        // A withdrawn question goes at the first contact with the network, ahead
-        // of any decision about downloading the rest: the manifest is tens of
-        // kilobytes and the media are hundreds of megabytes.
-        removeWithdrawnMedia(code, manifest);
-        // Contact with the server is the only moment the expiry can be trusted,
-        // and it is also what moves the guard against a clock turned back. The
-        // exam rules ride along, because they are only ever published here.
-        const refreshed = {
-            ...recordContact(current, manifest.accessExpiresAt),
-            exam: manifest.exam,
-        };
-        writeState(code, refreshed);
-        setStored(refreshed);
+        const synced = applyManifest(code, manifest);
+        setStored(synced.state);
+        setWithdrawn(synced.withdrawn);
         setOnDisk(downloadedBytes(code));
         setFree(availableDiskSpace());
     }, [code, manifest]);
@@ -126,6 +112,7 @@ export default function TheoryOfflineScreen() {
         }
         const active = createDownloadHandle();
         setHandle(active);
+        setFailure(null);
         setProgress({ completed: 0, total: 0, bytes: 0 });
         try {
             await downloadCatalog({
@@ -135,6 +122,13 @@ export default function TheoryOfflineScreen() {
                 handle: active,
                 onProgress: setProgress,
             });
+        } catch {
+            // The text bundle is the one request that can fail outright. Without
+            // this the promise rejected out of a press handler and the screen
+            // simply stopped, with nothing said to the person waiting.
+            setFailure(
+                'Nie udało się pobrać bazy pytań. Sprawdź połączenie i spróbuj ponownie.',
+            );
         } finally {
             setHandle(null);
             setStored(readState(code));
@@ -152,7 +146,23 @@ export default function TheoryOfflineScreen() {
         setFree(availableDiskSpace());
     }, [code]);
 
-    const required = manifest ? totalBytesFor(manifest, layers) : 0;
+    // Only worth reading the package (a megabyte-scale parse) when the release
+    // moved. A version number alone tells the learner nothing about whether an
+    // update is worth hundreds of megabytes; the count of changed questions does.
+    const changes = useMemo(() => {
+        if (!manifest || !stored) return null;
+        if (manifest.release.version === stored.releaseVersion) return null;
+        const bundle = readBundle(code);
+        return bundle ? countCatalogChanges(bundle, manifest) : null;
+    }, [manifest, stored, code]);
+
+    // What this download still has to fetch, not what the whole catalog weighs.
+    // Measuring the full package meant an update of a few megabytes was refused
+    // on a phone that already held five hundred of them.
+    const required = useMemo(
+        () => (manifest ? missingBytesFor(code, manifest, layers) : 0),
+        [code, manifest, layers],
+    );
     const doesNotFit = required > free;
 
     return (
@@ -175,6 +185,14 @@ export default function TheoryOfflineScreen() {
                 >
                     {manifest ? (
                         <View className="gap-4">
+                            {changes ? (
+                                <CatalogUpdateNotice
+                                    version={manifest.release.version}
+                                    publishedAt={manifest.release.publishedAt}
+                                    changes={changes}
+                                />
+                            ) : null}
+
                             <View className="gap-2">
                                 <LayerRow
                                     title="Pytania i odpowiedzi"
@@ -254,6 +272,26 @@ export default function TheoryOfflineScreen() {
                                         ponownie.
                                     </Text>
                                 </View>
+                            ) : null}
+
+                            {withdrawn > 0 ? (
+                                <Text className="text-sm text-muted-foreground">
+                                    {`Ministerstwo wycofało ${withdrawn} ${plural(withdrawn, 'pytanie', 'pytania', 'pytań')}. Usunęliśmy je z pobranej bazy.`}
+                                </Text>
+                            ) : null}
+
+                            {stored && !stored.complete ? (
+                                <Text className="text-sm text-muted-foreground">
+                                    Poprzednie pobieranie zostało przerwane,
+                                    więc część zdjęć i filmów jeszcze nie
+                                    zeszła. Dokończ je, żeby mieć komplet.
+                                </Text>
+                            ) : null}
+
+                            {failure ? (
+                                <Text className="text-sm text-destructive">
+                                    {failure}
+                                </Text>
                             ) : null}
 
                             {progress && handle ? (

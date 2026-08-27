@@ -8,6 +8,7 @@ from apps.theory.media_conversion.mobile_variants import (
     build_image_variant,
     build_mobile_variant_title,
     build_video_variant,
+    name_variant_by_content,
 )
 from apps.theory.media_urls import build_question_media_url
 from apps.theory.models import MediaType, Question
@@ -16,7 +17,9 @@ from apps.theory.models import MediaType, Question
 class Command(BaseCommand):
     help = (
         "Build phone-sized copies of question media and point the offline "
-        "manifest at them. Safe to rerun: existing variants are skipped."
+        "manifest at them. Safe to rerun: a question whose recorded variant is "
+        "still on disk is skipped. Variant names carry a content hash, so a "
+        "rebuilt file is a new name and reaches phones that hold the old one."
     )
 
     def add_arguments(self, parser):
@@ -74,33 +77,47 @@ class Command(BaseCommand):
                 missing += 1
                 continue
 
-            variant_title = build_mobile_variant_title(
-                question.media_title, media_type=question.media_type
+            # What this question already has, if anything. Asking the record
+            # rather than predicting a file name is what lets a variant be named
+            # after its content: a name nobody can guess is still one we stored.
+            recorded_path = (
+                directory / Path(question.mobile_media_url).name
+                if question.mobile_media_url
+                else None
             )
-            target_path = directory / variant_title
+            variant_path = None
 
-            if target_path.exists() and not options["force"]:
+            if recorded_path is not None and recorded_path.exists() and not options["force"]:
                 skipped += 1
+                variant_path = recorded_path
             elif options["dry_run"]:
                 built += 1
             else:
+                scratch_path = directory / build_mobile_variant_title(
+                    question.media_title, media_type=question.media_type
+                )
                 try:
                     if question.media_type == MediaType.IMAGE:
-                        build_image_variant(source_path, target_path)
+                        build_image_variant(source_path, scratch_path)
                     else:
                         build_video_variant(
                             source_path,
-                            target_path,
+                            scratch_path,
                             ffmpeg_binary=options["ffmpeg_binary"],
                         )
                 except (OSError, FFmpegConversionError) as exc:
                     raise CommandError(str(exc)) from exc
+                variant_path = name_variant_by_content(scratch_path)
+                if recorded_path is not None and recorded_path != variant_path:
+                    # Nothing declares the old variant any more, and leaving it
+                    # would grow the media directory with every rebuild.
+                    recorded_path.unlink(missing_ok=True)
                 built += 1
 
-            if not options["dry_run"] and target_path.exists():
-                variant_bytes = target_path.stat().st_size
+            if variant_path is not None:
+                variant_bytes = variant_path.stat().st_size
                 total_bytes += variant_bytes
-                variant_url = build_question_media_url(variant_title)
+                variant_url = build_question_media_url(variant_path.name)
                 if (
                     question.mobile_media_url != variant_url
                     or question.mobile_media_bytes != variant_bytes

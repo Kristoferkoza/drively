@@ -59,6 +59,22 @@ Quality is deliberately not pushed lower. These are road scenes where a sign has
 to stay legible, and a variant nobody can read is worse than one nobody
 downloads.
 
+**A variant's name carries a hash of its content**
+(`sign-mobile-<8 hex>.webp`). A phone decides what to download by name: it holds
+a file, the manifest declares one, and matching names mean "already have it".
+With a name derived only from the ministry's file name, a variant rebuilt at a
+different quality would keep that name and never reach a device holding the old
+one. Eight hex characters is a cache key over two thousand files, not a
+signature.
+
+Because the name cannot be predicted before the file exists, a rerun decides what
+to skip from `Question.mobile_media_url` rather than from a guessed name: a
+question whose recorded variant is still on disk is skipped. `--force` rebuilds
+it and deletes the superseded file, so the media directory does not grow with
+every rebuild. Variants built before this naming existed keep their old names and
+are not rebuilt without `--force`, which is deliberate: nobody needs 550 MB of
+churn to rename files whose content did not change.
+
 Reruns skip variants that already exist; `--force` rebuilds them and `--limit`
 stops after a given number, which is useful when working through 2600 files.
 Both Pillow and ffmpeg are already in the backend image, so this adds no

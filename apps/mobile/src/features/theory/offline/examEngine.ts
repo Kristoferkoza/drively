@@ -11,12 +11,37 @@ import {
 } from './exam';
 import { enqueue } from './outbox';
 import {
+    EXAM_FILE,
     readCategoryJson,
     removeCategoryFile,
     writeCategoryJson,
 } from './storage';
 
-const EXAM_FILE = 'exam.json';
+/**
+ * Rescue an exam that was interrupted by something other than the learner.
+ *
+ * Access ending mid-exam, or a package about to be deleted, leaves answers on
+ * the device with no screen able to reach them. Finishing the attempt here and
+ * handing it to the outbox means the work counts once the subscription is back,
+ * instead of quietly disappearing. Returns whether there was anything to rescue.
+ */
+export function salvageOfflineExam(
+    licenseCategory: string,
+    now: Date = new Date(),
+): boolean {
+    const stored = readCategoryJson<OfflineExamSession>(
+        licenseCategory,
+        EXAM_FILE,
+    );
+    if (!stored) {
+        return false;
+    }
+
+    const finished = finishOfflineExam(syncOfflineExam(stored, now), now);
+    enqueue(licenseCategory, { kind: 'exam', body: toUploadBody(finished) });
+    removeCategoryFile(licenseCategory, EXAM_FILE);
+    return true;
+}
 
 /**
  * Run a mock exam from the downloaded package.

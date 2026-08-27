@@ -22,10 +22,15 @@ def get_latest_theory_answer_events(
     license_category_code: str | None = None,
 ) -> list[TheoryAnswerEvent]:
     normalized_license_category = normalize_license_category_code(license_category_code)
+    # Withdrawn questions drop out here, which is what keeps them off the
+    # mistakes list and out of the accuracy. A question the ministry no longer
+    # asks is not a mistake worth repeating, and the whole staleness design says
+    # so: the catalog is what is active now, not what was ever answered.
     exam_answers = (
         ExamAnswer.objects.filter(
             session__user=user,
             session__license_category_id=normalized_license_category,
+            session_question__question__is_active=True,
         )
         .exclude(session__status=ExamSessionStatus.IN_PROGRESS)
         .select_related("session_question", "session_question__question")
@@ -39,6 +44,7 @@ def get_latest_theory_answer_events(
     practice_answers = (
         TheoryPracticeAnswer.objects.filter(
             user=user,
+            question__is_active=True,
             question__license_categories__code=normalized_license_category,
         )
         .select_related("question")

@@ -73,8 +73,15 @@ pobieranie zachowuje to, co już zeszło, i nie zaczyna od zera.
 
 **Pobrana baza pilnuje własnej aktualności.** Przy każdym połączeniu z internetem
 pytania wycofane przez ministerstwo znikają z telefonu, jeszcze zanim zdecydujesz
-o pobraniu czegokolwiek innego. Nowe i zmienione pytania dochodzą, gdy pobierzesz
-aktualizację.
+o pobraniu czegokolwiek innego. Znikają też z Twojej listy błędów: nie ma sensu
+poprawiać pytania, którego nikt już nie zada. Nowe i zmienione pytania dochodzą,
+gdy pobierzesz aktualizację.
+
+Gdy jest nowsze wydanie katalogu, ekran mówi które, z jakiej daty i **ile pytań
+się różni** od tego, co masz. Jeśli zmienił się tylko numer wydania, a treść
+pytań nie, dowiesz się i tego, żeby nie wydawać pakietu danych na aktualizację,
+która niczego nie zmienia. Aktualizacja wymienia całą treść pytań, ale zdjęcia i
+filmy pobiera wyłącznie te, których nie masz.
 
 Nauka bez internetu działa tak długo, jak Twój opłacony dostęp do teorii, a datę
 widzisz na tym samym ekranie. Po wygaśnięciu pobrane pliki zostają jeszcze przez

@@ -17,6 +17,7 @@ worse than one nobody downloads.
 
 from __future__ import annotations
 
+import hashlib
 import subprocess
 from pathlib import Path
 
@@ -34,14 +35,44 @@ VIDEO_EXTENSION = ".mp4"
 
 MOBILE_SUFFIX = "-mobile"
 
+CONTENT_HASH_LENGTH = 8
+HASH_CHUNK_BYTES = 1024 * 1024
+
 IMAGE_MIME_TYPE = "image/webp"
 VIDEO_MIME_TYPE = "video/mp4"
 
 
 def build_mobile_variant_title(media_title: str, *, media_type: str) -> str:
-    """Deterministic name, so a rerun finds what a previous run produced."""
+    """The name a variant is built under, before its content is known."""
     extension = IMAGE_EXTENSION if media_type == "image" else VIDEO_EXTENSION
     return f"{Path(media_title).stem}{MOBILE_SUFFIX}{extension}"
+
+
+def content_hash(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(HASH_CHUNK_BYTES), b""):
+            digest.update(chunk)
+    return digest.hexdigest()[:CONTENT_HASH_LENGTH]
+
+
+def name_variant_by_content(path: Path) -> Path:
+    """Rename a freshly built variant so its name carries its content.
+
+    A phone decides what to download by name: it holds a file, the manifest
+    declares one, and matching names mean "already have it". With a name derived
+    only from the ministry's file name, a variant rebuilt at a different quality
+    keeps that name and never reaches a device holding the old one. The hash is
+    what makes "download only what you do not have" true rather than hopeful.
+
+    Eight hex characters. This is a cache key over a catalog of two thousand
+    files, not a signature: a collision would mean one stale picture.
+    """
+    final_path = path.with_name(f"{path.stem}-{content_hash(path)}{path.suffix}")
+    if final_path != path:
+        final_path.unlink(missing_ok=True)
+        path.replace(final_path)
+    return final_path
 
 
 def build_image_variant(source_path: Path, target_path: Path) -> None:

@@ -20,7 +20,10 @@ import {
     fetchTheoryAccess,
 } from '@/features/theory/api';
 import { onlineExamEngine } from '@/features/theory/examEngine';
-import { offlineExamEngine } from '@/features/theory/offline/examEngine';
+import {
+    offlineExamEngine,
+    salvageOfflineExam,
+} from '@/features/theory/offline/examEngine';
 import { useOfflineStudy } from '@/features/theory/offline/useOfflineStudy';
 import { useExamSession } from '@/features/theory/useExamSession';
 import { NetworkError } from '@/lib/api/client';
@@ -59,6 +62,16 @@ export default function ExamScreen() {
         : (accessQuery.data?.canCreateExamSession ?? false);
 
     const exam = useExamSession(engine);
+
+    // A package that exists but may not be used means the paid period ended, or
+    // the clock was moved back, while an exam was still open. Answers already
+    // given are sitting on this device with no screen able to reach them, so
+    // they go to the queue and count as soon as access is back.
+    useEffect(() => {
+        if (disconnected && study.state && !study.catalog) {
+            salvageOfflineExam(code);
+        }
+    }, [disconnected, study.state, study.catalog, code]);
 
     // Starting/finishing an exam shifts the free limit, progress, and history,
     // refresh the hub queries on leave.

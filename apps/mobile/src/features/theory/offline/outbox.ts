@@ -55,7 +55,29 @@ export function pendingCount(licenseCategory: string): number {
 
 export function enqueue(licenseCategory: string, item: OutboxItem): void {
     const queued = [...readOutbox(licenseCategory), item];
-    write(licenseCategory, queued.slice(-MAX_ITEMS));
+    if (queued.length <= MAX_ITEMS) {
+        write(licenseCategory, queued);
+        return;
+    }
+
+    // Over the ceiling, a single practice answer goes before a whole exam does.
+    // Dropping the oldest entry outright would throw away a twenty-five minute
+    // attempt to make room for one tap.
+    const excess = queued.length - MAX_ITEMS;
+    const droppable = queued
+        .map((entry, index) => ({ entry, index }))
+        .filter(({ entry }) => entry.kind === 'practice')
+        .slice(0, excess)
+        .map(({ index }) => index);
+    const dropped = new Set(
+        droppable.length === excess
+            ? droppable
+            : queued.slice(0, excess).map((_, index) => index),
+    );
+    write(
+        licenseCategory,
+        queued.filter((_, index) => !dropped.has(index)),
+    );
 }
 
 /**
@@ -115,7 +137,13 @@ export async function flushOutbox(
         }
     }
 
-    const remaining = queued.slice(index);
+    // Re-read rather than write back the list this flush started from: sending
+    // takes network time, and an answer given or an exam rescued in the meantime
+    // would be erased by a snapshot that never knew about it.
+    const settled = new Set(queued.slice(0, index).map(identify));
+    const remaining = readOutbox(licenseCategory).filter(
+        (item) => !settled.has(identify(item)),
+    );
     if (remaining.length === 0) {
         removeCategoryFile(licenseCategory, OUTBOX_FILE);
     } else {
@@ -123,6 +151,13 @@ export async function flushOutbox(
     }
 
     return { sent, discarded, pending: remaining.length };
+}
+
+/** What makes one queued item that item, and not the one queued after it. */
+function identify(item: OutboxItem): string {
+    return item.kind === 'exam'
+        ? `exam:${item.body.clientSessionId}`
+        : `practice:${item.clientAnswerId}`;
 }
 
 function send(licenseCategory: string, item: OutboxItem): Promise<unknown> {
@@ -143,7 +178,8 @@ function send(licenseCategory: string, item: OutboxItem): Promise<unknown> {
  * Whether an item deserves another try later.
  *
  * A lapsed subscription (403) is deliberately retryable: the work is the
- * learner's, and renewing next week should still land it. What is dropped is a
+ * learner's, and renewing next week should still land it. So is a rate limit
+ * (429), which is the server saying "later", not "never". What is dropped is a
  * request whose shape the server rejected, because time will not change that.
  */
 function isWorthRetrying(error: unknown): boolean {
@@ -153,7 +189,12 @@ function isWorthRetrying(error: unknown): boolean {
     if (!(error instanceof ApiError)) {
         return true;
     }
-    return error.status >= 500 || error.status === 401 || error.status === 403;
+    return (
+        error.status >= 500 ||
+        error.status === 401 ||
+        error.status === 403 ||
+        error.status === 429
+    );
 }
 
 function write(licenseCategory: string, items: OutboxItem[]): void {

@@ -15,6 +15,8 @@ function makeState(overrides: Partial<OfflineState> = {}): OfflineState {
         releaseVersion: '2026-07',
         downloadedAt,
         layers: ['images'],
+        lastContactAt: downloadedAt,
+        complete: true,
         accessExpiresAt: '2026-09-01T10:00:00.000Z',
         highestSeenAt: downloadedAt,
         exam: {
@@ -156,8 +158,12 @@ describe('recordContact', () => {
         expect(updated.highestSeenAt).toBe('2026-08-10T10:00:00.000Z');
     });
 
-    it('never moves the clock guard backwards', () => {
-        const state = makeState({ highestSeenAt: '2026-08-20T10:00:00.000Z' });
+    it('corrects a guard left in the future by a phone whose clock ran ahead', () => {
+        // Keeping the highest value ever seen locked offline study for good:
+        // one reading from a clock set to next year made every later reading
+        // look like a rollback, and the message told the learner to connect,
+        // which changed nothing. Contact decides what time it is.
+        const state = makeState({ highestSeenAt: '2027-08-20T10:00:00.000Z' });
 
         const updated = recordContact(
             state,
@@ -165,6 +171,25 @@ describe('recordContact', () => {
             new Date('2026-08-10T10:00:00.000Z'),
         );
 
-        expect(updated.highestSeenAt).toBe('2026-08-20T10:00:00.000Z');
+        expect(updated.highestSeenAt).toBe('2026-08-10T10:00:00.000Z');
+        expect(
+            evaluateOfflineAccess(updated, new Date('2026-08-10T10:00:01.000Z'))
+                .state,
+        ).toBe('valid');
+    });
+
+    it('restarts the no-contact clock, so checking in keeps offline study alive', () => {
+        const state = makeState({ accessExpiresAt: null });
+        const muchLater = daysAfter(state.downloadedAt, 25);
+
+        const updated = recordContact(state, null, muchLater);
+
+        // Twenty days after that contact is still well inside the window, even
+        // though it is far past thirty days from the download itself.
+        const access = evaluateOfflineAccess(
+            updated,
+            daysAfter(muchLater.toISOString(), 20),
+        );
+        expect(access.state).toBe('valid');
     });
 });

@@ -27,7 +27,9 @@ import {
     resolveLicenseCategory,
 } from '@/features/theory/api';
 import { OfflineHub } from '@/features/theory/offline/OfflineHub';
+import { fetchCatalogManifest } from '@/features/theory/offline/api';
 import { flushOutbox } from '@/features/theory/offline/outbox';
+import { applyManifest } from '@/features/theory/offline/sync';
 import { useOfflineStudy } from '@/features/theory/offline/useOfflineStudy';
 import { NetworkError } from '@/lib/api/client';
 import { plural } from '@/lib/plural';
@@ -96,6 +98,24 @@ export default function TheoryHubScreen() {
             }
         });
     }, [accessQuery.isSuccess, code, queryClient]);
+
+    // The manifest is what tells a downloaded package which questions still
+    // exist and until when it may be used, and this is where a learner actually
+    // comes back. Asking for it only on the download screen meant a withdrawal
+    // never reached a phone whose owner had no reason to open that screen again,
+    // and the no-contact clock never restarted either. Tens of kilobytes, and an
+    // ETag makes the usual answer 304.
+    const manifestQuery = useQuery({
+        queryKey: ['theory', 'catalog', 'manifest', code],
+        queryFn: () => fetchCatalogManifest(code),
+        enabled: study.state !== null && accessQuery.isSuccess,
+    });
+
+    useEffect(() => {
+        if (manifestQuery.data) {
+            applyManifest(code, manifestQuery.data);
+        }
+    }, [code, manifestQuery.data]);
 
     const attempts = attemptsQuery.data ?? [];
     // Defaulting to false was the bug: an access call that failed looked exactly

@@ -222,3 +222,17 @@ def test_a_replayed_answer_keeps_the_time_it_was_given(user, seeded_questions):
 
     assert mistakes.status_code == 200
     assert question.external_id not in [item["sourceQuestionId"] for item in mistakes.data]
+
+
+def test_the_same_question_answered_twice_counts_once(user, seeded_questions):
+    """An exam asks each question once, so a repeat is a malformed upload."""
+    grant_theory_access(user)
+    questions = list(seeded_questions.prefetch_related("options")[:2])
+    payload = build_payload(questions)
+    payload["answers"].append(payload["answers"][0])
+
+    response = authenticated_client(user).post(UPLOAD_URL, payload, format="json")
+
+    assert response.status_code == 201
+    assert response.data["totalAnswers"] == 2
+    assert response.data["score"] == sum(question.points for question in questions)

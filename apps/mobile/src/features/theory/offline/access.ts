@@ -48,7 +48,11 @@ export function evaluateOfflineAccess(
         }
     }
 
-    const lastContact = new Date(state.downloadedAt);
+    // Measured from the last time the server was actually reached, not from the
+    // download. Reading it from `downloadedAt` meant the clock never restarted:
+    // offline study died thirty days after the download however often the phone
+    // had spoken to us since, which is the opposite of what this gate is for.
+    const lastContact = new Date(state.lastContactAt ?? state.downloadedAt);
     const daysSinceContact = (now.getTime() - lastContact.getTime()) / DAY_MS;
     if (daysSinceContact > MAX_DAYS_WITHOUT_CONTACT) {
         return { state: 'stale', lastContactAt: lastContact };
@@ -98,10 +102,18 @@ export function isSweepable(
 }
 
 /**
- * Record contact with the server: refresh the expiry and move the clock guard.
+ * Record contact with the server: refresh the expiry, restart the contact clock
+ * and reset the guard against a moved device clock.
  *
  * Deleting the files the day access ends would punish whoever renews a day
  * later, so a lapsed subscription keeps its download until the sweep.
+ *
+ * `highestSeenAt` is set to now rather than kept at the highest value ever seen.
+ * Keeping the maximum sounded safer and was worse: a phone whose clock ran a year
+ * ahead for one moment recorded that year, and every later reading looked like a
+ * rollback, so offline study was locked for good and the message told the learner
+ * to connect, which changed nothing. Contact with the server is the authority on
+ * what time it is, so it is allowed to correct the guard downwards.
  */
 export function recordContact(
     state: OfflineState,
@@ -109,9 +121,10 @@ export function recordContact(
     now: Date = new Date(),
 ): OfflineState {
     const stamp = now.toISOString();
-    const highestSeen =
-        new Date(stamp).getTime() > new Date(state.highestSeenAt).getTime()
-            ? stamp
-            : state.highestSeenAt;
-    return { ...state, accessExpiresAt, highestSeenAt: highestSeen };
+    return {
+        ...state,
+        accessExpiresAt,
+        lastContactAt: stamp,
+        highestSeenAt: stamp,
+    };
 }

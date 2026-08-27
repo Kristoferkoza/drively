@@ -68,11 +68,19 @@ def record_offline_exam_session(
     # A question withdrawn since the download cannot be recorded: there is no row
     # to point the snapshot at, and inventing one from what the device sent would
     # let the client write its own questions into its own history.
-    recorded = [
-        (answer, questions_by_external_id[answer["sourceQuestionId"]])
-        for answer in answers
-        if answer["sourceQuestionId"] in questions_by_external_id
-    ]
+    #
+    # The first answer to a question wins. An exam asks each question once, so a
+    # repeated id is a malformed upload rather than a second attempt, and taking
+    # it at face value would count one question twice towards the score.
+    recorded = []
+    seen: set[str] = set()
+    for answer in answers:
+        external_id = answer["sourceQuestionId"]
+        if external_id in seen or external_id not in questions_by_external_id:
+            continue
+        seen.add(external_id)
+        recorded.append((answer, questions_by_external_id[external_id]))
+
     if not recorded:
         raise UnknownOfflineQuestionsError(
             "None of the uploaded answers names a question in the current catalog."
@@ -119,8 +127,13 @@ def record_offline_exam_session(
             )
     except IntegrityError:
         # Two uploads of the same attempt raced. The constraint is the arbiter,
-        # and the row that won is the answer.
-        return _as_repeat(_find_recorded(user, client_session_id), answers)
+        # and the row that won is the answer. If nothing is there, the conflict
+        # was something else entirely and hiding it as a duplicate would be a
+        # lie; let it out so it is seen rather than swallowed.
+        winner = _find_recorded(user, client_session_id)
+        if winner is None:
+            raise
+        return _as_repeat(winner, answers)
 
     return OfflineExamUpload(session=session, skipped=len(answers) - len(recorded), created=True)
 

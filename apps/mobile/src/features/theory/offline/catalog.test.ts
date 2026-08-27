@@ -1,5 +1,10 @@
 import type { CatalogBundle } from './api';
-import { buildOfflineCatalog, gradeOfflineAnswer, sample } from './catalog';
+import {
+    buildOfflineCatalog,
+    countCatalogChanges,
+    gradeOfflineAnswer,
+    sample,
+} from './catalog';
 import type { OfflineState } from './storage';
 
 // The package reader owns no native code, but it imports the module that does.
@@ -21,7 +26,9 @@ const EXAM_RULES: OfflineState['exam'] = {
 const STATE: OfflineState = {
     releaseVersion: '2026-07',
     downloadedAt: '2026-08-20T09:00:00.000Z',
+    lastContactAt: '2026-08-20T09:00:00.000Z',
     layers: ['images'],
+    complete: true,
     accessExpiresAt: null,
     highestSeenAt: '2026-08-20T09:00:00.000Z',
     exam: EXAM_RULES,
@@ -171,5 +178,71 @@ describe('sample', () => {
 
     it('gives back everything it has when asked for more', () => {
         expect(sample([1, 2], 10)).toHaveLength(2);
+    });
+});
+
+describe('countCatalogChanges', () => {
+    function manifestOf(
+        entries: { id: string; contentHash: string }[],
+    ): Parameters<typeof countCatalogChanges>[1] {
+        return {
+            release: {
+                version: '2026-09',
+                publishedAt: '2026-09-01T00:00:00Z',
+                sourceFileName: 'KATALOG_092026.xlsx',
+            },
+            licenseCategory: 'B',
+            layers: {
+                text: { questionCount: entries.length, bytes: 1000 },
+                images: { questionCount: 0, bytes: 0 },
+                videos: { questionCount: 0, bytes: 0 },
+            },
+            questions: entries.map((entry) => ({
+                ...entry,
+                mediaUrl: '',
+                mediaType: '' as const,
+                mediaBytes: 0,
+            })),
+            exam: EXAM_RULES,
+            accessExpiresAt: null,
+        };
+    }
+
+    it('counts what was added, edited and withdrawn', () => {
+        const bundle = makeBundle([
+            makeQuestion('kept'),
+            makeQuestion('edited'),
+            makeQuestion('withdrawn'),
+        ]);
+
+        const changes = countCatalogChanges(
+            bundle,
+            manifestOf([
+                { id: 'kept', contentHash: 'hash-kept' },
+                { id: 'edited', contentHash: 'hash-edited-v2' },
+                { id: 'added', contentHash: 'hash-added' },
+            ]),
+        );
+
+        expect(changes).toEqual({
+            added: 1,
+            edited: 1,
+            removed: 1,
+            total: 3,
+        });
+    });
+
+    it('reports nothing to gain when only the release number moved', () => {
+        const bundle = makeBundle([makeQuestion('a'), makeQuestion('b')]);
+
+        const changes = countCatalogChanges(
+            bundle,
+            manifestOf([
+                { id: 'a', contentHash: 'hash-a' },
+                { id: 'b', contentHash: 'hash-b' },
+            ]),
+        );
+
+        expect(changes.total).toBe(0);
     });
 });

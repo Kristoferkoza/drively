@@ -9,6 +9,16 @@ const ROOT_DIRECTORY = 'theory-offline';
 const BUNDLE_FILE = 'bundle.json';
 const STATE_FILE = 'state.json';
 const MEDIA_DIRECTORY = 'media';
+/** An exam being taken offline, kept here so a reload cannot lose its answers. */
+export const EXAM_FILE = 'exam.json';
+
+/**
+ * What "the downloaded catalog" means when it is deleted or measured.
+ *
+ * Everything else in the category directory belongs to the learner, not to the
+ * catalog: the outbox holds answers already given and not yet sent.
+ */
+const PACKAGE_FILES = [BUNDLE_FILE, STATE_FILE, EXAM_FILE];
 
 /**
  * What the device holds, and until when it may use it.
@@ -25,7 +35,16 @@ const MEDIA_DIRECTORY = 'media';
 export type OfflineState = {
     releaseVersion: string;
     downloadedAt: string;
+    /**
+     * When the server was last reached. Separate from `downloadedAt` because the
+     * download date is what the learner is shown, while this is what the
+     * no-contact gate counts from; sharing one field made offline study expire
+     * thirty days after the download however often the phone had checked in.
+     */
+    lastContactAt: string;
     layers: MediaLayer[];
+    /** False while a paused download has not fetched everything it promised. */
+    complete: boolean;
     accessExpiresAt: string | null;
     highestSeenAt: string;
     exam: ExamRules;
@@ -56,13 +75,6 @@ export function mediaFile(licenseCategory: string, mediaUrl: string): File {
     return new File(mediaDirectory(licenseCategory), mediaFileName(mediaUrl));
 }
 
-export function hasMediaFile(
-    licenseCategory: string,
-    mediaUrl: string,
-): boolean {
-    return mediaFile(licenseCategory, mediaUrl).exists;
-}
-
 /** Where a downloaded file actually is, which is the only address a device can load. */
 export function mediaFileUri(
     licenseCategory: string,
@@ -74,8 +86,8 @@ export function mediaFileUri(
 /**
  * Every media file present locally, from one directory listing.
  *
- * Asking `hasMediaFile` per question would be two thousand filesystem calls to
- * answer a single question about the whole catalog.
+ * Asking the filesystem once per question would be two thousand calls to answer
+ * a single question about the whole catalog.
  */
 export function downloadedMediaNames(licenseCategory: string): Set<string> {
     const directory = mediaDirectory(licenseCategory);
@@ -156,24 +168,33 @@ export function readState(licenseCategory: string): OfflineState | null {
     return state?.exam ? state : null;
 }
 
-/** Delete everything downloaded for one category, and report the bytes freed. */
+/**
+ * Delete the downloaded catalog for one category, and report the bytes freed.
+ *
+ * Named files rather than the whole directory, on purpose. Anything else living
+ * here is the learner's own work waiting to reach the server, and "delete the
+ * downloaded questions" must not mean "throw away the exam you solved on the
+ * train". Deleting the directory did exactly that, and the sweep after an expired
+ * subscription calls this too, so it would have happened without anyone asking.
+ */
 export function deleteDownload(licenseCategory: string): number {
-    const directory = categoryDirectory(licenseCategory);
-    if (!directory.exists) {
-        return 0;
-    }
     const freed = downloadedBytes(licenseCategory);
-    directory.delete();
+    const media = mediaDirectory(licenseCategory);
+    if (media.exists) {
+        media.delete();
+    }
+    PACKAGE_FILES.forEach((name) => removeCategoryFile(licenseCategory, name));
     return freed;
 }
 
-/** Bytes actually on disk, which is what an offer to free space has to report. */
+/** Bytes the catalog occupies, which is what an offer to free space has to report. */
 export function downloadedBytes(licenseCategory: string): number {
-    const directory = categoryDirectory(licenseCategory);
-    if (!directory.exists) {
-        return 0;
-    }
-    return directorySize(directory);
+    const media = mediaDirectory(licenseCategory);
+    const text = PACKAGE_FILES.reduce((total, name) => {
+        const file = new File(categoryDirectory(licenseCategory), name);
+        return total + (file.exists ? (file.size ?? 0) : 0);
+    }, 0);
+    return (media.exists ? directorySize(media) : 0) + text;
 }
 
 function directorySize(directory: Directory): number {

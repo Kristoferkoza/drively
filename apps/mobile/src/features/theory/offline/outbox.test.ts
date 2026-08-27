@@ -173,3 +173,40 @@ describe('recordOfflineAnswer', () => {
         expect(new Set(ids).size).toBe(2);
     });
 });
+
+describe('flushOutbox under a queue that keeps growing', () => {
+    it('keeps work queued while it was sending', async () => {
+        enqueue(CODE, examItem('exam-1'));
+        // The learner rescues an interrupted exam while the first one uploads.
+        upload.mockImplementationOnce(async () => {
+            enqueue(CODE, examItem('exam-2'));
+            return {};
+        });
+
+        const result = await flushOutbox(CODE);
+
+        expect(result.sent).toBe(1);
+        expect(readOutbox(CODE).map((item) => identityOf(item))).toEqual([
+            'exam-2',
+        ]);
+    });
+});
+
+describe('the queue ceiling', () => {
+    it('drops a single answer before it drops a whole exam', () => {
+        enqueue(CODE, examItem('exam-1'));
+        for (let index = 0; index < 210; index += 1) {
+            enqueue(CODE, practiceItem(`answer-${index}`));
+        }
+
+        const queued = readOutbox(CODE);
+        expect(queued).toHaveLength(200);
+        expect(queued.filter((item) => item.kind === 'exam')).toHaveLength(1);
+    });
+});
+
+function identityOf(item: OutboxItem): string {
+    return item.kind === 'exam'
+        ? item.body.clientSessionId
+        : item.clientAnswerId;
+}

@@ -1,5 +1,10 @@
 import type { AnswerKey, PracticeAnswerResult, PracticeQuestion } from '../api';
-import type { BundleQuestion, CatalogBundle, ExamRules } from './api';
+import type {
+    BundleQuestion,
+    CatalogBundle,
+    CatalogManifest,
+    ExamRules,
+} from './api';
 import {
     downloadedMediaNames,
     mediaFileName,
@@ -111,6 +116,46 @@ export function gradeOfflineAnswer(
         answeredAt: now.toISOString(),
         resolved: isCorrect,
     };
+}
+
+export type CatalogChanges = {
+    added: number;
+    removed: number;
+    edited: number;
+    /** Everything the learner would gain or lose by downloading again. */
+    total: number;
+};
+
+/**
+ * How far the downloaded package has drifted from what the server now publishes.
+ *
+ * Counted from the content hashes rather than from the release version, because
+ * a version tells the learner nothing about whether it is worth spending
+ * hundreds of megabytes. "Nothing changed" is a real and useful answer, and only
+ * this comparison can give it.
+ */
+export function countCatalogChanges(
+    bundle: CatalogBundle,
+    manifest: CatalogManifest,
+): CatalogChanges {
+    const held = new Map(
+        bundle.questions.map((question) => [question.id, question.contentHash]),
+    );
+    let added = 0;
+    let edited = 0;
+
+    for (const question of manifest.questions) {
+        const heldHash = held.get(question.id);
+        if (heldHash === undefined) {
+            added += 1;
+        } else if (heldHash !== question.contentHash) {
+            edited += 1;
+        }
+        held.delete(question.id);
+    }
+
+    const removed = held.size;
+    return { added, removed, edited, total: added + removed + edited };
 }
 
 /** Draw `count` questions without repeats, the way the online quick review does. */
