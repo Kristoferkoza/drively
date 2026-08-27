@@ -30,6 +30,21 @@ const getWaitEstimateBadgeVariant = (
     return 'secondary';
 };
 
+// QA-WEB-050: this count is scoped to students waiting for the same preferred
+// instructor as this one, which is a different measure than the "OCZEKUJĄCY"
+// tile on the queue list (active students without any assigned instructor,
+// school-wide). The backend never counts it once an instructor is assigned or
+// while the student has not indicated a preferred instructor, so the label
+// says explicitly that the figure does not apply instead of showing a zero
+// that reads as a real, contradicting measurement.
+const getPreferredInstructorWaitValue = (
+    waitEstimate: StudentWaitEstimate,
+): string => {
+    if (waitEstimate.level === 'ASSIGNED') return 'Nie dotyczy';
+    if (waitEstimate.level === 'UNKNOWN') return 'Nie wskazano';
+    return String(waitEstimate.waitingStudentsCount);
+};
+
 interface StudentInstructorCardProps {
     schoolSlug: string;
     courseUuid: string;
@@ -110,7 +125,8 @@ export const StudentInstructorCard = ({
                             <span>Pozycja: #{waitEstimate.queuePosition}</span>
                         )}
                         <span>
-                            Oczekujący: {waitEstimate.waitingStudentsCount}
+                            Czekający na wybranego instruktora:{' '}
+                            {getPreferredInstructorWaitValue(waitEstimate)}
                         </span>
                         {waitEstimate.instructorActiveStudentsCount !==
                             null && (
