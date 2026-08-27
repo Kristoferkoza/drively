@@ -15,16 +15,21 @@ import {
     cancelSchoolStudentInstructorProposal,
     closeSchoolStudentCourse,
     createSchoolStudentInstructorProposal,
+    deleteSchoolStudentInstallment,
     issueSchoolStudentCompletionCertificate,
     markSchoolStudentInstallmentPaid,
+    unmarkSchoolStudentInstallmentPaid,
+    updateSchoolStudentInstallment,
     updateSchoolStudentInstructor,
     updateSchoolStudentReadiness,
 } from './api';
 import {
     courseInstallmentCreateSchema,
-    courseInstallmentPaymentSchema,
+    courseInstallmentTargetSchema,
+    courseInstallmentUpdateSchema,
     type CourseInstallmentCreateInput,
-    type CourseInstallmentPaymentInput,
+    type CourseInstallmentTargetInput,
+    type CourseInstallmentUpdateInput,
 } from './installmentSchemas';
 import {
     studentInstructorAssignmentSchema,
@@ -351,24 +356,26 @@ export const addStudentInstallment = async (
     return mutation(_prev, formData);
 };
 
+const getInstallmentTargetInput = (
+    formData: FormData,
+): ValidationResult<CourseInstallmentTargetInput> => {
+    const getField = createFieldGetter(formData);
+    const parsed = courseInstallmentTargetSchema.safeParse({
+        schoolSlug: getField('schoolSlug'),
+        courseUuid: getField('courseUuid'),
+        installmentUuid: getField('installmentUuid'),
+    });
+    if (!parsed.success) return { success: false };
+    return { success: true, data: parsed.data };
+};
+
 /** Record that an agreed instalment was actually paid (L26-FIN-02). */
 export const markStudentInstallmentPaid = async (
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
     const mutation = createMutationAction({
-        parse: (
-            data: FormData,
-        ): ValidationResult<CourseInstallmentPaymentInput> => {
-            const getField = createFieldGetter(data);
-            const parsed = courseInstallmentPaymentSchema.safeParse({
-                schoolSlug: getField('schoolSlug'),
-                courseUuid: getField('courseUuid'),
-                installmentUuid: getField('installmentUuid'),
-            });
-            if (!parsed.success) return { success: false };
-            return { success: true, data: parsed.data };
-        },
+        parse: getInstallmentTargetInput,
         mutate: ({ schoolSlug, courseUuid, installmentUuid }) =>
             markSchoolStudentInstallmentPaid(
                 schoolSlug,
@@ -389,6 +396,147 @@ export const markStudentInstallmentPaid = async (
         invalidMessage: 'Nieprawidłowe dane raty.',
         errorMessage: 'Nie udało się oznaczyć raty jako opłaconej.',
         logLabel: 'markStudentInstallmentPaid',
+    });
+
+    return mutation(_prev, formData);
+};
+
+/**
+ * Undo a payment recorded by mistake (QA-WEB-025).
+ *
+ * Symmetric with `mark_installment_paid` on the backend: there is nothing to
+ * validate beyond which instalment, the office is allowed to say "that
+ * confirmation was wrong" without the site asking why.
+ */
+export const unmarkStudentInstallmentPaid = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getInstallmentTargetInput,
+        mutate: ({ schoolSlug, courseUuid, installmentUuid }) =>
+            unmarkSchoolStudentInstallmentPaid(
+                schoolSlug,
+                courseUuid,
+                installmentUuid,
+            ),
+        isSuccess: Boolean,
+        revalidate: ({ input }) => [
+            schoolRoutes.student.format({
+                schoolSlug: input.schoolSlug,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Wpłata została cofnięta.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane raty.',
+        errorMessage: 'Nie udało się cofnąć wpłaty.',
+        logLabel: 'unmarkStudentInstallmentPaid',
+    });
+
+    return mutation(_prev, formData);
+};
+
+/**
+ * Correct a mistake in a schedule the office typed by hand (QA-WEB-025).
+ *
+ * Refused by the backend once the instalment is paid, undo the payment first;
+ * the message that comes back names that explicitly rather than the form
+ * silently accepting an edit that never lands.
+ */
+export const updateStudentInstallment = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (
+            data: FormData,
+        ): ValidationResult<CourseInstallmentUpdateInput> => {
+            const getField = createFieldGetter(data);
+            const parsed = courseInstallmentUpdateSchema.safeParse({
+                schoolSlug: getField('schoolSlug'),
+                courseUuid: getField('courseUuid'),
+                installmentUuid: getField('installmentUuid'),
+                amount: getField('amount') ?? '',
+                dueOn: getField('dueOn'),
+                note: getField('note') ?? '',
+            });
+            if (!parsed.success) return { success: false };
+            return { success: true, data: parsed.data };
+        },
+        mutate: ({
+            schoolSlug,
+            courseUuid,
+            installmentUuid,
+            amount,
+            dueOn,
+            note,
+        }) =>
+            updateSchoolStudentInstallment(
+                schoolSlug,
+                courseUuid,
+                installmentUuid,
+                {
+                    amount,
+                    dueOn,
+                    note,
+                },
+            ),
+        isSuccess: (result) => result.ok,
+        revalidate: ({ input }) => [
+            schoolRoutes.student.format({
+                schoolSlug: input.schoolSlug,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({ success: true, message: 'Rata została poprawiona.' }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.message ?? 'Nie udało się poprawić raty.',
+        }),
+        invalidMessage: 'Podaj kwotę raty i termin płatności.',
+        errorMessage: 'Nie udało się poprawić raty.',
+        logLabel: 'updateStudentInstallment',
+    });
+
+    return mutation(_prev, formData);
+};
+
+/**
+ * Delete a mistaken row from the schedule (QA-WEB-025).
+ *
+ * Refused by the backend once the instalment is paid, the row is then a
+ * financial record rather than a draft; undo the payment first.
+ */
+export const deleteStudentInstallment = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: getInstallmentTargetInput,
+        mutate: ({ schoolSlug, courseUuid, installmentUuid }) =>
+            deleteSchoolStudentInstallment(
+                schoolSlug,
+                courseUuid,
+                installmentUuid,
+            ),
+        isSuccess: (result) => result.ok,
+        revalidate: ({ input }) => [
+            schoolRoutes.student.format({
+                schoolSlug: input.schoolSlug,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({ success: true, message: 'Rata została usunięta.' }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.message ?? 'Nie udało się usunąć raty.',
+        }),
+        invalidMessage: 'Nieprawidłowe dane raty.',
+        errorMessage: 'Nie udało się usunąć raty.',
+        logLabel: 'deleteStudentInstallment',
     });
 
     return mutation(_prev, formData);

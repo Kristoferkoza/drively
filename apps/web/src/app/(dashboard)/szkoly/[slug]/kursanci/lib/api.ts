@@ -285,6 +285,50 @@ export const addSchoolStudentInstallment = async (
     };
 };
 
+export const updateSchoolStudentInstallment = async (
+    schoolSlug: string,
+    courseUuid: string,
+    installmentUuid: string,
+    input: { amount: number; dueOn: string; note?: string },
+): Promise<{ ok: boolean; message?: string }> => {
+    const response = await api.patch(
+        schoolsApiPaths.membershipStudentInstallment.format({
+            schoolSlug,
+            courseUuid,
+            installmentUuid,
+        }),
+        input,
+    );
+
+    if (response.ok) return { ok: true };
+
+    return {
+        ok: false,
+        message: await parseApiErrorMessageOrUndefined(response),
+    };
+};
+
+export const deleteSchoolStudentInstallment = async (
+    schoolSlug: string,
+    courseUuid: string,
+    installmentUuid: string,
+): Promise<{ ok: boolean; message?: string }> => {
+    const response = await api.del(
+        schoolsApiPaths.membershipStudentInstallment.format({
+            schoolSlug,
+            courseUuid,
+            installmentUuid,
+        }),
+    );
+
+    if (response.ok) return { ok: true };
+
+    return {
+        ok: false,
+        message: await parseApiErrorMessageOrUndefined(response),
+    };
+};
+
 export const markSchoolStudentInstallmentPaid = async (
     schoolSlug: string,
     courseUuid: string,
@@ -297,6 +341,22 @@ export const markSchoolStudentInstallmentPaid = async (
             installmentUuid,
         }),
         {},
+    );
+
+    return response.ok;
+};
+
+export const unmarkSchoolStudentInstallmentPaid = async (
+    schoolSlug: string,
+    courseUuid: string,
+    installmentUuid: string,
+): Promise<boolean> => {
+    const response = await api.del(
+        schoolsApiPaths.membershipStudentInstallmentPayment.format({
+            schoolSlug,
+            courseUuid,
+            installmentUuid,
+        }),
     );
 
     return response.ok;

@@ -66,12 +66,84 @@ def add_installment(enrollment, *, amount, due_on, note="", created_by=None):
     )
 
 
+def _locked(installment):
+    """Re-read the row under a row lock before a paid/unpaid decision.
+
+    Mirrors `close_course_enrollment` (`services/course_closure.py`): the
+    instance a view already fetched can be stale by the time this runs, and
+    two requests racing the same instalment (a payment and a correction, or a
+    payment and its own undo) must not both see the pre-race state.
+    """
+    return CourseInstallment.objects.select_for_update(of=("self",)).get(pk=installment.pk)
+
+
 @transaction.atomic
 def mark_installment_paid(installment, *, paid_at=None):
     """Record that the money arrived. Recording it twice is not an error worth
     raising, the office confirming a payment it already confirmed means the
     same thing, and refusing would only make them wonder what went wrong."""
-    if installment.paid_at is None:
-        installment.paid_at = paid_at or timezone.now()
-        installment.save(update_fields=["paid_at", "updated_at"])
-    return installment
+    locked = _locked(installment)
+    if locked.paid_at is None:
+        locked.paid_at = paid_at or timezone.now()
+        locked.save(update_fields=["paid_at", "updated_at"])
+    return locked
+
+
+@transaction.atomic
+def unmark_installment_paid(installment):
+    """Undo `mark_installment_paid` (QA-WEB-025).
+
+    Symmetric with recording a payment twice: undoing a payment that was never
+    recorded means the same thing as undoing one that was, so there is nothing
+    here worth refusing either.
+    """
+    locked = _locked(installment)
+    if locked.paid_at is not None:
+        locked.paid_at = None
+        locked.save(update_fields=["paid_at", "updated_at"])
+    return locked
+
+
+@transaction.atomic
+def update_installment(installment, *, amount, due_on, note=""):
+    """Correct a mistake in a schedule the office typed by hand (QA-WEB-025).
+
+    Refused once the instalment is paid: the amount and date then describe
+    money the office has already reconciled, and rewriting them here could
+    drift from a contract printout that may already be in the student's
+    hands. Undo the payment first (`unmark_installment_paid`) if the
+    correction still needs to happen. No closure guard on purpose: unlike
+    `add_installment`, this does not agree anything new, it fixes a recording
+    error, and that stays fixable after the course closes.
+    """
+    if amount is None or amount <= 0:
+        raise DRFValidationError({"amount": "Kwota raty musi być większa od zera."})
+
+    locked = _locked(installment)
+    if locked.is_paid:
+        raise DRFValidationError(
+            {"detail": "Rata jest już opłacona. Cofnij wpłatę, aby ją poprawić."}
+        )
+
+    locked.amount = amount
+    locked.due_on = due_on
+    locked.note = note or ""
+    locked.save(update_fields=["amount", "due_on", "note", "updated_at"])
+    return locked
+
+
+@transaction.atomic
+def delete_installment(installment):
+    """Remove a mistaken row entirely (QA-WEB-025).
+
+    Refused once paid: past that point the row is a financial record, not a
+    draft, and deleting it would erase that the payment happened. Undo the
+    payment first if the row itself turns out to be a duplicate. No closure
+    guard, same reasoning as `update_installment`.
+    """
+    locked = _locked(installment)
+    if locked.is_paid:
+        raise DRFValidationError(
+            {"detail": "Nie można usunąć opłaconej raty. Cofnij wpłatę, aby ją usunąć."}
+        )
+    locked.delete()

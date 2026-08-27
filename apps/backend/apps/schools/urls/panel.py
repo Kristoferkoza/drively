@@ -57,6 +57,7 @@ from ..api.finances import (
     SchoolSellerAccountView,
 )
 from ..api.installments import (
+    SchoolStudentInstallmentDetailView,
     SchoolStudentInstallmentPaymentView,
     SchoolStudentInstallmentsView,
 )
@@ -432,6 +433,12 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/installments/",
         SchoolStudentInstallmentsView.as_view(),
         name="school-student-installments",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>"
+        "/installments/<uuid:installment_uuid>/",
+        SchoolStudentInstallmentDetailView.as_view(),
+        name="school-student-installment-detail",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>"

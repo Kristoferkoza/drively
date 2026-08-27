@@ -4,6 +4,9 @@ import { describe, it } from 'node:test';
 import {
     courseInstallmentCreateSchema,
     courseInstallmentFormSchema,
+    courseInstallmentTargetSchema,
+    courseInstallmentUpdateFormSchema,
+    courseInstallmentUpdateSchema,
 } from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/installmentSchemas';
 
 // QA-WEB-026: a thousands-separator space typed the way money looks on
@@ -154,6 +157,91 @@ describe('courseInstallmentCreateSchema amount', () => {
         const parsed = courseInstallmentCreateSchema.safeParse(
             buildCreateInput('0'),
         );
+
+        assert.equal(parsed.success, false);
+    });
+});
+
+// QA-WEB-025: correcting an instalment reuses the same amount rules as
+// agreeing one, plus the identity of the row being corrected.
+describe('courseInstallmentUpdateFormSchema', () => {
+    const buildUpdateFormInput = (
+        overrides: Partial<{ amount: string }> = {},
+    ) => ({
+        schoolSlug: 'auto-szkola',
+        courseUuid: '11111111-1111-1111-1111-111111111111',
+        installmentUuid: '22222222-2222-2222-2222-222222222222',
+        amount: '1500',
+        dueOn: '2026-09-10',
+        note: 'Poprawiona',
+        ...overrides,
+    });
+
+    it('accepts a correction naming the instalment', () => {
+        const parsed = courseInstallmentUpdateFormSchema.safeParse(
+            buildUpdateFormInput(),
+        );
+
+        assert.equal(parsed.success, true);
+    });
+
+    it('rejects a payload missing which instalment to correct', () => {
+        const { installmentUuid: _installmentUuid, ...withoutTarget } =
+            buildUpdateFormInput();
+
+        const parsed =
+            courseInstallmentUpdateFormSchema.safeParse(withoutTarget);
+
+        assert.equal(parsed.success, false);
+    });
+
+    it('rejects the same invalid amount the create form rejects', () => {
+        const parsed = courseInstallmentUpdateFormSchema.safeParse(
+            buildUpdateFormInput({ amount: '0' }),
+        );
+
+        assert.equal(parsed.success, false);
+        if (parsed.success) return;
+        assert.equal(
+            parsed.error.issues[0]?.message,
+            'Kwota raty musi być większa od zera.',
+        );
+    });
+});
+
+describe('courseInstallmentUpdateSchema', () => {
+    it('parses the amount into a whole-złoty number, same as create', () => {
+        const parsed = courseInstallmentUpdateSchema.safeParse({
+            schoolSlug: 'auto-szkola',
+            courseUuid: '11111111-1111-1111-1111-111111111111',
+            installmentUuid: '22222222-2222-2222-2222-222222222222',
+            amount: '1 500',
+            dueOn: '2026-09-10',
+            note: '',
+        });
+
+        assert.equal(parsed.success, true);
+        if (!parsed.success) return;
+        assert.equal(parsed.data.amount, 1500);
+    });
+});
+
+describe('courseInstallmentTargetSchema', () => {
+    it('accepts the school, course and instalment identifying one row', () => {
+        const parsed = courseInstallmentTargetSchema.safeParse({
+            schoolSlug: 'auto-szkola',
+            courseUuid: '11111111-1111-1111-1111-111111111111',
+            installmentUuid: '22222222-2222-2222-2222-222222222222',
+        });
+
+        assert.equal(parsed.success, true);
+    });
+
+    it('rejects a payload missing the instalment identifier', () => {
+        const parsed = courseInstallmentTargetSchema.safeParse({
+            schoolSlug: 'auto-szkola',
+            courseUuid: '11111111-1111-1111-1111-111111111111',
+        });
 
         assert.equal(parsed.success, false);
     });

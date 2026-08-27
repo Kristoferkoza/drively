@@ -210,6 +210,9 @@ export const schoolsApiPaths = {
     membershipStudentInstallments: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/installments/',
     ),
+    membershipStudentInstallment: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/installments/{installmentUuid}/',
+    ),
     membershipStudentInstallmentPayment: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{courseUuid}/installments/{installmentUuid}/payment/',
     ),
