@@ -7,8 +7,19 @@ from ..api.admin import (
     LeakageReportView,
     SchoolFunnelReportView,
 )
+from ..api.moderation import ContentReportAdminListView, ContentReportAdminResolveView
 
 urlpatterns = [
+    path(
+        "admin/content-reports/",
+        ContentReportAdminListView.as_view(),
+        name="school-admin-content-report-list",
+    ),
+    path(
+        "admin/content-reports/<uuid:report_uuid>/resolve/",
+        ContentReportAdminResolveView.as_view(),
+        name="school-admin-content-report-resolve",
+    ),
     path(
         "admin/leakage-report/",
         LeakageReportView.as_view(),

@@ -110,10 +110,10 @@ describe('reconcileTypedPhoneInput', () => {
     // to have the picked code (48) glued onto the "48" already in the text,
     // storing "+48 486 012 345 67", a number nobody could dial.
     it('reparses a typed international number instead of gluing the picked code onto it', () => {
-        assert.deepEqual(
-            reconcileTypedPhoneInput('+48 601 234 567', '48'),
-            { dialCode: '48', nationalDigits: '601234567' },
-        );
+        assert.deepEqual(reconcileTypedPhoneInput('+48 601 234 567', '48'), {
+            dialCode: '48',
+            nationalDigits: '601234567',
+        });
     });
 
     it('reparses the same number pasted without spaces', () => {
@@ -124,10 +124,10 @@ describe('reconcileTypedPhoneInput', () => {
     });
 
     it('switches the dialling code when the typed plus carries a different country', () => {
-        assert.deepEqual(
-            reconcileTypedPhoneInput('+380 631 234 567', '48'),
-            { dialCode: '380', nationalDigits: '631234567' },
-        );
+        assert.deepEqual(reconcileTypedPhoneInput('+380 631 234 567', '48'), {
+            dialCode: '380',
+            nationalDigits: '631234567',
+        });
     });
 
     it('falls back to the picked code for an unrecognised plus prefix', () => {
@@ -147,14 +147,14 @@ describe('QA-WEB-082: typed input reaching the stored value', () => {
             pickedDialCode,
         );
 
-        return formatPhoneValue(dialCode, clipNationalDigits(nationalDigits, dialCode));
+        return formatPhoneValue(
+            dialCode,
+            clipNationalDigits(nationalDigits, dialCode),
+        );
     };
 
     it('stores the dialable number for every variant that carries a plus', () => {
-        for (const typed of [
-            '+48 601 234 567',
-            '+48601234567',
-        ]) {
+        for (const typed of ['+48 601 234 567', '+48601234567']) {
             assert.equal(
                 storedValueFor(typed, '48'),
                 '+48 601 234 567',

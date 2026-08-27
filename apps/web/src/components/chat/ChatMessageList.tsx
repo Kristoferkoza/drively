@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import { MessageSquare } from 'lucide-react';
 
@@ -20,6 +20,8 @@ export interface ChatMessageDisplay {
 interface ChatMessageListProps {
     messages: ChatMessageDisplay[];
     emptyDescription?: string;
+    /** Report trigger for a received message (QA-STORE-005/D1), never called for `isOwn`. */
+    renderReportAction?: (message: ChatMessageDisplay) => ReactNode;
 }
 
 /**
@@ -29,6 +31,7 @@ interface ChatMessageListProps {
 export const ChatMessageList = ({
     messages,
     emptyDescription = 'Napisz pierwszą wiadomość - szkoła odpowie tutaj.',
+    renderReportAction,
 }: ChatMessageListProps) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -75,6 +78,11 @@ export const ChatMessageList = ({
                             senderName={message.senderName}
                             isOwn={message.isOwn}
                             createdAt={message.createdAt}
+                            reportSlot={
+                                !message.isOwn && renderReportAction
+                                    ? renderReportAction(message)
+                                    : undefined
+                            }
                         />
                     ))}
                 </div>

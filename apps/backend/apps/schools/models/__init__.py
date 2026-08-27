@@ -89,6 +89,7 @@ from .lesson_documentation import (
 )
 from .lessons import DrivingLesson, find_active_enrollment_for_balance
 from .message_templates import SchoolMessageTemplate
+from .moderation import ContentReport, ContentReportReason, ContentReportStatus
 from .offers import (
     SchoolCourseOffer,
     SchoolCourseOfferScope,
@@ -148,6 +149,9 @@ __all__ = [
     "CoursePaymentProvider",
     "CoursePaymentStatus",
     "COURSE_PAYMENT_PAID_STATUSES",
+    "ContentReport",
+    "ContentReportReason",
+    "ContentReportStatus",
     "DataSensitivity",
     "CourseRequirementStatus",
     "DrivingHourBalance",

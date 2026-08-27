@@ -5,6 +5,7 @@ import { authApiPaths } from '@/server/api-paths/auth';
 import { dashboardApiPaths } from '@/server/api-paths/dashboard';
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 import { licensingApiPaths } from '@/server/api-paths/licensing';
+import { moderationApiPaths } from '@/server/api-paths/moderation';
 import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -23,6 +24,7 @@ const templates: [string, string][] = Object.entries({
     dashboard: dashboardApiPaths,
     driverZone: driverZoneApiPaths,
     licensing: licensingApiPaths,
+    moderation: moderationApiPaths,
     myCourses: myCoursesApiPaths,
     payments: paymentsApiPaths,
     schools: schoolsApiPaths,

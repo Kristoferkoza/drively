@@ -23,6 +23,7 @@ interface ReviewCardProps<TReview extends ReviewCardData> {
     review: TReview;
     variant?: 'default' | 'compact';
     statusSlot?: ReactNode;
+    actionSlot?: ReactNode;
     className?: string;
 }
 
@@ -39,6 +40,7 @@ export const ReviewCard = <TReview extends ReviewCardData>({
     review,
     variant = 'default',
     statusSlot,
+    actionSlot,
     className,
 }: ReviewCardProps<TReview>) => {
     const comment = review.comment?.trim() ?? '';
@@ -88,6 +90,7 @@ export const ReviewCard = <TReview extends ReviewCardData>({
                         >
                             {getCategoryLabel(review)}
                         </Badge>
+                        {actionSlot}
                     </div>
                 </div>
 

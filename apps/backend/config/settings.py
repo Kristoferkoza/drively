@@ -608,6 +608,11 @@ REST_FRAMEWORK = {
         "guest_exam_answer": "160/hour",
         "guest_exam_read": "240/hour",
         "guest_exam_claim": "20/day",
+        # QA-STORE-005: reporting a review or a chat message. Shared across every
+        # report surface (one account, one budget), generous enough that nobody
+        # legitimately reporting a handful of items in a session ever sees it,
+        # tight enough that an account cannot flood the moderator's queue.
+        "content_report": "20/hour",
     },
 }
 

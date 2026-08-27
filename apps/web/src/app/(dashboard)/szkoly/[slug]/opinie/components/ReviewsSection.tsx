@@ -3,13 +3,21 @@
 import { useTransition } from 'react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { ReportContentDialog } from '@/components/moderation/ReportContentDialog';
 import { Pagination } from '@/components/pagination';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
 import { ReviewStatusBadge } from '@/components/status';
 
+import { reportSchoolReviewAction } from '@/lib/moderation/actions';
+
 import type { SchoolReview, SchoolReviewsSummary } from '../lib/schemas';
 import { ReviewsFilters } from './ReviewsFilters';
 import { ReviewsRatingChart } from './ReviewsRatingChart';
+
+const REPORT_REVIEW_DESCRIPTION = [
+    'Opisz, dlaczego ta opinia narusza zasady.',
+    'Zgłoszenie trafi do zespołu moderacji Drively, nie do tej szkoły.',
+].join(' ');
 
 interface ReviewsSectionProps {
     reviews: SchoolReview[];
@@ -49,6 +57,19 @@ export const ReviewsSection = ({
                                 review={review}
                                 statusSlot={
                                     <ReviewStatusBadge status={review.status} />
+                                }
+                                actionSlot={
+                                    <ReportContentDialog
+                                        action={(prev, formData) =>
+                                            reportSchoolReviewAction(
+                                                review.uuid,
+                                                prev,
+                                                formData,
+                                            )
+                                        }
+                                        title="Zgłoś opinię"
+                                        description={REPORT_REVIEW_DESCRIPTION}
+                                    />
                                 }
                             />
                         ))

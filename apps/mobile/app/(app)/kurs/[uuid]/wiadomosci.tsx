@@ -19,6 +19,7 @@ import {
     markCourseChatRead,
     sendCourseChatMessage,
 } from '@/features/courses/api';
+import { reportCourseChatMessage } from '@/features/moderation/api';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 export default function CourseChatScreen() {
@@ -116,7 +117,19 @@ export default function CourseChatScreen() {
                         inverted
                         keyExtractor={(message) => message.uuid}
                         renderItem={({ item }) => (
-                            <ChatMessage message={item} />
+                            <ChatMessage
+                                message={item}
+                                onReport={
+                                    item.isOwn
+                                        ? undefined
+                                        : (reason) =>
+                                              reportCourseChatMessage(
+                                                  uuid,
+                                                  item.uuid,
+                                                  reason,
+                                              )
+                                }
+                            />
                         )}
                         ItemSeparatorComponent={() => <View className="h-3" />}
                         showsVerticalScrollIndicator={false}

@@ -306,6 +306,9 @@ export const schoolsApiPaths = {
     studentChatRead: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/students/{enrollmentUuid}/chat/read/',
     ),
+    studentChatMessageReport: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/students/{enrollmentUuid}/chat/messages/{messageUuid}/report/',
+    ),
     membershipVehicles: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/vehicles/',
     ),

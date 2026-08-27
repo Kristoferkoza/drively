@@ -14,6 +14,8 @@ import {
     Text,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { ReportButton } from '@/features/moderation/ReportButton';
+import { reportSchoolChatMessage } from '@/features/moderation/api';
 import {
     fetchSchoolConversation,
     markConversationRead,
@@ -88,6 +90,8 @@ export default function SchoolConversationScreen() {
                                     <MessageBubble
                                         key={message.uuid}
                                         message={message}
+                                        schoolUuid={schoolUuid}
+                                        enrollmentUuid={uuid}
                                     />
                                 ))}
                             </View>
@@ -128,7 +132,15 @@ export default function SchoolConversationScreen() {
     );
 }
 
-function MessageBubble({ message }: { message: ChatMessage }) {
+function MessageBubble({
+    message,
+    schoolUuid,
+    enrollmentUuid,
+}: {
+    message: ChatMessage;
+    schoolUuid?: string;
+    enrollmentUuid: string;
+}) {
     const isStaff = message.senderRole === 'staff';
 
     return (
@@ -142,6 +154,18 @@ function MessageBubble({ message }: { message: ChatMessage }) {
             <Text className="text-xs text-muted-foreground">
                 {`${message.senderName} · ${formatDateTime(message.createdAt)}`}
             </Text>
+            {!isStaff && schoolUuid && (
+                <ReportButton
+                    onReport={(reason) =>
+                        reportSchoolChatMessage(
+                            schoolUuid,
+                            enrollmentUuid,
+                            message.uuid,
+                            reason,
+                        )
+                    }
+                />
+            )}
         </Card>
     );
 }

@@ -35,6 +35,20 @@ Listę można:
 Nad listą jest wykres rozkładu ocen (5-1 gwiazdek) - kliknięcie słupka filtruje
 listę po wybranej ocenie.
 
+## Zgłaszanie opinii
+
+Każdy zalogowany użytkownik widzący opinię - nie tylko jej autor - może ją
+zgłosić przyciskiem „Zgłoś" (na profilu szkoły i w panelu szkoły, na webie i w
+aplikacji). Zgłoszenie wymaga wyboru powodu (obraźliwa treść, spam lub reklama,
+nękanie, inny powód) i pozwala dodać opcjonalny opis. Zgłoszenie samo w sobie
+niczego nie zmienia - opinia zostaje widoczna dokładnie tak jak wcześniej, aż
+do decyzji moderatora.
+
+Zgłoszenia trafiają do wewnętrznej kolejki widocznej wyłącznie dla personelu
+Drively z uprawnieniem do moderacji treści - nigdy dla pracowników zgłoszonej
+szkoły, niezależnie od ich uprawnień w panelu. To ten sam mechanizm, który
+obsługuje zgłoszenia wiadomości w czacie kursu.
+
 ## Panel szkoły - opinie i jakość
 
 Pracownicy szkoły z odpowiednimi uprawnieniami mają wgląd w opinie w sekcji
@@ -60,8 +74,9 @@ Opinia może mieć jeden z trzech statusów:
 
 Każda opinia kursanta jest publikowana od razu. Szkoła nie może publikować ani
 ukrywać opinii - inaczej można by ukrywać negatywne oceny. Ukrywanie opinii jest
-zarezerwowane dla przyszłej, oddzielnej moderacji administratora (np. gdy opinia
-zostanie zgłoszona i potwierdzona jako naruszająca zasady). Opinie oczekujące i
+zarezerwowane dla oddzielnej moderacji administratora Drively: gdy opinia
+zostanie zgłoszona (patrz „Zgłaszanie opinii" wyżej) i moderator uzna zgłoszenie
+za zasadne, dopiero wtedy status zmienia się na ukryty. Opinie oczekujące i
 ukryte pozostają w panelu szkoły jako zapis do wglądu, dla przejrzystości.
 
 ## Zdawalność według instruktora i kategorii

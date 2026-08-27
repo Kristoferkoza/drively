@@ -11,6 +11,7 @@ import {
     useChatPolling,
     type ChatMessageDisplay,
 } from '@/components/chat';
+import { ReportContentDialog } from '@/components/moderation/ReportContentDialog';
 import {
     Card,
     CardContent,
@@ -20,6 +21,7 @@ import {
 } from '@/components/ui/card';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { reportMyCourseChatMessageAction } from '@/lib/moderation/actions';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -32,6 +34,11 @@ const initialSendState: FormState = { success: false };
 
 const DISABLED_CHAT_NOTE =
     'Kurs nie jest już aktywny - wątek tylko do odczytu.';
+
+const REPORT_MESSAGE_DESCRIPTION = [
+    'Opisz, dlaczego ta wiadomość narusza zasady.',
+    'Zgłoszenie trafi do zespołu moderacji Drively, nie do tej szkoły.',
+].join(' ');
 
 interface CourseChatPanelProps {
     courseUuid: string;
@@ -93,7 +100,23 @@ export const CourseChatPanel = ({ courseUuid, chat }: CourseChatPanelProps) => {
             </CardHeader>
 
             <CardContent className="space-y-4">
-                <ChatMessageList messages={messages} />
+                <ChatMessageList
+                    messages={messages}
+                    renderReportAction={(message) => (
+                        <ReportContentDialog
+                            action={(prev, formData) =>
+                                reportMyCourseChatMessageAction(
+                                    courseUuid,
+                                    message.uuid,
+                                    prev,
+                                    formData,
+                                )
+                            }
+                            title="Zgłoś wiadomość"
+                            description={REPORT_MESSAGE_DESCRIPTION}
+                        />
+                    )}
+                />
 
                 <ChatComposer
                     key={composerKey}

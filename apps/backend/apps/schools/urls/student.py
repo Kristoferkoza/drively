@@ -33,6 +33,10 @@ from ..api.lessons import (
     MyCourseLessonReservationView,
     MyUpcomingDrivingLessonListView,
 )
+from ..api.moderation import (
+    MyCourseChatMessageReportCreateView,
+    ReviewReportCreateView,
+)
 from ..api.reviews import MyCourseReviewCreateView
 from ..api.service_orders import (
     MyDrivingHourBalanceListView,
@@ -82,6 +86,11 @@ urlpatterns = [
         name="my-course-review-create",
     ),
     path(
+        "reviews/<uuid:review_uuid>/report/",
+        ReviewReportCreateView.as_view(),
+        name="review-report-create",
+    ),
+    path(
         "my-courses/<uuid:course_uuid>/calendar/range/",
         MyCourseCalendarRangeView.as_view(),
         name="my-course-calendar-range",
@@ -125,6 +134,11 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/chat/read/",
         MyCourseChatReadView.as_view(),
         name="my-course-chat-read",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/chat/messages/<uuid:message_uuid>/report/",
+        MyCourseChatMessageReportCreateView.as_view(),
+        name="my-course-chat-message-report",
     ),
     path(
         "my-courses/<uuid:course_uuid>/documents/<uuid:document_uuid>/upload/",

@@ -1,6 +1,8 @@
 import { View } from 'react-native';
 
 import { Badge, Card, Text } from '@/components/ui';
+import { ReportButton } from '@/features/moderation/ReportButton';
+import { reportSchoolReview } from '@/features/moderation/api';
 import { formatDate } from '@/lib/date';
 
 import { StarRating } from './StarRating';
@@ -38,6 +40,14 @@ export function ReviewCard({ review }: { review: Review }) {
 
             {review.comment && (
                 <Text className="text-sm">{review.comment}</Text>
+            )}
+
+            {review.status === 'PUBLIC' && (
+                <ReportButton
+                    onReport={(reason) =>
+                        reportSchoolReview(review.uuid, reason)
+                    }
+                />
             )}
         </Card>
     );

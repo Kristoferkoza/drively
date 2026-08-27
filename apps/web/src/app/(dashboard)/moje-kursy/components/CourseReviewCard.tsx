@@ -10,6 +10,7 @@ import {
     StarRatingFormField,
     TextareaFormField,
 } from '@/components/form-fields';
+import { ReportContentDialog } from '@/components/moderation/ReportContentDialog';
 import { ReviewStars } from '@/components/reviews/ReviewStars';
 import { ReviewStatusBadge } from '@/components/status';
 import {
@@ -35,6 +36,7 @@ import { Form } from '@/components/ui/form';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { formatDate } from '@/lib/formatters/date';
+import { reportSchoolReviewAction } from '@/lib/moderation/actions';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -66,7 +68,19 @@ const ReviewPreview = ({ review }: { review: CourseReview }) => (
                     {formatDate(review.date, { long: true })}
                 </span>
             </div>
-            <ReviewStatusBadge status={review.status} context="course" />
+            <div className="flex items-center gap-2">
+                <ReviewStatusBadge status={review.status} context="course" />
+                {review.status === 'PUBLIC' && (
+                    <ReportContentDialog
+                        action={reportSchoolReviewAction.bind(
+                            null,
+                            review.uuid,
+                        )}
+                        title="Zgłoś opinię"
+                        description="Zgłoszenie trafi do zespołu Drively, który je rozpatrzy."
+                    />
+                )}
+            </div>
         </div>
 
         <p className="text-muted-foreground text-sm leading-relaxed">

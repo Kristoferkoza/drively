@@ -27,6 +27,7 @@ ALLOWED_CALLERS = {
     },
     "operator_scope": {
         "schools/selectors/leakage.py": {"build_leakage_report"},
+        "schools/presenters/moderation.py": {"describe_content_report_target"},
     },
     "scope_bootstrap": {
         "schools/api/memberships.py": {"resolve_active_membership"},

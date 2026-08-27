@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { cn } from '@/lib/cn';
 
 import { formatChatTime } from './chat-time';
@@ -7,6 +9,8 @@ interface MessageBubbleProps {
     senderName: string;
     isOwn: boolean;
     createdAt: Date;
+    /** Report trigger for the other side's message (QA-STORE-005/D1). */
+    reportSlot?: ReactNode;
 }
 
 /**
@@ -19,6 +23,7 @@ export const MessageBubble = ({
     senderName,
     isOwn,
     createdAt,
+    reportSlot,
 }: MessageBubbleProps) => (
     <div className={cn('flex', isOwn && 'justify-end')}>
         <div
@@ -34,6 +39,9 @@ export const MessageBubble = ({
                 </span>
             </div>
             <p className="wrap-break-word whitespace-pre-wrap">{body}</p>
+            {!isOwn && reportSlot && (
+                <div className="mt-1 flex justify-end">{reportSlot}</div>
+            )}
         </div>
     </div>
 );

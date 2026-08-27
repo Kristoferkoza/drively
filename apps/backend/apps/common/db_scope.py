@@ -219,11 +219,16 @@ def operator_scope():
     request, so lifting the role there would mean no floor at all. An operator
     report needs the role lifted and nothing else does, so it gets its own name.
 
-    One caller today, the internal leakage report, which measures how much
-    business schools take to their own channel. It is aggregate-only, staff-only
-    (``IsAdminUser`` on the view) and platform-wide by definition: a floor that
-    scoped it to one school would protect nobody, it would return zeros and read
-    as "no leakage", which is the worst way for that report to fail (L26-SEC-09).
+    Two callers today. The internal leakage report measures how much business
+    schools take to their own channel: aggregate-only, staff-only (``IsAdminUser``
+    on the view) and platform-wide by definition, so a floor scoping it to one
+    school would protect nobody, it would return zeros and read as "no leakage",
+    the worst way for that report to fail (L26-SEC-09). The content-moderation
+    queue (QA-STORE-005) reads a reported chat message across whichever school it
+    belongs to: the moderator resolving it is Drively staff with no school
+    membership at all, so a policy scoped to one would silently show "content
+    deleted" for every chat report instead of the message a moderator needs to
+    read.
 
     Third of three named ways past the policies, and the list is meant to stay
     that short: bootstrap, published data, operator. All three are pinned by

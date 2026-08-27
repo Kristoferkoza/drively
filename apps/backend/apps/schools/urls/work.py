@@ -55,6 +55,7 @@ from ..api.lessons import (
     SchoolLessonDocumentationOutstandingListView,
     SchoolStudentDocumentationCardView,
 )
+from ..api.moderation import SchoolCourseChatMessageReportCreateView
 from ..api.reviews import SchoolReviewListView
 
 urlpatterns = [
@@ -281,6 +282,12 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/chat/read/",
         SchoolCourseChatReadView.as_view(),
         name="school-course-chat-read",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>"
+        "/chat/messages/<uuid:message_uuid>/report/",
+        SchoolCourseChatMessageReportCreateView.as_view(),
+        name="school-course-chat-message-report",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/documentation-card/",
