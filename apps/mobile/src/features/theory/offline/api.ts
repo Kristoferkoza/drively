@@ -176,3 +176,43 @@ export function totalBytesFor(
         manifest.layers.text.bytes,
     );
 }
+
+// POST /api/v1/theory/exam-sessions/offline/ (backend OfflineExamSessionUploadView).
+//
+// Answers travel, points do not: the score shown offline is a preview and the
+// server recomputes it from its own questions, so the exam history stays a
+// record rather than a field the device fills in.
+export type OfflineExamUploadBody = {
+    clientSessionId: string;
+    licenseCategory: string;
+    startedAt: string;
+    finishedAt: string;
+    answers: {
+        sourceQuestionId: string;
+        selectedAnswer: string | null;
+        timedOut: boolean;
+        answeredAt: string;
+    }[];
+};
+
+const offlineExamUploadResultSchema = z.object({
+    sessionId: z.string().min(1),
+    score: z.number().int().nonnegative(),
+    maxScore: z.number().int().positive(),
+    passed: z.boolean(),
+    /** Answers to questions the catalog no longer has; normally zero. */
+    skippedQuestions: z.number().int().nonnegative(),
+});
+
+export type OfflineExamUploadResult = z.infer<
+    typeof offlineExamUploadResultSchema
+>;
+
+export function uploadOfflineExam(
+    body: OfflineExamUploadBody,
+): Promise<OfflineExamUploadResult> {
+    return apiFetch('/api/v1/theory/exam-sessions/offline/', {
+        method: 'POST',
+        body,
+    }).then((data) => offlineExamUploadResultSchema.parse(data));
+}

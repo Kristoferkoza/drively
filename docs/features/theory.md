@@ -94,10 +94,17 @@ wersję katalogu, datę pobrania i dwie pozycje, które paczka obsługuje sama.
 - **Szybka powtórka** bierze pytania z pobranej bazy i od razu mówi, czy
   odpowiedź była dobra.
 
-Bez internetu **odpowiedzi nie zapisują się w postępie ani w historii
-egzaminów**, a wynik pokazany na telefonie jest podglądem: do historii trafia
-przeliczenie serwera. **Twoje błędy** i **nauka z kategorii** wymagają
-połączenia, bo opierają się na Twoich wynikach, których nie ma w paczce.
+**Nic z tego nie przepada.** Odpowiedzi i wyniki czekają na telefonie i idą na
+serwer przy pierwszym połączeniu, same, bez szukania przycisku. Do tego czasu
+ekran pokazuje, ile pozycji czeka. Wynik egzaminu widoczny offline jest
+podglądem: do historii trafia przeliczenie serwera, bo to serwer, a nie telefon,
+jest źródłem prawdy o Twoich wynikach.
+
+Wysłanie tej samej rzeczy dwa razy niczego nie dubluje, więc zerwane połączenie w
+połowie wysyłki nie zostawia dwóch egzaminów w historii.
+
+**Twoje błędy** i **nauka z kategorii** wymagają połączenia, bo opierają się na
+Twoich wynikach, których nie ma w paczce.
 
 Jeśli pobrałeś samą warstwę tekstową, egzamin próbny może się nie ułożyć.
 Pytania sytuacyjne za trzy punkty to właśnie te ze zdjęciem albo filmem, a

@@ -29,6 +29,7 @@ from .response_serializers import (
     ExamAttemptSummarySerializer,
     ExamSessionSerializer,
     GuestExamClaimResultSerializer,
+    OfflineExamUploadResultSerializer,
     TheoryCatalogBundleSerializer,
     TheoryCatalogManifestSerializer,
     TheoryCategorySerializer,
@@ -42,11 +43,13 @@ from .serializers import (
     QuestionListSerializer,
     SubmitAnswerSerializer,
     SubmitMistakeAnswerSerializer,
+    UploadOfflineExamSessionSerializer,
 )
 from .services import (
     GuestExamLimitReachedError,
     InvalidAnswerError,
     StaleQuestionError,
+    UnknownOfflineQuestionsError,
     claim_guest_exam_sessions_for_user,
     create_exam_session,
     create_guest_exam_session,
@@ -59,6 +62,7 @@ from .services import (
     get_theory_categories,
     get_theory_mistakes,
     get_theory_summary,
+    record_offline_exam_session,
     serialize_exam_attempt_summary,
     serialize_session_payload,
     submit_exam_answer,
@@ -204,6 +208,8 @@ class TheoryCategoryQuestionAnswerView(APIView):
                 question_external_id=question_external_id,
                 selected_answer=serializer.validated_data["selectedAnswer"],
                 license_category_code=serializer.validated_data["licenseCategory"],
+                client_answer_id=serializer.validated_data["clientAnswerId"],
+                answered_at=serializer.validated_data["answeredAt"],
             )
         except Question.DoesNotExist as exc:
             raise Http404 from exc
@@ -247,6 +253,8 @@ class TheoryQuickReviewAnswerView(APIView):
                 question_external_id=question_external_id,
                 selected_answer=serializer.validated_data["selectedAnswer"],
                 license_category_code=serializer.validated_data["licenseCategory"],
+                client_answer_id=serializer.validated_data["clientAnswerId"],
+                answered_at=serializer.validated_data["answeredAt"],
             )
         except Question.DoesNotExist as exc:
             raise Http404 from exc
@@ -302,6 +310,8 @@ class TheoryMistakeAnswerView(APIView):
                 question_external_id=question_external_id,
                 selected_answer=serializer.validated_data["selectedAnswer"],
                 license_category_code=serializer.validated_data["licenseCategory"],
+                client_answer_id=serializer.validated_data["clientAnswerId"],
+                answered_at=serializer.validated_data["answeredAt"],
             )
         except Question.DoesNotExist as exc:
             raise Http404 from exc
@@ -439,6 +449,58 @@ class ExamAttemptListView(APIView):
             .order_by("-started_at")
         )
         return Response([serialize_exam_attempt_summary(session) for session in sessions])
+
+
+@extend_schema(
+    request=UploadOfflineExamSessionSerializer,
+    responses={
+        200: OfflineExamUploadResultSerializer,
+        201: OfflineExamUploadResultSerializer,
+    },
+)
+class OfflineExamSessionUploadView(APIView):
+    """Take an exam solved with no network into history, once.
+
+    `200` says the attempt was already recorded, which is the normal answer to a
+    phone whose queue was not emptied because the response got lost. Only `201`
+    means a new attempt.
+
+    There is no daily-limit check here on purpose: the catalog cannot be
+    downloaded without paid theory access, so an offline exam only ever exists
+    for an account that has no daily limit.
+    """
+
+    def post(self, request):
+        ensure_theory_paid_access(request)
+        serializer = UploadOfflineExamSessionSerializer(data=request.data or {})
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        try:
+            upload = record_offline_exam_session(
+                user=request.user,
+                license_category_code=data["licenseCategory"],
+                client_session_id=data["clientSessionId"],
+                started_at=data["startedAt"],
+                finished_at=data["finishedAt"],
+                answers=data["answers"],
+            )
+        except UnknownOfflineQuestionsError:
+            return Response(
+                {
+                    "code": "offline-exam-unknown-questions",
+                    "detail": ("Żadne z pytań tego egzaminu nie istnieje już w bazie pytań."),
+                },
+                status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            )
+
+        return Response(
+            {
+                **serialize_exam_attempt_summary(upload.session),
+                "skippedQuestions": upload.skipped,
+            },
+            status=(status.HTTP_201_CREATED if upload.created else status.HTTP_200_OK),
+        )
 
 
 @extend_schema(

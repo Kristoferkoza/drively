@@ -241,16 +241,30 @@ export function fetchQuickReviewQuestions(
     ).then(parseQuestions);
 }
 
+/**
+ * Sent only for an answer given with no network and queued for later.
+ *
+ * The identifier makes the send repeatable, because the backend records one
+ * answer per identifier. The timestamp keeps the answer in its place among the
+ * others, so a replay arriving hours late does not bury a better answer given
+ * since and put a resolved question back on the mistakes list.
+ */
+export type AnswerReplay = { clientAnswerId: string; answeredAt: string };
+
 export function submitQuickReviewAnswer(
     sourceQuestionId: string,
     selectedAnswer: AnswerKey,
     licenseCategory: string,
+    replay?: AnswerReplay,
 ): Promise<PracticeAnswerResult> {
     return apiFetch(
         `/api/v1/theory/quick-review/${encodeURIComponent(
             sourceQuestionId,
         )}/answer/`,
-        { method: 'POST', body: { selectedAnswer, licenseCategory } },
+        {
+            method: 'POST',
+            body: { selectedAnswer, licenseCategory, ...replay },
+        },
     ).then(parseAnswerResult);
 }
 

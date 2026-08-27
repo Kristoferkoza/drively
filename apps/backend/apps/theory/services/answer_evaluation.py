@@ -1,5 +1,8 @@
 from typing import Any
 
+from django.db import IntegrityError
+from django.utils import timezone
+
 from apps.theory.models import (
     ExamAnswer,
     ExamSessionStatus,
@@ -132,7 +135,18 @@ def submit_theory_practice_answer(
     selected_answer: str,
     category_id: str | None = None,
     license_category_code: str | None = None,
+    client_answer_id: str = "",
+    answered_at=None,
 ) -> dict[str, Any]:
+    """Record one practice answer.
+
+    ``client_answer_id`` is sent only by an answer given with no network and
+    replayed afterwards. It makes the replay safe to repeat: without it a lost
+    response would be re-sent and counted twice in the accuracy the summary
+    reports. ``answered_at`` travels with it so a replayed answer keeps its place
+    in time; whichever answer to a question came last decides whether it is still
+    a mistake, and the replay landing "now" would undo a later, better answer.
+    """
     filters = {
         "external_id": question_external_id,
         "is_active": True,
@@ -146,14 +160,37 @@ def submit_theory_practice_answer(
     if selected_answer not in allowed_keys:
         raise InvalidAnswerError("Selected answer is not valid for this question.")
 
-    is_correct = selected_answer == question.correct_answer
-    answer = TheoryPracticeAnswer.objects.create(
-        user=user,
-        question=question,
-        selected_answer=selected_answer,
-        is_correct=is_correct,
-    )
+    if client_answer_id:
+        already_recorded = TheoryPracticeAnswer.objects.filter(
+            user=user, client_answer_id=client_answer_id
+        ).first()
+        if already_recorded is not None:
+            return _serialize_practice_answer(already_recorded, question)
 
+    is_correct = selected_answer == question.correct_answer
+    fields = {
+        "user": user,
+        "question": question,
+        "selected_answer": selected_answer,
+        "is_correct": is_correct,
+        "client_answer_id": client_answer_id,
+    }
+    if answered_at is not None:
+        fields["answered_at"] = min(answered_at, timezone.now())
+
+    try:
+        answer = TheoryPracticeAnswer.objects.create(**fields)
+    except IntegrityError:
+        # Two replays of the same answer raced; the constraint decided.
+        return _serialize_practice_answer(
+            TheoryPracticeAnswer.objects.get(user=user, client_answer_id=client_answer_id),
+            question,
+        )
+
+    return _serialize_practice_answer(answer, question)
+
+
+def _serialize_practice_answer(answer: TheoryPracticeAnswer, question: Question) -> dict[str, Any]:
     return {
         "sourceQuestionId": question.external_id,
         "selectedAnswer": answer.selected_answer,

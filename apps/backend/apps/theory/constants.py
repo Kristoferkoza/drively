@@ -35,6 +35,11 @@ EXAM_SESSION_BLUEPRINT = (
 MAX_SCORE = sum(entry["points"] * entry["count"] for entry in EXAM_SESSION_BLUEPRINT)
 TOTAL_QUESTIONS = sum(entry["count"] for entry in EXAM_SESSION_BLUEPRINT)
 
+# An exam solved offline is uploaded whole, so the request carries as many answers
+# as the exam had. Twice the blueprint leaves room for a blueprint that grows
+# before the phones do, and still bounds what a single request can write.
+MAX_OFFLINE_EXAM_ANSWERS = TOTAL_QUESTIONS * 2
+
 
 THEORY_CATEGORY_CONFIG = (
     {

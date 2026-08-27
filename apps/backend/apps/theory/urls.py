@@ -11,6 +11,7 @@ from .views import (
     GuestExamSessionCreateView,
     GuestExamSessionDetailView,
     GuestExamSessionFinishView,
+    OfflineExamSessionUploadView,
     QuestionListView,
     TheoryCatalogBundleView,
     TheoryCatalogManifestView,
@@ -92,6 +93,11 @@ urlpatterns = [
         name="theory-catalog-bundle",
     ),
     path("exam-sessions/", ExamSessionCreateView.as_view(), name="theory-exam-session-create"),
+    path(
+        "exam-sessions/offline/",
+        OfflineExamSessionUploadView.as_view(),
+        name="theory-exam-session-offline-upload",
+    ),
     path(
         "exam-sessions/<uuid:session_id>/",
         ExamSessionDetailView.as_view(),

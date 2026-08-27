@@ -170,6 +170,41 @@ number that was actually observed rather than estimated from column lengths.
 during the pass it already makes over the files, which is what lets the manifest
 report image and video layer sizes.
 
+## What clients send back
+
+### `POST /api/v1/theory/exam-sessions/offline/`
+
+One exam solved with no network, uploaded when the network returns. Behind
+`user_has_theory_access` like the two reads above, which is also why it does not
+check the daily free-exam limit: the catalog cannot be downloaded without paid
+access, so an offline attempt only ever exists for an account that has no limit.
+
+**The device sends answers, never points.** The server rebuilds the question
+snapshots from its own rows and grades the answers against them, so exam history
+holds a result the server computed. A score present in the request body is
+ignored, and a test says so.
+
+**`clientSessionId` is the idempotency key**, unique per user by database
+constraint. A repeated upload answers `200` with the attempt already recorded;
+only a new attempt answers `201`. That is what makes it safe for a phone to keep
+an item whose response never arrived, which is the failure the queue exists for.
+
+A question withdrawn between the download and the upload cannot be recorded:
+there is no row for the snapshot to point at, and accepting question text from the
+device would let a client write its own history. Such answers are dropped, counted
+in `skippedQuestions`, and the attempt keeps the ministry's ratio by scaling
+`pass_score` (68 of 74) to the questions that remain. An upload in which every
+question is unknown is refused with `422` and code
+`offline-exam-unknown-questions`.
+
+### `clientAnswerId` on the practice answer endpoints
+
+The three practice answer endpoints accept two optional fields, used only when
+replaying an answer given with no network: `clientAnswerId` (unique per user, so a
+repeated replay records one answer rather than two, which would skew the accuracy
+the summary reports) and `answeredAt` (clamped to now, so a replay arriving hours
+late keeps its place in time instead of burying a better answer given since).
+
 ## Importer module structure
 
 The importer code is split under `apps/theory/importers/` so each step can be tested without running the full management command:

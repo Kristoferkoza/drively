@@ -295,6 +295,12 @@ class ExamSession(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # Set only by a session solved on a device with no network and uploaded
+    # afterwards. It is the phone's own identifier, so a repeated upload finds
+    # the attempt already recorded instead of writing a second one. Scoped to the
+    # user by the constraint below, so one device cannot name another's session.
+    client_session_id = models.CharField(max_length=64, blank=True, default="")
+
     class Meta:
         ordering = ("-created_at",)
         indexes = [
@@ -311,6 +317,11 @@ class ExamSession(models.Model):
                 fields=("guest_key_hash", "started_local_date"),
                 condition=Q(access_mode=ExamSessionAccessMode.GUEST_FREE),
                 name="unique_guest_theory_exam_per_day",
+            ),
+            models.UniqueConstraint(
+                fields=("user", "client_session_id"),
+                condition=~Q(client_session_id=""),
+                name="unique_offline_theory_exam_per_user",
             ),
         ]
 
@@ -401,12 +412,23 @@ class TheoryPracticeAnswer(models.Model):
     selected_answer = models.CharField(max_length=3, choices=AnswerKey.choices)
     is_correct = models.BooleanField(default=False)
     answered_at = models.DateTimeField(default=timezone.now)
+    # Same role as ExamSession.client_session_id: an answer given with no network
+    # is replayed later, and without a key from the device the replay would count
+    # twice in the accuracy the summary reports.
+    client_answer_id = models.CharField(max_length=64, blank=True, default="")
 
     class Meta:
         ordering = ("-answered_at", "-id")
         indexes = [
             models.Index(fields=("user", "question", "-answered_at")),
             models.Index(fields=("user", "is_correct")),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "client_answer_id"),
+                condition=~Q(client_answer_id=""),
+                name="unique_offline_practice_answer_per_user",
+            ),
         ]
 
     def __str__(self) -> str:

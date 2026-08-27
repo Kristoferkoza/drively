@@ -22,12 +22,15 @@ export function OfflineStatusCard({
     state,
     access,
     onDisk,
+    pending = 0,
     children,
 }: {
     state: OfflineState;
     access: OfflineAccess;
     /** Bytes on disk; omitted where the screen has not measured them. */
     onDisk?: number;
+    /** Answers and attempts still waiting to reach the server. */
+    pending?: number;
     children?: ReactNode;
 }) {
     const colors = useThemeColors();
@@ -49,6 +52,15 @@ export function OfflineStatusCard({
                     <Text className="text-sm text-muted-foreground">
                         {describeOfflineAccess(access)}
                     </Text>
+                    {pending > 0 ? (
+                        // Deliberately not "N odpowiedzi": the queue holds exam
+                        // attempts too, and a count with a colon says the same
+                        // thing without naming the wrong noun.
+                        <Text className="text-sm text-muted-foreground">
+                            Czeka na wysłanie: {pending}. Wyślemy je przy
+                            pierwszym połączeniu z serwerem.
+                        </Text>
+                    ) : null}
                 </View>
             </View>
             {children}

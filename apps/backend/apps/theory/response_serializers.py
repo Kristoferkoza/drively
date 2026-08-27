@@ -153,12 +153,26 @@ class ExamAttemptSummarySerializer(serializers.Serializer):
     score = serializers.IntegerField()
     maxScore = serializers.IntegerField()
     passScore = serializers.IntegerField()
+    passed = serializers.BooleanField()
+    correctAnswers = serializers.IntegerField()
+    totalAnswers = serializers.IntegerField()
 
 
 class GuestExamClaimResultSerializer(serializers.Serializer):
     """How many guest sessions were attached to the account that just signed in."""
 
     claimedCount = serializers.IntegerField()
+
+
+class OfflineExamUploadResultSerializer(ExamAttemptSummarySerializer):
+    """The attempt as history now holds it, after the server scored it itself.
+
+    `skippedQuestions` is how many answers named a question the catalog no longer
+    has. It is normally zero, and when it is not, the phone owes the learner an
+    explanation for a score lower than the one it showed them offline.
+    """
+
+    skippedQuestions = serializers.IntegerField()
 
 
 class TheoryCatalogReleaseSerializer(serializers.Serializer):

@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     ChevronRight,
     CloudDownload,
@@ -27,6 +27,7 @@ import {
     resolveLicenseCategory,
 } from '@/features/theory/api';
 import { OfflineHub } from '@/features/theory/offline/OfflineHub';
+import { flushOutbox } from '@/features/theory/offline/outbox';
 import { useOfflineStudy } from '@/features/theory/offline/useOfflineStudy';
 import { NetworkError } from '@/lib/api/client';
 import { plural } from '@/lib/plural';
@@ -39,6 +40,7 @@ export default function TheoryHubScreen() {
     const router = useRouter();
     const colors = useThemeColors();
     const [selected, setSelected] = useState<string | null>(null);
+    const queryClient = useQueryClient();
 
     const categoriesQuery = useQuery({
         queryKey: ['theory', 'categories'],
@@ -81,6 +83,19 @@ export default function TheoryHubScreen() {
         categoriesQuery.error instanceof NetworkError ||
         accessQuery.error instanceof NetworkError;
     const study = useOfflineStudy(code, disconnected);
+
+    // A server that answers is the whole trigger the outbox needs. This screen is
+    // the way into theory, so emptying the queue here is what carries an answer
+    // given with no network into progress and history, with no button for the
+    // learner to find and no state for them to understand.
+    useEffect(() => {
+        if (!accessQuery.isSuccess) return;
+        void flushOutbox(code).then((result) => {
+            if (result.sent > 0) {
+                queryClient.invalidateQueries({ queryKey: ['theory'] });
+            }
+        });
+    }, [accessQuery.isSuccess, code, queryClient]);
 
     const attempts = attemptsQuery.data ?? [];
     // Defaulting to false was the bug: an access call that failed looked exactly

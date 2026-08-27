@@ -16,11 +16,8 @@ import {
     type PracticeAnswerResult,
     type PracticeQuestion,
 } from './api';
-import {
-    gradeOfflineAnswer,
-    type OfflineCatalog,
-    type OfflineQuestion,
-} from './offline/catalog';
+import type { OfflineCatalog, OfflineQuestion } from './offline/catalog';
+import { recordOfflineAnswer } from './offline/outbox';
 import { useOfflineStudy } from './offline/useOfflineStudy';
 
 /** Where this run's questions and grading come from: the server or the download. */
@@ -110,14 +107,19 @@ export function PracticeScreen({
             fetch: async () => drawOffline(offlineCatalog),
             // The question carries its own correct answer once it comes from the
             // download, so grading is the object in hand rather than a second
-            // lookup through two thousand entries.
+            // lookup through two thousand entries. Queueing happens in the same
+            // step: a result shown but never recorded is the bug this replaces.
             submit: async (question, answer) => {
                 if (!isFromDownload(question)) {
                     throw new Error(
                         `Question ${question.sourceQuestionId} did not come from the download.`,
                     );
                 }
-                return gradeOfflineAnswer(question, answer);
+                return recordOfflineAnswer(
+                    offlineCatalog.licenseCategory,
+                    question,
+                    answer,
+                );
             },
         };
     }, [offlineCatalog, drawOffline, fetchQuestions, submitAnswer]);
@@ -215,8 +217,9 @@ export function PracticeScreen({
             <>
                 {source.offline && (
                     <Text className="text-sm text-muted-foreground">
-                        Uczysz się z bazy pobranej na telefon. Bez internetu
-                        odpowiedzi nie zapisują się w postępie.
+                        Uczysz się z bazy pobranej na telefon. Odpowiedzi
+                        czekają na telefonie i trafią do postępu, gdy wróci
+                        połączenie.
                     </Text>
                 )}
                 <PracticeQuiz

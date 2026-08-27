@@ -1,6 +1,10 @@
 from rest_framework import serializers
 
-from .constants import DEFAULT_LICENSE_CATEGORY_CODE, LICENSE_CATEGORY_CODES
+from .constants import (
+    DEFAULT_LICENSE_CATEGORY_CODE,
+    LICENSE_CATEGORY_CODES,
+    MAX_OFFLINE_EXAM_ANSWERS,
+)
 from .models import AnswerKey, Question
 from .services.question_selection import (
     build_media_snapshot,
@@ -74,3 +78,49 @@ class SubmitMistakeAnswerSerializer(serializers.Serializer):
         default=DEFAULT_LICENSE_CATEGORY_CODE,
         required=False,
     )
+    # The next two are sent only when replaying an answer given with no network:
+    # the identifier so the replay can be repeated without counting twice, the
+    # timestamp so it keeps its place among the user's answers.
+    clientAnswerId = serializers.CharField(
+        max_length=64, required=False, allow_blank=True, default=""
+    )
+    answeredAt = serializers.DateTimeField(required=False, allow_null=True, default=None)
+
+
+class OfflineExamAnswerSerializer(serializers.Serializer):
+    sourceQuestionId = serializers.CharField(max_length=160)
+    selectedAnswer = serializers.ChoiceField(
+        choices=AnswerKey.choices, allow_null=True, required=False, default=None
+    )
+    timedOut = serializers.BooleanField(required=False, default=False)
+    answeredAt = serializers.DateTimeField()
+
+
+class UploadOfflineExamSessionSerializer(serializers.Serializer):
+    """One exam solved on a device with no network, sent when the network returns.
+
+    The answers are the whole record: the phone asks its questions in order and
+    fills in every one it did not reach, so their order is the order the exam was
+    asked in. No score travels here on purpose, see `record_offline_exam_session`.
+    """
+
+    # An identifier the phone generated. It only ever has to be unique for one
+    # user, so nothing about it needs to be unguessable.
+    clientSessionId = serializers.CharField(max_length=64)
+    licenseCategory = serializers.ChoiceField(
+        choices=[(code, code) for code in LICENSE_CATEGORY_CODES],
+        default=DEFAULT_LICENSE_CATEGORY_CODE,
+        required=False,
+    )
+    startedAt = serializers.DateTimeField()
+    finishedAt = serializers.DateTimeField()
+    answers = OfflineExamAnswerSerializer(many=True, allow_empty=False)
+
+    def validate_answers(self, value):
+        # The blueprint decides the real length (32 today). This cap is only so
+        # an upload cannot ask the server to write an unbounded number of rows.
+        if len(value) > MAX_OFFLINE_EXAM_ANSWERS:
+            raise serializers.ValidationError(
+                f"An exam cannot carry more than {MAX_OFFLINE_EXAM_ANSWERS} answers."
+            )
+        return value

@@ -1,5 +1,5 @@
 import type { AnswerKey, ExamSession } from '../api';
-import type { ExamRules } from './api';
+import type { ExamRules, OfflineExamUploadBody } from './api';
 import { sample, type OfflineCatalog, type OfflineQuestion } from './catalog';
 
 /**
@@ -378,5 +378,28 @@ export function toExamSession(
               }))
             : null,
         result: finished ? offlineExamResult(session) : null,
+    };
+}
+
+/**
+ * The attempt as the server needs to receive it: answers and times, no score.
+ *
+ * The identifier is the one the draw generated, so a repeated send lands on the
+ * same attempt rather than a second one.
+ */
+export function toUploadBody(
+    session: OfflineExamSession,
+): OfflineExamUploadBody {
+    return {
+        clientSessionId: session.sessionId,
+        licenseCategory: session.licenseCategory,
+        startedAt: session.startedAt,
+        finishedAt: session.finishedAt ?? session.startedAt,
+        answers: session.answers.map((answer) => ({
+            sourceQuestionId: answer.questionId,
+            selectedAnswer: answer.selectedAnswer,
+            timedOut: answer.timedOut,
+            answeredAt: answer.answeredAt,
+        })),
     };
 }

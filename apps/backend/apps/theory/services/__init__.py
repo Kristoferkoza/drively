@@ -21,6 +21,10 @@ from apps.theory.services.exam_sessions import (
     serialize_session_payload,
     submit_exam_answer,
 )
+from apps.theory.services.offline_exam import (
+    UnknownOfflineQuestionsError,
+    record_offline_exam_session,
+)
 from apps.theory.services.progress import (
     get_category_practice_questions,
     get_quick_review_questions,
@@ -38,6 +42,7 @@ from apps.theory.services.question_selection import (
 __all__ = [
     "GuestExamLimitReachedError",
     "InvalidAnswerError",
+    "UnknownOfflineQuestionsError",
     "StaleQuestionError",
     "build_media_snapshot",
     "build_options_snapshot",
@@ -55,6 +60,7 @@ __all__ = [
     "get_theory_categories",
     "get_theory_mistakes",
     "get_theory_summary",
+    "record_offline_exam_session",
     "serialize_answer",
     "serialize_exam_attempt_summary",
     "serialize_question",

@@ -8,6 +8,7 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 import { TheoryEntryCard } from '../TheoryEntryCard';
 import { OfflineStatusCard } from './OfflineStatusCard';
+import { pendingCount } from './outbox';
 import type { OfflineStudy } from './useOfflineStudy';
 
 /**
@@ -53,7 +54,11 @@ export function OfflineHub({
                 </Text>
             </View>
 
-            <OfflineStatusCard state={state} access={access} />
+            <OfflineStatusCard
+                state={state}
+                access={access}
+                pending={pendingCount(licenseCategory)}
+            />
 
             <View className="gap-3">
                 <TheoryEntryCard
@@ -85,9 +90,9 @@ export function OfflineHub({
             </View>
 
             <Text className="text-sm text-muted-foreground">
-                Bez internetu odpowiedzi nie zapisują się w postępie ani w
-                historii egzaminów. Twoje błędy i nauka z kategorii wracają
-                razem z połączeniem.
+                Odpowiedzi i wyniki czekają na telefonie i trafią do postępu
+                oraz do historii egzaminów przy pierwszym połączeniu. Twoje
+                błędy i nauka z kategorii wracają razem z siecią.
             </Text>
 
             <Button variant="outline" onPress={onRetry}>

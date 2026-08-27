@@ -6,8 +6,10 @@ import {
     finishOfflineExam,
     syncOfflineExam,
     toExamSession,
+    toUploadBody,
     type OfflineExamSession,
 } from './exam';
+import { enqueue } from './outbox';
 import {
     readCategoryJson,
     removeCategoryFile,
@@ -67,8 +69,16 @@ export function offlineExamEngine(
             }
             return store(finishOfflineExam(stored, now()));
         },
-        // The result is already in the screen's hands; keeping the file would
-        // reopen a finished exam on the next visit instead of the start screen.
-        release: () => removeCategoryFile(code, EXAM_FILE),
+        // A finished attempt leaves the exam file for the outbox, which is the
+        // only thing standing between the learner's work and the history that
+        // never hears about it. Keeping the file instead would reopen a finished
+        // exam on the next visit rather than showing the start screen.
+        release: () => {
+            const stored = load();
+            if (stored && stored.status !== 'in-progress') {
+                enqueue(code, { kind: 'exam', body: toUploadBody(stored) });
+            }
+            removeCategoryFile(code, EXAM_FILE);
+        },
     };
 }
