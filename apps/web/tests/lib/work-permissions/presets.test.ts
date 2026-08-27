@@ -82,6 +82,8 @@ describe('work permission presets', () => {
             'canManageStaffPermissions',
             'canEditSchoolSettings',
             'canTeachLessons',
+            'canSignCompletionCertificate',
+            'canManageSchoolOperations',
         ]) {
             assert.ok(!enabled.has(withheld), withheld);
         }

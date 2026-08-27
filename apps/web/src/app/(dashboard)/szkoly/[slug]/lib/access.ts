@@ -105,6 +105,14 @@ const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
             permissions,
             'canEditSchoolSettings',
         ),
+        canSignCompletionCertificate: hasPermission(
+            permissions,
+            'canSignCompletionCertificate',
+        ),
+        canManageSchoolOperations: hasPermission(
+            permissions,
+            'canManageSchoolOperations',
+        ),
     };
 };
 

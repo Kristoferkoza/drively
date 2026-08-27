@@ -67,6 +67,13 @@ _ACTION_KEYS: dict[str, tuple[str, ...]] = {
     # Two distinct availability management gates, each = its live gate group.
     "manage_own_availability": perms.INSTRUCTOR_AVAILABILITY_MANAGE_PERMISSION_KEYS,
     "manage_school_availability": perms.SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS,
+    # QA-SEC-003: the two statutory / whole-school-operations keys, each its own
+    # irreducible action for the same reason `manage_staff_permissions` is one -
+    # the live gates (completion_certificates.py, course_closure.py,
+    # object_scope.py, weekly_analytics_report.py) check the raw canX key
+    # directly, this entry only keeps the capability model complete.
+    "sign_completion_certificate": ("canSignCompletionCertificate",),
+    "manage_school_operations": ("canManageSchoolOperations",),
 }
 
 CAPABILITY_MODULES = tuple(_MODULE_KEYS.keys())

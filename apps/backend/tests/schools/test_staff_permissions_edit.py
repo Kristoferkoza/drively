@@ -98,6 +98,48 @@ def test_the_change_is_recorded_in_the_membership_audit():
     assert entry.reason
 
 
+def test_the_two_new_statutory_permissions_are_editable_like_any_other():
+    """QA-SEC-003: `canSignCompletionCertificate` and `canManageSchoolOperations`
+    are ordinary work-permission keys, granted and revoked through this same
+    endpoint, the same way as the 34 keys that already existed."""
+    client, school, _, target = _setup()
+
+    response = client.patch(
+        _url(school, target),
+        {
+            "permissions": {
+                **INSTRUCTOR_WORK_PERMISSIONS,
+                "canSignCompletionCertificate": True,
+                "canManageSchoolOperations": True,
+            }
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["permissions"]["canSignCompletionCertificate"] is True
+    assert response.data["permissions"]["canManageSchoolOperations"] is True
+    target.refresh_from_db()
+    assert target.permissions["canSignCompletionCertificate"] is True
+    assert target.permissions["canManageSchoolOperations"] is True
+
+
+def test_nobody_grants_the_new_statutory_permissions_they_do_not_hold():
+    without_operations = {**MANAGER_WORK_PERMISSIONS, "canManageSchoolOperations": False}
+    client, school, _, target = _setup(admin_permissions=without_operations)
+
+    response = client.patch(
+        _url(school, target),
+        {"permissions": MANAGER_WORK_PERMISSIONS},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    assert "Zarządzanie działalnością szkoły" in response.data["detail"]
+    target.refresh_from_db()
+    assert target.permissions == INSTRUCTOR_WORK_PERMISSIONS
+
+
 def test_the_gate_is_the_key_that_used_to_guard_nothing():
     """``canManageStaffPermissions`` now defends a real mutation.
 

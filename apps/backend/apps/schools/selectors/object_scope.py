@@ -20,8 +20,9 @@ implements.
 
 Three levels, from the widest:
 
-* **owner / manager**, the whole school. Running the business is not a
-  branch-local job.
+* **``canManageSchoolOperations``** (QA-SEC-003, an explicit permission, not
+  the derived ``is_owner``/``is_manager`` role badge), the whole school.
+  Running the business is not a branch-local job.
 * **office**, the whole school when ``all_branches``, otherwise the branches
   they are assigned to.
 * **instructor**, their own resources, whatever branch those sit in.
@@ -35,15 +36,22 @@ worse than no helper.
 from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Q
 
-from ..permissions import get_role_attributes
+from ..permissions import get_role_attributes, has_school_permission
 
 
 def has_school_wide_scope(membership) -> bool:
-    """Whether the membership's role reaches the whole school, branches aside."""
+    """Whether the membership's role reaches the whole school, branches aside.
+
+    The whole-school tier reads ``canManageSchoolOperations`` explicitly
+    (QA-SEC-003), not the ``is_owner``/``is_manager`` role badges: those are
+    derived labels that grant nothing on their own, and ``OWNER_WORK_PERMISSIONS``
+    already carries this key so a real owner loses no reach.
+    """
     if membership is None:
         return False
-    attributes = get_role_attributes(membership)
-    return attributes["is_owner"] or attributes["is_manager"] or attributes["is_office"]
+    if has_school_permission(membership, "canManageSchoolOperations"):
+        return True
+    return get_role_attributes(membership)["is_office"]
 
 
 def _assert_field_resolves(queryset, path: str) -> None:
@@ -74,22 +82,23 @@ def instructor_within_branch_scope(membership, instructor) -> bool:
     branch (`build_school_calendar_range` scopes purely by which instructor
     ids it was handed), so the boundary has to be drawn on the instructor
     picked, not on a `branch` column a lesson or slot carries. Same ladder as
-    `visible_to()` otherwise: owner and manager reach everyone; an office
-    member scoped to specific branches (``all_branches=False``) reaches an
-    instructor only when their own branch assignment overlaps
-    (`SchoolStaffMembership.branches`, the same field the branch's "team"
-    page lists staff by, `docs/features/school-settings.md`), or when either
-    side is unrestricted (``all_branches=True`` "reaches everywhere"); anyone
-    else reaches only themselves.
+    `visible_to()` otherwise: ``canManageSchoolOperations`` (QA-SEC-003, an
+    explicit permission, not the derived `is_owner`/`is_manager` role badge)
+    reaches everyone; an office member scoped to specific branches
+    (``all_branches=False``) reaches an instructor only when their own branch
+    assignment overlaps (`SchoolStaffMembership.branches`, the same field the
+    branch's "team" page lists staff by, `docs/features/school-settings.md`),
+    or when either side is unrestricted (``all_branches=True`` "reaches
+    everywhere"); anyone else reaches only themselves.
     """
     if membership is None or instructor is None:
         return False
     if membership.id == instructor.id:
         return True
 
-    attributes = get_role_attributes(membership)
-    if attributes["is_owner"] or attributes["is_manager"]:
+    if has_school_permission(membership, "canManageSchoolOperations"):
         return True
+    attributes = get_role_attributes(membership)
     if not attributes["is_office"]:
         return False
 
@@ -123,7 +132,9 @@ def visible_to(queryset, membership, *, owner_field, branch_field="branch", also
     scope = Q()
     matched = False
 
-    if attributes["is_owner"] or attributes["is_manager"]:
+    # QA-SEC-003: whole-school reach is the explicit permission, not the
+    # `is_owner`/`is_manager` role badges - see `has_school_wide_scope` above.
+    if has_school_permission(membership, "canManageSchoolOperations"):
         return queryset
 
     if attributes["is_office"]:

@@ -34,6 +34,8 @@ export const EMPTY_WORK_PERMISSIONS: WorkPermissions = {
     canManageFinances: false,
     canViewSchoolSettings: false,
     canEditSchoolSettings: false,
+    canSignCompletionCertificate: false,
+    canManageSchoolOperations: false,
 };
 
 export const INSTRUCTOR_WORK_PERMISSIONS: WorkPermissions = {
@@ -113,6 +115,8 @@ export const MANAGER_WORK_PERMISSIONS: WorkPermissions = {
     canManageFinances: true,
     canViewSchoolSettings: true,
     canEditSchoolSettings: true,
+    canSignCompletionCertificate: true,
+    canManageSchoolOperations: true,
 };
 
 // The presets an admin can hand out (ONB-01 grant, UST-01 edit). Keys mirror the

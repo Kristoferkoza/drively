@@ -55,6 +55,11 @@ export const PERMISSION_META = {
     // School configuration
     canViewSchoolSettings: 'Podgląd ustawień szkoły',
     canEditSchoolSettings: 'Ustawienia szkoły',
+
+    // Statutory / whole-school operations (QA-SEC-003)
+    canSignCompletionCertificate:
+        'Podpisywanie zaświadczeń o ukończeniu szkolenia',
+    canManageSchoolOperations: 'Zarządzanie działalnością szkoły',
 } satisfies Record<PermissionKey, string>;
 
 export const getPermissionLabel = (permission: PermissionKey): string => {

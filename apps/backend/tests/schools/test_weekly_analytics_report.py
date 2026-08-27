@@ -10,8 +10,12 @@ import pytest
 from django.core.management import call_command
 from django.utils import timezone
 
-from apps.schools.models import CourseEnrollment
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
+from apps.schools.models import CourseEnrollment, SchoolStaffMembershipStatus
+from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
+    INSTRUCTOR_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
+)
 from apps.schools.services.weekly_analytics_report import (
     notify_school_weekly_reports,
     week_start,
@@ -91,6 +95,50 @@ def test_an_instructor_speaks_for_a_room_and_gets_nothing():
     notify_school_weekly_reports()
 
     assert not _reports_for(instructor.user).exists()
+
+
+def test_a_finance_only_membership_gets_no_report():
+    """QA-SEC-003: ``canManageFinances`` alone used to read as ``is_manager``
+    and receive the weekly report meant for whoever runs the school."""
+    school = create_school("OSK Raport")
+    finance_only = create_membership(
+        create_user("report-finance-only@example.com"),
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canManageFinances": True},
+        position="Księgowa",
+    )
+
+    notify_school_weekly_reports()
+
+    assert not _reports_for(finance_only.user).exists()
+
+
+def test_a_membership_with_only_the_explicit_permission_gets_the_report():
+    school = create_school("OSK Raport")
+    operations_only = create_membership(
+        create_user("report-operations-only@example.com"),
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canManageSchoolOperations": True},
+        position="Kierownik operacyjny",
+    )
+    _enroll(school, "report-operations-student@example.com")
+
+    assert notify_school_weekly_reports() == 1
+    assert _reports_for(operations_only.user).count() == 1
+
+
+def test_a_revoked_managers_permissions_stay_but_the_report_stops():
+    """QA-SEC-003 (F2): revoking a membership does not clear its stored
+    ``permissions`` map, only its ``status``, so the population query has to
+    check both. Without it, a fired manager who still carries
+    ``canManageSchoolOperations`` would keep receiving the school's figures."""
+    school = create_school("OSK Raport")
+    membership = _manager(school, "report-revoked@example.com")
+    membership.status = SchoolStaffMembershipStatus.REVOKED
+    membership.save(update_fields=["status"])
+
+    assert notify_school_weekly_reports() == 0
+    assert not _reports_for(membership.user).exists()
 
 
 def test_a_manager_without_finances_gets_the_report_without_the_money_line():

@@ -157,6 +157,38 @@ def test_a_roleless_membership_and_a_missing_one_reach_nothing(school):
     assert _scoped(school, None) == set()
 
 
+def test_a_finance_only_membership_no_longer_reaches_the_whole_school(school):
+    """QA-SEC-003: ``canManageFinances`` alone used to read as ``is_manager``
+    and reset the branch narrowing for the whole object-scope engine. A
+    finance-only membership is neither office nor instructor, so it now
+    reaches nothing, the same as any other roleless membership."""
+    finance_only = _membership(
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canManageFinances": True},
+        email="scope-finance-only@example.com",
+    )
+    instructor = _membership(school, INSTRUCTOR_WORK_PERMISSIONS, email="scope-i8@example.com")
+    _lesson(school, instructor)
+
+    assert not has_school_wide_scope(finance_only)
+    assert _scoped(school, finance_only) == set()
+
+
+def test_a_membership_with_only_the_explicit_permission_reaches_the_whole_school(school):
+    """The counterpart of the regression above: the explicit permission is
+    sufficient on its own, with no other manager-shaped permission held."""
+    operations_only = _membership(
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canManageSchoolOperations": True},
+        email="scope-operations-only@example.com",
+    )
+    instructor = _membership(school, INSTRUCTOR_WORK_PERMISSIONS, email="scope-i9@example.com")
+    mine = _lesson(school, instructor)
+
+    assert has_school_wide_scope(operations_only)
+    assert _scoped(school, operations_only) == {mine.id}
+
+
 def test_role_is_derived_from_permissions_not_stored(school):
     """There is no role column left to drift.
 
@@ -268,6 +300,45 @@ def test_manager_reaches_every_instructor_branches_aside(school):
     )
 
     assert instructor_within_branch_scope(manager, scoped) is True
+
+
+def test_a_finance_only_membership_no_longer_reaches_every_instructor(school):
+    """QA-SEC-003: the same regression as the object-scope engine's other two
+    functions, in `instructor_within_branch_scope`. `canManageFinances` alone
+    used to read as `is_manager` and reach any instructor's calendar."""
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    finance_only = _membership(
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canManageFinances": True},
+        email="calscope-finance-only@example.com",
+    )
+    scoped = _membership(
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        email="calscope-i10@example.com",
+        all_branches=False,
+        branches=[branch],
+    )
+
+    assert instructor_within_branch_scope(finance_only, scoped) is False
+
+
+def test_a_membership_with_only_the_explicit_permission_reaches_every_instructor(school):
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    operations_only = _membership(
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canManageSchoolOperations": True},
+        email="calscope-operations-only@example.com",
+    )
+    scoped = _membership(
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        email="calscope-i11@example.com",
+        all_branches=False,
+        branches=[branch],
+    )
+
+    assert instructor_within_branch_scope(operations_only, scoped) is True
 
 
 def test_a_plain_instructor_reaches_only_themselves(school):

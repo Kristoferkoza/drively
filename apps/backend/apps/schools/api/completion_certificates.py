@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..models import TrainingCompletionCertificate
-from ..permissions import is_school_manager
+from ..permissions import has_school_permission
 from ..selectors.students import get_school_student_enrollments
 from ..serializers.completion_certificates import (
     CompletionCertificateDocumentSerializer,
@@ -24,12 +24,15 @@ from .memberships import get_school_student_management_membership, get_school_st
 
 
 def _may_issue(membership) -> bool:
-    """Art. 27: the certificate is signed by the school manager.
+    """Art. 27: the certificate is signed by whoever explicitly holds the right
+    to sign it (QA-SEC-003).
 
-    Answered here rather than by the client: the panel names the policy, it does
-    not hold a second copy of it.
+    Not the ``is_manager`` role badge: that label is derived from any one of
+    three unrelated permissions and grants nothing on its own. Answered here
+    rather than by the client: the panel names the policy, it does not hold a
+    second copy of it.
     """
-    return is_school_manager(membership)
+    return has_school_permission(membership, "canSignCompletionCertificate")
 
 
 def _build_state(enrollment, membership):
@@ -62,9 +65,9 @@ class SchoolStudentCompletionCertificateView(APIView):
     """Statutory state of the completion certificate for one enrollment (DOC-07).
 
     ``GET`` is part of reading a student's paperwork. ``POST`` issues, and is
-    reserved for the owner or manager: art. 27 has the school manager sign the
-    certificate, so the front desk seeing the state does not mean the front desk
-    signs it.
+    reserved for whoever explicitly holds ``canSignCompletionCertificate``
+    (QA-SEC-003): art. 27 has the school manager sign the certificate, so the
+    front desk seeing the state does not mean the front desk signs it.
     """
 
     def _get_enrollment(self, membership, enrollment_uuid):

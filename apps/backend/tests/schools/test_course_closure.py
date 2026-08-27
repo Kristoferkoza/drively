@@ -15,7 +15,11 @@ from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
+from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
+    MANAGER_WORK_PERMISSIONS,
+    OFFICE_WORK_PERMISSIONS,
+)
 from apps.users.services.anonymization import anonymize_user
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -208,6 +212,53 @@ def test_a_course_is_closed_only_once():
     assert second.status_code == 400
     enrollment.refresh_from_db()
     assert enrollment.closure_reason == "COMPLETED"
+
+
+def test_a_finance_only_membership_cannot_close_a_course():
+    """QA-SEC-003: ``canManageFinances`` alone used to read as ``is_manager``
+    and close courses through it. ``canManageStudents`` reaches the endpoint's
+    student-management gate; the refusal is about closing specifically."""
+    school = create_school("OSK Zamkniecie Finanse")
+    finance_only = _staff(
+        school,
+        "finance-only",
+        {**EMPTY_WORK_PERMISSIONS, "canManageStudents": True, "canManageFinances": True},
+    )
+    enrollment = _enrollment(school)
+
+    response = _client(finance_only).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "COMPLETED"},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    enrollment.refresh_from_db()
+    assert enrollment.closed_at is None
+
+
+def test_a_membership_with_only_the_explicit_permission_can_close_a_course():
+    school = create_school("OSK Zamkniecie Tylko Operacje")
+    operations_only = _staff(
+        school,
+        "operations-only",
+        {
+            **EMPTY_WORK_PERMISSIONS,
+            "canManageStudents": True,
+            "canManageSchoolOperations": True,
+        },
+    )
+    enrollment = _enrollment(school)
+
+    response = _client(operations_only).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "COMPLETED"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment.refresh_from_db()
+    assert enrollment.closed_at is not None
 
 
 def test_the_front_desk_reads_the_state_but_does_not_close():

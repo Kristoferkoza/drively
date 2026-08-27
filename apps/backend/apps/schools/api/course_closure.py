@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..models import CourseClosureReason
-from ..permissions import is_school_manager
+from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 from ..selectors.students import get_school_student_enrollments
 from ..serializers.course_closure import (
@@ -47,9 +47,10 @@ class SchoolStudentCourseClosureView(APIView):
     """Close a course as completed or interrupted (L26-KUR-03).
 
     Reading the state is part of reading the student's card. Closing is
-    reserved for the owner or manager: it is the moment the training register
-    entry is written and the 14-day clock towards the starosta starts, and it
-    cannot be undone.
+    reserved for whoever explicitly holds ``canManageSchoolOperations``
+    (QA-SEC-003), not for anyone the ``is_manager`` role badge happens to
+    describe: it is the moment the training register entry is written and the
+    14-day clock towards the starosta starts, and it cannot be undone.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):
@@ -61,7 +62,7 @@ class SchoolStudentCourseClosureView(APIView):
 
     def post(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        if not is_school_manager(membership):
+        if not has_school_permission(membership, "canManageSchoolOperations"):
             return Response(
                 {"detail": "Kurs zamyka kierownik szkoły."},
                 status=403,

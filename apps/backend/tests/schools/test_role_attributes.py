@@ -74,6 +74,19 @@ def test_resolve_role_attributes_grants_no_permission_expansion():
     assert attrs == {**_NONE, "is_instructor": True}
 
 
+def test_the_two_statutory_permissions_grant_no_role_attribute():
+    """QA-SEC-003: `canSignCompletionCertificate` and `canManageSchoolOperations`
+    are ordinary permission keys, not part of `_MANAGER_PERMISSION_KEYS`. Holding
+    either (or both) does not make a membership read as manager/owner/office -
+    the role badge and the two new gates are independent by construction."""
+    perms = {
+        **EMPTY_WORK_PERMISSIONS,
+        "canSignCompletionCertificate": True,
+        "canManageSchoolOperations": True,
+    }
+    assert resolve_role_attributes(perms) == _NONE
+
+
 def test_role_attributes_follow_a_membership_permissions():
     """Replaces the expand-phase test that pinned the columns starting empty.
 

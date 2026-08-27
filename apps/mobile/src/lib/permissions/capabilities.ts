@@ -48,7 +48,9 @@ export type CapabilityAction =
     | 'edit_teaching_notes'
     | 'manage_staff_permissions'
     | 'manage_own_availability'
-    | 'manage_school_availability';
+    | 'manage_school_availability'
+    | 'sign_completion_certificate'
+    | 'manage_school_operations';
 
 export type CapabilityName =
     | `${CapabilityModule}:view`

@@ -39,6 +39,8 @@ export const WORK_PERMISSION_KEYS = [
     'canManageFinances',
     'canViewSchoolSettings',
     'canEditSchoolSettings',
+    'canSignCompletionCertificate',
+    'canManageSchoolOperations',
 ] as const;
 
 export type WorkPermissionKey = (typeof WORK_PERMISSION_KEYS)[number];

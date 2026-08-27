@@ -20,6 +20,7 @@ from apps.schools.models import (
     TrainingCompletionCertificateRefusal,
 )
 from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
@@ -212,6 +213,48 @@ def test_the_front_desk_reads_the_state_but_does_not_sign():
     assert state.data["eligible"] is True
     assert issue.status_code == 403
     assert not TrainingCompletionCertificate.objects.exists()
+
+
+def test_a_finance_only_membership_cannot_issue_a_certificate():
+    """QA-SEC-003: the ``is_manager`` badge used to derive from any one of three
+    unrelated permissions, so a colleague holding only ``canManageFinances``
+    could sign the statutory certificate. It no longer can.
+
+    ``canManageStudents`` is granted alongside it so the request reaches
+    ``_may_issue`` at all, otherwise it would be refused earlier by the
+    student-management capability gate the endpoint also enforces.
+    """
+    school = create_school("OSK Finanse Bez Zaswiadczenia")
+    enrollment = _enrollment(school)
+    finance_only = {
+        **EMPTY_WORK_PERMISSIONS,
+        "canManageStudents": True,
+        "canManageFinances": True,
+    }
+    client = _staff_client(school, finance_only, "finance-only")
+
+    response = _issue(client, school, enrollment)
+
+    assert response.status_code == 403
+    assert not TrainingCompletionCertificate.objects.exists()
+
+
+def test_a_membership_with_only_the_explicit_permission_can_issue_a_certificate():
+    """The counterpart of the regression above: the explicit key is sufficient
+    on its own, no other manager-shaped permission is required."""
+    school = create_school("OSK Tylko Podpis")
+    enrollment = _enrollment(school)
+    signer_only = {
+        **EMPTY_WORK_PERMISSIONS,
+        "canManageStudents": True,
+        "canSignCompletionCertificate": True,
+    }
+    client = _staff_client(school, signer_only, "signer-only")
+
+    response = _issue(client, school, enrollment)
+
+    assert response.status_code == 201
+    assert TrainingCompletionCertificate.objects.filter(enrollment=enrollment).exists()
 
 
 def test_an_instructor_cannot_reach_another_instructors_student():

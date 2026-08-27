@@ -75,6 +75,28 @@ The UI renders `roleLabel` verbatim; it is **not** re-derived on the client (the
 The backend stays authoritative for the label, so the parity guarantee lives in
 `tests/schools/test_membership_authorization_serializer.py`.
 
+**`isManager` (and the other `is_*` role attributes) are a display label, never
+an authorization gate (QA-SEC-003).** `is_manager` is derived as "any one of
+`canManageStaff`, `canManageFinances`, `canEditSchoolSettings`", so a membership
+holding only one of those three unrelated permissions reads as "Manager" without
+being granted anything extra. The actions that used to check this label -
+signing the statutory training completion certificate (art. 27), closing a
+course, reaching the whole school in the object-scope engine, and receiving the
+weekly school report - now check two explicit permissions instead:
+
+- `canSignCompletionCertificate` - signing the completion certificate only.
+- `canManageSchoolOperations` - the other three, treated as one concept ("this
+  person runs the school's business"). Holding it overrides branch narrowing
+  everywhere the object-scope engine applies (`apps/schools/selectors/object_scope.py`):
+  a staff member scoped to one branch who is granted this key reaches every
+  branch's rows, not just their own, the same way it worked before this key
+  existed. Grant it deliberately, not as a stand-in for "sees more lessons".
+
+Both are ordinary `canX` keys: granted through the same permission editor as
+every other one, present in `OWNER_WORK_PERMISSIONS` by default, absent from
+`OFFICE_WORK_PERMISSIONS` and `INSTRUCTOR_WORK_PERMISSIONS`. A gate reading one
+of these two names never falls back to `is_owner`/`is_manager`.
+
 These fields are emitted only on the **session** endpoints, not on the staff
 roster (`.../staff/`). The roster and the permission editor still read the raw
 `permissions` dict, there the keys *are* the subject of the screen.

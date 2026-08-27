@@ -18,10 +18,11 @@ reader with `finances:view`, and it is decided per recipient rather than per
 school - the manager who may not read finances gets the same report without
 that line, not a different report.
 
-**Who speaks for the school is not re-decided here.** `is_school_manager` is the
-gate the rest of the product already uses for "this membership speaks for the
-school rather than for a room", and a gate written twice is a gate that gets
-widened once.
+**Who speaks for the school is not re-decided here.** `canManageSchoolOperations`
+is the same explicit permission the completion-certificate, course-closure and
+object-scope gates check (QA-SEC-003), not the derived `is_manager` role badge:
+a gate written twice is a gate that gets widened once, and a label is not a
+gate at all.
 """
 
 from datetime import timedelta
@@ -39,8 +40,14 @@ from apps.users.models.notifications import (
 from apps.users.services.notifications import create_user_notification
 
 from ..capabilities import has_capability
-from ..models import CourseEnrollment, DrivingLesson, DrivingLessonStatus, SchoolStaffMembership
-from ..permissions import is_school_manager
+from ..models import (
+    CourseEnrollment,
+    DrivingLesson,
+    DrivingLessonStatus,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
+)
+from ..permissions import has_school_permission
 
 REPORT_TITLE = "Tygodniowy raport szkoły"
 REPORT_ACTION_LABEL = "Otwórz analitykę"
@@ -127,15 +134,22 @@ def notify_school_weekly_reports(*, now=None) -> int:
     since = week_start(now)
     until = since + timedelta(days=7)
 
+    # QA-SEC-003: a revoked or suspended membership keeps its stored
+    # `permissions` map (only `status` changes), so without this filter a
+    # fired manager who still carries `canManageSchoolOperations` would keep
+    # receiving the school's weekly figures.
     memberships = (
-        SchoolStaffMembership.objects.filter(school__is_active=True)
+        SchoolStaffMembership.objects.filter(
+            school__is_active=True,
+            status=SchoolStaffMembershipStatus.ACTIVE,
+        )
         .select_related("school", "user")
         .order_by("school_id", "id")
     )
 
     sent = 0
     for membership in memberships.iterator():
-        if not is_school_manager(membership):
+        if not has_school_permission(membership, "canManageSchoolOperations"):
             continue
         if has_report_for_week(user=membership.user, since=since):
             continue

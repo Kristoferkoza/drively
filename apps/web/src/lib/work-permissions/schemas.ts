@@ -51,6 +51,11 @@ export const workPermissionsSchema = z.object({
     // School configuration
     canViewSchoolSettings: z.boolean(), // Allows access to school configuration and organizational settings.
     canEditSchoolSettings: z.boolean(), // Allows changing school settings, policies, and key configuration values.
+
+    // Statutory / whole-school operations (QA-SEC-003), separate from the
+    // `isManager` role badge: neither grants anything on its own.
+    canSignCompletionCertificate: z.boolean(), // Allows signing the statutory training completion certificate (art. 27).
+    canManageSchoolOperations: z.boolean(), // Allows closing a course, reaching the whole school in the object-scope engine, and receiving the weekly school report.
 });
 
 export type WorkPermissions = z.infer<typeof workPermissionsSchema>;

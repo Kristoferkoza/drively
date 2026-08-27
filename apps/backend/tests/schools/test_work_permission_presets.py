@@ -71,6 +71,8 @@ def test_office_preset_stops_at_the_money_and_at_staff_administration():
         "canManageStaffPermissions",
         "canEditSchoolSettings",
         "canTeachLessons",
+        "canSignCompletionCertificate",
+        "canManageSchoolOperations",
     ):
         assert OFFICE_WORK_PERMISSIONS[withheld] is False, withheld
 
