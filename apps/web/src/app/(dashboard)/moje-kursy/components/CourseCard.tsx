@@ -8,7 +8,6 @@ import {
     CreditCard,
     MessageSquare,
     Phone,
-    Shield,
     User,
 } from 'lucide-react';
 
@@ -28,7 +27,11 @@ import { isActiveCourseStatus } from '@/lib/status/courses';
 import { getPaymentStatusLabel } from '@/lib/status/payments';
 
 import type { MyCourse } from '../lib/schemas';
-import { formatCourseTitle, formatLessonLabel } from '../lib/utils';
+import {
+    formatCourseTitle,
+    formatLessonLabel,
+    getCombinedTheoryProgress,
+} from '../lib/utils';
 import { CourseClosureNote } from './CourseClosureNote';
 import { CourseInfoStat } from './CourseInfoStat';
 import { CoursePracticeProgressRow } from './CoursePracticeProgressRow';
@@ -171,16 +174,17 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                     />
                 </div>
 
-                <div className="grid gap-3 border-t pt-4 md:grid-cols-3">
+                <div className="grid gap-3 border-t pt-4 md:grid-cols-2">
                     <CourseProgressRow
                         icon={BookOpen}
                         label="Teoria"
-                        progress={course.progress.theory}
-                    />
-                    <CourseProgressRow
-                        icon={Shield}
-                        label="Pierwsza pomoc"
-                        progress={course.progress.firstAid}
+                        progress={getCombinedTheoryProgress(
+                            course.progress.theory,
+                            course.progress.firstAid,
+                        )}
+                        // QA-WEB-086: first aid is a legal subset of theory
+                        // hours, not a separate block next to it.
+                        caption={`w tym pierwsza pomoc: ${course.progress.firstAid.done}/${course.progress.firstAid.required} h`}
                     />
                     <CoursePracticeProgressRow
                         progress={course.progress.practice}

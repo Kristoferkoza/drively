@@ -265,6 +265,7 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
                 category={course.category}
                 selectedVariant={selectedVariant}
                 theoryHours={selectedTheoryHours}
+                firstAidHours={course.firstAidHours}
                 practiceHours={selectedPracticeHours}
                 price={selectedBasePrice}
                 seatsLeft={course.seatsLeft}

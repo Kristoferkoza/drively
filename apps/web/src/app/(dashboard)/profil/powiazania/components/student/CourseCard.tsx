@@ -1,19 +1,14 @@
 'use client';
 
-import {
-    BookOpen,
-    Calendar,
-    Car,
-    Clock,
-    Phone,
-    Shield,
-    User,
-} from 'lucide-react';
+import { BookOpen, Calendar, Car, Clock, Phone, User } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
-import { toLessonDateTime } from '@/app/(dashboard)/moje-kursy/lib/utils';
+import {
+    getCombinedTheoryProgress,
+    toLessonDateTime,
+} from '@/app/(dashboard)/moje-kursy/lib/utils';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import {
     getCourseStatusLabel,
@@ -44,6 +39,13 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
     const title = courseLabel
         ? `Kat. ${category} - ${courseLabel}`
         : `Kat. ${category}`;
+
+    // QA-WEB-086: first aid is a legal subset of theory hours, not a separate
+    // block next to it.
+    const theoryProgress = getCombinedTheoryProgress(
+        progress.theory,
+        progress.firstAid,
+    );
 
     return (
         <Card variant={isActive ? 'summary' : 'default'}>
@@ -109,15 +111,10 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                 <div className="space-y-3 pt-1">
                     <ProgressRow
                         label="Teoria"
-                        done={progress.theory.done}
-                        required={progress.theory.required}
+                        done={theoryProgress.done}
+                        required={theoryProgress.required}
                         icon={BookOpen}
-                    />
-                    <ProgressRow
-                        label="Pierwsza pomoc"
-                        done={progress.firstAid.done}
-                        required={progress.firstAid.required}
-                        icon={Shield}
+                        caption={`w tym pierwsza pomoc: ${progress.firstAid.done}/${progress.firstAid.required} h`}
                     />
                     <ProgressRow
                         label="Praktyka"

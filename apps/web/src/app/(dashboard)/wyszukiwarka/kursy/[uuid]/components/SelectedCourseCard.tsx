@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { formatTheoryHoursWithFirstAid } from '@/lib/course-first-aid-hours';
 import { describeSeatsLeft } from '@/lib/course-seats';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
@@ -12,6 +13,7 @@ export const SelectedCourseCard = ({
     category,
     selectedVariant,
     theoryHours,
+    firstAidHours,
     practiceHours,
     price,
     seatsLeft,
@@ -20,6 +22,7 @@ export const SelectedCourseCard = ({
     category: LicenseCategoryCode;
     selectedVariant: CourseVariant | null;
     theoryHours: number;
+    firstAidHours: number;
     practiceHours: number;
     price: number;
     seatsLeft: number | null;
@@ -46,7 +49,11 @@ export const SelectedCourseCard = ({
                         </div>
                     )}
                     <p className="text-muted-foreground text-sm">
-                        {theoryHours}h teorii + {practiceHours}h praktyki
+                        {formatTheoryHoursWithFirstAid(
+                            theoryHours,
+                            firstAidHours,
+                        )}{' '}
+                        + {practiceHours}h praktyki
                     </p>
                     {describeSeatsLeft(seatsLeft) && (
                         <p

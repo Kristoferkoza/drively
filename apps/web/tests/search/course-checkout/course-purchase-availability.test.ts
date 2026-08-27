@@ -13,6 +13,7 @@ const course = (overrides: Partial<SchoolCourse> = {}): SchoolCourse => ({
     name: 'Kurs kat. B',
     category: 'B',
     theoryHours: 30,
+    firstAidHours: 4,
     practiceHours: 30,
     price: 3900,
     schoolUuid: '22222222-2222-4222-8222-222222222222',

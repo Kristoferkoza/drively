@@ -55,9 +55,11 @@ def test_user_connections_include_courses_and_staff_affiliations():
         last_lesson_at=timezone.now() - timedelta(days=1),
         next_lesson_at=next_lesson_at,
         theory_done=10,
-        theory_required=30,
+        # QA-WEB-086: cat. B's 30h theory total is 26h of lectures + 4h of
+        # first aid (§ 9 ust. 1 pkt 1), not 30h plus a separate 6h block.
+        theory_required=26,
         first_aid_done=2,
-        first_aid_required=6,
+        first_aid_required=4,
         practice_done=5,
         practice_required=30,
     )

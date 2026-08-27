@@ -130,7 +130,12 @@ class CourseEnrollment(models.Model):
     theory_done = models.PositiveSmallIntegerField(default=0)
     theory_required = models.PositiveSmallIntegerField(default=30)
     first_aid_done = models.PositiveSmallIntegerField(default=0)
-    first_aid_required = models.PositiveSmallIntegerField(default=6)
+    # QA-WEB-086: 6 matched no category's legal minimum
+    # (apps.licensing.services.FIRST_AID_REQUIRED_HOURS_BY_CATEGORY tops out at
+    # 4h). The checkout always sets this explicitly from the enrolled category,
+    # so the default only covers a row created outside that path; 0 claims no
+    # obligation instead of asserting a wrong one.
+    first_aid_required = models.PositiveSmallIntegerField(default=0)
     practice_done = models.DecimalField(
         max_digits=5,
         decimal_places=2,

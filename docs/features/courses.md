@@ -9,7 +9,11 @@ panelu i obsluguje kursantow w zakladce **Kursanci**.
 ## Czym jest kurs i jego warianty
 
 Szkola publikuje oferte kursu dla danej kategorii - z nazwa, cena bazowa oraz
-liczba godzin teorii i praktyki. W obrebie jednej oferty kurs moze miec kilka
+liczba godzin teorii i praktyki. Liczba godzin teorii to godziny wykladow razem
+z godzinami pierwszej pomocy - dla kat. B to 26 h wykladow + 4 h pierwszej
+pomocy = 30 h razem, zgodnie z § 9 ust. 1 pkt 1 rozporzadzenia szkoleniowego
+(Dz.U. 2018 poz. 1885); pierwsza pomoc nigdy nie jest doliczana osobno ani
+przed, ani po zaplacie. W obrebie jednej oferty kurs moze miec kilka
 **wariantow**, czyli sposobow realizacji tego samego kursu bazowego. Przyklady
 wariantow:
 
@@ -109,6 +113,18 @@ Zaplanowane jazdy z góry rezerwują godziny, więc nie da się zaplanować wię
 jazd, niż przewiduje kurs; godzina liczy się ostatecznie dopiero po
 zakończonej jeździe, a odwołanie zwalnia rezerwację. Obok postępu kursant
 widzi też swoje dokumenty, egzaminy i listę gotowości.
+
+Pasek **teorii** pokazuje jedną liczbę godzin, zgodną z tą z oferty (np. 30 h
+dla kat. B) - pierwsza pomoc jest w nim policzona jako podkategoria, z
+podpisem „w tym pierwsza pomoc: X/Y h", a nie osobnym, trzecim paskiem obok
+teorii i praktyki. Prawnie jest to bowiem część tych samych godzin teorii
+(§ 9 ust. 1 pkt 1 rozporządzenia szkoleniowego, Dz.U. 2018 poz. 1885; pełna
+tabela w `docs/research/2026-08-14-egzamin-teoretyczny-pl.md` §4.1), więc
+liczenie jej osobno zawyżałoby sumę godzin kursu ponad to, co kursant widział
+przed zapłatą. Liczba wymaganych godzin pierwszej pomocy zależy od kategorii:
+1 h dla AM, 4 h dla A1/A2/A/B1/B/T oraz pozwolenia tramwajowego, 0 h dla
+C1/C/D1/D (uznane z kat. B, § 5 ust. 4) i 0 h dla kategorii z przyczepą (B+E,
+C1+E, C+E, D1+E, D+E), bo te w ogóle nie mają ustawowego minimum teorii.
 
 ## „Co teraz?" w aplikacji mobilnej
 

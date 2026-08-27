@@ -1,5 +1,6 @@
 import { SegmentedProgressLegend } from '@/components/SegmentedProgress';
 
+import { getCombinedTheoryProgress } from '@/app/(dashboard)/moje-kursy/lib/utils';
 import { formatPracticeHours } from '@/lib/formatters/number';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
@@ -39,18 +40,27 @@ export const StudentCourseProgressCard = ({
     balance,
 }: StudentCourseProgressCardProps) => {
     const footnotes = getFootnotes(balance);
+    // QA-WEB-086: first aid is a legal subset of theory hours, not a separate
+    // block next to it.
+    const theoryProgress = getCombinedTheoryProgress(
+        progress.theory,
+        progress.firstAid,
+    );
 
     return (
         <div className="bg-card space-y-3 rounded-lg border p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h2 className="font-heading text-sm font-bold">Postęp kursu</h2>
-                {/* One key for all three bars: the squares mean the same thing in
-                each of them, and repeating it under every bar was three times
-                the ink for one piece of information. */}
+                {/* One key for both bars: the squares mean the same thing in
+                each of them, and repeating it under every bar was twice the
+                ink for one piece of information. */}
                 <SegmentedProgressLegend />
             </div>
-            <ProgressSummary label="Teoria" value={progress.theory} />
-            <ProgressSummary label="Pierwsza pomoc" value={progress.firstAid} />
+            <ProgressSummary
+                label="Teoria"
+                value={theoryProgress}
+                note={`w tym pierwsza pomoc: ${progress.firstAid.done}/${progress.firstAid.required} h`}
+            />
             <ProgressSummary label="Praktyka" value={progress.practice} />
 
             {/* The squares only ever count the hours the course requires, so a

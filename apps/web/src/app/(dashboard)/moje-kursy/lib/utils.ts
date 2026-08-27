@@ -4,7 +4,7 @@ import type { DrivingLesson } from '@/lib/lesson/schemas';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 
 import { COURSE_STATUS_ORDER } from './constants';
-import type { MyCourse, PracticeProgress } from './schemas';
+import type { MyCourse, PracticeProgress, ProgressPart } from './schemas';
 
 export const sortMyCourses = (courses: MyCourse[]): MyCourse[] =>
     [...courses].sort((a, b) => {
@@ -70,6 +70,20 @@ export const formatLessonLabel = (lesson: DrivingLesson | null): string => {
 
     return `${formatDateTime(toLessonDateTime(lesson, lesson.startTime))} · ${lesson.instructorName}`;
 };
+
+/**
+ * First aid hours are a legal subset of the theory total (§ 9 ust. 1 pkt 1 of
+ * the training-hours regulation), not a block added on top of it, so the
+ * course card shows one "Teoria" bar covering both instead of a third,
+ * sibling block (QA-WEB-086).
+ */
+export const getCombinedTheoryProgress = (
+    theory: ProgressPart,
+    firstAid: ProgressPart,
+): ProgressPart => ({
+    done: theory.done + firstAid.done,
+    required: theory.required + firstAid.required,
+});
 
 export interface PracticeProgressSegments {
     used: number;

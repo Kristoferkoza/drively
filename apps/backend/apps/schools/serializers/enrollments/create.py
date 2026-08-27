@@ -3,7 +3,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from apps.common.db_scope import public_scope, set_current_user
-from apps.licensing.services import build_eligibility
+from apps.licensing.services import build_eligibility, get_first_aid_required_hours
 from apps.payments.checkouts import (
     create_course_enrollment_checkout,
     normalize_payment_scenario,
@@ -413,6 +413,15 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
 
             payment_failed = payment.status == CoursePaymentStatus.FAILED
             if not payment_failed:
+                # QA-WEB-086: the advertised theory total (e.g. 30h for cat. B)
+                # already includes first aid in the regulation's own accounting
+                # (§ 9 ust. 1 pkt 1: 26h of lectures + 4h of first aid), so first
+                # aid hours are carved out of the offer's theory total rather
+                # than added on top of it. That keeps
+                # theory_required + first_aid_required equal to the number the
+                # buyer actually saw before paying.
+                total_theory_hours = variant.theory_hours if variant else offer.theory_hours
+                first_aid_required = get_first_aid_required_hours(offer.category.code)
                 enrollment = CourseEnrollment.objects.create(
                     user=request.user,
                     school=offer.school,
@@ -434,7 +443,8 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     theory_price_delta=selected_theory_option["priceDelta"],
                     total_price=total_price,
                     started_at=timezone.localdate(),
-                    theory_required=variant.theory_hours if variant else offer.theory_hours,
+                    theory_required=max(total_theory_hours - first_aid_required, 0),
+                    first_aid_required=first_aid_required,
                     practice_required=(variant.practice_hours if variant else offer.practice_hours),
                 )
                 payment.enrollment = enrollment

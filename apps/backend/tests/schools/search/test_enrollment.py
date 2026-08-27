@@ -249,6 +249,9 @@ def test_course_offer_enrollment_forces_no_theory_for_practice_only_variant(
     enrollment = CourseEnrollment.objects.get(user=user)
     assert enrollment.theory_mode == CourseTheoryMode.NONE
     assert enrollment.theory_required == 0
+    # QA-WEB-086: B+E has no statutory theory minimum at all (§ 9 ust. 1 pkt 1
+    # omits the trailer categories), so there is no first aid figure to claim.
+    assert enrollment.first_aid_required == 0
 
 
 def test_course_offer_enrollment_allows_more_than_one_active_course(django_user_model):
@@ -457,7 +460,10 @@ def test_course_offer_enrollment_uses_selected_course_variant(django_user_model)
     assert enrollment.course_variant == variant
     assert enrollment.course_label == "Kurs B · Kurs B ekspresowy"
     assert enrollment.total_price == 5300
-    assert enrollment.theory_required == 30
+    # QA-WEB-086: the variant's 30h theory total is 26h of lectures plus 4h of
+    # first aid (§ 9 ust. 1 pkt 1), not 30h plus a separate first aid block.
+    assert enrollment.theory_required == 26
+    assert enrollment.first_aid_required == 4
     assert enrollment.practice_required == 30
     assert response.data["totalPrice"] == 5300
     assert response.data["enrollment"]["courseVariantUuid"] == str(variant.uuid)
@@ -867,3 +873,64 @@ def test_course_offer_enrollment_records_the_early_service_start_consent(
     assert "dostępu cyfrowego" not in service_start_consent.statement
     assert service_start_consent.ip_address == "203.0.113.10"
     assert service_start_consent.user_agent == "pytest-agent/1.0"
+
+
+@pytest.mark.parametrize(
+    (
+        "category_code",
+        "offer_theory_hours",
+        "expected_first_aid_required",
+        "expected_theory_required",
+    ),
+    [
+        # § 9 ust. 1 pkt 1 of the training-hours regulation (Dz.U. 2018 poz.
+        # 1885), folded into apps.licensing.services.FIRST_AID_REQUIRED_HOURS_BY_CATEGORY
+        # (docs/research/2026-08-14-egzamin-teoretyczny-pl.md §4.1):
+        ("B", 30, 4, 26),  # 26h of lectures + 4h of first aid = 30h total
+        ("AM", 6, 1, 5),  # 5h of lectures + 1h of first aid (Dz.U. 2016 poz. 1584 lit. e)
+        ("C", 20, 0, 20),  # recognised from cat. B (§ 5 ust. 4), no hours of its own
+    ],
+)
+def test_course_offer_enrollment_sets_first_aid_hours_by_category(
+    django_user_model,
+    category_code,
+    offer_theory_hours,
+    expected_first_aid_required,
+    expected_theory_required,
+):
+    user = create_user(
+        email=f"pierwsza-pomoc-{category_code.lower()}@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(1995, 1, 1).date(),
+    )
+    category = LicenseCategory.objects.get(code=category_code)
+    school = _selling_school(
+        name=f"OSK Pierwsza Pomoc {category_code}",
+        city="Warszawa",
+    )
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=category,
+        base_price=3000,
+        theory_hours=offer_theory_hours,
+        practice_hours=20,
+    )
+
+    client = authenticated_client(user)
+    response = client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+            "acceptedServiceStart": True,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment = CourseEnrollment.objects.get(user=user)
+    # Carving first aid out of the offer's advertised theory total keeps the
+    # sum equal to what the buyer saw before paying (QA-WEB-086).
+    assert enrollment.first_aid_required == expected_first_aid_required
+    assert enrollment.theory_required == expected_theory_required
+    assert enrollment.theory_required + enrollment.first_aid_required == offer_theory_hours

@@ -5,6 +5,7 @@ from typing import Any
 
 from django.utils import timezone
 
+from apps.licensing.services import get_first_aid_required_hours
 from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
@@ -55,6 +56,11 @@ def upsert_practical_exam_attempts(
     for index, status in enumerate(statuses, start=1):
         offer = active_offers[(index - 1) % len(active_offers)]
         user = upsert_seed_exam_user(school_data, index)
+        # QA-WEB-086: first aid is carved out of the offer's theory total
+        # rather than added on top of it, the same split the real checkout
+        # applies (apps.schools.serializers.enrollments.create).
+        first_aid_required = get_first_aid_required_hours(offer.category.code)
+        theory_required = max(offer.theory_hours - first_aid_required, 0)
         enrollment, _ = CourseEnrollment.objects.update_or_create(
             user=user,
             school=school,
@@ -75,10 +81,10 @@ def upsert_practical_exam_attempts(
                 "last_lesson_at": timezone.make_aware(timezone.datetime(2026, 1, 1, 12, 0))
                 + timedelta(days=index),
                 "next_lesson_at": None,
-                "theory_done": 30,
-                "theory_required": 30,
-                "first_aid_done": 6,
-                "first_aid_required": 6,
+                "theory_done": theory_required,
+                "theory_required": theory_required,
+                "first_aid_done": first_aid_required,
+                "first_aid_required": first_aid_required,
                 "practice_done": 30,
                 "practice_required": 30,
             },

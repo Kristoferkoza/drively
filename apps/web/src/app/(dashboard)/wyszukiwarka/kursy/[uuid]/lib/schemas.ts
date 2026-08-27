@@ -37,6 +37,10 @@ const schoolCourseSchema = z.object({
     category: licenseCategoryCodeSchema,
     theoryHours: z.int(),
     practiceHours: z.int(),
+    // QA-WEB-086. The legal first aid minimum already folded into theoryHours
+    // (e.g. 4 of the 30 hours advertised for cat. B), so the offer and
+    // checkout screens can name the breakdown before the buyer pays.
+    firstAidHours: z.int(),
     price: z.int(),
     schoolUuid: z.uuid(),
     variants: z.array(courseVariantSchema).optional().default([]),

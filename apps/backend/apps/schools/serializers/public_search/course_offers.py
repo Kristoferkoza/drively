@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.licensing.services import get_first_aid_required_hours
 from apps.payments.seller_accounts import school_can_accept_payments
 
 from ...models import SchoolCourseOffer, SchoolServicePurchaseContext
@@ -17,6 +18,11 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
     category = serializers.CharField(source="category.code")
     theoryHours = serializers.IntegerField(source="theory_hours")
     practiceHours = serializers.IntegerField(source="practice_hours")
+    # QA-WEB-086. The legal first aid minimum baked into theoryHours (e.g. 4 of
+    # the 30 hours advertised for cat. B), so a buyer can see the breakdown
+    # before paying instead of meeting it for the first time on a post-purchase
+    # progress bar.
+    firstAidHours = serializers.SerializerMethodField()
     price = serializers.IntegerField(source="base_price")
     schoolUuid = serializers.UUIDField(source="school.uuid")
     serviceAddons = serializers.SerializerMethodField()
@@ -42,6 +48,7 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
             "category",
             "theoryHours",
             "practiceHours",
+            "firstAidHours",
             "price",
             "schoolUuid",
             "variants",
@@ -55,6 +62,9 @@ class PublicCourseOfferDetailSerializer(serializers.ModelSerializer):
 
     def get_seatsLeft(self, offer):
         return get_seats_left(offer)
+
+    def get_firstAidHours(self, offer):
+        return get_first_aid_required_hours(offer.category.code)
 
     def get_schoolAcceptsPayments(self, offer):
         return school_can_accept_payments(offer.school)

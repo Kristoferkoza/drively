@@ -58,9 +58,11 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
         instructor_phone="+48 111 222 333",
         started_at=date(2026, 1, 10),
         theory_done=12,
-        theory_required=30,
+        # QA-WEB-086: cat. B's 30h theory total is 26h of lectures + 4h of
+        # first aid (§ 9 ust. 1 pkt 1), not 30h plus a separate 6h block.
+        theory_required=26,
         first_aid_done=3,
-        first_aid_required=6,
+        first_aid_required=4,
         practice_done=8,
         practice_required=30,
         total_price=320000,

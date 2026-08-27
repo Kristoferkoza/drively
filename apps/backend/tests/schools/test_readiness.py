@@ -41,10 +41,12 @@ def test_my_course_readiness_marks_missing_documents_and_lessons():
         course_label="Standardowy",
         status="ACTIVE",
         started_at=date(2026, 1, 10),
-        theory_done=30,
-        theory_required=30,
-        first_aid_done=6,
-        first_aid_required=6,
+        # QA-WEB-086: cat. B's 30h theory total is 26h of lectures + 4h of
+        # first aid (§ 9 ust. 1 pkt 1), not 30h plus a separate 6h block.
+        theory_done=26,
+        theory_required=26,
+        first_aid_done=4,
+        first_aid_required=4,
         practice_done=12,
         practice_required=30,
     )
@@ -139,8 +141,8 @@ def test_a_full_attendance_register_completes_theory_even_when_the_dead_counter_
         started_at=date(2026, 1, 10),
         theory_done=0,
         theory_required=2,
-        first_aid_done=6,
-        first_aid_required=6,
+        first_aid_done=4,
+        first_aid_required=4,
         practice_done=30,
         practice_required=30,
     )
@@ -202,10 +204,12 @@ def test_staff_can_update_course_readiness_and_documents():
         course_label="Standardowy",
         status="ACTIVE",
         started_at=date(2026, 1, 10),
-        theory_done=30,
-        theory_required=30,
-        first_aid_done=6,
-        first_aid_required=6,
+        # QA-WEB-086: cat. B's 30h theory total is 26h of lectures + 4h of
+        # first aid (§ 9 ust. 1 pkt 1), not 30h plus a separate 6h block.
+        theory_done=26,
+        theory_required=26,
+        first_aid_done=4,
+        first_aid_required=4,
         practice_done=30,
         practice_required=30,
     )

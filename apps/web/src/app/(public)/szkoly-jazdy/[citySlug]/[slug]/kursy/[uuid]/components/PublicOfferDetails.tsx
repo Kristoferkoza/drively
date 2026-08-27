@@ -19,7 +19,11 @@ export const PublicOfferDetails = ({ offer }: PublicOfferDetailsProps) => (
             <CardContent className="space-y-3">
                 <div className="flex flex-wrap gap-2">
                     <Badge showIcon={false}>kat. {offer.category}</Badge>
-                    <Badge showIcon={false}>{offer.theoryHours} h teorii</Badge>
+                    <Badge showIcon={false}>
+                        {offer.theoryHours} h teorii
+                        {offer.firstAidHours > 0 &&
+                            ` (w tym ${offer.firstAidHours} h pierwszej pomocy)`}
+                    </Badge>
                     <Badge showIcon={false}>
                         {offer.practiceHours} h praktyki
                     </Badge>

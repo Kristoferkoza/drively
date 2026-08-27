@@ -13,12 +13,19 @@ interface ProgressSummaryProps {
      * squares in a 140 px cell turn into a blob instead of a number.
      */
     variant?: 'segments' | 'bar';
+    /**
+     * Breakdown note shown under the bar (QA-WEB-086: the theory row uses this
+     * to name the first aid hours already counted inside `value`, without
+     * giving them a second, sibling bar).
+     */
+    note?: string;
 }
 
 export const ProgressSummary = ({
     label,
     value,
     variant = 'segments',
+    note,
 }: ProgressSummaryProps) => {
     const percentage = getProgressPercentage(value);
 
@@ -41,6 +48,11 @@ export const ProgressSummary = ({
                     value={percentage}
                     aria-label={`${label}: ${value.done} z ${value.required} godzin`}
                 />
+            )}
+            {note && (
+                <p className="text-muted-foreground text-[11px] leading-tight">
+                    {note}
+                </p>
             )}
         </div>
     );

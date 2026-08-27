@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from apps.licensing.services import get_first_aid_required_hours
 from apps.schools.models import (
     CourseClosureReason,
     CourseEnrollment,
@@ -54,6 +55,18 @@ def create_enrollment(
     if total_price is None:
         total_price = build_total_price(offer, variant, selected_service_addons)
 
+    total_theory_hours = (
+        variant.theory_hours
+        if variant is not None and variant.theory_hours is not None
+        else offer.theory_hours or 30
+    )
+    # QA-WEB-086: first aid is a legal subset of the theory total, not an
+    # addition to it, so it is carved out here the same way the real checkout
+    # does (apps.schools.serializers.enrollments.create).
+    first_aid_required = defaults.pop("first_aid_required", None)
+    if first_aid_required is None:
+        first_aid_required = get_first_aid_required_hours(category)
+
     enrollment, _ = CourseEnrollment.objects.update_or_create(
         user=user,
         school=school,
@@ -64,11 +77,8 @@ def create_enrollment(
             "course_label": course_label,
             "selected_service_addons": selected_service_addons,
             "total_price": total_price,
-            "theory_required": (
-                variant.theory_hours
-                if variant is not None and variant.theory_hours is not None
-                else offer.theory_hours or 30
-            ),
+            "theory_required": max(total_theory_hours - first_aid_required, 0),
+            "first_aid_required": first_aid_required,
             "practice_required": (
                 variant.practice_hours
                 if variant is not None and variant.practice_hours is not None
@@ -119,8 +129,7 @@ def create_demo_enrollments(
         last_lesson_at=demo_datetime_at(now, days_offset=-2, hour=16),
         next_lesson_at=demo_datetime_at(now, days_offset=3, hour=16, minute=30),
         theory_done=24,
-        first_aid_done=6,
-        first_aid_required=6,
+        first_aid_done=4,
         practice_done=12,
     )
     student_a_enrollment = create_enrollment(
@@ -137,11 +146,14 @@ def create_demo_enrollments(
         started_at=(now - timedelta(days=365)).date(),
         last_lesson_at=demo_datetime_at(now, days_offset=-70, hour=9),
         next_lesson_at=None,
+        # QA-WEB-086: the lecture hours exclude the 4h of first aid carved out
+        # of this offer's theory total by `create_enrollment` below, so "fully
+        # done" for this closed course means matching that reduced number too.
         theory_done=(
             standard_a_variant.theory_hours if standard_a_variant else a_offer.theory_hours or 30
-        ),
-        first_aid_done=6,
-        first_aid_required=6,
+        )
+        - get_first_aid_required_hours("A"),
+        first_aid_done=4,
         practice_done=(
             standard_a_variant.practice_hours
             if standard_a_variant
@@ -164,7 +176,6 @@ def create_demo_enrollments(
         next_lesson_at=None,
         theory_done=0,
         first_aid_done=0,
-        first_aid_required=6,
         practice_done=0,
     )
     paperwork_b_enrollment = create_enrollment(
@@ -183,7 +194,6 @@ def create_demo_enrollments(
         next_lesson_at=None,
         theory_done=6,
         first_aid_done=0,
-        first_aid_required=6,
         practice_done=0,
     )
     exam_ready_b_enrollment = create_enrollment(
@@ -200,9 +210,10 @@ def create_demo_enrollments(
         started_at=(now - timedelta(days=72)).date(),
         last_lesson_at=demo_datetime_at(now, days_offset=-3, hour=10, minute=30),
         next_lesson_at=demo_datetime_at(now, days_offset=4, hour=15),
-        theory_done=30,
-        first_aid_done=6,
-        first_aid_required=6,
+        # QA-WEB-086: "fully done" is 26 lecture hours, the 4h of first aid
+        # counted separately below.
+        theory_done=26,
+        first_aid_done=4,
         practice_done=30,
     )
     failed_exam_b_enrollment = create_enrollment(
@@ -219,9 +230,10 @@ def create_demo_enrollments(
         started_at=(now - timedelta(days=95)).date(),
         last_lesson_at=demo_datetime_at(now, days_offset=-5, hour=13, minute=30),
         next_lesson_at=demo_datetime_at(now, days_offset=1, hour=16),
-        theory_done=30,
-        first_aid_done=6,
-        first_aid_required=6,
+        # QA-WEB-086: "fully done" is 26 lecture hours, the 4h of first aid
+        # counted separately below.
+        theory_done=26,
+        first_aid_done=4,
         practice_done=34,
     )
     passed_b_enrollment = create_enrollment(
@@ -238,9 +250,10 @@ def create_demo_enrollments(
         started_at=(now - timedelta(days=140)).date(),
         last_lesson_at=demo_datetime_at(now, days_offset=-28, hour=15),
         next_lesson_at=None,
-        theory_done=30,
-        first_aid_done=6,
-        first_aid_required=6,
+        # QA-WEB-086: "fully done" is 26 lecture hours, the 4h of first aid
+        # counted separately below.
+        theory_done=26,
+        first_aid_done=4,
         practice_done=30,
     )
     # L26-FIN-02: paying in instalments is the norm, so the demo shows all three

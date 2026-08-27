@@ -93,12 +93,17 @@ BACKGROUND_SUSPENDED_STUDENT_INDICES = frozenset({7, 23})
 # roster by student index, so the panel's progress filter buckets
 # (practice_completed / practice_pending) each return a representative result
 # instead of every enrollment sharing one fixed pair.
+#
+# The theory column tops out at 26, not 30: QA-WEB-086 split cat. B's 30h
+# theory total into 26h of lectures (this counter) plus a separate 4h first
+# aid counter (`_create_student_enrollment` sets both to 4/4 when "completed"),
+# so 26 is what "theory completed" means for `theory_required`.
 BACKGROUND_PROGRESS_STAGES = (
     (0, 0),  # new enrollment, no theory lessons
     (12, 0),  # theory in progress
-    (30, 4),  # theory completed, first practical lessons
-    (30, 16),  # regular lessons in progress
-    (30, 30),  # practice completed, ready for the exam
+    (26, 4),  # theory completed, first practical lessons
+    (26, 16),  # regular lessons in progress
+    (26, 30),  # practice completed, ready for the exam
 )
 
 # Background instructor persona indices (0-based, out of BACKGROUND_INSTRUCTOR_COUNT).

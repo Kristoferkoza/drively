@@ -27,6 +27,50 @@ def can_start_course_before_existing_license(category: LicenseCategory) -> bool:
     return category.code in COURSE_START_ALLOWED_BEFORE_EXISTING_LICENSE
 
 
+# QA-WEB-086. First aid hours are a legal component of the theoretical minimum
+# (§ 9 ust. 1 pkt 1 of the training-hours regulation, Dz.U. 2018 poz. 1885), not
+# a block added on top of it: a category B course is "26h of lectures + 4h of
+# first aid = 30h of theory", never 30 + 6. The table below is the one in
+# docs/research/2026-08-14-egzamin-teoretyczny-pl.md §4.1:
+#   - AM gets 1h (added by Dz.U. 2016 poz. 1584 lit. e, not the base 5h);
+#   - the rest of the lecture categories (A1/A2/A/B1/B/T/TRAM) get 4h;
+#   - C1/C/D1/D need 0h of their own: § 5 ust. 4 recognises the hours already
+#     completed for category B (redukcja 6 in §4.2 of the same research file);
+#   - the five trailer/combination categories (B+E, C1+E, C+E, D1+E, D+E) have
+#     no statutory theory minimum at all (they are absent from § 9 ust. 1 pkt 1),
+#     so there is no legal first aid figure to claim for them either; 0h is a
+#     deliberate "no obligation stated", the same stance the product already
+#     takes for their practice hours ("ustala instruktor").
+FIRST_AID_REQUIRED_HOURS_BY_CATEGORY = {
+    "AM": 1,
+    "A1": 4,
+    "A2": 4,
+    "A": 4,
+    "B1": 4,
+    "B": 4,
+    "T": 4,
+    "TRAM": 4,
+    "C1": 0,
+    "C": 0,
+    "D1": 0,
+    "D": 0,
+    "B+E": 0,
+    "C1+E": 0,
+    "C+E": 0,
+    "D1+E": 0,
+    "D+E": 0,
+}
+
+
+def get_first_aid_required_hours(category_code: str) -> int:
+    """Legal first aid minimum for a license category, in hours.
+
+    Falls back to 0 (no claimed obligation) for a code the table above does
+    not carry, rather than inventing a number the regulation never states.
+    """
+    return FIRST_AID_REQUIRED_HOURS_BY_CATEGORY.get(category_code, 0)
+
+
 def add_years(value: date, years: int) -> date:
     try:
         return value.replace(year=value.year + years)

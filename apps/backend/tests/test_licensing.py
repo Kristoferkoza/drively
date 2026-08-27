@@ -5,10 +5,46 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
-from apps.licensing.services import ExistingLicenseInfo, build_eligibility
+from apps.licensing.services import (
+    ExistingLicenseInfo,
+    build_eligibility,
+    get_first_aid_required_hours,
+)
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
+
+
+@pytest.mark.parametrize(
+    ("category_code", "expected_hours"),
+    [
+        ("AM", 1),  # Dz.U. 2016 poz. 1584 lit. e adds a 6th hour, 5 base + 1 first aid
+        ("A1", 4),
+        ("A2", 4),
+        ("A", 4),
+        ("B1", 4),
+        ("B", 4),
+        ("T", 4),
+        ("TRAM", 4),
+        ("C1", 0),  # recognised from cat. B, § 5 ust. 4
+        ("C", 0),
+        ("D1", 0),
+        ("D", 0),
+        ("B+E", 0),  # no statutory theory minimum at all (§ 9 ust. 1 pkt 1)
+        ("C1+E", 0),
+        ("C+E", 0),
+        ("D1+E", 0),
+        ("D+E", 0),
+    ],
+)
+def test_get_first_aid_required_hours_matches_the_training_hours_regulation(
+    category_code, expected_hours
+):
+    assert get_first_aid_required_hours(category_code) == expected_hours
+
+
+def test_get_first_aid_required_hours_defaults_to_zero_for_an_unknown_code():
+    assert get_first_aid_required_hours("NIEZNANA") == 0
 
 
 def test_category_b_uses_2026_minimum_age_and_three_month_course_window():

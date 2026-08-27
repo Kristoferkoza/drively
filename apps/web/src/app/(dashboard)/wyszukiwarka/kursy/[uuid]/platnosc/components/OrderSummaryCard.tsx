@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 
 import type { LicenseCategoryCode } from '@/lib/category';
+import { formatTheoryHoursWithFirstAid } from '@/lib/course-first-aid-hours';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
@@ -53,7 +54,11 @@ export const OrderSummaryCard = ({
                     <div>
                         <strong>{course.name}</strong>
                         <p className="text-muted-foreground text-sm">
-                            {theoryHours}h teorii + {practiceHours}h praktyki
+                            {formatTheoryHoursWithFirstAid(
+                                theoryHours,
+                                course.firstAidHours,
+                            )}{' '}
+                            + {practiceHours}h praktyki
                         </p>
                     </div>
 

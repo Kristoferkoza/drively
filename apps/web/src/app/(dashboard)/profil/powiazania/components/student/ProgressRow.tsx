@@ -12,6 +12,12 @@ interface ProgressRowProps {
     done: number;
     required: number;
     icon: LucideIcon;
+    /**
+     * Breakdown note shown under the bar (QA-WEB-086: the theory row uses this
+     * to name the first aid hours already counted inside done/required,
+     * without giving them a second, sibling bar).
+     */
+    caption?: string;
 }
 
 export const ProgressRow = ({
@@ -19,6 +25,7 @@ export const ProgressRow = ({
     done,
     required,
     icon,
+    caption,
 }: ProgressRowProps) => (
     <div className="space-y-1">
         <div className="text-muted-foreground flex items-center justify-between text-sm">
@@ -38,5 +45,11 @@ export const ProgressRow = ({
             value={calculatePercent(done, required)}
             aria-label={`${label}: ${done}/${required} h`}
         />
+
+        {caption && (
+            <p className="text-muted-foreground text-[11px] leading-tight">
+                {caption}
+            </p>
+        )}
     </div>
 );

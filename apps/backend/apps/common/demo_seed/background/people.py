@@ -139,9 +139,12 @@ def _create_student_enrollment(*, school, offer, user, instructor, week_plan, no
             "total_price": offer.base_price,
             "started_at": started_at,
             "theory_done": theory_done,
-            "theory_required": 30,
-            "first_aid_done": 6,
-            "first_aid_required": 6,
+            # QA-WEB-086: cat. B's 30h theory total is 26h of lectures + 4h of
+            # first aid (§ 9 ust. 1 pkt 1), tracked as two counters that sum to
+            # the advertised total rather than one 30h bar plus a separate 4h.
+            "theory_required": 26,
+            "first_aid_done": 4,
+            "first_aid_required": 4,
             "practice_done": practice_done,
             "practice_required": 30,
         },
