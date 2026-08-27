@@ -6,6 +6,7 @@ from ...models import (
     LessonOfficialEntryStatus,
     LessonTeachingNote,
     LessonTeachingNoteVisibility,
+    find_active_enrollment_for_balance,
 )
 from .audit import is_lesson_documentation_destroyed
 from .extractors import (
@@ -30,6 +31,12 @@ def ensure_lesson_completion_documentation(*, lesson, created_by=None):
     rebuild the entry from it - any read of the export payload would silently
     undo a legally mandated destruction, and the rebuilt entry would carry a
     fresh timestamp that makes the retention job count its hours a second time.
+
+    QA-DATA-007: a package-hour lesson (``driving_hour_balance_id`` set, no
+    ``enrollment_id``) is matched to whichever enrollment was open in the same
+    category and school at lesson time, the same lookup `complete()` uses to
+    credit `practice_done`. Resolved here rather than pushed onto the seven
+    call sites of this function, none of which has the match already in hand.
     """
 
     if is_lesson_documentation_destroyed(lesson):
@@ -40,12 +47,20 @@ def ensure_lesson_completion_documentation(*, lesson, created_by=None):
 
     student_name = _get_student_snapshot(lesson)
     local_start = timezone.localtime(lesson.starts_at)
+    if lesson.enrollment_id:
+        enrollment = lesson.enrollment
+    elif lesson.driving_hour_balance_id:
+        enrollment = find_active_enrollment_for_balance(
+            lesson.driving_hour_balance, at=lesson.starts_at
+        )
+    else:
+        enrollment = None
 
     official_entry, _created = LessonOfficialEntry.objects.get_or_create(
         lesson=lesson,
         defaults={
             "school": lesson.school,
-            "enrollment": lesson.enrollment if lesson.enrollment_id else None,
+            "enrollment": enrollment,
             "student_name_snapshot": student_name,
             "category_snapshot": lesson.category.code,
             "vehicle_registration_snapshot": _get_vehicle_registration(lesson),
@@ -67,7 +82,7 @@ def ensure_lesson_completion_documentation(*, lesson, created_by=None):
         lesson=lesson,
         defaults={
             "school": lesson.school,
-            "enrollment": lesson.enrollment if lesson.enrollment_id else None,
+            "enrollment": enrollment,
             "visibility": LessonTeachingNoteVisibility.STAFF_ONLY,
             "program_topic": lesson.get_topic_display(),
             "legacy_completion_note": lesson.completion_note,

@@ -130,6 +130,22 @@ def test_each_unmet_condition_refuses_and_leaves_a_trace(case, overrides, missin
     assert refusal.requirements_snapshot["theoryRequired"]
 
 
+def test_certificate_snapshot_reports_practice_hours_above_the_plan():
+    """QA-DATA-007: package hours credited on top of the course plan must
+    not be lost in the certificate's own practice snapshot."""
+    school = create_school("OSK Zaświadczenia Pakiet")
+    enrollment = _enrollment(
+        school, slug="pakiet", practice_done="40.00", practice_required="30.00"
+    )
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-pakiet")
+
+    response = _issue(client, school, enrollment)
+
+    assert response.status_code == 201
+    assert response.data["eligible"] is True
+    assert response.data["snapshot"]["practiceDone"] == "40.00"
+
+
 def test_a_theory_attendance_of_exactly_80_percent_is_enough():
     """The act says "co najmniej 80%", so the boundary belongs inside the gate."""
     school = create_school("OSK Próg")

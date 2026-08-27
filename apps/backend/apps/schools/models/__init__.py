@@ -87,7 +87,7 @@ from .lesson_documentation import (
     LessonOfficialEntry,
     LessonTeachingNote,
 )
-from .lessons import DrivingLesson
+from .lessons import DrivingLesson, find_active_enrollment_for_balance
 from .message_templates import SchoolMessageTemplate
 from .offers import (
     SchoolCourseOffer,
@@ -218,6 +218,7 @@ __all__ = [
     "TrainingCompletionCertificateRefusal",
     "VehicleTransmission",
     "course_document_attachment_upload_path",
+    "find_active_enrollment_for_balance",
     "generate_school_join_code",
     "private_document_storage",
     "generate_unique_school_slug",

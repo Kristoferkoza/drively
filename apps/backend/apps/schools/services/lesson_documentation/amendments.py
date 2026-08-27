@@ -434,6 +434,13 @@ def _release_lesson_completion_credit(lesson):
     releases units on the balance, an enrollment-sourced one releases
     `practice_done`. The `driving_lesson_single_source` constraint makes the
     two branches mutually exclusive, same as at completion time.
+
+    QA-DATA-007: a balance-sourced lesson may now ALSO have credited a
+    matched enrollment's `practice_done` (`find_active_enrollment_for_balance`).
+    This function does not undo that half yet, only the balance units - a
+    status correction on a matched package lesson leaves the matched
+    enrollment's credit in place. Left for a separate change, the same one
+    QA-DATA-003 already needs for its own `practice_done` writer.
     """
     if lesson.driving_hour_balance_id:
         balance = (

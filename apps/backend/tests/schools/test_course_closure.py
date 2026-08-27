@@ -84,6 +84,27 @@ def test_the_manager_closes_a_finished_course_and_the_hours_are_snapshotted():
     assert enrollment.status == CourseEnrollmentStatus.INACTIVE
 
 
+def test_closing_snapshots_the_combined_course_and_package_hours():
+    """QA-DATA-007: driving-hour-balance lessons matched to this enrollment
+    also credit `practice_done`, so the frozen closing snapshot must carry
+    the combined total, not just the hours booked against the course plan."""
+    school = create_school("OSK Zamkniecie Pakiet")
+    manager = _staff(school, "manager-pakiet", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, "pakiet")
+    enrollment.practice_done = Decimal("40.00")  # 30h z planu + 10h z pakietu
+    enrollment.save(update_fields=["practice_done"])
+
+    response = _client(manager).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "COMPLETED"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    enrollment.refresh_from_db()
+    assert enrollment.closed_practice_hours == Decimal("40.00")
+
+
 def test_closing_snapshots_the_ordinal_name_and_instructor_too():
     """QA-WEB-077: not only the hours freeze at closing, so does the rest of
     what the register prints for the entry."""

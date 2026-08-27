@@ -5,7 +5,7 @@ Covers the selector + presenter + serializer + endpoint that back the aggregated
 wired in DOC-002 slice 2/2. No print view (DOC-003) is covered here.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -14,8 +14,10 @@ from rest_framework.test import APIClient
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     CourseEnrollment,
+    CourseEnrollmentStatus,
     DrivingLesson,
     DrivingLessonStatus,
+    LessonOfficialEntry,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -38,6 +40,7 @@ from tests.helpers.schools import (
     get_category,
     get_next_available_lesson_start,
 )
+from tests.schools.lessons.test_driving_hour_balances import create_standalone_balance_fixture
 
 pytestmark = pytest.mark.django_db
 
@@ -348,6 +351,48 @@ def test_card_completeness_is_blocked_when_completed_lesson_has_no_official_entr
     assert response.data["completeness"]["status"] == "blocked"
     codes = {issue["code"] for issue in response.data["completeness"]["issues"]}
     assert "LESSON_WITHOUT_OFFICIAL_ENTRY" in codes
+
+
+def test_card_includes_a_matched_package_lesson_alongside_course_lessons():
+    """QA-DATA-007: a driving-hour-balance lesson matched to the open
+    enrollment (same student, school and category) must count on the card,
+    the same as a course-linked lesson."""
+    manager, student, instructor, school, vehicle, category, balance = (
+        create_standalone_balance_fixture(quantity=4)
+    )
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status=CourseEnrollmentStatus.ACTIVE,
+        started_at=date(2026, 1, 10),
+        practice_done=Decimal("0.00"),
+        practice_required=Decimal("30.00"),
+    )
+    starts_at = get_next_available_lesson_start(2)
+    lesson = DrivingLesson.objects.create(
+        driving_hour_balance=balance,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(minutes=90),
+        practice_units=Decimal("2.00"),
+    )
+    lesson.complete(completed_by=manager, completion_note="Jazda z pakietu.")
+    ensure_lesson_completion_documentation(lesson=lesson, created_by=manager)
+    client = authenticated_client(manager)
+
+    response = client.get(_card_url(school, enrollment))
+
+    assert response.status_code == 200
+    assert response.data["totals"]["entryCount"] == 1
+    assert response.data["totals"]["totalPracticeUnits"] == "2.00"
+    entry = LessonOfficialEntry.objects.get(lesson=lesson)
+    assert entry.enrollment_id == enrollment.id
 
 
 def test_card_denies_user_without_lesson_documentation_permission():

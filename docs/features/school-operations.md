@@ -149,6 +149,13 @@ zmienia, nawet gdy kursant zmieni potem nazwisko na koncie albo do kursu
 zostanie przypisany inny instruktor. Kurs w toku pokazuje stan biezacy i jest
 tak oznaczony, zeby nikt nie odczytal biezacego licznika jako wpisu koncowego.
 
+Godziny zrealizowane liczą w sobie także jazdy odbyte z pakietu godzin
+kupionego w trakcie kursu (dopasowane do niego po kursancie, szkole i
+kategorii), nie tylko jazdy zaplanowane bezpośrednio w ramach kursu -
+jazda doszkalająca kupiona w trakcie kursu jest godziną szkolenia w
+rozumieniu § 17. Nadwyżka ponad plan kursu zostaje widoczna, nie jest
+ucinana do liczby godzin z planu.
+
 Numeracja biegnie **w obrebie rocznika rozpoczecia**, tak jak w papierowej
 ksiazce prowadzonej rocznikami. Numer wpisu nie zmienia sie po przelaczeniu
 widoku na pojedynczy rocznik ani, dla wpisu zamknietego, w czasie - kolejny,

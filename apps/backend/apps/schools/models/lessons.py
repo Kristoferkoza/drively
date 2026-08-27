@@ -8,6 +8,36 @@ from django.db import models
 from django.utils import timezone
 
 from .choices import DrivingLessonStatus, DrivingLessonTopic
+from .enrollments import CourseEnrollment
+
+
+def find_active_enrollment_for_balance(balance, *, at):
+    """The enrollment a package-hour lesson's practice time belongs to.
+
+    A package purchase (`DrivingHourBalance`) has no direct link to a course;
+    QA-DATA-007's owner decision counts a lesson paid from it toward whichever
+    enrollment was open, in the same category and school, at the moment the
+    lesson happened. No match (no category on the balance, no open enrollment)
+    means the lesson affects no enrollment's hours, same as before that
+    decision.
+
+    `CourseEnrollment.category` stores the category code (a plain field, not a
+    foreign key), while `balance.category` is a `LicenseCategory` row, hence
+    the comparison against `balance.category.code` rather than the id.
+    """
+    if not balance.category_id:
+        return None
+    return (
+        CourseEnrollment.objects.filter(
+            user_id=balance.user_id,
+            school_id=balance.school_id,
+            category=balance.category.code,
+            closed_at__isnull=True,
+            started_at__lte=at,
+        )
+        .order_by("-started_at")
+        .first()
+    )
 
 
 class DrivingLesson(models.Model):
@@ -208,7 +238,13 @@ class DrivingLesson(models.Model):
         )
 
         if self.enrollment_id:
-            self.update_enrollment_progress(now)
+            self.update_enrollment_progress(now, enrollment=self.enrollment)
+        elif self.driving_hour_balance_id:
+            matched = find_active_enrollment_for_balance(
+                self.driving_hour_balance, at=self.starts_at
+            )
+            if matched:
+                self.update_enrollment_progress(now, enrollment=matched)
         return True
 
     def mark_no_show(self, *, marked_by=None, note="") -> bool:
@@ -246,12 +282,16 @@ class DrivingLesson(models.Model):
         enrollment.next_lesson_at = next_lesson.starts_at if next_lesson else None
         enrollment.save(update_fields=["next_lesson_at", "updated_at"])
 
-    def update_enrollment_progress(self, now):
-        enrollment = self.enrollment
-        enrollment.practice_done = min(
-            enrollment.practice_required,
-            enrollment.practice_done + self.practice_units,
-        )
+    def update_enrollment_progress(self, now, *, enrollment):
+        """Credit this lesson's practice time to `enrollment`.
+
+        `enrollment` is the lesson's own `self.enrollment` for a course-linked
+        lesson, or the matched enrollment (`find_active_enrollment_for_balance`)
+        for a package-hour lesson - the two branches `complete()` calls this
+        from. QA-DATA-007: no longer clamps to `practice_required`, the owner
+        decided the surplus above the plan must stay visible, not disappear.
+        """
+        enrollment.practice_done = enrollment.practice_done + self.practice_units
         enrollment.last_lesson_at = self.starts_at
         next_lesson = (
             enrollment.driving_lessons.filter(
@@ -275,15 +315,12 @@ class DrivingLesson(models.Model):
         """Reverse of `update_enrollment_progress` (QA-WEB-019): a lesson
         that credited this enrollment is corrected away from completed.
 
-        `update_enrollment_progress` clamps `practice_done` to
-        `practice_required`, so a lesson completed while already at the
-        ceiling credited less than its own `practice_units` - the exact
-        delta it added is not recoverable from `practice_done` alone.
-        Subtracting the full `practice_units` and flooring at zero can
-        therefore hand back slightly more than this lesson actually
-        credited; the error is bounded and always in the student's favor,
-        never negative. `last_lesson_at`/`next_lesson_at` are left alone:
-        this lesson was never a `SCHEDULED` candidate for either, so a
+        Since QA-DATA-007 removed the `practice_required` clamp, crediting is
+        unconditional, so subtracting the full `practice_units` here is exact,
+        not an approximation. Flooring at zero still guards a correction
+        arriving after some other write already lowered `practice_done` below
+        this lesson's own share. `last_lesson_at`/`next_lesson_at` are left
+        alone: this lesson was never a `SCHEDULED` candidate for either, so a
         correction away from completed does not change what they should be.
         """
         enrollment = self.enrollment

@@ -250,6 +250,22 @@ def test_an_open_course_reports_the_attendance_register_not_the_dead_counter():
     assert entry["theoryHours"] == 2
 
 
+def test_the_register_shows_the_combined_total_of_course_and_package_hours():
+    """QA-DATA-007: a driving-hour-balance lesson matched to an open
+    enrollment now credits `practice_done` too, so the register must print
+    the combined total, not just the hours booked against the course plan."""
+    school = create_school("OSK Ewidencja Pakiet")
+    manager = _staff(school, "manager-pakiet", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, "pakiet", started_at=date(2026, 3, 1))
+    enrollment.practice_done = Decimal("40.00")  # 30h z planu + 10h z pakietu
+    enrollment.save(update_fields=["practice_done"])
+
+    response = _client(manager).get(REGISTER_URL.format(uuid=school.uuid))
+
+    entry = response.data["entries"][0]
+    assert Decimal(entry["practiceHours"]) == Decimal("40.00")
+
+
 def test_the_ordinal_stays_the_same_when_a_single_year_is_selected():
     """A number that moved with a filter would be no number at all."""
     school = create_school("OSK Ewidencja Roczniki")

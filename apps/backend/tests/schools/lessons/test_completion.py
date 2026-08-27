@@ -80,6 +80,30 @@ def test_school_lesson_completion_updates_enrollment_progress():
     ).exists()
 
 
+def test_school_lesson_completion_does_not_cap_practice_done_at_the_plan():
+    """QA-DATA-007: a course above 100% of its plan (roster import, demo
+    data) must keep growing past `practice_required`, not lose the hours
+    completed above the ceiling."""
+    student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture(
+        starts_at=get_past_lesson_start()
+    )
+    enrollment.practice_done = enrollment.practice_required
+    enrollment.save(update_fields=["practice_done"])
+    manager = create_user("lesson-complete-over-plan-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    client = authenticated_client(manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",
+        {"completionNote": "Jazda ponad plan kursu."},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    enrollment.refresh_from_db()
+    assert enrollment.practice_done == enrollment.practice_required + lesson.practice_units
+
+
 def test_school_lesson_can_be_marked_as_no_show_by_manager():
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture(
         starts_at=get_past_lesson_start()

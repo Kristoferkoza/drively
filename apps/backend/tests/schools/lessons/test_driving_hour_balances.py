@@ -1,8 +1,13 @@
-from datetime import timedelta
+from datetime import date, timedelta
+from decimal import Decimal
 
 import pytest
+from django.utils import timezone
 
 from apps.schools.models import (
+    CourseClosureReason,
+    CourseEnrollment,
+    CourseEnrollmentStatus,
     DrivingHourBalance,
     DrivingLesson,
     DrivingLessonStatus,
@@ -203,3 +208,133 @@ def test_my_upcoming_lessons_include_standalone_balance_lessons():
     assert response.status_code == 200
     assert [item["uuid"] for item in response.data] == [str(lesson.uuid)]
     assert response.data[0]["sourceType"] == "driving_hour_balance"
+
+
+def _open_enrollment(student, school, *, practice_done="0.00", practice_required="30.00"):
+    return CourseEnrollment.objects.create(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status=CourseEnrollmentStatus.ACTIVE,
+        started_at=date(2026, 1, 10),
+        practice_done=Decimal(practice_done),
+        practice_required=Decimal(practice_required),
+    )
+
+
+def test_completing_a_standalone_lesson_credits_the_open_matching_enrollment():
+    """QA-DATA-007: a package lesson counts toward this student's practical
+    training hours when an enrollment in the same category and school is open
+    at lesson time, and the surplus above the plan is not capped away."""
+    manager, student, instructor, school, vehicle, category, balance = (
+        create_standalone_balance_fixture(quantity=4)
+    )
+    enrollment = _open_enrollment(student, school, practice_done="30.00", practice_required="30.00")
+    starts_at = get_past_lesson_start()
+    lesson = DrivingLesson.objects.create(
+        driving_hour_balance=balance,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(minutes=90),
+        practice_units=Decimal("2.00"),
+    )
+
+    lesson.complete(completed_by=manager, completion_note="Jazda z pakietu.")
+
+    enrollment.refresh_from_db()
+    # 30h already booked against the course plan plus 2h from the package,
+    # above the plan and still visible.
+    assert enrollment.practice_done == Decimal("32.00")
+
+
+def test_completing_a_standalone_lesson_without_a_category_credits_no_enrollment():
+    manager, student, instructor, school, vehicle, category, balance = (
+        create_standalone_balance_fixture(quantity=2)
+    )
+    balance.category = None
+    balance.save(update_fields=["category"])
+    enrollment = _open_enrollment(student, school)
+    starts_at = get_past_lesson_start()
+    lesson = DrivingLesson.objects.create(
+        driving_hour_balance=balance,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(minutes=90),
+        practice_units=Decimal("2.00"),
+    )
+
+    lesson.complete(completed_by=manager, completion_note="Jazda z pakietu.")
+
+    enrollment.refresh_from_db()
+    assert enrollment.practice_done == Decimal("0.00")
+
+
+def test_completing_a_standalone_lesson_does_not_credit_a_closed_enrollment():
+    manager, student, instructor, school, vehicle, category, balance = (
+        create_standalone_balance_fixture(quantity=2)
+    )
+    enrollment = _open_enrollment(student, school, practice_done="30.00")
+    enrollment.status = CourseEnrollmentStatus.INACTIVE
+    enrollment.closed_at = timezone.now()
+    enrollment.closure_reason = CourseClosureReason.COMPLETED
+    enrollment.save(update_fields=["status", "closed_at", "closure_reason"])
+    starts_at = get_past_lesson_start()
+    lesson = DrivingLesson.objects.create(
+        driving_hour_balance=balance,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(minutes=90),
+        practice_units=Decimal("2.00"),
+    )
+
+    lesson.complete(completed_by=manager, completion_note="Jazda z pakietu.")
+
+    enrollment.refresh_from_db()
+    assert enrollment.practice_done == Decimal("30.00")
+
+
+def test_completing_a_standalone_lesson_credits_the_most_recently_started_open_enrollment():
+    """D1 tie-break: two open enrollments in the same category is a
+    theoretical edge case, not the expected path, but the deterministic
+    choice (most recently started) must not silently pick the other one."""
+    manager, student, instructor, school, vehicle, category, balance = (
+        create_standalone_balance_fixture(quantity=2)
+    )
+    older = _open_enrollment(student, school)
+    older.started_at = date(2026, 1, 1)
+    older.save(update_fields=["started_at"])
+    newer = _open_enrollment(student, school)
+    newer.started_at = date(2026, 2, 1)
+    newer.save(update_fields=["started_at"])
+    starts_at = get_past_lesson_start()
+    lesson = DrivingLesson.objects.create(
+        driving_hour_balance=balance,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=category,
+        status=DrivingLessonStatus.SCHEDULED,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(minutes=90),
+        practice_units=Decimal("2.00"),
+    )
+
+    lesson.complete(completed_by=manager, completion_note="Jazda z pakietu.")
+
+    older.refresh_from_db()
+    newer.refresh_from_db()
+    assert older.practice_done == Decimal("0.00")
+    assert newer.practice_done == Decimal("2.00")
