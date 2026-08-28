@@ -103,6 +103,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
     nextLessonAt = serializers.SerializerMethodField()
     instructor = serializers.SerializerMethodField()
     totalPrice = serializers.SerializerMethodField()
+    prepaidBeforeImport = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
     payment = serializers.SerializerMethodField()
     lessons = serializers.SerializerMethodField()
@@ -149,6 +150,7 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
             "nextLessonAt",
             "instructor",
             "totalPrice",
+            "prepaidBeforeImport",
             "progress",
             "payment",
             "lessons",
@@ -189,6 +191,16 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
 
     def get_totalPrice(self, enrollment):
         return enrollment.total_price if self._can_read_money() else None
+
+    def get_prepaidBeforeImport(self, enrollment):
+        """What this learner paid their school before it moved in (L26-SUPPLY-02).
+
+        Behind the same gate as the course price, because it is the same kind
+        of fact: it says what somebody owes. It is not a payment in this system
+        and appears in no finance report, it only lets the office answer "how
+        much is left" without opening the system they left behind.
+        """
+        return enrollment.prepaid_before_import if self._can_read_money() else None
 
     def get_payment(self, enrollment):
         """Payment state stays; the amount is what classification withholds.

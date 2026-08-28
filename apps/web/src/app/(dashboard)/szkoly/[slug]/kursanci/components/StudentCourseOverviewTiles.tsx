@@ -10,7 +10,7 @@ import type { SchoolStudentDetail } from '../lib/schemas';
 interface StudentCourseOverviewTilesProps {
     student: Pick<
         SchoolStudentDetail,
-        'nextLessonAt' | 'startedAt' | 'totalPrice'
+        'nextLessonAt' | 'startedAt' | 'totalPrice' | 'prepaidBeforeImport'
     >;
 }
 
@@ -44,6 +44,16 @@ export const StudentCourseOverviewTiles = ({
                 student.totalPrice === null
                     ? '—'
                     : formatMoney(student.totalPrice)
+            }
+            /* Only for someone who arrived with a course already part-paid.
+               For everyone who started here it is zero, and a tile saying
+               "paid nothing before us" is noise on every other card. */
+            helper={
+                student.prepaidBeforeImport
+                    ? `Wpłacono przed przeniesieniem: ${formatMoney(
+                          student.prepaidBeforeImport,
+                      )}`
+                    : undefined
             }
         />
     </MetricTileGrid>

@@ -227,6 +227,10 @@ const schoolStudentSchema = z.object({
     nextLessonAt: dateTimeSchema.nullable(),
     instructor: studentInstructorSchema,
     totalPrice: z.number().int().min(0).nullable(),
+    // What the learner paid their school before it moved to Drively
+    // (L26-SUPPLY-02). Whole zloty like totalPrice, null behind the same
+    // money gate, and deliberately not a payment in this system.
+    prepaidBeforeImport: z.number().int().min(0).nullable(),
     progress: courseProgressSchema,
     payment: coursePaymentSchema,
     lessons: studentLessonStatsSchema,

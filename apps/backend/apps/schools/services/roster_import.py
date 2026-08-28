@@ -186,6 +186,15 @@ def plan_student_import(school, text) -> ImportPlan:
                     "started_at": _clean_date(row["data_rozpoczecia"], column="data_rozpoczecia"),
                     "practice_done": _clean_decimal(row["jazdy_odbyte"], column="jazdy_odbyte"),
                     "theory_done": _clean_int(row["teoria_odbyta"], column="teoria_odbyta"),
+                    # Whole zloty, like the course price it is read beside.
+                    # Read with .get, not [], because this column is optional:
+                    # files were already written against the required set
+                    # above, and a school whose learners owe it nothing has
+                    # nothing to put here. Missing column and empty cell both
+                    # mean zero; a value that is not a number is still refused.
+                    "prepaid": _clean_int(
+                        row.get("wplacono_wczesniej"), column="wplacono_wczesniej"
+                    ),
                 }
             except ValueError as error:
                 plan.problems.append(_problem(line, row, error))
@@ -274,6 +283,7 @@ def apply_student_import(school, plan: ImportPlan) -> int:
                 started_at=entry["started_at"],
                 practice_done=entry["practice_done"],
                 theory_done=entry["theory_done"],
+                prepaid_before_import=entry["prepaid"],
             )
             created += 1
     return created

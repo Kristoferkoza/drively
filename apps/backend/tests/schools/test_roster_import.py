@@ -407,3 +407,49 @@ def test_the_fleet_command_writes_when_asked(tmp_path):
     _run_vehicles(tmp_path, school, _vehicles("WX 12345,Toyota,Yaris,2022,B,MANUAL,,"), "--apply")
 
     assert SchoolVehicle.objects.count() == 1
+
+
+def test_a_learner_arrives_with_what_they_already_paid():
+    """The column is optional, so a file from the first slice still imports.
+
+    The amount is whole zloty, like the course price it will be read beside,
+    and it is deliberately not a payment: that money went through the system
+    the school is leaving, so recording it here as revenue would date last
+    year's income to the day of the import.
+    """
+    school = create_school()
+
+    plan = plan_student_import(
+        school,
+        "email,imie,nazwisko,telefon,kategoria,data_rozpoczecia,jazdy_odbyte,"
+        "teoria_odbyta,wplacono_wczesniej\n"
+        "anna@example.com,Anna,Kowalska,600,B,2026-03-01,10,30,1500\n",
+    )
+    apply_student_import(school, plan)
+
+    enrollment = CourseEnrollment.objects.get()
+    assert enrollment.prepaid_before_import == 1500
+    assert not hasattr(enrollment, "payment") or enrollment.payment is None
+
+
+def test_a_file_without_the_column_still_imports_and_owes_nothing():
+    school = create_school()
+
+    plan = plan_student_import(school, _students("anna@example.com,Anna,K,600,B,2026-03-01,0,0"))
+    apply_student_import(school, plan)
+
+    assert CourseEnrollment.objects.get().prepaid_before_import == 0
+
+
+def test_an_amount_that_is_not_a_number_names_its_column():
+    school = create_school()
+
+    plan = plan_student_import(
+        school,
+        "email,imie,nazwisko,telefon,kategoria,data_rozpoczecia,jazdy_odbyte,"
+        "teoria_odbyta,wplacono_wczesniej\n"
+        "anna@example.com,Anna,Kowalska,600,B,2026-03-01,10,30,tysiac\n",
+    )
+
+    assert "wplacono_wczesniej" in plan.problems[0].reason
+    assert plan.is_applicable is False

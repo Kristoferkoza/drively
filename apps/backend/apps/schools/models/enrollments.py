@@ -123,6 +123,16 @@ class CourseEnrollment(models.Model):
     theory_mode_label = models.CharField(max_length=120, blank=True)
     theory_price_delta = models.IntegerField(default=0)
     total_price = models.PositiveIntegerField(default=0)
+    # What the learner had already paid before this school moved in, in whole
+    # zloty like ``total_price`` beside it (L26-SUPPLY-02).
+    #
+    # Deliberately not a payment. That money went through somebody else's
+    # system: there is no transaction behind it, no commission, no document,
+    # and recording it as a Drively payment would put last year's revenue in
+    # this year's report and hand out access somebody paid for elsewhere.
+    # This field answers one question, "how much is left to pay", and takes
+    # part in nothing else.
+    prepaid_before_import = models.PositiveIntegerField(default=0)
     started_at = models.DateField()
     last_lesson_at = models.DateTimeField(null=True, blank=True)
     next_lesson_at = models.DateTimeField(null=True, blank=True)
