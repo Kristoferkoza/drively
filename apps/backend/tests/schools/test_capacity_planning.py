@@ -45,10 +45,13 @@ _counter = {"n": 0}
 def _instructor(school, *, categories=("B",), hours_per_week=10):
     _counter["n"] += 1
     index = _counter["n"]
+    # canTeachLessons is what makes this membership count as an instructor:
+    # the supply side of the plan is built from people holding that key, so a
+    # membership without it contributes no hours and the plan reads as zero.
     membership = create_membership(
         create_user(f"cap-instructor-{index}@example.com"),
         school,
-        {"canViewStudents": True},
+        {"canViewStudents": True, "canTeachLessons": True},
         position="Instruktor",
         categories=list(categories),
     )
