@@ -1,7 +1,7 @@
 import { fetchSchoolDetail, type SchoolDetail } from '@/features/discovery/api';
 import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 
-import PublicSchoolScreen from './[uuid]';
+import PublicSchoolScreen from '../../app/(app)/szkola-jazdy/[uuid]';
 
 // QA-MOBILE-022: this screen hid `basePrice` behind an empty `priceSource`,
 // a gate documented (docs/features/public-school-search.md, "Porownanie

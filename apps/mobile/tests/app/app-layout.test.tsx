@@ -4,7 +4,7 @@ import { fetchMe } from '@/features/account/api';
 import { saveTokens } from '@/lib/auth/storage';
 import { renderWithProviders, screen } from '@/test';
 
-import AppLayout from './_layout';
+import AppLayout from '../../app/(app)/_layout';
 
 // QA-MOBILE-001: this Stack wraps the `(tabs)` group with no per-screen title,
 // so its default header fell back to the raw route segment name and the user

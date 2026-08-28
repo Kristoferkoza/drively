@@ -6,7 +6,7 @@ import {
 } from '@/features/schoolFinances/api';
 import { renderWithProviders, screen } from '@/test';
 
-import SchoolFinancesScreen from './finanse';
+import SchoolFinancesScreen from '../../app/(app)/szkola/finanse';
 
 // QA-MOBILE-023: this screen ran the finance summary's whole-zloty amounts
 // through the payments module's minor-unit `formatAmount`, so a school's
