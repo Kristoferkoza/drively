@@ -62,18 +62,20 @@ def test_the_staff_module_is_not_labeled_as_instructors_only():
     assert "instruktor" not in staff_module.label.lower()
 
 
-def test_the_web_only_modules_are_the_two_desk_surfaces():
-    """Deliberate differences, documented in the registry, not drift.
+def test_analytics_is_the_only_desk_only_module():
+    """A deliberate difference, documented in the registry, not drift.
 
-    Both are desk work: the operations hub is three queues worked side by side,
-    and analytics is school-wide finance and quality reporting. Every other
-    module belongs on both platforms, and a third exception has to be argued for
-    here rather than discovered in a client.
+    Analytics is school-wide finance and quality reporting, read at a desk.
+    Operations used to be listed beside it on the same reasoning until the
+    owner's A4 decision (2026-08-01) lifted it: the hub lays out three queues
+    side by side on a desk, but the items themselves are what somebody checks
+    between lessons. Every other module belongs on both platforms, and a second
+    exception has to be argued for here rather than discovered in a client.
     """
     web_only = [m.key for m in SCHOOL_MODULES if MOBILE not in m.platforms]
     mobile_only = [m.key for m in SCHOOL_MODULES if WEB not in m.platforms]
 
-    assert web_only == ["operations", "analytics"]
+    assert web_only == ["analytics"]
     assert mobile_only == []
 
 

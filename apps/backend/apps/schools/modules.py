@@ -91,10 +91,12 @@ SCHOOL_MODULES: tuple[SchoolModule, ...] = (
         label="Operacje",
         description="Sprawy wymagające reakcji biura lub instruktora",
         icon="ClipboardList",
-        # Deliberately web-only: the operations hub is a desk workflow, three
-        # queues worked through side by side. Mobile reaches the same items
-        # from the lesson and student screens instead of mirroring the hub.
-        platforms=(WEB,),
+        # On both platforms since the owner's A4 decision (2026-08-01) lifted
+        # the web-only rule. The desk reading was that three queues are worked
+        # side by side, which a phone cannot lay out; what it missed is that a
+        # phone is where the work is *seen* between lessons, and the queue an
+        # instructor needs is one list, not three columns.
+        platforms=(WEB, MOBILE),
         is_accessible=_can_reach_operations,
     ),
     SchoolModule(

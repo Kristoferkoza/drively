@@ -132,16 +132,6 @@ export default function SchoolWorkHubScreen() {
                         </QueryState>
                     )}
 
-                    {/* The inbox is the school's own to-do list, so it sits
-                        above the section grid rather than inside it: the grid
-                        is where you go, this is what is waiting. */}
-                    <Button
-                        variant="outline"
-                        onPress={() => router.push('/szkola/skrzynka')}
-                    >
-                        Do zrobienia w szkole
-                    </Button>
-
                     {sections.length === 0 ? (
                         <EmptyState
                             icon={ShieldOff}

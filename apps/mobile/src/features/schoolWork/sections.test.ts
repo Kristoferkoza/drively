@@ -103,15 +103,34 @@ describe('getAccessibleSchoolWorkSections', () => {
     it('skips a web-only module and one this build cannot route', () => {
         const policy = buildSchoolPolicy([], {}, ['lessons', 'teoria']);
         policy.modules.push({
-            key: 'operations',
-            label: 'Operacje',
-            description: 'Desk workflow',
-            icon: 'ClipboardList',
+            key: 'analytics',
+            label: 'Analityka',
+            description: 'Desk reporting',
+            icon: 'ChartNoAxesCombined',
             platforms: ['web'],
         });
 
         expect(
             getAccessibleSchoolWorkSections(policy).map((s) => s.key),
         ).toEqual(['lessons']);
+    });
+
+    it('routes operations to the inbox, which stopped being desk-only', () => {
+        // The registry used to call this web-only, so the phone dropped it and
+        // reached the inbox from an unconditional button instead: a link every
+        // member saw, whether or not the module was theirs.
+        const policy = buildSchoolPolicy([], {}, ['lessons']);
+        policy.modules.push({
+            key: 'operations',
+            label: 'Operacje',
+            description: 'Sprawy wymagające reakcji',
+            icon: 'ClipboardList',
+            platforms: ['web', 'mobile'],
+        });
+
+        const sections = getAccessibleSchoolWorkSections(policy);
+
+        expect(sections.map((s) => s.key)).toEqual(['lessons', 'operations']);
+        expect(sections[1].slug).toBe('skrzynka');
     });
 });

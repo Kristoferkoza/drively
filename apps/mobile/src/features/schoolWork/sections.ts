@@ -2,6 +2,7 @@ import {
     Building2,
     CalendarDays,
     CarFront,
+    ClipboardList,
     MessageCircle,
     Star,
     UserCog,
@@ -19,9 +20,9 @@ import { type SchoolModule } from '@/lib/permissions/workPermissions';
 // lucide identifier, and the route segment under /szkola/. Screens land in the
 // D-G stacks; until then a slug routes to the shared "w przygotowaniu" screen.
 //
-// The registry marks `operations` as web-only, the operations hub is a desk
-// workflow, and mobile reaches the same items from the lesson and student
-// screens. That difference is stated there, not discovered here.
+// The one module the registry still keeps off this list is `analytics`,
+// school-wide reporting read at a desk. That difference is stated there, not
+// discovered here.
 type SchoolWorkPresentation = {
     slug: string;
     icon: LucideIcon;
@@ -29,6 +30,7 @@ type SchoolWorkPresentation = {
 
 const SCHOOL_WORK_PRESENTATION: Record<string, SchoolWorkPresentation> = {
     school: { slug: 'ustawienia', icon: Building2 },
+    operations: { slug: 'skrzynka', icon: ClipboardList },
     lessons: { slug: 'zajecia', icon: CalendarDays },
     students: { slug: 'kursanci', icon: Users },
     messages: { slug: 'wiadomosci', icon: MessageCircle },
