@@ -10,12 +10,13 @@ paths:
   serve mobile` ten sam serwer wstanie, ale **bez kodu QR**: Expo rysuje QR i
   menu klawiszy tylko przy `process.stdout.isTTY`, a Nx na tej maszynie nie ma
   wsparcia dla pseudo-terminala i przekierowuje wyjście. Testy: `pnpm nx test mobile`
-  (Jest). Szybka bramka: `pnpm nx check mobile` (typecheck + prettier).
-- `pnpm nx lint mobile` (ESLint + `eslint-config-expo`) istnieje, ale nie wchodzi
-  jeszcze do `check`: zgłasza realne błędy Reacta w logice egzaminu, płatności,
-  slotów i przełączania szkół. Uruchom target po aktualną listę zamiast cytować
-  liczbę z dokumentacji. Napraw je, zanim wepniesz lint do bramki; powód jest w
-  `apps/mobile/eslint.config.js`.
+  (Jest). Bramka: `pnpm nx check mobile` (typecheck + ESLint + prettier).
+- `lint` wchodzi do `check` od 2026-08-28. Wcześniej stał obok, bo zgłaszał realne
+  błędy Reacta w egzaminie, płatnościach, slotach i przełączaniu szkół; są
+  naprawione, więc nowe znalezisko to regresja, nie znany dług. Dwa wyjątki od
+  reguł zostały, każdy z powodem nad swoją linią (synchronizacja teorii offline z
+  dyskiem i auto-wysyłka egzaminu po upływie czasu). Nie wyciszaj reguły, żeby
+  bramka była zielona.
 - Playwright nie testuje natywnego interfejsu aplikacji mobilnej. Weryfikacja
   UI mobile odbywa się przez Jest + testing-library oraz ręczne uruchomienie
   w Expo; nie raportuj browser QA jako dowodu dla ekranów natywnych.

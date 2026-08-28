@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Link } from 'expo-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';

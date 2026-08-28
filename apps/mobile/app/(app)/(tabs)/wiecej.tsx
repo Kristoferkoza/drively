@@ -8,7 +8,6 @@ import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import {
     getOverflowTabs,
     tabHref,
-    type MobileNavItem,
     type MobileNavState,
 } from '@/features/navigation/tabs';
 import { fetchNotifications } from '@/features/notifications/api';

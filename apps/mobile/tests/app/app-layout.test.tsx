@@ -13,22 +13,28 @@ import AppLayout from '../../app/(app)/_layout';
 // its own). This test only cares about that override, so the tab bar,
 // notifications and school membership are stood in for.
 jest.mock('expo-router', () => {
+    // require, not import: jest hoists this factory above the import block,
+    // so a value imported at the top is not in scope when it runs.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { Text } = require('react-native') as typeof import('react-native');
 
     function MockStack({ children }: { children?: ReactNode }) {
         return <>{children}</>;
     }
-    MockStack.Screen = ({
+    function MockStackScreen({
         name,
         options,
     }: {
         name: string;
         options?: Record<string, unknown>;
-    }) => (
-        <Text testID={`stack-screen:${name}`}>
-            {JSON.stringify(options ?? {})}
-        </Text>
-    );
+    }) {
+        return (
+            <Text testID={`stack-screen:${name}`}>
+                {JSON.stringify(options ?? {})}
+            </Text>
+        );
+    }
+    MockStack.Screen = MockStackScreen;
 
     return {
         Redirect: () => null,

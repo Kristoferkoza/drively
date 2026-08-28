@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
@@ -79,11 +79,19 @@ export default function SchoolSlotsScreen() {
 
     // A fresh preview is a fresh proposal: keeping the old ticks would publish
     // slots the instructor never saw.
+    //
+    // Adjusted during render rather than in an effect. The ticks are derived
+    // from the preview, and an effect would first commit a render showing the
+    // previous proposal's ticks against the new days, then correct it. React
+    // re-runs this component immediately without committing the in-between
+    // state (https://react.dev/learn/you-might-not-need-an-effect).
     const days = preview.data?.days;
-    useEffect(() => {
+    const [renderedDays, setRenderedDays] = useState(days);
+    if (days !== renderedDays) {
+        setRenderedDays(days);
         setSelected(days ? selectAll(days) : new Set());
         setError(null);
-    }, [days]);
+    }
 
     const commit = useMutation({
         mutationFn: () =>

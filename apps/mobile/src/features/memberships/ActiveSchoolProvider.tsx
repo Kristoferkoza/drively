@@ -3,6 +3,7 @@ import {
     useCallback,
     useContext,
     useEffect,
+    useMemo,
     useRef,
     useState,
     type ReactNode,
@@ -80,7 +81,13 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
             .finally(() => setStorageLoaded(true));
     }, []);
 
-    const memberships = membershipsQuery.data ?? [];
+    // Memoised because the fallback allocates a new array on every render, and
+    // an effect below depends on what this feeds: without it the dependency
+    // changed every time and the effect ran on renders that changed nothing.
+    const memberships = useMemo(
+        () => membershipsQuery.data ?? [],
+        [membershipsQuery.data],
+    );
 
     // Resolve the active school: the persisted pick if it is still an active
     // membership, otherwise the first one (recovers from a removed/renamed
@@ -140,16 +147,21 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
 
     // Keep the persisted value in step with the resolved school (covers both the
     // first pick and stale-membership recovery). Only writes when they diverge.
+    //
+    // The state is adjusted during render and only the write to storage stays
+    // in an effect. Doing both in the effect committed one render where the
+    // provider still named the old school, and everything reading this context
+    // fetched for it before the correction landed.
+    const diverged =
+        storageLoaded && activeSchool && activeSchool.uuid !== selectedUuid;
+    if (diverged) {
+        setSelectedUuid(activeSchool.uuid);
+    }
     useEffect(() => {
-        if (
-            storageLoaded &&
-            activeSchool &&
-            activeSchool.uuid !== selectedUuid
-        ) {
-            setSelectedUuid(activeSchool.uuid);
+        if (storageLoaded && activeSchool) {
             void setActiveSchoolUuid(activeSchool.uuid);
         }
-    }, [storageLoaded, activeSchool, selectedUuid]);
+    }, [storageLoaded, activeSchool]);
 
     const setActiveSchool = (uuid: string) => {
         setSelectedUuid(uuid);

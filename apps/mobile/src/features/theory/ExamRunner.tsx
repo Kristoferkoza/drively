@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
 import { Button, Card, Text } from '@/components/ui';
@@ -31,10 +31,15 @@ export function ExamRunner({
     const question = session.currentQuestion;
     const [selected, setSelected] = useState<AnswerKey | null>(null);
 
-    // Clear the pick whenever the question changes.
-    useEffect(() => {
+    // Clear the pick whenever the question changes. Adjusted during render
+    // rather than in an effect: an effect would commit one frame of the next
+    // question wearing the previous question's highlighted answer, which in a
+    // timed exam reads as the app having answered for the learner.
+    const [askedId, setAskedId] = useState(question?.id);
+    if (question?.id !== askedId) {
+        setAskedId(question?.id);
         setSelected(null);
-    }, [question?.id]);
+    }
 
     if (!question) return null;
     const canAnswer = phase === 'answer';

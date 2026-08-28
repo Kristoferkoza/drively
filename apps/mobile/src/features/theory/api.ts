@@ -169,8 +169,9 @@ function isGateStatus(error: unknown): boolean {
 // `hasTheoryAccess` before fetching rather than swallowing the error here.
 
 // Answer options are keyed by the WORD answer enum.
-const answerKeySchema = z.enum(['YES', 'NO', 'A', 'B', 'C']);
-export type AnswerKey = z.infer<typeof answerKeySchema>;
+// A plain union, not a Zod enum: nothing ever parsed with it, so the schema
+// was a type written the long way and shipped an object to the bundle for it.
+export type AnswerKey = 'YES' | 'NO' | 'A' | 'B' | 'C';
 
 /**
  * Turn the backend's root-relative media path into something a device can load.

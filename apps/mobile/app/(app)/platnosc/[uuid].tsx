@@ -53,7 +53,14 @@ export default function CheckoutHandoffScreen() {
     // Returning from the browser is an app-state change, not a navigation, so
     // that is what has to trigger the re-read.
     const refetchRef = useRef(refetch);
-    refetchRef.current = refetch;
+    // Written in an effect, not during render. A ref is not part of the render
+    // output, and React only guarantees the write happened once the commit is
+    // done; assigning it in the body makes the value depend on renders that may
+    // be thrown away. Both listeners below read it at event time, long after.
+    useEffect(() => {
+        refetchRef.current = refetch;
+    }, [refetch]);
+
     useEffect(() => {
         const subscription = AppState.addEventListener('change', (state) => {
             if (state === 'active') void refetchRef.current();

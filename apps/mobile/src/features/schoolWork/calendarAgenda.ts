@@ -1,8 +1,6 @@
 import { formatDate, toISODate } from '@/lib/date';
 import { groupByDay } from '@/lib/groupByDay';
 
-import { type CalendarEvent } from './calendarApi';
-
 // Pure week math + agenda grouping for the instructor calendar. Weeks are
 // Monday-based (Polish convention). Dates are handled as local 'YYYY-MM-DD'
 // strings to avoid timezone drift across the day boundary.

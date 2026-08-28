@@ -40,8 +40,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // left `status` on 'loading' forever, and both layouts rendered `null` for
     // it. The result was a white screen with no text and no button, whose only
     // exit was uninstalling the app.
+    // Does not set 'loading' itself: that is already the initial state, so the
+    // first read would have committed a render setting it to what it already
+    // is. Only the retry path has something to say, and it says it there.
     const readTokens = useCallback(() => {
-        setStatus('loading');
         getTokens()
             .then(({ access, refresh }) => {
                 setStorageFailed(false);
@@ -61,7 +63,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         () => ({
             status,
             storageFailed,
-            retryStorage: readTokens,
+            retryStorage: () => {
+                setStatus('loading');
+                readTokens();
+            },
             signIn: async (email, password) => {
                 await apiLogin(email, password);
                 setStorageFailed(false);

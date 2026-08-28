@@ -87,11 +87,19 @@ export default function TheoryOfflineScreen() {
 
     const manifest = manifestQuery.data;
 
+    // Synchronising with the filesystem, which is what an effect is for: the
+    // manifest has to be written to disk before the sizes below can be read
+    // back, and neither can happen during render. The rule this disables warns
+    // about state derived from props, which could be computed instead; this
+    // state is a reading of the disk, and there is nothing to derive it from.
+    // The same three readings run after a download and after a delete, where
+    // they are plain event handlers and need no exception.
     useEffect(() => {
         if (!manifest) {
             return;
         }
         const synced = applyManifest(code, manifest);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setStored(synced.state);
         setWithdrawn(synced.withdrawn);
         setOnDisk(downloadedBytes(code));

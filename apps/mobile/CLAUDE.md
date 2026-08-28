@@ -15,11 +15,17 @@ pnpm nx lint mobile
 pnpm nx knip mobile
 ```
 
-`lint` is not part of `check` yet: it reports real React findings in exam,
-payment, slot and school-switching logic that need device verification before
-they are fixed. Run the target for the current list instead of quoting a count
-from documentation. The reasoning is in `apps/mobile/eslint.config.js`; do not
-silence the rules to make the target green.
+`lint` is part of `check`. It used to be held out while it reported real React
+findings in exam, payment, slot and school-switching logic; those are fixed and
+the target is clean, so a new one is a regression rather than a known debt.
+
+Two rule exceptions survive, each on its own line with the reason above it: the
+offline-theory effect that writes the manifest to disk and reads the sizes back,
+and the exam auto-submit that fires when a deadline passes. Both are effects
+synchronising with something outside React, which is what effects are for. The
+rule they disable warns about state derived from props, and neither has any.
+Do not add a third without arguing it in the same place; do not silence a rule
+to make the target green.
 
 **`expo start` reports `eslint-config-expo@57.0.0 - expected version: ~10.0.0`,
 and that is deliberate. Do not run `expo install --fix`**, which would "resolve"

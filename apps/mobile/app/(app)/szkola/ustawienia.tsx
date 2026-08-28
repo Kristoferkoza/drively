@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Stack } from 'expo-router';
 
@@ -69,9 +69,14 @@ export default function SchoolSettingsScreen() {
     // Seed the form from the server once it answers. Editing starts from what is
     // stored, not from blanks - a blank field that saves would wipe a phone
     // number nobody meant to touch.
+    // Adjusted during render rather than in an effect: an effect would commit
+    // one render of an empty form before filling it, which on a slow phone is a
+    // visible flash of blanks in fields that are about to hold real values
+    // (https://react.dev/learn/you-might-not-need-an-effect).
     const data = settings.data?.data;
-    useEffect(() => {
-        if (!data) return;
+    const [seededFrom, setSeededFrom] = useState(data);
+    if (data && data !== seededFrom) {
+        setSeededFrom(data);
         setEdit({
             phone: data.phone,
             email: data.email,
@@ -79,7 +84,7 @@ export default function SchoolSettingsScreen() {
             openingHours: data.openingHours,
             description: data.description,
         });
-    }, [data]);
+    }
 
     const save = useMutation({
         mutationFn: () => updateSchoolSettings(schoolUuid as string, edit),
