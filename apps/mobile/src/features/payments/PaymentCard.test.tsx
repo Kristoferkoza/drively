@@ -13,6 +13,7 @@ const payment = (overrides: Partial<Payment> = {}): Payment => ({
     status: 'SUCCEEDED',
     amount: 15,
     currency: 'PLN',
+    orderStatus: '',
     refundedAmount: 0,
     failureReason: '',
     createdAt: '2026-08-01T10:00:00+02:00',

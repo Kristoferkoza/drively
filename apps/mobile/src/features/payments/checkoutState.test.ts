@@ -7,6 +7,7 @@ const payment = (status: string, failureReason = ''): Payment => ({
     sourceLabel: '',
     sourceType: '',
     status,
+    orderStatus: '',
     amount: 4999,
     currency: 'PLN',
     refundedAmount: 0,

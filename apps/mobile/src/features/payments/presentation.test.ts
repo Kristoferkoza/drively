@@ -30,6 +30,7 @@ const payment = (overrides: Partial<Payment> = {}): Payment => ({
     sourceLabel: 'OSK Start',
     sourceType: '',
     status: 'SUCCEEDED',
+    orderStatus: '',
     amount: 300000,
     currency: 'PLN',
     refundedAmount: 0,
@@ -182,11 +183,33 @@ describe('getPaymentDetail', () => {
         ).toBe('Bank odrzucił transakcję.');
     });
 
-    it('states how much came back when part of it did', () => {
+    it('names the refund state beside the amount, since the badge cannot', () => {
+        // The badge reports the session, which stays "Opłacone" through a
+        // refund: CheckoutSessionStatus has no refunded value to move to.
         expect(
             getPaymentDetail(
                 payment({
-                    status: 'PARTIALLY_REFUNDED',
+                    orderStatus: 'PARTIALLY_REFUNDED',
+                    refundedAmount: 50000,
+                }),
+            ),
+        ).toBe('Częściowo zwrócone: 500,00 zł');
+
+        expect(
+            getPaymentDetail(
+                payment({
+                    orderStatus: 'REFUNDED',
+                    refundedAmount: 50000,
+                }),
+            ),
+        ).toBe('Zwrócone: 500,00 zł');
+    });
+
+    it('still states the amount when the order state is one it does not know', () => {
+        expect(
+            getPaymentDetail(
+                payment({
+                    orderStatus: 'SOMETHING_NEW',
                     refundedAmount: 50000,
                 }),
             ),

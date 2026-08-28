@@ -41,6 +41,10 @@ const paymentSchema = z.object({
     // that is out of this fix's scope; see the PR description.
     amount: z.number().int(),
     currency: z.string(),
+    // The order's own state, separate from the session's. A refund never
+    // moves `status`: CheckoutSessionStatus has no REFUNDED value at all, so
+    // this is the only field that can say the money came back.
+    orderStatus: z.string().default(''),
     refundedAmount: z.number().int().default(0),
     failureReason: z.string().default(''),
     createdAt: z.string(),

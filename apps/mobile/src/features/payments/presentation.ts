@@ -53,8 +53,14 @@ const STATUS: Record<string, PaymentPresentation> = {
     FAILED: { label: 'Nieudane', variant: 'destructive' },
     CANCELLED: { label: 'Anulowane', variant: 'secondary' },
     EXPIRED: { label: 'Wygasłe', variant: 'secondary' },
-    REFUNDED: { label: 'Zwrócone', variant: 'secondary' },
-    PARTIALLY_REFUNDED: { label: 'Częściowy zwrot', variant: 'secondary' },
+};
+
+// PaymentOrder.status, not CheckoutSessionStatus. These two used to sit in the
+// map above, where nothing could ever reach them: a session never takes a
+// refunded state, so they were labels for a value that does not occur.
+const ORDER_STATE: Record<string, string> = {
+    REFUNDED: 'Zwrócone',
+    PARTIALLY_REFUNDED: 'Częściowo zwrócone',
 };
 
 export function getPaymentStatus(status: string): PaymentPresentation {
@@ -163,7 +169,14 @@ export function getPaymentDetail(payment: Payment): string {
         return payment.failureReason;
     }
     if (payment.refundedAmount > 0) {
-        return `Zwrócono ${formatPaymentAmount(payment, payment.refundedAmount)}`;
+        // The badge above keeps reporting the *session* ("Opłacone"), which is
+        // the settled reading on web too: an order state carries no badge tone
+        // of its own. So the word for what happened has to be here, beside the
+        // amount, or the card shows a green success and a number and leaves the
+        // reader to reconcile them.
+        const order = ORDER_STATE[payment.orderStatus];
+        const amount = formatPaymentAmount(payment, payment.refundedAmount);
+        return order ? `${order}: ${amount}` : `Zwrócono ${amount}`;
     }
     return payment.sourceLabel;
 }
