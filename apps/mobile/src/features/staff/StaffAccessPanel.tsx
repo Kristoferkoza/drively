@@ -102,6 +102,9 @@ export function StaffAccessPanel({
     const [error, setError] = useState<string | null>(null);
     const [draft, setDraft] = useState<WorkPermissions>(member.permissions);
     const [scope, setScope] = useState<DataScope>(member.dataScope);
+    const [branchUuids, setBranchUuids] = useState<string[]>(
+        member.branchUuids,
+    );
     const [activeGroup, setActiveGroup] = useState(0);
 
     const catalog = useQuery({
@@ -115,7 +118,7 @@ export function StaffAccessPanel({
             saveStaffAccess(member.schoolUuid, member.uuid, {
                 permissions: draft,
                 dataScope: scope,
-                branchUuids: member.branchUuids,
+                branchUuids,
             }),
         onSuccess: () => {
             setError(null);
@@ -135,6 +138,7 @@ export function StaffAccessPanel({
     });
 
     const groups = catalog.data?.groups ?? [];
+    const branches = catalog.data?.branches ?? [];
     const group = groups[activeGroup];
     const implications = (catalog.data?.implications ?? []).filter(
         (item) => held(draft, item.when) && item.group === group?.key,
@@ -175,6 +179,44 @@ export function StaffAccessPanel({
                         />
                     ))}
                 </View>
+
+                {/* An empty list at this scope means no branch at all, not
+                    every branch, so the choice has to be here rather than on
+                    another screen. */}
+                {scope === 'branches' && (
+                    <View className="gap-1 pt-1">
+                        <Text className="text-sm">Które oddziały</Text>
+                        {branches.map((branch) => (
+                            <Checkbox
+                                key={branch.uuid}
+                                label={branch.name}
+                                checked={branchUuids.includes(branch.uuid)}
+                                onChange={(value) =>
+                                    setBranchUuids((current) =>
+                                        value
+                                            ? [...current, branch.uuid]
+                                            : current.filter(
+                                                  (uuid) =>
+                                                      uuid !== branch.uuid,
+                                              ),
+                                    )
+                                }
+                            />
+                        ))}
+                        {branches.length === 0 && (
+                            <Text className="text-sm text-muted-foreground">
+                                Szkoła nie ma jeszcze oddziałów. Dodaj je w
+                                ustawieniach szkoły.
+                            </Text>
+                        )}
+                        {branches.length > 0 && branchUuids.length === 0 && (
+                            <Text className="text-sm text-destructive">
+                                Bez wybranego oddziału ta osoba nie zobaczy
+                                żadnych danych.
+                            </Text>
+                        )}
+                    </View>
+                )}
             </Card>
 
             {catalog.isPending && (

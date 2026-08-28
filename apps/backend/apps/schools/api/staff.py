@@ -493,7 +493,14 @@ class SchoolPermissionCatalogView(APIView):
     """
 
     def get(self, request, school_uuid):
-        get_staff_permissions_management_membership(request.user, school_uuid)
+        membership = get_staff_permissions_management_membership(request.user, school_uuid)
+        # Active only: a closed branch is not somewhere to post a colleague, and
+        # an existing assignment to one is a separate cleanup.
+        branches = (
+            Branch.objects.filter(school=membership.school, is_active=True)
+            .order_by("name")
+            .values("uuid", "name")
+        )
         return Response(
             SchoolPermissionCatalogSerializer(
                 {
@@ -526,6 +533,7 @@ class SchoolPermissionCatalogView(APIView):
                         }
                         for entry in WORK_PERMISSION_IMPLICATIONS
                     ],
+                    "branches": list(branches),
                 }
             ).data
         )

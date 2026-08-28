@@ -1,6 +1,5 @@
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
-import type { SchoolBranches } from '../../szkola/lib/branches/schemas';
 import type {
     StaffMemberDetails as StaffMemberDetailsType,
     StaffMembershipAuditHistory,
@@ -20,7 +19,6 @@ import { StaffSummaryTiles } from './StaffSummaryTiles';
 interface StaffMemberDetailsProps {
     staff: StaffMemberDetailsType;
     schoolSlug: string;
-    branches: SchoolBranches;
     canManagePermissions: boolean;
     catalog: PermissionCatalog | null;
     canManageAvailability: boolean;
@@ -32,7 +30,6 @@ interface StaffMemberDetailsProps {
 export const StaffMemberDetails = ({
     staff,
     schoolSlug,
-    branches,
     catalog,
     canManagePermissions,
     canManageAvailability,
@@ -83,7 +80,6 @@ export const StaffMemberDetails = ({
                     permissions={staff.permissions}
                     dataScope={staff.dataScope}
                     catalog={catalog}
-                    branches={branches}
                     branchUuids={staff.branchUuids}
                     canEdit={canManagePermissions}
                     isSelf={isSelf}

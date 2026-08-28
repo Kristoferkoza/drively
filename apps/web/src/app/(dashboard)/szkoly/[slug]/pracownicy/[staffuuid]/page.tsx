@@ -12,7 +12,6 @@ import {
 } from '../../lib/access';
 import { getSchoolLessonSchedulingOptions } from '../../lib/api';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
-import { getSchoolBranches } from '../../szkola/lib/branches/api';
 import { StaffMemberDetails } from '../components/StaffMemberDetails';
 import {
     getSchoolPermissionCatalog,
@@ -42,25 +41,18 @@ const StaffMemberDetailsPage = async ({
             />
         );
     }
-    const [
-        staff,
-        currentUser,
-        branches,
-        schedulingOptions,
-        membershipHistory,
-        catalog,
-    ] = await Promise.all([
-        getSchoolStaffMember(slug, staffuuid),
-        getCurrentUser(),
-        getSchoolBranches(slug),
-        getSchoolLessonSchedulingOptions(slug),
-        access.canManageStaffPermissions
-            ? getSchoolStaffMembershipAuditHistory(slug, staffuuid)
-            : Promise.resolve(null),
-        // Shares the editor's gate, so a viewer who cannot edit simply gets
-        // null and the card renders its read-only shape.
-        getSchoolPermissionCatalog(slug),
-    ]);
+    const [staff, currentUser, schedulingOptions, membershipHistory, catalog] =
+        await Promise.all([
+            getSchoolStaffMember(slug, staffuuid),
+            getCurrentUser(),
+            getSchoolLessonSchedulingOptions(slug),
+            access.canManageStaffPermissions
+                ? getSchoolStaffMembershipAuditHistory(slug, staffuuid)
+                : Promise.resolve(null),
+            // Shares the editor's gate, so a viewer who cannot edit simply gets
+            // null and the card renders its read-only shape.
+            getSchoolPermissionCatalog(slug),
+        ]);
     if (!staff) notFound();
 
     return (
@@ -74,7 +66,6 @@ const StaffMemberDetailsPage = async ({
             <StaffMemberDetails
                 staff={staff}
                 schoolSlug={slug}
-                branches={branches}
                 canManagePermissions={access.canManageStaffPermissions}
                 canManageAvailability={access.canManageAvailability}
                 schedulingOptions={schedulingOptions}

@@ -28,12 +28,10 @@ import {
 } from '@/lib/work-permissions';
 import { safeGet } from '@/utils/safeGet';
 
-import type { SchoolBranches } from '../../szkola/lib/branches/schemas';
 import { updateStaffAccessAction } from '../lib/permissionActions';
 import type { PermissionCatalog, PermissionGroup } from '../lib/types';
 
 interface StaffAccessCardProps {
-    branches: SchoolBranches;
     branchUuids: string[];
     schoolSlug: string;
     staffUuid: string;
@@ -139,7 +137,6 @@ export const StaffAccessCard = ({
     permissions,
     dataScope,
     catalog,
-    branches,
     branchUuids,
     canEdit,
     isSelf,
@@ -157,6 +154,7 @@ export const StaffAccessCard = ({
             .flatMap(groupKeys)
             .some((key) => held(draft, key) !== held(permissions, key));
 
+    const branches = catalog.branches;
     const implications = catalog.implications.filter((item) =>
         held(draft, item.when),
     );
@@ -251,42 +249,37 @@ export const StaffAccessCard = ({
 
                     {scope === 'branches' && (
                         <div className="ml-7 space-y-2">
-                            {branches
-                                .filter((branch) => branch.isActive)
-                                .map((branch) => (
-                                    <div
-                                        key={branch.uuid}
-                                        className="flex items-center justify-between gap-3"
+                            {branches.map((branch) => (
+                                <div
+                                    key={branch.uuid}
+                                    className="flex items-center justify-between gap-3"
+                                >
+                                    <Label
+                                        htmlFor={`branch-${branch.uuid}`}
+                                        className="text-sm font-normal"
                                     >
-                                        <Label
-                                            htmlFor={`branch-${branch.uuid}`}
-                                            className="text-sm font-normal"
-                                        >
-                                            {branch.name}
-                                        </Label>
-                                        <Switch
-                                            id={`branch-${branch.uuid}`}
-                                            checked={draftBranches.includes(
-                                                branch.uuid,
-                                            )}
-                                            disabled={saving}
-                                            onCheckedChange={(value) =>
-                                                setDraftBranches((current) =>
-                                                    value
-                                                        ? [
-                                                              ...current,
+                                        {branch.name}
+                                    </Label>
+                                    <Switch
+                                        id={`branch-${branch.uuid}`}
+                                        checked={draftBranches.includes(
+                                            branch.uuid,
+                                        )}
+                                        disabled={saving}
+                                        onCheckedChange={(value) =>
+                                            setDraftBranches((current) =>
+                                                value
+                                                    ? [...current, branch.uuid]
+                                                    : current.filter(
+                                                          (uuid) =>
+                                                              uuid !==
                                                               branch.uuid,
-                                                          ]
-                                                        : current.filter(
-                                                              (uuid) =>
-                                                                  uuid !==
-                                                                  branch.uuid,
-                                                          ),
-                                                )
-                                            }
-                                        />
-                                    </div>
-                                ))}
+                                                      ),
+                                            )
+                                        }
+                                    />
+                                </div>
+                            ))}
                             {branches.length === 0 && (
                                 <p className="text-muted-foreground text-sm">
                                     Szkoła nie ma jeszcze oddziałów.

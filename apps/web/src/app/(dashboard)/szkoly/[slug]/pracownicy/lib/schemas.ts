@@ -170,4 +170,10 @@ export const permissionCatalogSchema = z.object({
             via: z.string(),
         }),
     ),
+    // The branches this card may post someone to, carried by the catalog so
+    // they arrive under the same key that opens the card. Read from the branch
+    // endpoint they were gated on reading school settings, which staff access
+    // no longer implies, and a 403 fell back to an empty list that read as
+    // "the school has no branches yet".
+    branches: z.array(z.object({ uuid: z.uuid(), name: z.string() })),
 });

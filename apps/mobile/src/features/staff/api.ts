@@ -101,6 +101,12 @@ const permissionCatalogSchema = z.object({
             via: z.string(),
         }),
     ),
+    // The branches this card may post someone to. They ride with the catalog
+    // rather than coming from the branch endpoint, which is gated on reading
+    // school settings: managing staff access no longer implies that key, so
+    // fetching them separately would show the scope option to somebody who
+    // then has nothing to pick.
+    branches: z.array(z.object({ uuid: z.string(), name: z.string() })),
 });
 
 export type PermissionCatalog = z.infer<typeof permissionCatalogSchema>;

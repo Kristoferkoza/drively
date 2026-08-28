@@ -8,6 +8,7 @@ checkbox that does not match the gate behind it.
 import pytest
 
 from apps.schools import permissions as perms
+from apps.schools.models import Branch
 from apps.schools.models.choices import SchoolStaffDataScope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
@@ -86,3 +87,52 @@ def test_the_catalog_is_closed_to_somebody_who_cannot_edit_permissions():
     response = authenticated_client(instructor.user).get(CATALOG_URL.format(uuid=school.uuid))
 
     assert response.status_code == 403
+
+
+def test_the_catalog_carries_the_branches_the_card_can_post_someone_to():
+    """The scope option and the branches it needs arrive together.
+
+    Fetching them from the branch endpoint instead would gate them on reading
+    school settings, which is a different key: somebody who may scope a
+    colleague but not open the settings tab would see "selected branches" and
+    no branches to select, and save a scope that reaches nothing.
+    """
+    school = create_school("OSK Katalog Oddzialy")
+    admin = _admin(school)
+    open_branch = Branch.objects.create(school=school, name="Mokotow")
+    Branch.objects.create(school=school, name="Zamkniety", is_active=False)
+    other_school = create_school("OSK Katalog Obca")
+    Branch.objects.create(school=other_school, name="Obcy")
+
+    response = authenticated_client(admin.user).get(CATALOG_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    names = [branch["name"] for branch in response.data["branches"]]
+    assert names == ["Mokotow"]
+    assert response.data["branches"][0]["uuid"] == str(open_branch.uuid)
+
+
+def test_the_catalog_lists_branches_for_somebody_who_cannot_read_settings():
+    """The whole reason the branches ride along: these two keys are separate.
+
+    Regression for the shape this refactor made possible, where staff access
+    stopped implying anything about the settings tab.
+    """
+    school = create_school("OSK Katalog Bez Ustawien")
+    Branch.objects.create(school=school, name="Praga")
+    clerk = create_membership(
+        create_user("catalog-clerk@example.com"),
+        school,
+        {
+            **perms.EMPTY_WORK_PERMISSIONS,
+            "canViewStaff": True,
+            "canManageStaff": True,
+            "canManageStaffPermissions": True,
+        },
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+
+    response = authenticated_client(clerk.user).get(CATALOG_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    assert [branch["name"] for branch in response.data["branches"]] == ["Praga"]

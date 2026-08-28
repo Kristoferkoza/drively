@@ -43,4 +43,5 @@ type PermissionImplication = {
 export type PermissionCatalog = {
     groups: PermissionGroup[];
     implications: PermissionImplication[];
+    branches: { uuid: string; name: string }[];
 };

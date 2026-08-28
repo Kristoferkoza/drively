@@ -338,6 +338,20 @@ class PermissionImplicationSerializer(serializers.Serializer):
     via = serializers.CharField()
 
 
+class PermissionCatalogBranchSerializer(serializers.Serializer):
+    """A branch the access card can post someone to.
+
+    Carried by the catalog rather than fetched from the branch endpoint: that
+    one is gated on reading school settings, and managing staff access is a
+    different key. Somebody who may scope a colleague but not open the settings
+    tab would otherwise see the scope option and no branches to pick.
+    """
+
+    uuid = serializers.UUIDField()
+    name = serializers.CharField()
+
+
 class SchoolPermissionCatalogSerializer(serializers.Serializer):
     groups = PermissionGroupSerializer(many=True)
     implications = PermissionImplicationSerializer(many=True)
+    branches = PermissionCatalogBranchSerializer(many=True)
