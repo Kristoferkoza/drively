@@ -65,8 +65,14 @@ export function Chip({
                 className,
             )}
         >
+            {/* One line, shrinking to fit rather than wrapping. Chips sit in
+                rows where a wrapped label drags the whole row taller and
+                breaks the alignment the row is for; three of them sharing a
+                phone's width is enough for the longest label to do that. */}
             <Text
                 weight="bold"
+                numberOfLines={1}
+                adjustsFontSizeToFit
                 className={cn(
                     'text-center text-sm',
                     selected ? 'text-primary-foreground' : 'text-foreground',
