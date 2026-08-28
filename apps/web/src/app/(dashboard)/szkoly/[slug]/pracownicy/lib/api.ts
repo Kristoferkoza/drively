@@ -4,6 +4,7 @@ import { query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
+    permissionCatalogSchema,
     staffMemberDetailsSchema,
     staffMembershipAuditHistorySchema,
     staffSchema,
@@ -13,7 +14,7 @@ import {
     type StaffMembershipAuditHistory,
     type StaffWorkload,
 } from './schemas';
-import type { StaffListParams } from './types';
+import type { PermissionCatalog, StaffListParams } from './types';
 
 export const getSchoolStaff = async (
     schoolSlug: string,
@@ -50,6 +51,18 @@ export const getSchoolStaffMember = async (
         { nullableStatuses: [401, 403, 404] },
     );
 };
+
+// null for a viewer who cannot edit permissions: the catalog shares its gate
+// with the editor it feeds, so a page that only renders the card for those
+// viewers treats the 403 the way it treats a missing member.
+export const getSchoolPermissionCatalog = async (
+    schoolSlug: string,
+): Promise<PermissionCatalog | null> =>
+    query(
+        schoolsApiPaths.membershipPermissionCatalog.format({ schoolSlug }),
+        permissionCatalogSchema,
+        { nullableStatuses: [401, 403, 404] },
+    );
 
 // null when the viewer cannot manage staff permissions (QA-WEB-043): the
 // endpoint shares its gate with the permission and status editors, so a page

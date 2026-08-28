@@ -58,9 +58,14 @@ _ACTION_KEYS: dict[str, tuple[str, ...]] = {
     "view_lesson_documentation": perms.LESSON_DOCUMENTATION_VIEW_PERMISSION_KEYS,
     "edit_lesson_documentation": perms.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
     "sign_lesson_documentation": perms.LESSON_DOCUMENTATION_SIGN_PERMISSION_KEYS,
-    "correct_lesson_documentation": perms.LESSON_DOCUMENTATION_CORRECTION_PERMISSION_KEYS,
-    "view_lesson_documentation_audit": perms.LESSON_DOCUMENTATION_AUDIT_PERMISSION_KEYS,
-    "export_lesson_documentation": perms.LESSON_DOCUMENTATION_EXPORT_PERMISSION_KEYS,
+    # These three keep their capability names, which clients reference, but no
+    # longer have a permission of their own: correction, export and the audit
+    # log were all opened by canManageLessons as well, so the separate keys
+    # could not be withheld from anyone who managed lessons. They now travel
+    # with editing the documentation.
+    "correct_lesson_documentation": perms.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
+    "view_lesson_documentation_audit": perms.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
+    "export_lesson_documentation": perms.LESSON_DOCUMENTATION_EDIT_PERMISSION_KEYS,
     "view_teaching_notes": perms.LESSON_TEACHING_NOTE_VIEW_PERMISSION_KEYS,
     "edit_teaching_notes": perms.LESSON_TEACHING_NOTE_EDIT_PERMISSION_KEYS,
     "manage_staff_permissions": ("canManageStaffPermissions",),

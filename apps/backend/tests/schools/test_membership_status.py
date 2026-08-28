@@ -24,21 +24,18 @@ def test_get_active_staff_memberships_excludes_suspended_and_other_states():
         user,
         active_school,
         {},
-        position="Instruktor",
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
     create_membership(
         user,
         suspended_school,
         {},
-        position="Instruktor",
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
     create_membership(
         user,
         invited_school,
         {},
-        position="Instruktor",
         status=SchoolStaffMembershipStatus.INVITED,
     )
 
@@ -57,14 +54,12 @@ def test_get_assignable_instructors_excludes_suspended_membership():
         active_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
     create_membership(
         suspended_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
 

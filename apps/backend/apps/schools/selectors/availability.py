@@ -8,6 +8,7 @@ from ..models import (
 from ..permissions import has_school_permission
 from ..presenters.availability import build_date_exceptions, build_weekly_availability
 from ..presenters.users import get_user_display_name
+from .staff import apply_staff_scope
 
 
 def get_availability_slots(school, instructor):
@@ -29,12 +30,22 @@ def build_instructor_availability_profile(instructor):
     }
 
 
-def build_school_availability_payload(school):
-    school_slots = list(get_availability_slots(school, None))
+def build_school_availability_payload(membership):
+    """The school's opening hours plus every instructor this membership reaches.
+
+    Takes a membership rather than a school because the instructor list is a
+    staff list: names, and when each of them works. It goes through the same
+    narrowing as the roster, so a branch office plans with its own team rather
+    than reading the whole company's week.
+    """
+    school_slots = list(get_availability_slots(membership.school, None))
     instructors = (
-        SchoolStaffMembership.objects.filter(
-            school=school,
-            status=SchoolStaffMembershipStatus.ACTIVE,
+        apply_staff_scope(
+            SchoolStaffMembership.objects.filter(
+                school=membership.school,
+                status=SchoolStaffMembershipStatus.ACTIVE,
+            ),
+            membership,
         )
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__email")

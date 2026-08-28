@@ -3,6 +3,7 @@
 from rest_framework import serializers
 
 from ..models import Branch
+from ..models.choices import SchoolStaffDataScope
 
 
 class SchoolBranchSerializer(serializers.ModelSerializer):
@@ -27,11 +28,12 @@ class SchoolBranchSerializer(serializers.ModelSerializer):
     def get_staffCount(self, branch):
         """How many memberships are pinned to this branch.
 
-        School-wide memberships (``all_branches``) are deliberately not counted:
-        they reach every branch, so counting them here would make each branch
-        look staffed by people who were never assigned to it.
+        School-wide memberships are deliberately not counted: they reach every
+        branch, so counting them here would make each branch look staffed by
+        people who were never posted to it. Only a membership scoped to
+        ``BRANCHES`` is posted anywhere.
         """
-        return branch.staff_memberships.filter(all_branches=False).count()
+        return branch.staff_memberships.filter(data_scope=SchoolStaffDataScope.BRANCHES).count()
 
 
 class SchoolBranchWriteSerializer(serializers.ModelSerializer):
@@ -50,20 +52,3 @@ class SchoolBranchWriteSerializer(serializers.ModelSerializer):
             "street": {"required": False, "allow_blank": True},
             "city": {"required": False, "allow_blank": True},
         }
-
-
-class SchoolMembershipBranchesWriteSerializer(serializers.Serializer):
-    """Which branches a membership reaches (UST-02).
-
-    ``allBranches`` is the explicit school-wide marker, never an empty list: an
-    empty ``branchUuids`` with ``allBranches=False`` means *no* branch, which is
-    the fail-closed reading the model documents. Sending both is allowed and the
-    marker wins, because that is how it behaves at read time too.
-    """
-
-    allBranches = serializers.BooleanField()
-    branchUuids = serializers.ListField(
-        child=serializers.UUIDField(),
-        required=False,
-        default=list,
-    )

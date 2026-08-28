@@ -3,10 +3,7 @@ import { describe, it } from 'node:test';
 
 import { schoolDetails } from '@/app/(dashboard)/szkoly/[slug]/lib/schemas';
 import { formatPracticeHours } from '@/lib/formatters/number';
-import {
-    roleAttributesSchema,
-    workPermissionsSchema,
-} from '@/lib/work-permissions/schemas';
+import { workPermissionsSchema } from '@/lib/work-permissions/schemas';
 
 /**
  * L26-KON-01: two contract bugs that turned a correct backend answer into a
@@ -55,8 +52,7 @@ const payload = (overrides: Record<string, unknown> = {}) => ({
     isRegistryVerified: false,
     joinCode: 'ABC123',
     permissions: allFalse(workPermissionsSchema.shape),
-    roleAttributes: allFalse(roleAttributesSchema.shape),
-    roleLabel: 'Właściciel',
+    dataScope: 'school',
     capabilities: { modules: {}, actions: {} },
     modules: [],
     ...overrides,

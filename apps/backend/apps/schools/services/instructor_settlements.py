@@ -27,7 +27,6 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from ..capabilities import has_capability
 from ..models import DrivingLesson, DrivingLessonStatus, SchoolStaffMembership
-from ..permissions import get_role_attributes
 from ..presenters.users import get_user_display_name
 from ..selectors.object_scope import visible_to
 
@@ -55,8 +54,7 @@ def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
     # always meant: fail-closed belongs where a role exists and its scope is
     # empty, not where there is no role to scope (same idiom as
     # `apply_student_scope`).
-    if any(get_role_attributes(membership).values()):
-        lessons = visible_to(lessons, membership, owner_field="instructor")
+    lessons = visible_to(lessons, membership, owner_field="instructor")
     lessons = lessons.select_related("instructor__user").order_by("instructor_id")
 
     totals: dict[int, dict] = {}

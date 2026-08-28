@@ -34,8 +34,8 @@ def _validate_single_date_exception(data):
     return serializer.validated_data["dateExceptions"][0]
 
 
-def _build_school_availability_response(school):
-    serializer = SchoolAvailabilitySerializer(build_school_availability_payload(school))
+def _build_school_availability_response(membership):
+    serializer = SchoolAvailabilitySerializer(build_school_availability_payload(membership))
     return Response(serializer.data)
 
 
@@ -67,7 +67,7 @@ class SchoolAvailabilityDateExceptionListView(APIView):
             None,
             _validate_single_date_exception(request.data),
         )
-        return _build_school_availability_response(membership.school)
+        return _build_school_availability_response(membership)
 
 
 @extend_schema(responses={204: None})
@@ -80,7 +80,7 @@ class SchoolAvailabilityDateExceptionDetailView(APIView):
             school_uuid,
         )
         delete_availability_date_exception(membership.school, None, exception_uuid)
-        return _build_school_availability_response(membership.school)
+        return _build_school_availability_response(membership)
 
 
 @extend_schema(request=None, responses={201: MyInstructorAvailabilitySerializer})
@@ -169,9 +169,7 @@ class SchoolAvailabilityView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_availability_membership(request.user, school_uuid)
-        serializer = SchoolAvailabilitySerializer(
-            build_school_availability_payload(membership.school)
-        )
+        serializer = SchoolAvailabilitySerializer(build_school_availability_payload(membership))
         return Response(serializer.data)
 
     @transaction.atomic
@@ -184,7 +182,7 @@ class SchoolAvailabilityView(APIView):
         serializer.is_valid(raise_exception=True)
         replace_availability_slots(membership.school, None, serializer.validated_data)
         response_serializer = SchoolAvailabilitySerializer(
-            build_school_availability_payload(membership.school)
+            build_school_availability_payload(membership)
         )
         return Response(response_serializer.data)
 

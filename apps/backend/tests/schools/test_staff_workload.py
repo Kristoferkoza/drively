@@ -37,7 +37,6 @@ def _make_instructor(school, *, active_students_count=3, categories=None):
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=categories or ["B"],
     )
     # The queue count is derived from the assignments themselves, so the
@@ -67,7 +66,6 @@ def _make_manager(school):
         manager,
         school,
         {**MANAGER_WORK_PERMISSIONS, "canTeachLessons": False},
-        position="Manager",
     )
     return manager
 

@@ -58,7 +58,6 @@ def school_with_owner():
         owner,
         school,
         OWNER_WORK_PERMISSIONS,
-        position="Właścicielka",
         categories=["B"],
     )
     _enroll(school)
@@ -102,7 +101,6 @@ def test_a_reader_without_finances_never_sees_a_cached_money_block(school_with_o
         instructor,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
 
@@ -121,7 +119,6 @@ def test_the_owner_still_sees_money_after_an_instructor_warmed_the_cache(school_
         instructor,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     build_school_analytics(instructor_membership)

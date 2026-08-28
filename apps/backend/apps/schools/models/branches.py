@@ -11,10 +11,10 @@ class Branch(models.Model):
     address, and ``apps.schools.services.branches.ensure_default_branch`` keeps
     that invariant for schools created afterwards.
 
-    Branch scope narrows staff access *inside* a school: a membership with
-    ``all_branches=False`` reaches only resources of its assigned branches
-    (``SchoolStaffMembership.branches``). An empty branch set is never "all",
-    ``all_branches`` is the explicit, fail-closed marker for school-wide access.
+    Branch scope narrows staff access *inside* a school: a membership scoped to
+    ``BRANCHES`` reaches only resources of the branches it is posted to
+    (``SchoolStaffMembership.branches``). An empty branch set is never "all", it
+    is "none": school-wide access is a scope of its own, not an empty list.
     Branch scope sits *inside* tenant scope, never instead of it.
     """
 

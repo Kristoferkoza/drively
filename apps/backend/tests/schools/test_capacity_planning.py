@@ -52,7 +52,6 @@ def _instructor(school, *, categories=("B",), hours_per_week=10):
         create_user(f"cap-instructor-{index}@example.com"),
         school,
         {"canViewStudents": True, "canTeachLessons": True},
-        position="Instruktor",
         categories=list(categories),
     )
     if hours_per_week:
@@ -73,7 +72,6 @@ def _owner(school):
         create_user(f"cap-owner-{school.pk}@example.com"),
         school,
         OWNER_WORK_PERMISSIONS,
-        position="Właścicielka",
         categories=["B"],
     )
 
@@ -369,7 +367,6 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
         outsider,
         create_school("OSK Cudza"),
         OWNER_WORK_PERMISSIONS,
-        position="Właścicielka",
         categories=["B"],
     )
     client = authenticated_client(outsider)

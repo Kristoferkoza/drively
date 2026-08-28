@@ -3,7 +3,6 @@ from rest_framework import serializers
 from ..capabilities import resolve_capabilities
 from ..models import SchoolStaffMembership
 from ..modules import resolve_school_modules
-from ..permissions import resolve_role_attributes, resolve_role_label
 from ..selectors.pass_rate import get_school_practical_exam_pass_rate
 from ..selectors.review_stats import get_public_review_stats
 from .work_permissions import WorkPermissionsSerializerMixin
@@ -22,18 +21,6 @@ class ResolvedAuthorizationSerializerMixin(WorkPermissionsSerializerMixin):
     The three ``SerializerMethodField`` declarations live on each concrete
     serializer (DRF only collects declared fields from the serializer's own
     namespace, not a plain mixin's); this mixin carries the shared getters."""
-
-    def get_roleAttributes(self, membership):
-        attributes = resolve_role_attributes(membership.permissions)
-        return {
-            "isOwner": attributes["is_owner"],
-            "isManager": attributes["is_manager"],
-            "isOffice": attributes["is_office"],
-            "isInstructor": attributes["is_instructor"],
-        }
-
-    def get_roleLabel(self, membership):
-        return resolve_role_label(membership.permissions)
 
     def get_capabilities(self, membership):
         return resolve_capabilities(membership.permissions)
@@ -78,8 +65,11 @@ class SchoolMembershipSerializer(
     slug = serializers.CharField(source="school.slug")
     schoolName = serializers.CharField(source="school.name")
     city = serializers.CharField(source="school.city")
-    roleAttributes = serializers.SerializerMethodField()
-    roleLabel = serializers.SerializerMethodField()
+    # Replaces roleLabel/roleAttributes. Those were a role inferred from the
+    # permission map, which is exactly what the panel stopped having; this is a
+    # stored field and it answers the only question they were really asked,
+    # namely how much of the school this person sees.
+    dataScope = serializers.CharField(source="data_scope", read_only=True)
     capabilities = serializers.SerializerMethodField()
     modules = serializers.SerializerMethodField()
 
@@ -91,8 +81,7 @@ class SchoolMembershipSerializer(
             "schoolName",
             "city",
             "permissions",
-            "roleAttributes",
-            "roleLabel",
+            "dataScope",
             "capabilities",
             "modules",
         )
@@ -137,8 +126,11 @@ class SchoolMembershipDetailSerializer(
         allow_null=True,
     )
     isRegistryVerified = serializers.BooleanField(source="school.is_registry_verified")
-    roleAttributes = serializers.SerializerMethodField()
-    roleLabel = serializers.SerializerMethodField()
+    # Replaces roleLabel/roleAttributes. Those were a role inferred from the
+    # permission map, which is exactly what the panel stopped having; this is a
+    # stored field and it answers the only question they were really asked,
+    # namely how much of the school this person sees.
+    dataScope = serializers.CharField(source="data_scope", read_only=True)
     capabilities = serializers.SerializerMethodField()
     modules = serializers.SerializerMethodField()
 
@@ -169,8 +161,7 @@ class SchoolMembershipDetailSerializer(
             "isRegistryVerified",
             "joinCode",
             "permissions",
-            "roleAttributes",
-            "roleLabel",
+            "dataScope",
             "capabilities",
             "modules",
         )

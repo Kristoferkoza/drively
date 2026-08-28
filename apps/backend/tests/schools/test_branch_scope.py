@@ -1,6 +1,7 @@
 import pytest
 
 from apps.schools.models import Branch, SchoolVehicle
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from apps.schools.selectors.branch_scope import apply_branch_scope
 from apps.schools.services.branches import ensure_default_branch
@@ -30,7 +31,7 @@ def _branch_limited_membership(school, branches, email):
         create_user(email),
         school,
         MANAGER_WORK_PERMISSIONS,
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     membership.branches.set(branches)
     return membership
@@ -39,18 +40,13 @@ def _branch_limited_membership(school, branches, email):
 # --- apply_branch_scope helper ----------------------------------------------
 
 
-def test_apply_branch_scope_is_noop_for_all_branches():
+def test_apply_branch_scope_is_noop_for_a_school_wide_member():
     school = create_school("OSK All")
     default_branch = ensure_default_branch(school)
     other_branch = Branch.objects.create(school=school, name="Podgórze")
     _vehicle(school, default_branch, "KR ALL 1")
     _vehicle(school, other_branch, "KR ALL 2")
-    membership = create_membership(
-        create_user("all-branches@example.com"),
-        school,
-        {},
-        all_branches=True,
-    )
+    membership = create_membership(create_user("all-branches@example.com"), school, {})
 
     scoped = apply_branch_scope(SchoolVehicle.objects.filter(school=school), membership)
 
@@ -78,7 +74,7 @@ def test_apply_branch_scope_without_branches_is_fail_closed():
         create_user("no-branches@example.com"),
         school,
         {},
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
 
     scoped = apply_branch_scope(SchoolVehicle.objects.filter(school=school), membership)
@@ -104,14 +100,14 @@ def test_vehicle_list_respects_branch_scope():
     assert {row["registrationNumber"] for row in response.data} == {own.registration_number}
 
 
-def test_all_branches_member_sees_whole_school_vehicles():
+def test_a_school_wide_member_sees_whole_school_vehicles():
     school = create_school("OSK Regresja")
     default_branch = ensure_default_branch(school)
     other_branch = Branch.objects.create(school=school, name="Podgórze")
     _vehicle(school, default_branch, "KR A")
     _vehicle(school, other_branch, "KR B")
     member = create_user("regression-manager@example.com")
-    create_membership(member, school, MANAGER_WORK_PERMISSIONS, all_branches=True)
+    create_membership(member, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(member)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/vehicles/")
@@ -156,11 +152,11 @@ def test_created_vehicle_lands_in_branch_limited_creators_branch():
     assert {row["uuid"] for row in listing.data} == {str(vehicle.uuid)}
 
 
-def test_created_vehicle_defaults_to_school_default_branch_for_all_branches_creator():
+def test_created_vehicle_defaults_to_school_default_branch_for_unposted_creator():
     school = create_school("OSK Create default")
     default_branch = ensure_default_branch(school)
     member = create_user("all-creator@example.com")
-    create_membership(member, school, MANAGER_WORK_PERMISSIONS, all_branches=True)
+    create_membership(member, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(member)
     create = client.post(

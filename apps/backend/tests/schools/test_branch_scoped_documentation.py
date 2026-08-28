@@ -18,6 +18,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -41,8 +42,7 @@ def _office(school, branch):
         create_user("branch-office@example.com", first_name="Ola", last_name="Biuro"),
         school,
         OFFICE_WORK_PERMISSIONS,
-        position="Biuro",
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     membership.branches.set([branch])
     return membership
@@ -81,9 +81,7 @@ def test_branch_scoped_office_can_open_the_outstanding_documentation_list():
         create_user("branch-instructor@example.com", first_name="Adam", last_name="I"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
-        all_branches=True,
     )
     _lesson(school, mokotow, instructor=instructor, student_slug="branch-student")
     office = _office(school, mokotow)

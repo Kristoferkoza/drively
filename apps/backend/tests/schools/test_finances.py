@@ -26,6 +26,7 @@ from apps.schools.models import (
     CoursePayment,
     SchoolCourseOffer,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -64,7 +65,12 @@ def test_school_finances_overview_lists_payments_and_summaries():
         theory_hours=30,
         practice_hours=20,
     )
-    create_membership(manager, school, {"canViewFinances": True})
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
     paid_enrollment = CourseEnrollment.objects.create(
         user=paid_student,
         school=school,
@@ -188,7 +194,12 @@ def test_owed_to_school_nets_out_the_provider_fee_shown_next_to_it():
         theory_hours=30,
         practice_hours=30,
     )
-    create_membership(manager, school, {"canViewFinances": True})
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -270,7 +281,12 @@ def test_a_drively_promotion_code_is_visible_on_the_schools_own_row():
         theory_hours=30,
         practice_hours=30,
     )
-    create_membership(manager, school, {"canViewFinances": True})
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -354,7 +370,12 @@ def test_a_failed_payment_never_shows_a_promotion_discount():
         theory_hours=30,
         practice_hours=30,
     )
-    create_membership(manager, school, {"canViewFinances": True})
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -430,7 +451,12 @@ def test_school_finances_overview_paginates_payments_without_limiting_summary():
         theory_hours=30,
         practice_hours=30,
     )
-    create_membership(manager, school, {"canViewFinances": True})
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
 
     for index in range(3):
         student = create_user(
@@ -480,7 +506,12 @@ def test_school_finances_export_requires_finance_permission():
         theory_hours=30,
         practice_hours=30,
     )
-    create_membership(manager, school, {"canViewFinances": True})
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
     create_membership(viewer, school, {"canViewStudents": True})
     enrollment = CourseEnrollment.objects.create(
         user=student,
@@ -536,6 +567,7 @@ def test_finance_csv_export_reconciles_with_overview_totals():
         manager,
         school,
         {"canViewFinances": True, "canViewStudents": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
     )
     paid_enrollment = CourseEnrollment.objects.create(
         user=paid_student,
@@ -596,7 +628,12 @@ def test_school_finance_settlement_lists_provider_transactions_and_payouts():
     manager = create_user("settlement-manager@example.com")
     student = create_user("settlement-student@example.com")
     school = create_school("OSK Rozliczenia")
-    create_membership(manager, school, {"canViewFinances": True})
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
     product = PaymentProduct.objects.create(
         code="settlement-course-enrollment",
         name="Zapis na kurs",
@@ -639,7 +676,12 @@ def test_school_finance_settlement_lists_provider_transactions_and_payouts():
 def test_school_finance_does_not_accept_drively_payout_requests():
     manager = create_user("empty-settlement-manager@example.com")
     school = create_school("OSK Brak Sald")
-    create_membership(manager, school, {"canViewFinances": True})
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
 
     client = authenticated_client(manager)
 

@@ -49,57 +49,67 @@ Important concepts:
 - `OFFICE_WORK_PERMISSIONS` - office/secretariat preset.
 - `OWNER_WORK_PERMISSIONS` - owner preset. `MANAGER_WORK_PERMISSIONS` is an
   alias of it, kept for callers that still use the older name.
-- `WORK_PERMISSION_PRESETS` - the registry the backend resolves a role against.
+- `WORK_PERMISSION_PRESETS` - the registry the backend resolves a named preset
+  against. Used by onboarding and the roster import, not by the panel: the
+  access card has no preset buttons, because a button labelled "Instruktor" is a
+  role wearing a different hat.
+- `DataScope` / `DATA_SCOPE_LABELS` - the stored reach and its Polish labels.
 - `hasPermission()` - a direct check on a single key.
 - `hasCapability()` - module and action checks against the capability set the
   backend resolved.
 - `SchoolPolicy` / `toSchoolPolicy()` - the `{ permissions, capabilities }` pair
   every gating helper takes.
 
-## Resolved authorization (ABAC-01)
+## Two dimensions, both explicit
 
-The session membership endpoints (`/api/v1/schools/memberships/` and
-`/{uuid}/`) additionally emit the backend-resolved authorization for the current
-user's own memberships:
+Access is two independent answers, and neither is derived from the other:
 
-- `roleLabel` - the Polish role label (`Pełny dostęp` / `Manager` / `Biuro` /
-  `Instruktor` / `Dostęp niestandardowy`), resolved by
-  `permissions.py::resolve_role_label`.
-- `roleAttributes` - `{ isOwner, isManager, isOffice, isInstructor }`.
-- `capabilities` - `{ modules: { name: { view, manage } }, actions: { name } }`.
-- `modules` - the panel modules this membership reaches, in panel order
-  (`SHELL-01`, see below).
+| Dimension | Question | Where |
+|---|---|---|
+| `permissions` | what may this person do | JSON map of `canX` keys |
+| `data_scope` | whose records may they do it to | `SchoolStaffMembership.data_scope` |
 
-The UI renders `roleLabel` verbatim; it is **not** re-derived on the client (the
-`getMembershipAccessLabel` heuristic was removed in the ABAC-01 contract slice).
-The backend stays authoritative for the label, so the parity guarantee lives in
-`tests/schools/test_membership_authorization_serializer.py`.
+`data_scope` is `OWN`, `BRANCHES` or `SCHOOL`, and it is a **cascade, not three
+buckets**: `BRANCHES` reaches its branches' rows *or* the member's own, so an
+instructor assigned to one branch keeps the lesson they teach in another. The
+object-scope engine ORs the terms together for exactly this reason.
 
-**`isManager` (and the other `is_*` role attributes) are a display label, never
-an authorization gate (QA-SEC-003).** `is_manager` is derived as "any one of
-`canManageStaff`, `canManageFinances`, `canEditSchoolSettings`", so a membership
-holding only one of those three unrelated permissions reads as "Manager" without
-being granted anything extra. The actions that used to check this label -
-signing the statutory training completion certificate (art. 27), closing a
-course, reaching the whole school in the object-scope engine, and receiving the
-weekly school report - now check two explicit permissions instead:
+### Why the inferred roles are gone
 
-- `canSignCompletionCertificate` - signing the completion certificate only.
-- `canManageSchoolOperations` - the other three, treated as one concept ("this
-  person runs the school's business"). Holding it overrides branch narrowing
-  everywhere the object-scope engine applies (`apps/schools/selectors/object_scope.py`):
-  a staff member scoped to one branch who is granted this key reaches every
-  branch's rows, not just their own, the same way it worked before this key
-  existed. Grant it deliberately, not as a stand-in for "sees more lessons".
+`resolve_role_attributes` used to compute `is_owner`/`is_manager`/`is_office`/
+`is_instructor` from the permission map, and a dozen call sites asked those
+attributes who could see what. Two consequences made it untenable:
 
-Both are ordinary `canX` keys: granted through the same permission editor as
-every other one, present in `OWNER_WORK_PERMISSIONS` by default, absent from
-`OFFICE_WORK_PERMISSIONS` and `INSTRUCTOR_WORK_PERMISSIONS`. A gate reading one
-of these two names never falls back to `is_owner`/`is_manager`.
+- `is_manager` was **any** of `canManageStaff`, `canManageFinances`,
+  `canEditSchoolSettings`, so granting somebody "manage finances" silently
+  handed them every student's contact details.
+- a membership no tier described fell through to the **full school queryset** in
+  four selectors, while three others answered `queryset.none()` for the same
+  person. The system disagreed with itself about who that person was.
 
-These fields are emitted only on the **session** endpoints, not on the staff
-roster (`.../staff/`). The roster and the permission editor still read the raw
-`permissions` dict, there the keys *are* the subject of the screen.
+The session endpoints emit `dataScope` where they used to emit `roleLabel` and
+`roleAttributes`. The panel renders it; nothing re-derives a role, because there
+is no longer a role to derive.
+
+### Pairs, groups and the catalog
+
+Twelve permissions come in view/manage pairs, and in every one the manage key is
+a member of its own view gate group, so "manage without view" is a mistake
+rather than a configuration. `normalize_work_permissions` closes the pair on
+write: the invariant lives at the write path because the form is not the only
+way in, and a state the system already treats as full access is normalised
+rather than rejected.
+
+`WORK_PERMISSION_GROUPS`, `WORK_PERMISSION_PAIRS` and
+`WORK_PERMISSION_IMPLICATIONS` are the panel's vocabulary, emitted by
+`GET .../staff/permission-catalog/`. Both clients draw from it instead of each
+keeping a copy, because a drifted copy renders a control that no longer matches
+the gate behind it.
+
+`WORK_PERMISSION_IMPLICATIONS` names access a key grants **inside another
+group**, so the screen can show it instead of leaving a control looking like the
+whole truth. An instructor edits and signs the documentation of their own
+lessons through `canTeachLessons`; the card says so under "Dokumentacja jazd".
 
 ## Shared policy engine (ABAC-04)
 
@@ -333,9 +343,14 @@ about.
 
 When adding a new permission:
 
-1. Add it to backend `apps/schools/permissions.py`.
-2. Add it to frontend `WorkPermissions` schema and presets.
-3. Add it to relevant frontend permission groups.
-4. Update mock data and test fixtures.
-5. Use helper functions in new backend and frontend code.
+1. Add it to backend `apps/schools/permissions.py` (label, presets, and the
+   gate group that reads it).
+2. Place it in `WORK_PERMISSION_GROUPS`, as a flag or as half of a pair. Every
+   key belongs to exactly one group; a test fails otherwise, because a group
+   header that misses a key counts wrong.
+3. Add it to `workPermissionsSchema` in web **and** mobile. Both clients rebuild
+   the map from their own list, so a key only the backend knows is silently
+   dropped and can never be granted. `validate-policy-parity.mjs` fails on this.
+4. Update test fixtures.
+5. Use the helpers in new code; never read `membership.permissions` directly.
 6. Update this document.

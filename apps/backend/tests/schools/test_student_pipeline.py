@@ -439,7 +439,6 @@ def test_the_endpoint_answers_for_a_member_of_the_school(school):
         owner,
         school,
         OWNER_WORK_PERMISSIONS,
-        position="Właścicielka",
         categories=["B"],
     )
     _enroll(school, practice_done=Decimal("12.00"))
@@ -459,7 +458,6 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
         outsider,
         create_school("OSK Cudza"),
         OWNER_WORK_PERMISSIONS,
-        position="Właścicielka",
         categories=["B"],
     )
     client = authenticated_client(outsider)

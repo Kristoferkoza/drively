@@ -15,7 +15,7 @@ import { loadStaffListSearchParams } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
     'Pracownicy szkoły',
-    'Zarządzaj zespołem szkoły jazdy, rolami, instruktorami i uprawnieniami.',
+    'Zarządzaj zespołem szkoły jazdy: uprawnieniami, zakresem danych i instruktorami.',
 );
 const StaffPage = async ({
     params,
@@ -25,7 +25,7 @@ const StaffPage = async ({
     searchParams: Promise<SearchParams>;
 }) => {
     const { slug } = await params;
-    const { szukaj, rola, sortowanie, status, dostep, limit, offset } =
+    const { szukaj, zakres, sortowanie, status, dostep, limit, offset } =
         await loadStaffListSearchParams(searchParams);
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['staff:view'],
@@ -42,7 +42,7 @@ const StaffPage = async ({
 
     const staff = await getSchoolStaff(slug, {
         search: szukaj,
-        role: rola,
+        scope: zakres,
         sortBy: sortowanie,
         status,
         access: dostep,

@@ -17,6 +17,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
@@ -44,9 +45,8 @@ def _instructor(school, slug, *, branch=None):
         create_user(f"instructor-{slug}@example.com", first_name="Inst", last_name=slug),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
-        all_branches=branch is None,
+        data_scope=(SchoolStaffDataScope.OWN if branch is None else SchoolStaffDataScope.BRANCHES),
     )
 
 
@@ -66,12 +66,14 @@ def _enrollment(school, slug, last_name, *, instructor=None, branch=None):
 
 
 def _staff(school, slug, permissions, *, branches=()):
+    # Without branches the helper derives the scope from the permission map,
+    # the same way the migration did; with them the answer is not derivable.
+    scoped = {"data_scope": SchoolStaffDataScope.BRANCHES} if branches else {}
     membership = create_membership(
         create_user(f"{slug}@example.com"),
         school,
         permissions,
-        position=slug,
-        all_branches=not branches,
+        **scoped,
     )
     if branches:
         membership.branches.set(branches)
@@ -183,14 +185,27 @@ def test_instructor_standing_in_for_a_colleague_sees_that_student():
     assert response.data["items"][0]["fullName"] == "Kursant Nowak"
 
 
-def test_custom_view_only_membership_keeps_the_whole_roster():
-    """A hand-granted "Kursanci: podglad" without any ABAC role still means
-    what it always meant, otherwise the permission would quietly stop working."""
+def test_a_view_only_membership_sees_the_roster_its_scope_allows():
+    """The permission opens the screen; the scope decides how much of it.
+
+    "Kursanci: podgląd" used to mean the whole roster for anyone the role
+    vocabulary did not classify, which after the roles are gone would be
+    everyone. The key still works; what it shows is now a separate, stored
+    decision, so the same person reaches nothing until somebody widens them.
+    """
     school = create_school("OSK Podglad Kursanci")
     instructor_a = _instructor(school, "a")
     _enrollment(school, "a", "Kowalski", instructor=instructor_a)
     _enrollment(school, "waiting", "Czekajaca")
     viewer = _staff(school, "viewer", {"canViewStudents": True})
+
+    response = _list_students(viewer.user, school)
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 0
+
+    viewer.data_scope = SchoolStaffDataScope.SCHOOL
+    viewer.save(update_fields=["data_scope"])
 
     response = _list_students(viewer.user, school)
 

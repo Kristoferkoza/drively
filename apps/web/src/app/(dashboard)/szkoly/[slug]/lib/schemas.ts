@@ -4,7 +4,7 @@ import { licenseCategoryCodeSchema } from '@/lib/category';
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 import {
     capabilitiesSchema,
-    roleAttributesSchema,
+    dataScopeSchema,
     schoolModulesSchema,
     workPermissionsSchema,
 } from '@/lib/work-permissions/schemas';
@@ -45,8 +45,7 @@ export const schoolDetails = z.object({
     joinCode: z.string(),
 
     permissions: workPermissionsSchema,
-    roleAttributes: roleAttributesSchema,
-    roleLabel: z.string(),
+    dataScope: dataScopeSchema,
     capabilities: capabilitiesSchema,
     modules: schoolModulesSchema,
 });

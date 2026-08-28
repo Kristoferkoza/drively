@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..models import (
+    Branch,
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
     SchoolStaffJoinRequest,
@@ -19,21 +20,25 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
+from ..models.choices import SchoolStaffDataScope
 from ..permissions import (
     STAFF_MANAGE_PERMISSION_KEYS,
+    WORK_PERMISSION_GROUPS,
+    WORK_PERMISSION_IMPLICATIONS,
+    WORK_PERMISSION_LABELS,
+    WORK_PERMISSION_PAIR_LABELS,
+    WORK_PERMISSION_PAIRS,
     has_any_work_permission,
     normalize_work_permissions,
-    resolve_role_slug,
 )
 from ..selectors.branch_scope import get_requested_branch_uuid
 from ..selectors.lessons import get_driving_lesson_queryset
 from ..selectors.staff import (
-    STAFF_ROLE_SLUGS,
+    STAFF_SCOPE_VALUES,
     apply_staff_scope,
     get_membership_audit_entries,
     get_staff_member_status,
     has_full_staff_access,
-    matches_staff_role,
 )
 from ..selectors.staff_workload import (
     WEEK_LENGTH_DAYS,
@@ -42,6 +47,7 @@ from ..selectors.staff_workload import (
 )
 from ..serializers.staff.audit import SchoolStaffMembershipAuditListSerializer
 from ..serializers.staff.members import (
+    SchoolPermissionCatalogSerializer,
     SchoolStaffCertificatesUpdateSerializer,
     SchoolStaffDetailSerializer,
     SchoolStaffListResponseSerializer,
@@ -51,6 +57,7 @@ from ..serializers.staff.members import (
 )
 from ..serializers.staff.workload import SchoolStaffWorkloadResponseSerializer
 from ..services.membership import (
+    reject_data_scope_escalation,
     reject_permission_escalation,
     set_membership_permissions,
     transition_membership_status,
@@ -60,16 +67,14 @@ from .memberships import (
     get_staff_permissions_management_membership,
 )
 
-# Same precedence as ``resolve_role_slug``/``resolve_role_label``; a role
-# nobody's permissions resolve to (``None``, "Dostęp niestandardowy") sorts
-# last rather than raising on a missing key.
-_STAFF_ROLE_SORT_RANK = {"owner": 0, "manager": 1, "office": 2, "instructor": 3}
+# Widest reach first, which is the order a school owner scans the roster in:
+# who speaks for the whole school, who for a branch, who only for themselves.
+_STAFF_SCOPE_SORT_RANK = {"school": 0, "branches": 1, "own": 2}
 
 
-def _staff_role_sort_key(membership):
-    slug = resolve_role_slug(membership.permissions)
+def _staff_scope_sort_key(membership):
     return (
-        _STAFF_ROLE_SORT_RANK.get(slug, len(_STAFF_ROLE_SORT_RANK)),
+        _STAFF_SCOPE_SORT_RANK.get(membership.data_scope, len(_STAFF_SCOPE_SORT_RANK)),
         (membership.user.last_name or "").lower(),
         (membership.user.first_name or "").lower(),
         (membership.user.email or "").lower(),
@@ -96,7 +101,7 @@ class SchoolStaffListView(APIView):
         branch_uuid = get_requested_branch_uuid(request)
         if branch_uuid is not None:
             staff_memberships = staff_memberships.filter(
-                all_branches=False,
+                data_scope=SchoolStaffDataScope.BRANCHES,
                 branches__uuid=branch_uuid,
             )
 
@@ -108,8 +113,13 @@ class SchoolStaffListView(APIView):
                 | Q(user__email__icontains=search)
             )
 
-        role = request.query_params.get("role")
-        role_filter_active = role in STAFF_ROLE_SLUGS
+        # The scope filter is a plain column now. The role filter it replaces
+        # had to be resolved in Python because the role was derived from the
+        # JSON permission map (QA-WEB-036); a stored scope is something the
+        # database can answer.
+        scope = request.query_params.get("scope")
+        if scope in STAFF_SCOPE_VALUES:
+            staff_memberships = staff_memberships.filter(data_scope=scope)
 
         staff_status = get_staff_member_status(request.query_params.get("status") or "")
         if staff_status is not None:
@@ -119,14 +129,10 @@ class SchoolStaffListView(APIView):
         access_filter_active = access in {"full", "limited"}
         sort_by = request.query_params.get("sortBy")
 
-        # Role (and its "sortBy=role" sibling) can only be resolved in Python:
-        # it is derived from the JSON `permissions` map (QA-WEB-036), not a
-        # column the database can filter or order by directly. Falls back to
-        # the same list-then-slice shape the access filter already used.
-        if role_filter_active or access_filter_active or sort_by == "role":
+        # What still cannot be done in SQL: the access filter reads the JSON map,
+        # and the scope sort order is widest-first rather than alphabetical.
+        if access_filter_active or sort_by == "scope":
             memberships = list(staff_memberships)
-            if role_filter_active:
-                memberships = [item for item in memberships if matches_staff_role(item, role)]
             if access_filter_active:
                 memberships = [
                     item
@@ -138,8 +144,8 @@ class SchoolStaffListView(APIView):
                 memberships.reverse()
             elif sort_by == "newest":
                 memberships.sort(key=lambda item: item.created_at, reverse=True)
-            elif sort_by == "role":
-                memberships.sort(key=_staff_role_sort_key)
+            elif sort_by == "scope":
+                memberships.sort(key=_staff_scope_sort_key)
 
             offset = get_offset_query_param(request)
             limit = get_limit_query_param(request)
@@ -244,7 +250,9 @@ class SchoolStaffPermissionsView(APIView):
         membership = get_staff_permissions_management_membership(request.user, school_uuid)
         payload = SchoolStaffPermissionsUpdateSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
-        granted = payload.validated_data["permissions"]
+        granted = payload.validated_data.get("permissions")
+        granted_scope = payload.validated_data.get("data_scope")
+        granted_branch_uuids = payload.validated_data.get("branch_uuids")
 
         target = get_object_or_404(
             SchoolStaffMembership.objects.select_for_update().select_related("user"),
@@ -258,14 +266,56 @@ class SchoolStaffPermissionsView(APIView):
         if target.pk == membership.pk:
             raise PermissionDenied("Nie możesz zmienić własnych uprawnień.")
 
-        reject_permission_escalation(membership, granted)
-        set_membership_permissions(
-            target,
-            granted,
-            actor=request.user,
-            reason="Zmieniono uprawnienia pracownika w panelu kadry.",
+        if granted is not None:
+            reject_permission_escalation(membership, granted)
+            set_membership_permissions(
+                target,
+                granted,
+                actor=request.user,
+                reason="Zmieniono uprawnienia pracownika w panelu kadry.",
+            )
+
+        # Reach is written whenever the request carries either half of it. The
+        # scope and the branch list are one decision made of two fields, so
+        # gating the branch write on "did the scope change" silently dropped
+        # every edit that only added or removed a branch, and skipped the
+        # escalation check with it.
+        if granted_scope is not None or granted_branch_uuids is not None:
+            scope = granted_scope if granted_scope is not None else target.data_scope
+            branches = (
+                Branch.objects.filter(
+                    school=membership.school,
+                    uuid__in=granted_branch_uuids,
+                )
+                if granted_branch_uuids
+                else Branch.objects.none()
+            )
+            # Nobody hands out more than they hold. Written directly rather
+            # than through ``set_membership_permissions``, which owns the
+            # permission map and its audit entry; the scope has its own field
+            # and no separate audit action to reuse.
+            reject_data_scope_escalation(
+                membership,
+                scope,
+                list(branches.values_list("id", flat=True)),
+            )
+            if scope != target.data_scope:
+                target.data_scope = scope
+                target.save(update_fields=["data_scope", "updated_at"])
+
+            if scope == SchoolStaffDataScope.BRANCHES:
+                target.branches.set(branches)
+            else:
+                # Anything wider or narrower than "these branches" has no branch
+                # list, so a stale one is cleared rather than left to reappear.
+                target.branches.clear()
+
+        return Response(
+            {
+                "permissions": normalize_work_permissions(target.permissions),
+                "dataScope": target.data_scope,
+            }
         )
-        return Response({"permissions": normalize_work_permissions(target.permissions)})
 
 
 _CERTIFICATE_FIELD_MAP = {
@@ -425,3 +475,57 @@ class SchoolStaffWorkloadView(APIView):
             }
         )
         return Response(serializer.data)
+
+
+@extend_schema(responses=SchoolPermissionCatalogSerializer)
+class SchoolPermissionCatalogView(APIView):
+    """The declaration both clients draw the access card from.
+
+    Groups, the view/manage pairs that render as one three-state control, and
+    the deliberate cross-group implications. It is emitted rather than shipped
+    with each client because a client carrying its own copy is a second
+    statement of the same policy, and a drifted copy draws a checkbox that does
+    not match the gate behind it. Same reasoning as `capabilities`.
+
+    Not membership-specific: it describes the vocabulary, not one person's
+    access. Gated on managing staff permissions all the same, since the only
+    screen that needs it is the one behind that key.
+    """
+
+    def get(self, request, school_uuid):
+        get_staff_permissions_management_membership(request.user, school_uuid)
+        return Response(
+            SchoolPermissionCatalogSerializer(
+                {
+                    "groups": [
+                        {
+                            "key": group["key"],
+                            "label": group["label"],
+                            "pairs": [
+                                {
+                                    "key": pair,
+                                    "label": WORK_PERMISSION_PAIR_LABELS[pair],
+                                    "viewKey": WORK_PERMISSION_PAIRS[pair][0],
+                                    "manageKey": WORK_PERMISSION_PAIRS[pair][1],
+                                }
+                                for pair in group["pairs"]
+                            ],
+                            "flags": [
+                                {"key": key, "label": WORK_PERMISSION_LABELS[key]}
+                                for key in group["flags"]
+                            ],
+                        }
+                        for group in WORK_PERMISSION_GROUPS
+                    ],
+                    "implications": [
+                        {
+                            "when": entry["when"],
+                            "group": entry["group"],
+                            "label": entry["label"],
+                            "via": WORK_PERMISSION_LABELS[entry["when"]],
+                        }
+                        for entry in WORK_PERMISSION_IMPLICATIONS
+                    ],
+                }
+            ).data
+        )

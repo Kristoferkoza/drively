@@ -35,12 +35,11 @@ SESSION_URL = "/api/v1/schools/memberships/{uuid}/theory-sessions/{session}/"
 INSTRUCTOR_OPTIONS_URL = "/api/v1/schools/memberships/{uuid}/theory-sessions/instructors/"
 
 
-def _staff(school, slug, permissions, position="Kierownik", **extra_fields):
+def _staff(school, slug, permissions, **extra_fields):
     return create_membership(
         create_user(f"theory-{slug}@example.com", first_name="Imie", last_name=slug),
         school,
         permissions,
-        position=position,
         categories=["B"],
         **extra_fields,
     )
@@ -175,7 +174,7 @@ def test_saving_the_sheet_again_replaces_it():
 
 def test_the_instructor_who_holds_the_class_marks_it():
     school = create_school("OSK Teoria Instruktor")
-    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
+    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS)
     session = _session(school, instructor=instructor)
     student = _enrollment(school, "a")
 
@@ -191,8 +190,8 @@ def test_the_instructor_who_holds_the_class_marks_it():
 
 def test_an_instructor_does_not_mark_someone_elses_class():
     school = create_school("OSK Teoria Cudza")
-    holder = _staff(school, "holder", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
-    other = _staff(school, "other", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
+    holder = _staff(school, "holder", INSTRUCTOR_WORK_PERMISSIONS)
+    other = _staff(school, "other", INSTRUCTOR_WORK_PERMISSIONS)
     session = _session(school, instructor=holder)
     student = _enrollment(school, "a")
 
@@ -209,7 +208,7 @@ def test_an_instructor_does_not_mark_someone_elses_class():
 
 def test_an_instructor_sees_only_the_classes_they_teach():
     school = create_school("OSK Teoria Scope")
-    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
+    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS)
     _session(school, instructor=instructor, topic="Moje zajęcia")
     _session(school, topic="Cudze zajęcia")
 
@@ -227,7 +226,7 @@ def test_an_instructor_with_no_classes_assigned_gets_a_scoped_empty_flag():
     state instead of inviting the instructor to plan a class only the office
     may schedule."""
     school = create_school("OSK Teoria Scope Pusta")
-    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
+    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS)
     for index in range(5):
         _session(school, topic=f"Zajęcia {index}")
 
@@ -311,7 +310,7 @@ def test_the_office_names_who_will_teach_the_class():
     creation is what puts the class on that instructor's own scoped view."""
     school = create_school("OSK Teoria Prowadzacy")
     manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
-    lecturer = _staff(school, "lect", INSTRUCTOR_WORK_PERMISSIONS, position="Wykladowca")
+    lecturer = _staff(school, "lect", INSTRUCTOR_WORK_PERMISSIONS)
 
     response = _client(manager).post(
         SESSIONS_URL.format(uuid=school.uuid),
@@ -335,7 +334,6 @@ def test_a_lapsed_membership_cannot_be_pinned_as_the_instructor():
         school,
         "gone-writer",
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Byly instruktor",
         status=SchoolStaffMembershipStatus.REVOKED,
     )
 
@@ -352,7 +350,7 @@ def test_a_lapsed_membership_cannot_be_pinned_as_the_instructor():
 def test_the_office_sees_every_active_staff_member_as_a_possible_instructor():
     school = create_school("OSK Teoria Opcje")
     manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
-    lecturer = _staff(school, "lect", INSTRUCTOR_WORK_PERMISSIONS, position="Wykladowca")
+    lecturer = _staff(school, "lect", INSTRUCTOR_WORK_PERMISSIONS)
 
     response = _client(manager).get(INSTRUCTOR_OPTIONS_URL.format(uuid=school.uuid))
 
@@ -368,7 +366,6 @@ def test_instructor_options_exclude_a_membership_that_has_lapsed():
         school,
         "gone",
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Byly instruktor",
         status=SchoolStaffMembershipStatus.REVOKED,
     )
 
@@ -380,7 +377,7 @@ def test_instructor_options_exclude_a_membership_that_has_lapsed():
 
 def test_a_role_that_cannot_plan_classes_cannot_list_instructor_options():
     school = create_school("OSK Teoria Brak Uprawnien")
-    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS, position="Instruktor")
+    instructor = _staff(school, "inst", INSTRUCTOR_WORK_PERMISSIONS)
 
     response = _client(instructor).get(INSTRUCTOR_OPTIONS_URL.format(uuid=school.uuid))
 

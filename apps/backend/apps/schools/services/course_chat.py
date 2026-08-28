@@ -15,10 +15,11 @@ from ..models import (
     CourseChatReadState,
     CourseEnrollment,
     CourseEnrollmentStatus,
+    DrivingLesson,
     SchoolStaffMembershipStatus,
 )
-from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
+from ..selectors.object_scope import visible_to
 
 COURSE_CHAT_MESSAGE_MAX_LENGTH = 2000
 COURSE_CHAT_HISTORY_LIMIT = 200
@@ -155,10 +156,24 @@ def mark_course_chat_read(*, enrollment, user):
 
 
 def get_staff_chat_enrollments(membership):
+    """Courses this membership may hold a conversation about.
+
+    The reach used to be "everything, if you can manage students; otherwise only
+    your own", which is a scope ladder written a second time, in one module, out
+    of one permission key. A branch-scoped secretary got the whole school's
+    threads. The shared engine answers it now, and ``also_own`` keeps the
+    stand-in case the old branch had: teaching somebody's lesson is enough to
+    talk to them, even when the course is assigned to a colleague.
+    """
     queryset = CourseEnrollment.objects.filter(school=membership.school)
-    if has_school_permission(membership, "canManageStudents"):
-        return queryset
-    return queryset.filter(assigned_instructor=membership)
+    return visible_to(
+        queryset,
+        membership,
+        owner_field="assigned_instructor",
+        also_own=Q(
+            pk__in=DrivingLesson.objects.filter(instructor=membership).values("enrollment_id")
+        ),
+    )
 
 
 def get_school_chat_threads(membership):

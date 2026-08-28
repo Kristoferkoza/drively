@@ -11,8 +11,8 @@ from ..models import (
     TheoryAttendanceStatus,
     TheorySession,
 )
+from ..models.choices import SchoolStaffDataScope
 from .branch_scope import apply_branch_scope
-from .object_scope import has_school_wide_scope
 
 
 def is_theory_session_scope_narrowed_to_instructor(membership) -> bool:
@@ -24,27 +24,26 @@ def is_theory_session_scope_narrowed_to_instructor(membership) -> bool:
     without recomputing the rule and risking the two drifting apart
     (QA-WEB-055).
     """
-    if has_school_wide_scope(membership):
-        return False
-    from ..permissions import get_role_attributes
-
-    return get_role_attributes(membership)["is_instructor"]
+    return membership.data_scope == SchoolStaffDataScope.OWN
 
 
 def apply_theory_session_scope(queryset, membership):
     """Narrow school-scoped theory classes to what ``membership`` may see.
 
-    Office and management see the school (branch scope still applies to an
-    office member assigned to branches); an instructor sees the classes they
-    teach. A theory class is school-wide business, so the fallback for a
-    membership no role describes is the school, matching the student roster
-    (L26-KUR-01).
+    ``SCHOOL`` sees the school, ``BRANCHES`` sees its branches' classes, ``OWN``
+    sees the classes they teach.
+
+    The ``return queryset`` this replaces was a fail-open, and a wider one than
+    it looked: a membership the role vocabulary did not describe skipped even
+    the branch filter, so it saw more theory classes than the branch office
+    whose scope was explicit.
     """
-    if has_school_wide_scope(membership):
+    scope = membership.data_scope
+    if scope == SchoolStaffDataScope.SCHOOL:
+        return queryset
+    if scope == SchoolStaffDataScope.BRANCHES:
         return apply_branch_scope(queryset, membership)
-    if is_theory_session_scope_narrowed_to_instructor(membership):
-        return queryset.filter(instructor=membership)
-    return queryset
+    return queryset.filter(instructor=membership)
 
 
 def get_school_theory_sessions(membership):

@@ -47,7 +47,6 @@ def _staff(school, slug, permissions, **extra):
         create_user(f"register-{slug}@example.com", **extra),
         school,
         permissions,
-        position=slug,
         categories=["B"],
     )
 

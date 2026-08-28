@@ -16,6 +16,7 @@ just by forcing a conflict against its vehicle or instructor.
 import pytest
 
 from apps.schools.models import Branch
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
 from apps.schools.services.lessons import build_lesson_time_label, get_lesson_conflict_errors
 from tests.helpers.schools import create_lesson_fixture, create_membership, create_user
@@ -213,8 +214,7 @@ def test_conflict_details_stay_generic_for_an_office_member_scoped_to_another_br
         create_user("clerk-other-branch@example.com"),
         school,
         OFFICE_WORK_PERMISSIONS,
-        position="Recepcja",
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     clerk.branches.set([own_branch])
 
@@ -248,8 +248,7 @@ def test_conflict_details_are_named_for_an_office_member_in_the_same_branch():
         create_user("clerk-own-branch@example.com"),
         school,
         OFFICE_WORK_PERMISSIONS,
-        position="Recepcja",
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     clerk.branches.set([own_branch])
 

@@ -102,7 +102,6 @@ def test_the_reminder_uses_the_schools_own_wording():
         create_user(f"template-instructor-{school.pk}@example.com"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     vehicle = create_vehicle(school, get_category("B"))

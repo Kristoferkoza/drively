@@ -43,7 +43,6 @@ def _staff(school, slug, permissions):
         create_user(f"instalment-{slug}-{school.pk}@example.com"),
         school,
         permissions,
-        position=slug,
         categories=["B"],
     )
     client = authenticated_client(membership.user)

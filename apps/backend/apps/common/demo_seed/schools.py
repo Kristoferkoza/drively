@@ -12,6 +12,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -382,7 +383,6 @@ LIMITED_ROLE_STAFF = (
         "last_name": "Dokumenty",
         "birth_date": date(1993, 2, 10),
         "phone": "+48 501 610 620",
-        "position": "Pracownik biura (podgląd dokumentów)",
         "categories": [],
         "instructor_record_number": "",
         "permissions": {
@@ -391,6 +391,7 @@ LIMITED_ROLE_STAFF = (
             "canViewDocuments": True,
             "canViewLessonDocumentation": True,
         },
+        "data_scope": SchoolStaffDataScope.SCHOOL,
     },
     {
         "email": PRICING_CLERK_USER_EMAIL,
@@ -398,15 +399,14 @@ LIMITED_ROLE_STAFF = (
         "last_name": "Cennik",
         "birth_date": date(1987, 9, 22),
         "phone": "+48 501 630 640",
-        "position": "Pracownik biura (oferta i cennik)",
         "categories": [],
         "instructor_record_number": "",
         "permissions": {
             **EMPTY_WORK_PERMISSIONS,
             "canViewPricing": True,
             "canManagePricing": True,
-            "canManageCourseCatalog": True,
         },
+        "data_scope": SchoolStaffDataScope.SCHOOL,
     },
     {
         "email": IDLE_INSTRUCTOR_USER_EMAIL,
@@ -414,10 +414,10 @@ LIMITED_ROLE_STAFF = (
         "last_name": "Nowy",
         "birth_date": date(1991, 6, 5),
         "phone": "+48 501 650 660",
-        "position": "Instruktor (nowy, bez lekcji)",
         "categories": ["B"],
         "instructor_record_number": "EWI-DR-0103",
         "permissions": INSTRUCTOR_WORK_PERMISSIONS,
+        "data_scope": SchoolStaffDataScope.OWN,
     },
 )
 
@@ -446,10 +446,10 @@ def create_demo_limited_role_staff(*, school, scenario_key):
             user=user,
             school=school,
             defaults={
-                "position": spec["position"],
                 "instructor_record_number": spec["instructor_record_number"],
                 "categories": spec["categories"],
                 "permissions": spec["permissions"],
+                "data_scope": spec["data_scope"],
                 "preferred_lesson_duration_minutes": 90,
                 "next_lesson_at": None,
                 "status": SchoolStaffMembershipStatus.ACTIVE,
@@ -489,10 +489,10 @@ def create_demo_staff_memberships(
         user=student,
         school=school,
         defaults={
-            "position": "Manager szkoły",
             "instructor_record_number": "EWI-DR-0001",
             "categories": ["A", "B", "B+E"],
             "permissions": MANAGER_WORK_PERMISSIONS,
+            "data_scope": SchoolStaffDataScope.SCHOOL,
             "preferred_lesson_duration_minutes": 90,
             "next_lesson_at": demo_datetime_at(now, days_offset=0, hour=17),
             "status": SchoolStaffMembershipStatus.ACTIVE,
@@ -502,10 +502,10 @@ def create_demo_staff_memberships(
         user=owner,
         school=school,
         defaults={
-            "position": "Właścicielka szkoły",
             "instructor_record_number": "EWI-DR-0002",
             "categories": ["A", "B", "B+E"],
             "permissions": MANAGER_WORK_PERMISSIONS,
+            "data_scope": SchoolStaffDataScope.SCHOOL,
             "preferred_lesson_duration_minutes": 120,
             "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=10),
             "status": SchoolStaffMembershipStatus.ACTIVE,
@@ -515,10 +515,10 @@ def create_demo_staff_memberships(
         user=manager,
         school=school,
         defaults={
-            "position": "Kierownik szkoły",
             "instructor_record_number": "EWI-DR-0003",
             "categories": ["A", "B", "B+E"],
             "permissions": MANAGER_WORK_PERMISSIONS,
+            "data_scope": SchoolStaffDataScope.SCHOOL,
             "preferred_lesson_duration_minutes": 60,
             "next_lesson_at": demo_datetime_at(now, days_offset=2, hour=13, minute=30),
             "status": SchoolStaffMembershipStatus.ACTIVE,
@@ -528,7 +528,6 @@ def create_demo_staff_memberships(
         user=instructor,
         school=school,
         defaults={
-            "position": "Instruktor",
             "instructor_record_number": "EWI-DR-0101",
             "categories": ["B"],
             "permissions": INSTRUCTOR_WORK_PERMISSIONS,
@@ -541,7 +540,6 @@ def create_demo_staff_memberships(
         user=instructor_two_schools,
         school=school,
         defaults={
-            "position": "Instruktor kat. B i jazdy doszkalające",
             "instructor_record_number": "EWI-DR-0102",
             "categories": ["B"],
             "permissions": INSTRUCTOR_WORK_PERMISSIONS,
@@ -555,7 +553,6 @@ def create_demo_staff_memberships(
             user=instructor_two_schools,
             school=secondary_school,
             defaults={
-                "position": "Instruktor współpracujący",
                 "instructor_record_number": "EWI-PD-0201",
                 "categories": ["B"],
                 "permissions": INSTRUCTOR_WORK_PERMISSIONS,
@@ -569,10 +566,10 @@ def create_demo_staff_memberships(
         user=support,
         school=school,
         defaults={
-            "position": "Biuro obsługi kursanta",
             "instructor_record_number": "",
             "categories": [],
             "permissions": office_permissions,
+            "data_scope": SchoolStaffDataScope.SCHOOL,
             "preferred_lesson_duration_minutes": 90,
             "next_lesson_at": None,
             "status": SchoolStaffMembershipStatus.ACTIVE,

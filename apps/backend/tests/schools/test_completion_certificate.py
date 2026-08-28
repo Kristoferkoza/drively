@@ -80,7 +80,7 @@ def _enrollment(
 
 def _staff_client(school, permissions, slug):
     user = create_user(f"cert-{slug}@example.com")
-    create_membership(user, school, permissions, position=slug)
+    create_membership(user, school, permissions)
     return authenticated_client(user)
 
 

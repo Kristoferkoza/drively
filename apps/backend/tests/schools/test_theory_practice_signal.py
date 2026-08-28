@@ -33,7 +33,6 @@ def _manager_client(school, slug):
         create_user(f"practice-{slug}-{school.pk}@example.com"),
         school,
         MANAGER_WORK_PERMISSIONS,
-        position="Kierownik",
     )
     return authenticated_client(membership.user)
 

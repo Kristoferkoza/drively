@@ -13,6 +13,7 @@ from datetime import date
 import pytest
 
 from apps.schools.models import CourseEnrollment
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -44,7 +45,14 @@ def school_with_student():
 
 def _export(school, permissions, email):
     member = create_user(email)
-    create_membership(member, school, permissions)
+    # The export is finance-gated; the scope decides how many rows land in it,
+    # and this file is about which *columns* survive, so give it the school.
+    create_membership(
+        member,
+        school,
+        permissions,
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
     client = authenticated_client(member)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/export/")
     assert response.status_code == 200

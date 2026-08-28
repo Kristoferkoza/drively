@@ -54,6 +54,7 @@ from ..models import (
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
 )
+from .object_scope import visible_to
 
 DEFAULT_WINDOW_DAYS = 90
 MAX_WINDOW_DAYS = 365
@@ -98,26 +99,27 @@ def _instructor_name(membership) -> str:
     return membership.user.get_full_name() or membership.user.email
 
 
-def _lessons_without_entry(school, since):
+def _lessons_without_entry(membership, since):
     """Completed lessons that nothing was ever written about.
 
     The worst case and the easiest to miss: there is no entry to show up in a
     list of entries, so it has to be found from the lesson side.
     """
 
+    lessons = DrivingLesson.objects.filter(
+        school=membership.school,
+        status=DrivingLessonStatus.COMPLETED,
+        starts_at__date__gte=since,
+        official_entry__isnull=True,
+    )
     return (
-        DrivingLesson.objects.filter(
-            school=school,
-            status=DrivingLessonStatus.COMPLETED,
-            starts_at__date__gte=since,
-            official_entry__isnull=True,
-        )
+        visible_to(lessons, membership, owner_field="instructor")
         .select_related("instructor", "instructor__user")
         .order_by("starts_at")
     )
 
 
-def _unsigned_entries(school, since):
+def _unsigned_entries(membership, since):
     """Entries somebody wrote and nobody signed.
 
     `LEGACY_UNVERIFIED` is excluded: those are historical rows imported without
@@ -125,14 +127,17 @@ def _unsigned_entries(school, since):
     still do something about.
     """
 
-    return (
-        LessonOfficialEntry.objects.filter(school=school, ended_at__date__gte=since)
+    entries = (
+        LessonOfficialEntry.objects.filter(school=membership.school, ended_at__date__gte=since)
         .exclude(status=LessonOfficialEntryStatus.LEGACY_UNVERIFIED)
         .filter(Q(instructor_signed_at__isnull=True) | Q(student_signed_at__isnull=True))
     )
+    return visible_to(
+        entries, membership, owner_field="lesson__instructor", branch_field="lesson__branch"
+    )
 
 
-def _courses_ready_for_export(school):
+def _courses_ready_for_export(membership):
     """Closed courses whose paperwork is complete and whose certificate is not.
 
     Ready means: the course is closed, every completed lesson has a locked
@@ -141,7 +146,11 @@ def _courses_ready_for_export(school):
     """
 
     rows = (
-        CourseEnrollment.objects.filter(school=school, closed_at__isnull=False)
+        visible_to(
+            CourseEnrollment.objects.filter(school=membership.school, closed_at__isnull=False),
+            membership,
+            owner_field="assigned_instructor",
+        )
         .exclude(pk__in=TrainingCompletionCertificate.objects.values("enrollment_id"))
         .select_related("user")
         .annotate(
@@ -174,12 +183,12 @@ def _courses_ready_for_export(school):
     ]
 
 
-def build_documentation_report(school, *, window_days=DEFAULT_WINDOW_DAYS, today=None) -> dict:
+def build_documentation_report(membership, *, window_days=DEFAULT_WINDOW_DAYS, today=None) -> dict:
     today = today or timezone.localdate()
     since = today - timedelta(days=window_days)
 
-    missing = list(_lessons_without_entry(school, since))
-    unsigned = _unsigned_entries(school, since)
+    missing = list(_lessons_without_entry(membership, since))
+    unsigned = _unsigned_entries(membership, since)
     unsigned_counts = unsigned.aggregate(
         total=Count("id"),
         without_instructor=Count("id", filter=Q(instructor_signed_at__isnull=True)),
@@ -221,7 +230,7 @@ def build_documentation_report(school, *, window_days=DEFAULT_WINDOW_DAYS, today
         bucket["entriesWithoutSignature"] += 1
 
     amendments = LessonEntryAmendment.objects.filter(
-        school=school, created_at__date__gte=since
+        school=membership.school, created_at__date__gte=since
     ).aggregate(
         total=Count("id"),
         pending=Count("id", filter=Q(status=LessonEntryAmendmentStatus.PENDING)),
@@ -247,7 +256,7 @@ def build_documentation_report(school, *, window_days=DEFAULT_WINDOW_DAYS, today
         # staff, the student has to be asked to come back.
         "entriesWithoutInstructorSignature": unsigned_counts["without_instructor"] or 0,
         "entriesWithoutStudentSignature": unsigned_counts["without_student"] or 0,
-        "coursesReadyForExport": _courses_ready_for_export(school),
+        "coursesReadyForExport": _courses_ready_for_export(membership),
         "amendments": {
             "total": amendments["total"] or 0,
             "pending": amendments["pending"] or 0,
@@ -255,10 +264,10 @@ def build_documentation_report(school, *, window_days=DEFAULT_WINDOW_DAYS, today
             "rejected": amendments["rejected"] or 0,
         },
         "certificatesIssued": TrainingCompletionCertificate.objects.filter(
-            enrollment__school=school
+            enrollment__school=membership.school
         ).count(),
         "certificatesRefused": TrainingCompletionCertificateRefusal.objects.filter(
-            enrollment__school=school
+            enrollment__school=membership.school
         ).count(),
         "instructorGaps": sorted(
             gaps.values(),

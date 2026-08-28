@@ -20,6 +20,7 @@ teardown deletes branches last (after lessons, vehicles and enrollments), so the
 from __future__ import annotations
 
 from apps.schools.models import Branch, CourseEnrollment, DrivingLesson, SchoolVehicle
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.services.branches import (
     ensure_default_branch,
     resolve_membership_home_branch,
@@ -70,9 +71,8 @@ def create_demo_branches(*, school) -> list[Branch]:
 def assign_demo_branch_scope(*, school, branches: list[Branch]) -> None:
     """Spread background staff and branch-scoped resources across ``branches``.
 
-    Background instructors are scoped round-robin: a third stay school-wide
-    (``all_branches=True``, the fail-closed default) and the rest are pinned to
-    one of the extra branches. Curated staff (owner, manager, office, curated
+    Background instructors are scoped round-robin: a third keep the scope they
+    were seeded with and the rest are posted to one of the extra branches. Curated staff (owner, manager, office, curated
     instructors) always stay school-wide, so the panel keeps a full-visibility
     persona.
 
@@ -93,8 +93,8 @@ def assign_demo_branch_scope(*, school, branches: list[Branch]) -> None:
         target = index % len(branches)
         if target == 0:
             continue
-        membership.all_branches = False
-        membership.save(update_fields=["all_branches"])
+        membership.data_scope = SchoolStaffDataScope.BRANCHES
+        membership.save(update_fields=["data_scope"])
         membership.branches.set([branches[target]])
 
     vehicles = list(SchoolVehicle.objects.filter(school=school).order_by("id"))

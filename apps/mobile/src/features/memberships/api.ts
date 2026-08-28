@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { fetchValidated } from '@/lib/api/client';
 import {
     capabilitiesSchema,
-    roleAttributesSchema,
+    dataScopeSchema,
     schoolModulesSchema,
     workPermissionsSchema,
 } from '@/lib/permissions/workPermissions';
@@ -23,8 +23,7 @@ export const schoolMembershipSchema = z.object({
     schoolName: z.string(),
     city: z.string(),
     permissions: workPermissionsSchema,
-    roleAttributes: roleAttributesSchema,
-    roleLabel: z.string(),
+    dataScope: dataScopeSchema,
     capabilities: capabilitiesSchema,
     modules: schoolModulesSchema,
 });
@@ -77,8 +76,7 @@ export const schoolMembershipDetailSchema = z.object({
     isRegistryVerified: z.boolean(),
     joinCode: z.string(),
     permissions: workPermissionsSchema,
-    roleAttributes: roleAttributesSchema,
-    roleLabel: z.string(),
+    dataScope: dataScopeSchema,
     capabilities: capabilitiesSchema,
     modules: schoolModulesSchema,
 });

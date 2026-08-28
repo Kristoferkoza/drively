@@ -43,9 +43,7 @@ def _membership(school, slug, permissions):
         create_user(f"{slug}@example.com", first_name="Osoba", last_name=slug),
         school,
         permissions,
-        position=slug,
         categories=["B"],
-        all_branches=True,
     )
 
 

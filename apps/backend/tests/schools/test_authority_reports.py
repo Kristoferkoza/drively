@@ -37,7 +37,7 @@ ANNUAL_URL = "/api/v1/schools/memberships/{uuid}/authority-reports/annual/"
 def _school_with_manager(name):
     school = create_school(name)
     user = create_user(f"authority-{school.pk}@example.com")
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS, position="Kierownik")
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(user)
     return school, client
 

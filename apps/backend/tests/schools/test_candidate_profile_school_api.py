@@ -29,7 +29,7 @@ ACTION_URL = "/api/v1/schools/memberships/{school}/candidate-profiles/{profile}/
 
 def _manager(school):
     user = create_user(f"pkk-manager-{school.uuid}@example.com")
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
     return authenticated_client(user)
 
 

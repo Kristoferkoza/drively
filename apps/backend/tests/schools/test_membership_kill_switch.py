@@ -28,7 +28,7 @@ pytestmark = pytest.mark.django_db
 
 
 def _membership(user, school):
-    return create_membership(user, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    return create_membership(user, school, MANAGER_WORK_PERMISSIONS)
 
 
 def _school(name):

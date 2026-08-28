@@ -8,7 +8,7 @@ const RAW_MEMBER = {
     firstName: 'Anna',
     lastName: 'Nowak',
     email: 'anna@example.com',
-    position: 'Instruktor',
+    dataScope: 'own',
     preferredLessonDurationMinutes: 90,
     status: 'ACTIVE',
     joinDate: '2026-01-05',

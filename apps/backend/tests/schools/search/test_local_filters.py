@@ -57,7 +57,7 @@ def _weekend_slot(school: DrivingSchool, *, weekend: bool) -> None:
         email=f"i.{school.slug}@example.com",
         password="StrongPass123!",
     )
-    instructor = create_membership(user, school, {}, position="Instruktor")
+    instructor = create_membership(user, school, {})
     # Walk forward to the next Saturday (or the next Tuesday), so the test does
     # not depend on which day it runs.
     wanted = 5 if weekend else 1

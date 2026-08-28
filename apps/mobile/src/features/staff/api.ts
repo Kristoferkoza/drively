@@ -2,7 +2,12 @@ import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 import { withListLimit } from '@/lib/listPage';
-import { workPermissionsSchema } from '@/lib/permissions/workPermissions';
+import {
+    dataScopeSchema,
+    workPermissionsSchema,
+    type DataScope,
+    type WorkPermissions,
+} from '@/lib/permissions/workPermissions';
 
 // One staff member row of a school, mirroring the backend
 // SchoolStaffMemberSerializer (GET .../staff/ items). firstName/lastName are
@@ -14,7 +19,7 @@ export const staffMemberSchema = z.object({
     firstName: z.string(),
     lastName: z.string(),
     email: z.string(),
-    position: z.string(),
+    dataScope: dataScopeSchema,
     preferredLessonDurationMinutes: z.number().int(),
     status: z.enum(['ACTIVE', 'INACTIVE']),
     joinDate: z.string(), // 'YYYY-MM-DD'
@@ -54,7 +59,6 @@ const staffDetailSchema = staffMemberSchema.extend({
     medicalExamValidUntil: z.string().nullable(),
     psychologicalExamValidUntil: z.string().nullable(),
     instructorLicenceValidUntil: z.string().nullable(),
-    allBranches: z.boolean(),
     branchUuids: z.array(z.string()).default([]),
 });
 
@@ -70,21 +74,74 @@ export function fetchStaffMember(
     );
 }
 
+// The vocabulary the access screen draws from. Fetched, not bundled: a copy
+// shipped with the app is a second statement of the policy, and a drifted copy
+// draws a control that no longer matches the gate behind it.
+const permissionPairSchema = z.object({
+    key: z.string(),
+    label: z.string(),
+    viewKey: z.string(),
+    manageKey: z.string(),
+});
+
+const permissionCatalogSchema = z.object({
+    groups: z.array(
+        z.object({
+            key: z.string(),
+            label: z.string(),
+            pairs: z.array(permissionPairSchema),
+            flags: z.array(z.object({ key: z.string(), label: z.string() })),
+        }),
+    ),
+    implications: z.array(
+        z.object({
+            when: z.string(),
+            group: z.string(),
+            label: z.string(),
+            via: z.string(),
+        }),
+    ),
+});
+
+export type PermissionCatalog = z.infer<typeof permissionCatalogSchema>;
+export type PermissionGroup = PermissionCatalog['groups'][number];
+
+export function fetchPermissionCatalog(
+    schoolUuid: string,
+): Promise<PermissionCatalog> {
+    return fetchValidated(
+        permissionCatalogSchema,
+        `/api/v1/schools/memberships/${schoolUuid}/staff/permission-catalog/`,
+    );
+}
+
 /**
- * Puts a member on a named role.
+ * Writes a member's whole access: what they may do and whose records.
  *
- * The preset name goes over the wire, not a permission map. The backend resolves
- * it from its own registry, so the phone never carries a copy of the policy - and
- * a copy is exactly what would grant the wrong thing the first time the two
- * drifted apart.
+ * The phone used to send a preset name and let the backend resolve a role,
+ * because a 35-checkbox grid is a desk job. The grid is gone on both platforms,
+ * replaced by grouped controls the backend describes, so the phone can send the
+ * same map the panel does without carrying a copy of the policy.
  */
-export function setStaffPreset(
+export function saveStaffAccess(
     schoolUuid: string,
     staffUuid: string,
-    preset: string,
+    access: {
+        permissions: WorkPermissions;
+        dataScope: DataScope;
+        branchUuids: string[];
+    },
 ): Promise<unknown> {
     return apiFetch(
         `/api/v1/schools/memberships/${schoolUuid}/staff/${staffUuid}/permissions/`,
-        { method: 'PATCH', body: { preset } },
+        {
+            method: 'PATCH',
+            body: {
+                permissions: access.permissions,
+                dataScope: access.dataScope,
+                branchUuids:
+                    access.dataScope === 'branches' ? access.branchUuids : [],
+            },
+        },
     );
 }

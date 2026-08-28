@@ -14,9 +14,6 @@ export const WORK_PERMISSION_KEYS = [
     'canSignLessonDocumentation',
     'canViewTeachingNotes',
     'canEditTeachingNotes',
-    'canExportLessonDocumentation',
-    'canViewLessonDocumentationAuditLog',
-    'canCorrectLessonDocumentation',
     'canManageAvailability',
     'canViewStudents',
     'canManageStudents',
@@ -32,7 +29,6 @@ export const WORK_PERMISSION_KEYS = [
     'canManageAnnouncements',
     'canViewPricing',
     'canManagePricing',
-    'canManageCourseCatalog',
     'canViewReviews',
     'canManageReviews',
     'canViewFinances',
@@ -68,18 +64,6 @@ export const workPermissionsSchema = z
         }, {} as WorkPermissions);
     });
 
-// ABAC-01 slice 6 (expand): authorization the backend now resolves server-side,
-// emitted alongside the raw `permissions` map on the session membership
-// endpoints. Mobile only validates the shape for now, it keeps reading
-// `permissions` until the contract slice switches consumers over. Mirrors the
-// web schemas in apps/web/src/lib/work-permissions/schemas.ts.
-export const roleAttributesSchema = z.object({
-    isOwner: z.boolean(),
-    isManager: z.boolean(),
-    isOffice: z.boolean(),
-    isInstructor: z.boolean(),
-});
-
 export const capabilitiesSchema = z.object({
     modules: z.record(
         z.string(),
@@ -104,3 +88,16 @@ export const schoolModulesSchema = z.array(schoolModuleSchema);
 export type SchoolModule = z.infer<typeof schoolModuleSchema>;
 
 export type Capabilities = z.infer<typeof capabilitiesSchema>;
+
+// Which of the school's records a membership reaches. Replaces roleLabel, which
+// was a role inferred from the map above and moved whenever an unrelated key was
+// granted. This is a stored field; the phone renders it, it never derives it.
+export const dataScopeSchema = z.enum(['own', 'branches', 'school']);
+
+export type DataScope = z.infer<typeof dataScopeSchema>;
+
+export const DATA_SCOPE_LABELS: Record<DataScope, string> = {
+    own: 'Tylko własne',
+    branches: 'Wybrane oddziały',
+    school: 'Cała szkoła',
+};

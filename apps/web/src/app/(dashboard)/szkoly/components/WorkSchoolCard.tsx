@@ -7,6 +7,7 @@ import { SchoolMembershipAccess } from '@/components/work-permissions/SchoolMemb
 
 import { cn } from '@/lib/cn';
 import { schoolRoutes } from '@/lib/routes';
+import { DATA_SCOPE_LABELS } from '@/lib/work-permissions';
 
 import type { SchoolMembership } from '../lib/schemas';
 
@@ -48,7 +49,7 @@ export const WorkSchoolCard = ({
                     </div>
 
                     <SchoolMembershipAccess
-                        roleLabel={membership.roleLabel}
+                        roleLabel={DATA_SCOPE_LABELS[membership.dataScope]}
                         permissions={membership.permissions}
                     />
                 </div>

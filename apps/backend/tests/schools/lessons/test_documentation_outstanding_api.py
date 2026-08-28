@@ -65,7 +65,6 @@ def _make_completed_entry(school, *, status=LessonOfficialEntryStatus.COMPLETED,
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     create_weekly_availability(school, instructor)
@@ -192,7 +191,6 @@ def test_outstanding_endpoint_denies_staff_without_documentation_permission():
             **EMPTY_WORK_PERMISSIONS,
             "canViewStudents": True,
         },
-        position="Biuro",
     )
 
     client = authenticated_client(unauthorized_user)

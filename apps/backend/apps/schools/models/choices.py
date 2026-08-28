@@ -108,6 +108,20 @@ class SchoolStaffMembershipAuditAction(models.TextChoices):
     PERMISSIONS_CHANGED = "PERMISSIONS_CHANGED", "Zmiana uprawnień członkostwa"
 
 
+class SchoolStaffDataScope(models.TextChoices):
+    """Which of the school's records a membership reaches.
+
+    A ladder, not three separate buckets: BRANCHES reaches its branches' rows
+    *and* the member's own, SCHOOL reaches everything. The object-scope engine
+    ORs these together, so an instructor assigned to one branch keeps the lesson
+    they teach in another.
+    """
+
+    OWN = "own", "Tylko własne"
+    BRANCHES = "branches", "Wybrane oddziały"
+    SCHOOL = "school", "Cała szkoła"
+
+
 class DrivingLessonStatus(models.TextChoices):
     PROPOSED = "PROPOSED", "Oczekuje na potwierdzenie"
     SCHEDULED = "SCHEDULED", "Zaplanowana"

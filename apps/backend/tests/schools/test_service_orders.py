@@ -7,6 +7,7 @@ from apps.schools.models import (
     SchoolServiceOrderFulfillmentStatus,
     SchoolServiceType,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -50,7 +51,12 @@ def test_school_service_orders_can_be_listed_by_finance_staff():
     )
     manager = create_user("service-order-manager@example.com")
     school = create_selling_school("OSK Zamowienia Uslug")
-    create_membership(manager, school, {"canViewFinances": True})
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
     service, order = create_paid_service_order(customer, school)
 
     client = authenticated_client(manager)
@@ -81,7 +87,12 @@ def test_school_service_order_fulfillment_can_be_updated_by_finance_manager():
     viewer = create_user("service-order-fulfillment-viewer@example.com")
     school = create_selling_school("OSK Realizacja Uslug")
     create_membership(manager, school, {"canManageFinances": True})
-    create_membership(viewer, school, {"canViewFinances": True})
+    create_membership(
+        viewer,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
     _service, order = create_paid_service_order(customer, school)
 
     client = authenticated_client(viewer)
@@ -117,7 +128,12 @@ def test_school_service_order_list_filters_by_status_and_search_query():
     other_customer = create_user("other-service-order@example.com")
     manager = create_user("service-order-filter-manager@example.com")
     school = create_selling_school("OSK Filtry Uslug")
-    create_membership(manager, school, {"canViewFinances": True})
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
     matching_service, matching_order = create_paid_service_order(
         matching_customer,
         school,

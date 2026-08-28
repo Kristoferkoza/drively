@@ -19,6 +19,7 @@ from apps.schools.models import (
     SchoolReviewStatus,
     SchoolStaffJoinRequest,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -90,7 +91,6 @@ def test_school_dashboard_returns_card_data_for_manager():
         manager,
         school,
         MANAGER_WORK_PERMISSIONS,
-        position="Manager",
     )
     CourseEnrollment.objects.create(
         user=student,
@@ -233,7 +233,6 @@ def test_school_dashboard_returns_tomorrow_lessons_for_school_team():
         manager,
         school,
         MANAGER_WORK_PERMISSIONS,
-        position="Manager",
     )
     enrollment = CourseEnrollment.objects.create(
         user=student,
@@ -415,12 +414,11 @@ def test_school_dashboard_scopes_lessons_to_the_instructor_own_schedule():
     assert all(item["studentName"] == "Wlasny Kursant" for item in response.data["upcomingLessons"])
 
 
-def test_school_dashboard_keeps_the_full_schedule_for_a_role_object_scope_does_not_classify():
-    """QA-DESIGN-029 security review: `visible_to` answers "nothing" for a
-    membership with no owner/manager/office/instructor attribute at all, and
-    a hand-built permission set (view-only lessons, no manage/teach key) is
-    exactly that. Silently emptying the schedule would be a second, quieter
-    regression on top of the leak this card fixed."""
+def test_school_dashboard_schedule_follows_the_stored_scope():
+    """QA-DESIGN-029 kept the whole schedule for a permission map no role
+    described, to avoid a silently empty dashboard. With roles gone that
+    exception would cover everybody, so the dashboard narrows like every other
+    surface and the scope is what widens it back."""
     viewer = create_user("scope-viewer@example.com")
     student = create_user(
         "scope-viewer-student@example.com",
@@ -465,6 +463,15 @@ def test_school_dashboard_keeps_the_full_schedule_for_a_role_object_scope_does_n
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
 
     assert response.status_code == 200
+    assert response.data["upcomingLessons"] == []
+
+    viewer_membership = school.staff_memberships.get(user=viewer)
+    viewer_membership.data_scope = SchoolStaffDataScope.SCHOOL
+    viewer_membership.save(update_fields=["data_scope"])
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+
+    assert response.status_code == 200
     assert [item["uuid"] for item in response.data["upcomingLessons"]] == [str(lesson.uuid)]
 
 
@@ -488,7 +495,7 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
         last_name="Alternatywny",
     )
     school = create_school("OSK Kolejka Dashboard")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     preferred_membership = create_membership(
         preferred_instructor,
         school,
@@ -554,7 +561,7 @@ def test_dashboard_waiting_count_is_the_real_total_not_the_capped_preview():
     # needs attention.
     manager = create_user("waiting-count-manager@example.com")
     school = create_school("OSK Kolejka Licznik")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     for index in range(7):
         student = create_user(f"waiting-count-student-{index}@example.com")
         CourseEnrollment.objects.create(
@@ -598,7 +605,7 @@ def test_school_dashboard_returns_students_without_first_lesson():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     missing_first_lesson = CourseEnrollment.objects.create(
         user=student,
         school=school,
@@ -699,7 +706,7 @@ def test_students_without_first_lesson_hides_other_branch_for_branch_scoped_offi
         office_worker,
         school,
         OFFICE_WORK_PERMISSIONS,
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     office_membership.branches.set([own_branch])
     assigned_at = timezone.now() - timedelta(days=4)
@@ -738,7 +745,7 @@ def test_students_without_first_lesson_hides_other_branch_for_branch_scoped_offi
     assert item["phoneNumber"] == "+48 511 000 111"
 
 
-def test_students_without_first_lesson_stays_school_wide_for_all_branches_office():
+def test_students_without_first_lesson_stays_school_wide_for_school_wide_office():
     # Regression guard: an office member without branch scoping (the common
     # single-branch school) must keep seeing the whole school, matching the
     # behaviour ``get_students_waiting_for_instructor`` already had.
@@ -770,7 +777,7 @@ def test_students_without_first_lesson_stays_school_wide_for_all_branches_office
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    create_membership(office_worker, school, OFFICE_WORK_PERMISSIONS, all_branches=True)
+    create_membership(office_worker, school, OFFICE_WORK_PERMISSIONS)
     assigned_at = timezone.now() - timedelta(days=4)
     CourseEnrollment.objects.create(
         user=student_a,
@@ -826,7 +833,7 @@ def test_school_dashboard_returns_pending_instructor_proposals():
     accepted_student = create_user("proposal-accepted-student@example.com")
     expired_student = create_user("proposal-expired-student@example.com")
     school = create_school("OSK Propozycji")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     current_membership = create_membership(
         current_instructor,
         school,

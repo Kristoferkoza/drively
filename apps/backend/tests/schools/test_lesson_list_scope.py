@@ -16,6 +16,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
@@ -42,7 +43,6 @@ def _instructor_with_lesson(school, slug, student_last_name):
         create_user(f"instructor-{slug}@example.com", first_name="Inst", last_name=slug),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     student = create_user(
@@ -79,7 +79,6 @@ def _manager(school):
         create_user("manager@example.com"),
         school,
         MANAGER_WORK_PERMISSIONS,
-        position="Manager",
     )
 
 
@@ -138,8 +137,7 @@ def test_office_scoped_to_a_branch_does_not_see_another_branch_on_the_endpoint()
         create_user("clerk-branch@example.com"),
         school,
         OFFICE_WORK_PERMISSIONS,
-        position="Recepcja",
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     clerk.branches.set([branch])
 

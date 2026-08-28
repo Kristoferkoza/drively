@@ -236,14 +236,12 @@ def test_school_waiting_instructor_list_returns_queue_context():
         ),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     proposed_instructor = create_membership(
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -333,7 +331,6 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
         ),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     other_instructor = create_membership(
@@ -344,14 +341,12 @@ def test_school_preferred_instructor_queue_returns_only_matching_students():
         ),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     assigned_instructor = create_membership(
         create_user("students-preferred-queue-staff@example.com"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -557,7 +552,6 @@ def test_school_can_assign_instructor_to_student_course():
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -638,7 +632,6 @@ def test_school_cannot_assign_an_instructor_to_a_closed_course():
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -685,14 +678,12 @@ def test_school_can_track_instructor_change_and_unassignment_history():
         first_instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     second_instructor = create_membership(
         second_instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktorka",
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -749,14 +740,12 @@ def test_school_can_create_instructor_assignment_proposal():
         preferred_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     proposed_membership = create_membership(
         proposed_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktorka",
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -818,7 +807,6 @@ def test_school_can_cancel_instructor_assignment_proposal():
         proposed_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -871,14 +859,12 @@ def test_school_rejects_second_pending_instructor_assignment_proposal():
         first_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     second_membership = create_membership(
         second_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -927,14 +913,12 @@ def test_school_can_create_new_proposal_after_previous_one_expired():
         first_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     second_membership = create_membership(
         second_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     enrollment = CourseEnrollment.objects.create(
@@ -1002,7 +986,6 @@ def test_school_student_instructor_assignment_rejects_wrong_category():
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["A"],
     )
     enrollment = CourseEnrollment.objects.create(

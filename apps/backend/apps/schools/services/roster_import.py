@@ -44,6 +44,7 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
+from ..models.choices import SchoolStaffDataScope
 from ..permissions import INSTRUCTOR_WORK_PERMISSIONS
 
 STUDENT_COLUMNS = (
@@ -275,10 +276,12 @@ def apply_instructor_import(school, plan: ImportPlan) -> int:
             SchoolStaffMembership.objects.create(
                 user=_user_for(entry),
                 school=school,
-                position="Instruktor",
                 categories=entry["categories"],
                 instructor_record_number=entry["record_number"],
                 permissions=dict(INSTRUCTOR_WORK_PERMISSIONS),
+                # Imported instructors reach their own lessons and students;
+                # widening anybody is a decision the school makes per person.
+                data_scope=SchoolStaffDataScope.OWN,
                 status=SchoolStaffMembershipStatus.ACTIVE,
             )
             created += 1

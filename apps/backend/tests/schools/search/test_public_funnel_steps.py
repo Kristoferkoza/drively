@@ -102,7 +102,6 @@ def read_report(school):
         create_user(f"lejek-{school.pk}@example.com"),
         school,
         MANAGER_WORK_PERMISSIONS,
-        position="office",
     )
     client = authenticated_client(membership.user)
     response = client.get(REPORT_URL.format(uuid=school.uuid))

@@ -233,7 +233,6 @@ def test_the_endpoint_answers_for_a_finance_reader(school):
         owner,
         school,
         OWNER_WORK_PERMISSIONS,
-        position="Właścicielka",
         categories=["B"],
     )
     _installment(_enroll(school), days_overdue=15, amount=400)
@@ -258,7 +257,6 @@ def test_a_reader_who_may_see_the_roster_but_not_the_money_is_refused(school):
         instructor,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     client = authenticated_client(instructor)
@@ -274,7 +272,6 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
         outsider,
         create_school("OSK Cudza"),
         OWNER_WORK_PERMISSIONS,
-        position="Właścicielka",
         categories=["B"],
     )
     client = authenticated_client(outsider)

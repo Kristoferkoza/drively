@@ -321,10 +321,10 @@ def build_finance_payment_rows(enrollments):
     ]
 
 
-def build_school_finance_rows(school, request):
+def build_school_finance_rows(membership, request):
     enrollments = list(
         apply_school_finance_filters(
-            get_school_finance_enrollments(school),
+            get_school_finance_enrollments(membership),
             request,
         )
     )
@@ -437,9 +437,9 @@ def build_finance_summary(rows):
     }
 
 
-def build_school_finance_overview_payload(school, request):
-    rows = build_school_finance_rows(school, request)
-    seller_account = ensure_school_seller_account(school)
+def build_school_finance_overview_payload(membership, request):
+    rows = build_school_finance_rows(membership, request)
+    seller_account = ensure_school_seller_account(membership.school)
     total_count = len(rows)
     offset = get_offset_query_param(request)
     limit = get_limit_query_param(request, default=10)
@@ -471,7 +471,7 @@ def finance_csv_status_label(status_value):
     return "Brak płatności"
 
 
-def build_school_finance_csv_response(school, request, *, membership=None):
+def build_school_finance_csv_response(membership, request):
     """Finance export, with the personal columns held to their own ceiling.
 
     The endpoint is finance-gated, but the file it produces is not purely
@@ -482,9 +482,9 @@ def build_school_finance_csv_response(school, request, *, membership=None):
     column count would break every spreadsheet consuming it.
     """
     can_export_personal = can_export_data(membership, DataSensitivity.PERSONAL, module="students")
-    rows = build_school_finance_rows(school, request)
+    rows = build_school_finance_rows(membership, request)
     response = HttpResponse(content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"] = f'attachment; filename="{school.uuid}-finanse.csv"'
+    response["Content-Disposition"] = f'attachment; filename="{membership.school.uuid}-finanse.csv"'
     response.write("\ufeff")
 
     writer = csv.writer(response)

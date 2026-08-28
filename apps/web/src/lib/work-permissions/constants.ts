@@ -35,9 +35,6 @@ const PERMISSION_AREAS: PermissionArea[] = [
             p.canSignLessonDocumentation ||
             p.canViewTeachingNotes ||
             p.canEditTeachingNotes ||
-            p.canExportLessonDocumentation ||
-            p.canViewLessonDocumentationAuditLog ||
-            p.canCorrectLessonDocumentation ||
             p.canManageAvailability,
     },
     {
@@ -74,8 +71,7 @@ const PERMISSION_AREAS: PermissionArea[] = [
     {
         key: 'pricing',
         label: 'Cennik i kursy',
-        enabled: (p) =>
-            p.canViewPricing || p.canManagePricing || p.canManageCourseCatalog,
+        enabled: (p) => p.canViewPricing || p.canManagePricing,
     },
     {
         key: 'reviews',

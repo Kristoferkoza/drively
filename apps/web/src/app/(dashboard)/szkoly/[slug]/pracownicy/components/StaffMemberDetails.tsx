@@ -5,15 +5,15 @@ import type {
     StaffMemberDetails as StaffMemberDetailsType,
     StaffMembershipAuditHistory,
 } from '../lib/schemas';
+import type { PermissionCatalog } from '../lib/types';
+import { StaffAccessCard } from './StaffAccessCard';
 import { StaffAvailabilityCard } from './StaffAvailabilityCard';
-import { StaffBranchesCard } from './StaffBranchesCard';
 import { StaffCertificatesCard } from './StaffCertificatesCard';
 import { StaffContactCard } from './StaffContactCard';
 import { StaffDateExceptionsCard } from './StaffDateExceptionsCard';
 import { StaffLessonsList } from './StaffLessonsList';
 import { StaffMembershipHistoryCard } from './StaffMembershipHistoryCard';
 import { StaffMembershipStatusCard } from './StaffMembershipStatusCard';
-import { StaffPermissionsCard } from './StaffPermissionsCard';
 import { StaffStudentsList } from './StaffStudentsList';
 import { StaffSummaryTiles } from './StaffSummaryTiles';
 
@@ -22,6 +22,7 @@ interface StaffMemberDetailsProps {
     schoolSlug: string;
     branches: SchoolBranches;
     canManagePermissions: boolean;
+    catalog: PermissionCatalog | null;
     canManageAvailability: boolean;
     schedulingOptions: LessonSchedulingOptions | null;
     isSelf: boolean;
@@ -32,6 +33,7 @@ export const StaffMemberDetails = ({
     staff,
     schoolSlug,
     branches,
+    catalog,
     canManagePermissions,
     canManageAvailability,
     schedulingOptions,
@@ -74,22 +76,19 @@ export const StaffMemberDetails = ({
                 instructorLicenceValidUntil={staff.instructorLicenceValidUntil}
                 canEdit={canManagePermissions}
             />
-            <StaffPermissionsCard
-                schoolSlug={schoolSlug}
-                staffUuid={staff.uuid}
-                permissions={staff.permissions}
-                canEdit={canManagePermissions}
-                isSelf={isSelf}
-            />
-            <StaffBranchesCard
-                schoolSlug={schoolSlug}
-                staffUuid={staff.uuid}
-                branches={branches}
-                allBranches={staff.allBranches}
-                branchUuids={staff.branchUuids}
-                canEdit={canManagePermissions}
-                isSelf={isSelf}
-            />
+            {catalog && (
+                <StaffAccessCard
+                    schoolSlug={schoolSlug}
+                    staffUuid={staff.uuid}
+                    permissions={staff.permissions}
+                    dataScope={staff.dataScope}
+                    catalog={catalog}
+                    branches={branches}
+                    branchUuids={staff.branchUuids}
+                    canEdit={canManagePermissions}
+                    isSelf={isSelf}
+                />
+            )}
             {canManagePermissions && (
                 <StaffMembershipHistoryCard history={membershipHistory} />
             )}

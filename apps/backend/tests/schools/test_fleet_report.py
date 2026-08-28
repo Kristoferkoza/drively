@@ -284,7 +284,6 @@ def test_the_endpoint_answers_for_a_reader_of_vehicles(school):
         owner,
         school,
         OWNER_WORK_PERMISSIONS,
-        position="Właścicielka",
         categories=["B"],
     )
     _lesson(school, _car(school), hours=2)
@@ -304,7 +303,6 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
         outsider,
         create_school("OSK Cudza"),
         OWNER_WORK_PERMISSIONS,
-        position="Właścicielka",
         categories=["B"],
     )
     client = authenticated_client(outsider)

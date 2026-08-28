@@ -3,6 +3,7 @@ import pytest
 from apps.schools.models import (
     DrivingLessonStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -261,8 +262,10 @@ def test_instructor_cannot_close_a_lesson_taught_by_somebody_else():
         other_instructor,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
+        # Reaches the lesson, so the refusal comes from "not your lesson"
+        # rather than from the row being outside their scope.
+        data_scope=SchoolStaffDataScope.SCHOOL,
     )
 
     client = authenticated_client(other_instructor)
@@ -283,11 +286,15 @@ def test_clerk_who_only_reads_lessons_cannot_close_one():
     check is the one doing the work."""
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     clerk = create_user("lesson-clerk@example.com")
+    # School-wide scope on purpose: the subject is the missing *permission* to
+    # close a lesson, so the clerk has to be able to reach the lesson at all.
+    # Without it the request would 404 on scope and never exercise the
+    # per-object check this test exists to prove.
     create_membership(
         clerk,
         school,
         {**EMPTY_WORK_PERMISSIONS, "canViewLessons": True},
-        position="Recepcja",
+        data_scope=SchoolStaffDataScope.SCHOOL,
     )
 
     client = authenticated_client(clerk)
@@ -309,7 +316,6 @@ def test_membership_without_lesson_view_permission_cannot_close_a_lesson():
         outsider,
         school,
         {**EMPTY_WORK_PERMISSIONS, "canViewStaff": True},
-        position="Marketing",
     )
 
     client = authenticated_client(outsider)

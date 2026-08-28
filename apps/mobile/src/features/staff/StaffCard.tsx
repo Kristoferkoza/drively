@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { Badge, Card, Text } from '@/components/ui';
+import { DATA_SCOPE_LABELS } from '@/lib/permissions/workPermissions';
 
 import { type StaffMember } from './api';
 
@@ -32,11 +33,9 @@ export function StaffCard({
                 </Badge>
             </View>
 
-            {member.position && (
-                <Text className="text-sm text-muted-foreground">
-                    {member.position}
-                </Text>
-            )}
+            <Text className="text-sm text-muted-foreground">
+                {DATA_SCOPE_LABELS[member.dataScope]}
+            </Text>
 
             {fullName && (
                 <Text className="text-xs text-muted-foreground">

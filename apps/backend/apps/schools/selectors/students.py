@@ -14,7 +14,6 @@ from ..models import (
     InstructorAssignmentProposalStatus,
     SchoolStaffMembership,
 )
-from ..permissions import get_role_attributes
 from ..serializers.student_wait_estimates import (
     LONG_WAIT_LEVELS,
     classify_wait_estimate_level,
@@ -112,8 +111,6 @@ def apply_student_scope(queryset, membership):
     documentation card (owner decision 2026-07-20), so refusing them the
     student's contact data would only leave the queue's "Karta" link dead.
     """
-    if not any(get_role_attributes(membership).values()):
-        return queryset
     return visible_to(
         queryset,
         membership,

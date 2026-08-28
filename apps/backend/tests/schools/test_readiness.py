@@ -14,6 +14,7 @@ from apps.schools.models import (
     TheoryAttendanceStatus,
     TheorySession,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -338,7 +339,14 @@ def test_staff_readiness_update_requires_student_management_permission():
     user = create_user("readiness-viewer@example.com")
     student = create_user("readiness-viewed-student@example.com")
     school = create_school("OSK Readiness No Manage")
-    create_membership(user, school, {"canViewStudents": True})
+    # School-wide on purpose: the subject here is the missing *permission* to
+    # edit, so the reader has to be able to reach the enrollment at all.
+    create_membership(
+        user,
+        school,
+        {"canViewStudents": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
     enrollment = CourseEnrollment.objects.create(
         user=student,
         school=school,

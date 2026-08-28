@@ -213,8 +213,8 @@ class SchoolCourseDocumentAttachmentDetailView(APIView):
     retention sweep (QA-WEB-030). Scoped by ``get_scoped_enrollment_ids``, the
     same predicate ``GET`` already uses, rather than the school-wide floor
     PATCH and upload still use: ``documents:manage`` alone already reads as
-    "office" for object scope, so this changes nothing for a membership with
-    ``all_branches=True`` (the default). What it does close (IDENT-02) is the
+    "office" for object scope, so this changes nothing for a school-wide
+    membership. What it does close (IDENT-02) is the
     narrower, real case: an office member explicitly scoped to specific
     branches could otherwise irreversibly delete a scan belonging to a
     student of a branch they were never granted, a school-wide predicate has

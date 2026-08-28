@@ -215,5 +215,5 @@ class SchoolDocumentationReportView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_document_membership(request.user, school_uuid)
         window_days = resolve_documentation_window_days(request.query_params.get("dni"))
-        payload = build_documentation_report(membership.school, window_days=window_days)
+        payload = build_documentation_report(membership, window_days=window_days)
         return Response(DocumentationReportSerializer(payload).data)

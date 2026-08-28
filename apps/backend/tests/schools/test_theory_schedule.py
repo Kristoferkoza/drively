@@ -31,7 +31,7 @@ SCHEDULE_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/theory-
 
 def _manager_client(school):
     user = create_user(f"schedule-manager-{school.pk}@example.com")
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS, position="Kierownik")
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
     return authenticated_client(user)
 
 
@@ -138,7 +138,6 @@ def test_an_instructor_cannot_read_the_schedule_of_a_student_they_do_not_teach()
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
     )
     client = authenticated_client(instructor_user)
 

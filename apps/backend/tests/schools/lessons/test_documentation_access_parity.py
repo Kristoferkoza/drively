@@ -13,6 +13,7 @@ from itertools import product
 
 import pytest
 
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.services.lesson_documentation import access
 
 _MEMBERSHIP_ID = 7
@@ -25,21 +26,18 @@ _KEYS = (
     "canViewLessonDocumentation",
     "canEditLessonDocumentation",
     "canSignLessonDocumentation",
-    "canCorrectLessonDocumentation",
-    "canExportLessonDocumentation",
-    "canViewLessonDocumentationAuditLog",
     "canViewTeachingNotes",
     "canEditTeachingNotes",
 )
 
 
 class _Membership:
-    def __init__(self, permissions):
+    def __init__(self, permissions, data_scope=SchoolStaffDataScope.SCHOOL):
         self.permissions = permissions
         self.id = _MEMBERSHIP_ID
         # School-wide by default: branch narrowing has its own tests and would
         # only add a second dimension to an already exhaustive table.
-        self.all_branches = True
+        self.data_scope = data_scope
 
 
 class _Lesson:
@@ -60,7 +58,7 @@ def _oracle_view_documentation(m, lesson):
         return True
     if _has(p, "canTeachLessons"):
         return bool(lesson.instructor_id and lesson.instructor_id == m.id)
-    return bool(_has(p, "canViewLessonDocumentation"))
+    return bool(_has(p, "canViewLessonDocumentation") or _has(p, "canEditLessonDocumentation"))
 
 
 def _oracle_view_teaching_note(m, lesson):
@@ -72,7 +70,11 @@ def _oracle_view_teaching_note(m, lesson):
     return bool(
         lesson.instructor_id
         and lesson.instructor_id == m.id
-        and (_has(p, "canTeachLessons") or _has(p, "canViewTeachingNotes"))
+        and (
+            _has(p, "canTeachLessons")
+            or _has(p, "canViewTeachingNotes")
+            or _has(p, "canEditTeachingNotes")
+        )
     )
 
 
@@ -117,7 +119,7 @@ def _oracle_correct_official_entry(m, lesson):
     p = m.permissions
     if _has(p, "canManageLessons"):
         return True
-    if not _has(p, "canCorrectLessonDocumentation"):
+    if not _has(p, "canEditLessonDocumentation"):
         return False
     if _has(p, "canTeachLessons"):
         return bool(lesson.instructor_id and lesson.instructor_id == m.id)
@@ -128,7 +130,7 @@ def _oracle_export_official_entry(m, lesson):
     p = m.permissions
     if _has(p, "canManageLessons"):
         return True
-    if not _has(p, "canExportLessonDocumentation"):
+    if not _has(p, "canEditLessonDocumentation"):
         return False
     if lesson is not None and _has(p, "canTeachLessons"):
         return bool(lesson.instructor_id and lesson.instructor_id == m.id)
@@ -139,7 +141,7 @@ def _oracle_view_audit_log(m, lesson):
     p = m.permissions
     if _has(p, "canManageLessons"):
         return True
-    if not _has(p, "canViewLessonDocumentationAuditLog"):
+    if not _has(p, "canEditLessonDocumentation"):
         return False
     if _has(p, "canTeachLessons"):
         return bool(lesson.instructor_id and lesson.instructor_id == m.id)
@@ -230,7 +232,7 @@ def _oracle_view_enrollment(m, enrollment):
         return True
     if _has(p, "canTeachLessons"):
         return enrollment.driving_lessons.filter(instructor=m).exists()
-    return bool(_has(p, "canViewLessonDocumentation"))
+    return bool(_has(p, "canViewLessonDocumentation") or _has(p, "canEditLessonDocumentation"))
 
 
 @pytest.mark.parametrize("teaches", [True, False])
@@ -272,59 +274,26 @@ def _scope_descriptor(base, result):
     return result.filtered_by
 
 
-def _oracle_outstanding_scope(queryset, m):
-    p = m.permissions
-    if _has(p, "canManageLessons"):
-        return queryset
-    if _has(p, "canTeachLessons"):
-        return queryset.filter(lesson__instructor=m)
-    return queryset
+def test_outstanding_documentation_scope_follows_the_stored_scope():
+    """Reach comes from the scope field, not from which keys are held.
 
-
-def _office_standing(perms):
-    """Office standing as the ABAC-02 engine reads it, within this table.
-
-    ``is_office`` is ``canManageStudents | canManageDocuments |
-    canManageLessons``; only the last of the three appears in ``_KEYS``, so
-    inside this truth table office standing reduces to ``canManageLessons``.
-    """
-    return _has(perms, "canManageLessons")
-
-
-def test_outstanding_scope_differs_from_the_old_oracle_exactly_where_decided():
-    """The gate moved on purpose (owner decision 2026-07-21: roles, not keys).
-
-    The oracle stays as the frozen *old* behaviour, and this pins the delta
-    rather than deleting the check: any shift beyond the two accepted ones still
-    fails here.
-
-    Accepted shifts, both consequences of scoping by role instead of by single
-    key: a subject with neither office standing nor teaching now reaches
-    **nothing** where the old trailing ``return queryset`` handed them
-    everything; and a subject with both now reaches the **whole school**, where
-    the old order peeled teaching first and narrowed them to their own lessons.
+    This replaces a test that pinned the delta against a pre-ABAC-02 oracle for
+    the owner decision of 2026-07-21 ("roles, not keys"). That decision has
+    itself been replaced: roles are gone and reach is a stored field, so the
+    old oracle now describes a policy two steps out of date. What is worth
+    pinning is that the permission map no longer moves the boundary at all.
     """
     for perms in _permission_dicts():
-        membership = _Membership(perms)
-        base_new = _FakeQuerySet()
-        base_oracle = _FakeQuerySet()
-        got = _scope_descriptor(
-            base_new, access.apply_outstanding_documentation_scope(base_new, membership)
-        )
-        old = _scope_descriptor(base_oracle, _oracle_outstanding_scope(base_oracle, membership))
-
-        teaches = _has(perms, "canTeachLessons")
-        if _office_standing(perms):
-            expected = "all"
-        elif teaches:
-            expected = {"lesson__instructor": membership}
-        else:
-            expected = "none"
-
-        assert got == expected, perms
-
-        if expected != old:
-            # Every difference must be one of the two decided cases.
-            assert (not _office_standing(perms) and not teaches) or (
-                _office_standing(perms) and teaches
-            ), perms
+        for scope, expected in (
+            (SchoolStaffDataScope.SCHOOL, "all"),
+            (SchoolStaffDataScope.OWN, {"lesson__instructor": _MEMBERSHIP_ID}),
+        ):
+            membership = _Membership(perms, data_scope=scope)
+            base = _FakeQuerySet()
+            got = _scope_descriptor(
+                base, access.apply_outstanding_documentation_scope(base, membership)
+            )
+            if expected == "all":
+                assert got == expected, (perms, scope)
+            else:
+                assert got == {"lesson__instructor": membership}, (perms, scope)

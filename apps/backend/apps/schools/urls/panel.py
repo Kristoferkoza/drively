@@ -22,11 +22,7 @@ from ..api.authority_report import (
     SchoolAuthorityAnnualReportView,
     SchoolAuthorityParticipantsReportView,
 )
-from ..api.branches import (
-    SchoolBranchDetailView,
-    SchoolBranchListCreateView,
-    SchoolStaffBranchesView,
-)
+from ..api.branches import SchoolBranchDetailView, SchoolBranchListCreateView
 from ..api.calendar import (
     SchoolCalendarBookableSlotDetailView,
     SchoolCalendarBookableSlotGenerationCommitView,
@@ -94,6 +90,7 @@ from ..api.settings import (
     SchoolSettingsView,
 )
 from ..api.staff import (
+    SchoolPermissionCatalogView,
     SchoolStaffCertificatesView,
     SchoolStaffDetailView,
     SchoolStaffListView,
@@ -318,9 +315,9 @@ urlpatterns = [
         name="school-branch-detail",
     ),
     path(
-        "memberships/<slug:school_uuid>/staff/<uuid:staff_uuid>/branches/",
-        SchoolStaffBranchesView.as_view(),
-        name="school-staff-branches",
+        "memberships/<slug:school_uuid>/staff/permission-catalog/",
+        SchoolPermissionCatalogView.as_view(),
+        name="school-permission-catalog",
     ),
     path(
         "memberships/<slug:school_uuid>/staff/<uuid:staff_uuid>/permissions/",

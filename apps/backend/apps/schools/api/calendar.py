@@ -39,10 +39,14 @@ from ..services.calendar import (
 from ..services.lessons import expire_unconfirmed_lesson_proposals
 from .memberships import get_school_calendar_membership
 
+# Trimmed to the two keys that pass today's whole conjunction. The other two
+# (`canManageAvailability`, `canViewStaff`) cleared this list but were cut off
+# by the `not is_office` clause in `instructor_within_branch_scope`. That clause
+# goes away with the inferred roles, and without this trim either key would
+# become a way into every instructor's calendar, which carries student names and
+# pickup addresses.
 CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS = (
-    "canManageAvailability",
     "canManageLessons",
-    "canViewStaff",
     "canManageStaff",
 )
 
@@ -173,7 +177,7 @@ class SchoolCalendarRangeView(APIView):
         if can_view_all:
             # The permission grants seeing other instructors at all; it says
             # nothing about *which* ones. An office member scoped to specific
-            # branches (`all_branches=False`) still reaches only the roster
+            # branches still reaches only the roster
             # their own branch assignment overlaps (QA-SEC-002).
             selector_instructors = [
                 instructor

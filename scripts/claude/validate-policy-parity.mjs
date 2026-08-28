@@ -23,11 +23,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SOURCES = {
+  permissions: "apps/backend/apps/schools/permissions.py",
   capabilities: "apps/backend/apps/schools/capabilities.py",
   modules: "apps/backend/apps/schools/modules.py",
   webCapabilities: "apps/web/src/lib/work-permissions/access.ts",
   webModules: "apps/web/src/app/(dashboard)/szkoly/[slug]/shared/lib/schoolAreaNavigationDefinitions.ts",
   mobileCapabilities: "apps/mobile/src/lib/permissions/capabilities.ts",
+  webPermissions: "apps/web/src/lib/work-permissions/schemas.ts",
+  mobilePermissions: "apps/mobile/src/lib/permissions/workPermissions.ts",
   mobileModules: "apps/mobile/src/features/schoolWork/sections.ts",
 };
 
@@ -96,10 +99,49 @@ export function presentationIcons(text, mapName, file) {
 
 const missing = (expected, actual) => expected.filter((item) => !actual.includes(item));
 
+// The permission keys themselves, which the capability check above never sees.
+// A key the backend adds and a client does not know is silently dropped by both
+// clients (mobile's schema rebuilds the map from its own list; the web schema
+// simply has no field for it), so it can never be granted and never appears on
+// any screen: a permission that exists in the database and nowhere a person can
+// reach it. The reverse is a control that writes a key no gate reads.
+export function backendPermissionKeys(text, file = SOURCES.permissions) {
+  return requireMatches(
+    [...block(text, "WORK_PERMISSION_LABELS = {", file, "słownik uprawnień").matchAll(/^\s{4}"(can\w+)":/gm)].map(
+      (match) => match[1],
+    ),
+    "kluczy uprawnień",
+    file,
+  );
+}
+
+export function clientPermissionKeys(text, file) {
+  return requireMatches(
+    [...text.matchAll(/^\s{4}'?(can[A-Za-z]+)'?[,:]/gm)].map((match) => match[1]),
+    "kluczy uprawnień",
+    file,
+  );
+}
+
 export function validatePolicyParity({ root = process.cwd(), read } = {}) {
   const load = read ?? ((relative) => fs.readFileSync(path.join(root, relative), "utf8"));
   const errors = [];
   const text = Object.fromEntries(Object.entries(SOURCES).map(([name, relative]) => [name, load(relative)]));
+
+  // 0. Permission keys: a key only one side knows can never be granted.
+  const backendKeys = backendPermissionKeys(text.permissions);
+  for (const [client, source, file] of [
+    ["web", text.webPermissions, SOURCES.webPermissions],
+    ["mobile", text.mobilePermissions, SOURCES.mobilePermissions],
+  ]) {
+    const clientKeys = clientPermissionKeys(source, file);
+    for (const name of missing(backendKeys, clientKeys)) {
+      errors.push(`${client}: the backend defines permission "${name}", which this client drops, so nobody can grant it (${file})`);
+    }
+    for (const name of missing(clientKeys, backendKeys)) {
+      errors.push(`${client}: this client knows permission "${name}", which the backend never defines, so the control writes a key no gate reads (${file})`);
+    }
+  }
 
   // 1. Capability vocabulary: both clients name exactly what the backend emits.
   const backend = backendCapabilities(text.capabilities);
@@ -158,7 +200,12 @@ export function validatePolicyParity({ root = process.cwd(), read } = {}) {
     }
   }
 
-  return { errors, capabilities: backend.modules.length + backend.actions.length, modules: registry.length };
+  return {
+    errors,
+    permissions: backendKeys.length,
+    capabilities: backend.modules.length + backend.actions.length,
+    modules: registry.length,
+  };
 }
 
 function main() {
@@ -176,7 +223,7 @@ function main() {
     console.log(JSON.stringify(result, null, 2));
   } else {
     for (const error of result.errors) console.error(`ERROR: ${error}`);
-    console.log(`POLICY_PARITY capabilities=${result.capabilities} modules=${result.modules} errors=${result.errors.length}`);
+    console.log(`POLICY_PARITY permissions=${result.permissions} capabilities=${result.capabilities} modules=${result.modules} errors=${result.errors.length}`);
   }
   if (result.errors.length) process.exitCode = 1;
 }

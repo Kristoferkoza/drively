@@ -41,9 +41,12 @@ def resolve_membership_home_branch(membership) -> Branch:
     creator can see their own record); anyone school-wide or scoped to several
     branches creates in the school's default branch. Explicit per-resource
     branch selection at creation time is a UST-02 concern.
+
+    The assignment list is the whole question here, not the data scope: an
+    instructor who only ever sees their own lessons still works out of one
+    branch, and what they create belongs there.
     """
-    if not membership.all_branches:
-        assigned = list(membership.branches.all())
-        if len(assigned) == 1:
-            return assigned[0]
+    assigned = list(membership.branches.all())
+    if len(assigned) == 1:
+        return assigned[0]
     return ensure_default_branch(membership.school)

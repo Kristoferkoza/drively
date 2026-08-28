@@ -319,7 +319,7 @@ class SchoolDrivingLessonOptionsView(APIView):
         category = request.query_params.get("category")
         return Response(
             build_school_driving_lesson_options(
-                membership.school,
+                membership,
                 category=category,
             )
         )

@@ -7,7 +7,8 @@ from ...models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from ...permissions import WORK_PERMISSION_PRESETS, normalize_work_permissions, resolve_role_label
+from ...models.choices import SchoolStaffDataScope
+from ...permissions import WORK_PERMISSION_PRESETS, normalize_work_permissions
 from ...presenters.availability import build_date_exceptions, build_weekly_availability
 from ...presenters.users import get_user_display_name
 from ..lessons import DrivingLessonSerializer
@@ -28,12 +29,12 @@ class SchoolStaffMemberSerializer(
     preferredLessonDurationMinutes = serializers.IntegerField(
         source="preferred_lesson_duration_minutes",
     )
-    # Derived from `permissions`, not the free-text `position` field: nothing
-    # in the panel writes `position`, so the "ROLA" column, the "Rola" filter
-    # and the workload tab all read empty for a team built through the
-    # product's own approval flow (QA-WEB-036). `position` stays in the
-    # response for now, the mobile staff card still reads it.
-    roleLabel = serializers.SerializerMethodField()
+    # What the roster shows about a person's access. QA-WEB-036 put a derived
+    # role here because the free-text `position` was never written by the panel
+    # and read empty; the role has since turned out to be a guess that moved
+    # when an unrelated key was granted, so the roster reports the stored scope
+    # and `position` is gone from the model entirely.
+    dataScope = serializers.CharField(source="data_scope", read_only=True)
 
     class Meta:
         model = SchoolStaffMembership
@@ -42,8 +43,7 @@ class SchoolStaffMemberSerializer(
             "firstName",
             "lastName",
             "email",
-            "position",
-            "roleLabel",
+            "dataScope",
             "preferredLessonDurationMinutes",
             "status",
             "joinDate",
@@ -56,9 +56,6 @@ class SchoolStaffMemberSerializer(
 
     def get_joinDate(self, membership):
         return membership.created_at.date().isoformat()
-
-    def get_roleLabel(self, membership):
-        return resolve_role_label(membership.permissions)
 
 
 class StaffStudentSummarySerializer(serializers.Serializer):
@@ -83,7 +80,6 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     instructorLicenceValidUntil = serializers.DateField(
         source="instructor_licence_valid_until", allow_null=True
     )
-    allBranches = serializers.BooleanField(source="all_branches")
     branchUuids = serializers.SerializerMethodField()
     activeStudents = serializers.SerializerMethodField()
     upcomingLessons = serializers.SerializerMethodField()
@@ -103,7 +99,6 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             "medicalExamValidUntil",
             "psychologicalExamValidUntil",
             "instructorLicenceValidUntil",
-            "allBranches",
             "branchUuids",
             "activeStudents",
             "upcomingLessons",
@@ -114,12 +109,9 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
         )
 
     def get_branchUuids(self, membership):
-        # The assignment only means something while all_branches is off, a
-        # school-wide member reaches every branch regardless of this list, so
-        # the write path clears it. Mirror that here rather than surfacing a
-        # stale set the marker overrides.
-        if membership.all_branches:
-            return []
+        # No marker to reconcile against: the write path clears this list
+        # whenever the scope stops being "these branches", so whatever is
+        # stored is what the member is actually posted to.
         return [str(uuid) for uuid in membership.branches.values_list("uuid", flat=True)]
 
     def _lessons(self, membership, attr, status=None, limit=8):
@@ -235,6 +227,23 @@ class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
         required=False,
     )
 
+    # The second dimension, written on the same screen and in the same request.
+    # Optional: a caller changing only the permission map leaves reach alone,
+    # and the two are independent by design.
+    dataScope = serializers.ChoiceField(
+        source="data_scope",
+        choices=SchoolStaffDataScope.values,
+        required=False,
+    )
+    # Which branches, when the scope says "these branches". Sent with the scope
+    # rather than through a second endpoint: they are one decision on one card,
+    # and splitting them would let a save land half-applied.
+    branchUuids = serializers.ListField(
+        source="branch_uuids",
+        child=serializers.UUIDField(),
+        required=False,
+    )
+
     def validate_permissions(self, value):
         return normalize_work_permissions(value)
 
@@ -247,8 +256,10 @@ class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
             attrs["permissions"] = normalize_work_permissions(
                 WORK_PERMISSION_PRESETS[attrs["preset"]],
             )
-        elif "permissions" not in attrs:
-            raise serializers.ValidationError("Podaj zestaw uprawnień albo preset roli.")
+        elif "permissions" not in attrs and "data_scope" not in attrs:
+            raise serializers.ValidationError(
+                "Podaj zestaw uprawnień, preset roli albo zakres danych."
+            )
         return attrs
 
 
@@ -293,3 +304,40 @@ class SchoolStaffMembershipStatusSerializer(serializers.Serializer):
     """The membership status after a transition (QA-WEB-037)."""
 
     status = serializers.CharField()
+
+
+class PermissionPairSerializer(serializers.Serializer):
+    """One view/manage pair, drawn as a single three-state control."""
+
+    key = serializers.CharField()
+    label = serializers.CharField()
+    viewKey = serializers.CharField()
+    manageKey = serializers.CharField()
+
+
+class PermissionFlagSerializer(serializers.Serializer):
+    """A permission with no counterpart, drawn as a plain checkbox."""
+
+    key = serializers.CharField()
+    label = serializers.CharField()
+
+
+class PermissionGroupSerializer(serializers.Serializer):
+    key = serializers.CharField()
+    label = serializers.CharField()
+    pairs = PermissionPairSerializer(many=True)
+    flags = PermissionFlagSerializer(many=True)
+
+
+class PermissionImplicationSerializer(serializers.Serializer):
+    """Access a key grants inside another group, shown so the card cannot lie."""
+
+    when = serializers.CharField()
+    group = serializers.CharField()
+    label = serializers.CharField()
+    via = serializers.CharField()
+
+
+class SchoolPermissionCatalogSerializer(serializers.Serializer):
+    groups = PermissionGroupSerializer(many=True)
+    implications = PermissionImplicationSerializer(many=True)

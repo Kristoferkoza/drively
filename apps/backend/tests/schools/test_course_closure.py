@@ -43,7 +43,6 @@ def _staff(school, slug, permissions):
         create_user(f"closure-{slug}@example.com"),
         school,
         permissions,
-        position=slug,
         categories=["B"],
     )
 

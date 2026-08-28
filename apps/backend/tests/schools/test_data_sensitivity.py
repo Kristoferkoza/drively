@@ -65,19 +65,22 @@ def test_financial_needs_the_finance_capability():
     assert can_read_sensitivity(manager, DataSensitivity.FINANCIAL)
 
 
-def test_personal_is_open_to_office_and_owner():
-    """Standing is derived from permissions, not from the ``is_*`` columns.
+def test_personal_needs_the_owning_modules_view_capability():
+    """Personal data is opened by the module that holds it, by nothing else.
 
-    Those columns are filled once by a migration and never maintained, so a
-    membership created today carries ``False`` in all four, a policy reading
-    them would never fire (ABAC-02).
+    An owner/office shortcut used to sit above this check, first as four stored
+    ``is_*`` columns and then as the same tiers derived from the permission map.
+    Either way one unrelated management key opened every personal field in the
+    product. The module capability was already the rule underneath; now it is
+    the only one, so asking without naming a module answers no.
     """
     office = _membership({**EMPTY_WORK_PERMISSIONS, "canManageStudents": True})
     owner = _membership(MANAGER_WORK_PERMISSIONS)
 
-    assert not hasattr(office, "is_office"), "kolumna usunięta, rola liczy się z uprawnień"
-    assert can_read_sensitivity(office, DataSensitivity.PERSONAL)
-    assert can_read_sensitivity(owner, DataSensitivity.PERSONAL)
+    assert not hasattr(office, "is_office")
+    assert not can_read_sensitivity(office, DataSensitivity.PERSONAL)
+    assert not can_read_sensitivity(owner, DataSensitivity.PERSONAL)
+    assert can_read_sensitivity(owner, DataSensitivity.PERSONAL, module="students")
 
 
 def test_personal_is_open_through_the_owning_modules_view_capability():

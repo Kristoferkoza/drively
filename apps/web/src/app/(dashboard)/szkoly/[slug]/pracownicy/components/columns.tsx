@@ -5,6 +5,7 @@ import { PermissionsSummary } from '@/components/work-permissions/PermissionsSum
 
 import { schoolRoutes } from '@/lib/routes';
 import { getStaffStatusLabel, getStaffStatusVariant } from '@/lib/status/staff';
+import { DATA_SCOPE_LABELS } from '@/lib/work-permissions';
 
 import type { StaffMember } from '../lib/schemas';
 
@@ -15,9 +16,9 @@ export const buildStaffColumns = (schoolSlug: string) => [
         accessorKey: 'fullName',
         header: 'Imię i nazwisko',
     }),
-    createColumn<StaffMember, string>({
-        accessorKey: 'roleLabel',
-        header: 'Rola',
+    createColumn<StaffMember>({
+        header: 'Zakres danych',
+        cell: (row) => DATA_SCOPE_LABELS[row.dataScope],
     }),
     createColumn<StaffMember>({
         header: 'Status',

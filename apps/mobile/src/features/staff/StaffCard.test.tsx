@@ -9,7 +9,7 @@ const member = (overrides: Record<string, unknown>) =>
         firstName: 'Anna',
         lastName: 'Nowak',
         email: 'anna@example.com',
-        position: 'Instruktor',
+        dataScope: 'own',
         preferredLessonDurationMinutes: 90,
         status: 'ACTIVE',
         joinDate: '2026-01-05',
@@ -19,11 +19,11 @@ const member = (overrides: Record<string, unknown>) =>
     });
 
 describe('StaffCard', () => {
-    it('shows the full name, position and an active badge', () => {
+    it('shows the full name, data scope and an active badge', () => {
         renderWithProviders(<StaffCard member={member({})} />);
 
         expect(screen.getByText('Anna Nowak')).toBeTruthy();
-        expect(screen.getByText('Instruktor')).toBeTruthy();
+        expect(screen.getByText('Tylko własne')).toBeTruthy();
         expect(screen.getByText('Aktywny')).toBeTruthy();
     });
 

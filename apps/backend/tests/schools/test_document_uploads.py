@@ -11,6 +11,7 @@ from apps.schools.models import (
     CourseDocumentType,
     CourseEnrollment,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -156,7 +157,7 @@ def _create_branch_scoped_office_fixture(school_name):
         create_user(f"biuro-oddzial-{school.pk}@example.com"),
         school,
         OFFICE_WORK_PERMISSIONS,
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     office_membership.branches.set([own_branch])
     own_enrollment = CourseEnrollment.objects.create(

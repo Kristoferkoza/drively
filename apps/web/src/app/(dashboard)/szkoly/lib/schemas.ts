@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { dateTimeSchema } from '@/lib/schemas/transforms';
 import {
     capabilitiesSchema,
-    roleAttributesSchema,
+    dataScopeSchema,
     workPermissionsSchema,
 } from '@/lib/work-permissions/schemas';
 
@@ -13,8 +13,7 @@ const schoolMembershipSchema = z.object({
     schoolName: z.string(),
     city: z.string(),
     permissions: workPermissionsSchema,
-    roleAttributes: roleAttributesSchema,
-    roleLabel: z.string(),
+    dataScope: dataScopeSchema,
     capabilities: capabilitiesSchema,
 });
 

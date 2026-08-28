@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 import { schoolRoutes } from '@/lib/routes';
+import { DATA_SCOPE_LABELS } from '@/lib/work-permissions';
 
 import type { SchoolMemberships } from '../../lib/schemas';
 
@@ -80,7 +81,7 @@ export const SchoolSwitcher = ({
                                     {membership.schoolName}
                                 </span>
                                 <span className="text-muted-foreground text-xs">
-                                    {membership.roleLabel}
+                                    {DATA_SCOPE_LABELS[membership.dataScope]}
                                 </span>
                             </Link>
                         </DropdownMenuItem>

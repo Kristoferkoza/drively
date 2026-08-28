@@ -90,7 +90,6 @@ def _create_instructor_membership(*, school, user, index):
         user=user,
         school=school,
         defaults={
-            "position": "Instruktor",
             "instructor_record_number": f"EWI-BG-{index + 1:04d}",
             "categories": BACKGROUND_INSTRUCTOR_CATEGORIES[
                 index % len(BACKGROUND_INSTRUCTOR_CATEGORIES)

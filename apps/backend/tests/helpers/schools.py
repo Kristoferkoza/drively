@@ -24,6 +24,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
     SchoolVehicle,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 
@@ -76,13 +77,46 @@ def create_membership(user, school, permissions, **extra_fields):
     wrote this call out, and in almost every one of them the role is the subject:
     the same request answered differently for a manager, an instructor and an
     office worker. A default would let a test ask about a role it never named.
+
+    ``data_scope`` defaults to what the migration would have derived from the
+    same permission map, so a test that only needs a working manager gets one
+    without restating a field it is not asking about. A test whose subject *is*
+    reach passes ``data_scope=`` explicitly, and should: the map no longer
+    decides it in production either.
     """
+    extra_fields.setdefault("data_scope", _scope_matching_permissions(permissions))
     return SchoolStaffMembership.objects.create(
         user=user,
         school=school,
         permissions=permissions,
         **extra_fields,
     )
+
+
+# The same tiers migration 0119 used to convert existing memberships, kept here
+# so fixtures land where their real counterparts did. Not imported from
+# ``apps.schools.permissions``: the functions that computed these are gone, and
+# reviving them for tests would resurrect the very coupling this removed.
+_OWNER_KEYS = (
+    "canManageStaff",
+    "canManageStaffPermissions",
+    "canManageFinances",
+    "canEditSchoolSettings",
+    "canManageLessons",
+)
+_MANAGER_KEYS = ("canManageStaff", "canManageFinances", "canEditSchoolSettings")
+_OFFICE_KEYS = ("canManageStudents", "canManageDocuments", "canManageLessons")
+
+
+def _scope_matching_permissions(permissions):
+    permissions = permissions or {}
+    if all(permissions.get(key) for key in _OWNER_KEYS):
+        return SchoolStaffDataScope.SCHOOL
+    if any(permissions.get(key) for key in _MANAGER_KEYS):
+        return SchoolStaffDataScope.SCHOOL
+    if any(permissions.get(key) for key in _OFFICE_KEYS):
+        return SchoolStaffDataScope.SCHOOL
+    return SchoolStaffDataScope.OWN
 
 
 def create_vehicle(
@@ -239,7 +273,6 @@ def create_lesson_fixture(*, starts_at=None):
     instructor = SchoolStaffMembership.objects.create(
         user=instructor_user,
         school=school,
-        position="Instruktor",
         permissions=INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )

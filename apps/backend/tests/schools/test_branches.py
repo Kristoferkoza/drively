@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from apps.schools.models import Branch
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.services.branches import DEFAULT_BRANCH_NAME, ensure_default_branch
 from tests.helpers.schools import (
     create_membership,
@@ -49,15 +50,16 @@ def test_school_cannot_have_two_default_branches():
             Branch.objects.create(school=school, name="Drugi domyślny", is_default=True)
 
 
-def test_membership_defaults_to_all_branches_fail_closed():
-    """A fresh membership sees the whole school (all_branches=True) and carries
-    no explicit branch assignments, an empty branch set never means 'all'."""
+def test_membership_defaults_to_the_narrowest_scope():
+    """A fresh membership reaches only its own rows and is posted nowhere. The
+    default is the narrowest reach, not the widest: a membership nobody has
+    scoped yet must see the least."""
     user = create_user("branch-scope@example.com")
     school = create_school("OSK Scope")
 
-    membership = create_membership(user, school, {}, position="Instruktor")
+    membership = create_membership(user, school, {})
 
-    assert membership.all_branches is True
+    assert membership.data_scope == SchoolStaffDataScope.OWN
     assert list(membership.branches.all()) == []
 
 
@@ -71,12 +73,11 @@ def test_membership_can_be_scoped_to_specific_branches():
         user,
         school,
         {},
-        position="Sekretariat",
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     membership.branches.set([second_branch])
 
-    assert membership.all_branches is False
+    assert membership.data_scope == SchoolStaffDataScope.BRANCHES
     assert set(membership.branches.all()) == {second_branch}
     assert default_branch not in membership.branches.all()
 
@@ -91,8 +92,7 @@ def test_membership_cannot_be_scoped_to_another_schools_branch():
         create_user("cross-tenant-branch@example.com"),
         school,
         {},
-        position="Sekretariat",
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
 
     # The reject fires inside the m2m atomic block, so wrap each attempt in a

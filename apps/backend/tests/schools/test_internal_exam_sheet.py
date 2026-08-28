@@ -36,7 +36,6 @@ def _setup(status=CourseExamStatus.PASSED, kind=CourseExamKind.INTERNAL):
         manager_user,
         school,
         MANAGER_WORK_PERMISSIONS,
-        position="Kierownik",
     )
     enrollment = CourseEnrollment.objects.create(
         user=create_user(f"sheet-student-{school.pk}@example.com", last_name="Kursant"),

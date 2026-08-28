@@ -8,6 +8,7 @@ These tests pin the door that opens it, and the two things it must refuse.
 import pytest
 
 from apps.schools.models import Branch, SchoolStaffMembership
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
@@ -104,95 +105,133 @@ def test_another_schools_branch_is_not_reachable():
     assert foreign.name != "Przejęty"
 
 
+def _access_url(school, member):
+    return f"/api/v1/schools/memberships/{school.uuid}" f"/staff/{member.user.uuid}/permissions/"
+
+
 def test_assigning_a_membership_to_branches_narrows_its_scope():
     client, school = _setup()
     branch = Branch.objects.create(school=school, name="Praga")
     colleague = create_membership(
         create_user("branch-colleague@example.com"),
         school,
-        {},
+        EMPTY_WORK_PERMISSIONS,
     )
 
     response = client.patch(
-        f"/api/v1/schools/memberships/{school.uuid}/staff/{colleague.user.uuid}/branches/",
-        {"allBranches": False, "branchUuids": [str(branch.uuid)]},
+        _access_url(school, colleague),
+        {
+            "dataScope": SchoolStaffDataScope.BRANCHES,
+            "branchUuids": [str(branch.uuid)],
+        },
         format="json",
     )
 
     assert response.status_code == 200
     colleague.refresh_from_db()
-    assert colleague.all_branches is False
+    assert colleague.data_scope == SchoolStaffDataScope.BRANCHES
     assert list(colleague.branches.values_list("uuid", flat=True)) == [branch.uuid]
+
+
+def test_editing_only_the_branch_list_is_saved():
+    """Reach is one decision made of two fields, and a request may carry only
+    the second. Gating the branch write on "did the scope change" dropped every
+    edit that added or removed a branch without touching the scope, and
+    answered 200 while doing it."""
+    client, school = _setup()
+    first = Branch.objects.create(school=school, name="Praga")
+    second = Branch.objects.create(school=school, name="Mokotow")
+    colleague = create_membership(
+        create_user("branch-relist@example.com"),
+        school,
+        EMPTY_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    colleague.branches.set([first])
+
+    response = client.patch(
+        _access_url(school, colleague),
+        {
+            "dataScope": SchoolStaffDataScope.BRANCHES,
+            "branchUuids": [str(first.uuid), str(second.uuid)],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    colleague.refresh_from_db()
+    assert sorted(colleague.branches.values_list("uuid", flat=True)) == sorted(
+        [first.uuid, second.uuid]
+    )
 
 
 def test_you_cannot_widen_your_own_branch_scope():
     """The manage-staff-permissions capability scopes colleagues, never its
     holder. A branch-limited manager must not be able to lift their own limit
-    with a self-directed PATCH (self-edit guard, matching the permission editor
-    in staff.py). Regression for the branch-scope self-escalation."""
+    with a self-directed PATCH. Regression for the branch-scope
+    self-escalation."""
     client, school = _setup()
     branch = Branch.objects.create(school=school, name="Praga")
     manager = SchoolStaffMembership.objects.get(school=school)
-    manager.all_branches = False
-    manager.save(update_fields=["all_branches"])
+    manager.data_scope = SchoolStaffDataScope.BRANCHES
+    manager.save(update_fields=["data_scope"])
     manager.branches.set([branch])
 
     response = client.patch(
-        f"/api/v1/schools/memberships/{school.uuid}/staff/{manager.user.uuid}/branches/",
-        {"allBranches": True},
+        _access_url(school, manager),
+        {"dataScope": SchoolStaffDataScope.SCHOOL},
         format="json",
     )
 
     assert response.status_code == 403
     manager.refresh_from_db()
-    assert manager.all_branches is False
+    assert manager.data_scope == SchoolStaffDataScope.BRANCHES
     assert list(manager.branches.values_list("uuid", flat=True)) == [branch.uuid]
 
 
-def test_the_school_wide_marker_clears_a_stale_assignment():
-    """An empty branch set means *no* branch, so a leftover list must not be
-    able to reappear if the marker is ever flipped back."""
+def test_widening_the_scope_clears_a_stale_assignment():
+    """A branch list means something only while the scope is "these branches",
+    so widening past it drops the list rather than leaving it to reappear."""
     client, school = _setup()
     branch = Branch.objects.create(school=school, name="Praga")
     colleague = create_membership(
         create_user("branch-wide@example.com"),
         school,
-        {},
-        all_branches=False,
+        EMPTY_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     colleague.branches.set([branch])
 
     client.patch(
-        f"/api/v1/schools/memberships/{school.uuid}/staff/{colleague.user.uuid}/branches/",
-        {"allBranches": True},
+        _access_url(school, colleague),
+        {"dataScope": SchoolStaffDataScope.SCHOOL},
         format="json",
     )
 
     colleague.refresh_from_db()
-    assert colleague.all_branches is True
+    assert colleague.data_scope == SchoolStaffDataScope.SCHOOL
     assert list(colleague.branches.all()) == []
 
 
-def test_staff_detail_reports_the_branch_access_the_editor_renders():
-    """The assignment UI (UST-02 slice 2) reads the current state from the staff
-    detail payload, so it has to carry it, and hide the list a school-wide
-    marker overrides, matching the write path."""
+def test_staff_detail_reports_the_branch_assignment():
+    """The access card reads the current state from the staff detail payload,
+    so it has to carry it. There is no second marker to reconcile against any
+    more: what is stored is what the member is posted to."""
     client, school = _setup()
     branch = Branch.objects.create(school=school, name="Praga")
     pinned = create_membership(
         create_user("branch-pinned@example.com"),
         school,
-        {},
-        all_branches=False,
+        EMPTY_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     pinned.branches.set([branch])
     wide = create_membership(
         create_user("branch-everywhere@example.com"),
         school,
-        {},
-        all_branches=True,
+        EMPTY_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.SCHOOL,
     )
-    wide.branches.set([branch])  # stale list the marker must hide
 
     pinned_payload = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/staff/{pinned.user.uuid}/",
@@ -202,7 +241,7 @@ def test_staff_detail_reports_the_branch_access_the_editor_renders():
     )
 
     assert pinned_payload.status_code == 200
-    assert pinned_payload.data["allBranches"] is False
+    assert pinned_payload.data["dataScope"] == SchoolStaffDataScope.BRANCHES
     assert pinned_payload.data["branchUuids"] == [str(branch.uuid)]
-    assert wide_payload.data["allBranches"] is True
+    assert wide_payload.data["dataScope"] == SchoolStaffDataScope.SCHOOL
     assert wide_payload.data["branchUuids"] == []

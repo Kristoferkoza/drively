@@ -6,6 +6,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
@@ -35,12 +36,11 @@ def test_school_staff_list_returns_staff_members_and_pending_count():
     )
     candidate = create_user("staff-candidate@example.com")
     school = create_school()
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     create_membership(
         instructor,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
     )
     SchoolStaffJoinRequest.objects.create(user=candidate, school=school)
 
@@ -55,7 +55,7 @@ def test_school_staff_list_returns_staff_members_and_pending_count():
     assert response.data["items"][0]["firstName"] == "Adam"
     assert response.data["items"][0]["lastName"] == "Instruktor"
     assert response.data["items"][0]["status"] == "ACTIVE"
-    assert response.data["items"][0]["position"] == "Instruktor"
+    assert response.data["items"][0]["dataScope"] == SchoolStaffDataScope.OWN
     assert response.data["items"][0]["permissions"] == INSTRUCTOR_WORK_PERMISSIONS
     assert response.data["items"][0]["schoolUuid"] == str(school.uuid)
 
@@ -73,18 +73,16 @@ def test_school_staff_list_supports_search_filters_and_pagination():
         last_name="Szkoły",
     )
     school = create_school()
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     create_membership(
         instructor,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
     )
     create_membership(
         office,
         school,
         {"canViewStaff": True},
-        position="Biuro",
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
 
@@ -94,7 +92,7 @@ def test_school_staff_list_supports_search_filters_and_pagination():
         f"/api/v1/schools/memberships/{school.uuid}/staff/",
         {
             "search": "anna",
-            "role": "instructor",
+            "scope": SchoolStaffDataScope.OWN,
             "status": "active",
             "access": "limited",
             "limit": 1,
@@ -166,7 +164,7 @@ def test_school_staff_list_inactive_status_filter_finds_suspended_and_revoked_me
     assert active_only.data["items"][0]["email"] == manager.email
 
 
-def test_school_staff_list_role_label_and_role_filter_ignore_the_position_field():
+def test_school_staff_list_reports_and_filters_by_data_scope():
     """QA-WEB-036: nothing in the panel writes the free-text `position` field,
     so a team built the real way (join code + preset approval, no manual
     `position`) must still have a correct "ROLA" label and a working "Rola"
@@ -191,36 +189,35 @@ def test_school_staff_list_role_label_and_role_filter_ignore_the_position_field(
 
     all_staff = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
     assert all_staff.status_code == 200
-    role_labels = {item["email"]: item["roleLabel"] for item in all_staff.data["items"]}
-    assert role_labels[owner.email] == "Pełny dostęp"
-    assert role_labels[instructor.email] == "Instruktor"
-    assert role_labels[office.email] == "Biuro"
+    scopes = {item["email"]: item["dataScope"] for item in all_staff.data["items"]}
+    assert scopes[owner.email] == SchoolStaffDataScope.SCHOOL
+    assert scopes[instructor.email] == SchoolStaffDataScope.OWN
+    assert scopes[office.email] == SchoolStaffDataScope.SCHOOL
 
     instructor_only = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/staff/",
-        {"role": "instructor"},
+        {"scope": SchoolStaffDataScope.OWN},
     )
     assert instructor_only.status_code == 200
     assert instructor_only.data["totalCount"] == 1
     assert instructor_only.data["items"][0]["email"] == instructor.email
 
-    office_only = client.get(
+    school_wide = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/staff/",
-        {"role": "office"},
+        {"scope": SchoolStaffDataScope.SCHOOL},
     )
-    assert office_only.data["totalCount"] == 1
-    assert office_only.data["items"][0]["email"] == office.email
+    assert school_wide.data["totalCount"] == 2
 
-    # An unrecognised value (including the retired "admin") falls back to no
+    # An unrecognised value (including the retired role slugs) falls back to no
     # filter rather than a silent zero-result page.
-    unknown_role = client.get(
+    unknown_scope = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/staff/",
-        {"role": "admin"},
+        {"scope": "admin"},
     )
-    assert unknown_role.data["totalCount"] == 3
+    assert unknown_scope.data["totalCount"] == 3
 
 
-def test_school_staff_list_sort_by_role_orders_owner_before_instructor():
+def test_school_staff_list_sort_by_scope_orders_the_widest_first():
     owner = create_user("qa-web-036-sort-owner@example.com")
     instructor = create_user("qa-web-036-sort-instructor@example.com")
     school = create_school()
@@ -231,7 +228,7 @@ def test_school_staff_list_sort_by_role_orders_owner_before_instructor():
 
     response = client.get(
         f"/api/v1/schools/memberships/{school.uuid}/staff/",
-        {"sortBy": "role"},
+        {"sortBy": "scope"},
     )
 
     assert response.status_code == 200

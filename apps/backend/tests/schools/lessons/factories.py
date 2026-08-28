@@ -95,7 +95,6 @@ def _make_fixture(n):
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     create_weekly_availability(school, instructor)

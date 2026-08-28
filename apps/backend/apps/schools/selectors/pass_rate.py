@@ -3,6 +3,7 @@
 from django.db.models import Count, Q
 
 from ..models import CourseExam, CourseExamKind, CourseExamStatus, CourseExamType
+from .object_scope import visible_to
 
 PRACTICAL_STATE_EXAM_RESULT_STATUSES = (
     CourseExamStatus.PASSED,
@@ -198,7 +199,15 @@ def build_pass_rate_breakdown(membership):
         exams__status=CourseExamStatus.PASSED,
     )
 
-    enrollments = CourseEnrollment.objects.filter(school=membership.school)
+    # Scoped: the per-instructor rows carry colleagues' names next to their
+    # students' exam results, which is exactly the kind of cross-branch reading
+    # the scope exists to stop. The school-wide number above stays unscoped, it
+    # is an aggregate the school publishes about itself.
+    enrollments = visible_to(
+        CourseEnrollment.objects.filter(school=membership.school),
+        membership,
+        owner_field="assigned_instructor",
+    )
 
     by_instructor = (
         enrollments.filter(assigned_instructor__isnull=False)

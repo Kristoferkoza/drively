@@ -48,7 +48,6 @@ def _manager(school, email="lesson-detail-manager@example.com"):
         create_user(email),
         school,
         MANAGER_WORK_PERMISSIONS,
-        position="Manager",
     )
 
 
@@ -58,7 +57,6 @@ def _second_instructor_lesson(school):
         create_user("lesson-detail-other@example.com", last_name="Drugi"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     student = create_user("lesson-detail-other-student@example.com", last_name="Nowak")
@@ -143,7 +141,6 @@ def test_membership_without_lesson_view_permission_is_rejected():
         create_user("lesson-detail-clerk@example.com"),
         school,
         {**EMPTY_WORK_PERMISSIONS, "canViewStaff": True},
-        position="Recepcja",
     )
 
     response = _detail(clerk.user, school, lesson)

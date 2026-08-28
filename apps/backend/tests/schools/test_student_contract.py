@@ -34,7 +34,6 @@ def _client(school, slug, permissions):
         create_user(f"contract-{slug}-{school.pk}@example.com"),
         school,
         permissions,
-        position=slug,
         categories=["B"],
     )
     return authenticated_client(membership.user)

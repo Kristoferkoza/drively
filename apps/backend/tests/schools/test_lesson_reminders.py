@@ -52,7 +52,6 @@ def _lesson(school, *, starts_in, status=DrivingLessonStatus.SCHEDULED, slug="a"
         ),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     vehicle = create_vehicle(school, get_category("B"))

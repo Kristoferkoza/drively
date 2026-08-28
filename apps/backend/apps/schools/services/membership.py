@@ -16,7 +16,11 @@ change leaves an accountability trail.
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from ..models.choices import SchoolStaffMembershipAuditAction, SchoolStaffMembershipStatus
+from ..models.choices import (
+    SchoolStaffDataScope,
+    SchoolStaffMembershipAuditAction,
+    SchoolStaffMembershipStatus,
+)
 from ..models.staff import SchoolStaffMembership, SchoolStaffMembershipAudit
 from ..permissions import WORK_PERMISSION_LABELS
 from ..selectors.staff import has_full_staff_access
@@ -149,6 +153,43 @@ def reject_permission_escalation(actor_membership, granted):
     raise PermissionDenied(
         f"Nie możesz nadać uprawnień, których sam nie masz: {names}.",
     )
+
+
+# Widest first. A scope is granted "beyond the actor" when it sits above theirs
+# on this ladder, which is the same comparison the permission check above makes
+# key by key, applied to the one field that is not a key.
+_SCOPE_RANK = {
+    SchoolStaffDataScope.OWN: 0,
+    SchoolStaffDataScope.BRANCHES: 1,
+    SchoolStaffDataScope.SCHOOL: 2,
+}
+
+
+def reject_data_scope_escalation(actor_membership, granted_scope, granted_branch_ids=None):
+    """Nobody hands out reach they do not hold themselves.
+
+    The permission check above compares boolean keys and cannot see this field,
+    so without it the whole guard has a hole exactly the width of the second
+    dimension: a branch-scoped member who may edit permissions could give a
+    colleague the whole school, then use that account. Branch assignments are
+    checked the same way, because "these branches" is only a restriction while
+    the branches are ones the actor can already reach.
+    """
+    actor_scope = getattr(actor_membership, "data_scope", SchoolStaffDataScope.OWN)
+    if _SCOPE_RANK.get(granted_scope, 0) > _SCOPE_RANK.get(actor_scope, 0):
+        raise PermissionDenied(
+            "Nie możesz nadać szerszego zakresu danych, niż masz sam.",
+        )
+
+    if not granted_branch_ids or actor_scope == SchoolStaffDataScope.SCHOOL:
+        return
+
+    actor_branch_ids = set(actor_membership.branches.values_list("id", flat=True))
+    outside = set(granted_branch_ids) - actor_branch_ids
+    if outside:
+        raise PermissionDenied(
+            "Nie możesz przypisać oddziałów, do których sam nie masz dostępu.",
+        )
 
 
 def reject_last_full_access_removal(membership, new_permissions):

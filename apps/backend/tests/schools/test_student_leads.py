@@ -49,7 +49,6 @@ def _panel_client(school, slug, permissions):
         create_user(f"lead-{slug}-{school.pk}@example.com"),
         school,
         permissions,
-        position=slug,
     )
     client = authenticated_client(membership.user)
     return client, membership

@@ -15,14 +15,27 @@ from ..models import (
 from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
+from ..selectors.object_scope import visible_to
+from ..selectors.staff import apply_staff_scope
 from .lessons import get_bookable_driving_hour_units
 
 
-def build_school_driving_lesson_options(school, category=None):
+def build_school_driving_lesson_options(membership, category=None):
+    """What the new-lesson form may offer: students, instructors, vehicles.
+
+    Every list here is a list of people or resources this membership is allowed
+    to reach, so all three are narrowed. A picker that offers a colleague from
+    another branch is not just untidy, it is the roster leaking through a
+    dropdown.
+    """
     enrollments = (
-        CourseEnrollment.objects.filter(
-            school=school,
-            status=CourseEnrollmentStatus.ACTIVE,
+        visible_to(
+            CourseEnrollment.objects.filter(
+                school=membership.school,
+                status=CourseEnrollmentStatus.ACTIVE,
+            ),
+            membership,
+            owner_field="assigned_instructor",
         )
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__email")
@@ -31,9 +44,12 @@ def build_school_driving_lesson_options(school, category=None):
         enrollments = enrollments.filter(category=category)
 
     instructors = (
-        SchoolStaffMembership.objects.filter(
-            school=school,
-            status=SchoolStaffMembershipStatus.ACTIVE,
+        apply_staff_scope(
+            SchoolStaffMembership.objects.filter(
+                school=membership.school,
+                status=SchoolStaffMembershipStatus.ACTIVE,
+            ),
+            membership,
         )
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__email")
@@ -47,7 +63,7 @@ def build_school_driving_lesson_options(school, category=None):
 
     vehicles = (
         SchoolVehicle.objects.filter(
-            school=school,
+            school=membership.school,
             is_active=True,
             status=SchoolVehicleStatus.ACTIVE,
         )
@@ -59,7 +75,7 @@ def build_school_driving_lesson_options(school, category=None):
 
     balances = (
         DrivingHourBalance.objects.filter(
-            school=school,
+            school=membership.school,
             status=DrivingHourBalanceStatus.ACTIVE,
         )
         .select_related("user", "service", "category")

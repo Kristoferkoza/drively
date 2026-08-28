@@ -124,6 +124,7 @@ from apps.schools.models import (
     SchoolVehicle,
     SchoolVehicleStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
 from apps.schools.selectors.review_stats import get_public_review_stats
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
@@ -370,7 +371,7 @@ def test_demo_school_data_assigns_student_to_one_real_school():
     assert student_memberships.count() == 1
     student_membership = student_memberships.get()
     assert student_membership.school == school
-    assert student_membership.position == "Manager szkoły"
+    assert student_membership.data_scope == SchoolStaffDataScope.SCHOOL
     assert student_membership.permissions["canManageStaff"] is True
     assert student_membership.permissions["canManageFinances"] is True
 
@@ -2067,15 +2068,20 @@ def test_demo_school_data_builds_a_multi_branch_school(seeded_questions):
         school=school,
         user__email__startswith="bg-instr-",
     )
-    scoped = [membership for membership in background if not membership.all_branches]
+    scoped = [
+        membership
+        for membership in background
+        if membership.data_scope == SchoolStaffDataScope.BRANCHES
+    ]
     assert scoped, "expected branch-scoped background instructors"
-    assert background.filter(all_branches=True).exists()
+    assert background.exclude(data_scope=SchoolStaffDataScope.BRANCHES).exists()
     for membership in scoped:
         assert membership.branches.count() == 1
 
-    # Curated staff keep full-school visibility (fail-closed default untouched).
+    # Curated staff keep full-school visibility: the demo exists to show a
+    # populated panel, and the narrowest default would show an empty one.
     owner = SchoolStaffMembership.objects.get(school=school, user__email=OWNER_USER_EMAIL)
-    assert owner.all_branches is True
+    assert owner.data_scope == SchoolStaffDataScope.SCHOOL
 
     # Every branch-scoped resource is placed, across more than one branch.
     assert not SchoolVehicle.objects.filter(school=school, branch__isnull=True).exists()
@@ -2116,7 +2122,7 @@ def test_reset_demo_users_removes_protected_staff_membership():
     """
     school = DrivingSchool.objects.create(name="OSK Reset", city="Toruń")
     user = create_user(INSTRUCTOR_USER_EMAIL, "Adam", "Instruktor")
-    create_membership(user, school, {}, position="Instruktor")
+    create_membership(user, school, {})
 
     reset_demo_users()
 

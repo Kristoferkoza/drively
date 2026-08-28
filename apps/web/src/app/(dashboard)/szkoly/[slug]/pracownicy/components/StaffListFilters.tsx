@@ -13,7 +13,7 @@ import { SingleSelect } from '@/components/select';
 
 import {
     accessOptions,
-    roleOptions,
+    scopeOptions,
     sortByOptions,
     statusOptions,
 } from '../lib/constants';
@@ -25,11 +25,11 @@ interface StaffListFiltersProps {
 export const StaffListFilters = ({
     startTransition,
 }: StaffListFiltersProps) => {
-    const [{ szukaj, rola, sortowanie, status, dostep }, setFilters] =
+    const [{ szukaj, zakres, sortowanie, status, dostep }, setFilters] =
         useQueryStates(
             {
                 szukaj: parseAsString.withDefault(''),
-                rola: parseAsString.withDefault(''),
+                zakres: parseAsString.withDefault(''),
                 sortowanie: parseAsString.withDefault('name-asc'),
                 status: parseAsString.withDefault(''),
                 dostep: parseAsString.withDefault(''),
@@ -39,7 +39,7 @@ export const StaffListFilters = ({
         );
 
     const setSearch = createFilterValueSetter(setFilters, 'szukaj');
-    const setRole = createFilterValueSetter(setFilters, 'rola');
+    const setScope = createFilterValueSetter(setFilters, 'zakres');
     const setSortBy = createFilterValueSetter(setFilters, 'sortowanie', {
         emptyValue: 'name-asc',
     });
@@ -88,12 +88,12 @@ export const StaffListFilters = ({
             }
         >
             <SingleSelect
-                label="Rola"
-                placeholder="Wybierz rolę"
+                label="Zakres danych"
+                placeholder="Wybierz zakres danych"
                 showLabel={false}
-                options={roleOptions}
-                value={rola}
-                onValueChange={setRole}
+                options={scopeOptions}
+                value={zakres}
+                onValueChange={setScope}
                 containerClassName="w-full min-w-0 sm:flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />

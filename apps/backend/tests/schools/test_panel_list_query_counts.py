@@ -59,7 +59,6 @@ def panel():
         owner,
         school,
         OWNER_WORK_PERMISSIONS,
-        position="Właścicielka",
         categories=["B"],
     )
     client = authenticated_client(owner)
@@ -88,7 +87,6 @@ def _add_staff(school, count, offset=0):
             user,
             school,
             INSTRUCTOR_WORK_PERMISSIONS,
-            position="Instruktor",
             categories=["B"],
         )
 

@@ -28,13 +28,13 @@ STAFF_DETAIL_URL = "/api/v1/schools/memberships/{uuid}/staff/{staff}/"
 WORKLOAD_URL = "/api/v1/schools/memberships/{uuid}/staff/workload/"
 
 
-def _member(school, slug, permissions, *, position="Instruktor"):
+def _member(school, slug, permissions, **extra_fields):
     return create_membership(
         create_user(f"staff-{slug}@example.com", first_name="Imie", last_name=slug),
         school,
         permissions,
-        position=position,
         categories=["B"],
+        **extra_fields,
     )
 
 
@@ -61,7 +61,6 @@ def _school_with_team():
         school,
         "manager",
         {**MANAGER_WORK_PERMISSIONS, "canTeachLessons": False},
-        position="Kierownik",
     )
     return school, instructor_a, instructor_b, manager
 
@@ -110,7 +109,7 @@ def test_instructor_still_opens_their_own_card():
 
 def test_manager_and_office_keep_the_whole_team():
     school, _, _, manager = _school_with_team()
-    office = _member(school, "office", OFFICE_WORK_PERMISSIONS, position="Biuro")
+    office = _member(school, "office", OFFICE_WORK_PERMISSIONS)
 
     for membership in (manager, office):
         response = _client(membership).get(STAFF_URL.format(uuid=school.uuid))
@@ -141,13 +140,22 @@ def test_the_scope_helper_passes_office_through_and_narrows_an_instructor():
     assert apply_staff_scope(base, manager).count() == 3
 
 
-def test_a_hand_built_view_only_membership_keeps_the_team():
-    """A hand-granted "Kadra: podglad" without an ABAC role still means the
-    same, narrowing belongs to a role, not to the absence of one."""
+def test_a_hand_built_view_only_membership_sees_only_itself():
+    """A hand-granted "Kadra: podgląd" reaches one row, its own.
+
+    This used to return the whole team. The rule was "narrowing belongs to a
+    role, not to the absence of one", which read reasonably while roles existed
+    and every hand-composed permission map fell outside them. It meant that the
+    single key `canViewStaff`, granted to a coordinator, handed over every
+    colleague's phone number, medical-exam dates and student list. With roles
+    gone the same rule would apply to everyone, so reach is a stored scope now
+    and this membership was never given one wider than its own.
+    """
     school, _, _, _ = _school_with_team()
-    viewer = _member(school, "viewer", {"canViewStaff": True}, position="Koordynator")
+    viewer = _member(school, "viewer", {"canViewStaff": True})
 
     response = _client(viewer).get(STAFF_URL.format(uuid=school.uuid))
 
     assert response.status_code == 200
-    assert response.data["totalCount"] == 4
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(viewer.user.uuid)

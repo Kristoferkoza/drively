@@ -31,7 +31,7 @@ INBOX_URL = "/api/v1/schools/memberships/{uuid}/operations/inbox/"
 
 def _manager_client(school):
     user = create_user(f"inbox-filter-manager-{school.pk}@example.com")
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS, position="Kierownik")
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
     return authenticated_client(user)
 
 

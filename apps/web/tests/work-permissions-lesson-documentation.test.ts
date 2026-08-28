@@ -23,20 +23,12 @@ describe('lesson documentation work permissions', () => {
             true,
         );
         assert.equal(INSTRUCTOR_WORK_PERMISSIONS.canViewTeachingNotes, true);
+        // Correction, export and the audit log lost their own keys: each was
+        // also opened by canManageLessons, so none could be withheld from
+        // anyone who managed lessons. They travel with editing now.
+        assert.equal(MANAGER_WORK_PERMISSIONS.canEditLessonDocumentation, true);
         assert.equal(
-            MANAGER_WORK_PERMISSIONS.canExportLessonDocumentation,
-            true,
-        );
-        assert.equal(
-            MANAGER_WORK_PERMISSIONS.canViewLessonDocumentationAuditLog,
-            true,
-        );
-        assert.equal(
-            MANAGER_WORK_PERMISSIONS.canCorrectLessonDocumentation,
-            true,
-        );
-        assert.equal(
-            INSTRUCTOR_WORK_PERMISSIONS.canCorrectLessonDocumentation,
+            INSTRUCTOR_WORK_PERMISSIONS.canEditLessonDocumentation,
             false,
         );
     });

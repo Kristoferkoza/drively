@@ -4,6 +4,7 @@ from django.db.models import Q
 from rest_framework.exceptions import ValidationError
 
 from ..models import CourseEnrollment, CoursePaymentStatus
+from .object_scope import visible_to
 
 FINANCE_PAYMENT_STATUS_MISSING = "MISSING"
 FINANCE_PAYMENT_STATUSES = (
@@ -15,12 +16,20 @@ FINANCE_PAYMENT_STATUSES = (
 )
 
 
-def get_school_finance_enrollments(school):
-    return (
-        CourseEnrollment.objects.filter(school=school)
+def get_school_finance_enrollments(membership):
+    """Course enrollments this membership may see the money for.
+
+    Takes the membership rather than the school because the finance screen has
+    the same two questions as every other one: the permission decides whether it
+    opens, the data scope decides how many rows it shows. It used to take only
+    the school, so a branch-scoped bookkeeper read the whole company.
+    """
+    enrollments = (
+        CourseEnrollment.objects.filter(school=membership.school)
         .select_related("user", "payment", "course_offer", "course_offer__category")
         .order_by("-started_at", "user__last_name", "user__first_name")
     )
+    return visible_to(enrollments, membership, owner_field="assigned_instructor")
 
 
 def parse_finance_date_param(request, key):

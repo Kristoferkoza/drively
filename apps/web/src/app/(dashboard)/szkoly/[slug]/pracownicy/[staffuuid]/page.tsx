@@ -15,6 +15,7 @@ import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden
 import { getSchoolBranches } from '../../szkola/lib/branches/api';
 import { StaffMemberDetails } from '../components/StaffMemberDetails';
 import {
+    getSchoolPermissionCatalog,
     getSchoolStaffMember,
     getSchoolStaffMembershipAuditHistory,
 } from '../lib/api';
@@ -41,16 +42,25 @@ const StaffMemberDetailsPage = async ({
             />
         );
     }
-    const [staff, currentUser, branches, schedulingOptions, membershipHistory] =
-        await Promise.all([
-            getSchoolStaffMember(slug, staffuuid),
-            getCurrentUser(),
-            getSchoolBranches(slug),
-            getSchoolLessonSchedulingOptions(slug),
-            access.canManageStaffPermissions
-                ? getSchoolStaffMembershipAuditHistory(slug, staffuuid)
-                : Promise.resolve(null),
-        ]);
+    const [
+        staff,
+        currentUser,
+        branches,
+        schedulingOptions,
+        membershipHistory,
+        catalog,
+    ] = await Promise.all([
+        getSchoolStaffMember(slug, staffuuid),
+        getCurrentUser(),
+        getSchoolBranches(slug),
+        getSchoolLessonSchedulingOptions(slug),
+        access.canManageStaffPermissions
+            ? getSchoolStaffMembershipAuditHistory(slug, staffuuid)
+            : Promise.resolve(null),
+        // Shares the editor's gate, so a viewer who cannot edit simply gets
+        // null and the card renders its read-only shape.
+        getSchoolPermissionCatalog(slug),
+    ]);
     if (!staff) notFound();
 
     return (
@@ -70,6 +80,7 @@ const StaffMemberDetailsPage = async ({
                 schedulingOptions={schedulingOptions}
                 isSelf={staff.uuid === currentUser?.uuid}
                 membershipHistory={membershipHistory}
+                catalog={catalog}
             />
         </div>
     );

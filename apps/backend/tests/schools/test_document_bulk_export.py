@@ -37,7 +37,6 @@ def _membership(school, slug, permissions):
         create_user(f"bulk-{slug}-{school.pk}@example.com"),
         school,
         permissions,
-        position=slug,
         categories=["B"],
     )
 

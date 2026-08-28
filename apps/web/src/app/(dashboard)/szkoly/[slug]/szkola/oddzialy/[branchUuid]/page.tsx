@@ -15,7 +15,7 @@ import {
     getVehicleStatusLabel,
     getVehicleStatusVariant,
 } from '@/lib/status/vehicles';
-import { toSchoolPolicy } from '@/lib/work-permissions';
+import { DATA_SCOPE_LABELS, toSchoolPolicy } from '@/lib/work-permissions';
 
 import {
     getSchoolAccessOrForbidden,
@@ -50,9 +50,9 @@ const staffColumns = [
         header: 'Osoba',
         width: 'full',
     }),
-    createColumn<StaffMember, string>({
-        accessorKey: 'roleLabel',
-        header: 'Rola',
+    createColumn<StaffMember>({
+        header: 'Zakres danych',
+        cell: (row) => DATA_SCOPE_LABELS[row.dataScope],
     }),
     createColumn<StaffMember>({
         header: 'Status',

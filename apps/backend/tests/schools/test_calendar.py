@@ -12,6 +12,7 @@ from apps.schools.models import (
     InstructorBookableLessonSlot,
     SchoolStaffMembership,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
@@ -323,7 +324,7 @@ def _create_branch_scoped_calendar_fixture():
         clerk_user,
         school,
         {"canManageLessons": True},
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     clerk.branches.set([branch])
 
@@ -335,7 +336,7 @@ def _create_branch_scoped_calendar_fixture():
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     own_branch_instructor.branches.set([branch])
 
@@ -347,7 +348,7 @@ def _create_branch_scoped_calendar_fixture():
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     other_branch_instructor.branches.set([other_branch])
 
@@ -425,7 +426,9 @@ def test_branch_scoped_office_with_no_matching_instructor_sees_no_events_not_the
     other_branch = Branch.objects.create(school=school, name="Praga")
 
     clerk_user = create_user("calendar-empty-branch-clerk@example.com")
-    clerk = create_membership(clerk_user, school, {"canManageLessons": True}, all_branches=False)
+    clerk = create_membership(
+        clerk_user, school, {"canManageLessons": True}, data_scope=SchoolStaffDataScope.BRANCHES
+    )
     clerk.branches.set([branch])  # no instructor is assigned to this branch
 
     other_instructor_user = create_user("calendar-empty-branch-other@example.com")
@@ -434,7 +437,7 @@ def test_branch_scoped_office_with_no_matching_instructor_sees_no_events_not_the
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     other_instructor.branches.set([other_branch])
     category = get_category("B")
@@ -484,7 +487,10 @@ def _create_branch_scoped_slot_fixture():
 
     clerk_user = create_user("slots-branch-clerk@example.com")
     clerk = create_membership(
-        clerk_user, school, {"canManageAvailability": True}, all_branches=False
+        clerk_user,
+        school,
+        {"canManageAvailability": True},
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     clerk.branches.set([branch])
 
@@ -494,7 +500,7 @@ def _create_branch_scoped_slot_fixture():
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     other_instructor.branches.set([other_branch])
     target_date = get_next_available_lesson_start(days_ahead=3).date()
@@ -512,7 +518,7 @@ def test_branch_scoped_office_can_still_create_bookable_slots_for_its_own_branch
         clerk_user,
         school,
         {**OFFICE_WORK_PERMISSIONS, "canManageAvailability": True},
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     clerk.branches.set([branch])
 
@@ -522,7 +528,7 @@ def test_branch_scoped_office_can_still_create_bookable_slots_for_its_own_branch
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     instructor.branches.set([branch])
     create_weekly_availability(school, instructor, start=time(8, 0), end=time(18, 0))

@@ -18,6 +18,13 @@ import type { SchoolDetails } from './schemas';
 type SchoolAccessFlags = WorkPermissions;
 
 export interface SchoolAccess extends WorkPermissions {
+    // Three actions the backend still resolves as capabilities but that no
+    // longer have a permission key of their own: correction, export and the
+    // documentation audit log travel with editing the documentation now.
+    // Kept as fields because buttons on the documentation card ask for them.
+    canExportLessonDocumentation: boolean;
+    canViewLessonDocumentationAuditLog: boolean;
+    canCorrectLessonDocumentation: boolean;
     school: SchoolDetails;
     schoolDetails: SchoolDetails;
     permissions: SchoolDetails['permissions'];
@@ -92,10 +99,6 @@ const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
         ),
         canViewPricing: can('pricing:view'),
         canManagePricing: can('pricing:manage'),
-        canManageCourseCatalog: hasPermission(
-            permissions,
-            'canManageCourseCatalog',
-        ),
         canViewReviews: can('reviews:view'),
         canManageReviews: hasPermission(permissions, 'canManageReviews'),
         canViewFinances: can('finances:view'),

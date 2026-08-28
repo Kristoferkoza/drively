@@ -18,40 +18,30 @@ were also assigned to a branch; the normative rule next to it says
 "addytywnie/most-permissive, nigdy odejmowanie", and that is what this
 implements.
 
-Three levels, from the widest:
+Three levels, read from ``SchoolStaffMembership.data_scope``:
 
-* **``canManageSchoolOperations``** (QA-SEC-003, an explicit permission, not
-  the derived ``is_owner``/``is_manager`` role badge), the whole school.
-  Running the business is not a branch-local job.
-* **office**, the whole school when ``all_branches``, otherwise the branches
-  they are assigned to.
-* **instructor**, their own resources, whatever branch those sit in.
+* **``SCHOOL``**, every row the school owns.
+* **``BRANCHES``**, the rows of the branches they are assigned to, **plus** their
+  own, because the levels add up.
+* **``OWN``**, their own resources, whatever branch those sit in.
 
-Anything else reaches nothing. That is stricter than some call sites are today
-(several return the full queryset when no branch matches), and deliberately so:
-a scope helper that answers "everything" for a subject it cannot classify is
-worse than no helper.
+The scope is a stored answer, not one inferred from the permission map. It used
+to be the latter: ``is_owner``/``is_manager``/``is_office`` were computed from
+which management keys a membership happened to hold, so granting somebody
+"manage finances" silently handed them every student's contact details. What a
+person may do and whose records they may do it to are two questions, and they
+now have two answers.
 """
 
 from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Q
 
-from ..permissions import get_role_attributes, has_school_permission
+from ..models.choices import SchoolStaffDataScope
 
 
-def has_school_wide_scope(membership) -> bool:
-    """Whether the membership's role reaches the whole school, branches aside.
-
-    The whole-school tier reads ``canManageSchoolOperations`` explicitly
-    (QA-SEC-003), not the ``is_owner``/``is_manager`` role badges: those are
-    derived labels that grant nothing on their own, and ``OWNER_WORK_PERMISSIONS``
-    already carries this key so a real owner loses no reach.
-    """
-    if membership is None:
-        return False
-    if has_school_permission(membership, "canManageSchoolOperations"):
-        return True
-    return get_role_attributes(membership)["is_office"]
+def _scope_of(membership) -> str:
+    """The membership's stored scope, defaulting to the narrowest."""
+    return getattr(membership, "data_scope", SchoolStaffDataScope.OWN)
 
 
 def _assert_field_resolves(queryset, path: str) -> None:
@@ -82,32 +72,41 @@ def instructor_within_branch_scope(membership, instructor) -> bool:
     branch (`build_school_calendar_range` scopes purely by which instructor
     ids it was handed), so the boundary has to be drawn on the instructor
     picked, not on a `branch` column a lesson or slot carries. Same ladder as
-    `visible_to()` otherwise: ``canManageSchoolOperations`` (QA-SEC-003, an
-    explicit permission, not the derived `is_owner`/`is_manager` role badge)
-    reaches everyone; an office member scoped to specific branches
-    (``all_branches=False``) reaches an instructor only when their own branch
-    assignment overlaps (`SchoolStaffMembership.branches`, the same field the
-    branch's "team" page lists staff by, `docs/features/school-settings.md`),
-    or when either side is unrestricted (``all_branches=True`` "reaches
-    everywhere"); anyone else reaches only themselves.
+    `visible_to()` otherwise: ``SCHOOL`` reaches everyone, ``BRANCHES`` reaches
+    an instructor whose branch assignment overlaps
+    (`SchoolStaffMembership.branches`, the same field the branch's "team" page
+    lists staff by, `docs/features/school-settings.md`) or who is assigned to no
+    branch in particular, and ``OWN`` reaches only themselves.
+
+    **This answers scope only.** Whether the caller may look at anyone else's
+    calendar at all is a permission question their caller already asked:
+    `resolve_calendar_teaching_instructor` requires
+    `CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS`, and the bookable-slot services
+    require `canManageAvailability`. Both conjunctions matter: this function
+    granting a wide scope is not on its own permission to use it.
     """
     if membership is None or instructor is None:
         return False
     if membership.id == instructor.id:
         return True
 
-    if has_school_permission(membership, "canManageSchoolOperations"):
+    scope = _scope_of(membership)
+    if scope == SchoolStaffDataScope.SCHOOL:
         return True
-    attributes = get_role_attributes(membership)
-    if not attributes["is_office"]:
+    if scope != SchoolStaffDataScope.BRANCHES:
         return False
 
-    if membership.all_branches or instructor.all_branches:
-        return True
     caller_branch_ids = set(membership.branches.values_list("id", flat=True))
     if not caller_branch_ids:
         return False
     instructor_branch_ids = set(instructor.branches.values_list("id", flat=True))
+    # An instructor assigned to no branch in particular belongs to the school at
+    # large, so every branch office reaches them. This used to be read off the
+    # instructor's ``all_branches`` flag, a second column that defaulted to
+    # True and that nothing ever cleared; asking their branch assignment
+    # directly says the same thing, and that flag is now gone.
+    if not instructor_branch_ids:
+        return True
     return bool(caller_branch_ids & instructor_branch_ids)
 
 
@@ -128,33 +127,22 @@ def visible_to(queryset, membership, *, owner_field, branch_field="branch", also
     if membership is None:
         return queryset.none()
 
-    attributes = get_role_attributes(membership)
-    scope = Q()
-    matched = False
-
-    # QA-SEC-003: whole-school reach is the explicit permission, not the
-    # `is_owner`/`is_manager` role badges - see `has_school_wide_scope` above.
-    if has_school_permission(membership, "canManageSchoolOperations"):
+    if _scope_of(membership) == SchoolStaffDataScope.SCHOOL:
         return queryset
 
-    if attributes["is_office"]:
-        if getattr(membership, "all_branches", False):
-            return queryset
+    # Own rows are the floor of every narrower scope, not a separate branch of
+    # the ladder. Adding them unconditionally is also what makes the engine fail
+    # closed without a special case: a membership that owns nothing matches
+    # nothing, instead of falling through to the whole school the way four call
+    # sites used to when the role vocabulary failed to describe them.
+    reach = Q(**{owner_field: membership})
+    if also_own is not None:
+        reach |= also_own
+
+    if _scope_of(membership) == SchoolStaffDataScope.BRANCHES:
         branch_ids = list(membership.branches.values_list("id", flat=True))
         if branch_ids:
             _assert_field_resolves(queryset, branch_field)
-            scope |= Q(**{f"{branch_field}__in": branch_ids})
-            matched = True
+            reach |= Q(**{f"{branch_field}__in": branch_ids})
 
-    if attributes["is_instructor"]:
-        scope |= Q(**{owner_field: membership})
-        if also_own is not None:
-            scope |= also_own
-        matched = True
-
-    if not matched:
-        # Fail closed. An office member scoped to zero branches means "none",
-        # never "all", the explicit ``all_branches`` marker is what says all.
-        return queryset.none()
-
-    return queryset.filter(scope)
+    return queryset.filter(reach)

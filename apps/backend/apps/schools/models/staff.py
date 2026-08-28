@@ -7,6 +7,7 @@ from django.utils import timezone
 from apps.common.db_scope import TenantScopedManager
 
 from .choices import (
+    SchoolStaffDataScope,
     SchoolStaffJoinRequestStatus,
     SchoolStaffMembershipAuditAction,
     SchoolStaffMembershipStatus,
@@ -45,7 +46,6 @@ class SchoolStaffMembership(models.Model):
         related_name="staff_memberships",
         on_delete=models.PROTECT,
     )
-    position = models.CharField(max_length=120, blank=True)
     instructor_record_number = models.CharField(max_length=64, blank=True)
     # L26-FIN-03: what the school pays this instructor for an hour of driving,
     # in whole złote like every other amount. Null means "not agreed", the
@@ -62,18 +62,28 @@ class SchoolStaffMembership(models.Model):
     psychological_exam_valid_until = models.DateField(null=True, blank=True)
     instructor_licence_valid_until = models.DateField(null=True, blank=True)
     permissions = models.JSONField(default=dict, blank=True)
-    # Role attributes are NOT stored. They were, as four columns filled once by
-    # the migration that introduced them (ABAC-01) and never maintained
-    # afterwards, every membership created since carried False in all four,
-    # which quietly broke a lookup and a classification rule that trusted them.
-    # ``permissions.get_role_attributes`` derives them from ``permissions``
-    # instead: the map every gate already enforces, so a role cannot drift from
-    # the access it names (ABAC-02).
-    # Branch scope (IDENT-02). ``all_branches`` is the explicit, fail-closed
-    # marker for school-wide access: an empty ``branches`` set never means
-    # "all". When ``all_branches`` is False the membership only reaches
-    # resources of the branches listed in ``branches``.
-    all_branches = models.BooleanField(default=True)
+    # The second dimension of access, and the only one that answers "whose
+    # rows". ``permissions`` says what a member may do; this says which records
+    # they may do it to. The two are independent: neither is derived from the
+    # other, which is the whole point of removing the inferred role tier that
+    # used to compute this from the permission map.
+    #
+    # ``OWN`` is the default because a membership nobody has scoped yet must see
+    # the least, not the most. The four fail-open branches this replaces did the
+    # opposite: they handed the full school queryset to anyone the role
+    # vocabulary failed to describe.
+    data_scope = models.CharField(
+        max_length=16,
+        choices=SchoolStaffDataScope.choices,
+        default=SchoolStaffDataScope.OWN,
+    )
+    # Which branches this membership is posted to (IDENT-02). Read together
+    # with ``data_scope``: the list narrows reach only while the scope is
+    # ``BRANCHES``, and it is cleared whenever the scope moves away from it, so
+    # a stale assignment cannot come back to life. There is deliberately no
+    # second boolean saying "all": that was a separate field nothing kept in
+    # step with the scope, which made an endpoint report a reach it had not
+    # written.
     branches = models.ManyToManyField(
         "schools.Branch",
         related_name="staff_memberships",

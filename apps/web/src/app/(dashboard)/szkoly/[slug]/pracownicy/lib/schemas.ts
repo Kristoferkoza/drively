@@ -4,7 +4,7 @@ import { availabilityDateExceptionSchema } from '@/lib/availability/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
 import { dateSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { weeklyAvailabilitySchema } from '@/lib/time';
-import { workPermissionsSchema } from '@/lib/work-permissions';
+import { dataScopeSchema, workPermissionsSchema } from '@/lib/work-permissions';
 
 // The row carries no school identifier: a staff list is single-school, and the
 // pages that link out of it already hold the slug from their own route. The
@@ -17,7 +17,7 @@ const staffMemberBaseSchema = z.object({
     firstName: z.string(),
     lastName: z.string(),
     email: z.email(),
-    roleLabel: z.string(),
+    dataScope: dataScopeSchema,
     status: z.enum(['ACTIVE', 'INACTIVE']),
     permissions: workPermissionsSchema,
     joinDate: dateSchema,
@@ -64,7 +64,6 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
         medicalExamValidUntil: dateSchema.nullable(),
         psychologicalExamValidUntil: dateSchema.nullable(),
         instructorLicenceValidUntil: dateSchema.nullable(),
-        allBranches: z.boolean(),
         branchUuids: z.array(z.uuid()),
         activeStudents: z.array(staffStudentSummarySchema),
         upcomingLessons: z.array(drivingLessonSchema),
@@ -141,3 +140,34 @@ export type StaffMembershipAuditEntry = z.infer<
 export type StaffMembershipAuditHistory = z.infer<
     typeof staffMembershipAuditHistorySchema
 >;
+
+// The access card's vocabulary. Validated like every other payload: a control
+// drawn from an unchecked shape is a control that can silently stop matching
+// the gate behind it.
+const permissionPairSchema = z.object({
+    key: z.string(),
+    label: z.string(),
+    viewKey: z.string(),
+    manageKey: z.string(),
+});
+
+const permissionFlagSchema = z.object({ key: z.string(), label: z.string() });
+
+export const permissionCatalogSchema = z.object({
+    groups: z.array(
+        z.object({
+            key: z.string(),
+            label: z.string(),
+            pairs: z.array(permissionPairSchema),
+            flags: z.array(permissionFlagSchema),
+        }),
+    ),
+    implications: z.array(
+        z.object({
+            when: z.string(),
+            group: z.string(),
+            label: z.string(),
+            via: z.string(),
+        }),
+    ),
+});

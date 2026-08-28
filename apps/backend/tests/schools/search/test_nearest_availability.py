@@ -39,7 +39,7 @@ def _school(name: str) -> DrivingSchool:
 
 def _instructor(school: DrivingSchool, email: str) -> SchoolStaffMembership:
     user = create_user(email=email, password="StrongPass123!")
-    return create_membership(user, school, {}, position="Instruktor")
+    return create_membership(user, school, {})
 
 
 def _slot(school, instructor, on_date: date, at: time) -> InstructorBookableLessonSlot:

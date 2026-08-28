@@ -15,6 +15,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -39,7 +40,6 @@ def _staff(school, slug, permissions, **extra):
         create_user(f"settle-{slug}-{school.pk}@example.com", **extra),
         school,
         permissions,
-        position=slug,
         categories=["B"],
     )
 
@@ -179,12 +179,13 @@ def test_an_instructor_sees_only_their_own_row_not_the_whole_roster():
     assert [row["instructorName"] for row in response.data["rows"]] == ["Ja Sam"]
 
 
-def test_a_role_the_object_scope_engine_does_not_classify_keeps_the_full_roster():
-    """QA-DESIGN-029 security review: `visible_to` answers "nothing" for a
-    membership with no owner/manager/office/instructor attribute at all, and
-    a hand-built permission set (view-only finance, no manage/teach key) is
-    exactly that. Silently emptying the roster would read as "the school
-    owes nobody anything", which is worse than the leak this card fixed."""
+def test_the_settlement_roster_follows_the_stored_scope():
+    """QA-DESIGN-029 worried that emptying this roster would read as "the school
+    owes nobody anything", and answered it by letting an unclassified permission
+    map see everyone. That answer does not survive the removal of roles, because
+    then every map is unclassified. The scope answers it instead, and it answers
+    it out loud: a finance viewer scoped to the school sees the whole roster, the
+    same person scoped to their own rows sees their own."""
     school = create_school("OSK Rozliczenia Widok Finansow")
     viewer = create_membership(
         create_user("settle-finance-viewer@example.com"),
@@ -196,11 +197,22 @@ def test_a_role_the_object_scope_engine_does_not_classify_keeps_the_full_roster(
     instructor.save(update_fields=["hourly_rate"])
     _completed_lesson(school, instructor, hours=2, slug="viewer")
 
+    viewer.data_scope = SchoolStaffDataScope.SCHOOL
+    viewer.save(update_fields=["data_scope"])
+
     response = _client(viewer).get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
 
     assert response.status_code == 200
     assert response.data["showAmounts"] is True
     assert len(response.data["rows"]) == 1
+
+    viewer.data_scope = SchoolStaffDataScope.OWN
+    viewer.save(update_fields=["data_scope"])
+
+    response = _client(viewer).get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
+
+    assert response.status_code == 200
+    assert response.data["rows"] == []
 
 
 def test_an_instructor_cannot_set_a_rate():

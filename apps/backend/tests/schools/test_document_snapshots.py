@@ -44,7 +44,6 @@ def _user(school):
         create_user(f"snapshot-manager-{school.pk}@example.com"),
         school,
         MANAGER_WORK_PERMISSIONS,
-        position="Kierownik",
     ).user
 
 

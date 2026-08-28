@@ -5,7 +5,6 @@ from apps.schools.permissions import (
     WORK_PERMISSION_KEYS,
     WORK_PERMISSION_PRESET_LABELS,
     WORK_PERMISSION_PRESETS,
-    resolve_role_attributes,
 )
 
 # The set of permissions a freshly approved instructor receives. This is mirrored
@@ -75,15 +74,6 @@ def test_office_preset_stops_at_the_money_and_at_staff_administration():
         "canManageSchoolOperations",
     ):
         assert OFFICE_WORK_PERMISSIONS[withheld] is False, withheld
-
-
-def test_office_preset_reads_as_office_but_not_as_manager():
-    attributes = resolve_role_attributes(OFFICE_WORK_PERMISSIONS)
-
-    assert attributes["is_office"] is True
-    assert attributes["is_manager"] is False
-    assert attributes["is_owner"] is False
-    assert attributes["is_instructor"] is False
 
 
 def test_presets_cover_every_known_permission_key():

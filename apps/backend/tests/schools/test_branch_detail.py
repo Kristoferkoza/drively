@@ -18,6 +18,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
@@ -38,7 +39,7 @@ def _setup(permissions=MANAGER_WORK_PERMISSIONS):
     default_branch = ensure_default_branch(school)
     other_branch = Branch.objects.create(school=school, name="Praga")
     manager = create_user("branch-detail-manager@example.com")
-    create_membership(manager, school, permissions, all_branches=True)
+    create_membership(manager, school, permissions)
     client = authenticated_client(manager)
     return client, school, default_branch, other_branch
 
@@ -61,8 +62,7 @@ def _pinned_membership(school, branch, email):
         create_user(email),
         school,
         {},
-        position="Instruktor",
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     membership.branches.set([branch])
     return membership
@@ -159,12 +159,7 @@ def test_the_staff_list_narrows_to_the_people_posted_at_a_branch():
     """
     client, school, _, branch = _setup()
     pinned = _pinned_membership(school, branch, "branch-pinned@example.com")
-    create_membership(
-        create_user("branch-wide@example.com"),
-        school,
-        {},
-        all_branches=True,
-    )
+    create_membership(create_user("branch-wide@example.com"), school, {})
 
     url = f"/api/v1/schools/memberships/{school.uuid}/staff/"
     listed = client.get(url, {"branch": str(branch.uuid)})

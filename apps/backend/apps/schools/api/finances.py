@@ -31,7 +31,7 @@ class SchoolFinanceOverviewView(APIView):
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
         serializer = SchoolFinanceOverviewSerializer(
-            build_school_finance_overview_payload(membership.school, request)
+            build_school_finance_overview_payload(membership, request)
         )
         return Response(serializer.data)
 
@@ -41,7 +41,7 @@ class SchoolFinanceExportView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
-        return build_school_finance_csv_response(membership.school, request, membership=membership)
+        return build_school_finance_csv_response(membership, request)
 
 
 @extend_schema(responses=SchoolFinanceSettlementDetailSerializer)

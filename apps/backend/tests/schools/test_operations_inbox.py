@@ -19,7 +19,7 @@ from apps.schools.models import (
     LessonOfficialEntryStatus,
     SchoolStaffMembershipStatus,
 )
-from apps.schools.models.choices import OperationsInboxEventType
+from apps.schools.models.choices import OperationsInboxEventType, SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -46,7 +46,6 @@ def _make_manager(school):
         manager,
         school,
         MANAGER_WORK_PERMISSIONS,
-        position="Kierownik",
     )
 
 
@@ -114,7 +113,6 @@ def _draft_entry_in_school(school):
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     create_weekly_availability(school, instructor)
@@ -692,7 +690,6 @@ def test_staff_certificate_expiring_appears_and_disappears():
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         medical_exam_valid_until=timezone.localdate() + timedelta(days=10),
     )
     client = authenticated_client(manager)
@@ -721,7 +718,6 @@ def test_staff_certificates_need_the_staff_capability():
         create_user("kad01-no-staff@example.com"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         medical_exam_valid_until=timezone.localdate() + timedelta(days=5),
     )
 
@@ -743,13 +739,11 @@ def test_staff_certificates_are_scoped_like_the_staff_list():
         create_user("kad01-scoped-viewer@example.com"),
         school,
         {**INSTRUCTOR_WORK_PERMISSIONS, "canViewStaff": True},
-        position="Instruktor",
     )
     create_membership(
         create_user("kad01-scoped-colleague@example.com"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         medical_exam_valid_until=timezone.localdate() + timedelta(days=5),
     )
     client = authenticated_client(instructor_with_view.user)
@@ -778,7 +772,6 @@ def test_a_student_waiting_for_an_instructor_reaches_the_inbox_with_their_choice
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
@@ -813,7 +806,6 @@ def test_the_waiting_row_vanishes_once_someone_teaches_the_student():
         create_user("inbox-assigned-instructor@example.com"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
@@ -857,7 +849,6 @@ def test_waiting_students_are_out_of_reach_for_staff_who_cannot_manage_them():
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
@@ -884,7 +875,6 @@ def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
         ),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
@@ -985,11 +975,15 @@ def test_student_medical_certificates_need_the_students_capability():
     `students:view`, so this gate is what keeps that true if the route ever
     widens."""
     school = create_school("OSK Waznosci Kursantow Bez Uprawnien")
+    # School-wide scope, no student permission: the subject is the *gate*, so
+    # the provider has to be able to find the row it then withholds. With a
+    # narrower scope the row would be missing for a second reason and the test
+    # would pass without proving anything.
     membership = create_membership(
         create_user("qawe031-no-students-view@example.com"),
         school,
         EMPTY_WORK_PERMISSIONS,
-        position="Ksiegowa",
+        data_scope=SchoolStaffDataScope.SCHOOL,
     )
     enrollment = CourseEnrollment.objects.create(
         user=create_user("qawe031-no-view-student@example.com"),
@@ -1026,7 +1020,6 @@ def test_student_medical_certificates_are_scoped_like_the_student_list():
         # (`get_staff_list_membership`); the provider's own scope, not this
         # capability, is what is under test here.
         {**INSTRUCTOR_WORK_PERMISSIONS, "canViewStaff": True},
-        position="Instruktor",
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )
@@ -1034,7 +1027,6 @@ def test_student_medical_certificates_are_scoped_like_the_student_list():
         create_user("qawe031-other-instructor@example.com"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
         status=SchoolStaffMembershipStatus.ACTIVE,
     )

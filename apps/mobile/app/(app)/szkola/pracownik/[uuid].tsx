@@ -17,6 +17,7 @@ import { StaffAccessPanel } from '@/features/staff/StaffAccessPanel';
 import { fetchStaffMember } from '@/features/staff/api';
 import { isValidityExpired } from '@/features/vehicles/VehicleCard';
 import { formatDate } from '@/lib/date';
+import { DATA_SCOPE_LABELS } from '@/lib/permissions/workPermissions';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
@@ -94,11 +95,9 @@ export default function StaffMemberScreen() {
                                             : 'Nieaktywny'}
                                     </Badge>
                                 </View>
-                                {data.position && (
-                                    <Text className="text-sm text-muted-foreground">
-                                        {data.position}
-                                    </Text>
-                                )}
+                                <Text className="text-sm text-muted-foreground">
+                                    {DATA_SCOPE_LABELS[data.dataScope]}
+                                </Text>
                                 <Text className="text-sm">{data.email}</Text>
                                 {data.phoneNumber && (
                                     <Text className="text-sm">
@@ -142,9 +141,9 @@ export default function StaffMemberScreen() {
                                 <Heading className="text-lg">Oddziały</Heading>
                                 <Card>
                                     <Text className="text-sm text-muted-foreground">
-                                        {data.allBranches
-                                            ? 'Pracuje we wszystkich oddziałach szkoły.'
-                                            : `Przypisane oddziały: ${data.branchUuids.length}`}
+                                        {data.dataScope === 'branches'
+                                            ? `Przypisane oddziały: ${data.branchUuids.length}`
+                                            : 'Zakres danych nie ogranicza tej osoby do oddziałów.'}
                                     </Text>
                                 </Card>
                             </View>

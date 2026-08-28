@@ -35,7 +35,6 @@ def _manager(school, email="report-owner@example.com", permissions=None):
         create_user(email),
         school,
         permissions or OWNER_WORK_PERMISSIONS,
-        position="Właścicielka",
         categories=["B"],
     )
 
@@ -88,7 +87,6 @@ def test_an_instructor_speaks_for_a_room_and_gets_nothing():
         create_user("report-instructor@example.com"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
 
@@ -105,7 +103,6 @@ def test_a_finance_only_membership_gets_no_report():
         create_user("report-finance-only@example.com"),
         school,
         {**EMPTY_WORK_PERMISSIONS, "canManageFinances": True},
-        position="Księgowa",
     )
 
     notify_school_weekly_reports()
@@ -119,7 +116,6 @@ def test_a_membership_with_only_the_explicit_permission_gets_the_report():
         create_user("report-operations-only@example.com"),
         school,
         {**EMPTY_WORK_PERMISSIONS, "canManageSchoolOperations": True},
-        position="Kierownik operacyjny",
     )
     _enroll(school, "report-operations-student@example.com")
 

@@ -19,6 +19,7 @@ from apps.schools.models import (
     CourseDocumentType,
     CourseEnrollment,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import OFFICE_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
@@ -173,12 +174,12 @@ def test_manager_of_another_school_cannot_delete_an_attachment():
 def test_branch_scoped_office_member_cannot_delete_another_branchs_attachment():
     """IDENT-02: `documents:manage` alone makes a membership "office" for
     object scope (`_OFFICE_PERMISSION_KEYS`), and an office membership with
-    `all_branches=True` (the default) legitimately reaches the whole school -
+    A school-wide membership legitimately reaches the whole school -
     that part is by design, a single "manage documents" capability is meant
     to cover every student, not just an instructor's own.
 
     What the delete lookup used to skip entirely is the *narrower* case: an
-    office member explicitly scoped to one branch (`all_branches=False`).
+    office member explicitly scoped to one branch (`data_scope=SchoolStaffDataScope.BRANCHES`).
     `enrollment__school=membership.school` does not know branches exist, so
     that membership could delete a scan belonging to a student of a branch it
     was never granted. Scoping through `get_scoped_enrollment_ids`, the same
@@ -190,7 +191,7 @@ def test_branch_scoped_office_member_cannot_delete_another_branchs_attachment():
         create_user(email="biuro-oddzial-usuwanie@drively.com"),
         school,
         OFFICE_WORK_PERMISSIONS,
-        all_branches=False,
+        data_scope=SchoolStaffDataScope.BRANCHES,
     )
     office_membership.branches.set([own_branch])
     own_enrollment = CourseEnrollment.objects.create(

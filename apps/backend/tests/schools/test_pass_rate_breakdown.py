@@ -35,7 +35,6 @@ def _instructor(school, slug):
         create_user(f"passrate-instr-{slug}@example.com", last_name=slug),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
 
@@ -64,7 +63,7 @@ def _state_exam(enrollment, *, status):
 
 def _manager_client(school):
     user = create_user(f"passrate-manager-{school.pk}@example.com")
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS, position="Kierownik")
+    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
     return authenticated_client(user)
 
 

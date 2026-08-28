@@ -3,12 +3,12 @@ import threading
 import pytest
 from django.db import connections
 
+from apps.payments.catalog_sync import sync_payment_catalog
 from apps.payments.choices import (
     PaymentProviderEventType,
     PaymentRefundStatus,
     PaymentRefundType,
 )
-from apps.payments.catalog_sync import sync_payment_catalog
 from apps.payments.exceptions import PaymentCheckoutError
 from apps.payments.models import PaymentCheckoutSession, PaymentProviderEvent, PaymentRefund
 from apps.payments.refunds import apply_refund_verdict, create_refund_for_session

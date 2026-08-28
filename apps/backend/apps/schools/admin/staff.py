@@ -8,11 +8,10 @@ class SchoolStaffMembershipAdmin(admin.ModelAdmin):
     list_display = (
         "user",
         "school",
-        "position",
         "preferred_lesson_duration_minutes",
         "status",
     )
-    search_fields = ("user__email", "school__name", "position")
+    search_fields = ("user__email", "school__name")
     list_filter = ("status", "school__city")
     readonly_fields = ("created_at", "updated_at")
     autocomplete_fields = ("user", "school")

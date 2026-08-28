@@ -17,10 +17,10 @@ Metric definitions:
   (an existing, denormalized field - the queue of assigned students).
 
 The week runs from Monday (ISO) through Sunday inclusive. Rows cover active
-staff members whose permissions grant ``canTeachLessons`` (the same
-``is_instructor`` role attribute the staff-list scope narrowing already uses,
-see ``get_role_attributes`` in ``..permissions``) - staff without it have no
-availability and no driving lessons, so they are not useful in this view.
+staff members whose permissions grant ``canTeachLessons`` - staff without it
+have no availability and no driving lessons, so they are not useful in this
+view. The key is read directly; it used to be reached through the ``is_instructor``
+role attribute, which was this exact key wearing another name.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from ..permissions import get_role_attributes
+from ..permissions import has_school_permission
 from ..services.time_ranges import merge_ranges, subtract_ranges, time_to_minutes
 from .staff import apply_staff_scope
 from .staff_counts import with_active_students_count
@@ -182,6 +182,6 @@ def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict
             ),
         )
         .order_by("user__last_name", "user__first_name", "user__email")
-        if get_role_attributes(candidate)["is_instructor"]
+        if has_school_permission(candidate, "canTeachLessons")
     ]
     return [_build_row(membership, week_start) for membership in memberships]

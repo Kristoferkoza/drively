@@ -64,10 +64,17 @@ def test_instructor_preset_grants_lesson_view_not_management():
     assert caps["actions"]["correct_lesson_documentation"] is False
 
 
-def test_documentation_export_is_a_standalone_action():
-    """Documentation export is gated by its own key, not folded into a broader
-    module boolean, breaks if it is ever collapsed into e.g. lessons:manage."""
-    doc_only = resolve_capabilities({"canExportLessonDocumentation": True})
+def test_documentation_export_stays_narrower_than_managing_lessons():
+    """Export is opened by documentation management, never by the lessons module.
+
+    It used to have a key of its own, ``canExportLessonDocumentation``, which
+    could not actually be withheld: ``canManageLessons`` opened the same gate,
+    so unticking the export checkbox changed nothing for anyone who managed
+    lessons, and the office preset advertised it as off while holding it. The
+    key is gone; what this test still guards is the part that mattered, that
+    export does not ride along with the broader module boolean.
+    """
+    doc_only = resolve_capabilities({"canEditLessonDocumentation": True})
 
     assert doc_only["actions"]["export_lesson_documentation"] is True
     assert doc_only["modules"]["lessons"]["manage"] is False

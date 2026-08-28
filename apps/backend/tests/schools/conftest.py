@@ -58,7 +58,6 @@ def instructor_membership(school, instructor_user):
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     create_weekly_availability(school, membership)
@@ -77,7 +76,6 @@ def staff_membership(school, instructor_user):
         instructor_user,
         school,
         MANAGER_WORK_PERMISSIONS | INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor / Manager",
         categories=["B"],
     )
     create_weekly_availability(school, membership)

@@ -135,7 +135,7 @@ def test_nobody_grants_the_new_statutory_permissions_they_do_not_hold():
     )
 
     assert response.status_code == 403
-    assert "Zarządzanie działalnością szkoły" in response.data["detail"]
+    assert "Zamykanie kursów i raport szkoły" in response.data["detail"]
     target.refresh_from_db()
     assert target.permissions == INSTRUCTOR_WORK_PERMISSIONS
 
@@ -190,11 +190,11 @@ def test_escalation_denial_names_the_permission_as_the_toggle_screen_does():
     """QA-WEB-046: the denial message and the permission toggle it refers to
     must share one label, or the person asked to request the missing
     permission cannot find its name on the list."""
-    without_audit_log = {
+    without_documentation = {
         **MANAGER_WORK_PERMISSIONS,
-        "canViewLessonDocumentationAuditLog": False,
+        "canEditLessonDocumentation": False,
     }
-    client, school, _, target = _setup(admin_permissions=without_audit_log)
+    client, school, _, target = _setup(admin_permissions=without_documentation)
 
     response = client.patch(
         _url(school, target),
@@ -203,7 +203,7 @@ def test_escalation_denial_names_the_permission_as_the_toggle_screen_does():
     )
 
     assert response.status_code == 403
-    assert "Historia zmian dokumentacji lekcji" in response.data["detail"]
+    assert "Zarządzanie dokumentacją lekcji" in response.data["detail"]
     target.refresh_from_db()
     assert target.permissions == INSTRUCTOR_WORK_PERMISSIONS
 

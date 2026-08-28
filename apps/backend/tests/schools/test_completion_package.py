@@ -39,7 +39,6 @@ def _client(school, slug, permissions):
         create_user(f"package-{slug}-{school.pk}@example.com"),
         school,
         permissions,
-        position=slug,
         categories=["B"],
     )
     client = authenticated_client(membership.user)

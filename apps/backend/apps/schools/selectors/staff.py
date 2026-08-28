@@ -1,17 +1,18 @@
 """Staff panel filtering helpers."""
 
-from ..models import SchoolStaffMembershipStatus
-from ..permissions import get_role_attributes, normalize_work_permissions, resolve_role_slug
-from .object_scope import has_school_wide_scope
+from django.db.models import Q
 
-# Roles the "Rola" filter accepts (QA-WEB-036). Membership role is derived from
-# permissions (see ``resolve_role_slug``), never from the free-text `position`
-# field: nothing in the panel writes that field, so filtering on it always
-# returned zero results for a team built through the product's own approval
-# flow. An unrecognised value (including the legacy "admin", which never
-# matched a real role either) is treated as "no filter", the same fallback the
-# old text-matching dict used for a value it didn't recognise.
-STAFF_ROLE_SLUGS = frozenset({"instructor", "office", "manager", "owner"})
+from ..models import SchoolStaffMembershipStatus
+from ..models.choices import SchoolStaffDataScope
+from ..permissions import normalize_work_permissions
+
+# What the roster's access filter accepts. It used to offer four derived roles
+# (QA-WEB-036), which were guesses read back out of the permission map and could
+# flip because somebody was granted one unrelated key. The stored scope is the
+# only short, true answer the roster has about a person, so it is what the
+# filter offers. An unrecognised value is treated as "no filter" rather than
+# "zero results", the same fallback the role filter used.
+STAFF_SCOPE_VALUES = frozenset(SchoolStaffDataScope.values)
 
 
 def get_staff_member_status(value):
@@ -34,14 +35,14 @@ def has_full_staff_access(permissions):
     return all(normalized_permissions.values())
 
 
-def matches_staff_role(membership, role):
-    """Whether ``membership``'s derived role matches ``role``.
+def matches_staff_scope(membership, scope):
+    """Whether ``membership``'s stored data scope equals ``scope``.
 
-    ``role`` is expected to be one of ``STAFF_ROLE_SLUGS``; any other value
+    ``scope`` is expected to be one of ``STAFF_SCOPE_VALUES``; any other value
     (including an empty one) never matches, which the caller treats as "no
-    filter" rather than "zero results" - see ``STAFF_ROLE_SLUGS``.
+    filter" rather than "zero results".
     """
-    return resolve_role_slug(membership.permissions) == role
+    return membership.data_scope == scope
 
 
 def get_membership_audit_entries(membership):
@@ -62,15 +63,27 @@ def apply_staff_scope(queryset, membership):
     their own, instead of every colleague's contact data behind the single
     ``canViewStaff`` key.
 
-    Unlike the enrollment scope, there is no branch tier here: a membership is
-    not "in" a branch the way a course is, and narrowing the office's view of
-    the team by branch is a policy nobody has decided. Anything the role
-    vocabulary does not describe keeps what ``staff:view`` has always meant,
-    fail-closed belongs to a role with an empty scope, not to the absence of a
-    role.
+    A membership *is* in a branch, through ``SchoolStaffMembership.branches``,
+    which is the field the branch's "team" page already lists staff by, so the
+    branch tier applies here as it does elsewhere: someone scoped to a branch
+    sees that branch's team and themselves.
+
+    The final ``return queryset`` this replaces was a fail-open. It handed every
+    colleague's phone number, medical-exam dates and student list to anyone
+    holding ``canViewStaff`` whose permission map the role vocabulary happened
+    not to describe, which after the roles are gone is simply everyone.
     """
-    if has_school_wide_scope(membership):
+    if membership is None:
+        return queryset.none()
+
+    scope = getattr(membership, "data_scope", SchoolStaffDataScope.OWN)
+    if scope == SchoolStaffDataScope.SCHOOL:
         return queryset
-    if get_role_attributes(membership)["is_instructor"]:
-        return queryset.filter(pk=membership.pk)
-    return queryset
+
+    reach = Q(pk=membership.pk)
+    if scope == SchoolStaffDataScope.BRANCHES:
+        branch_ids = list(membership.branches.values_list("id", flat=True))
+        if branch_ids:
+            reach |= Q(branches__in=branch_ids)
+
+    return queryset.filter(reach).distinct()

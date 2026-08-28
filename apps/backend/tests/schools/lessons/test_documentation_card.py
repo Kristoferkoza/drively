@@ -149,7 +149,6 @@ def _create_other_school_fixture():
         instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     create_weekly_availability(school, instructor)
@@ -233,7 +232,6 @@ def test_card_aggregates_multiple_instructors_and_vehicles_without_duplicates():
         other_instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     other_vehicle = create_vehicle(
@@ -442,7 +440,7 @@ def test_card_denies_user_without_lesson_documentation_permission():
     _complete(lesson, manager)
 
     office_user = create_user("doc-card-no-permission@example.com")
-    create_membership(office_user, school, EMPTY_WORK_PERMISSIONS, position="Biuro")
+    create_membership(office_user, school, EMPTY_WORK_PERMISSIONS)
 
     client = authenticated_client(office_user)
     response = client.get(_card_url(school, enrollment))
@@ -456,7 +454,6 @@ def _membership_client(school, *, permissions, email):
         user,
         school,
         permissions,
-        position="Instruktor",
         categories=["B"],
     )
     client = authenticated_client(user)
@@ -520,7 +517,6 @@ def test_card_shows_whole_course_to_instructor_who_teaches_any_lesson():
         create_user("doc-card-whole-course-other@example.com"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
     other_vehicle = create_vehicle(

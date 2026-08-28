@@ -4,23 +4,29 @@ import {
     getStaffStatusFilterLabel,
     type StaffStatusFilter,
 } from '@/lib/status/staff';
+import { DATA_SCOPE_LABELS, type DataScope } from '@/lib/work-permissions';
 
-// Matches the four roles a permission set can resolve to (`resolve_role_slug`
-// in the backend), owner > manager > office > instructor. There is no
-// "administrator" tier: it used to be a free-text `position` value nothing in
-// the panel could ever write, so the filter always returned zero results
-// (QA-WEB-036).
-export const roleOptions: SelectOption[] = [
-    { label: 'Instruktor', value: 'instructor' },
-    { label: 'Biuro', value: 'office' },
-    { label: 'Manager', value: 'manager' },
-    { label: 'Właściciel', value: 'owner' },
+// Widest first, the order an owner scans the roster in. Pairs rather than a
+// lookup, so the label comes from the shared map without indexing it by a
+// variable the linter cannot prove safe.
+const SCOPE_FILTER_ORDER: [DataScope, string][] = [
+    ['school', DATA_SCOPE_LABELS.school],
+    ['branches', DATA_SCOPE_LABELS.branches],
+    ['own', DATA_SCOPE_LABELS.own],
 ];
+
+// Replaces the four derived roles the filter used to offer (QA-WEB-036). Those
+// were read back out of the permission map, so one unrelated key could move a
+// person between them; the scope is a stored field and the roster can filter on
+// it in SQL.
+export const scopeOptions: SelectOption[] = SCOPE_FILTER_ORDER.map(
+    ([value, label]) => ({ label, value }),
+);
 
 export const sortByOptions: SelectOption[] = [
     { label: 'Nazwisko A-Z', value: 'name-asc' },
     { label: 'Nazwisko Z-A', value: 'name-desc' },
-    { label: 'Rola', value: 'role' },
+    { label: 'Zakres danych', value: 'scope' },
     { label: 'Najnowsi', value: 'newest' },
 ];
 

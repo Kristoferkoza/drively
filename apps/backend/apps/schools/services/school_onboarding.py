@@ -33,9 +33,8 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
+from ..models.choices import SchoolStaffDataScope
 from ..permissions import OWNER_WORK_PERMISSIONS
-
-OWNER_POSITION = "Właściciel szkoły"
 
 
 class SchoolOnboardingError(Exception):
@@ -84,8 +83,9 @@ def create_school_account_from_lead(lead, *, actor=None):
         SchoolStaffMembership.objects.create(
             user=owner,
             school=school,
-            position=OWNER_POSITION,
             permissions=dict(OWNER_WORK_PERMISSIONS),
+            # The person who just created the school is the one it belongs to.
+            data_scope=SchoolStaffDataScope.SCHOOL,
             status=SchoolStaffMembershipStatus.ACTIVE,
         )
 

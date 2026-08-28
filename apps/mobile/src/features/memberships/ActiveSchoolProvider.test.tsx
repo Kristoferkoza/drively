@@ -34,13 +34,7 @@ const { router } = require('expo-router') as {
 // ABAC-01 slice 6: the session serializer also emits server-resolved
 // authorization; empty permissions resolve to no attributes and a custom label.
 const EMPTY_AUTHORIZATION = {
-    roleAttributes: {
-        isOwner: false,
-        isManager: false,
-        isOffice: false,
-        isInstructor: false,
-    },
-    roleLabel: 'Dostęp niestandardowy',
+    dataScope: 'own',
     capabilities: { modules: {}, actions: {} },
     modules: [],
 };

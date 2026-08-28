@@ -6,13 +6,10 @@ export const workPermissionsSchema = z.object({
     canViewLessons: z.boolean(), // Allows access to lesson schedules and lesson details.
     canManageLessons: z.boolean(), // Allows creating, editing, assigning, canceling, and rescheduling lessons.
     canViewLessonDocumentation: z.boolean(), // Allows viewing official lesson documentation entries.
-    canEditLessonDocumentation: z.boolean(), // Allows editing lesson documentation before it is locked.
+    canEditLessonDocumentation: z.boolean(), // Allows editing, correcting, exporting and reading the audit log of lesson documentation.
     canSignLessonDocumentation: z.boolean(), // Allows signing or confirming lesson documentation.
     canViewTeachingNotes: z.boolean(), // Allows viewing internal teaching notes.
     canEditTeachingNotes: z.boolean(), // Allows editing internal teaching notes.
-    canExportLessonDocumentation: z.boolean(), // Allows exporting lesson documentation outside the app.
-    canViewLessonDocumentationAuditLog: z.boolean(), // Allows viewing lesson documentation audit log.
-    canCorrectLessonDocumentation: z.boolean(), // Allows requesting corrections for signed or locked lesson documentation.
     canManageAvailability: z.boolean(), // Allows editing availability for other instructors or staff.
 
     // Students
@@ -37,8 +34,7 @@ export const workPermissionsSchema = z.object({
 
     // Pricing & course offer
     canViewPricing: z.boolean(), // Allows viewing pricing, packages, and course offer details.
-    canManagePricing: z.boolean(), // Allows editing pricing, packages, discounts, and offer configuration.
-    canManageCourseCatalog: z.boolean(), // Allows managing course types, categories, and training variants.
+    canManagePricing: z.boolean(), // Allows editing pricing, packages, discounts, the course catalog and offer configuration.
 
     // Reviews & quality metrics
     canViewReviews: z.boolean(), // Allows viewing opinions, ratings, and quality feedback.
@@ -55,20 +51,23 @@ export const workPermissionsSchema = z.object({
     // Statutory / whole-school operations (QA-SEC-003), separate from the
     // `isManager` role badge: neither grants anything on its own.
     canSignCompletionCertificate: z.boolean(), // Allows signing the statutory training completion certificate (art. 27).
-    canManageSchoolOperations: z.boolean(), // Allows closing a course, reaching the whole school in the object-scope engine, and receiving the weekly school report.
+    canManageSchoolOperations: z.boolean(), // Allows closing a course and receiving the weekly school report. Reach is the data scope, not this key.
 });
 
 export type WorkPermissions = z.infer<typeof workPermissionsSchema>;
 
-// ABAC-01 slice 6 (expand): authorization the backend now resolves server-side.
-// Emitted alongside the raw `permissions` dict on the session membership
-// endpoints; consumers keep deriving locally until the contract slice.
-export const roleAttributesSchema = z.object({
-    isOwner: z.boolean(),
-    isManager: z.boolean(),
-    isOffice: z.boolean(),
-    isInstructor: z.boolean(),
-});
+// Which of the school's records a membership reaches. Replaces the inferred
+// role label and its four attributes: those were computed from the permission
+// map, so granting one unrelated key silently widened what a person could see.
+export const dataScopeSchema = z.enum(['own', 'branches', 'school']);
+
+export type DataScope = z.infer<typeof dataScopeSchema>;
+
+export const DATA_SCOPE_LABELS: Record<DataScope, string> = {
+    own: 'Tylko własne',
+    branches: 'Wybrane oddziały',
+    school: 'Cała szkoła',
+};
 
 // SHELL-01: the panel's module registry, resolved and ordered by the backend
 // (apps/schools/modules.py). Only the modules this membership reaches are sent,

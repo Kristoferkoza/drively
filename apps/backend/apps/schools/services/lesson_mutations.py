@@ -11,6 +11,7 @@ from apps.users.models import UserNotificationType
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..models.choices import LessonDocumentationAuditAction, LessonDocumentationReminderLevel
 from ..permissions import has_school_permission
+from ..selectors.object_scope import visible_to
 from .availability import create_availability_date_exception, is_lesson_within_availability
 from .course_closure import assert_enrollment_open
 from .lesson_documentation import (
@@ -34,16 +35,25 @@ logger = logging.getLogger(__name__)
 
 
 def _get_school_lesson_for_update(membership, lesson_uuid):
-    return get_object_or_404(
+    """The lesson this membership may change, or 404.
+
+    Scoped, not merely school-filtered. Every mutation below reaches a lesson by
+    uuid, and a uuid is supplied by the caller, so without this a member scoped
+    to one branch could cancel, reschedule or no-show a colleague's lesson in
+    another simply by naming it. 404 rather than 403 on purpose: a row outside
+    the scope should not confirm that it exists.
+    """
+    lessons = visible_to(
         DrivingLesson.objects.select_for_update(of=("self",)).select_related(
             "category",
             "enrollment",
             "enrollment__user",
             "school",
         ),
-        school=membership.school,
-        uuid=lesson_uuid,
+        membership,
+        owner_field="instructor",
     )
+    return get_object_or_404(lessons, school=membership.school, uuid=lesson_uuid)
 
 
 @transaction.atomic

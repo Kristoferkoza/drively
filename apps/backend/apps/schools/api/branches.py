@@ -13,21 +13,18 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import Branch, SchoolStaffMembership
+from ..models import Branch
 from ..serializers.branches import (
     SchoolBranchSerializer,
     SchoolBranchWriteSerializer,
-    SchoolMembershipBranchesWriteSerializer,
 )
-from ..serializers.staff.members import SchoolStaffDetailSerializer
 from ..services.branches import ensure_default_branch
 from .memberships import (
     get_school_settings_membership_for_branches,
-    get_staff_permissions_management_membership,
 )
 
 
@@ -156,61 +153,3 @@ class SchoolBranchDetailView(APIView):
         branch.is_active = False
         branch.save(update_fields=["is_active", "updated_at"])
         return Response(SchoolBranchSerializer(branch).data)
-
-
-@extend_schema(
-    request=SchoolMembershipBranchesWriteSerializer, responses=SchoolStaffDetailSerializer
-)
-class SchoolStaffBranchesView(APIView):
-    """Which branches one membership reaches (UST-02).
-
-    Narrowing someone's branch scope is narrowing their access, so this shares
-    the gate with the permission editor rather than with reading settings.
-    """
-
-    @transaction.atomic
-    def patch(self, request, school_uuid, staff_uuid):
-        membership = get_staff_permissions_management_membership(
-            request.user,
-            school_uuid,
-        )
-        payload = SchoolMembershipBranchesWriteSerializer(data=request.data)
-        payload.is_valid(raise_exception=True)
-
-        target = get_object_or_404(
-            SchoolStaffMembership.objects.select_for_update(),
-            school=membership.school,
-            user__uuid=staff_uuid,
-        )
-
-        # Widening your own branch scope is a self-granted access increase, so it
-        # shares the self-edit guard with the permission editor (staff.py): the
-        # capability lets you scope colleagues, never yourself.
-        if target.pk == membership.pk:
-            raise PermissionDenied("Nie możesz zmienić własnego zakresu oddziałów.")
-
-        all_branches = payload.validated_data["allBranches"]
-        target.all_branches = all_branches
-        target.save(update_fields=["all_branches", "updated_at"])
-
-        if all_branches:
-            # The marker wins, so a stale assignment list is cleared rather
-            # than left to reappear if the marker is ever flipped back.
-            target.branches.clear()
-        else:
-            branches = Branch.objects.filter(
-                school=membership.school,
-                uuid__in=payload.validated_data["branchUuids"],
-            )
-            # Assigning across schools is impossible by construction: the
-            # queryset is filtered by the caller's own school first.
-            target.branches.set(branches)
-
-        return Response(
-            {
-                "allBranches": target.all_branches,
-                "branchUuids": [
-                    str(uuid) for uuid in target.branches.values_list("uuid", flat=True)
-                ],
-            },
-        )

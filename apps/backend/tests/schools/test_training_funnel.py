@@ -41,7 +41,6 @@ def _panel_client(school):
         create_user(f"szkolenie-{school.pk}@example.com"),
         school,
         MANAGER_WORK_PERMISSIONS,
-        position="office",
     )
     return authenticated_client(membership.user)
 

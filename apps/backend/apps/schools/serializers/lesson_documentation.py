@@ -422,7 +422,6 @@ class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):
     action = serializers.SerializerMethodField()
     actionLabel = serializers.CharField(source="get_action_display")
     actorName = serializers.SerializerMethodField()
-    membershipPosition = serializers.SerializerMethodField()
     createdAt = serializers.DateTimeField(source="created_at")
     ipAddress = serializers.IPAddressField(source="ip_address", allow_null=True)
     userAgent = serializers.CharField(source="user_agent", allow_blank=True)
@@ -434,7 +433,6 @@ class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):
             "action",
             "actionLabel",
             "actorName",
-            "membershipPosition",
             "metadata",
             "ipAddress",
             "userAgent",
@@ -447,11 +445,6 @@ class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):
     def get_actorName(self, audit_log):
         if audit_log.actor_id:
             return get_user_display_name(audit_log.actor)
-        return ""
-
-    def get_membershipPosition(self, audit_log):
-        if audit_log.membership_id:
-            return audit_log.membership.position or ""
         return ""
 
 

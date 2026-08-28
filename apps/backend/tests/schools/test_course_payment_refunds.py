@@ -27,6 +27,7 @@ from apps.schools.models import (
     CoursePaymentStatus,
     SchoolCourseOffer,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -104,6 +105,7 @@ def create_finance_fixture():
         manager,
         school,
         {"canViewFinances": True, "canViewStudents": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
     )
     payment_product = PaymentProduct.objects.create(
         code="refund-course-enrollment",

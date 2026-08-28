@@ -18,7 +18,7 @@ def test_school_vehicles_can_be_managed_by_manager():
     manager = create_user("vehicles-manager@example.com")
     school = create_school("OSK Flota")
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
 
@@ -73,7 +73,7 @@ def test_school_vehicle_deactivate_retires_vehicle():
     manager = create_user("vehicles-retire-manager@example.com")
     school = create_school("OSK Wycofanie")
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, position="Manager")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     vehicle = create_vehicle(
         school,
         category,

@@ -29,9 +29,7 @@ def _instructor(school):
         create_user("counted-instructor@example.com", first_name="Adam", last_name="I"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
-        all_branches=True,
     )
 
 
@@ -88,9 +86,7 @@ def test_another_instructors_students_do_not_count():
         create_user("other-instructor@example.com", first_name="Ewa", last_name="I"),
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
-        all_branches=True,
     )
     _enrollment(school, "moj", instructor=instructor)
     _enrollment(school, "cudzy", instructor=other)

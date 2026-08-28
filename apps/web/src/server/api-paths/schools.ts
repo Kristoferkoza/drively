@@ -345,14 +345,14 @@ export const schoolsApiPaths = {
     membershipBranchDetail: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/branches/{branchUuid}/',
     ),
+    membershipPermissionCatalog: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/staff/permission-catalog/',
+    ),
     membershipStaffPermissions: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/permissions/',
     ),
     membershipStaffStatus: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/status/',
-    ),
-    membershipStaffBranches: routePath(
-        '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/branches/',
     ),
     membershipStaffCertificates: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/staff/{staffUuid}/certificates/',

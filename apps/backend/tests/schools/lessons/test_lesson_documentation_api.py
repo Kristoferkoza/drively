@@ -11,6 +11,7 @@ from apps.schools.models import (
     LessonTeachingNote,
     LessonTeachingNoteVisibility,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -137,7 +138,6 @@ def test_office_staff_can_read_official_entry_without_teaching_note():
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
         },
-        position="Biuro",
     )
 
     client = authenticated_client(office_user)
@@ -184,7 +184,6 @@ def test_instructor_cannot_read_other_instructors_lesson_documentation():
         other_instructor_user,
         school,
         INSTRUCTOR_WORK_PERMISSIONS,
-        position="Instruktor",
         categories=["B"],
     )
 
@@ -281,7 +280,6 @@ def test_office_staff_cannot_update_teaching_note_without_permission():
             "canViewLessonDocumentation": True,
             "canEditLessonDocumentation": True,
         },
-        position="Biuro",
     )
 
     client = authenticated_client(office_user)
@@ -466,7 +464,6 @@ def test_office_staff_cannot_sign_lesson_documentation_without_sign_permission()
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
         },
-        position="Biuro",
     )
 
     client = authenticated_client(office_user)
@@ -680,7 +677,6 @@ def test_office_staff_without_export_permission_cannot_export_documentation():
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
         },
-        position="Biuro",
     )
 
     client = authenticated_client(office_user)
@@ -702,9 +698,9 @@ def test_office_staff_with_export_permission_can_export_official_entry_only():
         {
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
-            "canExportLessonDocumentation": True,
+            "canEditLessonDocumentation": True,
         },
-        position="Biuro",
+        data_scope=SchoolStaffDataScope.SCHOOL,
     )
 
     client = authenticated_client(office_user)
@@ -730,7 +726,6 @@ def test_office_staff_without_audit_permission_cannot_list_audit_log():
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
         },
-        position="Biuro",
     )
 
     client = authenticated_client(office_user)
@@ -837,7 +832,6 @@ def test_office_staff_without_correction_permission_cannot_request_amendment():
             **EMPTY_WORK_PERMISSIONS,
             "canViewLessonDocumentation": True,
         },
-        position="Biuro",
     )
 
     client.force_authenticate(user=office_user)

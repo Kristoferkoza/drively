@@ -83,10 +83,11 @@ zgloszeniu widac imie, nazwisko, e-mail, telefon i date wyslania. Szkola moze
 **zatwierdzic** albo **odrzucic** kazde zgloszenie. Rozpatrywanie zgloszen jest
 dostepne tylko dla osob z prawem do zarzadzania kadra.
 
-Zatwierdzenie **wymaga wybrania zestawu uprawnien** - Instruktor, Sekretariat
-albo Pelny dostep. Nic nie jest zaznaczone z gory: dostep jest decyzja, a nie
-domyslna wartoscia, wiec bez wyboru nie da sie zatwierdzic. Wybrany zestaw
-obowiazuje od razu i mozna go pozniej zmienic w szczegolach pracownika.
+Zatwierdzenie tworzy członkostwo **bez żadnego dostępu**: osoba została wpuszczona
+do szkoły, ale jeszcze nie ma do czego sięgać. Dostęp nadaje się na karcie
+pracownika, jednym ekranem, i jest to osobna, świadoma decyzja. Domyślny zakres
+danych to „tylko własne", bo osoba, której nikt jeszcze nie opisał, ma widzieć
+najmniej, nie najwięcej.
 
 Osoba, której członkostwo w tej szkole zostało wcześniej zakończone, nie może
 wrócić tym samym kodem: zgłoszenie jest odrzucane od razu przy wysyłce, zanim
@@ -97,11 +98,25 @@ go nowym zgłoszeniem.
 
 ## Zmiana uprawnien pracownika
 
-Na karcie pracownika osoba z prawem do zarzadzania uprawnieniami kadry moze
-**zmienic jego zestaw uprawnien**: klucz po kluczu albo jednym kliknieciem
-przez preset (Instruktor, Sekretariat, Pelny dostep, Bez uprawnien). Preset
-tylko wypelnia formularz - zapisuja sie same uprawnienia, wiec po presecie
-mozna dowolnie dobrac pojedyncze pozycje.
+Karta „Dostęp" odpowiada na dwa pytania, i to są dwa niezależne pytania:
+
+1. **Czyje dane widzi**: tylko własne, wybrane oddziały albo całą szkołę. Przy
+   „wybranych oddziałach" pod spodem wybiera się, o które chodzi.
+2. **Co może robić**: uprawnienia pogrupowane po obszarach szkoły. Tam gdzie
+   obszar ma podgląd i zarządzanie, jest to **jeden przełącznik o trzech
+   stanach** (Brak, Podgląd, Zarządzanie), a nie dwa niezależne przełączniki:
+   zarządzanie zawsze obejmuje podgląd, więc stan „edytuje, ale nie widzi" nie
+   istnieje, zamiast być odrzucanym komunikatem po zapisie.
+
+Nie ma presetów ani ról. Nagłówek grupy odpowiada na „czy ta osoba w ogóle
+dotyka tego obszaru", a nic na ekranie nie twierdzi, że ktoś „jest
+instruktorem": prawdą są uprawnienia i zakres, które ktoś nadał.
+
+Dostęp, który wynika z innego uprawnienia, jest **pokazany, nie ukryty**. Osoba
+prowadząca zajęcia uzupełnia i podpisuje dokumentację własnych jazd, więc karta
+mówi to wprost pod grupą „Dokumentacja jazd", z podpisem, skąd to wynika.
+Kontrolka, która milczy o cudzym uprawnieniu, czyta się jak cała prawda i nią
+nie jest.
 
 Zmiana obowiazuje **od razu** i zostawia wpis w historii czlonkostwa: kto,
 kiedy i co zmienil.
@@ -128,8 +143,8 @@ status członkostwa i, poza własnym profilem, może go zmienić:
 Każda zmiana wymaga potwierdzenia, działa **od razu** i zostawia wpis w
 historii członkostwa, tak samo jak zmiana uprawnień. Szkoła, która rozstaje
 się z pracownikiem, kończy w ten sposób jego członkostwo z tego samego
-miejsca, z którego wycofuje ofertę albo pojazd - samo odebranie uprawnień
-(preset „Bez uprawnień") zostawia go aktywnym członkiem zespołu.
+miejsca, z którego wycofuje ofertę albo pojazd - samo wyzerowanie uprawnień
+zostawia go aktywnym członkiem zespołu.
 
 Ta sama odmowa, co przy edycji uprawnień, chroni tu przed drugą drogą do
 tego samego skutku: **nikt nie zawiesi ani nie zakończy członkostwa
@@ -180,11 +195,15 @@ widoczny w naglowku. Dostep do zakladki maja te same osoby, ktore widza liste
 
 ## Uprawnienia pracownikow
 
-Kazdy pracownik ma wlasny zakres dostepu do panelu szkoly. Uprawnienia sa
-przyznawane osobno dla poszczegolnych obszarow - inaczej dla kadry, inaczej dla
-cennika, finansow czy pozostalych modulow - i osobno decyduja o tym, czy ktos
-dany obszar tylko widzi, czy takze moze go edytowac. Na profilu pracownika widac
-aktualnie przyznane dostepy, dzieki czemu szkola wie, kto czym moze zarzadzac.
+Dostęp pracownika opisują dwie niezależne rzeczy. **Uprawnienia** mówią, co ta
+osoba może robić, obszar po obszarze, i osobno rozstrzygają podgląd od
+zarządzania. **Zakres danych** mówi, czyich rekordów to dotyczy: tylko własnych,
+wybranych oddziałów albo całej szkoły.
+
+Rozdzielenie ich jest celowe. Wcześniej zasięg wynikał z uprawnień, więc nadanie
+komuś „zarządzania finansami" po cichu otwierało mu kartoteki wszystkich
+kursantów. Dziś to dwa pytania i dwie odpowiedzi, obie widoczne na jednym
+ekranie i obie nadane przez człowieka.
 
 ## Kadra w aplikacji mobilnej
 
@@ -194,17 +213,14 @@ skontaktować, **czy jego dokumenty wciąż pozwalają uczyć** (badanie lekarsk
 badanie psychologiczne, legitymacja instruktora, data po terminie jest
 wyróżniona), oraz co ta osoba może robić w szkole.
 
-Dostęp jest przedstawiony **obszarami, nie kluczami**. Mapa uprawnień ma 35
-pozycji i telefon, który wypisuje 35 wierszy, nie odpowiada na żadne pytanie.
-Właściciel pyta grubiej: których części szkoły ta osoba dotyka i czy może tam
-zmieniać, czy tylko patrzeć.
+Telefon ma **pełny parytet z panelem**, tylko inaczej rozłożony: zamiast jednej
+długiej listy jest zakładka na każdy obszar, a wewnątrz te same kontrolki, w tym
+przełącznik Brak / Podgląd / Zarządzanie dla obszarów, które mają obie warstwy.
 
-Zmiana dostępu na telefonie to **nadanie całej roli**, nie odhaczanie
-pojedynczych uprawnień. Panel na komputerze zostaje miejscem na wyjątki.
-Telefon wysyła **nazwę roli**, a nie mapę uprawnień: rozwiązuje ją backend ze
-swojego rejestru, więc aplikacja nie nosi drugiej kopii polityki. Rola
-**zastępuje cały dotychczasowy dostęp** danej osoby, także ten nadany
-pojedynczo, i ekran mówi to przed kliknięciem.
+Wcześniej telefon nadawał całą rolę jednym dotknięciem, bo trzydzieści kilka
+checkboxów to praca przy biurku. Ta przyczyna zniknęła razem z listą
+checkboxów: obie platformy pokazują pogrupowane kontrolki, których opis
+przychodzi z backendu, więc aplikacja nadal nie nosi drugiej kopii polityki.
 
 Trzy odmowy należą do backendu i ekran ich nie udaje: **nikt nie zmienia
 własnych uprawnień** (przy własnym profilu akcji nie ma, z wyjaśnieniem
@@ -215,6 +231,6 @@ zmiana jest odrzucana, żeby szkoła nie została bez nikogo, kto mógłby to
 cofnąć. Wszystkie trzy są nadal egzekwowane po stronie serwera, bo ukryty
 przycisk nie jest zabezpieczeniem.
 
-Rola nie jest zapisywana jako rola. Prawdą są uprawnienia (ABAC-05), więc
-profil nie twierdzi, że ktoś "jest instruktorem", pokazuje, co ta osoba
-faktycznie może.
+Rola nie istnieje. Prawdą są uprawnienia i zakres danych, więc profil nie
+twierdzi, że ktoś „jest instruktorem", tylko pokazuje, co ta osoba może i czyje
+rekordy widzi.

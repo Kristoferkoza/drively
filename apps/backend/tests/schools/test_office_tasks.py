@@ -36,7 +36,6 @@ def _client(school, slug, permissions):
         create_user(f"task-{slug}-{school.pk}@example.com"),
         school,
         permissions,
-        position=slug,
     )
     client = authenticated_client(membership.user)
     return client, membership

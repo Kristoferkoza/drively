@@ -8,7 +8,7 @@ from apps.common.day_bounds import get_local_day_bounds
 
 from ...capabilities import permissions_have_capability
 from ...models import DrivingLesson, DrivingLessonStatus
-from ...permissions import get_role_attributes, has_work_permission
+from ...permissions import has_work_permission
 from ..lessons import get_driving_lesson_queryset
 from ..object_scope import visible_to
 
@@ -69,13 +69,7 @@ def get_school_tomorrow_lessons(membership):
         starts_at__gte=start,
         starts_at__lt=end,
     )
-    # A membership the role vocabulary does not describe at all (a hand-built
-    # permission set whose only relevant key is the `lessons:view` gate above)
-    # keeps the school-wide reach that key has always meant, same idiom as
-    # `apply_student_scope`: fail-closed belongs where a role exists and its
-    # scope is empty, not where there is no role to scope.
-    if any(get_role_attributes(membership).values()):
-        queryset = visible_to(queryset, membership, owner_field="instructor")
+    queryset = visible_to(queryset, membership, owner_field="instructor")
     return queryset.order_by("starts_at", "id")[:6]
 
 
@@ -96,9 +90,9 @@ def get_school_dashboard_lessons(membership):
     # included. Same object-scope engine `apply_instructor_lesson_scope`
     # already puts on the lessons list (QA-SEC-002): owner/manager see
     # everything, office sees their branches, an instructor sees only their
-    # own. Same fail-open-on-no-role idiom as `get_school_tomorrow_lessons`
-    # above and `apply_student_scope`.
-    if any(get_role_attributes(membership).values()):
-        queryset = visible_to(queryset, membership, owner_field="instructor")
+    # own. The narrowing is now unconditional: it used to be skipped for a
+    # membership no role described, which after the roles are gone would mean
+    # everyone.
+    queryset = visible_to(queryset, membership, owner_field="instructor")
 
     return queryset.order_by("starts_at", "id")[:4]

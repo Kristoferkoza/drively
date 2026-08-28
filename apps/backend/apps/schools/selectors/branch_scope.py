@@ -10,17 +10,23 @@ from uuid import UUID
 
 from rest_framework.exceptions import ValidationError
 
+from ..models.choices import SchoolStaffDataScope
+
 
 def apply_branch_scope(queryset, membership):
     """Narrow a (already school-scoped) queryset to ``membership``'s branches.
 
-    ``all_branches=True`` → the whole school (no-op). Otherwise only rows whose
-    ``branch`` is one of the membership's assigned branches. A membership with
-    ``all_branches=False`` and no branches therefore matches nothing
-    (fail-closed), exactly what the explicit ``all_branches`` marker means:
-    an empty branch set is "none", never "all".
+    Only ``data_scope == BRANCHES`` narrows. That is the one scope that means
+    "these branches"; ``SCHOOL`` reaches everything and ``OWN`` is about rows
+    that have an owner, which the resources this primitive guards (vehicles,
+    theory classes) do not have, so narrowing them by it would take away access
+    without protecting anything.
+
+    A membership scoped to branches with no branches assigned therefore matches
+    nothing: an empty branch set is "none", never "all". School-wide access is
+    its own scope rather than an empty list read generously.
     """
-    if membership.all_branches:
+    if membership.data_scope != SchoolStaffDataScope.BRANCHES:
         return queryset
     branch_ids = list(membership.branches.values_list("id", flat=True))
     return queryset.filter(branch_id__in=branch_ids)

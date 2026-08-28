@@ -3,18 +3,23 @@
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { schoolRoutes } from '@/lib/routes';
-import type { WorkPermissions } from '@/lib/work-permissions';
+import type { DataScope, WorkPermissions } from '@/lib/work-permissions';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/formState';
 
 // UST-01: the whole map is sent, never a patch. A merge would make "take this
 // away" indistinguishable from "leave it alone", and revoking is the half that
-// matters.
-export const updateStaffPermissionsAction = async (
+// matters. The data scope rides along because it is the same card and the same
+// decision: what this person may do, and whose records they may do it to.
+export const updateStaffAccessAction = async (
     schoolSlug: string,
     staffUuid: string,
-    permissions: WorkPermissions,
+    access: {
+        permissions: WorkPermissions;
+        dataScope: DataScope;
+        branchUuids: string[];
+    },
 ): Promise<FormState> =>
     runMutationAction({
         mutate: () =>
@@ -23,7 +28,17 @@ export const updateStaffPermissionsAction = async (
                     schoolSlug,
                     staffUuid,
                 }),
-                { permissions },
+                {
+                    permissions: access.permissions,
+                    dataScope: access.dataScope,
+                    // Only meaningful for the branch scope; the backend clears
+                    // the list for the other two rather than letting a stale
+                    // assignment reappear if somebody switches back.
+                    branchUuids:
+                        access.dataScope === 'branches'
+                            ? access.branchUuids
+                            : [],
+                },
             ),
         isSuccess: responseSucceeded,
         failure: async (response) => ({
@@ -41,8 +56,8 @@ export const updateStaffPermissionsAction = async (
         ],
         success: () => ({
             success: true,
-            message: 'Uprawnienia zostały zapisane.',
+            message: 'Dostęp został zapisany.',
         }),
-        errorMessage: 'Nie udało się zapisać uprawnień.',
-        logLabel: 'updateStaffPermissionsAction',
+        errorMessage: 'Nie udało się zapisać dostępu.',
+        logLabel: 'updateStaffAccessAction',
     });

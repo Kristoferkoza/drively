@@ -35,7 +35,6 @@ def _member(school, slug, permissions):
         create_user(f"docperm-{slug}-{school.pk}@example.com"),
         school,
         permissions,
-        position=slug,
     )
     return authenticated_client(membership.user)
 

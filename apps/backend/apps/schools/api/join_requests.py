@@ -11,6 +11,7 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
+from ..models.choices import SchoolStaffDataScope
 from ..permissions import (
     EMPTY_WORK_PERMISSIONS,
     WORK_PERMISSION_PRESET_LABELS,
@@ -131,6 +132,10 @@ class SchoolStaffJoinRequestApproveView(APIView):
             defaults={
                 "permissions": EMPTY_WORK_PERMISSIONS,
                 "status": SchoolStaffMembershipStatus.PENDING,
+                # Narrowest reach on arrival. Somebody joining with a school
+                # code has been let in, not yet scoped; widening them is a
+                # separate, deliberate edit on the access card.
+                "data_scope": SchoolStaffDataScope.OWN,
             },
         )
         set_membership_permissions(

@@ -14,9 +14,6 @@ export const PERMISSION_META = {
     canSignLessonDocumentation: 'Podpisywanie dokumentacji lekcji',
     canViewTeachingNotes: 'Podgląd notatek instruktorskich',
     canEditTeachingNotes: 'Edycja notatek instruktorskich',
-    canExportLessonDocumentation: 'Eksport dokumentacji lekcji',
-    canViewLessonDocumentationAuditLog: 'Historia zmian dokumentacji lekcji',
-    canCorrectLessonDocumentation: 'Korekty dokumentacji lekcji',
     canManageAvailability: 'Dostępność kadry',
 
     // Students
@@ -42,7 +39,6 @@ export const PERMISSION_META = {
     // Pricing & course offer
     canViewPricing: 'Cennik',
     canManagePricing: 'Edycja cennika',
-    canManageCourseCatalog: 'Katalog kursów',
 
     // Reviews & quality metrics
     canViewReviews: 'Opinie i zdawalność',
