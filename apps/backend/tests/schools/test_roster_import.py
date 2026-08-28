@@ -17,14 +17,19 @@ from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentSource,
     SchoolStaffMembership,
+    SchoolVehicle,
+    SchoolVehicleStatus,
 )
+from apps.schools.services.branches import ensure_default_branch
 from apps.schools.services.roster_import import (
     apply_instructor_import,
     apply_student_import,
+    apply_vehicle_import,
     plan_instructor_import,
     plan_student_import,
+    plan_vehicle_import,
 )
-from tests.helpers.schools import create_school
+from tests.helpers.schools import create_school, get_category
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -238,3 +243,167 @@ def test_the_command_names_a_school_that_does_not_exist(tmp_path):
             str(path),
             stdout=StringIO(),
         )
+
+
+VEHICLE_HEADER = "numer_rejestracyjny,marka,model,rok,kategoria,skrzynia,przeglad_do,oc_do"
+
+
+def _vehicles(*rows):
+    return "\n".join([VEHICLE_HEADER, *rows]) + "\n"
+
+
+def _run_vehicles(tmp_path, school, text, *extra):
+    path = tmp_path / "fleet.csv"
+    path.write_text(text, encoding="utf-8")
+    out = StringIO()
+    call_command(
+        "import_school_roster",
+        "--school",
+        school.slug,
+        "--pojazdy",
+        str(path),
+        *extra,
+        stdout=out,
+        stderr=StringIO(),
+    )
+    return out.getvalue()
+
+
+def test_a_clean_fleet_file_is_reported_before_anything_is_written():
+    school = create_school()
+    get_category("B")
+
+    plan = plan_vehicle_import(
+        school,
+        _vehicles(
+            "WX 12345,Toyota,Yaris,2022,B,MANUAL,2027-03-01,2027-01-31",
+            "WX 54321,Skoda,Fabia,2021,B,AUTOMATIC,,",
+        ),
+    )
+
+    assert [entry["plate"] for entry in plan.to_create] == ["WX 12345", "WX 54321"]
+    assert plan.problems == []
+    assert SchoolVehicle.objects.count() == 0
+
+
+def test_a_car_the_school_already_has_is_skipped_rather_than_added_twice():
+    """The plate is what a car is called, so it is what "already here" means."""
+    school = create_school()
+    category = get_category("B")
+    SchoolVehicle.objects.create(
+        school=school,
+        branch=ensure_default_branch(school),
+        brand="Toyota",
+        model="Yaris",
+        year=2022,
+        registration_number="WX 12345",
+        license_category=category,
+    )
+
+    plan = plan_vehicle_import(school, _vehicles("wx 12345,Toyota,Yaris,2022,B,MANUAL,,"))
+
+    assert plan.to_create == []
+    assert [entry["plate"] for entry in plan.already_present] == ["WX 12345"]
+
+
+def test_the_same_plate_twice_in_one_file_is_a_mistake_in_the_file():
+    school = create_school()
+    get_category("B")
+
+    plan = plan_vehicle_import(
+        school,
+        _vehicles(
+            "WX 12345,Toyota,Yaris,2022,B,MANUAL,,",
+            "WX 12345,Skoda,Fabia,2021,B,MANUAL,,",
+        ),
+    )
+
+    assert len(plan.to_create) == 1
+    assert "drugi raz" in plan.problems[0].reason
+    assert plan.is_applicable is False
+
+
+def test_a_licence_category_the_system_does_not_have_names_itself():
+    school = create_school()
+    get_category("B")
+
+    plan = plan_vehicle_import(school, _vehicles("WX 12345,Toyota,Yaris,2022,ZZ,MANUAL,,"))
+
+    assert "ZZ" in plan.problems[0].reason
+
+
+def test_the_dates_a_school_has_not_found_yet_do_not_block_the_car():
+    """Blank is an answer for a certificate; a wrong date is still refused.
+
+    A school migrating its fleet knows the plate and the model, and may be
+    looking for the inspection paper in a drawer. Refusing the row for that
+    sends them back to typing the fleet in by hand.
+    """
+    school = create_school()
+    get_category("B")
+
+    plan = plan_vehicle_import(school, _vehicles("WX 12345,Toyota,Yaris,2022,B,,,"))
+    assert plan.problems == []
+    assert plan.to_create[0]["inspection_valid_until"] is None
+    assert plan.to_create[0]["transmission"] == "MANUAL"
+
+    bad = plan_vehicle_import(school, _vehicles("WX 99999,Toyota,Yaris,2022,B,,wczoraj,"))
+    assert "przeglad_do" in bad.problems[0].reason
+
+
+def test_an_unknown_gearbox_names_what_it_accepts():
+    school = create_school()
+    get_category("B")
+
+    plan = plan_vehicle_import(school, _vehicles("WX 12345,Toyota,Yaris,2022,B,POLAUTOMAT,,"))
+
+    assert "MANUAL" in plan.problems[0].reason
+
+
+def test_applying_a_fleet_plan_creates_the_cars_it_listed():
+    school = create_school()
+    get_category("B")
+    plan = plan_vehicle_import(
+        school, _vehicles("WX 12345,Toyota,Yaris,2022,B,AUTOMATIC,2027-03-01,2027-01-31")
+    )
+
+    created = apply_vehicle_import(school, plan)
+
+    assert created == 1
+    car = SchoolVehicle.objects.get()
+    assert car.registration_number == "WX 12345"
+    assert car.transmission == "AUTOMATIC"
+    assert car.status == SchoolVehicleStatus.ACTIVE
+    assert car.inspection_valid_until == date(2027, 3, 1)
+    assert car.branch == ensure_default_branch(school)
+
+
+def test_running_the_same_fleet_file_twice_adds_nothing_the_second_time():
+    school = create_school()
+    get_category("B")
+    text = _vehicles("WX 12345,Toyota,Yaris,2022,B,MANUAL,,")
+
+    apply_vehicle_import(school, plan_vehicle_import(school, text))
+    apply_vehicle_import(school, plan_vehicle_import(school, text))
+
+    assert SchoolVehicle.objects.count() == 1
+
+
+def test_the_fleet_command_writes_nothing_unless_asked(tmp_path):
+    school = create_school()
+    get_category("B")
+
+    output = _run_vehicles(tmp_path, school, _vehicles("WX 12345,Toyota,Yaris,2022,B,MANUAL,,"))
+
+    assert "pojazdów" in output
+    assert "nic nie zapisano" in output
+    assert SchoolVehicle.objects.count() == 0
+
+
+def test_the_fleet_command_writes_when_asked(tmp_path):
+    school = create_school()
+    get_category("B")
+
+    _run_vehicles(tmp_path, school, _vehicles("WX 12345,Toyota,Yaris,2022,B,MANUAL,,"), "--apply")
+
+    assert SchoolVehicle.objects.count() == 1

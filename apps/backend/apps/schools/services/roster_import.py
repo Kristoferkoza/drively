@@ -36,6 +36,7 @@ from django.core.validators import validate_email
 from django.db import transaction
 
 from apps.common.db_scope import global_scope
+from apps.licensing.models import LicenseCategory
 
 from ..models import (
     CourseEnrollment,
@@ -43,9 +44,12 @@ from ..models import (
     CourseEnrollmentStatus,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
+    SchoolVehicle,
+    SchoolVehicleStatus,
 )
-from ..models.choices import SchoolStaffDataScope
+from ..models.choices import SchoolStaffDataScope, VehicleTransmission
 from ..permissions import INSTRUCTOR_WORK_PERMISSIONS
+from .branches import ensure_default_branch
 
 STUDENT_COLUMNS = (
     "email",
@@ -64,6 +68,16 @@ INSTRUCTOR_COLUMNS = (
     "telefon",
     "kategorie",
     "numer_ewidencyjny",
+)
+VEHICLE_COLUMNS = (
+    "numer_rejestracyjny",
+    "marka",
+    "model",
+    "rok",
+    "kategoria",
+    "skrzynia",
+    "przeglad_do",
+    "oc_do",
 )
 
 
@@ -283,6 +297,115 @@ def apply_instructor_import(school, plan: ImportPlan) -> int:
                 # widening anybody is a decision the school makes per person.
                 data_scope=SchoolStaffDataScope.OWN,
                 status=SchoolStaffMembershipStatus.ACTIVE,
+            )
+            created += 1
+    return created
+
+
+def _clean_optional_date(value, *, column):
+    """A date the school may not have to hand.
+
+    Unlike ``_clean_date``, blank is an answer here: a school migrating its
+    fleet knows the plate and the model, and may be looking for the inspection
+    certificate in a drawer. Refusing the row for that would send them back to
+    typing the fleet in by hand, which is the objection this whole import
+    exists to remove. A wrong date is still refused.
+    """
+    raw = (value or "").strip()
+    if not raw:
+        return None
+    return _clean_date(raw, column=column)
+
+
+def _clean_choice(value, *, column, choices, default):
+    raw = (value or "").strip().upper()
+    if not raw:
+        return default
+    if raw not in choices:
+        allowed = ", ".join(choices)
+        raise ValueError(f"Kolumna {column} musi być jedną z: {allowed}.")
+    return raw
+
+
+def plan_vehicle_import(school, text) -> ImportPlan:
+    """Read the fleet file and say what importing it would do.
+
+    Keyed on the registration plate, which is what a car is called by everyone
+    in the school and the only column that identifies one. Two rows with the
+    same plate are a mistake in the file, not two cars.
+    """
+    plan = ImportPlan()
+    seen = set()
+    with global_scope():
+        for line, row in _read_rows(text, VEHICLE_COLUMNS):
+            try:
+                plate = (row["numer_rejestracyjny"] or "").strip().upper()
+                if not plate:
+                    raise ValueError("Kolumna numer_rejestracyjny jest pusta.")
+                if plate in seen:
+                    raise ValueError("Ten numer rejestracyjny występuje w pliku drugi raz.")
+                brand = (row["marka"] or "").strip()
+                if not brand:
+                    raise ValueError("Kolumna marka jest pusta.")
+                category_code = (row["kategoria"] or "").strip().upper()
+                category = LicenseCategory.objects.filter(code=category_code).first()
+                if category is None:
+                    raise ValueError(f"Nie ma kategorii prawa jazdy {category_code or '(pusto)'}.")
+                entry = {
+                    "line": line,
+                    # ImportPlan reports rows by email; a car has none, so the
+                    # plate stands in as the thing the office recognises.
+                    "email": plate,
+                    "plate": plate,
+                    "brand": brand,
+                    "model": (row["model"] or "").strip(),
+                    "year": _clean_int(row["rok"], column="rok"),
+                    "category": category,
+                    "transmission": _clean_choice(
+                        row["skrzynia"],
+                        column="skrzynia",
+                        choices=VehicleTransmission.values,
+                        default=VehicleTransmission.MANUAL,
+                    ),
+                    "inspection_valid_until": _clean_optional_date(
+                        row["przeglad_do"], column="przeglad_do"
+                    ),
+                    "insurance_valid_until": _clean_optional_date(row["oc_do"], column="oc_do"),
+                }
+                if not entry["year"]:
+                    raise ValueError("Kolumna rok jest pusta.")
+            except ValueError as error:
+                plan.problems.append(_problem(line, row, error))
+                continue
+
+            seen.add(plate)
+            already = SchoolVehicle.objects.filter(
+                school=school, registration_number__iexact=plate
+            ).exists()
+            (plan.already_present if already else plan.to_create).append(entry)
+    return plan
+
+
+@transaction.atomic
+def apply_vehicle_import(school, plan: ImportPlan) -> int:
+    """Create the cars the plan listed."""
+    if not plan.is_applicable:
+        raise ValueError("Plik ma błędy, popraw je i uruchom import ponownie.")
+    created = 0
+    with global_scope():
+        for entry in plan.to_create:
+            SchoolVehicle.objects.create(
+                school=school,
+                branch=ensure_default_branch(school),
+                brand=entry["brand"],
+                model=entry["model"],
+                year=entry["year"],
+                registration_number=entry["plate"],
+                license_category=entry["category"],
+                transmission=entry["transmission"],
+                status=SchoolVehicleStatus.ACTIVE,
+                inspection_valid_until=entry["inspection_valid_until"],
+                insurance_valid_until=entry["insurance_valid_until"],
             )
             created += 1
     return created

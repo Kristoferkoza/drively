@@ -115,6 +115,10 @@ MANUAL_COMMANDS: frozenset[str] = frozenset(
         "sync_theory_question_media",
         "convert_theory_question_videos",
         "refresh_theory_catalog_release",
+        # Phone-sized copies of question media. Same trigger as the conversion
+        # above it, a catalog that arrives a few times a year, and rerunning it
+        # on unchanged media only re-reads what is already built.
+        "build_theory_mobile_media",
         # Onboarding a school that is moving in, driven by a file the school
         # sends once. It writes a roster and refuses to run twice on the same
         # rows, so a clock would have nothing to do but re-read a file that is

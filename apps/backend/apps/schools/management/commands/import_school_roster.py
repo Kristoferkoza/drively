@@ -14,8 +14,10 @@ from apps.schools.models import DrivingSchool
 from apps.schools.services.roster_import import (
     apply_instructor_import,
     apply_student_import,
+    apply_vehicle_import,
     plan_instructor_import,
     plan_student_import,
+    plan_vehicle_import,
 )
 
 
@@ -30,6 +32,7 @@ class Command(BaseCommand):
         group = parser.add_mutually_exclusive_group(required=True)
         group.add_argument("--kursanci", help="Ścieżka do pliku CSV z kursantami.")
         group.add_argument("--instruktorzy", help="Ścieżka do pliku CSV z instruktorami.")
+        group.add_argument("--pojazdy", help="Ścieżka do pliku CSV z pojazdami.")
         parser.add_argument(
             "--apply",
             action="store_true",
@@ -42,21 +45,23 @@ class Command(BaseCommand):
             raise CommandError(f"Nie ma szkoły o slugu {options['school']}.")
 
         students = options["kursanci"]
-        path = Path(students or options["instruktorzy"])
+        vehicles = options["pojazdy"]
+        path = Path(students or options["instruktorzy"] or vehicles)
         if not path.is_file():
             raise CommandError(f"Nie ma pliku {path}.")
         text = path.read_text(encoding="utf-8-sig")
 
         try:
-            plan = (
-                plan_student_import(school, text)
-                if students
-                else plan_instructor_import(school, text)
-            )
+            if students:
+                plan = plan_student_import(school, text)
+            elif vehicles:
+                plan = plan_vehicle_import(school, text)
+            else:
+                plan = plan_instructor_import(school, text)
         except ValueError as error:
             raise CommandError(str(error)) from error
 
-        label = "kursantów" if students else "instruktorów"
+        label = "kursantów" if students else "pojazdów" if vehicles else "instruktorów"
         self.stdout.write(f"Szkoła: {school.name} ({school.slug}), plik {label}: {path.name}")
         self.stdout.write(f"  do utworzenia: {len(plan.to_create)}")
         self.stdout.write(f"  już w systemie, pomijam: {len(plan.already_present)}")
@@ -76,11 +81,12 @@ class Command(BaseCommand):
             )
             return
 
-        created = (
-            apply_student_import(school, plan)
-            if students
-            else apply_instructor_import(school, plan)
-        )
+        if students:
+            created = apply_student_import(school, plan)
+        elif vehicles:
+            created = apply_vehicle_import(school, plan)
+        else:
+            created = apply_instructor_import(school, plan)
         self.stdout.write(self.style.SUCCESS(f"Zapisano {created}."))
         if students and created:
             self.stdout.write(
