@@ -38,7 +38,9 @@ export function SegmentedControl<T extends string>({
         <View
             accessibilityRole="radiogroup"
             className={cn(
-                'flex-row overflow-hidden rounded-md border border-border',
+                // `self-start`, so the control is as wide as its options rather
+                // than stretching across the screen and padding the gaps.
+                'flex-row self-start overflow-hidden rounded-md border border-border',
                 disabled && 'opacity-40',
                 className,
             )}
@@ -58,9 +60,13 @@ export function SegmentedControl<T extends string>({
                             onChange(option.value);
                         }}
                         className={cn(
-                            // Equal widths, so the control reads as one object
-                            // and the labels line up.
-                            'min-h-[44px] flex-1 items-center justify-center px-2 py-2',
+                            // Each segment takes the width its label needs.
+                            // Equal thirds (the iOS convention) forced "Brak" to
+                            // occupy as much room as "Zarządzanie", which pushed
+                            // the longer labels onto a second line for no reason
+                            // (owner's note, 2026-08-29). `shrink` keeps the
+                            // control inside the screen when the labels are long.
+                            'min-h-[44px] shrink items-center justify-center px-4 py-2',
                             index > 0 && 'border-l border-border',
                             selected ? 'bg-primary' : 'active:bg-muted',
                         )}

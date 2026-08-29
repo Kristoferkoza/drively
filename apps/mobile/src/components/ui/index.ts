@@ -19,6 +19,7 @@ export { ProgressBar } from './ProgressBar';
 export { QueryState } from './QueryState';
 export { Screen } from './Screen';
 export { SegmentedControl } from './SegmentedControl';
+export { Tabs } from './Tabs';
 export { ScreenHeader } from './ScreenHeader';
 export { Skeleton, SkeletonDetail, SkeletonList } from './Skeleton';
 export { SessionLoading, SessionStorageNotice } from './SessionStatus';

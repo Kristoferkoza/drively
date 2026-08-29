@@ -8,9 +8,8 @@ import {
     Button,
     Card,
     Checkbox,
-    Chip,
-    HScroll,
     SegmentedControl,
+    Tabs,
 } from '@/components/ui';
 import { Heading, Text } from '@/components/ui/Text';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
@@ -243,19 +242,18 @@ export function StaffAccessPanel({
 
             {group && (
                 <>
-                    {/* HScroll rather than a bare ScrollView: this row is what
-                        got cut mid-word at the screen edge with nothing saying
-                        it scrolled. */}
-                    <HScroll contentClassName="gap-2">
-                        {groups.map((item, index) => (
-                            <Chip
-                                key={item.key}
-                                label={item.label}
-                                selected={index === activeGroup}
-                                onPress={() => setActiveGroup(index)}
-                            />
-                        ))}
-                    </HScroll>
+                    {/* Tabs, not chips: picking one swaps the whole panel
+                        below, which is navigation rather than filtering, and a
+                        pill sitting above a card reads as a tag on it. */}
+                    <Tabs
+                        options={groups.map((item, index) => ({
+                            value: String(index),
+                            label: item.label,
+                        }))}
+                        value={String(activeGroup)}
+                        onChange={(next) => setActiveGroup(Number(next))}
+                        className="-mx-5"
+                    />
 
                     <Card className="gap-3">
                         <View className="flex-row items-center justify-between">
