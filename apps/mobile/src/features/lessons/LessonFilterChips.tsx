@@ -1,6 +1,4 @@
-import { ScrollView } from 'react-native';
-
-import { Chip } from '@/components/ui';
+import { Chip, HScroll } from '@/components/ui';
 
 import { LESSON_FILTERS, type LessonFilterKey } from './lessonFilters';
 
@@ -19,11 +17,7 @@ export function LessonFilterChips({
     onChange: (key: LessonFilterKey) => void;
 }) {
     return (
-        <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerClassName="gap-2 pr-6"
-        >
+        <HScroll contentClassName="gap-2 pr-6">
             {LESSON_FILTERS.map((option) => (
                 <Chip
                     key={option.key}
@@ -32,6 +26,6 @@ export function LessonFilterChips({
                     onPress={() => onChange(option.key)}
                 />
             ))}
-        </ScrollView>
+        </HScroll>
     );
 }

@@ -118,7 +118,7 @@ export function OfficeTaskForm({ schoolUuid }: { schoolUuid: string }) {
 
             {error && (
                 <Text
-                    className="text-sm text-destructive"
+                    className="text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}

@@ -132,14 +132,14 @@ export default function SecurityScreen() {
                         autoComplete="new-password"
                     />
 
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         Zmiana hasła wyloguje wszystkie pozostałe urządzenia. To
                         urządzenie zostanie zalogowane od nowa.
                     </Text>
 
                     {formError && (
                         <Text
-                            className="text-sm text-destructive"
+                            className="text-dense text-destructive"
                             accessibilityRole="alert"
                         >
                             {formError}
@@ -147,7 +147,7 @@ export default function SecurityScreen() {
                     )}
                     {successNote && (
                         <Text
-                            className="text-sm text-success"
+                            className="text-dense text-success"
                             accessibilityRole="alert"
                         >
                             {successNote}
@@ -224,7 +224,7 @@ function LoginEventRow({
                     <Text>{device || 'Nieznane urządzenie'}</Text>
                     {current && <Badge variant="success">To urządzenie</Badge>}
                 </View>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {[formatDateTime(date), location]
                         .filter(Boolean)
                         .join(' · ')}

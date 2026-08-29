@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
@@ -18,12 +19,15 @@ export function NavRow({
     icon: Icon,
     label,
     description,
+    trailing,
     onPress,
     className,
 }: {
     icon: LucideIcon;
     label: string;
     description?: string;
+    /** Sits before the chevron: an unread count, a status, a short value. */
+    trailing?: ReactNode;
     onPress: () => void;
     className?: string;
 }) {
@@ -46,11 +50,12 @@ export function NavRow({
             <View className="flex-1 gap-0.5">
                 <Text weight="bold">{label}</Text>
                 {description && (
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {description}
                     </Text>
                 )}
             </View>
+            {trailing}
             <ChevronRight size={20} color={colors['muted-foreground']} />
         </Pressable>
     );

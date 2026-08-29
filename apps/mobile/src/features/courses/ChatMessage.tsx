@@ -27,7 +27,7 @@ export function ChatMessage({ message, onReport }: ChatMessageProps) {
                 {!own && (
                     <Text
                         weight="bold"
-                        className="text-xs text-muted-foreground"
+                        className="text-caption text-muted-foreground"
                     >
                         {message.senderName}
                     </Text>
@@ -41,7 +41,7 @@ export function ChatMessage({ message, onReport }: ChatMessageProps) {
                 </Text>
                 <Text
                     className={cn(
-                        'text-xxs',
+                        'text-caption',
                         own
                             ? 'text-primary-foreground/70'
                             : 'text-muted-foreground',

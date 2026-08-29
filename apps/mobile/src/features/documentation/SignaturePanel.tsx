@@ -40,22 +40,22 @@ export function SignaturePanel({
     return (
         <Card className="gap-3">
             <Text weight="bold">{copy.title}</Text>
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 {copy.description}
             </Text>
 
             {entry?.instructorSignedAt && (
-                <Text className="text-sm">
+                <Text className="text-dense">
                     {`Instruktor podpisał: ${formatDateTime(entry.instructorSignedAt)}`}
                 </Text>
             )}
             {entry?.studentSignedAt && (
-                <Text className="text-sm">
+                <Text className="text-dense">
                     {`Kursant podpisał: ${formatDateTime(entry.studentSignedAt)}`}
                 </Text>
             )}
             {entry?.lockedAt && (
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {`Zamknięta ${formatDateTime(entry.lockedAt)}${
                         entry.lockedByName ? ` przez ${entry.lockedByName}` : ''
                     }`}
@@ -114,7 +114,7 @@ export function SignaturePanel({
 
             {!canSign && step !== 'locked' && step !== 'not-completed' && (
                 <View>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         Podpis składa instruktor prowadzący tę jazdę.
                     </Text>
                 </View>

@@ -40,7 +40,7 @@ export function OfflineStatusCard({
             <View className="flex-row items-start gap-2">
                 <HardDrive size={18} color={colors['muted-foreground']} />
                 <View className="flex-1 gap-0.5">
-                    <Text className="text-sm">
+                    <Text className="text-dense">
                         Wersja katalogu {state.releaseVersion}, pobrana{' '}
                         {formatDate(
                             toWarsawISODate(new Date(state.downloadedAt)),
@@ -49,14 +49,14 @@ export function OfflineStatusCard({
                             ? ''
                             : `, zajmuje ${formatBytes(onDisk)}`}
                     </Text>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {describeOfflineAccess(access)}
                     </Text>
                     {pending > 0 ? (
                         // Deliberately not "N odpowiedzi": the queue holds exam
                         // attempts too, and a count with a colon says the same
                         // thing without naming the wrong noun.
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Czeka na wysłanie: {pending}. Wyślemy je przy
                             pierwszym połączeniu z serwerem.
                         </Text>

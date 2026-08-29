@@ -219,7 +219,7 @@ export function VehicleEditForm({
 
             {error && (
                 <Text
-                    className="text-sm text-destructive"
+                    className="text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
@@ -227,7 +227,7 @@ export function VehicleEditForm({
             )}
             {saved && !error && (
                 <Text
-                    className="text-sm text-success"
+                    className="text-dense text-success"
                     accessibilityLiveRegion="polite"
                 >
                     Zmiany zapisano.

@@ -93,13 +93,13 @@ export default function CourseFormalitiesScreen() {
                                     {readinessBadgeLabel(readiness)}
                                 </Badge>
                             </View>
-                            <Text className="text-sm text-muted-foreground">
+                            <Text className="text-dense text-muted-foreground">
                                 {outstanding.length > 0
                                     ? `${outstanding.length} ${documentWord(outstanding.length)} czeka na Ciebie.`
                                     : 'Ze strony dokumentów nic Cię nie blokuje.'}
                             </Text>
                             {readiness.pkkNumber && (
-                                <Text className="text-sm text-muted-foreground">
+                                <Text className="text-dense text-muted-foreground">
                                     Numer PKK: {readiness.pkkNumber}
                                 </Text>
                             )}
@@ -145,7 +145,7 @@ export default function CourseFormalitiesScreen() {
                             </Section>
                         )}
 
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Dokumenty przyjmuje i akceptuje szkoła. Jeśli coś
                             wymaga poprawy, znajdziesz powód przy dokumencie.
                         </Text>
@@ -196,12 +196,12 @@ function DocumentCard({
                         <Badge variant={status.variant}>{status.label}</Badge>
                     </View>
                     {document.typeDescription && (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             {document.typeDescription}
                         </Text>
                     )}
                     {document.documentNumber && (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Numer: {document.documentNumber}
                         </Text>
                     )}
@@ -209,12 +209,12 @@ function DocumentCard({
                         tells the learner what to fix, so it is never truncated
                         away. */}
                     {document.note && (
-                        <Text className="text-sm text-warning">
+                        <Text className="text-dense text-warning">
                             {document.note}
                         </Text>
                     )}
                     {reviewedLabel && (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             {reviewedLabel}
                         </Text>
                     )}
@@ -301,14 +301,14 @@ function DocumentUpload({
             <View className="flex-row items-center gap-2">
                 <Camera size={14} color={colors['muted-foreground']} />
                 <Images size={14} color={colors['muted-foreground']} />
-                <Text className="flex-1 text-xs text-muted-foreground">
+                <Text className="flex-1 text-caption text-muted-foreground">
                     JPG, PNG lub WEBP, do 10 MB. Szkoła sprawdzi dokument po
                     wysłaniu.
                 </Text>
             </View>
             {error && (
                 <Text
-                    className="text-sm text-destructive"
+                    className="text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
@@ -334,7 +334,7 @@ function ReadinessRow({ item }: { item: CourseReadinessItem }) {
                     {item.label}
                 </Text>
                 {item.description && (
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {item.description}
                     </Text>
                 )}

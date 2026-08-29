@@ -61,7 +61,7 @@ export default function PasswordResetRequestScreen() {
                 <View className="flex-1 justify-center gap-8 px-6">
                     <View className="gap-3">
                         <SignTile icon={KeyRound} variant="solid" size="lg" />
-                        <Heading className="text-3xl">
+                        <Heading className="text-display">
                             Nie pamiętasz hasła?
                         </Heading>
                         <Text className="text-muted-foreground">
@@ -97,7 +97,7 @@ export default function PasswordResetRequestScreen() {
 
                             {formError && (
                                 <Text
-                                    className="text-sm text-destructive"
+                                    className="text-dense text-destructive"
                                     accessibilityRole="alert"
                                 >
                                     {formError}

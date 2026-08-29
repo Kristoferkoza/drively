@@ -83,7 +83,7 @@ export default function DeleteAccountScreen() {
                     {CONSEQUENCES.map((line) => (
                         <Text
                             key={line}
-                            className="text-sm text-muted-foreground"
+                            className="text-dense text-muted-foreground"
                         >
                             {line}
                         </Text>
@@ -113,14 +113,14 @@ export default function DeleteAccountScreen() {
                         accessibilityLabel="Obecne hasło"
                     />
                 </Field>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     Konto założone przez Google albo Facebooka nie ma hasła,
                     zostaw to pole puste.
                 </Text>
 
                 {formError && (
                     <Text
-                        className="text-sm text-destructive"
+                        className="text-dense text-destructive"
                         accessibilityRole="alert"
                     >
                         {formError}

@@ -66,7 +66,7 @@ export default function CourseLessonsScreen() {
 
             {actionError && (
                 <Text
-                    className="text-sm text-destructive"
+                    className="text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {actionError}
@@ -106,7 +106,10 @@ export default function CourseLessonsScreen() {
                             </View>
                         )}
                         renderSectionHeader={({ section }) => (
-                            <Text weight="bold" className="pb-2 pt-4 text-sm">
+                            <Text
+                                weight="bold"
+                                className="pb-2 pt-4 text-dense"
+                            >
                                 {formatDayHeader(section.date)}
                             </Text>
                         )}

@@ -37,7 +37,7 @@ export default function PaymentsScreen() {
 
             {error && (
                 <Text
-                    className="text-sm text-destructive"
+                    className="text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
@@ -55,7 +55,7 @@ export default function PaymentsScreen() {
             >
                 {subscriptions.data && subscriptions.data.length > 0 && (
                     <View className="gap-3">
-                        <Heading className="text-lg">Subskrypcje</Heading>
+                        <Heading className="text-section">Subskrypcje</Heading>
                         {subscriptions.data.map((subscription) => (
                             <SubscriptionCard
                                 key={subscription.uuid}
@@ -68,7 +68,7 @@ export default function PaymentsScreen() {
             </QueryState>
 
             <View className="gap-3">
-                <Heading className="text-lg">Historia płatności</Heading>
+                <Heading className="text-section">Historia płatności</Heading>
 
                 <QueryState
                     isLoading={payments.isLoading}

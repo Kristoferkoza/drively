@@ -45,7 +45,7 @@ export function PaymentCard({
             <View className="flex-row items-start justify-between gap-3">
                 <View className="flex-1 gap-0.5">
                     <Text weight="bold">{payment.productName}</Text>
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {formatDateTime(
                             payment.completedAt ?? payment.createdAt,
                         )}
@@ -59,13 +59,15 @@ export function PaymentCard({
             <Badge variant={status.variant}>{status.label}</Badge>
 
             {detail && (
-                <Text className="text-sm text-muted-foreground">{detail}</Text>
+                <Text className="text-dense text-muted-foreground">
+                    {detail}
+                </Text>
             )}
 
             {complaints.map((complaint) => (
                 <Text
                     key={complaint.uuid}
-                    className="text-sm text-muted-foreground"
+                    className="text-dense text-muted-foreground"
                 >
                     {`Reklamacja: ${getComplaintStatusLabel(complaint.status)}${
                         complaint.resolutionNote

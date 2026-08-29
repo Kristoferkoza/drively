@@ -33,12 +33,12 @@ export function StaffCard({
                 </Badge>
             </View>
 
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 {DATA_SCOPE_LABELS[member.dataScope]}
             </Text>
 
             {fullName && (
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-caption text-muted-foreground">
                     {member.email}
                 </Text>
             )}

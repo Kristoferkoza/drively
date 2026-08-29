@@ -101,7 +101,7 @@ export function PracticeQuiz({
 
     return (
         <View className="gap-4">
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 {mode === 'feedback'
                     ? `Pozostało pytań: ${total}`
                     : `Pytanie ${pos + 1} z ${total}`}
@@ -109,12 +109,12 @@ export function PracticeQuiz({
 
             <Card className="gap-3">
                 {current.topic && (
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {current.topic}
                     </Text>
                 )}
                 {current.media && <QuestionMedia media={current.media} />}
-                <Text weight="bold" className="text-base">
+                <Text weight="bold" className="text-body">
                     {current.text}
                 </Text>
 
@@ -154,14 +154,16 @@ export function PracticeQuiz({
                             : 'Błędna odpowiedź'}
                     </Text>
                     {result.explanation && (
-                        <Text className="text-sm text-foreground">
+                        <Text className="text-dense text-foreground">
                             {result.explanation}
                         </Text>
                     )}
                 </Card>
             )}
 
-            {error && <Text className="text-sm text-destructive">{error}</Text>}
+            {error && (
+                <Text className="text-dense text-destructive">{error}</Text>
+            )}
 
             {reviewing && result ? (
                 <Button onPress={() => advance(Boolean(shouldDrop?.(result)))}>
@@ -223,7 +225,7 @@ function AnswerOption({
             accessibilityState={{ selected }}
             className={`flex-row items-center justify-between rounded-lg border px-4 py-3 ${container}`}
         >
-            <Text className="flex-1 text-sm">{label}</Text>
+            <Text className="flex-1 text-dense">{label}</Text>
             {icon === 'check' ? (
                 <Check size={18} color={colors.success} />
             ) : icon === 'x' ? (
@@ -246,8 +248,8 @@ function QuizFinished({
     return (
         <View className="gap-4">
             <Card className="gap-2">
-                <Heading className="text-xl">Ukończono</Heading>
-                <Text className="text-sm text-muted-foreground">
+                <Heading className="text-title">Ukończono</Heading>
+                <Text className="text-dense text-muted-foreground">
                     Poprawne odpowiedzi: {correct}/{answered.length}
                 </Text>
             </Card>
@@ -259,22 +261,22 @@ function QuizFinished({
                           className="gap-1"
                       >
                           <View className="flex-row items-center justify-between">
-                              <Text weight="bold" className="text-sm">
+                              <Text weight="bold" className="text-dense">
                                   Pytanie {index + 1}
                               </Text>
                               <Text
                                   weight="bold"
                                   className={
                                       answer.isCorrect
-                                          ? 'text-sm text-success'
-                                          : 'text-sm text-destructive'
+                                          ? 'text-dense text-success'
+                                          : 'text-dense text-destructive'
                                   }
                               >
                                   {answer.isCorrect ? 'Dobrze' : 'Źle'}
                               </Text>
                           </View>
                           {answer.explanation && (
-                              <Text className="text-sm text-muted-foreground">
+                              <Text className="text-dense text-muted-foreground">
                                   {answer.explanation}
                               </Text>
                           )}

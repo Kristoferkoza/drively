@@ -58,20 +58,20 @@ export function SubscriptionCard({
 
             {isActive ? (
                 <>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {`Odnawia się ${getBillingPeriodLabel(subscription.billingPeriod)}`}
                     </Text>
 
                     {subscription.cancelAtPeriodEnd ? (
                         <>
                             <Badge variant="secondary">Anulowana</Badge>
-                            <Text className="text-sm text-muted-foreground">
+                            <Text className="text-dense text-muted-foreground">
                                 {`Dostęp masz jeszcze do ${endsOn}.`}
                             </Text>
                         </>
                     ) : (
                         <>
-                            <Text className="text-sm text-muted-foreground">
+                            <Text className="text-dense text-muted-foreground">
                                 {`Kolejne odnowienie ${endsOn}.`}
                             </Text>
                             <Button
@@ -106,7 +106,7 @@ export function SubscriptionCard({
                 // reading a dead subscription as a healthy one).
                 <>
                     <Badge variant={status.variant}>{status.label}</Badge>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {getSubscriptionDetail(subscription)}
                     </Text>
                 </>

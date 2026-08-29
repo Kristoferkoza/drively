@@ -1,8 +1,8 @@
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Search } from 'lucide-react-native';
 
-import { Chip, Input } from '@/components/ui';
+import { Chip, HScroll, Input } from '@/components/ui';
 
 import type { StudentListFilters as Filters } from './api';
 
@@ -52,11 +52,7 @@ export function StudentListFilters({
                 />
             </View>
 
-            <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerClassName="gap-2"
-            >
+            <HScroll contentClassName="gap-2">
                 {STATUS_OPTIONS.map((option) => (
                     <Chip
                         key={option.label}
@@ -65,7 +61,7 @@ export function StudentListFilters({
                         onPress={() => onStatusChange(option.value)}
                     />
                 ))}
-            </ScrollView>
+            </HScroll>
         </View>
     );
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, SectionList, View } from 'react-native';
+import { Pressable, SectionList, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
@@ -10,6 +10,7 @@ import {
     Card,
     Chip,
     EmptyState,
+    HScroll,
     QueryState,
     Screen,
     Text,
@@ -80,7 +81,7 @@ export default function LearnerCalendarScreen() {
     }, [calendar.data]);
 
     return (
-        <Screen edges={['bottom']} className="gap-4 p-6">
+        <Screen edges={['top']} className="gap-4 p-6">
             <Stack.Screen options={{ title: 'Mój kalendarz' }} />
 
             {/*
@@ -91,11 +92,7 @@ export default function LearnerCalendarScreen() {
              * czterdzieści wolnych godzin" cannot look the same.
              */}
             {hiddenCount > 0 && (
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerClassName="gap-2"
-                >
+                <HScroll contentClassName="gap-2">
                     <Chip
                         label={
                             showAll
@@ -106,7 +103,7 @@ export default function LearnerCalendarScreen() {
                         selected={showAll}
                         onPress={() => setShowAll((value) => !value)}
                     />
-                </ScrollView>
+                </HScroll>
             )}
 
             <QueryState
@@ -124,7 +121,7 @@ export default function LearnerCalendarScreen() {
                     renderSectionHeader={({ section }) => (
                         <Text
                             weight="bold"
-                            className="bg-background pb-2 pt-4 text-sm"
+                            className="bg-background pb-2 pt-4 text-dense"
                         >
                             {formatDayHeader(section.title)}
                         </Text>
@@ -164,10 +161,10 @@ function CalendarRow({
     const card = (
         <Card className="flex-row items-center gap-3">
             <View className="items-center">
-                <Text weight="bold" className="text-sm">
+                <Text weight="bold" className="text-dense">
                     {event.startTime}
                 </Text>
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-caption text-muted-foreground">
                     {event.endTime}
                 </Text>
             </View>
@@ -175,11 +172,11 @@ function CalendarRow({
             <View className="flex-1 gap-1">
                 <Text weight="bold">{event.title}</Text>
                 {event.subtitle && (
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {event.subtitle}
                     </Text>
                 )}
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-caption text-muted-foreground">
                     {[event.schoolName, event.instructorName]
                         .filter(Boolean)
                         .join(' · ')}

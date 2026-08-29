@@ -29,7 +29,7 @@ export function ExamResultView({
         <View className="gap-4">
             <Card className="gap-2">
                 <View className="flex-row items-center justify-between">
-                    <Heading className="text-xl">Wynik egzaminu</Heading>
+                    <Heading className="text-title">Wynik egzaminu</Heading>
                     {result && (
                         <Badge
                             variant={result.passed ? 'success' : 'destructive'}
@@ -40,17 +40,17 @@ export function ExamResultView({
                 </View>
                 {result ? (
                     <>
-                        <Text weight="bold" className="text-3xl">
+                        <Text weight="bold" className="text-display">
                             {result.score}/{result.maxScore} pkt
                         </Text>
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Poprawne: {result.correctAnswers}/
                             {result.totalAnswers} · Próg zaliczenia:{' '}
                             {result.passScore} pkt
                         </Text>
                     </>
                 ) : (
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         Czas egzaminu minął.
                     </Text>
                 )}
@@ -74,7 +74,7 @@ export function ExamResultView({
                                 <View className="flex-row items-start justify-between gap-2">
                                     <Text
                                         weight="bold"
-                                        className="flex-1 text-sm"
+                                        className="flex-1 text-dense"
                                     >
                                         {index + 1}. {question.text}
                                     </Text>
@@ -90,11 +90,11 @@ export function ExamResultView({
                                         />
                                     ) : null}
                                 </View>
-                                <Text className="text-sm text-success">
+                                <Text className="text-dense text-success">
                                     Poprawna: {correctLabel}
                                 </Text>
                                 {question.explanation && (
-                                    <Text className="text-sm text-muted-foreground">
+                                    <Text className="text-dense text-muted-foreground">
                                         {question.explanation}
                                     </Text>
                                 )}

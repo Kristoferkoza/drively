@@ -190,7 +190,9 @@ const PREFIX_CAPABILITIES = [
   // Mobile-only. `MOBP` (policy/parity refactor) must be matched before the
   // broader `MOB` family, and neither may swallow the other: `/^L26-MOB-/`
   // does not match `L26-MOBP-01`, which is why MOBP is spelled out.
-  [/^L26-(MOB|MOBP)-/i, ["mobile-toolchain"]],
+  // `MDS` is the mobile design system redesign: tokens, primitives, and the
+  // screens rebuilt on them. Verified on an emulator, never in a browser.
+  [/^L26-(MOB|MOBP|MDS)-/i, ["mobile-toolchain"]],
   // Web-facing: a change here reaches a route, so browser QA is mandatory.
   // `HYG` (code hygiene sweep) defaults here because most of its rows touch web
   // primitives; the backend-only and mobile-only rows carry an explicit cap tag.

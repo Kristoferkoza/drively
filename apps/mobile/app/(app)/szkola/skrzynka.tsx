@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,6 +16,7 @@ import {
     Card,
     Chip,
     EmptyState,
+    HScroll,
     Heading,
     NavRow,
     QueryState,
@@ -146,11 +147,7 @@ export default function SchoolInboxScreen() {
                     </>
                 )}
 
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerClassName="gap-2 pb-4 pr-6"
-                >
+                <HScroll contentClassName="gap-2 pb-4 pr-6">
                     {QUEUES.map((option) => (
                         <Chip
                             key={option.key}
@@ -159,7 +156,7 @@ export default function SchoolInboxScreen() {
                             onPress={() => setQueue(option.key)}
                         />
                     ))}
-                </ScrollView>
+                </HScroll>
 
                 {/*
                  * The buckets are sorted worst-first: a school with more
@@ -168,11 +165,7 @@ export default function SchoolInboxScreen() {
                  * from the unfiltered backend totals, not from the page that
                  * arrived, and picking one narrows the fetch to just it.
                  */}
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerClassName="gap-2 pb-4 pr-6"
-                >
+                <HScroll contentClassName="gap-2 pb-4 pr-6">
                     <Chip
                         label="Wszystko"
                         selected={bucket === null}
@@ -186,17 +179,17 @@ export default function SchoolInboxScreen() {
                             onPress={() => setBucket(option.key)}
                         />
                     ))}
-                </ScrollView>
+                </HScroll>
 
                 {hiddenBucketsNotice && (
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {hiddenBucketsNotice}
                     </Text>
                 )}
 
                 {error && (
                     <Text
-                        className="text-sm text-destructive"
+                        className="text-dense text-destructive"
                         accessibilityRole="alert"
                     >
                         {error}
@@ -229,7 +222,7 @@ export default function SchoolInboxScreen() {
                         <View className="gap-6">
                             {groups.map((group) => (
                                 <View key={group.key} className="gap-3">
-                                    <Heading className="text-lg">
+                                    <Heading className="text-section">
                                         {`${group.label} (${group.items.length})`}
                                     </Heading>
                                     {group.items.map((item) => (
@@ -290,12 +283,12 @@ function InboxRow({
             <View className="flex-1 gap-1">
                 <Text weight="bold">{item.title}</Text>
                 {parties && (
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {parties}
                     </Text>
                 )}
                 {item.dueAt && (
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {`Termin: ${formatDateTime(item.dueAt)}`}
                     </Text>
                 )}

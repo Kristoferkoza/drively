@@ -24,7 +24,7 @@ export default function SchoolStudentDetailScreen() {
     useAuthErrorSignOut(student.error);
 
     return (
-        <Screen scroll edges={['bottom']} className="gap-4 p-6">
+        <Screen scroll edges={['bottom']} className="pb-6">
             <Stack.Screen options={{ title: 'Kursant' }} />
 
             <SchoolGate

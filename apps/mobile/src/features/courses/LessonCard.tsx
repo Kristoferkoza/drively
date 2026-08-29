@@ -22,7 +22,7 @@ export function LessonCard({ lesson }: { lesson: CourseLesson }) {
     return (
         <Card className="gap-1">
             <View className="flex-row items-center justify-between gap-2">
-                <Text weight="bold" className="text-sm">
+                <Text weight="bold" className="text-dense">
                     {lesson.startTime}–{lesson.endTime}
                 </Text>
                 {lesson.statusLabel && (
@@ -33,7 +33,7 @@ export function LessonCard({ lesson }: { lesson: CourseLesson }) {
                                 backgroundColor: colors[TONE_KEY[lesson.tone]],
                             }}
                         />
-                        <Text className="text-xs text-muted-foreground">
+                        <Text className="text-caption text-muted-foreground">
                             {lesson.statusLabel}
                         </Text>
                     </View>
@@ -43,25 +43,25 @@ export function LessonCard({ lesson }: { lesson: CourseLesson }) {
             <Text weight="bold">{lesson.title}</Text>
 
             {lesson.subtitle && (
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {lesson.subtitle}
                 </Text>
             )}
 
             {lesson.instructorName && (
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     Instruktor: {lesson.instructorName}
                 </Text>
             )}
 
             {lesson.vehicleName && (
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     Pojazd: {lesson.vehicleName}
                 </Text>
             )}
 
             {lesson.note && (
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {lesson.note}
                 </Text>
             )}

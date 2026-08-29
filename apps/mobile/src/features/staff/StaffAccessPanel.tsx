@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { Badge, Button, Card, Checkbox, Chip } from '@/components/ui';
+import { Badge, Button, Card, Checkbox, Chip, HScroll } from '@/components/ui';
 import { Heading, Text } from '@/components/ui/Text';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import {
@@ -147,13 +147,13 @@ export function StaffAccessPanel({
     if (!canManage || isSelf) {
         return (
             <View className="gap-3">
-                <Heading className="text-lg">Dostęp</Heading>
+                <Heading className="text-section">Dostęp</Heading>
                 <Card className="gap-2">
                     <Badge variant="secondary">
                         {scopeLabel(member.dataScope)}
                     </Badge>
                     {isSelf && (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Własnego dostępu nie zmienia się tutaj, zrobi to
                             inna osoba zarządzająca kadrą.
                         </Text>
@@ -165,10 +165,10 @@ export function StaffAccessPanel({
 
     return (
         <View className="gap-3">
-            <Heading className="text-lg">Dostęp</Heading>
+            <Heading className="text-section">Dostęp</Heading>
 
             <Card className="gap-3">
-                <Text className="text-sm font-bold">Czyje dane widzi</Text>
+                <Text className="text-dense font-bold">Czyje dane widzi</Text>
                 <View className="flex-row flex-wrap gap-2">
                     {SCOPES.map(([value, label]) => (
                         <Chip
@@ -185,7 +185,7 @@ export function StaffAccessPanel({
                     another screen. */}
                 {scope === 'branches' && (
                     <View className="gap-1 pt-1">
-                        <Text className="text-sm">Które oddziały</Text>
+                        <Text className="text-dense">Które oddziały</Text>
                         {branches.map((branch) => (
                             <Checkbox
                                 key={branch.uuid}
@@ -204,13 +204,13 @@ export function StaffAccessPanel({
                             />
                         ))}
                         {branches.length === 0 && (
-                            <Text className="text-sm text-muted-foreground">
+                            <Text className="text-dense text-muted-foreground">
                                 Szkoła nie ma jeszcze oddziałów. Dodaj je w
                                 ustawieniach szkoły.
                             </Text>
                         )}
                         {branches.length > 0 && branchUuids.length === 0 && (
-                            <Text className="text-sm text-destructive">
+                            <Text className="text-dense text-destructive">
                                 Bez wybranego oddziału ta osoba nie zobaczy
                                 żadnych danych.
                             </Text>
@@ -221,7 +221,7 @@ export function StaffAccessPanel({
 
             {catalog.isPending && (
                 <Card>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         Wczytuję listę uprawnień…
                     </Text>
                 </Card>
@@ -229,7 +229,7 @@ export function StaffAccessPanel({
 
             {catalog.isError && (
                 <Card>
-                    <Text className="text-sm text-destructive">
+                    <Text className="text-dense text-destructive">
                         Nie udało się wczytać listy uprawnień.
                     </Text>
                 </Card>
@@ -237,28 +237,26 @@ export function StaffAccessPanel({
 
             {group && (
                 <>
-                    <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                    >
-                        <View className="flex-row gap-2">
-                            {groups.map((item, index) => (
-                                <Chip
-                                    key={item.key}
-                                    label={item.label}
-                                    selected={index === activeGroup}
-                                    onPress={() => setActiveGroup(index)}
-                                />
-                            ))}
-                        </View>
-                    </ScrollView>
+                    {/* HScroll rather than a bare ScrollView: this row is what
+                        got cut mid-word at the screen edge with nothing saying
+                        it scrolled. */}
+                    <HScroll contentClassName="gap-2">
+                        {groups.map((item, index) => (
+                            <Chip
+                                key={item.key}
+                                label={item.label}
+                                selected={index === activeGroup}
+                                onPress={() => setActiveGroup(index)}
+                            />
+                        ))}
+                    </HScroll>
 
                     <Card className="gap-3">
                         <View className="flex-row items-center justify-between">
-                            <Text className="text-sm font-bold">
+                            <Text className="text-dense font-bold">
                                 {group.label}
                             </Text>
-                            <Text className="text-xs text-muted-foreground">
+                            <Text className="text-caption text-muted-foreground">
                                 {groupCount(draft, group)}
                             </Text>
                         </View>
@@ -271,7 +269,7 @@ export function StaffAccessPanel({
                             );
                             return (
                                 <View key={pair.key} className="gap-1.5">
-                                    <Text className="text-sm">
+                                    <Text className="text-dense">
                                         {pair.label}
                                     </Text>
                                     <View className="flex-row gap-2">
@@ -327,10 +325,10 @@ export function StaffAccessPanel({
                                 key={`${item.when}-${item.label}`}
                                 className="gap-0.5"
                             >
-                                <Text className="text-sm text-muted-foreground">
+                                <Text className="text-dense text-muted-foreground">
                                     {item.label}
                                 </Text>
-                                <Text className="text-xs text-muted-foreground">
+                                <Text className="text-caption text-muted-foreground">
                                     przyznane przez „{item.via}”
                                 </Text>
                             </View>
@@ -339,7 +337,9 @@ export function StaffAccessPanel({
                 </>
             )}
 
-            {error && <Text className="text-sm text-destructive">{error}</Text>}
+            {error && (
+                <Text className="text-dense text-destructive">{error}</Text>
+            )}
 
             <Button
                 disabled={save.isPending || !catalog.data}

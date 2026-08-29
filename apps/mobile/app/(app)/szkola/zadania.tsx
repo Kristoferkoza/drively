@@ -73,7 +73,7 @@ export default function SchoolOfficeTasksScreen() {
                 deniedDescription="Nie masz uprawnień do zadań biura."
             >
                 <View className="flex-row items-center justify-between gap-3">
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {`Otwarte: ${tasks.data?.openCount ?? 0} · Po terminie: ${
                             tasks.data?.overdueCount ?? 0
                         }`}
@@ -89,7 +89,7 @@ export default function SchoolOfficeTasksScreen() {
 
                 {error && (
                     <Text
-                        className="text-sm text-destructive"
+                        className="text-dense text-destructive"
                         accessibilityRole="alert"
                     >
                         {error}
@@ -194,13 +194,13 @@ function OfficeTaskRow({
                 </Text>
 
                 {task.note && (
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {task.note}
                     </Text>
                 )}
 
                 {meta && (
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {meta}
                     </Text>
                 )}
@@ -213,7 +213,7 @@ function OfficeTaskRow({
                             {`Termin minął: ${formatDate(task.dueOn)}`}
                         </Badge>
                     ) : (
-                        <Text className="text-xs text-muted-foreground">
+                        <Text className="text-caption text-muted-foreground">
                             {`Termin: ${formatDate(task.dueOn)}`}
                         </Text>
                     )

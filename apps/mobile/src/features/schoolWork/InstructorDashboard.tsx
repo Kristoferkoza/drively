@@ -16,7 +16,7 @@ import { type DashboardLesson, type SchoolDashboard } from './dashboardApi';
 export function InstructorDashboard({ data }: { data: SchoolDashboard }) {
     return (
         <View className="gap-4">
-            <Heading className="text-lg">Twój grafik</Heading>
+            <Heading className="text-section">Twój grafik</Heading>
 
             <LessonGroup
                 title="Dzisiejsze jazdy"
@@ -69,7 +69,9 @@ function LessonGroup({
         ));
     } else if (emptyText) {
         body = (
-            <Text className="text-sm text-muted-foreground">{emptyText}</Text>
+            <Text className="text-dense text-muted-foreground">
+                {emptyText}
+            </Text>
         );
     }
 
@@ -77,7 +79,7 @@ function LessonGroup({
         <View className="gap-2">
             <Text
                 weight="bold"
-                className="text-sm uppercase text-muted-foreground"
+                className="text-dense uppercase text-muted-foreground"
             >
                 {title}
             </Text>
@@ -110,19 +112,21 @@ function LessonRow({
             <Card className="flex-row items-center gap-3">
                 <View className="items-center">
                     {showDate && (
-                        <Text className="text-xs text-muted-foreground">
+                        <Text className="text-caption text-muted-foreground">
                             {formatDate(lesson.date)}
                         </Text>
                     )}
-                    <Text weight="bold" className="text-sm">
+                    <Text weight="bold" className="text-dense">
                         {start}
                     </Text>
-                    <Text className="text-xs text-muted-foreground">{end}</Text>
+                    <Text className="text-caption text-muted-foreground">
+                        {end}
+                    </Text>
                 </View>
 
                 <View className="flex-1 gap-0.5">
                     <Text weight="bold">{lesson.studentName}</Text>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {`kat. ${lesson.category} · ${lesson.topicLabel}`}
                     </Text>
                 </View>

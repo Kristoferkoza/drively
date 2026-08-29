@@ -118,12 +118,12 @@ export default function ExamScreen() {
             return (
                 <>
                     {exam.error && (
-                        <Text className="text-sm text-destructive">
+                        <Text className="text-dense text-destructive">
                             {exam.error}
                         </Text>
                     )}
                     {offline && (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Wynik policzony na telefonie. Do historii egzaminów
                             trafi przeliczenie serwera, gdy wróci połączenie.
                         </Text>
@@ -156,23 +156,23 @@ export default function ExamScreen() {
         return (
             <View className="gap-4">
                 <Card className="gap-2">
-                    <Heading className="text-xl">Egzamin próbny</Heading>
-                    <Text className="text-sm text-muted-foreground">
+                    <Heading className="text-title">Egzamin próbny</Heading>
+                    <Text className="text-dense text-muted-foreground">
                         32 pytania · 25 minut · próg zaliczenia 68/74 pkt.
                         Pytania mają limit czasu; brak odpowiedzi liczy się jako
                         błędna.
                     </Text>
                     {offline ? (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Bez internetu: pytania z pobranej bazy, wynik
                             policzony na telefonie.
                         </Text>
                     ) : hasAccess ? (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Masz nielimitowany dostęp do egzaminów.
                         </Text>
                     ) : (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Darmowy limit na dziś: {Math.min(remainingToday, 1)}
                             /1.
                         </Text>
@@ -180,7 +180,7 @@ export default function ExamScreen() {
                 </Card>
 
                 {exam.error && (
-                    <Text className="text-sm text-destructive">
+                    <Text className="text-dense text-destructive">
                         {exam.error}
                     </Text>
                 )}

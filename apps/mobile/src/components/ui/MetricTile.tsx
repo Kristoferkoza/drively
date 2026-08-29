@@ -36,13 +36,13 @@ export function MetricTile({
             <View className="gap-1">
                 <Label>{label}</Label>
                 <Heading
-                    className="text-2xl"
+                    className="text-display"
                     style={{ fontVariant: ['tabular-nums'] }}
                 >
                     {value}
                 </Heading>
                 {helper && (
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {helper}
                     </Text>
                 )}

@@ -1,0 +1,92 @@
+import { type ReactNode } from 'react';
+import { View } from 'react-native';
+
+import { Heading, Text } from './Text';
+
+/**
+ * The "Tablica" header (DESIGN.md §5): the blue plate with a white letter that
+ * a training car carries on its roof. It names the object of the screen and,
+ * beside it, the one number that actually matters here.
+ *
+ * The premise is that every screen has an object, even the ones that look like
+ * they do not: on the learner's feed it is the course, not a person, so the
+ * plate carries the licence category and the hours driven so far.
+ *
+ * The gradient uses RN 0.81's `experimental_backgroundImage` rather than a
+ * native module. Verified on a device. If an SDK bump renames the prefix, this
+ * is the single place to change.
+ */
+export function ScreenHeader({
+    plate,
+    eyebrow,
+    title,
+    stats = [],
+    children,
+}: {
+    plate: string;
+    eyebrow?: string;
+    title: string;
+    stats?: { label: string; value: string }[];
+    /** Anything the screen needs on the plate itself, such as a progress bar. */
+    children?: ReactNode;
+}) {
+    return (
+        <View
+            className="gap-4 px-5 pb-6 pt-6"
+            style={{
+                experimental_backgroundImage:
+                    'linear-gradient(160deg, #0E6CCA 0%, #23497F 100%)',
+            }}
+        >
+            <View className="flex-row items-center gap-3">
+                <View
+                    testID="screen-header-plate"
+                    // Decoration: the title beside it already names the object,
+                    // so a screen reader announcing a lone letter adds noise.
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    className="h-11 w-11 items-center justify-center rounded-sm bg-primary-foreground"
+                >
+                    <Heading className="text-title text-primary">
+                        {plate}
+                    </Heading>
+                </View>
+
+                <View className="flex-1">
+                    {eyebrow && (
+                        <Text className="text-caption text-primary-foreground opacity-80">
+                            {eyebrow}
+                        </Text>
+                    )}
+                    <Heading className="text-title text-primary-foreground">
+                        {title}
+                    </Heading>
+                </View>
+            </View>
+
+            {stats.length > 0 && (
+                <View
+                    testID="screen-header-stats"
+                    className="flex-row flex-wrap gap-x-6 gap-y-3 border-t border-primary-foreground/25 pt-4"
+                >
+                    {stats.map((stat) => (
+                        <View key={stat.label} className="shrink gap-0.5">
+                            <Text className="text-label uppercase text-primary-foreground opacity-70">
+                                {stat.label}
+                            </Text>
+                            <Text
+                                weight="bold"
+                                className="text-dense text-primary-foreground"
+                                style={{ fontVariant: ['tabular-nums'] }}
+                            >
+                                {stat.value}
+                            </Text>
+                        </View>
+                    ))}
+                </View>
+            )}
+
+            {children}
+        </View>
+    );
+}

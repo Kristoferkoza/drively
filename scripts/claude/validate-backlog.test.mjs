@@ -173,7 +173,11 @@ check("treats an escaped pipe as cell content, not a column break", result.error
 
 // A section holding tasks but missing from EXECUTION_ORDER would sort last
 // without anyone deciding that, so it is an error rather than a default.
-result = run(section("24. Faza 15, nowa", row({ stan: "⬜", slice: "0/3" })));
+//
+// The phase number here has to be one no real section uses. It was 15 until the
+// mobile design system redesign took that number, at which point this test
+// quietly began asserting the opposite of what it means.
+result = run(section("27. Faza 99, nowa", row({ stan: "⬜", slice: "0/3" })));
 check("rejects a section with no place in the executive order", hasError(result, "EXECUTION_ORDER"), JSON.stringify(result.errors));
 
 // --- selectNext -------------------------------------------------------------

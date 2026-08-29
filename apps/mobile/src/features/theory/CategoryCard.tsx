@@ -42,12 +42,12 @@ export function CategoryCard({
                 <Text weight="bold" className="flex-1">
                     {category.name}
                 </Text>
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-caption text-muted-foreground">
                     {category.completedQuestions}/{category.totalQuestions}
                 </Text>
                 <ChevronRight size={18} color={colors['muted-foreground']} />
             </View>
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 {category.description}
             </Text>
             <ProgressBar

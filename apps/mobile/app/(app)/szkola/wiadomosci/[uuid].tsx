@@ -117,7 +117,7 @@ export default function SchoolConversationScreen() {
                             </Button>
                             {send.isError && (
                                 <Text
-                                    className="text-sm text-destructive"
+                                    className="text-dense text-destructive"
                                     accessibilityRole="alert"
                                 >
                                     Nie udało się wysłać wiadomości. Spróbuj
@@ -150,8 +150,8 @@ function MessageBubble({
                 isStaff ? 'self-end bg-muted' : 'self-start',
             )}
         >
-            <Text className="text-sm">{message.body}</Text>
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-dense">{message.body}</Text>
+            <Text className="text-caption text-muted-foreground">
                 {`${message.senderName} · ${formatDateTime(message.createdAt)}`}
             </Text>
             {!isStaff && schoolUuid && (

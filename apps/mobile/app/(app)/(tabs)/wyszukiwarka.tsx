@@ -113,7 +113,7 @@ export default function SearchScreen() {
                     />
                 ) : (
                     <>
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             {`Szkoły z kategorią ${category}: ${totalCount}`}
                         </Text>
                         <FlatList
@@ -156,7 +156,7 @@ function SearchResultCard({ school }: { school: SearchResult }) {
                                 size={14}
                                 color={colors['muted-foreground']}
                             />
-                            <Text className="text-sm text-muted-foreground">
+                            <Text className="text-dense text-muted-foreground">
                                 {summary.location}
                             </Text>
                         </View>
@@ -172,12 +172,12 @@ function SearchResultCard({ school }: { school: SearchResult }) {
                     {summary.rating && (
                         <View className="flex-row items-center gap-1">
                             <Star size={14} color={colors.primary} />
-                            <Text className="text-sm">{summary.rating}</Text>
+                            <Text className="text-dense">{summary.rating}</Text>
                         </View>
                     )}
                 </View>
 
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {summary.availability}
                 </Text>
             </Card>

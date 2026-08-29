@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
@@ -8,6 +8,7 @@ import { FileCheck2 } from 'lucide-react-native';
 import {
     Chip,
     EmptyState,
+    HScroll,
     ListTruncationNotice,
     QueryState,
     Screen,
@@ -60,11 +61,7 @@ export default function OutstandingDocumentationScreen() {
                 access={access}
                 deniedDescription="Nie masz uprawnień do dokumentacji jazd."
             >
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerClassName="gap-2"
-                >
+                <HScroll contentClassName="gap-2">
                     {FILTERS.map((filter) => (
                         <Chip
                             key={filter.label}
@@ -73,7 +70,7 @@ export default function OutstandingDocumentationScreen() {
                             onPress={() => setDueLevel(filter.value)}
                         />
                     ))}
-                </ScrollView>
+                </HScroll>
 
                 <QueryState
                     isLoading={outstanding.isLoading}

@@ -58,7 +58,7 @@ export function ReportButton({ onReport }: ReportButtonProps) {
             className="flex-row items-center gap-1 self-start p-1"
         >
             <Flag size={14} color={colors['muted-foreground']} />
-            <Text className="text-xs text-muted-foreground">Zgłoś</Text>
+            <Text className="text-caption text-muted-foreground">Zgłoś</Text>
         </Pressable>
     );
 }

@@ -28,7 +28,7 @@ export function SlotDaySection({
         <View className="gap-2">
             <Text
                 weight="bold"
-                className="text-sm uppercase text-muted-foreground"
+                className="text-dense uppercase text-muted-foreground"
             >
                 {formatDayHeader(day.date)}
             </Text>
@@ -43,7 +43,7 @@ export function SlotDaySection({
                         onPress={() => onPick(slot)}
                         className="min-h-[44px] justify-center rounded-lg border border-border bg-surface px-4 active:bg-muted"
                     >
-                        <Text weight="bold" className="text-sm">
+                        <Text weight="bold" className="text-dense">
                             {slot.startTime}
                         </Text>
                     </Pressable>

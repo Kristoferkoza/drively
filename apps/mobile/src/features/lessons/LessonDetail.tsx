@@ -35,12 +35,12 @@ export function LessonDetail({
         <View className="gap-4">
             <Card className="gap-2">
                 <Badge variant={badge.variant}>{badge.label}</Badge>
-                <Heading className="text-2xl">
+                <Heading className="text-display">
                     {`${formatLessonTime(lesson.startTime)}–${formatLessonTime(
                         lesson.endTime,
                     )}`}
                 </Heading>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {`${formatDayHeader(lesson.date)} · ${formatPracticeUnits(
                         lesson.practiceUnits,
                     )}`}
@@ -57,7 +57,7 @@ export function LessonDetail({
                 <DetailRow label="Pojazd" value={lesson.vehicleName} />
                 <DetailRow label="Miejsce zbiórki" value={meetingPoint} />
                 {lesson.startLocationNote && (
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {lesson.startLocationNote}
                     </Text>
                 )}
@@ -83,12 +83,12 @@ export function LessonDetail({
                 <Card className="gap-1">
                     <Text weight="bold">{outcome.title}</Text>
                     {outcome.byLine && (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             {outcome.byLine}
                         </Text>
                     )}
                     {outcome.note && (
-                        <Text className="text-sm">{outcome.note}</Text>
+                        <Text className="text-dense">{outcome.note}</Text>
                     )}
                 </Card>
             )}

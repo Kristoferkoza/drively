@@ -71,7 +71,7 @@ export default function SchoolStaffScreen() {
                         ListHeaderComponent={
                             pendingCount > 0 ? (
                                 <Card className="mb-3 bg-muted">
-                                    <Text className="text-sm">
+                                    <Text className="text-dense">
                                         {`Oczekujące prośby o dołączenie: ${pendingCount}`}
                                     </Text>
                                 </Card>

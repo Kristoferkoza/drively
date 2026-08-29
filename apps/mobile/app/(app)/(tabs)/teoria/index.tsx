@@ -256,7 +256,7 @@ export default function TheoryHubScreen() {
                                             })
                                         }
                                     >
-                                        <Text className="text-sm text-primary">
+                                        <Text className="text-dense text-primary">
                                             Zobacz wszystkie
                                         </Text>
                                         <ChevronRight
@@ -268,7 +268,7 @@ export default function TheoryHubScreen() {
                             </View>
 
                             {attempts.length === 0 ? (
-                                <Text className="text-sm text-muted-foreground">
+                                <Text className="text-dense text-muted-foreground">
                                     Nie masz jeszcze żadnych egzaminów próbnych.
                                 </Text>
                             ) : (

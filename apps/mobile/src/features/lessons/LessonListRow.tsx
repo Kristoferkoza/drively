@@ -32,20 +32,20 @@ export function LessonListRow({ lesson }: { lesson: SchoolLessonRow }) {
         >
             <Card className="flex-row items-center gap-3">
                 <View className="items-center">
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {formatDate(lesson.date)}
                     </Text>
-                    <Text weight="bold" className="text-sm">
+                    <Text weight="bold" className="text-dense">
                         {formatLessonTime(lesson.startTime)}
                     </Text>
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {formatLessonTime(lesson.endTime)}
                     </Text>
                 </View>
 
                 <View className="flex-1 gap-1">
                     <Text weight="bold">{lesson.studentName}</Text>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {`kat. ${lesson.category} · ${lesson.topicLabel}`}
                     </Text>
                     <Badge variant={badge.variant}>{badge.label}</Badge>

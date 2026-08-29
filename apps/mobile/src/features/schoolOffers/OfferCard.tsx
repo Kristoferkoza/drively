@@ -25,7 +25,7 @@ export function OfferCard({ offer }: { offer: SchoolOffer }) {
                     <Text weight="bold">
                         {offer.name || offer.categoryName}
                     </Text>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {`${offer.categoryName} · ${offer.theoryHours} h teorii · ${offer.practiceHours} h jazd`}
                     </Text>
                 </View>
@@ -35,10 +35,10 @@ export function OfferCard({ offer }: { offer: SchoolOffer }) {
             </View>
 
             <View className="gap-1">
-                <Text weight="bold" className="text-lg">
+                <Text weight="bold" className="text-section">
                     {formatPlnAmount(offer.basePrice, 'PLN')}
                 </Text>
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-caption text-muted-foreground">
                     {[
                         offer.priceSourceLabel || 'Źródło ceny nieokreślone',
                         offer.installmentsAvailable ? 'raty' : null,
@@ -55,7 +55,7 @@ export function OfferCard({ offer }: { offer: SchoolOffer }) {
                 <View className="gap-1">
                     <Badge variant="success">Porównywalna</Badge>
                     {offer.verifiedAt && (
-                        <Text className="text-xs text-muted-foreground">
+                        <Text className="text-caption text-muted-foreground">
                             {`Zweryfikowana ${formatDate(offer.verifiedAt)}${
                                 offer.verifiedByName
                                     ? ` przez ${offer.verifiedByName}`
@@ -66,8 +66,8 @@ export function OfferCard({ offer }: { offer: SchoolOffer }) {
                 </View>
             ) : (
                 <View className="gap-1 border-l-4 border-warning pl-3">
-                    <Text className="text-sm">Nie trafia do porównania</Text>
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-dense">Nie trafia do porównania</Text>
+                    <Text className="text-caption text-muted-foreground">
                         {`Brakuje: ${missing.join(', ')}.`}
                     </Text>
                 </View>

@@ -58,11 +58,11 @@ export function LayerRow({
             </View>
             <View className="flex-1 gap-0.5">
                 <Text weight="bold">{title}</Text>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {questions} dostępnych bez internetu
                 </Text>
             </View>
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 {formatBytes(bytes)}
             </Text>
         </Pressable>

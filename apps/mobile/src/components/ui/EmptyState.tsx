@@ -35,9 +35,9 @@ export function EmptyState({
             {/* The theme's sign tile instead of a grey square (L26-DS-04). */}
             <SignTile icon={Icon} variant="soft" size="lg" />
             <View className="items-center gap-2">
-                <Heading className="text-center text-xl">{title}</Heading>
+                <Heading className="text-center text-title">{title}</Heading>
                 {description && (
-                    <Text className="max-w-xs text-center text-sm text-muted-foreground">
+                    <Text className="max-w-xs text-center text-dense text-muted-foreground">
                         {description}
                     </Text>
                 )}

@@ -91,7 +91,7 @@ export default function SchoolThreadsScreen() {
 function Section({ title, threads }: { title: string; threads: ChatThread[] }) {
     return (
         <View className="gap-3">
-            <Heading className="text-lg">{title}</Heading>
+            <Heading className="text-section">{title}</Heading>
             {threads.map((thread) => (
                 <ThreadRow key={thread.enrollmentUuid} thread={thread} />
             ))}
@@ -121,11 +121,11 @@ function ThreadRow({ thread }: { thread: ChatThread }) {
                     )}
                 </View>
 
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {previewLine(thread)}
                 </Text>
 
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-caption text-muted-foreground">
                     {`kat. ${thread.category} · ${formatDateTime(
                         thread.lastMessageAt,
                     )}`}

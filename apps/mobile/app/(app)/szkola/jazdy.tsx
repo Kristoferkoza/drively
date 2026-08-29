@@ -120,7 +120,7 @@ function TotalCount({ shown, total }: { shown: number; total: number }) {
     if (shown === 0 || shown === total) return null;
 
     return (
-        <Text className="pb-3 text-sm text-muted-foreground">
+        <Text className="pb-3 text-dense text-muted-foreground">
             {`Pokazano ${shown} z ${total}. Rozlicz najstarsze, żeby zobaczyć resztę.`}
         </Text>
     );

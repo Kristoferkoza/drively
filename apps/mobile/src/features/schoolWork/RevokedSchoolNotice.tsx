@@ -26,7 +26,7 @@ export function RevokedSchoolNotice() {
                     <Text weight="bold">
                         Nie masz już dostępu do szkoły {revokedSchool.name}
                     </Text>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {activeSchool
                             ? `Twój dostęp został cofnięty lub zawieszony. Pracujesz teraz w szkole ${activeSchool.schoolName}.`
                             : 'Twój dostęp został cofnięty lub zawieszony.'}

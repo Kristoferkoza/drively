@@ -62,7 +62,7 @@ export default function LoginScreen() {
                 <View className="flex-1 justify-center gap-8 px-6">
                     <View className="gap-3">
                         <SignTile icon={Car} variant="solid" size="lg" />
-                        <Heading className="text-3xl">Drively</Heading>
+                        <Heading className="text-display">Drively</Heading>
                         <Text className="text-muted-foreground">
                             Zaloguj się do swojego konta
                         </Text>
@@ -94,7 +94,7 @@ export default function LoginScreen() {
 
                         {formError && (
                             <Text
-                                className="text-sm text-destructive"
+                                className="text-dense text-destructive"
                                 accessibilityRole="alert"
                             >
                                 {formError}
@@ -115,7 +115,7 @@ export default function LoginScreen() {
                         )}
 
                         {resent && (
-                            <Text className="text-sm text-muted-foreground">
+                            <Text className="text-dense text-muted-foreground">
                                 Jeśli ten adres wymaga potwierdzenia, wiadomość
                                 jest już w drodze.
                             </Text>

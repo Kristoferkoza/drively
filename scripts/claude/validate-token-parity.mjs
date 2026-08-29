@@ -150,6 +150,14 @@ const PARITY = [
     dark: "the web dark surface is about 33/255 darker than mobile; dark was tuned independently" },
   { web: "card", mobile: "card", light: "match",
     dark: "the web dark card equals surface (darker), mobile keeps its own; dark was tuned independently" },
+  // Mobile-only. Elevation needs two mechanisms, not one: in light a shadow
+  // reads as depth, in dark it is invisible against a near-black background, so
+  // the raised surface lightens instead. Light therefore equals card (the lift
+  // is carried by the shadow), and dark is a genuinely lighter navy. Web has no
+  // counterpart because a page does not switch mechanism between themes.
+  { web: "card", mobile: "surface-raised",
+    light: "mobile lifts with a shadow in light, so its raised surface equals card; web has no such token",
+    dark: "mobile lifts with a lighter surface in dark because a shadow carries no hierarchy there; web has no such token" },
   { web: "muted", mobile: "muted", light: "match",
     dark: "the web dark muted is about 40/255 darker than mobile; dark was tuned independently" },
   { web: "muted-foreground", mobile: "muted-foreground", light: "match",

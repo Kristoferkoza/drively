@@ -37,13 +37,13 @@ export function PostCard({
                     <Text weight="bold">{post.title}</Text>
 
                     {post.excerpt && (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             {post.excerpt}
                         </Text>
                     )}
 
                     {meta && (
-                        <Text className="text-xs text-muted-foreground">
+                        <Text className="text-caption text-muted-foreground">
                             {meta}
                         </Text>
                     )}

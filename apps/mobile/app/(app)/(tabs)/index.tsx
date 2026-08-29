@@ -8,15 +8,16 @@ import { BookOpen, GraduationCap } from 'lucide-react-native';
 import {
     Button,
     EmptyState,
-    Heading,
+    Label,
     QueryState,
     Screen,
+    ScreenHeader,
     Text,
 } from '@/components/ui';
 import { fetchMe, type User } from '@/features/account/api';
 import { fetchMyCourses } from '@/features/courses/api';
 import { fetchCourseReadiness } from '@/features/courses/readiness';
-import { FeedTaskCard } from '@/features/feed/FeedTaskCard';
+import { FeedTaskRow } from '@/features/feed/FeedTaskRow';
 import { buildFeedTasks, primaryCourse } from '@/features/feed/tasks';
 import {
     fetchLicenseCategories,
@@ -32,6 +33,11 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
  * doing; nobody opens an app to read a scoreboard about their own driving
  * course. The feed answers the question they actually have, in the order the
  * answers expire.
+ *
+ * The course is the object of this screen, which is why it goes on the plate:
+ * a feed looks like it has no subject until you notice that everything on it
+ * belongs to one course, and that the only number worth putting beside the
+ * greeting is how far along that course is.
  */
 export default function HomeScreen() {
     const meQuery = useQuery({ queryKey: ['me'], queryFn: fetchMe });
@@ -74,74 +80,88 @@ export default function HomeScreen() {
         [course, summaryQuery.data, readinessQuery.data],
     );
 
+    const name = welcomeName(meQuery.data);
+
     return (
-        <Screen scroll edges={['top']} className="gap-6 p-6">
-            <View className="gap-1">
-                <Heading>Cześć, {welcomeName(meQuery.data)}</Heading>
-                {course && (
-                    <Text className="text-muted-foreground">
-                        Kurs kategorii {course.category} · {course.school.name}
-                    </Text>
+        <Screen
+            scroll
+            edges={['top']}
+            className="pb-6"
+            onRefresh={coursesQuery.refetch}
+        >
+            <ScreenHeader
+                // Without a course there is no category to show, so the plate
+                // falls back to the trade's own letter rather than an empty box.
+                plate={course?.category ?? 'L'}
+                eyebrow={course?.school.name}
+                title={`Cześć, ${name}`}
+            >
+                {course && <PracticeProgress course={course} />}
+            </ScreenHeader>
+
+            <Label className="px-5 pb-2 pt-5">Co teraz</Label>
+
+            {/* The theory summary only enriches a line of copy, so its loading
+                state must not hold the feed hostage. */}
+            <QueryState
+                isLoading={coursesQuery.isLoading}
+                isError={!!coursesQuery.error}
+                onRetry={coursesQuery.refetch}
+                errorText="Nie udało się wczytać Twojego kursu."
+            >
+                {tasks.length > 0 ? (
+                    <View className="border-t border-border">
+                        {tasks.map((task) => (
+                            <FeedTaskRow key={task.id} task={task} />
+                        ))}
+                    </View>
+                ) : (
+                    <View className="px-5">
+                        {course ? (
+                            <EmptyState
+                                icon={GraduationCap}
+                                title="Nic nie czeka na Ciebie"
+                                description="Nie ma zaległości ani terminu do potwierdzenia. Zajrzyj do kursu, żeby zaplanować kolejną jazdę."
+                                action={
+                                    <Button
+                                        variant="outline"
+                                        onPress={() =>
+                                            router.push(`/kurs/${course.uuid}`)
+                                        }
+                                    >
+                                        Otwórz kurs
+                                    </Button>
+                                }
+                            />
+                        ) : (
+                            <EmptyState
+                                icon={BookOpen}
+                                title="Nie masz jeszcze kursu"
+                                description="Gdy szkoła zapisze Cię na kurs, zobaczysz tu wszystko, co masz do zrobienia. Do tego czasu możesz uczyć się teorii."
+                                action={
+                                    <Button
+                                        variant="outline"
+                                        onPress={() => router.push('/teoria')}
+                                    >
+                                        Ucz się teorii
+                                    </Button>
+                                }
+                            />
+                        )}
+                    </View>
                 )}
-            </View>
-
-            {course && <PracticeProgress course={course} />}
-
-            <View className="gap-3">
-                <Heading className="text-lg">Co teraz?</Heading>
-
-                {/* The theory summary only enriches a line of copy, so its
-                    loading state must not hold the feed hostage. */}
-                <QueryState
-                    isLoading={coursesQuery.isLoading}
-                    isError={!!coursesQuery.error}
-                    onRetry={coursesQuery.refetch}
-                    errorText="Nie udało się wczytać Twojego kursu."
-                >
-                    {tasks.length > 0 ? (
-                        <View className="gap-3">
-                            {tasks.map((task) => (
-                                <FeedTaskCard key={task.id} task={task} />
-                            ))}
-                        </View>
-                    ) : course ? (
-                        <EmptyState
-                            icon={GraduationCap}
-                            title="Nic nie czeka na Ciebie"
-                            description="Nie ma zaległości ani terminu do potwierdzenia. Zajrzyj do kursu, żeby zaplanować kolejną jazdę."
-                            action={
-                                <Button
-                                    variant="outline"
-                                    onPress={() =>
-                                        router.push(`/kurs/${course.uuid}`)
-                                    }
-                                >
-                                    Otwórz kurs
-                                </Button>
-                            }
-                        />
-                    ) : (
-                        <EmptyState
-                            icon={BookOpen}
-                            title="Nie masz jeszcze kursu"
-                            description="Gdy szkoła zapisze Cię na kurs, zobaczysz tu wszystko, co masz do zrobienia. Do tego czasu możesz uczyć się teorii."
-                            action={
-                                <Button
-                                    variant="outline"
-                                    onPress={() => router.push('/teoria')}
-                                >
-                                    Ucz się teorii
-                                </Button>
-                            }
-                        />
-                    )}
-                </QueryState>
-            </View>
+            </QueryState>
         </Screen>
     );
 }
 
-/** One honest number: how much of the practical course is behind you. */
+/**
+ * One honest number: how much of the practical course is behind you.
+ *
+ * It sits on the plate rather than under it, because it belongs to the course
+ * the plate names. The percentage is spelled out next to the hours: a bar on
+ * its own is a shape, and the hours are what the learner is actually counting.
+ */
 function PracticeProgress({
     course,
 }: {
@@ -149,24 +169,36 @@ function PracticeProgress({
 }) {
     const { done, required } = course.progress.practice;
     const ratio = required > 0 ? Math.min(done / required, 1) : 0;
+    const percent = Math.round(ratio * 100);
 
     return (
-        <View className="gap-2">
-            <View
-                className="h-2 overflow-hidden rounded-sm bg-muted"
-                accessibilityRole="progressbar"
-                accessibilityLabel={`Postęp jazd: ${done} z ${required} godzin`}
-            >
-                <View
-                    className="h-full rounded-sm bg-primary"
-                    style={{ width: `${Math.round(ratio * 100)}%` }}
-                />
+        <View className="gap-2 border-t border-primary-foreground/25 pt-4">
+            <View className="flex-row items-end justify-between">
+                <Label className="text-primary-foreground opacity-70">
+                    Jazdy
+                </Label>
+                <Text
+                    weight="bold"
+                    className="text-dense text-primary-foreground"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                >
+                    {required > 0
+                        ? `${done} z ${required} godzin jazd · ${percent}%`
+                        : 'Kurs bez wymaganych godzin jazd'}
+                </Text>
             </View>
-            <Text className="text-sm text-muted-foreground">
-                {required > 0
-                    ? `${done} z ${required} godzin jazd`
-                    : 'Kurs bez wymaganych godzin jazd'}
-            </Text>
+            {required > 0 && (
+                <View
+                    className="h-1.5 overflow-hidden rounded-sm bg-primary-foreground/25"
+                    accessibilityRole="progressbar"
+                    accessibilityLabel={`Postęp jazd: ${done} z ${required} godzin`}
+                >
+                    <View
+                        className="h-full bg-primary-foreground"
+                        style={{ width: `${percent}%` }}
+                    />
+                </View>
+            )}
         </View>
     );
 }

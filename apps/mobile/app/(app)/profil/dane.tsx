@@ -144,13 +144,13 @@ export default function PersonalDataScreen() {
                     </Card>
 
                     <View className="gap-2">
-                        <Text weight="bold" className="text-sm">
+                        <Text weight="bold" className="text-dense">
                             E-mail
                         </Text>
                         <Text className="text-muted-foreground">
                             {user?.email ?? '-'}
                         </Text>
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Adresu e-mail nie zmienisz tutaj, jest powiązany z
                             potwierdzeniem konta.
                         </Text>
@@ -158,7 +158,7 @@ export default function PersonalDataScreen() {
 
                     {formError && (
                         <Text
-                            className="text-sm text-destructive"
+                            className="text-dense text-destructive"
                             accessibilityRole="alert"
                         >
                             {formError}

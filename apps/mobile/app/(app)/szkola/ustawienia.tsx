@@ -5,16 +5,15 @@ import { Stack } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
-    Badge,
     Button,
-    Card,
-    DetailRow,
     Field,
-    Heading,
+    Group,
     Input,
     KeyboardAvoiding,
     QueryState,
+    Row,
     Screen,
+    ScreenHeader,
     Text,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
@@ -45,6 +44,10 @@ const EMPTY_EDIT: Required<SchoolSettingsEdit> = {
  *
  * The organisation block is read-only because it is not the school's to set:
  * registry number and verification are facts about it, not preferences.
+ *
+ * The school is the object of this screen, so it goes on the plate with the
+ * three counts that say how big it is. The form sits in a group of its own,
+ * which is what separates "what you may change" from "what is simply true".
  */
 export default function SchoolSettingsScreen() {
     const access = useSchoolAccess('settings:view');
@@ -120,7 +123,7 @@ export default function SchoolSettingsScreen() {
 
     return (
         <KeyboardAvoiding className="flex-1">
-            <Screen scroll edges={['bottom']} className="gap-6 p-6">
+            <Screen scroll edges={['bottom']} className="pb-6">
                 <Stack.Screen options={{ title: 'Ustawienia szkoły' }} />
 
                 <SchoolGate
@@ -134,172 +137,154 @@ export default function SchoolSettingsScreen() {
                         errorText="Nie udało się wczytać ustawień szkoły."
                     >
                         {settings.data && (
-                            <View className="gap-6">
-                                <Card className="gap-1">
-                                    <Text weight="bold">
-                                        {settings.data.data.name}
-                                    </Text>
-                                    <Text className="text-sm text-muted-foreground">
-                                        {[
-                                            settings.data.data.street,
-                                            settings.data.data.postalCode,
-                                            settings.data.data.city,
-                                        ]
-                                            .filter(Boolean)
-                                            .join(', ')}
-                                    </Text>
-                                    <Text className="text-xs text-muted-foreground">
-                                        Nazwy i adresu nie zmienia się z
-                                        telefonu, wpływają na wizytówkę
-                                        publiczną i pozycję na mapie.
-                                    </Text>
-                                </Card>
-
-                                <View className="gap-3">
-                                    <Heading className="text-lg">
-                                        Kontakt
-                                    </Heading>
-
-                                    <Field label="Telefon">
-                                        <Input
-                                            {...field('phone')}
-                                            keyboardType="phone-pad"
-                                        />
-                                    </Field>
-                                    <Field label="E-mail">
-                                        <Input
-                                            {...field('email')}
-                                            keyboardType="email-address"
-                                            autoCapitalize="none"
-                                        />
-                                    </Field>
-                                    <Field label="Strona">
-                                        <Input
-                                            {...field('website')}
-                                            autoCapitalize="none"
-                                        />
-                                    </Field>
-                                    <Field label="Godziny otwarcia">
-                                        <Input
-                                            {...field('openingHours')}
-                                            placeholder="Np. pn-pt 9:00-18:00"
-                                        />
-                                    </Field>
-                                    <Field label="Opis szkoły">
-                                        <Input
-                                            {...field('description')}
-                                            multiline
-                                            className="min-h-[96px] py-3"
-                                            textAlignVertical="top"
-                                        />
-                                    </Field>
-
-                                    {error && (
-                                        <Text
-                                            className="text-sm text-destructive"
-                                            accessibilityRole="alert"
-                                        >
-                                            {error}
-                                        </Text>
-                                    )}
-                                    {saved && (
-                                        <Text
-                                            className="text-sm text-success"
-                                            accessibilityLiveRegion="polite"
-                                        >
-                                            Zapisano.
-                                        </Text>
-                                    )}
-
-                                    {canEdit && (
-                                        <Button
-                                            loading={save.isPending}
-                                            onPress={() => save.mutate()}
-                                        >
-                                            Zapisz kontakt
-                                        </Button>
-                                    )}
-                                </View>
-
-                                <View className="gap-3">
-                                    <Heading className="text-lg">
-                                        Szkoła w liczbach
-                                    </Heading>
-                                    <Card className="gap-2">
-                                        <DetailRow
-                                            label="Kursanci aktywni"
-                                            value={String(
+                            <View>
+                                <ScreenHeader
+                                    plate={settings.data.data.name.charAt(0)}
+                                    eyebrow={[
+                                        settings.data.data.street,
+                                        settings.data.data.postalCode,
+                                        settings.data.data.city,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(', ')}
+                                    title={settings.data.data.name}
+                                    stats={[
+                                        {
+                                            label: 'Kursanci',
+                                            value: String(
                                                 settings.data.organization
                                                     .activeStudentsCount,
-                                            )}
-                                        />
-                                        <DetailRow
-                                            label="Kadra"
-                                            value={String(
+                                            ),
+                                        },
+                                        {
+                                            label: 'Kadra',
+                                            value: String(
                                                 settings.data.organization
                                                     .activeStaffCount,
-                                            )}
-                                        />
-                                        <DetailRow
-                                            label="Pojazdy"
-                                            value={String(
+                                            ),
+                                        },
+                                        {
+                                            label: 'Pojazdy',
+                                            value: String(
                                                 settings.data.organization
                                                     .activeVehiclesCount,
-                                            )}
-                                        />
-                                        <DetailRow
-                                            label="Aktywne oferty"
-                                            value={String(
-                                                settings.data.organization
-                                                    .activeCourseOffersCount,
-                                            )}
-                                        />
-                                    </Card>
-                                </View>
+                                            ),
+                                        },
+                                    ]}
+                                />
 
-                                <View className="gap-3">
-                                    <Heading className="text-lg">
-                                        Rejestr i zasady
-                                    </Heading>
-                                    <Card className="gap-2">
-                                        <Badge
-                                            variant={
-                                                settings.data.organization
-                                                    .isRegistryVerified
-                                                    ? 'success'
-                                                    : 'pending'
-                                            }
-                                        >
-                                            {settings.data.organization
+                                <Group title="Kontakt">
+                                    {/* The fields bring their own padding: a
+                                        Group is a container for rows, and a form
+                                        row is taller than a label/value pair. */}
+                                    <View className="gap-4 p-5">
+                                        <Field label="Telefon">
+                                            <Input
+                                                {...field('phone')}
+                                                keyboardType="phone-pad"
+                                            />
+                                        </Field>
+                                        <Field label="E-mail">
+                                            <Input
+                                                {...field('email')}
+                                                keyboardType="email-address"
+                                                autoCapitalize="none"
+                                            />
+                                        </Field>
+                                        <Field label="Strona">
+                                            <Input
+                                                {...field('website')}
+                                                autoCapitalize="none"
+                                            />
+                                        </Field>
+                                        <Field label="Godziny otwarcia">
+                                            <Input
+                                                {...field('openingHours')}
+                                                placeholder="Np. pn-pt 9:00-18:00"
+                                            />
+                                        </Field>
+                                        <Field label="Opis szkoły">
+                                            <Input
+                                                {...field('description')}
+                                                multiline
+                                                className="min-h-[96px] py-3"
+                                                textAlignVertical="top"
+                                            />
+                                        </Field>
+
+                                        {error && (
+                                            <Text
+                                                className="text-caption text-destructive"
+                                                accessibilityRole="alert"
+                                            >
+                                                {error}
+                                            </Text>
+                                        )}
+                                        {saved && (
+                                            <Text
+                                                className="text-caption text-success"
+                                                accessibilityLiveRegion="polite"
+                                            >
+                                                Zapisano.
+                                            </Text>
+                                        )}
+
+                                        {canEdit && (
+                                            <Button
+                                                loading={save.isPending}
+                                                haptic="confirm"
+                                                onPress={() => save.mutate()}
+                                            >
+                                                Zapisz kontakt
+                                            </Button>
+                                        )}
+                                    </View>
+                                </Group>
+
+                                <Group title="Rejestr i zasady">
+                                    <Row
+                                        label="Wpis w rejestrze"
+                                        value={
+                                            settings.data.organization
                                                 .isRegistryVerified
-                                                ? 'Wpis w rejestrze potwierdzony'
-                                                : 'Wpis w rejestrze niepotwierdzony'}
-                                        </Badge>
-                                        <DetailRow
-                                            label="Numer w rejestrze"
-                                            value={
-                                                settings.data.organization
-                                                    .registryNumber || 'Brak'
-                                            }
-                                        />
-                                        <DetailRow
-                                            label="Organ rejestrowy"
-                                            value={
-                                                settings.data.organization
-                                                    .registryAuthority || 'Brak'
-                                            }
-                                        />
-                                        <DetailRow
-                                            label="Odwołanie jazdy"
-                                            value={`${settings.data.preferences.cancellationPolicyHours} h przed`}
-                                        />
-                                        <Text className="text-xs text-muted-foreground">
-                                            Rejestru i zasad odwołań nie zmienia
-                                            się z telefonu, zasada odwołań
-                                            dotyczy wszystkich umówionych jazd.
-                                        </Text>
-                                    </Card>
-                                </View>
+                                                ? 'Potwierdzony'
+                                                : 'Niepotwierdzony'
+                                        }
+                                    />
+                                    <Row
+                                        label="Numer w rejestrze"
+                                        value={
+                                            settings.data.organization
+                                                .registryNumber || 'brak'
+                                        }
+                                    />
+                                    <Row
+                                        label="Organ rejestrowy"
+                                        value={
+                                            settings.data.organization
+                                                .registryAuthority || 'brak'
+                                        }
+                                    />
+                                    <Row
+                                        label="Aktywne oferty"
+                                        value={String(
+                                            settings.data.organization
+                                                .activeCourseOffersCount,
+                                        )}
+                                    />
+                                    <Row
+                                        label="Odwołanie jazdy"
+                                        value={`${settings.data.preferences.cancellationPolicyHours} h przed`}
+                                        last
+                                    />
+                                </Group>
+
+                                <Text className="px-5 pt-3 text-caption text-muted-foreground">
+                                    Nazwy, adresu, rejestru ani zasad odwołań
+                                    nie zmienia się z telefonu. Wpływają na
+                                    wizytówkę publiczną, pozycję na mapie i
+                                    wszystkie umówione jazdy.
+                                </Text>
                             </View>
                         )}
                     </QueryState>

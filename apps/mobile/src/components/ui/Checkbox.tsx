@@ -54,7 +54,7 @@ export function Checkbox({
                         />
                     )}
                 </View>
-                <Text className="flex-1 text-sm">{label}</Text>
+                <Text className="flex-1 text-dense">{label}</Text>
             </Pressable>
 
             {document && (
@@ -64,7 +64,7 @@ export function Checkbox({
                     accessibilityLabel={`${document.label}, otwiera się w przeglądarce`}
                     className="min-h-[44px] flex-row items-center gap-2 pl-9"
                 >
-                    <Text className="text-sm font-bold text-primary underline">
+                    <Text className="text-dense font-bold text-primary underline">
                         {document.label}
                     </Text>
                     <ExternalLink size={14} aria-hidden />
@@ -73,7 +73,7 @@ export function Checkbox({
 
             {error && (
                 <Text
-                    className="text-sm text-destructive"
+                    className="text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}

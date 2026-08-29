@@ -109,7 +109,7 @@ export default function PreferencesScreen() {
                     <View className="gap-6">
                         {saveError && (
                             <Text
-                                className="text-sm text-destructive"
+                                className="text-dense text-destructive"
                                 accessibilityRole="alert"
                             >
                                 {saveError}
@@ -154,7 +154,7 @@ export default function PreferencesScreen() {
                             </Card>
                         </View>
 
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Powiadomienia o zmianach w umówionej jeździe
                             docierają zawsze, od nich zależy, czy stawisz się na
                             miejscu.
@@ -183,7 +183,7 @@ function ToggleRow({
         <View className="flex-row items-center gap-3">
             <View className="flex-1 gap-0.5">
                 <Text>{label}</Text>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {description}
                 </Text>
             </View>

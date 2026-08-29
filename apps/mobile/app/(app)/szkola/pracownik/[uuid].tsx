@@ -3,14 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 
-import {
-    Badge,
-    Card,
-    Heading,
-    QueryState,
-    Screen,
-    Text,
-} from '@/components/ui';
+import { Group, QueryState, Row, Screen, ScreenHeader } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { StaffAccessPanel } from '@/features/staff/StaffAccessPanel';
@@ -30,6 +23,12 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
  * Their students, lessons and availability arrive in the same payload and are
  * deliberately not shown - each already has its own screen, and a profile that
  * repeats them is a second place to keep in sync.
+ *
+ * Presentation follows the mobile grammar: the person goes on the "Tablica"
+ * header together with the facts that decide whether they may work at all, and
+ * everything else is row groups. The previous version made every section a card
+ * of equal weight, which fit four facts on a 2400px screen and gave the person's
+ * name no more prominence than a one-sentence note about branches.
  */
 export default function StaffMemberScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
@@ -57,12 +56,8 @@ export default function StaffMemberScreen() {
     const today = new Date();
 
     return (
-        <Screen scroll edges={['bottom']} className="gap-6 p-6">
-            <Stack.Screen
-                options={{
-                    title: fullName || 'Pracownik',
-                }}
-            />
+        <Screen scroll edges={['bottom']} className="pb-6">
+            <Stack.Screen options={{ title: fullName || 'Pracownik' }} />
 
             <SchoolGate
                 access={access}
@@ -77,82 +72,80 @@ export default function StaffMemberScreen() {
                     errorText="Nie udało się wczytać pracownika."
                 >
                     {data && (
-                        <View className="gap-6">
-                            <Card className="gap-2">
-                                <View className="flex-row items-start gap-2">
-                                    <Text weight="bold" className="flex-1">
-                                        {fullName || data.email}
-                                    </Text>
-                                    <Badge
-                                        variant={
+                        <View>
+                            <ScreenHeader
+                                plate="L"
+                                eyebrow={`Kadra · ${DATA_SCOPE_LABELS[data.dataScope]}`}
+                                title={fullName || data.email}
+                                stats={[
+                                    {
+                                        label: 'Status',
+                                        value:
                                             data.status === 'ACTIVE'
-                                                ? 'success'
-                                                : 'secondary'
-                                        }
-                                    >
-                                        {data.status === 'ACTIVE'
-                                            ? 'Aktywny'
-                                            : 'Nieaktywny'}
-                                    </Badge>
-                                </View>
-                                <Text className="text-sm text-muted-foreground">
-                                    {DATA_SCOPE_LABELS[data.dataScope]}
-                                </Text>
-                                <Text className="text-sm">{data.email}</Text>
-                                {data.phoneNumber && (
-                                    <Text className="text-sm">
-                                        {data.phoneNumber}
-                                    </Text>
-                                )}
-                                <Text className="text-xs text-muted-foreground">
-                                    {`W szkole od ${formatDate(data.joinDate)}`}
-                                </Text>
-                            </Card>
-
-                            <View className="gap-3">
-                                <Heading className="text-lg">
-                                    Uprawnienia do nauki jazdy
-                                </Heading>
-                                <Card className="gap-1">
-                                    <Text className="text-sm text-muted-foreground">
-                                        {data.categories.length > 0
-                                            ? `Kategorie: ${data.categories.join(', ')}`
-                                            : 'Bez przypisanych kategorii'}
-                                    </Text>
-                                    <ValidityLine
-                                        label="Badanie lekarskie"
-                                        iso={data.medicalExamValidUntil}
-                                        today={today}
-                                    />
-                                    <ValidityLine
-                                        label="Badanie psychologiczne"
-                                        iso={data.psychologicalExamValidUntil}
-                                        today={today}
-                                    />
-                                    <ValidityLine
-                                        label="Legitymacja instruktora"
-                                        iso={data.instructorLicenceValidUntil}
-                                        today={today}
-                                    />
-                                </Card>
-                            </View>
-
-                            <View className="gap-3">
-                                <Heading className="text-lg">Oddziały</Heading>
-                                <Card>
-                                    <Text className="text-sm text-muted-foreground">
-                                        {data.dataScope === 'branches'
-                                            ? `Przypisane oddziały: ${data.branchUuids.length}`
-                                            : 'Zakres danych nie ogranicza tej osoby do oddziałów.'}
-                                    </Text>
-                                </Card>
-                            </View>
-
-                            <StaffAccessPanel
-                                member={data}
-                                canManage={manage.allowed}
-                                isSelf={me.data?.uuid === data.uuid}
+                                                ? 'Aktywny'
+                                                : 'Nieaktywny',
+                                    },
+                                    {
+                                        label: 'Kategorie',
+                                        value:
+                                            data.categories.length > 0
+                                                ? data.categories.join(' ')
+                                                : 'brak',
+                                    },
+                                    {
+                                        label: 'W szkole od',
+                                        value: formatDate(data.joinDate),
+                                    },
+                                ]}
                             />
+
+                            <Group title="Uprawnienia do nauki jazdy">
+                                <ValidityRow
+                                    label="Badanie lekarskie"
+                                    iso={data.medicalExamValidUntil}
+                                    today={today}
+                                />
+                                <ValidityRow
+                                    label="Badanie psychologiczne"
+                                    iso={data.psychologicalExamValidUntil}
+                                    today={today}
+                                />
+                                <ValidityRow
+                                    label="Legitymacja instruktora"
+                                    iso={data.instructorLicenceValidUntil}
+                                    today={today}
+                                    last
+                                />
+                            </Group>
+
+                            <Group title="Kontakt">
+                                <Row label="E-mail" value={data.email} />
+                                <Row
+                                    label="Telefon"
+                                    value={data.phoneNumber || 'brak'}
+                                    last
+                                />
+                            </Group>
+
+                            <Group title="Oddziały">
+                                <Row
+                                    label="Zakres"
+                                    value={
+                                        data.dataScope === 'branches'
+                                            ? `${data.branchUuids.length} przypisanych`
+                                            : 'bez ograniczeń'
+                                    }
+                                    last
+                                />
+                            </Group>
+
+                            <View className="px-5 pt-5">
+                                <StaffAccessPanel
+                                    member={data}
+                                    canManage={manage.allowed}
+                                    isSelf={me.data?.uuid === data.uuid}
+                                />
+                            </View>
                         </View>
                     )}
                 </QueryState>
@@ -162,26 +155,32 @@ export default function StaffMemberScreen() {
 }
 
 /**
- * One expiry date. "po terminie" rather than "wygasł" on purpose: the three
- * documents differ in grammatical gender, and one neutral phrase beats three
- * inflected copies of the same sentence.
+ * One expiry date as a row. "po terminie" rather than "wygasł" on purpose: the
+ * three documents differ in grammatical gender, and one neutral phrase beats
+ * three inflected copies of the same sentence.
+ *
+ * The phrase is a separate hint rather than a suffix inside the value, so the
+ * state survives being read without colour (DESIGN.md §5).
  */
-function ValidityLine({
+function ValidityRow({
     label,
     iso,
     today,
+    last = false,
 }: {
     label: string;
     iso: string | null;
     today: Date;
+    last?: boolean;
 }) {
     const expired = isValidityExpired(iso, today);
     return (
-        <Text
-            className={`text-xs ${expired ? 'text-destructive' : 'text-muted-foreground'}`}
-        >
-            {`${label}: ${iso ? formatDate(iso) : '—'}`}
-            {expired ? ' (po terminie)' : ''}
-        </Text>
+        <Row
+            label={label}
+            value={iso ? formatDate(iso) : 'brak'}
+            hint={expired ? 'po terminie' : undefined}
+            danger={expired}
+            last={last}
+        />
     );
 }

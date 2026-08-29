@@ -30,14 +30,14 @@ export function SlotDayPicker({
         <View className="gap-2">
             <Text
                 weight="bold"
-                className="text-sm uppercase text-muted-foreground"
+                className="text-dense uppercase text-muted-foreground"
             >
                 {formatDayHeader(day.date)}
             </Text>
 
             {day.slots.length === 0 ? (
                 <Card>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {day.diagnostics.warnings[0]?.message ||
                             day.diagnostics.message ||
                             'Brak wolnych godzin w tym dniu.'}
@@ -69,7 +69,7 @@ export function SlotDayPicker({
                                 <Text
                                     weight="bold"
                                     className={cn(
-                                        'text-sm',
+                                        'text-dense',
                                         isOn
                                             ? 'text-primary-foreground'
                                             : 'text-muted-foreground',

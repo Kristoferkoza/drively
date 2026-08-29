@@ -25,7 +25,7 @@ export function ReviewCard({ review }: { review: Review }) {
             <View className="flex-row items-start gap-2">
                 <View className="flex-1">
                     <Text weight="bold">{review.authorName}</Text>
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {`${formatDate(review.date)} · ${review.categoryName}`}
                     </Text>
                 </View>
@@ -39,7 +39,7 @@ export function ReviewCard({ review }: { review: Review }) {
             <StarRating value={review.rating} />
 
             {review.comment && (
-                <Text className="text-sm">{review.comment}</Text>
+                <Text className="text-dense">{review.comment}</Text>
             )}
 
             {review.status === 'PUBLIC' && (

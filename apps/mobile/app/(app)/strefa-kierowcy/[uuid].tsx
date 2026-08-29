@@ -55,7 +55,9 @@ export default function DriverZonePostScreen() {
                                     {data.kindLabel}
                                 </Badge>
                             )}
-                            <Heading className="text-2xl">{data.title}</Heading>
+                            <Heading className="text-display">
+                                {data.title}
+                            </Heading>
                             {data.excerpt && (
                                 <Text className="text-muted-foreground">
                                     {data.excerpt}
@@ -70,11 +72,11 @@ export default function DriverZonePostScreen() {
                          */}
                         {data.effectiveFrom && (
                             <Card className="gap-1">
-                                <Text weight="bold" className="text-sm">
+                                <Text weight="bold" className="text-dense">
                                     {`Obowiązuje od ${formatDate(data.effectiveFrom)}`}
                                 </Text>
                                 {data.legalImpactLevelLabel && (
-                                    <Text className="text-sm text-muted-foreground">
+                                    <Text className="text-dense text-muted-foreground">
                                         {data.legalImpactLevelLabel}
                                     </Text>
                                 )}
@@ -83,10 +85,10 @@ export default function DriverZonePostScreen() {
 
                         {data.summaryForLearners && (
                             <Card className="gap-1">
-                                <Text weight="bold" className="text-sm">
+                                <Text weight="bold" className="text-dense">
                                     Co to znaczy dla kursanta
                                 </Text>
-                                <Text className="text-sm">
+                                <Text className="text-dense">
                                     {data.summaryForLearners}
                                 </Text>
                             </Card>
@@ -122,7 +124,7 @@ export default function DriverZonePostScreen() {
                             </Button>
                         )}
 
-                        <Text className="text-xs text-muted-foreground">
+                        <Text className="text-caption text-muted-foreground">
                             {[
                                 data.authorName,
                                 data.organizationName,

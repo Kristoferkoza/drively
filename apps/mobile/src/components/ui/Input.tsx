@@ -14,7 +14,7 @@ export function Input({ className, onFocus, onBlur, ...rest }: TextInputProps) {
         <TextInput
             placeholderTextColor={colors['muted-foreground']}
             className={cn(
-                'min-h-[44px] rounded-md border bg-surface px-4 py-3 text-base text-foreground',
+                'min-h-[44px] rounded-md border bg-surface px-4 py-3 text-body text-foreground',
                 focused ? 'border-ring' : 'border-input',
                 className,
             )}

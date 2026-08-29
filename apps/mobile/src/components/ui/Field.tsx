@@ -16,13 +16,13 @@ export function Field({
 }) {
     return (
         <View className="gap-1.5">
-            <Text weight="bold" className="text-sm text-muted-foreground">
+            <Text weight="bold" className="text-dense text-muted-foreground">
                 {label}
             </Text>
             {children}
             {error && (
                 <Text
-                    className="text-sm text-destructive"
+                    className="text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}

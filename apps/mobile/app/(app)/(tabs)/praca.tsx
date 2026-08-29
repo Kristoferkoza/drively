@@ -170,7 +170,7 @@ function SectionRow({ section }: { section: SchoolWorkSection }) {
                 </View>
                 <View className="flex-1 gap-0.5">
                     <Text weight="bold">{section.label}</Text>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {section.description}
                     </Text>
                 </View>

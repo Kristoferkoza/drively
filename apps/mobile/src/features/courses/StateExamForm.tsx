@@ -103,7 +103,7 @@ export function StateExamForm({
             <Text weight="bold">
                 {exam ? 'Zmień termin WORD' : 'Dodaj termin WORD'}
             </Text>
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-caption text-muted-foreground">
                 Wynik egzaminu państwowego wpisuje ośrodek, nie kursant. Tutaj
                 podajesz sam termin.
             </Text>
@@ -157,7 +157,7 @@ export function StateExamForm({
 
             {error && (
                 <Text
-                    className="text-sm text-destructive"
+                    className="text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}

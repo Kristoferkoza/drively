@@ -113,7 +113,7 @@ export default function CheckoutHandoffScreen() {
                             >
                                 {view.title}
                             </Badge>
-                            <Heading className="text-xl">
+                            <Heading className="text-title">
                                 {payment.data.productName}
                             </Heading>
                             <Text weight="bold">
@@ -122,7 +122,7 @@ export default function CheckoutHandoffScreen() {
                                     payment.data.amount,
                                 )}
                             </Text>
-                            <Text className="text-sm text-muted-foreground">
+                            <Text className="text-dense text-muted-foreground">
                                 {view.description}
                             </Text>
                         </Card>

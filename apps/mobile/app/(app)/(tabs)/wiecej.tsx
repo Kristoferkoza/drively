@@ -61,7 +61,7 @@ export default function MoreScreen() {
                 })}
             </Card>
 
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 Pozostałe sekcje są na pasku na dole ekranu.
             </Text>
         </Screen>

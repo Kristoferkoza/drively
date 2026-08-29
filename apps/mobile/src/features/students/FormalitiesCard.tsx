@@ -23,7 +23,7 @@ export function FormalitiesCard({ student }: { student: StudentDetail }) {
         return (
             <Card className="gap-2">
                 <Text weight="bold">Formalności</Text>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     Ten kurs nie ma jeszcze żadnych dokumentów.
                 </Text>
             </Card>
@@ -49,19 +49,19 @@ export function FormalitiesCard({ student }: { student: StudentDetail }) {
                 return (
                     <View key={document.uuid} className="gap-1">
                         <View className="flex-row items-start justify-between gap-3">
-                            <Text className="flex-1 text-sm">
+                            <Text className="flex-1 text-dense">
                                 {document.typeLabel}
                                 {document.required ? '' : ' (opcjonalny)'}
                             </Text>
                             <Badge variant={status.tone}>{status.label}</Badge>
                         </View>
                         {document.note && (
-                            <Text className="text-xs text-muted-foreground">
+                            <Text className="text-caption text-muted-foreground">
                                 {document.note}
                             </Text>
                         )}
                         {document.verifiedAt && (
-                            <Text className="text-xs text-muted-foreground">
+                            <Text className="text-caption text-muted-foreground">
                                 {`Sprawdzony ${formatDate(document.verifiedAt)}${
                                     document.verifiedByName
                                         ? ` przez ${document.verifiedByName}`
@@ -73,7 +73,7 @@ export function FormalitiesCard({ student }: { student: StudentDetail }) {
                 );
             })}
 
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-caption text-muted-foreground">
                 Skany i akceptację dokumentów prowadzi się w panelu na
                 komputerze.
             </Text>

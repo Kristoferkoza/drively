@@ -134,7 +134,7 @@ export default function LegalConsentScreen() {
 
             {formError && (
                 <Text
-                    className="text-sm text-destructive"
+                    className="text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {formError}

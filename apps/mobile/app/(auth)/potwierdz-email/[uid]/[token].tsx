@@ -76,7 +76,7 @@ export default function ConfirmEmailScreen() {
                         variant="solid"
                         size="lg"
                     />
-                    <Heading className="text-3xl">
+                    <Heading className="text-display">
                         {confirmed
                             ? 'Adres potwierdzony'
                             : 'Link nie zadziałał'}
@@ -92,7 +92,7 @@ export default function ConfirmEmailScreen() {
                         // Not a link back to registration: this person already
                         // has an account. Signing in tells them the address is
                         // still unconfirmed and offers a fresh link there.
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Zaloguj się, a poprosimy o nowy link.
                         </Text>
                     )}

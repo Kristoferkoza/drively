@@ -34,11 +34,11 @@ export function CatalogUpdateNotice({
         <View className="flex-row items-start gap-2 rounded-lg border border-border bg-muted p-3">
             <RefreshCw size={18} color={colors.primary} />
             <View className="flex-1 gap-0.5">
-                <Text weight="bold" className="text-sm">
+                <Text weight="bold" className="text-dense">
                     Jest nowsze wydanie katalogu: {version}
                     {published}
                 </Text>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {describeChanges(changes)}
                 </Text>
             </View>

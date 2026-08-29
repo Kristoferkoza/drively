@@ -38,12 +38,12 @@ export function ExceptionRow({
                 </Badge>
             </View>
 
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 {`${exception.from}–${exception.to}`}
             </Text>
 
             {exception.note && (
-                <Text className="text-sm">{exception.note}</Text>
+                <Text className="text-dense">{exception.note}</Text>
             )}
 
             {removable && (

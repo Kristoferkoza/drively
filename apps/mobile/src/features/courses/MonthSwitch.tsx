@@ -33,7 +33,7 @@ export function MonthSwitch({
             <View className="flex-1 items-center">
                 <Text weight="bold">{label}</Text>
                 {summary && (
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {summary}
                     </Text>
                 )}

@@ -55,6 +55,9 @@ export const EXECUTION_ORDER = [
   "Faza 12",
   "Porządki w kodzie",
   "Faza 14",
+  // The mobile design system redesign runs after the scope debt: it changes
+  // presentation only, so nothing else in the queue waits on it.
+  "Faza 15",
 ];
 
 // "## 12. Faza 8, mobile gotowy do demo" → "Faza 8". Matching on the phase

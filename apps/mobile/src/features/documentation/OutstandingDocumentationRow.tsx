@@ -42,7 +42,7 @@ export function OutstandingDocumentationRow({
             <Card className="flex-row items-center gap-3">
                 <View className="flex-1 gap-1">
                     <Text weight="bold">{entry.student_name}</Text>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {`${formatDate(entry.lesson_date)} · ${entry.instructor_name}`}
                     </Text>
                     {due && <Badge variant={due.variant}>{due.label}</Badge>}

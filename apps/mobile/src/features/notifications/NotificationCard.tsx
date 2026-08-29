@@ -71,11 +71,11 @@ export function NotificationCard({
                     )}
                 </View>
 
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {notification.message}
                 </Text>
 
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-caption text-muted-foreground">
                     {[
                         notification.schoolName,
                         formatDateTime(notification.createdAt),

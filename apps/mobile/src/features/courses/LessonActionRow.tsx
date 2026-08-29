@@ -116,7 +116,7 @@ export function LessonActionRow({
                 </Button>
             </View>
             {canMove ? null : (
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-caption text-muted-foreground">
                     {`Termin można zmienić najpóźniej ${policyHours} h przed jazdą. Teraz zostaje odwołanie albo kontakt ze szkołą.`}
                 </Text>
             )}

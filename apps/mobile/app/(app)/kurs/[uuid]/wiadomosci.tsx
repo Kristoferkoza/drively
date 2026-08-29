@@ -139,7 +139,7 @@ export default function CourseChatScreen() {
                 {!chat ? null : chat.canSend ? (
                     <View className="border-t border-border">
                         {sendMutation.isError && (
-                            <Text className="px-4 pt-3 text-sm text-destructive">
+                            <Text className="px-4 pt-3 text-dense text-destructive">
                                 Nie udało się wysłać wiadomości. Spróbuj
                                 ponownie.
                             </Text>
@@ -165,7 +165,7 @@ export default function CourseChatScreen() {
                         </View>
                     </View>
                 ) : (
-                    <Text className="border-t border-border p-4 text-sm text-muted-foreground">
+                    <Text className="border-t border-border p-4 text-dense text-muted-foreground">
                         Wysyłanie wiadomości jest niedostępne dla tego kursu.
                     </Text>
                 )}

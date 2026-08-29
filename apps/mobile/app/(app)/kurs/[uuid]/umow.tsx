@@ -139,7 +139,7 @@ export default function CourseBookingScreen() {
                         <Text weight="bold">
                             {`Wolne terminy ${formatWindow(window)}`}
                         </Text>
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             {`Do wykorzystania ${formatBookableHours(
                                 slots.data.bookablePracticeUnits,
                             )} praktyki`}
@@ -188,7 +188,7 @@ export default function CourseBookingScreen() {
 
             {error && (
                 <Text
-                    className="text-sm text-destructive"
+                    className="text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}

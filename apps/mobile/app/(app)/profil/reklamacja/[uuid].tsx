@@ -113,7 +113,7 @@ export default function PaymentComplaintScreen() {
 
                 {error && (
                     <Text
-                        className="text-sm text-destructive"
+                        className="text-dense text-destructive"
                         accessibilityRole="alert"
                     >
                         {error}
@@ -128,7 +128,7 @@ export default function PaymentComplaintScreen() {
                     Wyślij zgłoszenie
                 </Button>
 
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     Zgłoszenie trafia do obsługi Drively. Odpowiedź zobaczysz
                     przy tej płatności.
                 </Text>

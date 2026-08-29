@@ -20,8 +20,8 @@ export function DetailRow({
 }) {
     return (
         <View className="flex-row justify-between gap-3">
-            <Text className="text-sm text-muted-foreground">{label}</Text>
-            <Text className="flex-1 text-right text-sm">
+            <Text className="text-dense text-muted-foreground">{label}</Text>
+            <Text className="flex-1 text-right text-dense">
                 {value || fallback}
             </Text>
         </View>

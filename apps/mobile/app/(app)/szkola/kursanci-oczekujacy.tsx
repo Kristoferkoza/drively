@@ -70,7 +70,7 @@ export default function SchoolWaitingStudentsScreen() {
                         refreshing={waiting.isRefetching}
                         ListHeaderComponent={
                             waiting.data?.items.length ? (
-                                <Text className="pb-3 text-sm text-muted-foreground">
+                                <Text className="pb-3 text-dense text-muted-foreground">
                                     Najdłużej czekający są na górze. Przypisanie
                                     instruktora zrobisz w panelu na komputerze.
                                 </Text>

@@ -20,7 +20,7 @@ export function ExamAttemptCard({ attempt }: { attempt: ExamAttempt }) {
     return (
         <Card className="gap-2">
             <View className="flex-row items-center justify-between">
-                <Text weight="bold" className="text-sm">
+                <Text weight="bold" className="text-dense">
                     {formatDateTime(attempt.startedAt)}
                 </Text>
                 <Badge variant={attempt.passed ? 'success' : 'destructive'}>
@@ -29,22 +29,22 @@ export function ExamAttemptCard({ attempt }: { attempt: ExamAttempt }) {
             </View>
 
             <View className="flex-row items-center justify-between">
-                <Text className="text-sm text-muted-foreground">Wynik</Text>
-                <Text className="text-sm">
+                <Text className="text-dense text-muted-foreground">Wynik</Text>
+                <Text className="text-dense">
                     {attempt.score}/{attempt.maxScore} pkt
                 </Text>
             </View>
 
             <View className="flex-row items-center justify-between">
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     Poprawne odpowiedzi
                 </Text>
-                <Text className="text-sm">
+                <Text className="text-dense">
                     {attempt.correctAnswers}/{attempt.totalAnswers}
                 </Text>
             </View>
 
-            <Text className="text-xs text-muted-foreground">{meta}</Text>
+            <Text className="text-caption text-muted-foreground">{meta}</Text>
         </Card>
     );
 }

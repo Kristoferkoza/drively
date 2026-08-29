@@ -78,7 +78,7 @@ export default function SchoolLessonsCalendarScreen() {
                                 setWeekStart((week) => addDays(week, -7))
                             }
                         />
-                        <Text weight="bold" className="text-sm">
+                        <Text weight="bold" className="text-dense">
                             {formatWeekRange(weekStart)}
                         </Text>
                         <WeekButton
@@ -130,7 +130,7 @@ export default function SchoolLessonsCalendarScreen() {
                                     <View key={day.date} className="gap-2">
                                         <Text
                                             weight="bold"
-                                            className="text-sm uppercase text-muted-foreground"
+                                            className="text-dense uppercase text-muted-foreground"
                                         >
                                             {formatDayHeader(day.date)}
                                         </Text>
@@ -189,22 +189,22 @@ function EventRow({ event }: { event: CalendarEvent }) {
                 style={{ backgroundColor: tone }}
             />
             <View className="items-center">
-                <Text weight="bold" className="text-sm">
+                <Text weight="bold" className="text-dense">
                     {event.startTime}
                 </Text>
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-caption text-muted-foreground">
                     {event.endTime}
                 </Text>
             </View>
             <View className="flex-1 gap-0.5">
                 <Text weight="bold">{event.title}</Text>
                 {event.subtitle && (
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {event.subtitle}
                     </Text>
                 )}
                 {event.statusLabel && (
-                    <Text className="text-xs" style={{ color: tone }}>
+                    <Text className="text-caption" style={{ color: tone }}>
                         {event.statusLabel}
                     </Text>
                 )}

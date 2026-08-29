@@ -35,12 +35,12 @@ export function StudentCard({
                 <Badge variant={status.variant}>{status.label}</Badge>
             </View>
 
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 {`kat. ${student.category}`}
                 {student.courseLabel ? ` · ${student.courseLabel}` : ''}
             </Text>
 
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-caption text-muted-foreground">
                 {`Jazdy: ${done}/${required}`}
                 {student.nextLessonAt
                     ? ` · Następna: ${formatDateTime(student.nextLessonAt)}`

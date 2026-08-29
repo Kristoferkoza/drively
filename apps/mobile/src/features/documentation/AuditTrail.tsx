@@ -32,8 +32,8 @@ export function AuditTrail({
 
             {entries.map((entry) => (
                 <View key={entry.uuid} className="gap-0.5">
-                    <Text className="text-sm">{entry.actionLabel}</Text>
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-dense">{entry.actionLabel}</Text>
+                    <Text className="text-caption text-muted-foreground">
                         {[
                             entry.actorName,
                             entry.membershipPosition,
@@ -46,7 +46,7 @@ export function AuditTrail({
             ))}
 
             {totalCount > entries.length && (
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-caption text-muted-foreground">
                     {`Pokazano ${entries.length} z ${totalCount} wpisów. Pełny dziennik jest w panelu szkoły.`}
                 </Text>
             )}

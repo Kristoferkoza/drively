@@ -61,17 +61,17 @@ export default function SchoolFinancesScreen() {
                     {summary && (
                         <View className="gap-6">
                             <View className="gap-3">
-                                <Heading className="text-lg">
+                                <Heading className="text-section">
                                     Ten miesiąc
                                 </Heading>
                                 <Card className="gap-3">
                                     <View className="gap-1">
-                                        <Text className="text-sm text-muted-foreground">
+                                        <Text className="text-dense text-muted-foreground">
                                             Wpłaty kursantów
                                         </Text>
                                         <Text
                                             weight="bold"
-                                            className="text-2xl"
+                                            className="text-display"
                                         >
                                             {formatPlnAmount(
                                                 summary.monthlyRevenue,
@@ -97,7 +97,7 @@ export default function SchoolFinancesScreen() {
                             </View>
 
                             <View className="gap-3">
-                                <Heading className="text-lg">
+                                <Heading className="text-section">
                                     Do zapłaty
                                 </Heading>
                                 <Card className="gap-2">
@@ -113,7 +113,7 @@ export default function SchoolFinancesScreen() {
                                         value={String(summary.paidCount)}
                                     />
                                     <View className="flex-row items-center justify-between gap-3">
-                                        <Text className="text-sm text-muted-foreground">
+                                        <Text className="text-dense text-muted-foreground">
                                             Po terminie
                                         </Text>
                                         {summary.overdueCount > 0 ? (
@@ -121,14 +121,16 @@ export default function SchoolFinancesScreen() {
                                                 {String(summary.overdueCount)}
                                             </Badge>
                                         ) : (
-                                            <Text className="text-sm">0</Text>
+                                            <Text className="text-dense">
+                                                0
+                                            </Text>
                                         )}
                                     </View>
                                 </Card>
                             </View>
 
                             <View className="gap-3">
-                                <Heading className="text-lg">
+                                <Heading className="text-section">
                                     Od początku
                                 </Heading>
                                 <Card className="gap-2">
@@ -157,7 +159,7 @@ export default function SchoolFinancesScreen() {
                                     >
                                         <View className="flex-1 gap-1">
                                             <Text weight="bold">Oferta</Text>
-                                            <Text className="text-sm text-muted-foreground">
+                                            <Text className="text-dense text-muted-foreground">
                                                 Ceny kursów i to, czy dają się
                                                 porównać w wyszukiwarce.
                                             </Text>
@@ -170,7 +172,7 @@ export default function SchoolFinancesScreen() {
                                 </Link>
                             )}
 
-                            <Text className="text-xs text-muted-foreground">
+                            <Text className="text-caption text-muted-foreground">
                                 Wykresy, zestawienie po kategoriach i
                                 rozliczenia z Drively są w panelu na komputerze.
                             </Text>

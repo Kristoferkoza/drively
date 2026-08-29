@@ -48,7 +48,7 @@ export function OfflineHub({
         <View className="gap-4">
             <View className="flex-row items-start gap-2 rounded-lg border border-border bg-muted p-3">
                 <CloudOff size={18} color={colors['muted-foreground']} />
-                <Text className="flex-1 text-sm">
+                <Text className="flex-1 text-dense">
                     Brak połączenia z serwerem. Uczysz się z bazy pobranej na
                     telefon.
                 </Text>
@@ -89,7 +89,7 @@ export function OfflineHub({
                 />
             </View>
 
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 Odpowiedzi i wyniki czekają na telefonie i trafią do postępu
                 oraz do historii egzaminów przy pierwszym połączeniu. Twoje
                 błędy i nauka z kategorii wracają razem z siecią.

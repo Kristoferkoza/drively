@@ -124,7 +124,7 @@ function Section({
 }) {
     return (
         <View className="gap-3">
-            <Heading className="text-lg">{title}</Heading>
+            <Heading className="text-section">{title}</Heading>
             {children}
         </View>
     );
@@ -138,7 +138,7 @@ function BalanceCard({ balance }: { balance: HourBalance }) {
             <View className="flex-row items-start justify-between gap-2">
                 <View className="flex-1 gap-0.5">
                     <Text weight="bold">{balance.serviceName}</Text>
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {[
                             balance.schoolName,
                             balance.category ? `kat. ${balance.category}` : '',
@@ -150,9 +150,9 @@ function BalanceCard({ balance }: { balance: HourBalance }) {
                 <Badge variant={status.variant}>{status.label}</Badge>
             </View>
 
-            <Text className="text-sm">{describeBalance(balance)}</Text>
+            <Text className="text-dense">{describeBalance(balance)}</Text>
 
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-caption text-muted-foreground">
                 {`Kupione: ${formatUnits(
                     balance.purchasedUnits,
                     balance.unitLabel,
@@ -173,7 +173,7 @@ function OrderCard({ order }: { order: ServiceOrder }) {
             <View className="flex-row items-start justify-between gap-3">
                 <View className="flex-1 gap-0.5">
                     <Text weight="bold">{order.serviceName}</Text>
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {`${order.schoolName} · ${formatDate(order.createdAt)}`}
                     </Text>
                 </View>
@@ -184,7 +184,7 @@ function OrderCard({ order }: { order: ServiceOrder }) {
 
             <Badge variant={status.variant}>{status.label}</Badge>
 
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-caption text-muted-foreground">
                 {`${order.quantity} ${order.unitLabel || 'szt.'}`}
             </Text>
         </Card>

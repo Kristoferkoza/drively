@@ -81,13 +81,13 @@ export function ExamRunner({
 
             <Card className="gap-3">
                 <View className="flex-row items-center justify-between">
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {question.scope === 'basic'
                             ? 'Podstawowe'
                             : 'Specjalistyczne'}{' '}
                         · {question.points} pkt
                     </Text>
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {phase === 'read'
                             ? `Czytaj: ${questionRemaining}s`
                             : `Odpowiedz: ${questionRemaining}s`}
@@ -95,7 +95,7 @@ export function ExamRunner({
                 </View>
 
                 {question.media && <QuestionMedia media={question.media} />}
-                <Text weight="bold" className="text-base">
+                <Text weight="bold" className="text-body">
                     {question.text}
                 </Text>
 
@@ -117,7 +117,9 @@ export function ExamRunner({
                                         : 'border-border bg-surface'
                                 } ${canAnswer ? '' : 'opacity-60'}`}
                             >
-                                <Text className="text-sm">{option.label}</Text>
+                                <Text className="text-dense">
+                                    {option.label}
+                                </Text>
                             </Pressable>
                         );
                     })}

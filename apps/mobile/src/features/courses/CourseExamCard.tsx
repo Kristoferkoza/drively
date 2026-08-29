@@ -42,24 +42,24 @@ export function CourseExamCard({
                 <Badge variant={status.variant}>{status.label}</Badge>
             </View>
 
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 {KIND[exam.examKind]} · {TYPE[exam.examType]}
             </Text>
 
-            <Text className="text-sm">
+            <Text className="text-dense">
                 {exam.scheduledAt
                     ? `Termin: ${formatDateTime(exam.scheduledAt)}`
                     : 'Termin nieustalony'}
             </Text>
 
             {result && (
-                <Text weight="bold" className="text-sm">
+                <Text weight="bold" className="text-dense">
                     {result}
                 </Text>
             )}
 
             {exam.resultNote.trim() && (
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {exam.resultNote}
                 </Text>
             )}

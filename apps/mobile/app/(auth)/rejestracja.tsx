@@ -69,7 +69,7 @@ function VerificationPending({ email }: { email: string }) {
             <View className="flex-1 justify-center gap-8 px-6">
                 <View className="gap-3">
                     <SignTile icon={MailCheck} variant="solid" size="lg" />
-                    <Heading className="text-3xl">Sprawdź pocztę</Heading>
+                    <Heading className="text-display">Sprawdź pocztę</Heading>
                     <Text className="text-muted-foreground">
                         Konto jest założone, ale zanim się zalogujesz, potwierdź
                         adres. Wysłaliśmy link na {email}.
@@ -78,7 +78,7 @@ function VerificationPending({ email }: { email: string }) {
 
                 <View className="gap-3">
                     {resent && (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Jeśli konto z tym adresem wymaga potwierdzenia,
                             wiadomość jest już w drodze.
                         </Text>
@@ -86,7 +86,7 @@ function VerificationPending({ email }: { email: string }) {
 
                     {error && (
                         <Text
-                            className="text-sm text-destructive"
+                            className="text-dense text-destructive"
                             accessibilityRole="alert"
                         >
                             {error}
@@ -161,7 +161,7 @@ export default function RegisterScreen() {
                 >
                     <View className="gap-3">
                         <SignTile icon={UserPlus} variant="solid" size="lg" />
-                        <Heading className="text-3xl">Załóż konto</Heading>
+                        <Heading className="text-display">Załóż konto</Heading>
                         <Text className="text-muted-foreground">
                             Kilka danych i możesz zacząć szukać szkoły jazdy.
                         </Text>
@@ -291,7 +291,7 @@ export default function RegisterScreen() {
                     <View className="gap-3">
                         {formError && (
                             <Text
-                                className="text-sm text-destructive"
+                                className="text-dense text-destructive"
                                 accessibilityRole="alert"
                             >
                                 {formError}

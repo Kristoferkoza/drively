@@ -24,6 +24,11 @@ module.exports = {
         extend: {
             colors: colorVars,
             borderRadius: tokens.borderRadius,
+            // Stated in px, not inherited. Tailwind's default spacing scale is
+            // in rem, and nativewind/metro resolves rem against 14, so `p-6`
+            // rendered at 21dp instead of 24 and the whole app sat on a rhythm
+            // 12.5% tighter than anyone intended.
+            spacing: tokens.spacing,
             fontSize: tokens.fontSize,
             fontFamily: tokens.fontFamily,
         },

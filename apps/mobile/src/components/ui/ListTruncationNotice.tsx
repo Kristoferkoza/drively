@@ -25,7 +25,7 @@ export function ListTruncationNotice({
 
     return (
         <View className="pt-3">
-            <Text className="text-center text-sm text-muted-foreground">
+            <Text className="text-center text-dense text-muted-foreground">
                 {message}
             </Text>
         </View>

@@ -46,7 +46,7 @@ export function VehicleCard({
                         {vehicle.year ? ` · ${vehicle.year}` : ''}
                     </Text>
                     {vehicle.registrationNumber && (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             {vehicle.registrationNumber}
                         </Text>
                     )}
@@ -54,7 +54,7 @@ export function VehicleCard({
                 <Badge variant={status.variant}>{status.label}</Badge>
             </View>
 
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-caption text-muted-foreground">
                 {`kat. ${vehicle.licenseCategory} · ${TRANSMISSION[vehicle.transmission]}`}
             </Text>
 
@@ -106,7 +106,7 @@ function ValidityLine({
     const expired = isValidityExpired(iso, today);
     return (
         <Text
-            className={`text-xs ${expired ? 'text-destructive' : 'text-muted-foreground'}`}
+            className={`text-caption ${expired ? 'text-destructive' : 'text-muted-foreground'}`}
         >
             {`${label}: ${iso ? formatDate(iso) : '—'}`}
             {expired ? ' (wygasł)' : ''}

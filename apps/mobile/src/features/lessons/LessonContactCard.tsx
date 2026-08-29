@@ -19,7 +19,7 @@ export function LessonContactCard({ lesson }: { lesson: SchoolLesson }) {
         <Card className="gap-3">
             <View className="gap-0.5">
                 <Text weight="bold">{lesson.studentName}</Text>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {lesson.sourceType === 'driving_hour_balance'
                         ? lesson.serviceName || 'Saldo godzin'
                         : `Kurs kat. ${lesson.category}`}
@@ -49,7 +49,7 @@ export function LessonContactCard({ lesson }: { lesson: SchoolLesson }) {
             )}
 
             {hasContact ? null : (
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     Kursant nie ma zapisanych danych kontaktowych.
                 </Text>
             )}

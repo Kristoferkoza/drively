@@ -74,7 +74,7 @@ export function Chip({
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 className={cn(
-                    'text-center text-sm',
+                    'text-center text-dense',
                     selected ? 'text-primary-foreground' : 'text-foreground',
                 )}
             >

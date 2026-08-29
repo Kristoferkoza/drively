@@ -12,13 +12,12 @@ import {
 } from 'lucide-react-native';
 
 import {
-    Badge,
     Button,
     Card,
-    Heading,
     NavRow,
     QueryState,
     Screen,
+    ScreenHeader,
     Text,
 } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
@@ -52,9 +51,7 @@ export default function ProfileScreen() {
         : '';
 
     return (
-        <Screen scroll edges={['top']} className="gap-6 p-6">
-            <Heading>Twoje konto</Heading>
-
+        <Screen scroll edges={['top']} className="pb-6">
             <QueryState
                 isLoading={isLoading}
                 isError={!!error}
@@ -62,21 +59,20 @@ export default function ProfileScreen() {
                 errorText="Nie udało się wczytać konta."
             >
                 {user && (
-                    <Card className="gap-1">
-                        <Text weight="bold" className="text-lg">
-                            {fullName || user.email}
-                        </Text>
-                        <Text className="text-muted-foreground">
-                            {user.email}
-                        </Text>
-                        {!user.emailVerifiedAt && (
-                            <View className="mt-2 self-start">
-                                <Badge variant="pending">
-                                    E-mail niepotwierdzony
-                                </Badge>
-                            </View>
-                        )}
-                    </Card>
+                    <ScreenHeader
+                        plate={(fullName || user.email).charAt(0).toUpperCase()}
+                        eyebrow="Twoje konto"
+                        title={fullName || user.email}
+                        stats={[
+                            { label: 'E-mail', value: user.email },
+                            {
+                                label: 'Status',
+                                value: user.emailVerifiedAt
+                                    ? 'Potwierdzony'
+                                    : 'Niepotwierdzony',
+                            },
+                        ]}
+                    />
                 )}
             </QueryState>
 
@@ -178,7 +174,7 @@ function ThemeSegmentedControl() {
                         }`}
                     >
                         <Text
-                            className={`text-sm ${
+                            className={`text-dense ${
                                 isActive
                                     ? 'text-primary-foreground'
                                     : 'text-foreground'

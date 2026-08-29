@@ -135,7 +135,9 @@ export default function MyAvailabilityScreen() {
                 >
                     <View className="gap-6">
                         <Card className="gap-3">
-                            <Heading className="text-lg">Dodaj wpis</Heading>
+                            <Heading className="text-section">
+                                Dodaj wpis
+                            </Heading>
 
                             <View className="flex-row gap-2">
                                 <Chip
@@ -223,7 +225,7 @@ export default function MyAvailabilityScreen() {
 
                             {error && (
                                 <Text
-                                    className="text-sm text-destructive"
+                                    className="text-dense text-destructive"
                                     accessibilityRole="alert"
                                 >
                                     {error}
@@ -295,7 +297,7 @@ function Section({
 }) {
     return (
         <View className="gap-3">
-            <Heading className="text-lg">{title}</Heading>
+            <Heading className="text-section">{title}</Heading>
             {exceptions.length === 0 && emptyText ? (
                 <EmptyState
                     icon={CalendarX}

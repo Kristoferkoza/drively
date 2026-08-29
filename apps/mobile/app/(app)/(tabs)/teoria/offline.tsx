@@ -178,7 +178,7 @@ export default function TheoryOfflineScreen() {
             <View className="gap-4">
                 <View className="gap-1">
                     <Heading>Nauka bez internetu</Heading>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         Pobierz bazę pytań na telefon, żeby uczyć się w metrze,
                         w pociągu albo na wyczerpanym pakiecie danych.
                     </Text>
@@ -237,7 +237,7 @@ export default function TheoryOfflineScreen() {
 
                             <Card className="gap-2">
                                 <View className="flex-row items-center justify-between">
-                                    <Text className="text-sm text-muted-foreground">
+                                    <Text className="text-dense text-muted-foreground">
                                         Do pobrania
                                     </Text>
                                     <Text weight="bold">
@@ -245,10 +245,10 @@ export default function TheoryOfflineScreen() {
                                     </Text>
                                 </View>
                                 <View className="flex-row items-center justify-between">
-                                    <Text className="text-sm text-muted-foreground">
+                                    <Text className="text-dense text-muted-foreground">
                                         Wolne miejsce
                                     </Text>
-                                    <Text className="text-sm">
+                                    <Text className="text-dense">
                                         {formatBytes(free)}
                                     </Text>
                                 </View>
@@ -260,7 +260,7 @@ export default function TheoryOfflineScreen() {
                                         size={18}
                                         color={colors['muted-foreground']}
                                     />
-                                    <Text className="flex-1 text-sm">
+                                    <Text className="flex-1 text-dense">
                                         Filmy to największa część pobrania. Zrób
                                         to przez Wi-Fi, żeby nie zużyć pakietu
                                         danych.
@@ -274,7 +274,7 @@ export default function TheoryOfflineScreen() {
                                         size={18}
                                         color={colors.destructive}
                                     />
-                                    <Text className="flex-1 text-sm">
+                                    <Text className="flex-1 text-dense">
                                         Na telefonie zabraknie miejsca. Odznacz
                                         filmy albo zwolnij miejsce i spróbuj
                                         ponownie.
@@ -283,13 +283,13 @@ export default function TheoryOfflineScreen() {
                             ) : null}
 
                             {withdrawn > 0 ? (
-                                <Text className="text-sm text-muted-foreground">
+                                <Text className="text-dense text-muted-foreground">
                                     {`Ministerstwo wycofało ${withdrawn} ${plural(withdrawn, 'pytanie', 'pytania', 'pytań')}. Usunęliśmy je z pobranej bazy.`}
                                 </Text>
                             ) : null}
 
                             {stored && !stored.complete ? (
-                                <Text className="text-sm text-muted-foreground">
+                                <Text className="text-dense text-muted-foreground">
                                     Poprzednie pobieranie zostało przerwane,
                                     więc część zdjęć i filmów jeszcze nie
                                     zeszła. Dokończ je, żeby mieć komplet.
@@ -297,7 +297,7 @@ export default function TheoryOfflineScreen() {
                             ) : null}
 
                             {failure ? (
-                                <Text className="text-sm text-destructive">
+                                <Text className="text-dense text-destructive">
                                     {failure}
                                 </Text>
                             ) : null}
@@ -308,7 +308,7 @@ export default function TheoryOfflineScreen() {
                                         <ActivityIndicator
                                             color={colors.primary}
                                         />
-                                        <Text className="flex-1 text-sm">
+                                        <Text className="flex-1 text-dense">
                                             Pobrano {progress.completed} z{' '}
                                             {progress.total} plików (
                                             {formatBytes(progress.bytes)})
@@ -320,7 +320,7 @@ export default function TheoryOfflineScreen() {
                                     >
                                         Wstrzymaj
                                     </Button>
-                                    <Text className="text-xs text-muted-foreground">
+                                    <Text className="text-caption text-muted-foreground">
                                         Wstrzymane pobieranie zachowuje to, co
                                         już zeszło. Wznowienie nie zaczyna od
                                         zera.

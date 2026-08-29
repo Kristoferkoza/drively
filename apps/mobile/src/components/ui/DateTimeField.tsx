@@ -51,7 +51,7 @@ export function DateTimeField({
             >
                 <Text
                     className={
-                        value ? 'text-base' : 'text-base text-muted-foreground'
+                        value ? 'text-body' : 'text-body text-muted-foreground'
                     }
                 >
                     {value ||

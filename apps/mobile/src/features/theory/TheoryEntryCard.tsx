@@ -39,7 +39,7 @@ export function TheoryEntryCard({
             </View>
             <View className="flex-1 gap-0.5">
                 <Text weight="bold">{title}</Text>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     {disabled && disabledHint ? disabledHint : subtitle}
                 </Text>
             </View>

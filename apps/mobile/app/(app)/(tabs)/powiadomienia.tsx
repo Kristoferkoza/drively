@@ -152,7 +152,7 @@ export default function NotificationsScreen() {
                     renderSectionHeader={({ section }) => (
                         <Text
                             weight="bold"
-                            className="bg-background pb-2 pt-4 text-sm text-muted-foreground"
+                            className="bg-background pb-2 pt-4 text-dense text-muted-foreground"
                         >
                             {section.title}
                         </Text>

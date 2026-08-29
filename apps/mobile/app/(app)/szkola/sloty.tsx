@@ -166,7 +166,7 @@ export default function SchoolSlotsScreen() {
                         <View className="gap-1.5">
                             <Text
                                 weight="bold"
-                                className="text-sm text-muted-foreground"
+                                className="text-dense text-muted-foreground"
                             >
                                 Długość jazdy
                             </Text>
@@ -193,7 +193,7 @@ export default function SchoolSlotsScreen() {
 
                     {error && (
                         <Text
-                            className="text-sm text-destructive"
+                            className="text-dense text-destructive"
                             accessibilityRole="alert"
                         >
                             {error}
@@ -208,7 +208,7 @@ export default function SchoolSlotsScreen() {
                     >
                         {days && days.some((day) => day.slots.length > 0) ? (
                             <View className="gap-5">
-                                <Text className="text-sm text-muted-foreground">
+                                <Text className="text-dense text-muted-foreground">
                                     {`Zaznaczone terminy zostaną wystawione. Odznacz te, których nie chcesz. Wybrano ${selected.size}.`}
                                 </Text>
 

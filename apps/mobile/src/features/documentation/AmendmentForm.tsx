@@ -1,9 +1,17 @@
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { Button, Card, Chip, Field, Input, Text } from '@/components/ui';
+import {
+    Button,
+    Card,
+    Chip,
+    Field,
+    HScroll,
+    Input,
+    Text,
+} from '@/components/ui';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 
 import { canRequestFor, validateAmendment } from './amendmentState';
@@ -77,16 +85,12 @@ export function AmendmentForm({
     return (
         <Card className="gap-3">
             <Text weight="bold">Poproś o korektę</Text>
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 Wpis jest zamknięty, więc nie zmieniasz go wprost, zgłaszasz
                 poprawkę, którą zatwierdza szkoła.
             </Text>
 
-            <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerClassName="gap-2 pr-4"
-            >
+            <HScroll contentClassName="gap-2 pr-4">
                 {entries.map(([fieldName, label]) => (
                     <Chip
                         key={fieldName}
@@ -101,7 +105,7 @@ export function AmendmentForm({
                         }
                     />
                 ))}
-            </ScrollView>
+            </HScroll>
 
             <Field label="Nowa wartość">
                 <Input
@@ -131,7 +135,7 @@ export function AmendmentForm({
 
             {error && (
                 <Text
-                    className="text-sm text-destructive"
+                    className="text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
@@ -158,10 +162,10 @@ export function AmendmentList({
             <Text weight="bold">Zgłoszone korekty</Text>
             {amendments.map((amendment) => (
                 <View key={amendment.uuid} className="gap-0.5">
-                    <Text weight="bold" className="text-sm">
+                    <Text weight="bold" className="text-dense">
                         {`${amendment.fieldLabel} → ${amendment.newValue}`}
                     </Text>
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {`${amendment.statusLabel}${
                             amendment.requestedByName
                                 ? ` · zgłosił(a) ${amendment.requestedByName}`
@@ -169,10 +173,10 @@ export function AmendmentList({
                         }`}
                     </Text>
                     {amendment.reason && (
-                        <Text className="text-sm">{amendment.reason}</Text>
+                        <Text className="text-dense">{amendment.reason}</Text>
                     )}
                     {amendment.resolutionNote && (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             {`Odpowiedź szkoły: ${amendment.resolutionNote}`}
                         </Text>
                     )}

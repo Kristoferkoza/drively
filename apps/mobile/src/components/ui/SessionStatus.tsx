@@ -15,7 +15,7 @@ export function SessionLoading() {
     return (
         <View className="flex-1 items-center justify-center gap-3 bg-background p-6">
             <ActivityIndicator />
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 Sprawdzamy, czy jesteś zalogowany…
             </Text>
         </View>
@@ -33,7 +33,7 @@ export function SessionLoading() {
 export function SessionStorageNotice({ onRetry }: { onRetry: () => void }) {
     return (
         <View className="gap-2 border-b border-border bg-muted p-4">
-            <Text className="text-sm">
+            <Text className="text-dense">
                 Nie udało się odczytać zapisanego logowania z pamięci
                 urządzenia. Możesz zalogować się ponownie.
             </Text>

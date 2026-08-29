@@ -206,6 +206,48 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
   kłopot, i stan, który wymaga reakcji. Ikona nagłówka jest monochromatyczna,
   bez podkładki w tincie.
 
+### Gramatyka mobilna
+
+Decyzja właściciela z 2026-08-28: **mobile ma własną gramatykę wizualną, a nie
+parytet z webem.** Role tokenów pozostają wspólne (`primary`, `surface`,
+`muted` i reszta), wartości mogą się różnić. Powód jest konkretny: płaskość,
+którą na webie czyta się jako spokój narzędzia pracy, na ekranie 390 dp czyta
+się jako brak decyzji, bo wszystko stoi w jednej kolumnie i nic nie jest
+ważniejsze od reszty. Test `L26-DS-08` pilnuje odtąd zgodności **ról**, a każda
+zamierzona rozbieżność wartości ma wpisany powód w `PARITY`.
+
+- **Nagłówek to „Tablica”.** Ekran nazywa swój obiekt na niebieskiej tablicy
+  z białym znakiem, tej z dachu auta szkoleniowego, i stawia obok niej tę jedną
+  liczbę, która na tym ekranie znaczy najwięcej. Każdy ekran ma obiekt, także
+  ten, który wygląda jakby nie miał: na feedzie kursanta jest nim kurs, więc
+  tablica niesie kategorię i przejechane godziny. W kodzie: `ScreenHeader`.
+- **Dane to wiersze, karta jest wyjątkiem.** Sekcja danych to grupa wierszy
+  z cienkim separatorem i etykietą wersalikami (`Group`, `Row`), nie karta.
+  Sekcja zamknięta w karcie zjada ekran na sam padding, a karta obok karty
+  odbiera znaczenie obu. Karta zostaje dla obiektu i dla decyzji, w trzech
+  wagach: `hero` (marker i elewacja), `plain` (krawędź), `quiet` (samo tło).
+- **Elewacja ma dwa mechanizmy, po jednym na motyw.** W jasnym podnosi cień,
+  w ciemnym jaśniejsza powierzchnia, bo czarny cień na prawie czarnym tle nie
+  niesie hierarchii. Oba kryje `useElevation`. Uwaga praktyczna: cień **nie
+  działa przez klasę** `shadow-*`, bo `react-native-css-interop` odrzuca cienie
+  wielowarstwowe i mapuje `spread` na `shadowRadius`. Elewacja jedzie przez
+  `style`.
+- **Interlinia zależy od roli tekstu.** Tekst czytany dostaje 1,5, dane
+  skanowane w kolumnie 1,33. Role (`display`, `title`, `section`, `body`,
+  `dense`, `caption`, `label`) niosą to same, więc rozmiar przestaje być
+  swobodnym wyborem autora ekranu.
+- **Odstępy są w dp, nie w `rem`.** NativeWind liczy `rem` względem 14, więc
+  dziedziczona skala Tailwinda dawała `p-6` równe 21 dp zamiast 24. Skala
+  mobilna jest podana wprost w `tokens.json`.
+- **Haptyka wzmacnia komunikat i nigdy go nie niesie.** Ta sama zasada co przy
+  kolorze: wyłączenie wibracji nie może odebrać znaczenia. Role są semantyczne
+  (`select`, `confirm`, `reject`, `press`) i nie opisują siły.
+- **Domyślny kolor w prymitywie blokuje nadpisanie.** NativeWind rozstrzyga
+  konflikt tej samej właściwości kolejnością reguł w wygenerowanym arkuszu, nie
+  kolejnością klas w `className`. Prymitywy tekstu wstrzymują własny kolor,
+  kiedy wywołanie nazywa swój; nie przywracaj domyślnej klasy koloru bez tej
+  bramki, bo przez nią `text-destructive` nie docierał na ekran w 52 miejscach.
+
 ## 6. Wzorce interakcji
 
 ### Formularze

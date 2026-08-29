@@ -59,10 +59,10 @@ export default function SchoolOffersScreen() {
                         ListHeaderComponent={
                             notComparable > 0 ? (
                                 <Card className="mb-3 border-l-4 border-warning">
-                                    <Text className="text-sm">
+                                    <Text className="text-dense">
                                         {`Oferty poza porównaniem: ${notComparable}`}
                                     </Text>
-                                    <Text className="text-xs text-muted-foreground">
+                                    <Text className="text-caption text-muted-foreground">
                                         Kursant widzi je na wizytówce, ale
                                         wyszukiwarka nie zestawia ich z
                                         konkurencją.
@@ -72,7 +72,7 @@ export default function SchoolOffersScreen() {
                         }
                         ListFooterComponent={
                             items.length > 0 ? (
-                                <Text className="pt-4 text-xs text-muted-foreground">
+                                <Text className="pt-4 text-caption text-muted-foreground">
                                     Ceny, warianty i zakres zmienia się w panelu
                                     na komputerze, każda zmiana zdejmuje
                                     weryfikację Drively.

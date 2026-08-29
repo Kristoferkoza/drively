@@ -1,6 +1,4 @@
-import { ScrollView } from 'react-native';
-
-import { Chip } from '@/components/ui';
+import { Chip, HScroll } from '@/components/ui';
 
 import { type LicenseCategory } from './api';
 
@@ -18,11 +16,7 @@ export function LicenseCategoryPicker({
 }) {
     if (categories.length <= 1) return null;
     return (
-        <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerClassName="gap-2 pr-6"
-        >
+        <HScroll contentClassName="gap-2 pr-6">
             {categories.map((category) => (
                 <Chip
                     key={category.code}
@@ -32,6 +26,6 @@ export function LicenseCategoryPicker({
                     onPress={() => onChange(category.code)}
                 />
             ))}
-        </ScrollView>
+        </HScroll>
     );
 }

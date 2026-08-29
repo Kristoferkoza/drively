@@ -216,7 +216,7 @@ export function PracticeScreen({
         return (
             <>
                 {source.offline && (
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         Uczysz się z bazy pobranej na telefon. Odpowiedzi
                         czekają na telefonie i trafią do postępu, gdy wróci
                         połączenie.

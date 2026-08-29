@@ -35,7 +35,7 @@ export function MoneyCard({ student }: { student: StudentDetail }) {
             {payment && (
                 <View className="gap-2">
                     {withheld ? (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             Kwoty widzi osoba z dostępem do finansów szkoły.
                         </Text>
                     ) : (

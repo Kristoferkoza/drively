@@ -35,7 +35,7 @@ export function SchoolHomeHeader({
 
             <View className="flex-row items-start gap-2">
                 <MapPin size={16} color={colors['muted-foreground']} />
-                <Text className="flex-1 text-sm text-muted-foreground">
+                <Text className="flex-1 text-dense text-muted-foreground">
                     {address}
                 </Text>
             </View>
@@ -49,10 +49,10 @@ export function SchoolHomeHeader({
                     className="flex-row items-center gap-1.5"
                 >
                     <Star size={16} color={colors.warning} />
-                    <Text weight="bold" className="text-sm">
+                    <Text weight="bold" className="text-dense">
                         {school.rating.toFixed(1)}
                     </Text>
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {`(${school.reviewCount})`}
                     </Text>
                 </View>
@@ -71,7 +71,7 @@ export function SchoolHomeHeader({
                             key={category}
                             className="rounded-md border border-border px-2 py-0.5"
                         >
-                            <Text weight="bold" className="text-xs">
+                            <Text weight="bold" className="text-caption">
                                 {category}
                             </Text>
                         </View>

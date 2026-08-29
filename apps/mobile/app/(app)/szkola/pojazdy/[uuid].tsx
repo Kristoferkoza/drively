@@ -3,11 +3,22 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 
-import { Card, DetailRow, QueryState, Screen, Text } from '@/components/ui';
+import {
+    Group,
+    QueryState,
+    Row,
+    Screen,
+    ScreenHeader,
+    Text,
+} from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
-import { VehicleCard } from '@/features/vehicles/VehicleCard';
+import {
+    VehicleCard,
+    isValidityExpired,
+} from '@/features/vehicles/VehicleCard';
 import { VehicleEditForm } from '@/features/vehicles/VehicleEditForm';
 import { fetchSchoolVehicle } from '@/features/vehicles/api';
+import { formatDate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Vehicle detail. Reuses VehicleCard for the shared summary and adds the fields
@@ -29,8 +40,10 @@ export default function VehicleDetailScreen() {
     });
     useAuthErrorSignOut(vehicle.error);
 
+    const today = new Date();
+
     return (
-        <Screen scroll edges={['bottom']} className="gap-4 p-6">
+        <Screen scroll edges={['bottom']} className="pb-6">
             <Stack.Screen options={{ title: 'Pojazd' }} />
 
             <SchoolGate
@@ -46,48 +59,108 @@ export default function VehicleDetailScreen() {
                     errorText="Nie udało się wczytać pojazdu."
                 >
                     {vehicle.data && (
-                        <View className="gap-4">
-                            <VehicleCard vehicle={vehicle.data} />
+                        <View>
+                            <ScreenHeader
+                                plate={vehicle.data.licenseCategoryName.charAt(
+                                    0,
+                                )}
+                                eyebrow={
+                                    vehicle.data.registrationNumber || undefined
+                                }
+                                title={`${vehicle.data.brand} ${vehicle.data.model}`}
+                                stats={[
+                                    {
+                                        label: 'Kategoria',
+                                        value: vehicle.data.licenseCategoryName,
+                                    },
+                                    {
+                                        label: 'Zaplanowane',
+                                        value: String(
+                                            vehicle.data.scheduledLessonsCount,
+                                        ),
+                                    },
+                                    {
+                                        label: 'Zakończone',
+                                        value: String(
+                                            vehicle.data.completedLessonsCount,
+                                        ),
+                                    },
+                                ]}
+                            />
 
-                            <Card className="gap-2">
-                                <Text weight="bold">Szczegóły</Text>
-                                <DetailRow
-                                    label="Kategoria"
-                                    value={vehicle.data.licenseCategoryName}
+                            {/* The header already names the vehicle, so
+                                repeating the card here would say it twice. What
+                                is left is the only thing the header cannot
+                                carry: the dates that decide whether the car may
+                                be driven at all. */}
+                            <Group title="Ważność">
+                                <ValidityRow
+                                    label="Przegląd"
+                                    iso={vehicle.data.inspectionValidUntil}
+                                    today={today}
                                 />
-                                <DetailRow
-                                    label="Zaplanowane jazdy"
-                                    value={String(
-                                        vehicle.data.scheduledLessonsCount,
-                                    )}
+                                <ValidityRow
+                                    label="OC"
+                                    iso={vehicle.data.insuranceValidUntil}
+                                    today={today}
                                 />
-                                <DetailRow
-                                    label="Zakończone jazdy"
-                                    value={String(
-                                        vehicle.data.completedLessonsCount,
-                                    )}
+                                <ValidityRow
+                                    label="AC"
+                                    iso={vehicle.data.autocascoValidUntil}
+                                    today={today}
+                                    last
                                 />
-                            </Card>
+                            </Group>
 
                             {vehicle.data.serviceNotes && (
-                                <Card className="gap-1">
-                                    <Text weight="bold">Notatki serwisowe</Text>
-                                    <Text className="text-sm text-muted-foreground">
-                                        {vehicle.data.serviceNotes}
-                                    </Text>
-                                </Card>
+                                <Group title="Notatki serwisowe">
+                                    <View className="px-5 py-3">
+                                        <Text className="text-dense text-muted-foreground">
+                                            {vehicle.data.serviceNotes}
+                                        </Text>
+                                    </View>
+                                </Group>
                             )}
 
                             {manage.allowed && schoolUuid && (
-                                <VehicleEditForm
-                                    schoolUuid={schoolUuid}
-                                    vehicle={vehicle.data}
-                                />
+                                <View className="px-5 pt-5">
+                                    <VehicleEditForm
+                                        schoolUuid={schoolUuid}
+                                        vehicle={vehicle.data}
+                                    />
+                                </View>
                             )}
                         </View>
                     )}
                 </QueryState>
             </SchoolGate>
         </Screen>
+    );
+}
+
+/**
+ * One expiry date as a row. The phrase carries the state as well as the colour,
+ * because colour is never the only signal (DESIGN.md §5).
+ */
+function ValidityRow({
+    label,
+    iso,
+    today,
+    last = false,
+}: {
+    label: string;
+    iso: string | null;
+    today: Date;
+    last?: boolean;
+}) {
+    const expired = isValidityExpired(iso, today);
+    return (
+        <Row
+            label={label}
+            value={iso ? formatDate(iso) : 'brak'}
+            hint={expired ? 'wygasł' : undefined}
+            danger={expired}
+            last={last}
+        />
     );
 }

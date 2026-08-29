@@ -1,15 +1,14 @@
 import { View } from 'react-native';
 import { router } from 'expo-router';
 
-import { Button, Card, Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
 import { type FeedTask, type FeedTaskTone } from './tasks';
 
-// The marker carries the tone; the card underneath stays a plain surface. Same
-// grammar as the web calendar and the school hub: colour is a signal, not
-// decoration (DESIGN.md §5).
+// The marker carries the tone; the row underneath stays a plain surface. Same
+// grammar as the school hub: colour is a signal, not decoration (DESIGN.md §5).
 const MARKER_TOKEN: Record<FeedTaskTone, keyof ThemeColors> = {
     primary: 'primary',
     warning: 'warning',
@@ -17,24 +16,45 @@ const MARKER_TOKEN: Record<FeedTaskTone, keyof ThemeColors> = {
     success: 'success',
 };
 
-export function FeedTaskCard({ task }: { task: FeedTask }) {
+/**
+ * One thing the learner has to deal with, as a row rather than a card.
+ *
+ * This used to be a Card, which meant the feed was a stack of identical
+ * rounded rectangles: four of them filled the screen and none looked more
+ * urgent than the next, even though the whole point of the feed is that the
+ * top one expires first. A row with a tone stripe keeps the ranking and fits
+ * the whole list without scrolling.
+ */
+export function FeedTaskRow({ task }: { task: FeedTask }) {
     const colors = useThemeColors();
 
     return (
-        <Card
-            className={cn('flex-row gap-3', task.settled && 'opacity-70')}
+        <View
+            className={cn(
+                'flex-row gap-3 border-b border-border px-5 py-4',
+                task.settled && 'opacity-70',
+            )}
             accessible
             accessibilityLabel={`${task.title}. ${task.meta}`}
         >
             <View
+                testID="feed-task-tone"
                 aria-hidden
-                className="mt-1 h-3 w-3 rounded-sm"
-                style={{ backgroundColor: colors[MARKER_TOKEN[task.tone]] }}
+                className="w-1 rounded-sm"
+                style={{
+                    backgroundColor: colors[MARKER_TOKEN[task.tone]],
+                    // A stripe as tall as its row, not a dot: the row is the
+                    // unit, so the signal spans it.
+                    minHeight: 40,
+                }}
             />
-            <View className="flex-1 gap-1">
-                <Text weight="bold">{task.title}</Text>
+
+            <View className="flex-1 gap-0.5">
+                <Text weight="bold" className="text-dense">
+                    {task.title}
+                </Text>
                 {task.meta && (
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {task.meta}
                     </Text>
                 )}
@@ -55,6 +75,6 @@ export function FeedTaskCard({ task }: { task: FeedTask }) {
                     </View>
                 )}
             </View>
-        </Card>
+        </View>
     );
 }

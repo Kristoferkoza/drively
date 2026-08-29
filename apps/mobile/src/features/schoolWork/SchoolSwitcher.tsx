@@ -108,7 +108,7 @@ export function SchoolSwitcher() {
                                                 <Text weight="bold">
                                                     {school.schoolName}
                                                 </Text>
-                                                <Text className="text-sm text-muted-foreground">
+                                                <Text className="text-dense text-muted-foreground">
                                                     {school.city}
                                                 </Text>
                                             </View>

@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { feedback, type FeedbackKind } from '@/theme/haptics';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
 import { Text } from './Text';
@@ -59,20 +60,33 @@ export function Button({
     loading = false,
     disabled,
     className,
+    haptic = 'press',
+    onPress,
     ...rest
 }: PressableProps & {
     children: string;
     variant?: ButtonVariant;
     size?: ButtonSize;
     loading?: boolean;
+    haptic?: FeedbackKind | false;
 }) {
     const colors = useThemeColors();
     const isDisabled = Boolean(disabled) || loading;
+
+    // Reinforcement, never the message itself: the visual state change is what
+    // actually reports the press, and `feedback` swallows its own failures, so
+    // a device without a motor behaves exactly as before.
+    const handlePress: PressableProps['onPress'] = (event) => {
+        if (haptic) void feedback(haptic);
+        onPress?.(event);
+    };
+
     return (
         <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: isDisabled, busy: loading }}
             disabled={isDisabled}
+            onPress={handlePress}
             className={cn(
                 'flex-row items-center justify-center rounded-lg',
                 CONTAINER[variant],
@@ -80,6 +94,12 @@ export function Button({
                 isDisabled && 'opacity-60',
                 className,
             )}
+            // A pressed state that also moves is the cheapest signal that this
+            // is an app rather than a page. It is a state change, not motion,
+            // so reduced motion does not suppress it.
+            style={({ pressed }) =>
+                pressed && !isDisabled ? { transform: [{ scale: 0.98 }] } : null
+            }
             {...rest}
         >
             {loading ? (
@@ -87,7 +107,10 @@ export function Button({
             ) : (
                 <Text
                     weight="bold"
-                    className={cn(LABEL[variant], size === 'sm' && 'text-sm')}
+                    className={cn(
+                        LABEL[variant],
+                        size === 'sm' && 'text-dense',
+                    )}
                 >
                     {children}
                 </Text>

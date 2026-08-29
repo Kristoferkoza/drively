@@ -62,7 +62,7 @@ export default function SchoolVehiclesScreen() {
                         ListHeaderComponent={
                             manage.allowed ? (
                                 <Card className="mb-3 gap-1">
-                                    <Text className="text-sm text-muted-foreground">
+                                    <Text className="text-dense text-muted-foreground">
                                         Nowy pojazd dodasz w panelu na
                                         komputerze. Status, terminy ważności i
                                         notatki serwisowe istniejącego pojazdu

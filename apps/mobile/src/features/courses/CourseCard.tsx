@@ -40,7 +40,7 @@ export function CourseCard({ course }: { course: MyCourse }) {
                 <View className="flex-row items-start justify-between gap-2">
                     <View className="flex-1 gap-0.5">
                         <Text weight="bold">{title}</Text>
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-dense text-muted-foreground">
                             {course.school.name}, {course.school.city}
                         </Text>
                     </View>
@@ -61,7 +61,7 @@ export function CourseCard({ course }: { course: MyCourse }) {
                 </View>
 
                 <View className="gap-1.5">
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         Praktyka: {done}/{required} godz.
                     </Text>
                     <ProgressBar done={done} total={required} />
@@ -73,7 +73,7 @@ export function CourseCard({ course }: { course: MyCourse }) {
                             size={16}
                             color={colors['muted-foreground']}
                         />
-                        <Text className="text-sm">
+                        <Text className="text-dense">
                             Najbliższa jazda:{' '}
                             {formatDateTime(course.nextLessonAt)}
                         </Text>

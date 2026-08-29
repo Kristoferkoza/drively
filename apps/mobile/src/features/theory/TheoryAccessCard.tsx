@@ -17,7 +17,7 @@ export function TheoryAccessCard({ access }: { access: TheoryAccess }) {
         return (
             <Card className="gap-2">
                 <Badge variant="success">Pełny dostęp do teorii aktywny</Badge>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     Masz nielimitowaną naukę teorii i egzaminy próbne.
                 </Text>
             </Card>
@@ -30,16 +30,16 @@ export function TheoryAccessCard({ access }: { access: TheoryAccess }) {
         <Card className="gap-2">
             <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <Text weight="bold">Dzisiejszy darmowy limit</Text>
-                <Text className="text-sm text-muted-foreground">
+                <Text className="text-dense text-muted-foreground">
                     Pozostało: {remaining}/
                     {Math.max(access.freeExamAttemptsPerDay, 1)} egzamin próbny
                 </Text>
             </View>
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 Nielimitowana nauka teorii (powtórki, kategorie, tryb błędów)
                 wymaga aktywnej subskrypcji.
             </Text>
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-caption text-muted-foreground">
                 Subskrypcję aktywujesz w panelu webowym Drively.
             </Text>
         </Card>

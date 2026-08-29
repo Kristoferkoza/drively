@@ -142,7 +142,7 @@ export default function LessonDocumentationScreen() {
                                 <Text weight="bold">
                                     {documentation.data.lesson.studentName}
                                 </Text>
-                                <Text className="text-sm text-muted-foreground">
+                                <Text className="text-dense text-muted-foreground">
                                     {`${documentation.data.lesson.date} · ${documentation.data.lesson.startTime}–${documentation.data.lesson.endTime}`}
                                 </Text>
                             </Card>
@@ -155,7 +155,7 @@ export default function LessonDocumentationScreen() {
 
                             {error && (
                                 <Text
-                                    className="text-sm text-destructive"
+                                    className="text-dense text-destructive"
                                     accessibilityRole="alert"
                                 >
                                     {error}

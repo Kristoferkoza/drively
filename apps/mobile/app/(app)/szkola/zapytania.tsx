@@ -77,7 +77,7 @@ export default function SchoolStudentLeadsScreen() {
                 deniedDescription="Nie masz uprawnień do zapytań kursantów."
             >
                 <View className="flex-row items-center justify-between gap-3">
-                    <Text className="text-sm text-muted-foreground">
+                    <Text className="text-dense text-muted-foreground">
                         {`Nowe: ${leads.data?.newCount ?? 0} · Czeka na miejsce: ${
                             leads.data?.waitingCount ?? 0
                         }`}
@@ -93,7 +93,7 @@ export default function SchoolStudentLeadsScreen() {
 
                 {error && (
                     <Text
-                        className="text-sm text-destructive"
+                        className="text-dense text-destructive"
                         accessibilityRole="alert"
                     >
                         {error}
@@ -167,19 +167,19 @@ function StudentLeadCard({
                 </Badge>
             </View>
 
-            <Text className="text-sm text-muted-foreground">
+            <Text className="text-dense text-muted-foreground">
                 {`kat. ${lead.category || '—'} · ${formatDateTime(lead.createdAt)}`}
             </Text>
 
             {/* A seat queue and a plain question are two different asks, and
                 only one of them ends when somebody calls back. */}
             {lead.isWaitingForSeat && lead.offerName && (
-                <Text className="text-sm">
+                <Text className="text-dense">
                     {`Czeka na miejsce: ${lead.offerName}`}
                 </Text>
             )}
 
-            {lead.message && <Text className="text-sm">{lead.message}</Text>}
+            {lead.message && <Text className="text-dense">{lead.message}</Text>}
 
             {/* The reason this screen is worth having on a phone: the learner
                 left exactly one channel, and it is one tap away. */}
@@ -244,7 +244,7 @@ function StudentLeadCard({
             </View>
 
             {lead.handledAt && (
-                <Text className="text-xs text-muted-foreground">
+                <Text className="text-caption text-muted-foreground">
                     {`Obsłużone ${formatDateTime(lead.handledAt)}${
                         lead.handledByName ? ` · ${lead.handledByName}` : ''
                     }`}

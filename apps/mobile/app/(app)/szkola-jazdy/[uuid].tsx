@@ -93,7 +93,7 @@ export default function PublicSchoolScreen() {
                                     </Text>
                                 </View>
                             ) : (
-                                <Text className="text-sm text-muted-foreground">
+                                <Text className="text-dense text-muted-foreground">
                                     Szkoła nie ma jeszcze opinii
                                 </Text>
                             )}
@@ -102,7 +102,7 @@ export default function PublicSchoolScreen() {
                         <View className="gap-3">
                             <Text weight="bold">Oferta</Text>
                             {data.courses.length === 0 ? (
-                                <Text className="text-sm text-muted-foreground">
+                                <Text className="text-dense text-muted-foreground">
                                     Szkoła nie opublikowała jeszcze oferty.
                                 </Text>
                             ) : (
@@ -160,7 +160,7 @@ export default function PublicSchoolScreen() {
                                     the list from reading as the whole picture
                                     when the school has ninety. */}
                                 {data.reviewCount > data.reviews.length && (
-                                    <Text className="text-sm text-muted-foreground">
+                                    <Text className="text-dense text-muted-foreground">
                                         {`Pokazujemy ${data.reviews.length} najnowszych. Pozostałe zobaczysz w przeglądarce.`}
                                     </Text>
                                 )}
@@ -171,12 +171,12 @@ export default function PublicSchoolScreen() {
                                                 size={14}
                                                 color={colors.primary}
                                             />
-                                            <Text className="text-sm">
+                                            <Text className="text-dense">
                                                 {review.rating.toFixed(1)}
                                             </Text>
                                         </View>
                                         {review.comment && (
-                                            <Text className="text-sm">
+                                            <Text className="text-dense">
                                                 {review.comment}
                                             </Text>
                                         )}
