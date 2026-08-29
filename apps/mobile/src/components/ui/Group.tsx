@@ -57,8 +57,14 @@ export function Row({
                 !last && 'border-b border-border',
             )}
         >
-            <Text className="text-dense text-muted-foreground">{label}</Text>
-            <View className="flex-row items-center gap-2">
+            {/* The label gives way first: it is the shorter and the more
+                predictable of the two, and a value that runs off the edge is
+                the one the reader actually came for (a registry number was
+                being cut, owner's note 2026-08-29). */}
+            <Text className="shrink text-dense text-muted-foreground">
+                {label}
+            </Text>
+            <View className="flex-1 flex-row items-center justify-end gap-2">
                 {hint && (
                     <Text
                         className={cn(
@@ -72,7 +78,10 @@ export function Row({
                     </Text>
                 )}
                 <Text
-                    className={cn('text-dense', danger && 'text-destructive')}
+                    className={cn(
+                        'shrink text-right text-dense',
+                        danger && 'text-destructive',
+                    )}
                     // Amounts, hours and dates are scanned down a column rather
                     // than read (DESIGN.md §5 point 4).
                     style={{ fontVariant: ['tabular-nums'] }}

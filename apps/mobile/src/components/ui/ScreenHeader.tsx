@@ -23,7 +23,14 @@ export function ScreenHeader({
     stats = [],
     children,
 }: {
-    plate: string;
+    /**
+     * The letter on the plate, when the object actually has one: a licence
+     * category, or the trade's own "L". Omitted when it would be decoration,
+     * which is what the first letter of a school's name turned out to be
+     * (owner's note, 2026-08-29). A plate that means nothing is worse than no
+     * plate, because it invites the reader to work out what it stands for.
+     */
+    plate?: string;
     eyebrow?: string;
     title: string;
     stats?: { label: string; value: string }[];
@@ -39,18 +46,21 @@ export function ScreenHeader({
             }}
         >
             <View className="flex-row items-center gap-3">
-                <View
-                    testID="screen-header-plate"
-                    // Decoration: the title beside it already names the object,
-                    // so a screen reader announcing a lone letter adds noise.
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                    className="h-11 w-11 items-center justify-center rounded-sm bg-primary-foreground"
-                >
-                    <Heading className="text-title text-primary">
-                        {plate}
-                    </Heading>
-                </View>
+                {plate && (
+                    <View
+                        testID="screen-header-plate"
+                        // Decoration: the title beside it already names the
+                        // object, so a screen reader announcing a lone letter
+                        // adds noise.
+                        accessibilityElementsHidden
+                        importantForAccessibility="no-hide-descendants"
+                        className="h-11 w-11 items-center justify-center rounded-sm bg-primary-foreground"
+                    >
+                        <Heading className="text-title text-primary">
+                            {plate}
+                        </Heading>
+                    </View>
+                )}
 
                 <View className="flex-1">
                     {eyebrow && (

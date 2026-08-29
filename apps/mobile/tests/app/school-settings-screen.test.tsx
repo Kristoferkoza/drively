@@ -78,15 +78,19 @@ describe('school settings form', () => {
         }
     });
 
-    it('names the school on the plate rather than in a card like any other', async () => {
+    it('leads with the school itself, and shows no plate', async () => {
+        // The plate carries a letter that means something: a licence category,
+        // or the trade's own "L". The first letter of a school's name means
+        // nothing, so this screen deliberately has none (owner, 2026-08-29).
         renderWithProviders(<SchoolSettingsScreen />);
 
         await screen.findByText('OSK Fenix');
+        expect(screen.getByText('Prosta 51, 00-838, Warszawa')).toBeTruthy();
         expect(
-            screen.getByTestId('screen-header-plate', {
+            screen.queryByTestId('screen-header-plate', {
                 includeHiddenElements: true,
             }),
-        ).toBeTruthy();
+        ).toBeNull();
     });
 
     it('keeps the typed value in its field', async () => {

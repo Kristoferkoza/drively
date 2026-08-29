@@ -139,7 +139,6 @@ export default function SchoolSettingsScreen() {
                         {settings.data && (
                             <View>
                                 <ScreenHeader
-                                    plate={settings.data.data.name.charAt(0)}
                                     eyebrow={[
                                         settings.data.data.street,
                                         settings.data.data.postalCode,
