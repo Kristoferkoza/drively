@@ -1,9 +1,17 @@
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { Badge, Button, Card, Checkbox, Chip, HScroll } from '@/components/ui';
+import {
+    Badge,
+    Button,
+    Card,
+    Checkbox,
+    Chip,
+    HScroll,
+    SegmentedControl,
+} from '@/components/ui';
 import { Heading, Text } from '@/components/ui/Text';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import {
@@ -169,16 +177,14 @@ export function StaffAccessPanel({
 
             <Card className="gap-3">
                 <Text className="text-dense font-bold">Czyje dane widzi</Text>
-                <View className="flex-row flex-wrap gap-2">
-                    {SCOPES.map(([value, label]) => (
-                        <Chip
-                            key={value}
-                            label={label}
-                            selected={scope === value}
-                            onPress={() => setScope(value)}
-                        />
-                    ))}
-                </View>
+                <SegmentedControl
+                    options={SCOPES.map(([value, label]) => ({
+                        value,
+                        label,
+                    }))}
+                    value={scope}
+                    onChange={setScope}
+                />
 
                 {/* An empty list at this scope means no branch at all, not
                     every branch, so the choice has to be here rather than on
@@ -272,33 +278,20 @@ export function StaffAccessPanel({
                                     <Text className="text-dense">
                                         {pair.label}
                                     </Text>
-                                    <View className="flex-row gap-2">
-                                        {PAIR_LEVELS.map((option) => (
-                                            <Chip
-                                                key={option.value}
-                                                label={option.label}
-                                                selected={
-                                                    level === option.value
-                                                }
-                                                accessibilityLabel={
-                                                    pair.label +
-                                                    ': ' +
-                                                    option.label
-                                                }
-                                                className="flex-1"
-                                                onPress={() =>
-                                                    setDraft((current) =>
-                                                        applyLevel(
-                                                            current,
-                                                            pair.viewKey,
-                                                            pair.manageKey,
-                                                            option.value,
-                                                        ),
-                                                    )
-                                                }
-                                            />
-                                        ))}
-                                    </View>
+                                    <SegmentedControl
+                                        options={PAIR_LEVELS}
+                                        value={level}
+                                        onChange={(next) =>
+                                            setDraft((current) =>
+                                                applyLevel(
+                                                    current,
+                                                    pair.viewKey,
+                                                    pair.manageKey,
+                                                    next,
+                                                ),
+                                            )
+                                        }
+                                    />
                                 </View>
                             );
                         })}

@@ -1,0 +1,84 @@
+import { Pressable, View } from 'react-native';
+
+import { cn } from '@/lib/cn';
+import { feedback } from '@/theme/haptics';
+
+import { Text } from './Text';
+
+/**
+ * One choice out of a few, as a single control rather than a row of pills.
+ *
+ * Three chips side by side read as three buttons: nothing says they are one
+ * question, and nothing says picking one drops the others (owner's note,
+ * 2026-08-29). A segmented control is one bordered container with dividers, so
+ * the group is visibly a group.
+ *
+ * It also fixes what the chip row did to type. `Chip` shrinks a long label to
+ * keep it on one line, so "Zarządzanie" rendered visibly smaller than "Brak"
+ * next to it. Here every segment is the same width and every label the same
+ * size; a long one wraps onto a second line and all the segments grow together.
+ *
+ * For a multi-select filter row, keep using `Chip`: chips are the right shape
+ * when each one is independent.
+ */
+export function SegmentedControl<T extends string>({
+    options,
+    value,
+    onChange,
+    disabled = false,
+    className,
+}: {
+    options: readonly { value: T; label: string }[];
+    value: T;
+    onChange: (value: T) => void;
+    disabled?: boolean;
+    className?: string;
+}) {
+    return (
+        <View
+            accessibilityRole="radiogroup"
+            className={cn(
+                'flex-row overflow-hidden rounded-md border border-border',
+                disabled && 'opacity-40',
+                className,
+            )}
+        >
+            {options.map((option, index) => {
+                const selected = option.value === value;
+                return (
+                    <Pressable
+                        key={option.value}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected, disabled }}
+                        accessibilityLabel={option.label}
+                        disabled={disabled}
+                        onPress={() => {
+                            if (selected) return;
+                            void feedback('select');
+                            onChange(option.value);
+                        }}
+                        className={cn(
+                            // Equal widths, so the control reads as one object
+                            // and the labels line up.
+                            'min-h-[44px] flex-1 items-center justify-center px-2 py-2',
+                            index > 0 && 'border-l border-border',
+                            selected ? 'bg-primary' : 'active:bg-muted',
+                        )}
+                    >
+                        <Text
+                            weight="bold"
+                            className={cn(
+                                'text-center text-caption',
+                                selected
+                                    ? 'text-primary-foreground'
+                                    : 'text-foreground',
+                            )}
+                        >
+                            {option.label}
+                        </Text>
+                    </Pressable>
+                );
+            })}
+        </View>
+    );
+}
