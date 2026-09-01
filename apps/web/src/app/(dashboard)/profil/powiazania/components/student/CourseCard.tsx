@@ -10,6 +10,7 @@ import {
     toLessonDateTime,
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
+import { myCourseRoutes } from '@/lib/routes/my-courses';
 import {
     getCourseStatusLabel,
     getCourseStatusVariant,
@@ -23,6 +24,7 @@ import { ProgressRow } from './ProgressRow';
 
 export const CourseCard = ({ course }: { course: StudentCourse }) => {
     const {
+        uuid,
         category,
         instructor,
         lastLessonAt,
@@ -48,12 +50,16 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
     );
 
     return (
-        <Card variant={isActive ? 'summary' : 'default'}>
+        <Card
+            variant={isActive ? 'summary' : 'default'}
+            className="hover:border-primary/60"
+        >
             <CardContent className="space-y-4 p-4">
                 {/* Header */}
                 <CourseCardHeader
                     category={category}
                     title={title}
+                    href={myCourseRoutes.details.format({ courseUuid: uuid })}
                     isActive={isActive}
                     badgeVariant={getCourseStatusVariant(status)}
                     label={getCourseStatusLabel(status)}

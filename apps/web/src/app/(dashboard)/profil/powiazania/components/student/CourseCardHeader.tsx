@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { Building2 } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
@@ -8,6 +10,7 @@ import { cn } from '@/lib/cn';
 interface CourseCardHeaderProps {
     category: string;
     title: string;
+    href: string;
     isActive: boolean;
     badgeVariant: BadgeVariant;
     label: string;
@@ -17,6 +20,7 @@ interface CourseCardHeaderProps {
 export const CourseCardHeader = ({
     category,
     title,
+    href,
     isActive,
     badgeVariant,
     label,
@@ -37,7 +41,18 @@ export const CourseCardHeader = ({
 
         <div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <h3 className="font-bold">{title}</h3>
+                {/* The link covers the card through the pseudo element, so
+                    the whole card is clickable while assistive technology gets
+                    one link named by the course rather than a clickable div.
+                    Same recipe as the school card in search results. */}
+                <h3 className="font-bold">
+                    <Link
+                        href={href}
+                        className="focus-visible:focus-ring rounded-md after:absolute after:inset-0"
+                    >
+                        {title}
+                    </Link>
+                </h3>
 
                 <Badge variant={badgeVariant}>{label}</Badge>
             </div>

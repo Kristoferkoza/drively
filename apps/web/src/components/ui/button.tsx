@@ -53,13 +53,13 @@ const buttonVariants = cva(baseButton, {
             outline: cn(
                 'bg-surface border-border text-foreground border font-normal',
                 'hover:bg-muted active:bg-accent',
-                'disabled:bg-transparent disabled:border-border',
+                'disabled:bg-muted disabled:border-transparent',
             ),
 
             'destructive-outline': cn(
                 'bg-surface border-red-600 text-danger-text border font-normal',
                 'hover:bg-red-600/10 active:bg-red-600/10',
-                'disabled:bg-transparent disabled:border-border',
+                'disabled:bg-muted disabled:border-transparent',
             ),
 
             ghost: cn(

@@ -57,8 +57,6 @@ const instructorAffiliationSchema = z.object({
     categories: z.array(z.string().min(1)).default([]),
     activeStudents: z.number().optional(),
     nextLessonAt: dateTimeSchema.nullable().optional(),
-
-    permissions: z.array(z.string().min(1)).default([]),
 });
 
 // QA-WEB-042: a request still waiting on a school is a distinct state from

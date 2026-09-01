@@ -96,7 +96,6 @@ export const PromotionCodeRedeemCard = () => {
                                 setMessage('');
                             }}
                             maxLength={40}
-                            placeholder="np. PREMIUM3"
                             disabled={isPending}
                         />
                     </div>

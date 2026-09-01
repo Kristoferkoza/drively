@@ -76,8 +76,12 @@ export const ProfileSubscriptionsCard = ({
                                 {formatDate(subscription.currentPeriodStart)} -{' '}
                                 {formatDate(subscription.currentPeriodEnd)}
                             </p>
+                            {/* A rule, not a third box. The card draws one
+                                border, the subscription row draws another, and
+                                a full border here made every level look equally
+                                important (DESIGN.md, one container per level). */}
                             {subscription.cancelAtPeriodEnd && (
-                                <div className="space-y-1 rounded-md border p-3 text-sm">
+                                <div className="border-border space-y-1 border-l-2 pl-3 text-sm">
                                     <p className="text-warning-text font-bold">
                                         Odnowienie zostanie anulowane po
                                         zakończeniu okresu.
@@ -97,7 +101,7 @@ export const ProfileSubscriptionsCard = ({
                                 </div>
                             )}
                             {subscription.status === 'EXPIRED' && (
-                                <div className="space-y-1 rounded-md border p-3 text-sm">
+                                <div className="border-border space-y-1 border-l-2 pl-3 text-sm">
                                     <p className="font-bold">
                                         Opłacony okres subskrypcji dobiegł
                                         końca.

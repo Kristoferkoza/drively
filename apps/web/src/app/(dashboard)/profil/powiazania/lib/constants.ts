@@ -5,5 +5,3 @@ export const COURSE_STATUS_ORDER: Record<CourseStatus, number> = {
     SUSPENDED: 1,
     INACTIVE: 2,
 };
-
-export const MAX_VISIBLE_PERMISSIONS = 3;

@@ -18,7 +18,7 @@ import { cn } from '@/lib/cn';
 // carrier: text always accompanies it and status tones get a default glyph
 // from BADGE_VARIANT_ICON.
 const badgeVariants = cva(
-    'font-heading flex items-center justify-center rounded-md px-2 has-[svg]:pl-1 py-0.5 text-xs w-fit whitespace-nowrap shrink-0 [&>svg]:size-3.5 gap-1 overflow-hidden',
+    'font-heading inline-flex items-center justify-center rounded-md px-2 has-[svg]:pl-1 py-0.5 text-xs w-fit whitespace-nowrap shrink-0 [&>svg]:size-3.5 gap-1 overflow-hidden',
     {
         variants: {
             variant: {

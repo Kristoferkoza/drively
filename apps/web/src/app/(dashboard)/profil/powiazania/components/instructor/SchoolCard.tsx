@@ -6,16 +6,15 @@ import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { formatDateTime } from '@/lib/formatters/date';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { InstructorAffiliation } from '../../lib/schemas';
 import { CategoriesBadges } from './CategoriesBadges';
-import { PermissionsList } from './PermissionsList';
 import { SchoolHeader } from './SchoolHeader';
 
 export const SchoolCard = ({ school }: { school: InstructorAffiliation }) => {
     const hasStudents = typeof school.activeStudents === 'number';
     const hasNextLesson = Boolean(school.nextLessonAt);
-    const hasPermissions = school.permissions.length > 0;
     const hasCategories = school.categories.length > 0;
 
     const nextLessonLabel = hasNextLesson
@@ -34,13 +33,20 @@ export const SchoolCard = ({ school }: { school: InstructorAffiliation }) => {
                         <CategoriesBadges categories={school.categories} />
                     )}
 
+                    {/* Both values used to stand next to an icon and nothing
+                        else, so a number and a date could not be read without
+                        going to the serializer to find out what they counted. */}
                     {hasStudents && (
                         <IconText
                             icon={Users}
-                            className="gap-1 font-bold"
+                            className="gap-1"
                             iconClassName="size-4"
                         >
-                            {school.activeStudents}
+                            {formatCountPl(school.activeStudents ?? 0, {
+                                one: 'aktywny kursant',
+                                few: 'aktywni kursanci',
+                                many: 'aktywnych kursantów',
+                            })}
                         </IconText>
                     )}
 
@@ -50,14 +56,10 @@ export const SchoolCard = ({ school }: { school: InstructorAffiliation }) => {
                             className="gap-1"
                             iconClassName="size-4"
                         >
-                            {nextLessonLabel}
+                            Najbliższa jazda: {nextLessonLabel}
                         </IconText>
                     )}
                 </div>
-
-                {hasPermissions && (
-                    <PermissionsList permissions={school.permissions} />
-                )}
             </CardContent>
         </Card>
     );
