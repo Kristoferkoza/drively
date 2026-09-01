@@ -48,18 +48,21 @@ class ProfileAvatarView(APIView):
     parser_classes = (MultiPartParser,)
     throttle_classes = (UserScopedRateThrottle,)
     upload_throttle_scope = "profile_avatar_upload"
-    delete_throttle_scope = "profile_avatar_delete"
     throttle_message = (
-        "Zdjęcie profilowe było niedawno zmieniane. "
-        "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
+        "Zdjęcie profilowe było ostatnio często zmieniane. "
+        "Kolejna zmiana będzie możliwa po odnowieniu limitu pięciu zmian "
+        "na dobę."
     )
 
     def get_throttles(self):
-        self.throttle_scope = (
-            self.delete_throttle_scope
-            if self.request.method == "DELETE"
-            else self.upload_throttle_scope
-        )
+        # Only the upload is limited. Deleting creates no file and costs no
+        # moderation, and the upload limit already bounds the delete-then-upload
+        # cycle, so a separate delete limit only produced a 429 that nothing in
+        # the interface had warned about.
+        if self.request.method == "DELETE":
+            return ()
+
+        self.throttle_scope = self.upload_throttle_scope
         return super().get_throttles()
 
     def throttled(self, request, wait):

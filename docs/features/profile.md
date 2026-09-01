@@ -18,12 +18,14 @@ wprost, co zrobić zamiast tego: napisać na adres kontaktowy marki, który
 obsługuje taką zmianę ręcznie. Przed zapisem trzeba potwierdzić, że dane są
 poprawne.
 
-## Zdjecie profilowe
+## Zdjęcie profilowe
 
-Uzytkownik wgrywa wlasne zdjecie profilowe i kadruje je do kwadratu: moze
-przesuwac obraz, przyblizac go kolkiem myszy lub suwakiem i wybrac wycinek.
-Zdjecie mozna zmieniac raz na 12 godzin - gdy limit jest aktywny, formularz
-pokazuje, od kiedy znow bedzie mozna wgrac nowe.
+Użytkownik wgrywa własne zdjęcie profilowe i kadruje je do kwadratu: może
+przesuwać obraz, przybliżać go kółkiem myszy lub suwakiem i wybrać wycinek.
+Zdjęcie można zmieniać pięć razy na dobę. Usuwanie nie ma osobnego limitu, bo
+przywrócenie zdjęcia i tak wymaga wgrania pliku, a to liczy się do limitu
+zmian. Gdy limit jest wyczerpany, formularz pokazuje, od kiedy znów będzie
+można wgrać nowe. Usunięcie zdjęcia wymaga potwierdzenia w oknie dialogowym.
 
 ## Konto
 

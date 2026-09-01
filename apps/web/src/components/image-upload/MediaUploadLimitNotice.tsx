@@ -32,7 +32,7 @@ export const MediaUploadLimitNotice = ({
                 <p>
                     Kolejna zmiana tego zdjęcia będzie możliwa{' '}
                     {formatMediaUploadAvailability(limit) ??
-                        'po upływie limitu 12 godzin'}
+                        'po odnowieniu limitu'}
                     .
                 </p>
             </div>

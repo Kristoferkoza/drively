@@ -23,8 +23,7 @@ export const profileAvatarUploadConfig: ImageUploadConfig = {
     title: 'Zdjęcie profilowe',
     description: 'Przytnij zdjęcie do kwadratu przed zapisaniem.',
     dropzoneLabel: 'Przeciągnij zdjęcie tutaj albo kliknij, aby wybrać plik',
-    helperText:
-        'JPG, PNG lub WebP do 8 MB. Po zapisie kolejna zmiana będzie możliwa po 12 godzinach.',
+    helperText: 'JPG, PNG lub WebP do 8 MB. Zdjęcie zmienisz 5 razy na dobę.',
 };
 
 export const schoolLogoUploadConfig: ImageUploadConfig = {

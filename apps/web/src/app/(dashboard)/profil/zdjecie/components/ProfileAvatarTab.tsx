@@ -45,10 +45,10 @@ export const ProfileAvatarTab = ({
     const uploadLocked = isMediaUploadLocked(avatarUploadLimit);
     const uploadAvailableAt = formatMediaUploadAvailability(avatarUploadLimit);
     const uploadLockedDescription = `Kolejna zmiana zdjęcia profilowego będzie możliwa ${
-        uploadAvailableAt ?? 'po upływie limitu 12 godzin'
+        uploadAvailableAt ?? 'po odnowieniu limitu'
     }.`;
-    // The 12-hour limit is on the badge above and in the dropzone helper text;
-    // a third copy in the same card was the screen repeating itself.
+    // The limit is on the badge above and in the dropzone helper text; a third
+    // copy in the same card was the screen repeating itself.
     const uploadReadyDescription =
         'Przeciągnij plik do pola poniżej albo wybierz go z dysku.';
     const uploadDescription = uploadLocked
@@ -93,7 +93,9 @@ export const ProfileAvatarTab = ({
                             variant={uploadLocked ? 'warning' : 'secondary'}
                             className="shrink-0"
                         >
-                            {uploadLocked ? 'Limit wykorzystany' : 'Limit 12 h'}
+                            {uploadLocked
+                                ? 'Limit wykorzystany'
+                                : '5 zmian na dobę'}
                         </Badge>
                     </div>
                 </CardHeader>
@@ -152,6 +154,7 @@ export const ProfileAvatarTab = ({
                             showPreview={false}
                             labels={{
                                 deleteButton: 'Usuń zdjęcie',
+                                deleteConfirmTitle: 'Usunąć zdjęcie profilowe?',
                                 dialogTitle: 'Dopasuj zdjęcie profilowe',
                                 saveButton: 'Zapisz zdjęcie',
                                 emptyPreview: 'Brak zdjęcia profilowego',

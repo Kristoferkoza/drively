@@ -46,7 +46,7 @@ export const formatMediaUploadAvailability = (
         return `za ok. ${minutes} min`;
     }
 
-    return 'po upływie limitu 12 godzin';
+    return 'po odnowieniu limitu';
 };
 
 const mediaUploadLimitErrorSchema = z.object({

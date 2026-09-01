@@ -367,8 +367,9 @@ def test_authenticated_user_can_upload_profile_avatar():
 
     assert response.status_code == 200
     assert response.data["avatarUrl"].endswith(".webp")
-    assert response.data["mediaLimits"]["avatar"]["available"] is False
-    assert response.data["mediaLimits"]["avatar"]["retryAfterSeconds"] > 0
+    # One change no longer spends the whole allowance: the limit is five a day,
+    # so the client is told there is still room.
+    assert response.data["mediaLimits"]["avatar"]["available"] is True
     assert "profile-avatars" in response.data["avatarUrl"]
 
     user.refresh_from_db()
@@ -436,34 +437,55 @@ def test_profile_avatar_upload_rejects_corrupted_image():
 
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
-def test_profile_avatar_upload_is_limited_to_one_change_per_12_hours():
+def test_profile_avatar_upload_is_limited_to_five_changes_per_day():
     cache.clear()
     user = create_user(email="avatar-throttle@example.com", password="StrongPass123!")
     client = authenticated_client(user)
 
-    first_response = client.post(
-        "/api/v1/auth/me/avatar/",
-        {"image": create_uploaded_image("first.png")},
-        format="multipart",
-    )
+    accepted = [
+        client.post(
+            "/api/v1/auth/me/avatar/",
+            {"image": create_uploaded_image(f"change-{index}.png")},
+            format="multipart",
+        )
+        for index in range(5)
+    ]
     status_response = client.get("/api/v1/auth/me/")
-    second_response = client.post(
+    sixth_response = client.post(
         "/api/v1/auth/me/avatar/",
-        {"image": create_uploaded_image("second.png")},
+        {"image": create_uploaded_image("sixth.png")},
         format="multipart",
     )
 
-    assert first_response.status_code == 200
+    assert [response.status_code for response in accepted] == [200] * 5
     assert status_response.data["mediaLimits"]["avatar"]["available"] is False
-    assert second_response.status_code == 429
-    assert second_response.data["detail"] == (
-        "Zdjęcie profilowe było niedawno zmieniane. "
-        "Kolejna zmiana będzie możliwa po upływie limitu 12 godzin."
+    assert sixth_response.status_code == 429
+    assert sixth_response.data["detail"] == (
+        "Zdjęcie profilowe było ostatnio często zmieniane. "
+        "Kolejna zmiana będzie możliwa po odnowieniu limitu pięciu zmian "
+        "na dobę."
     )
-    assert second_response.data["mediaLimit"]["available"] is False
-    assert second_response.data["mediaLimit"]["retryAfterSeconds"] > 0
-    assert second_response.data["mediaLimit"]["availableAt"] is not None
-    assert int(second_response.headers["Retry-After"]) > 0
+    assert sixth_response.data["mediaLimit"]["available"] is False
+    assert sixth_response.data["mediaLimit"]["retryAfterSeconds"] > 0
+    assert sixth_response.data["mediaLimit"]["availableAt"] is not None
+    assert int(sixth_response.headers["Retry-After"]) > 0
+
+
+@override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")
+def test_deleting_a_profile_avatar_is_not_rate_limited():
+    # Four in a row used to answer 429 on the last one, with nothing in the
+    # interface having said a delete limit existed.
+    cache.clear()
+    user = create_user(
+        email="avatar-delete-throttle@example.com",
+        password="StrongPass123!",
+        avatar_url="/media/profile-avatars/demo/avatar.webp",
+    )
+    client = authenticated_client(user)
+
+    responses = [client.delete("/api/v1/auth/me/avatar/") for _ in range(4)]
+
+    assert [response.status_code for response in responses] == [200] * 4
 
 
 @override_settings(MEDIA_ROOT="/tmp/drively-test-media-profile")

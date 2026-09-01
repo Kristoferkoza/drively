@@ -5,6 +5,17 @@ import * as React from 'react';
 import { ImageIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
 import { isApiResponseError } from '@/lib/api-errors';
@@ -35,6 +46,8 @@ type ImageUploadControlProps = {
     uploadLimit?: MediaUploadLimit | null;
     labels: {
         deleteButton?: string;
+        /** Named per surface, because "zdjęcie" is wrong for a school logo. */
+        deleteConfirmTitle?: string;
         dialogTitle: string;
         saveButton: string;
         emptyPreview: string;
@@ -135,18 +148,45 @@ export const ImageUploadControl = ({
 
                     <MediaUploadLimitNotice limit={uploadLimit} />
 
+                    {/* Deleting cannot be undone from here, so it asks first
+                        (DESIGN.md §6). One click used to be the whole gesture,
+                        and the button sits right under the dropzone. */}
                     {deleteAction && resolvedCurrentUrl && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            icon={Trash2}
-                            loading={pending}
-                            disabled={disabled}
-                            onClick={handleDelete}
-                        >
-                            {labels.deleteButton ?? 'Usuń zdjęcie'}
-                        </Button>
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    icon={Trash2}
+                                    loading={pending}
+                                    disabled={disabled}
+                                >
+                                    {labels.deleteButton ?? 'Usuń zdjęcie'}
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                        {labels.deleteConfirmTitle ??
+                                            'Usunąć zdjęcie?'}
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        Przywrócenie wymaga wgrania pliku
+                                        jeszcze raz, a każde wgranie liczy się
+                                        do limitu zmian.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>
+                                        Zostaw
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction onClick={handleDelete}>
+                                        {labels.deleteButton ?? 'Usuń zdjęcie'}
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
                     )}
                 </div>
             </div>

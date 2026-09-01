@@ -80,6 +80,7 @@ export const SchoolMediaSettingsSection = ({
                             uploadLimit={coverUploadLimit}
                             labels={{
                                 deleteButton: 'Usuń zdjęcie w tle',
+                                deleteConfirmTitle: 'Usunąć zdjęcie w tle?',
                                 dialogTitle: 'Dopasuj zdjęcie w tle szkoły',
                                 saveButton: 'Zapisz zdjęcie',
                                 emptyPreview: 'Brak zdjęcia w tle',
@@ -117,6 +118,7 @@ export const SchoolMediaSettingsSection = ({
                             uploadLimit={logoUploadLimit}
                             labels={{
                                 deleteButton: 'Usuń logo',
+                                deleteConfirmTitle: 'Usunąć logo szkoły?',
                                 dialogTitle: 'Dopasuj logo szkoły',
                                 saveButton: 'Zapisz logo',
                                 emptyPreview: 'Brak logo szkoły',

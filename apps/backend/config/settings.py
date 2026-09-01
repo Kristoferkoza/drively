@@ -604,8 +604,12 @@ REST_FRAMEWORK = {
         # rate limited per account. Two a day covers asking again after losing
         # the first file.
         "account_data_export": "2/day",
-        "profile_avatar_upload": "1/12h",
-        "profile_avatar_delete": "3/12h",
+        # One change per 12h punished the ordinary mistake this limit is not
+        # aimed at: picking the wrong file. Five a day still bounds the churn.
+        # There is no delete scope on purpose: removing an avatar creates no
+        # file and costs no moderation, and the upload limit already bounds the
+        # delete-then-upload cycle.
+        "profile_avatar_upload": "5/24h",
         "school_cover_upload": "1/12h",
         "school_cover_delete": "3/12h",
         "school_logo_upload": "1/12h",
