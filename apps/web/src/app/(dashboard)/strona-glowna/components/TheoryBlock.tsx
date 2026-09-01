@@ -4,45 +4,61 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 
 import {
+    getTheoryLicenseCategories,
+    resolveTheoryLicenseCategoryCode,
+} from '@/app/(dashboard)/teoria/lib/license-categories';
+import { getTheorySummary } from '@/app/(dashboard)/teoria/lib/theory-summary';
+import {
     calculatePercent,
     formatNumber,
     formatPercent,
 } from '@/lib/formatters/number';
 import { theoryRoutes } from '@/lib/routes';
 
-import { HomeProgressCard } from './HomeProgressCard';
+import { HomeBlockCard } from './HomeBlockCard';
 
-interface TheoryProgressCardProps {
-    questionsCompleted: number;
-    totalQuestions: number;
-    accuracy: number;
-    mistakesCount: number;
-}
+/**
+ * Shown only to somebody who has opened theory at all; the nav state carries
+ * that bit, so a school employee who never answered a question no longer gets
+ * a progress card reading zero.
+ *
+ * The category follows the course the learner is actually taking, so somebody
+ * doing a C course is not measured against category B.
+ */
+export const TheoryBlock = async ({
+    courseCategoryCode,
+    marker = false,
+}: {
+    courseCategoryCode?: string;
+    marker?: boolean;
+}) => {
+    const licenseCategories = await getTheoryLicenseCategories();
+    const summary = await getTheorySummary(
+        resolveTheoryLicenseCategoryCode(courseCategoryCode, licenseCategories),
+    );
 
-export const TheoryProgressCard = ({
-    questionsCompleted,
-    totalQuestions,
-    accuracy,
-    mistakesCount,
-}: TheoryProgressCardProps) => {
-    const hasQuestions = totalQuestions > 0;
-    const percent = calculatePercent(questionsCompleted, totalQuestions);
+    const hasQuestions = summary.totalQuestions > 0;
+    const percent = calculatePercent(
+        summary.answeredQuestions,
+        summary.totalQuestions,
+    );
 
     return (
-        <HomeProgressCard
+        <HomeBlockCard
             icon={BookOpen}
             eyebrow="Przygotowanie do egzaminu"
             title="Teoria"
             actionLabel="Ucz się teorii"
             actionHref={theoryRoutes.dashboard.format()}
+            marker={marker}
         >
             {hasQuestions ? (
                 <>
                     <div className="mt-5 space-y-2">
                         <div className="flex items-baseline justify-between gap-2">
                             <span className="text-muted-foreground text-sm tabular-nums">
-                                {formatNumber(questionsCompleted)} z{' '}
-                                {formatNumber(totalQuestions)} pytań
+                                {formatNumber(summary.answeredQuestions)} z{' '}
+                                {formatNumber(summary.totalQuestions)} pytań
                             </span>
                             <span className="font-heading text-info-text text-lg font-bold tabular-nums">
                                 {formatPercent(percent)}
@@ -60,20 +76,24 @@ export const TheoryProgressCard = ({
                                 className="text-info-text size-3 shrink-0"
                                 aria-hidden="true"
                             />
-                            Skuteczność {formatPercent(accuracy)}
+                            Skuteczność {formatPercent(summary.accuracy)}
                         </Badge>
                         <Badge
-                            variant={mistakesCount > 0 ? 'warning' : 'success'}
+                            variant={
+                                summary.mistakesCount > 0
+                                    ? 'warning'
+                                    : 'success'
+                            }
                         >
-                            Błędy: {formatNumber(mistakesCount)}
+                            Błędy: {formatNumber(summary.mistakesCount)}
                         </Badge>
                     </div>
                 </>
             ) : (
                 <p className="text-muted-foreground mt-4 text-sm">
-                    Brak zaimportowanych pytań dla domyślnej kategorii.
+                    Brak zaimportowanych pytań dla Twojej kategorii.
                 </p>
             )}
-        </HomeProgressCard>
+        </HomeBlockCard>
     );
 };

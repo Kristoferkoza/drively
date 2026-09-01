@@ -199,7 +199,7 @@ const PREFIX_CAPABILITIES = [
   // `KON` (contract debt between DRF and Zod) and `OPER` (platform operator:
   // legal documents, consent versioning, support surface) both land on a route,
   // so they belong here rather than with the backend-only family.
-  [/^L26-(UX|DS|DOC|FRM|DISC|AN|OPS|FIN|FUNNEL|MKT|KUR|KAD|EGZ|HAR|FLO|UST|SHELL|TEO|KOM|SUPPLY|LEX|SUPPORT|HYG|KON|OPER)-/i, ["playwright", "podman"]],
+  [/^L26-(UX|DS|DOC|FRM|DISC|AN|OPS|FIN|FUNNEL|MKT|KUR|KAD|EGZ|HAR|FLO|UST|SHELL|TEO|KOM|SUPPLY|LEX|SUPPORT|HYG|KON|OPER|HOME)-/i, ["playwright", "podman"]],
   // Accessibility work is verified in a browser and nowhere else.
   [/^L26-DOST-/i, ["playwright"]],
   // Backend, infrastructure and decision-only work. `RUN` is the production

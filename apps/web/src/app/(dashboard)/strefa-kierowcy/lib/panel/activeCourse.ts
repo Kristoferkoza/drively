@@ -1,3 +1,5 @@
+import { cache } from 'react';
+
 import {
     getMyCourseReadiness,
     getMyCourses,
@@ -16,7 +18,12 @@ export interface DriverZonePanelData {
     failed: boolean;
 }
 
-export const getDriverZonePanelData =
+/**
+ * Cached per request: the driver zone panel, the home course block and the home
+ * theory block (which needs the category the learner is actually taking) all
+ * ask for it, and without this that is three trips for one screen.
+ */
+export const getDriverZonePanelData = cache(
     async (): Promise<DriverZonePanelData> => {
         try {
             const courses = await getMyCourses();
@@ -52,4 +59,5 @@ export const getDriverZonePanelData =
                 failed: true,
             };
         }
-    };
+    },
+);

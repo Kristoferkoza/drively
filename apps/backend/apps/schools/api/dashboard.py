@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.db_scope import set_current_user
+from apps.theory.models import ExamSession, TheoryPracticeAnswer
 from apps.users.models import UserNotification
 
 from ..models import CourseEnrollment, CourseEnrollmentStatus
@@ -35,6 +36,15 @@ class DashboardNavStateView(APIView):
             ],
         ).exists()
 
+        # Whether this person has ever opened theory at all. The home screen
+        # needs it to leave the theory block out for somebody who never has,
+        # rather than showing them a progress card that reads zero. A started
+        # exam counts even with no answers yet: they opened theory.
+        has_theory_activity = (
+            TheoryPracticeAnswer.objects.filter(user=request.user).exists()
+            or ExamSession.objects.filter(user=request.user).exists()
+        )
+
         serializer = DashboardNavStateSerializer(
             {
                 "hideLearningSection": get_user_learning_hidden(request.user),
@@ -44,6 +54,7 @@ class DashboardNavStateView(APIView):
                 ).count(),
                 "schools": schools,
                 "hasEnrollments": has_enrollments,
+                "hasTheoryActivity": has_theory_activity,
             }
         )
         return Response(serializer.data)

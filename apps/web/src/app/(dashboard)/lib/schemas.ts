@@ -17,6 +17,12 @@ const dashboardNavStateSchema = z.object({
     unreadNotificationsCount: z.number().int().min(0),
     schools: z.array(dashboardNavSchoolSchema),
     hasEnrollments: z.boolean(),
+    /**
+     * Whether the user has ever opened theory. The home screen leaves the
+     * theory block out entirely for somebody who has not, rather than showing
+     * them a progress card reading zero.
+     */
+    hasTheoryActivity: z.boolean(),
 });
 
 export const rawDashboardNavStateSchema = createRawSchema(

@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+    orderHomeBlocks,
+    resolveHomeBlocks,
+    type HomeBlockKey,
+    type HomeBlockState,
+} from '@/app/(dashboard)/strona-glowna/lib/blocks';
+
+const state = (overrides: Partial<HomeBlockState> = {}): HomeBlockState => ({
+    schoolCount: 0,
+    hasEnrollments: false,
+    hasTheoryActivity: false,
+    hideLearningSection: false,
+    ...overrides,
+});
+
+describe('which home blocks a person is owed', () => {
+    it('gives somebody with nothing yet a starting point', () => {
+        // Not three cards reading zero: an absent value is not a value.
+        assert.deepEqual(resolveHomeBlocks(state()), ['start']);
+    });
+
+    it('never puts the starting block next to a real one', () => {
+        const keys = resolveHomeBlocks(state({ hasEnrollments: true }));
+
+        assert.ok(!keys.includes('start'));
+    });
+
+    it('shows work and course together, because one person can be both', () => {
+        // The whole point of composing by state: an instructor taking a course
+        // of their own is not an edge case to pick a side for.
+        assert.deepEqual(
+            resolveHomeBlocks(state({ schoolCount: 1, hasEnrollments: true })),
+            ['work', 'course'],
+        );
+    });
+
+    it('leaves theory out for an employee who never opened it', () => {
+        assert.deepEqual(resolveHomeBlocks(state({ schoolCount: 1 })), [
+            'work',
+        ]);
+    });
+
+    it('shows theory to somebody learning it without any course', () => {
+        assert.deepEqual(
+            resolveHomeBlocks(state({ hasTheoryActivity: true })),
+            ['theory'],
+        );
+    });
+
+    it('respects the learner hiding the learning section', () => {
+        assert.deepEqual(
+            resolveHomeBlocks(
+                state({
+                    hasEnrollments: true,
+                    hasTheoryActivity: true,
+                    hideLearningSection: true,
+                }),
+            ),
+            ['course'],
+        );
+    });
+});
+
+describe('the order the blocks are read in', () => {
+    const all: HomeBlockKey[] = ['work', 'course', 'theory'];
+
+    it('keeps the fixed order when nothing is late', () => {
+        assert.deepEqual(orderHomeBlocks(all, new Set()), all);
+    });
+
+    it('floats a block carrying something overdue to the top', () => {
+        assert.deepEqual(orderHomeBlocks(all, new Set(['course'])), [
+            'course',
+            'work',
+            'theory',
+        ]);
+    });
+
+    it('keeps the fixed order among blocks that are equally late', () => {
+        assert.deepEqual(orderHomeBlocks(all, new Set(['theory', 'course'])), [
+            'course',
+            'theory',
+            'work',
+        ]);
+    });
+
+    it('does not mutate what it was given', () => {
+        const input: HomeBlockKey[] = ['work', 'course'];
+        orderHomeBlocks(input, new Set(['course']));
+
+        assert.deepEqual(input, ['work', 'course']);
+    });
+});

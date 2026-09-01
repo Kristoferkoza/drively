@@ -37,7 +37,7 @@ export const toLessonDateTime = (
     return date;
 };
 
-export const getCourseNextLessonDate = (course: MyCourse): Date | null => {
+const getCourseNextLessonDate = (course: MyCourse): Date | null => {
     if (!course.nextLesson) return null;
     return toLessonDateTime(course.nextLesson, course.nextLesson.startTime);
 };

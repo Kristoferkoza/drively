@@ -26,6 +26,12 @@ from apps.schools.permissions import (
     MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
 )
+from apps.theory.models import (
+    AnswerKey,
+    ExamSession,
+    Question,
+    TheoryPracticeAnswer,
+)
 from apps.users.models import UserNotification, UserNotificationPreferences
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -1126,3 +1132,50 @@ def test_school_dashboard_includes_announcement_preview():
         "Przypięte ogłoszenie dashboardowe"
     )
     assert response.data["announcements"]["items"][0]["preview"]
+
+
+def _create_theory_question(external_id="nav-theory-1"):
+    return Question.objects.create(
+        external_id=external_id,
+        scope="basic",
+        points=1,
+        text="Czy wolno tu zawrócić?",
+        correct_answer=AnswerKey.YES,
+    )
+
+
+def test_dashboard_nav_state_reports_no_theory_activity_for_a_fresh_account():
+    user = create_user()
+    client = authenticated_client(user)
+
+    response = client.get("/api/v1/dashboard/nav/")
+
+    assert response.status_code == 200
+    assert response.data["hasTheoryActivity"] is False
+
+
+def test_dashboard_nav_state_reports_theory_activity_after_one_practice_answer():
+    user = create_user()
+    TheoryPracticeAnswer.objects.create(
+        user=user,
+        question=_create_theory_question(),
+        selected_answer=AnswerKey.YES,
+        is_correct=True,
+    )
+    client = authenticated_client(user)
+
+    response = client.get("/api/v1/dashboard/nav/")
+
+    assert response.data["hasTheoryActivity"] is True
+
+
+def test_dashboard_nav_state_counts_a_started_exam_as_theory_activity():
+    # An exam session with no answers yet is still somebody who opened theory,
+    # so the home screen owes them the block rather than a starting point.
+    user = create_user()
+    ExamSession.objects.create(user=user)
+    client = authenticated_client(user)
+
+    response = client.get("/api/v1/dashboard/nav/")
+
+    assert response.data["hasTheoryActivity"] is True

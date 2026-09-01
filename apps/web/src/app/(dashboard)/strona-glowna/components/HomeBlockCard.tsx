@@ -7,32 +7,38 @@ import { SignTile } from '@/components/brand';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
-interface HomeProgressCardProps {
+interface HomeBlockCardProps {
     icon: LucideIcon;
-    /** The caps line above the title, naming what the card is about. */
+    /** The caps line above the title, naming what the block is about. */
     eyebrow: string;
     title: string;
     actionLabel: string;
     actionHref: string;
+    /**
+     * One card per view carries the section marker, and the home screen gives
+     * it to whichever block came out on top (DESIGN.md).
+     */
+    marker?: boolean;
     children: ReactNode;
 }
 
 /**
- * The shell both dashboard progress cards draw: sign tile, eyebrow and title,
- * then whatever the card measures, then one call to action.
+ * The shell every block on the home screen draws: sign tile, eyebrow and
+ * title, then whatever the block has to say, then one call to action.
  *
  * Named for its screen rather than the generic "ProgressCard", which already
  * exists under teoria/ and is a different component.
  */
-export const HomeProgressCard = ({
+export const HomeBlockCard = ({
     icon,
     eyebrow,
     title,
     actionLabel,
     actionHref,
+    marker = false,
     children,
-}: HomeProgressCardProps) => (
-    <Card className="flex flex-col p-6">
+}: HomeBlockCardProps) => (
+    <Card className="flex flex-col p-6" marker={marker}>
         <div className="flex items-start gap-4">
             <SignTile icon={icon} variant="soft" size="sm" />
             <div className="min-w-0 flex-1">

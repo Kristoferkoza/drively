@@ -14,6 +14,7 @@ const baseNavState = (
     unreadNotificationsCount: 0,
     schools: [],
     hasEnrollments: true,
+    hasTheoryActivity: true,
     ...overrides,
 });
 

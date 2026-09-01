@@ -1,0 +1,158 @@
+import Link from 'next/link';
+
+import { AlertTriangle, Building2, Car } from 'lucide-react';
+
+import { IconText } from '@/components/IconText';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+
+import {
+    formatCourseTitle,
+    formatLessonLabel,
+} from '@/app/(dashboard)/moje-kursy/lib/utils';
+import { getDriverZonePanelData } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/activeCourse';
+import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/nextMoves';
+import {
+    calculatePercent,
+    formatNumber,
+    formatPercent,
+} from '@/lib/formatters/number';
+import { driverZoneRoutes, myCourseRoutes } from '@/lib/routes';
+import { formatCountPl } from '@/utils/pluralizePl';
+
+import { pickHomeMove } from '../lib/blocks';
+import { HomeBlockCard } from './HomeBlockCard';
+
+/**
+ * The learner half of the home screen: the one thing to do, then where the
+ * course stands.
+ *
+ * The move comes from the driver zone's own calculation, so the two screens
+ * cannot disagree about what is outstanding. This one shows the first move and
+ * counts the rest; the full queue and the waiting track stay where they are.
+ */
+export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
+    const panel = await getDriverZonePanelData();
+
+    // A failed fetch is not "no course". Saying nothing here would tell a
+    // learner with an outstanding document that they have nothing to do.
+    if (panel.failed) {
+        return (
+            <HomeBlockCard
+                icon={AlertTriangle}
+                eyebrow="Twój kurs"
+                title="Nie udało się wczytać kursu"
+                actionLabel="Otwórz moje kursy"
+                actionHref={myCourseRoutes.list.format()}
+                marker={marker}
+            >
+                <p className="text-muted-foreground mt-4 text-sm">
+                    Dane kursu chwilowo nie odpowiadają. Odśwież stronę albo
+                    otwórz listę kursów.
+                </p>
+            </HomeBlockCard>
+        );
+    }
+
+    if (!panel.course) return null;
+
+    const course = panel.course;
+    const { move, remaining } = pickHomeMove(
+        getDriverZoneMoves({
+            readiness: panel.readiness,
+            course,
+            now: new Date(),
+        }),
+    );
+
+    const done = course.progress.practice.done;
+    const required = course.progress.practice.required;
+    const percent = calculatePercent(done, required);
+    const nextLessonLabel = course.nextLesson
+        ? formatLessonLabel(course.nextLesson)
+        : null;
+
+    return (
+        <HomeBlockCard
+            icon={Car}
+            eyebrow="Twój kurs"
+            title={formatCourseTitle(course)}
+            actionLabel={move ? move.actionLabel : 'Otwórz kurs'}
+            actionHref={
+                move
+                    ? move.href
+                    : myCourseRoutes.details.format({ courseUuid: course.uuid })
+            }
+            marker={marker}
+        >
+            <div className="mt-5 space-y-4">
+                {course.school?.name && (
+                    <IconText
+                        icon={Building2}
+                        size="sm"
+                        textClassName="text-muted-foreground wrap-break-word"
+                        childrenAsText
+                    >
+                        {course.school.name}
+                    </IconText>
+                )}
+
+                {move && (
+                    <div className="border-marker space-y-1 border-l-2 pl-3">
+                        <p className="font-bold wrap-break-word">
+                            {move.title}
+                        </p>
+                        <p className="text-muted-foreground text-sm wrap-break-word">
+                            {move.reason}
+                        </p>
+                    </div>
+                )}
+
+                {required > 0 && (
+                    <div className="space-y-2">
+                        <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-muted-foreground text-sm tabular-nums">
+                                Przejechane godziny: {formatNumber(done)} /{' '}
+                                {formatNumber(required)}
+                            </span>
+                            <span className="font-heading text-info-text text-lg font-bold tabular-nums">
+                                {formatPercent(percent)}
+                            </span>
+                        </div>
+                        <Progress
+                            value={percent}
+                            aria-label={`Postęp jazd praktycznych: ${formatPercent(percent)}`}
+                        />
+                    </div>
+                )}
+
+                {nextLessonLabel ? (
+                    <Badge
+                        variant="pending"
+                        className="max-w-full text-left leading-snug whitespace-normal"
+                    >
+                        {nextLessonLabel}
+                    </Badge>
+                ) : (
+                    <p className="text-muted-foreground text-sm">
+                        Brak zaplanowanej najbliższej jazdy.
+                    </p>
+                )}
+
+                {remaining > 0 && (
+                    <Link
+                        href={driverZoneRoutes.hub.format()}
+                        className="focus-visible:focus-ring text-primary-text inline-block rounded-md text-sm font-bold underline"
+                    >
+                        Zobacz{' '}
+                        {formatCountPl(remaining, {
+                            one: 'pozostałe zadanie',
+                            few: 'pozostałe zadania',
+                            many: 'pozostałych zadań',
+                        })}
+                    </Link>
+                )}
+            </div>
+        </HomeBlockCard>
+    );
+};

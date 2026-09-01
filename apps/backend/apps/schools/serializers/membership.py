@@ -55,6 +55,7 @@ class DashboardNavStateSerializer(serializers.Serializer):
     unreadNotificationsCount = serializers.IntegerField(min_value=0)
     schools = DashboardNavSchoolSerializer(many=True)
     hasEnrollments = serializers.BooleanField()
+    hasTheoryActivity = serializers.BooleanField()
 
 
 class SchoolMembershipSerializer(

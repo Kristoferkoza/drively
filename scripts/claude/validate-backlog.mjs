@@ -58,6 +58,9 @@ export const EXECUTION_ORDER = [
   // The mobile design system redesign runs after the scope debt: it changes
   // presentation only, so nothing else in the queue waits on it.
   "Faza 15",
+  // The home screen sits last for the same reason: it re-composes a screen from
+  // signals the product already carries, and nothing else waits on it.
+  "Strona główna",
 ];
 
 // "## 12. Faza 8, mobile gotowy do demo" → "Faza 8". Matching on the phase

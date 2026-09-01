@@ -1,65 +1,100 @@
+import { DashboardHeader } from '@/components/DashboardHeader';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUser } from '@/server';
 
-import { getMyCourses } from '../moje-kursy/lib/api';
-import {
-    getTheoryLicenseCategories,
-    resolveTheoryLicenseCategoryCode,
-} from '../teoria/lib/license-categories';
-import { getTheorySummary } from '../teoria/lib/theory-summary';
-import { DrivingProgressCard } from './components/DrivingProgressCard';
-import { QuickActions } from './components/QuickActions';
-import { TheoryProgressCard } from './components/TheoryProgressCard';
-import { WelcomeHeader } from './components/WelcomeHeader';
-import { buildHomeDashboardData } from './lib/dashboard';
+import { getDashboardNavState } from '../lib/api';
+import { getDriverZonePanelData } from '../strefa-kierowcy/lib/panel/activeCourse';
+import { CourseBlock } from './components/CourseBlock';
+import { StartBlock } from './components/StartBlock';
+import { TheoryBlock } from './components/TheoryBlock';
+import { WorkBlock } from './components/WorkBlock';
+import { orderHomeBlocks, resolveHomeBlocks } from './lib/blocks';
 
 export const metadata = privatePageMetadata(
     'Strona główna',
-    'Szybko sprawdź najważniejsze zadania, postępy i skróty do nauki oraz kursów.',
+    'Najważniejsze rzeczy z Twojego konta, zebrane w jednym miejscu.',
 );
-const getWelcomeName = (
+
+/**
+ * Never "Kursancie": this screen is also opened by the people who teach, and
+ * greeting them as learners was the loudest thing wrong with it.
+ */
+const getGreeting = (
     user: Awaited<ReturnType<typeof getCurrentUser>>,
 ): string => {
-    if (!user) return 'Kursancie';
+    const firstName = user?.firstName.trim();
 
-    const firstName = user.firstName.trim();
-    if (firstName) return firstName;
-
-    return user.email.split('@')[0] || 'Kursancie';
+    return firstName ? `Dzień dobry, ${firstName}` : 'Dzień dobry';
 };
 
 const DashboardPage = async () => {
-    const [currentUser, courses, licenseCategories] = await Promise.all([
+    const [currentUser, navState] = await Promise.all([
         getCurrentUser(),
-        getMyCourses(),
-        getTheoryLicenseCategories(),
+        getDashboardNavState(),
     ]);
-    // The theory widget should track the category the student is actually
-    // learning, so it follows the active course (falling back to any course,
-    // then the resolver's own default) instead of always showing category B.
-    const courseCategoryCode =
-        courses.find((course) => course.status === 'ACTIVE')?.category ??
-        courses[0]?.category;
-    const licenseCategoryCode = resolveTheoryLicenseCategoryCode(
-        courseCategoryCode,
-        licenseCategories,
+
+    // Blocks are chosen from what this person has, never from what they are
+    // called. The order is fixed for now; the urgency exception arrives with
+    // the work block, where both sources of overdue work are known at once.
+    const blocks = orderHomeBlocks(
+        resolveHomeBlocks({
+            schoolCount: navState.schools.length,
+            hasEnrollments: navState.hasEnrollments,
+            hasTheoryActivity: navState.hasTheoryActivity,
+            hideLearningSection: navState.hideLearningSection,
+        }),
+        new Set(),
     );
-    const theorySummary = await getTheorySummary(licenseCategoryCode);
-    const dashboard = buildHomeDashboardData({ courses, theorySummary });
+
+    // Only asked for when a block needs it, and cached, so the course block and
+    // this lookup share one trip to the backend.
+    const courseCategoryCode = blocks.includes('theory')
+        ? ((await getDriverZonePanelData()).course?.category ?? undefined)
+        : undefined;
 
     return (
-        <div className="space-y-8">
-            <WelcomeHeader
-                userName={getWelcomeName(currentUser)}
-                progressSummary={dashboard.progressSummary}
+        <div className="space-y-6">
+            <DashboardHeader
+                title={getGreeting(currentUser)}
+                description="Najważniejsze rzeczy z Twojego konta, zebrane w jednym miejscu."
             />
 
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <TheoryProgressCard {...dashboard.theory} />
-                <DrivingProgressCard {...dashboard.driving} />
-            </div>
+            {blocks.map((block, index) => {
+                // One card per view carries the section marker, and it is the
+                // one that came out on top (DESIGN.md).
+                const marker = index === 0;
 
-            <QuickActions actions={dashboard.quickActions} />
+                if (block === 'start') {
+                    return <StartBlock key={block} marker={marker} />;
+                }
+
+                if (block === 'work') {
+                    return (
+                        <WorkBlock
+                            key={block}
+                            schools={navState.schools}
+                            marker={marker}
+                        />
+                    );
+                }
+
+                if (block === 'course') {
+                    return <CourseBlock key={block} marker={marker} />;
+                }
+
+                if (block === 'theory') {
+                    return (
+                        <TheoryBlock
+                            key={block}
+                            courseCategoryCode={courseCategoryCode}
+                            marker={marker}
+                        />
+                    );
+                }
+
+                return null;
+            })}
         </div>
     );
 };

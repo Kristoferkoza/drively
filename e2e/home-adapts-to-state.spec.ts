@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+import { signInAs } from "./auth-state";
+
+/*
+ * The home screen used to fetch learner data only and branch on nothing but
+ * "has a course", so a school employee was shown a learner's dashboard, greeted
+ * as "Kursancie" when their account had no first name, and asked whether it was
+ * time for another driving lesson.
+ *
+ * It is composed from what a person has now: where they work, whether they are
+ * enrolled, whether they have opened theory. No role is involved, and somebody
+ * who is both a learner and staff gets both blocks.
+ */
+const NEVER_SAY = [/Kursancie/, /Czas na kolejną jazdę/];
+
+const expectNoLearnerAssumptions = async (page: import("@playwright/test").Page) => {
+    for (const phrase of NEVER_SAY) {
+        await expect(page.getByText(phrase)).toHaveCount(0);
+    }
+};
+
+test("a learner gets the course block, not a dashboard of zeros", async ({ page }) => {
+    await signInAs(page, "student");
+    await page.goto("/strona-glowna");
+
+    await expect(page.getByRole("heading", { name: /^Dzień dobry/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Twój kurs" })).toHaveCount(0);
+    await expect(page.getByText("TWÓJ KURS")).toBeVisible();
+    await expectNoLearnerAssumptions(page);
+});
+
+test("an employee is never addressed as a learner", async ({ page }) => {
+    await signInAs(page, "instructor");
+    await page.goto("/strona-glowna");
+
+    await expect(page.getByRole("heading", { name: "Twoja praca" })).toBeVisible();
+    await expectNoLearnerAssumptions(page);
+});
+
+test("exactly one block carries the section marker", async ({ page }) => {
+    // DESIGN.md allows one marked card per view, and the home screen gives it
+    // to whichever block came out on top.
+    await signInAs(page, "student");
+    await page.goto("/strona-glowna");
+
+    const marked = await page.evaluate(
+        () => document.querySelectorAll('[data-slot="card"].overflow-hidden').length,
+    );
+
+    expect(marked).toBe(1);
+});
+
+test("a fresh account is offered a way in, not empty counters", async ({ page }) => {
+    await page.goto("/logowanie");
+    await page.locator("input[type=email]").fill("new@drively.com");
+    await page.locator("input[type=password]").fill("StrongPass123!");
+    await page.locator("button[type=submit]").click();
+    await page.waitForURL((url) => !url.pathname.startsWith("/logowanie"), {
+        timeout: 30000,
+    });
+    await page.goto("/strona-glowna");
+
+    await expect(page.getByRole("heading", { name: "Od czego zaczniemy?" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Znajdź kurs" })).toBeVisible();
+    // Every entry is reachable: somebody who already holds a PKK, or who passed
+    // the state theory exam, must not be walked through step one.
+    await expect(page.getByRole("link", { name: "Zacznij naukę" })).toBeVisible();
+    await expectNoLearnerAssumptions(page);
+});
