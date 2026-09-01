@@ -57,16 +57,21 @@ const restrictedNativeSelectControls = [
     },
 ];
 
+// Matches both the literal <input> tag and the shared <Input> wrapper: the
+// wrapper forwards `type` verbatim, so a restricted value passed through it
+// is exactly as native as writing <input> directly, and once slipped through
+// undetected (a real declaration-form date field) because the selector only
+// checked the lowercase tag name.
 const restrictedNativeChoiceInputs = [
     {
         selector:
-            "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='checkbox']",
+            "JSXOpeningElement[name.name=/^(input|Input)$/] > JSXAttribute[name.name='type'][value.value='checkbox']",
         message:
             'Użyj wspólnego Checkbox zamiast natywnego input type="checkbox".',
     },
     {
         selector:
-            "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='radio']",
+            "JSXOpeningElement[name.name=/^(input|Input)$/] > JSXAttribute[name.name='type'][value.value='radio']",
         message: 'Użyj wspólnego Radio zamiast natywnego input type="radio".',
     },
 ];
@@ -74,19 +79,19 @@ const restrictedNativeChoiceInputs = [
 const restrictedNativeDateTimeInputs = [
     {
         selector:
-            "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='date']",
+            "JSXOpeningElement[name.name=/^(input|Input)$/] > JSXAttribute[name.name='type'][value.value='date']",
         message:
             'Użyj wspólnego DatePicker zamiast natywnego input type="date".',
     },
     {
         selector:
-            "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='time']",
+            "JSXOpeningElement[name.name=/^(input|Input)$/] > JSXAttribute[name.name='type'][value.value='time']",
         message:
             'Użyj wspólnego TimeInput zamiast natywnego input type="time".',
     },
     {
         selector:
-            "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='datetime-local']",
+            "JSXOpeningElement[name.name=/^(input|Input)$/] > JSXAttribute[name.name='type'][value.value='datetime-local']",
         message:
             'Rozdziel datę i godzinę na DatePicker oraz TimeInput zamiast natywnego input type="datetime-local".',
     },
