@@ -51,15 +51,17 @@ export const getSchools = async (
  * list, the panel one to fill the location picker. Cities carry the centroid
  * the location filter uses, so this is part of search rather than a public-page
  * concern.
+ *
+ * Unlike the search above, this one never carries the session, on either
+ * surface. A dictionary of cities is the same for everybody and none of it
+ * feeds the funnel, so a token bought nothing here and cost a hard failure:
+ * DRF authenticates before it checks permissions, so a stale bearer answers
+ * 401 before `AllowAny` is ever consulted. The panel surface was the only
+ * caller attaching one, which is why entering the search with a session that
+ * had just aged out threw on a public endpoint. The `fallback: []` that was
+ * meant to absorb it never ran, because absorbing a status needs
+ * `fallbackStatuses` and none was given.
  */
-export const getCities = async (
-    capabilities: SchoolSearchCapabilities,
-): Promise<SearchCity[]> => {
-    const path = schoolsApiPaths.publicCities.format();
-
-    if (capabilities.fetcher === 'public') {
-        return (await publicQuery(path, citiesSchema)) ?? [];
-    }
-
-    return query(path, citiesSchema, { params: {}, fallback: [] });
-};
+export const getCities = async (): Promise<SearchCity[]> =>
+    (await publicQuery(schoolsApiPaths.publicCities.format(), citiesSchema)) ??
+    [];

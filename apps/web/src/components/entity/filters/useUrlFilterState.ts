@@ -2,6 +2,8 @@
 
 import { type SetValues, type UseQueryStatesKeysMap, type Values } from 'nuqs';
 
+import { scrollResultsToTop } from '@/lib/scroll-results';
+
 type PaginatedQueryStates = UseQueryStatesKeysMap & {
     strona: UseQueryStatesKeysMap['strona'];
 };
@@ -23,6 +25,9 @@ export const setFiltersWithPageReset = <KeyMap extends PaginatedQueryStates>(
     patch: FilterPatch<KeyMap>,
 ) => {
     void setFilters({ ...patch, strona: 0 });
+    // Going back to page one and staying scrolled past the end of the old
+    // results is the same defect as paging while scrolled down.
+    scrollResultsToTop();
 };
 
 export const createClearFiltersHandler = <KeyMap extends PaginatedQueryStates>(

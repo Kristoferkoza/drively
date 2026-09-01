@@ -26,21 +26,18 @@ export const FormalityContentSections = ({
             emptyDescription="Po dodaniu checklist dotyczących dokumentów i terminów pojawią się tutaj jako szybkie listy kontrolne."
         />
 
-        <section className="grid gap-6 xl:grid-cols-2">
-            <DriverZoneSection
-                section={legalSection}
-                posts={pkkUpdates}
-                showHeader={false}
-                emptyTitle="Brak wpisów o PKK"
-                emptyDescription="Wpisy oznaczone tagiem PKK pomogą kursantom zacząć kurs bez chaosu dokumentowego."
-            />
-            <DriverZoneSection
-                section={legalSection}
-                posts={resultUpdates}
-                showHeader={false}
-                emptyTitle="Brak wpisów po wyniku egzaminu"
-                emptyDescription="Po dodaniu wpisów o ponownym terminie albo odbiorze dokumentu pojawią się tutaj."
-            />
-        </section>
+        {/* One grid, not two side by side. Both feeds hide their header and
+            render the same card, so the split was invisible to a reader while
+            being very visible as a hole: the shorter feed still reserved its
+            second column, so three articles came out as four columns with a
+            gap in the middle of the row. Fetching stays split, because the two
+            tags are what keeps the mix balanced. */}
+        <DriverZoneSection
+            section={legalSection}
+            posts={[...pkkUpdates, ...resultUpdates]}
+            showHeader={false}
+            emptyTitle="Brak aktualności prawnych"
+            emptyDescription="Wpisy o PKK oraz o krokach po wyniku egzaminu pojawią się tutaj, gdy trafią do Strefy kierowcy."
+        />
     </>
 );

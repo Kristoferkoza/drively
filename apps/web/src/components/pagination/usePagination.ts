@@ -7,6 +7,7 @@ import {
     isValidPageSize,
     resolvePageSize,
 } from '@/lib/pagination';
+import { scrollResultsToTop } from '@/lib/scroll-results';
 
 /**
  * Hook for managing pagination state with URL synchronization
@@ -47,6 +48,7 @@ export const usePagination = (
         startTransition(() => {
             void setCurrentPage(value);
         });
+        scrollResultsToTop();
     };
 
     const toFirstPage = () => setPage(0);
@@ -62,6 +64,7 @@ export const usePagination = (
             void setPageSize(size);
             void setCurrentPage(0);
         });
+        scrollResultsToTop();
     };
 
     return {

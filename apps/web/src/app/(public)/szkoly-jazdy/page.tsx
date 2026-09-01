@@ -41,7 +41,7 @@ const PublicSchoolsPage = async ({
     // is still an extra, so its failure must not bring down the whole page.
     const [categories, cities] = await Promise.all([
         getPublicLicenseCategories(),
-        getCities(PUBLIC_SEARCH_CAPABILITIES).catch(() => []),
+        getCities().catch(() => []),
     ]);
 
     const schools = await getSchools(

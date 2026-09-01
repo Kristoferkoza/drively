@@ -1,7 +1,6 @@
 import 'server-only';
 
 import { getCities } from '@/components/school-search/api';
-import { PUBLIC_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
 import type { SearchCity } from '@/components/school-search/schemas';
 
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -23,7 +22,7 @@ const CITY_SCHOOLS_LIMIT = 60;
 export const findCityBySlug = async (
     citySlug: string,
 ): Promise<SearchCity | null> => {
-    const cities = await getCities(PUBLIC_SEARCH_CAPABILITIES);
+    const cities = await getCities();
     return cities.find((city) => city.citySlug === citySlug) ?? null;
 };
 
