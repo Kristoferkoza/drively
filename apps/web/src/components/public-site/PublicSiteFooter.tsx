@@ -3,7 +3,11 @@ import { DrivelyLogo } from '@/components/LogoLink';
 import { BRAND_NAME } from '@/lib/brand';
 
 import { PublicSiteLink } from './PublicSiteLink';
-import { footerLegalLinks, footerMainLinks } from './navigation';
+import {
+    footerLegalLinks,
+    footerMainLinks,
+    footerUtilityLinks,
+} from './navigation';
 
 const footerLinkClass =
     'focus-visible:focus-ring rounded-md text-white/60 transition-colors hover:text-white';
@@ -20,7 +24,7 @@ export const PublicSiteFooter = () => (
                             {BRAND_NAME}
                         </span>
                         <span className="text-sm text-white/50">
-                            Nauka teorii na prawo jazdy
+                            Cała droga do prawa jazdy w jednym miejscu
                         </span>
                     </div>
                 </div>
@@ -41,19 +45,36 @@ export const PublicSiteFooter = () => (
                 </nav>
             </div>
 
-            <div className="mt-6 flex flex-col gap-4 text-sm md:flex-row md:items-center md:justify-between">
-                {/* 40% white is quiet enough to fail AA, and axe only caught it
+            <div className="mt-6 space-y-3 text-sm">
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    {/* 40% white is quiet enough to fail AA, and axe only caught it
                     on some page heights because the alpha makes the computed
                     background depend on which ancestor it lands over. 70% reads
                     just as secondary and stops depending on the layout. */}
-                <small className="text-white/70">
-                    © {new Date().getFullYear()} {BRAND_NAME}. Wszelkie prawa
-                    zastrzeżone.
-                </small>
+                    <small className="text-white/70">
+                        © {new Date().getFullYear()} {BRAND_NAME}. Wszelkie
+                        prawa zastrzeżone.
+                    </small>
 
-                <nav aria-label="Informacje prawne i kontakt">
+                    <nav aria-label="Informacje prawne i kontakt">
+                        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                            {footerLegalLinks.map((link) => (
+                                <li key={link.href}>
+                                    <PublicSiteLink
+                                        href={link.href}
+                                        className={footerLinkClass}
+                                    >
+                                        {link.label}
+                                    </PublicSiteLink>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+                </div>
+
+                <nav aria-label="Konto i licencje">
                     <ul className="flex flex-wrap gap-x-6 gap-y-2">
-                        {footerLegalLinks.map((link) => (
+                        {footerUtilityLinks.map((link) => (
                             <li key={link.href}>
                                 <PublicSiteLink
                                     href={link.href}

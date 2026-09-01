@@ -6,12 +6,7 @@ import { cn } from '@/lib/cn';
 
 import { PublicSiteLink } from './PublicSiteLink';
 import type { PublicSiteNavItem } from './navigation';
-
-// Mirrors (dashboard)/lib/utils.ts's isRouteActive: exact match, or a real
-// path segment below it, never a bare string prefix that would also match
-// e.g. `/egzamin-teoretyczny` for `/egzamin`.
-const isCurrent = (pathname: string, prefix: string) =>
-    pathname === prefix || pathname.startsWith(`${prefix}/`);
+import { isCurrentPublicRoute } from './navigation';
 
 /**
  * QA-DESIGN-052: the public nav marked nothing as current on any of its ten
@@ -28,10 +23,13 @@ export const PublicSiteNavItems = ({
     const pathname = usePathname();
 
     return (
-        <nav className="hidden lg:block" aria-label={navLabel}>
-            <ul className="flex items-center gap-7 lg:gap-9">
+        <nav className="menu:block hidden" aria-label={navLabel}>
+            <ul className="flex items-center gap-7 xl:gap-9">
                 {items.map(({ href, label, activePrefix }) => {
-                    const current = isCurrent(pathname, activePrefix ?? href);
+                    const current = isCurrentPublicRoute(
+                        pathname,
+                        activePrefix ?? href,
+                    );
 
                     return (
                         <li key={href}>
@@ -39,7 +37,7 @@ export const PublicSiteNavItems = ({
                                 href={href}
                                 aria-current={current ? 'page' : undefined}
                                 className={cn(
-                                    'group focus-visible:focus-ring relative rounded-md px-1 py-1 text-sm transition-colors',
+                                    'group focus-visible:focus-ring relative rounded-md px-1 py-1 text-sm whitespace-nowrap transition-colors',
                                     current
                                         ? 'text-foreground font-bold'
                                         : 'text-muted-foreground hover:text-foreground',

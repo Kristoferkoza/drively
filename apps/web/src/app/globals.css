@@ -38,6 +38,14 @@
     --color-red-100: var(--red-100);
     --color-red-600: var(--red-600);
 
+    /* ========= Breakpoints =========
+       The public header needs 1093px to stand in one row: logo 147 + nav 535
+       + auth actions 299, plus 32px of gaps and 80px of page padding. `lg`
+       (1024) is 69px short, so all four Polish labels wrapped onto two lines
+       between 1024 and roughly 1090. Below this width the header shows a
+       drawer instead. Measured in the browser on 2026-08-31. */
+    --breakpoint-menu: 1140px;
+
     /* ========= Typography =========
        Skala ról (parytet nazw z apps/mobile/src/theme/tokens.json fontFamily):
        - heading (Archivo, krój tablicy): tytuły stron/kart/dialogów oraz

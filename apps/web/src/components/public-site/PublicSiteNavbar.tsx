@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 
 import { PublicSiteAuthActions } from './PublicSiteAuthActions';
+import { PublicSiteMobileNav } from './PublicSiteMobileNav';
 import { PublicSiteNavItems } from './PublicSiteNavItems';
 import type { PublicSiteNavItem } from './navigation';
 
@@ -45,19 +46,26 @@ export const PublicSiteNavbar = ({
             getHeaderPositionClassName(variant),
         )}
     >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:gap-4 sm:px-10 lg:px-16">
+        {/* The padding used to grow to 64px at the same width where the nav
+            appeared, taking space away exactly when there was most to fit. It
+            now waits for xl, where there is room to spare. */}
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:gap-4 sm:px-10 xl:px-16">
             <LogoLink />
 
             {items.length > 0 && (
-                // The four long labels ("Egzamin teoretyczny", "Dla szkół
-                // jazdy") plus the CTAs wrap below lg, so the nav shows only from
-                // lg for every variant that carries links; below that they hide
-                // (there is no hamburger). Legal passes no items, so this block
-                // never renders for it.
+                // Shown from `menu` (1140px), the measured width at which the
+                // four long labels ("Egzamin teoretyczny", "Dla szkół jazdy")
+                // stand in one row beside the logo and the CTAs. Below that the
+                // drawer carries them. Legal passes no items, so neither block
+                // renders for it.
                 <PublicSiteNavItems items={items} navLabel={navLabel} />
             )}
 
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                {items.length > 0 && (
+                    <PublicSiteMobileNav items={items} navLabel={navLabel} />
+                )}
+
                 {showThemeToggle && (
                     <ThemeToggle
                         compact
