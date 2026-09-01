@@ -79,10 +79,14 @@ export const ScheduleCalendarDayColumn = <
         >
             <div
                 className={cn(
-                    'bg-card border-border sticky top-0 z-30 h-16 border-b px-3 py-2',
-                    // /10 instead of /15: on the darker wash text-info-text
-                    // dropped below 4.5:1 (WCAG AA) in the light theme.
-                    isSelected && 'border-blue-600/20 bg-blue-600/10',
+                    'border-border sticky top-0 z-30 h-16 border-b px-3 py-2',
+                    // The header is sticky, so events scroll underneath it and
+                    // its background has to stay opaque. Both backgrounds live
+                    // in one ternary because twMerge keeps only the last of two
+                    // conflicting bg-* classes, which is how bg-card got lost.
+                    isSelected
+                        ? 'bg-surface-selected border-blue-600/20'
+                        : 'bg-card',
                 )}
             >
                 <div className="flex items-start justify-between gap-2">

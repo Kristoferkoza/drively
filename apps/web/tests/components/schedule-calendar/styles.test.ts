@@ -140,4 +140,37 @@ describe('schedule calendar styles', () => {
         assert.match(className, /bg-black\/25/);
         assert.match(className, /text-white/);
     });
+
+    it('keeps the sticky day header opaque', () => {
+        // The header used to read
+        // `cn('bg-card ...', isSelected && 'bg-blue-600/10')`. twMerge treats
+        // two bg-* utilities as a conflict and keeps only the last one, so the
+        // selected column's header lost its background entirely and events
+        // scrolled visibly through it. One ternary keeps the two backgrounds
+        // mutually exclusive, so neither can drop the other.
+        // eslint-disable-next-line security/detect-non-literal-fs-filename -- Reads one file under `src`, joined from a literal, never from input.
+        const source = readFileSync(
+            join(
+                process.cwd(),
+                'src/components/schedule-calendar/components/ScheduleCalendarDayColumn.tsx',
+            ),
+            'utf8',
+        );
+        const normalized = source.replace(/\s+/g, ' ');
+
+        assert.match(
+            normalized,
+            /isSelected \? 'bg-surface-selected border-blue-600\/20' : 'bg-card'/,
+        );
+
+        // The class only paints if the token exists: the Tailwind namespace is
+        // zeroed, so an unknown name silently means no background at all.
+        // eslint-disable-next-line security/detect-non-literal-fs-filename -- Reads one file under `src`, joined from a literal, never from input.
+        const theme = readFileSync(
+            join(process.cwd(), 'src/app/globals.css'),
+            'utf8',
+        );
+
+        assert.match(theme, /--color-surface-selected:/);
+    });
 });
