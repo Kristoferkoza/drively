@@ -2,11 +2,9 @@ import type { Metadata } from 'next';
 
 import type { SearchParams } from 'nuqs/server';
 
-import { DashboardHeader } from '@/components/DashboardHeader';
-
 import { formatCountPl } from '@/utils/pluralizePl';
 
-import { NotificationsList } from './components/NotificationsList';
+import { NotificationsScreen } from './components/NotificationsScreen';
 import { getMyNotifications } from './lib/api';
 import { loadNotificationsSearchParams } from './lib/searchParams';
 import { groupNotificationsByDate } from './lib/utils';
@@ -33,15 +31,12 @@ const NotificationsPage = async ({
     });
 
     return (
-        <div className="space-y-6">
-            <DashboardHeader title="Powiadomienia" description={description} />
-
-            <NotificationsList
-                sections={groupNotificationsByDate(notifications.items)}
-                totalCount={notifications.totalCount}
-                unreadCount={notifications.unreadCount}
-            />
-        </div>
+        <NotificationsScreen
+            description={description}
+            sections={groupNotificationsByDate(notifications.items)}
+            totalCount={notifications.totalCount}
+            unreadCount={notifications.unreadCount}
+        />
     );
 };
 
