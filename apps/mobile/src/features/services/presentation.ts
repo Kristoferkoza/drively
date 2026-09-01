@@ -1,9 +1,22 @@
 import { type HourBalance, type ServiceOrder } from './api';
 
-/** Hours with a Polish decimal comma; whole numbers stay whole. */
+/**
+ * A quantity with the unit the school sold it in, in Polish.
+ *
+ * An abbreviation takes the count directly ("1,5 godz.", "10 h"): it does not
+ * decline, so it is correct after every number. A whole word does decline, and
+ * the catalog sells "pakiet" and "dzień", which would render as "5 pakiet" and
+ * "3 dzień". Those take the multiplication form instead, the same one the order
+ * rows already use, which is correct for every count without the app having to
+ * know how a school's own noun inflects.
+ */
 export function formatUnits(units: number, unitLabel: string): string {
-    const rounded = Math.round(units * 10) / 10;
-    return `${String(rounded).replace('.', ',')} ${unitLabel || 'h'}`;
+    const rounded = String(Math.round(units * 10) / 10).replace('.', ',');
+    const label = unitLabel || 'h';
+    // An abbreviation either ends in a full stop ("godz.", "szt.") or is a
+    // symbol short enough not to be a Polish noun ("h", "km").
+    const abbreviation = label.endsWith('.') || label.length <= 2;
+    return abbreviation ? `${rounded} ${label}` : `${rounded} × ${label}`;
 }
 
 type Presentation = {
@@ -62,17 +75,20 @@ export function describeBalance(balance: HourBalance): string {
         `${formatUnits(balance.availableUnits, balance.unitLabel)} do umówienia`,
     ];
 
+    // The category leads and the amount follows, because `unitLabel` is the
+    // school's own noun: "5 × pakiet zarezerwowane" puts a plural adjective
+    // after a singular masculine one.
     if (balance.scheduledUnits > 0) {
         parts.push(
-            `${formatUnits(
+            `zarezerwowane: ${formatUnits(
                 balance.scheduledUnits,
                 balance.unitLabel,
-            )} już zarezerwowane`,
+            )}`,
         );
     }
     if (balance.usedUnits > 0) {
         parts.push(
-            `${formatUnits(balance.usedUnits, balance.unitLabel)} wyjeżdżone`,
+            `wyjeżdżone: ${formatUnits(balance.usedUnits, balance.unitLabel)}`,
         );
     }
 

@@ -64,7 +64,7 @@ export function Checkbox({
                     accessibilityLabel={`${document.label}, otwiera się w przeglądarce`}
                     className="min-h-[44px] flex-row items-center gap-2 pl-9"
                 >
-                    <Text className="text-dense font-bold text-primary underline">
+                    <Text className="text-dense font-bold text-link underline">
                         {document.label}
                     </Text>
                     <ExternalLink size={14} aria-hidden />

@@ -59,7 +59,8 @@ describe('learner feed', () => {
 
         renderWithProviders(<HomeScreen />);
 
-        expect(await screen.findByText(/12 z 30 godzin jazd/)).toBeTruthy();
+        // "godzin", not "godzin jazd": the label beside it already says Jazdy.
+        expect(await screen.findByText(/12 z 30 godzin/)).toBeTruthy();
     });
 
     it('explains itself when the learner has no course yet', async () => {

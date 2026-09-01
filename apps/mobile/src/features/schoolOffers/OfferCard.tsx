@@ -51,19 +51,20 @@ export function OfferCard({ offer }: { offer: SchoolOffer }) {
                 </Text>
             </View>
 
+            {/* No "Porównywalna" badge: most offers are, so it marked the rule
+                and left two chips on every card (DESIGN.md §5). The absence of
+                the warning block below is the signal, and the verification line
+                is the evidence for it. */}
             {offer.isComparable ? (
-                <View className="gap-1">
-                    <Badge variant="success">Porównywalna</Badge>
-                    {offer.verifiedAt && (
-                        <Text className="text-caption text-muted-foreground">
-                            {`Zweryfikowana ${formatDate(offer.verifiedAt)}${
-                                offer.verifiedByName
-                                    ? ` przez ${offer.verifiedByName}`
-                                    : ''
-                            }`}
-                        </Text>
-                    )}
-                </View>
+                offer.verifiedAt && (
+                    <Text className="text-caption text-muted-foreground">
+                        {`Zweryfikowana ${formatDate(offer.verifiedAt)}${
+                            offer.verifiedByName
+                                ? ` przez ${offer.verifiedByName}`
+                                : ''
+                        }`}
+                    </Text>
+                )
             ) : (
                 <View className="gap-1 border-l-4 border-warning pl-3">
                     <Text className="text-dense">Nie trafia do porównania</Text>

@@ -27,6 +27,10 @@ describe('calendarEventSchema', () => {
 
         expect(parsed.title).toBe('Jan Kowalski');
         expect(parsed.tone).toBe('primary');
+        // The backend's own state, kept because it is the only field that
+        // separates a drive that will happen from one that was called off:
+        // the week agenda counts and marks by it.
+        expect(parsed.status).toBe('scheduled');
         // Fields the agenda does not render are dropped.
         expect('startsAt' in parsed).toBe(false);
         expect('isBlocking' in parsed).toBe(false);

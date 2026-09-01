@@ -34,7 +34,7 @@ export function TheoryEntryCard({
                 disabled ? 'opacity-60' : 'active:bg-muted'
             }`}
         >
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
+            <View className="mt-0.5">
                 <Icon size={20} color={colors.primary} />
             </View>
             <View className="flex-1 gap-0.5">

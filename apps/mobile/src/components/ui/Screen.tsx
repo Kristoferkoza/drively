@@ -29,6 +29,9 @@ export function Screen({
      */
     onRefresh?: () => Promise<unknown>;
 }) {
+    const colors = useThemeColors();
+    const [refreshing, setRefreshing] = useState(false);
+
     return (
         <View className="flex-1 bg-background">
             <SafeAreaView style={{ flex: 1 }} edges={edges}>
@@ -38,8 +41,30 @@ export function Screen({
                         contentContainerClassName={cn('grow', className)}
                         keyboardShouldPersistTaps="handled"
                         refreshControl={
+                            // A real RefreshControl element, never a component
+                            // that renders one. On Android ScrollView clones
+                            // what it is given here and passes the scrolled
+                            // content as that element's children, so a wrapper
+                            // which ignores `children` drops the whole screen:
+                            // no error, no warning, nothing on screen.
                             onRefresh ? (
-                                <PullToRefresh onRefresh={onRefresh} />
+                                <RefreshControl
+                                    refreshing={refreshing}
+                                    // RefreshControl takes raw colours, not classNames.
+                                    tintColor={colors.primary}
+                                    colors={[colors.primary]}
+                                    progressBackgroundColor={colors.card}
+                                    onRefresh={() => {
+                                        setRefreshing(true);
+                                        // `finally`, not `then`: a refresh that
+                                        // fails still has to stop spinning, and
+                                        // the query's own error state reports
+                                        // the failure.
+                                        void onRefresh().finally(() =>
+                                            setRefreshing(false),
+                                        );
+                                    }}
+                                />
                             ) : undefined
                         }
                     >
@@ -50,26 +75,5 @@ export function Screen({
                 )}
             </SafeAreaView>
         </View>
-    );
-}
-
-function PullToRefresh({ onRefresh }: { onRefresh: () => Promise<unknown> }) {
-    const colors = useThemeColors();
-    const [refreshing, setRefreshing] = useState(false);
-
-    return (
-        <RefreshControl
-            refreshing={refreshing}
-            // RefreshControl takes raw colours, not classNames.
-            tintColor={colors.primary}
-            colors={[colors.primary]}
-            progressBackgroundColor={colors.card}
-            onRefresh={() => {
-                setRefreshing(true);
-                // `finally`, not `then`: a refresh that fails still has to stop
-                // spinning, and the query's own error state reports the failure.
-                void onRefresh().finally(() => setRefreshing(false));
-            }}
-        />
     );
 }

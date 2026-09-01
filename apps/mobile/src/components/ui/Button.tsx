@@ -46,7 +46,8 @@ const SPINNER: Record<ButtonVariant, keyof ThemeColors> = {
 // under a failed query is `sm` and missing it is how a user gets stuck.
 //
 // Pixels, not the spacing scale: NativeWind resolves `rem` against 14 on native,
-// so `min-h-11` would land at 38.5 dp. See `Chip.tsx` for the measurement.
+// so `min-h-11` would land at 38.5 dp, which is what
+// `src/components/ui/touchTargets.test.ts` exists to catch.
 const SIZE: Record<ButtonSize, string> = {
     sm: 'min-h-[44px] px-4 py-2',
     md: 'min-h-[44px] px-5 py-3',

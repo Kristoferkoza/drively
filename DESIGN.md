@@ -226,6 +226,18 @@ zamierzona rozbieżność wartości ma wpisany powód w `PARITY`.
   Sekcja zamknięta w karcie zjada ekran na sam padding, a karta obok karty
   odbiera znaczenie obu. Karta zostaje dla obiektu i dla decyzji, w trzech
   wagach: `hero` (marker i elewacja), `plain` (krawędź), `quiet` (samo tło).
+- **Ikona stoi sama, bez tarczy.** Ikona w wypełnionym kółku to firmowy styl
+  każdego gotowego zestawu komponentów, czyli dokładnie ten wygląd, od którego
+  ta aplikacja odchodzi. W wierszu ikona jest gołym znakiem w kolorze akcentu,
+  wyrównanym do etykiety, a nie do opisu, który potrafi mieć trzy linie.
+  Strukturę niesie krawędź, nie wypełnienie.
+- **Do `refreshControl` idzie element, nigdy komponent.** `ScrollView` na
+  Androidzie klonuje to, co dostanie w tym propsie, i przekazuje przewijaną
+  treść jako `children` sklonowanego elementu. Własne opakowanie, które
+  `children` ignoruje, wygasza cały ekran: bez wyjątku, bez ostrzeżenia, przy
+  wciąż widocznym pasku zakładek. Renderer testowy tego klonowania nie robi,
+  więc bramka świeci na zielono, a aplikacja jest pusta. Dlatego `Screen`
+  trzyma stan odświeżania u siebie i podaje gotowy `<RefreshControl />`.
 - **Elewacja ma dwa mechanizmy, po jednym na motyw.** W jasnym podnosi cień,
   w ciemnym jaśniejsza powierzchnia, bo czarny cień na prawie czarnym tle nie
   niesie hierarchii. Oba kryje `useElevation`. Uwaga praktyczna: cień **nie
@@ -247,6 +259,29 @@ zamierzona rozbieżność wartości ma wpisany powód w `PARITY`.
   kolejnością klas w `className`. Prymitywy tekstu wstrzymują własny kolor,
   kiedy wywołanie nazywa swój; nie przywracaj domyślnej klasy koloru bez tej
   bramki, bo przez nią `text-destructive` nie docierał na ekran w 52 miejscach.
+- **Marka wypełnia, `link` się czyta.** `primary` jest przede wszystkim
+  powierzchnią: siedzi na nim biały `primary-foreground`, więc rozjaśnienie go
+  pod ciemny motyw psuje nagłówek, tablicę i każdy wypełniony przycisk. Słowo,
+  które ktoś czyta, bierze `link`: ta sama marka w jasnym motywie, jaśniejszy
+  odcień w ciemnym. Odwrotna para (marka na białym, czyli tablica) zostaje na
+  `primary`, bo tam jaśniejszy niebieski spada do około 2,6:1. Obie strony
+  pilnuje `src/theme/contrast.test.ts`.
+- **Paleta jest zapisana dwa razy i musi się zgadzać.** Klasa
+  (`text-warning`) czyta zmienne z `global.css`, a props, którego prymityw RN
+  nie przyjmie jako klasy (`tintColor`, wypełnienie wykresu), czyta hex
+  z `tokens.json`. Poprawka kontrastu wpisana tylko do JSON-a nie dociera na
+  ekran, a test kontrastu mierzy plik, którego klasy nigdy nie otwierają.
+  `src/theme/tokensCss.test.ts` porównuje oba pliki w obie strony.
+- **Kreskę pod wierszem maluje wiersz, nie odstępnik.** `Row` i `NavRow`
+  przyjmują `last` i same rysują linię; grupa zamyka się własnym
+  `border-y`. Kiedy wiersz tego nie umiał, każde wywołanie wymyślało regułę
+  po swojemu, aż aplikacja pisała ją na cztery sposoby, łącznie z grupą czterech
+  celów dotyku bez żadnej linii między nimi.
+- **Długa lista jedzie na liście wirtualizowanej.** `<Screen scroll>` plus
+  `items.map(...)` montuje wszystkie wiersze naraz, więc nadaje się do
+  kilkunastu pozycji, a nie do strony po sto wierszy ani do końcówki bez
+  paginacji. Chrome zostaje nad listą, gest odświeżania siada na liście (czyli
+  wewnątrz `SchoolGate`), a licznik obcięcia jest jej stopką.
 
 ## 6. Wzorce interakcji
 

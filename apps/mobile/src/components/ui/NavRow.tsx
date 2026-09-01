@@ -21,6 +21,7 @@ export function NavRow({
     description,
     trailing,
     onPress,
+    last = false,
     className,
 }: {
     icon: LucideIcon;
@@ -29,6 +30,14 @@ export function NavRow({
     /** Sits before the chevron: an unread count, a status, a short value. */
     trailing?: ReactNode;
     onPress: () => void;
+    /**
+     * The hairline under the row, on unless this is a Group's last.
+     *
+     * Same contract as `Row`, and for the same reason: without it every call
+     * site invents the rule, and this one had ended up spelled four ways,
+     * including a Group of four nav rows with no rule between them at all.
+     */
+    last?: boolean;
     className?: string;
 }) {
     const colors = useThemeColors();
@@ -40,11 +49,22 @@ export function NavRow({
             accessibilityHint={description}
             onPress={onPress}
             className={cn(
-                'min-h-[56px] flex-row items-center gap-3 px-4 py-3 active:bg-muted',
+                // px-5 matches Row, so a nav row and a plain row inside the
+                // same Group start on the same vertical line.
+                // items-start, not items-center: with a description the row is
+                // two or three lines tall, and a centred icon ends up beside
+                // the description rather than the thing it labels.
+                'min-h-[56px] flex-row items-start gap-3 px-5 py-3 active:bg-muted',
+                !last && 'border-b border-border',
                 className,
             )}
         >
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
+            {/* The icon stands on its own, without the grey disc it used to sit
+                in. A filled circle behind every icon is the house style of every
+                component kit, which is the look this app is getting away from
+                (DESIGN.md §5: the edge carries the structure, not a fill).
+                The nudge optically centres a 20 px glyph on a 24 px line. */}
+            <View className="mt-0.5">
                 <Icon size={20} color={colors.primary} />
             </View>
             <View className="flex-1 gap-0.5">
@@ -55,8 +75,12 @@ export function NavRow({
                     </Text>
                 )}
             </View>
-            {trailing}
-            <ChevronRight size={20} color={colors['muted-foreground']} />
+            {/* The chevron belongs to the whole row, so it stays centred on it
+                however many lines the description runs to. */}
+            <View className="flex-row items-center gap-3 self-center">
+                {trailing}
+                <ChevronRight size={20} color={colors['muted-foreground']} />
+            </View>
         </Pressable>
     );
 }

@@ -98,7 +98,7 @@ export function SchoolSwitcher() {
                                             onPress={() => choose(school.uuid)}
                                             className="flex-row items-center gap-3 rounded-lg px-1 py-3 active:opacity-70"
                                         >
-                                            <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
+                                            <View className="mt-0.5">
                                                 <Building2
                                                     size={20}
                                                     color={colors.primary}

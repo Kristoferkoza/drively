@@ -3,12 +3,12 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 import LegalConsentScreen from '../../../app/zgody';
 import { acceptLegalDocuments, fetchMe } from './api';
 
-// The screen declares its own header through Stack.Screen and redirects with
-// router; neither needs a real navigator to test what this file is about.
+// The screen names itself on the Tablica header instead of a navigator header,
+// and redirects with `router`; neither needs a real navigator to test what this
+// file is about.
 jest.mock('expo-router', () => ({
     router: { replace: jest.fn() },
     Redirect: () => null,
-    Stack: { Screen: () => null },
 }));
 
 jest.mock('./api', () => ({
@@ -21,19 +21,22 @@ const mockedAccept = acceptLegalDocuments as jest.MockedFunction<
     typeof acceptLegalDocuments
 >;
 
-const givenAccount = (
+const account = (
     pendingLegalDocuments: string[],
     currentLegalVersions: Record<string, string> = {
         terms: '2.0',
         privacy: '1.0',
     },
-) => {
-    mockedFetchMe.mockResolvedValue({
+) =>
+    ({
         uuid: 'user-1',
         email: 'kursant@example.com',
         pendingLegalDocuments,
         currentLegalVersions,
-    } as unknown as Awaited<ReturnType<typeof fetchMe>>);
+    }) as unknown as Awaited<ReturnType<typeof fetchMe>>;
+
+const givenAccount = (...args: Parameters<typeof account>) => {
+    mockedFetchMe.mockResolvedValue(account(...args));
 };
 
 describe('LegalConsentScreen', () => {
@@ -50,9 +53,65 @@ describe('LegalConsentScreen', () => {
         renderWithProviders(<LegalConsentScreen />);
 
         expect(
-            await screen.findByText('Akceptuję regulamin w wersji 2.0'),
+            await screen.findByText('Akceptuję: Regulamin, wersja 2.0'),
         ).toBeTruthy();
-        expect(screen.queryByText(/Akceptuję polityka prywatności/)).toBeNull();
+        expect(
+            screen.queryByText(/Akceptuję: Polityka prywatności/),
+        ).toBeNull();
+    });
+
+    it('keeps the consent verb in the name every checkbox announces', async () => {
+        // The section label above the rows is read once, before the first row.
+        // Somebody who lands on the second box, or re-reads a box already
+        // ticked, has to hear from the control itself that ticking it registers
+        // consent, not just the name of a document.
+        givenAccount(['terms', 'privacy']);
+
+        renderWithProviders(<LegalConsentScreen />);
+
+        expect(
+            await screen.findByLabelText('Akceptuję: Regulamin, wersja 2.0'),
+        ).toBeTruthy();
+        expect(
+            screen.getByLabelText(
+                'Akceptuję: Polityka prywatności, wersja 1.0',
+            ),
+        ).toBeTruthy();
+    });
+
+    it('names the document behind each link, so the two differ', async () => {
+        // Both documents can be owed at once, and two links announced with the
+        // same name say nothing about which of the two texts either opens.
+        givenAccount(['terms', 'privacy']);
+
+        renderWithProviders(<LegalConsentScreen />);
+
+        expect(
+            await screen.findByLabelText(
+                'Przeczytaj: Regulamin, otwiera się w przeglądarce',
+            ),
+        ).toBeTruthy();
+        expect(
+            screen.getByLabelText(
+                'Przeczytaj: Polityka prywatności, otwiera się w przeglądarce',
+            ),
+        ).toBeTruthy();
+    });
+
+    it('waits for the answer instead of asking about an empty list', async () => {
+        givenAccount(['terms']);
+
+        renderWithProviders(<LegalConsentScreen />);
+
+        // Synchronously, before the mocked promise settles: the headline over
+        // an empty list reads as "nothing to accept" on the one screen that
+        // exists because something is owed.
+        expect(screen.getByLabelText('Wczytuję dokumenty')).toBeTruthy();
+        expect(screen.queryByText(/Akceptuję:/)).toBeNull();
+
+        expect(
+            await screen.findByText('Akceptuję: Regulamin, wersja 2.0'),
+        ).toBeTruthy();
     });
 
     it('asks the user to update instead of looping on a document it cannot describe', async () => {
@@ -73,7 +132,7 @@ describe('LegalConsentScreen', () => {
 
         renderWithProviders(<LegalConsentScreen />);
         fireEvent.press(
-            await screen.findByText('Akceptuję regulamin w wersji 2.0'),
+            await screen.findByText('Akceptuję: Regulamin, wersja 2.0'),
         );
         fireEvent.press(screen.getByText('Akceptuję i przechodzę dalej'));
 
@@ -89,7 +148,7 @@ describe('LegalConsentScreen', () => {
 
         renderWithProviders(<LegalConsentScreen />);
         fireEvent.press(
-            await screen.findByText('Akceptuję regulamin w wersji 2.0'),
+            await screen.findByText('Akceptuję: Regulamin, wersja 2.0'),
         );
         fireEvent.press(screen.getByText('Akceptuję i przechodzę dalej'));
 

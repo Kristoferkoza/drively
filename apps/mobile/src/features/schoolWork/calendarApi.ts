@@ -20,6 +20,18 @@ export const calendarEventSchema = z.object({
     endTime: z.string(),
     title: z.string(),
     subtitle: z.string(),
+    // The backend's own state, lowercased: for a lesson one of proposed /
+    // scheduled / completed / cancelled / expired / no_show, and for the other
+    // types the slot or availability state.
+    //
+    // It is not decoration next to `statusLabel`. `build_school_calendar_range`
+    // filters lessons by overlap alone and applies no status filter, so a
+    // cancelled or expired lesson is in the payload as `type: 'lesson'` exactly
+    // like a confirmed one. This is the only field that separates a drive that
+    // will happen from one that was called off, and the week agenda's counters
+    // and its "next drive" marker both read it. The learner-side schema
+    // (src/features/calendar/api.ts) kept it for the same reason.
+    status: z.string().default(''),
     statusLabel: z.string(),
     tone: z.string(),
 });

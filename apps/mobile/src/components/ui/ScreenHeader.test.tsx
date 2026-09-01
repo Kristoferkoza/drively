@@ -30,7 +30,7 @@ describe('ScreenHeader', () => {
     it('hides the plate from screen readers, since the title already names the object', () => {
         render(<ScreenHeader plate="B" title="Cześć, Marcin" />);
         expect(
-            screen.getByTestId('screen-header-plate', {
+            screen.getByTestId('plate', {
                 includeHiddenElements: true,
             }).props.accessibilityElementsHidden,
         ).toBe(true);

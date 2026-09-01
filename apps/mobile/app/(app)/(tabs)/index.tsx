@@ -3,13 +3,16 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, GraduationCap } from 'lucide-react-native';
+import { BookOpen, GraduationCap, MessageSquare } from 'lucide-react-native';
 
 import {
     Button,
     EmptyState,
+    Group,
     Label,
+    NavRow,
     QueryState,
+    Row,
     Screen,
     ScreenHeader,
     Text,
@@ -24,6 +27,8 @@ import {
     fetchTheorySummary,
     resolveLicenseCategory,
 } from '@/features/theory/api';
+import { formatDateTime } from '@/lib/date';
+import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
@@ -99,6 +104,11 @@ export default function HomeScreen() {
                 {course && <PracticeProgress course={course} />}
             </ScreenHeader>
 
+            {/* `Group` spelled out rather than used, for one reason: the
+                heading has to survive the loading and error states that
+                QueryState renders instead of the rows, and a Group would take
+                it away with them. The surface is the Group's own, so this
+                block and the real Group below it read at one level. */}
             <Label className="px-5 pb-2 pt-5">Co teraz</Label>
 
             {/* The theory summary only enriches a line of copy, so its loading
@@ -110,7 +120,7 @@ export default function HomeScreen() {
                 errorText="Nie udało się wczytać Twojego kursu."
             >
                 {tasks.length > 0 ? (
-                    <View className="border-t border-border">
+                    <View className="border-y border-border bg-card">
                         {tasks.map((task) => (
                             <FeedTaskRow key={task.id} task={task} />
                         ))}
@@ -151,7 +161,83 @@ export default function HomeScreen() {
                     </View>
                 )}
             </QueryState>
+
+            {course && <CourseFacts course={course} />}
         </Screen>
+    );
+}
+
+/**
+ * The course as a handful of facts, under the feed.
+ *
+ * The feed answers "what is on me"; on a quiet week that is one row, and the
+ * screen used to end there with two thirds of it empty. These are the things a
+ * learner looks up rather than acts on, so they belong below the tasks and in
+ * the calmest form the grammar has. Nothing here costs a request: every field
+ * comes from the course list this screen already fetched.
+ */
+function CourseFacts({
+    course,
+}: {
+    course: NonNullable<ReturnType<typeof primaryCourse>>;
+}) {
+    const instructor = course.instructor;
+
+    return (
+        <>
+            <Group title="Twój kurs" className="mt-2">
+                <Row
+                    label="Kurs"
+                    value={course.courseLabel || `Kategoria ${course.category}`}
+                />
+                <Row
+                    label="Szkoła"
+                    value={`${course.school.name}, ${course.school.city}`}
+                />
+                <Row
+                    label="Instruktor"
+                    value={
+                        instructor?.assigned && instructor.name
+                            ? instructor.name
+                            : 'jeszcze nieprzydzielony'
+                    }
+                />
+                <Row
+                    label="Najbliższa jazda"
+                    value={
+                        course.nextLessonAt
+                            ? formatDateTime(course.nextLessonAt)
+                            : 'brak terminu'
+                    }
+                    last
+                />
+            </Group>
+
+            <Group>
+                {course.chatUnreadCount > 0 && (
+                    <NavRow
+                        icon={MessageSquare}
+                        label="Wiadomości od szkoły"
+                        description={`${course.chatUnreadCount} ${plural(
+                            course.chatUnreadCount,
+                            'nieprzeczytana',
+                            'nieprzeczytane',
+                            'nieprzeczytanych',
+                        )}`}
+                        onPress={() =>
+                            router.push(`/kurs/${course.uuid}/wiadomosci`)
+                        }
+                    />
+                )}
+                <NavRow
+                    icon={GraduationCap}
+                    label="Otwórz kurs"
+                    description="Jazdy, formalności, egzaminy i płatności"
+                    onPress={() => router.push(`/kurs/${course.uuid}`)}
+                    last
+                />
+            </Group>
+        </>
     );
 }
 
@@ -182,8 +268,10 @@ function PracticeProgress({
                     className="text-dense text-primary-foreground"
                     style={{ fontVariant: ['tabular-nums'] }}
                 >
+                    {/* "godzin", not "godzin jazd": the label beside this line
+                        already says Jazdy. */}
                     {required > 0
-                        ? `${done} z ${required} godzin jazd · ${percent}%`
+                        ? `${done} z ${required} godzin · ${percent}%`
                         : 'Kurs bez wymaganych godzin jazd'}
                 </Text>
             </View>

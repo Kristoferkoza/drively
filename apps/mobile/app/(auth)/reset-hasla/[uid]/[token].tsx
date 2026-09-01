@@ -1,18 +1,20 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Link, useLocalSearchParams } from 'expo-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRound, ShieldCheck } from 'lucide-react-native';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch, type Control } from 'react-hook-form';
 
 import {
     Button,
     FormField,
+    Group,
     Heading,
     KeyboardAvoiding,
+    Label,
+    Row,
     Screen,
-    SignTile,
+    ScreenHeader,
     Text,
 } from '@/components/ui';
 import { ApiError } from '@/lib/api/client';
@@ -23,11 +25,77 @@ import {
 } from '@/lib/auth/schemas';
 
 /**
+ * The length `passwordResetConfirmSchema` enforces, named here so the screen
+ * can state it out loud. The schema is still the only thing that rejects a
+ * password: this constant is a caption, not a second gate. The schema does not
+ * export the number, so if the rule moves it moves in both files.
+ */
+const MIN_PASSWORD_LENGTH = 10;
+
+/**
+ * The two rules of this form, standing still while somebody types against them.
+ *
+ * Until now the only statement of the length rule was a placeholder, so it
+ * disappeared at the first keystroke and came back as a rejected submit. Two
+ * rules are short enough to stay on screen permanently, and a person typing
+ * into fields they cannot read needs them more than most.
+ *
+ * `useWatch` lives here rather than in the screen on purpose: in the screen
+ * every keystroke would re-render both inputs, here it re-renders two rows.
+ */
+function PasswordRequirements({
+    control,
+}: {
+    control: Control<PasswordResetConfirmValues>;
+}) {
+    const values = useWatch({ control });
+    const password = values.newPassword ?? '';
+    const repeated = values.confirmPassword ?? '';
+
+    const tooShort =
+        password.length > 0 && password.length < MIN_PASSWORD_LENGTH;
+    const repeatEmpty = repeated.length === 0;
+    const mismatch = !repeatEmpty && repeated !== password;
+
+    return (
+        <Group title="Wymagania">
+            <Row
+                label={`Minimum ${MIN_PASSWORD_LENGTH} znaków`}
+                // Counted, not scolded: an empty field is not yet a mistake, so
+                // it reads 0 z 10 in the ordinary colour and turns red only
+                // once there is something too short to accept.
+                hint={tooShort ? 'za krótkie' : undefined}
+                value={
+                    password.length >= MIN_PASSWORD_LENGTH
+                        ? 'Spełnione'
+                        : `${password.length} z ${MIN_PASSWORD_LENGTH}`
+                }
+                danger={tooShort}
+                testID="requirement-length"
+            />
+            <Row
+                label="Oba pola takie same"
+                value={repeatEmpty ? 'Brak' : mismatch ? 'Różne' : 'Zgodne'}
+                danger={mismatch}
+                last
+                testID="requirement-repeat"
+            />
+        </Group>
+    );
+}
+
+/**
  * Setting a new password from the link in the message (L26-MOB-A02).
  *
  * The same mechanism as confirming an address: `drively://reset-hasla/<uid>/<token>`
  * lands here, and the pair travels straight to the backend, which is the only
  * place that can tell whether it is still valid.
+ *
+ * The three states are three different situations, so they are drawn with three
+ * different weights rather than as one centred template wearing three icons.
+ * The form and the confirmation carry the plate, because they are the product
+ * working. The dead link carries no brand mark at all: a red edge and the
+ * sentence the backend sent.
  *
  * An expired link is not a dead end. It says what happened and offers the one
  * action that helps, asking for a new one, because somebody who got here has
@@ -85,20 +153,20 @@ export default function PasswordResetConfirmScreen() {
     if (done) {
         return (
             <Screen>
-                <View className="flex-1 justify-center gap-8 px-6">
-                    <View className="gap-3">
-                        <SignTile
-                            icon={ShieldCheck}
-                            variant="solid"
-                            size="lg"
-                        />
-                        <Heading className="text-display">
-                            Hasło ustawione
-                        </Heading>
-                        <Text className="text-muted-foreground">
-                            Zaloguj się nowym hasłem.
-                        </Text>
-                    </View>
+                <ScreenHeader
+                    plate="L"
+                    eyebrow="Reset hasła"
+                    title="Hasło ustawione"
+                />
+
+                {/* The one action sits at the bottom, where the thumb already
+                    is, instead of under a paragraph in the middle of the
+                    screen. Nothing else happens here, so nothing else needs
+                    room. */}
+                <View className="flex-1 justify-between px-5 pb-8 pt-6">
+                    <Text className="text-muted-foreground">
+                        Zaloguj się nowym hasłem. Stare już nie działa.
+                    </Text>
 
                     <Link href="/login" asChild>
                         <Button>Zaloguj się</Button>
@@ -111,16 +179,39 @@ export default function PasswordResetConfirmScreen() {
     if (linkFailed) {
         return (
             <Screen>
-                <View className="flex-1 justify-center gap-8 px-6">
-                    <View className="gap-3">
-                        <SignTile icon={KeyRound} variant="solid" size="lg" />
-                        <Heading className="text-display">
-                            Link już nie działa
-                        </Heading>
-                        <Text className="text-muted-foreground">
-                            {formError ??
-                                'Link resetowania hasła jest nieprawidłowy albo wygasł.'}
-                        </Text>
+                <View className="flex-1 px-5 pb-8 pt-6">
+                    <View className="flex-1 justify-center">
+                        <View className="flex-row gap-4">
+                            {/* An edge instead of a tile. A failure announced
+                                on the brand's own blue square says the opposite
+                                of what happened, and an icon in a filled circle
+                                is the look this app is walking away from
+                                (DESIGN.md §5). The bar only reinforces: the
+                                heading beside it says it in words. */}
+                            <View
+                                aria-hidden
+                                className="w-1.5 self-stretch bg-destructive"
+                            />
+
+                            <View className="flex-1 gap-3">
+                                <Label>Reset hasła</Label>
+                                <Heading className="text-display">
+                                    Link już nie działa
+                                </Heading>
+                                {/* Full contrast. This one sentence is the
+                                    entire explanation of why the screen has no
+                                    form on it, and it used to be the quietest
+                                    text here. */}
+                                <Text accessibilityRole="alert">
+                                    {formError ??
+                                        'Link resetowania hasła jest nieprawidłowy albo wygasł.'}
+                                </Text>
+                                <Text className="text-dense text-muted-foreground">
+                                    Poproś o nowy, a wrócisz tutaj i ustawisz
+                                    hasło.
+                                </Text>
+                            </View>
+                        </View>
                     </View>
 
                     <Link href="/reset-hasla" asChild>
@@ -134,22 +225,31 @@ export default function PasswordResetConfirmScreen() {
     return (
         <Screen>
             <KeyboardAvoiding className="flex-1">
-                <View className="flex-1 justify-center gap-8 px-6">
-                    <View className="gap-3">
-                        <SignTile icon={KeyRound} variant="solid" size="lg" />
-                        <Heading className="text-display">Nowe hasło</Heading>
-                        <Text className="text-muted-foreground">
-                            Ustaw hasło, którym będziesz się logować.
-                        </Text>
-                    </View>
+                {/* Scrolled, not centred. Two fields, two rules and a button
+                    fit on a large phone and stop fitting on a small one with
+                    the keyboard up, and what goes missing there is the
+                    button. */}
+                <ScrollView
+                    contentContainerClassName="pb-10"
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <ScreenHeader
+                        plate="L"
+                        eyebrow="Reset hasła"
+                        title="Ustaw nowe hasło"
+                    />
 
-                    <View className="gap-4">
+                    <Text className="px-5 pt-6 text-dense text-muted-foreground">
+                        Po zapisaniu stare hasło przestaje działać, a do
+                        aplikacji wchodzisz nowym.
+                    </Text>
+
+                    <View className="gap-4 px-5 pt-5">
                         <FormField
                             control={control}
                             name="newPassword"
                             label="Nowe hasło"
                             error={errors.newPassword?.message}
-                            placeholder="Minimum 10 znaków"
                             secureTextEntry
                             autoCapitalize="none"
                             autoComplete="new-password"
@@ -160,12 +260,15 @@ export default function PasswordResetConfirmScreen() {
                             name="confirmPassword"
                             label="Powtórz hasło"
                             error={errors.confirmPassword?.message}
-                            placeholder="Powtórz hasło"
                             secureTextEntry
                             autoCapitalize="none"
                             autoComplete="new-password"
                         />
+                    </View>
 
+                    <PasswordRequirements control={control} />
+
+                    <View className="mt-6 gap-3 px-5">
                         {formError && (
                             <Text
                                 className="text-dense text-destructive"
@@ -181,8 +284,16 @@ export default function PasswordResetConfirmScreen() {
                         >
                             Ustaw hasło
                         </Button>
+
+                        {/* The only way off a screen opened from a mailbox: the
+                            auth stack draws no header, so without this the
+                            person who remembered their password halfway
+                            through has to kill the app. */}
+                        <Link href="/login" asChild>
+                            <Button variant="ghost">Wróć do logowania</Button>
+                        </Link>
                     </View>
-                </View>
+                </ScrollView>
             </KeyboardAvoiding>
         </Screen>
     );

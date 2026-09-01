@@ -25,7 +25,11 @@ export function Tabs<T extends string>({
     onChange,
     className,
 }: {
-    options: readonly { value: T; label: string }[];
+    /**
+     * `spokenLabel` for a tab whose label is a code: "B" is a letter to a
+     * screen reader and a licence category to everyone else.
+     */
+    options: readonly { value: T; label: string; spokenLabel?: string }[];
     value: T;
     onChange: (value: T) => void;
     className?: string;
@@ -43,7 +47,9 @@ export function Tabs<T extends string>({
                             key={option.value}
                             accessibilityRole="tab"
                             accessibilityState={{ selected }}
-                            accessibilityLabel={option.label}
+                            accessibilityLabel={
+                                option.spokenLabel ?? option.label
+                            }
                             onPress={() => {
                                 if (selected) return;
                                 void feedback('select');
@@ -64,7 +70,7 @@ export function Tabs<T extends string>({
                                 className={cn(
                                     'text-dense',
                                     selected
-                                        ? 'text-primary'
+                                        ? 'text-link'
                                         : 'text-muted-foreground',
                                 )}
                             >

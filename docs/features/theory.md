@@ -139,8 +139,26 @@ jeśli jest - krótkie wyjaśnienie.
 
 ## Historia egzaminów
 
-Na pulpicie widzisz **3 ostatnie** podejścia do egzaminu próbnego. Kliknięcie
-karty otwiera pełną historię egzaminów dla wybranej kategorii.
+Na pulpicie widzisz **3 ostatnie** podejścia do egzaminu próbnego, każde z
+wynikiem i datą. Pozycja **Historia egzaminów** otwiera pełny zapis dla wybranej
+kategorii, także wtedy, gdy masz za sobą dopiero jedno podejście.
+
+Nagłówek historii mówi, ile podejść zaliczyłeś (na przykład „Zdane 2 z 5"), a
+każdy wiersz niesie cały zapis jednego podejścia: wynik, próg zaliczenia, liczbę
+poprawnych odpowiedzi i czas, obok daty rozpoczęcia.
+
+Próg podawany jest **przy każdym podejściu osobno**, bo nie zawsze jest taki sam.
+Egzamin rozwiązany bez internetu oceniamy według pytań, które faktycznie się w
+nim znalazły: jeśli w międzyczasie ministerstwo wycofało pytanie, podejście ma
+mniejszą pulę punktów i proporcjonalnie niższy próg.
+
+Werdykt i zegar to dwie różne rzeczy. **Zdany** albo **niezdany** wynika z
+porównania wyniku z progiem tego podejścia, a **czas minął** mówi tylko tyle, że
+skończył się czas na cały egzamin. Podejście, w którym czas minął, może więc być
+zdane, i wtedy wiersz mówi jedno i drugie.
+
+Kiedy nie masz jeszcze żadnego podejścia, ekran proponuje rozpoczęcie egzaminu
+próbnego, zamiast zostawiać pustą listę.
 
 ## Dostęp, plany i Premium
 

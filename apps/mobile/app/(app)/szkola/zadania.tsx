@@ -7,11 +7,11 @@ import { Check, ClipboardList } from 'lucide-react-native';
 
 import {
     Badge,
-    Card,
-    Chip,
     EmptyState,
     QueryState,
     Screen,
+    ScreenHeader,
+    SegmentedControl,
     Text,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
@@ -21,6 +21,7 @@ import {
     setOfficeTaskDone,
     type OfficeTask,
 } from '@/features/operations/officeTasks';
+import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
@@ -65,82 +66,132 @@ export default function SchoolOfficeTasksScreen() {
     });
 
     return (
-        <Screen edges={['bottom']} className="gap-4 p-6">
+        <Screen
+            edges={['bottom']}
+            className={cn(
+                (access.status !== 'ready' || !access.allowed) && 'px-5 pt-4',
+            )}
+        >
             <Stack.Screen options={{ title: 'Zadania biura' }} />
 
             <SchoolGate
                 access={access}
                 deniedDescription="Nie masz uprawnień do zadań biura."
             >
-                <View className="flex-row items-center justify-between gap-3">
-                    <Text className="text-dense text-muted-foreground">
-                        {`Otwarte: ${tasks.data?.openCount ?? 0} · Po terminie: ${
-                            tasks.data?.overdueCount ?? 0
-                        }`}
-                    </Text>
+                <ScreenHeader
+                    eyebrow={access.activeSchool?.schoolName}
+                    title="Zadania biura"
+                    stats={
+                        tasks.data
+                            ? [
+                                  {
+                                      label: 'Otwarte',
+                                      value: String(tasks.data.openCount),
+                                  },
+                                  // Only when something actually slipped: a
+                                  // zero here marks the rule, not the exception.
+                                  ...(tasks.data.overdueCount > 0
+                                      ? [
+                                            {
+                                                label: 'Po terminie',
+                                                value: String(
+                                                    tasks.data.overdueCount,
+                                                ),
+                                            },
+                                        ]
+                                      : []),
+                              ]
+                            : []
+                    }
+                />
 
-                    <Chip
-                        label="Zrobione"
-                        accessibilityLabel="Pokaż zrobione"
-                        selected={includeDone}
-                        onPress={() => setIncludeDone((value) => !value)}
+                {/* One choice out of two, so a switch rather than a lone chip
+                    that reads as a filter nobody applied. */}
+                <View className="px-5 pt-4">
+                    <SegmentedControl
+                        value={includeDone ? 'all' : 'open'}
+                        onChange={(value) => setIncludeDone(value === 'all')}
+                        options={[
+                            { value: 'open', label: 'Do zrobienia' },
+                            { value: 'all', label: 'Wszystkie' },
+                        ]}
                     />
                 </View>
 
                 {error && (
                     <Text
-                        className="text-dense text-destructive"
+                        className="px-5 pt-4 text-dense text-destructive"
                         accessibilityRole="alert"
                     >
                         {error}
                     </Text>
                 )}
 
-                <QueryState
-                    skeleton="list"
-                    loadingLabel="Wczytuję zadania"
-                    isLoading={tasks.isLoading}
-                    isError={!!tasks.error}
-                    onRetry={tasks.refetch}
-                    errorText="Nie udało się wczytać zadań."
+                {schoolUuid && (
+                    <View className="px-5 pt-4">
+                        <OfficeTaskForm schoolUuid={schoolUuid} />
+                    </View>
+                )}
+
+                {/* QueryState brings no padding of its own and the rows are
+                    full bleed, so the gutter goes to its two states. */}
+                <View
+                    className={cn(
+                        'flex-1',
+                        (tasks.isLoading || !!tasks.error) && 'px-5 pt-4',
+                    )}
                 >
-                    <FlatList
-                        className="flex-1"
-                        data={tasks.data?.tasks ?? []}
-                        keyExtractor={(item) => item.uuid}
-                        renderItem={({ item }) => (
-                            <OfficeTaskRow
-                                task={item}
-                                busy={toggle.isPending}
-                                onToggle={(done) =>
-                                    toggle.mutate({ task: item, done })
-                                }
-                            />
-                        )}
-                        ItemSeparatorComponent={() => <View className="h-3" />}
-                        showsVerticalScrollIndicator={false}
-                        onRefresh={tasks.refetch}
-                        refreshing={tasks.isRefetching}
-                        ListHeaderComponent={
-                            schoolUuid ? (
-                                <View className="mb-3">
-                                    <OfficeTaskForm schoolUuid={schoolUuid} />
+                    <QueryState
+                        skeleton="list"
+                        loadingLabel="Wczytuję zadania"
+                        isLoading={tasks.isLoading}
+                        isError={!!tasks.error}
+                        onRetry={tasks.refetch}
+                        errorText="Nie udało się wczytać zadań."
+                    >
+                        {/* A list, not a mapped Group: nothing caps this one.
+                            The client sends no page size and the backend
+                            serialises every task the school ever wrote, so a
+                            desk that has used the queue for a year mounts the
+                            whole history in a single commit. */}
+                        <FlatList
+                            className="flex-1"
+                            data={tasks.data?.tasks ?? []}
+                            keyExtractor={(item) => item.uuid}
+                            renderItem={({ item, index }) => (
+                                <OfficeTaskRow
+                                    task={item}
+                                    busy={toggle.isPending}
+                                    first={index === 0}
+                                    last={
+                                        index ===
+                                        (tasks.data?.tasks.length ?? 0) - 1
+                                    }
+                                    onToggle={(done) =>
+                                        toggle.mutate({ task: item, done })
+                                    }
+                                />
+                            )}
+                            showsVerticalScrollIndicator={false}
+                            contentContainerStyle={{ paddingBottom: 24 }}
+                            onRefresh={tasks.refetch}
+                            refreshing={tasks.isRefetching}
+                            ListEmptyComponent={
+                                <View className="px-5 pt-6">
+                                    <EmptyState
+                                        icon={ClipboardList}
+                                        title="Brak zadań"
+                                        description={
+                                            includeDone
+                                                ? 'Biuro nie zapisało jeszcze żadnego zadania.'
+                                                : 'Nic nie czeka. Zrobione zadania pokażesz przełącznikiem powyżej.'
+                                        }
+                                    />
                                 </View>
-                            ) : null
-                        }
-                        ListEmptyComponent={
-                            <EmptyState
-                                icon={ClipboardList}
-                                title="Brak zadań"
-                                description={
-                                    includeDone
-                                        ? 'Biuro nie zapisało jeszcze żadnego zadania.'
-                                        : 'Nic nie czeka. Zrobione zadania pokażesz przełącznikiem powyżej.'
-                                }
-                            />
-                        }
-                    />
-                </QueryState>
+                            }
+                        />
+                    </QueryState>
+                </View>
             </SchoolGate>
         </Screen>
     );
@@ -150,10 +201,14 @@ function OfficeTaskRow({
     task,
     busy,
     onToggle,
+    first = false,
+    last = false,
 }: {
     task: OfficeTask;
     busy: boolean;
     onToggle: (done: boolean) => void;
+    first?: boolean;
+    last?: boolean;
 }) {
     const done = !!task.completedAt;
     const meta = [task.studentName, task.assigneeName]
@@ -161,7 +216,16 @@ function OfficeTaskRow({
         .join(' · ');
 
     return (
-        <Card className="flex-row items-start gap-3">
+        <View
+            className={cn(
+                'flex-row items-start gap-3 border-b border-border bg-card px-5 py-3',
+                // The Group that used to paint the surface and the outer rules
+                // is gone with the virtualized list; each row carries its own,
+                // the way StudentRow does on the roster.
+                first && 'border-t',
+                last && 'border-b-0',
+            )}
+        >
             <Pressable
                 onPress={() => onToggle(!done)}
                 disabled={busy}
@@ -219,6 +283,6 @@ function OfficeTaskRow({
                     )
                 ) : null}
             </View>
-        </Card>
+        </View>
     );
 }

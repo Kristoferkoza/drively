@@ -66,7 +66,7 @@ describe('PublicSchoolScreen', () => {
 
         renderWithProviders(<PublicSchoolScreen />);
 
-        expect(await screen.findByText('4800,00 zł')).toBeTruthy();
+        expect(await screen.findByText('4 800,00 zł')).toBeTruthy();
         expect(screen.queryByText('Do potwierdzenia w szkole')).toBeNull();
     });
 

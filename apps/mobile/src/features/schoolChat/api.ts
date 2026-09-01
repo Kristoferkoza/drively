@@ -42,11 +42,26 @@ const messageSchema = z.object({
     createdAt: z.string(),
 });
 
+/**
+ * The thread as the staff endpoint actually answers it.
+ *
+ * `studentName` and `category` ride along with the messages, so the screen's
+ * header names the learner and their licence category without a second request
+ * and without borrowing the thread list's cache, which is empty on a deep link,
+ * after a restart, or once the entry has aged out of `gcTime`. This schema used
+ * to pick `messages` alone and Zod stripped the rest, which is why the header
+ * went looking for the same two facts somewhere else. The remaining fields the
+ * endpoint sends are deliberately still not picked up: nothing here reads them.
+ */
 const conversationSchema = z.object({
     messages: z.array(messageSchema),
+    studentName: z.string(),
+    category: z.string(),
 });
 
 export type ChatMessage = z.infer<typeof messageSchema>;
+
+type Conversation = z.infer<typeof conversationSchema>;
 
 const base = (schoolUuid: string, enrollmentUuid: string) =>
     `/api/v1/schools/memberships/${schoolUuid}/students/${enrollmentUuid}/chat/`;
@@ -54,11 +69,8 @@ const base = (schoolUuid: string, enrollmentUuid: string) =>
 export function fetchSchoolConversation(
     schoolUuid: string,
     enrollmentUuid: string,
-): Promise<ChatMessage[]> {
-    return fetchValidated(
-        conversationSchema,
-        base(schoolUuid, enrollmentUuid),
-    ).then((page) => page.messages);
+): Promise<Conversation> {
+    return fetchValidated(conversationSchema, base(schoolUuid, enrollmentUuid));
 }
 
 export function sendSchoolMessage(

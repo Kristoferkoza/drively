@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { Link } from 'expo-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Car } from 'lucide-react-native';
 import { useForm } from 'react-hook-form';
 
 import {
@@ -11,8 +10,8 @@ import {
     FormField,
     Heading,
     KeyboardAvoiding,
+    Plate,
     Screen,
-    SignTile,
     Text,
 } from '@/components/ui';
 import { ApiError } from '@/lib/api/client';
@@ -60,8 +59,12 @@ export default function LoginScreen() {
         <Screen>
             <KeyboardAvoiding className="flex-1">
                 <View className="flex-1 justify-center gap-8 px-6">
+                    {/* The app's own mark rather than a stock icon in a tile:
+                        the plate is what every screen inside carries, so the
+                        first screen is where it should be introduced
+                        (DESIGN.md §5). */}
                     <View className="gap-3">
-                        <SignTile icon={Car} variant="solid" size="lg" />
+                        <Plate sign="L" tone="brand" size="lg" />
                         <Heading className="text-display">Drively</Heading>
                         <Text className="text-muted-foreground">
                             Zaloguj się do swojego konta
@@ -128,16 +131,26 @@ export default function LoginScreen() {
                             Zaloguj się
                         </Button>
 
-                        {/* Without this the app from the store is a dead end
-                            for anybody who does not already have an account
-                            (L26-MOB-A01). */}
-                        <Link href="/rejestracja" asChild>
-                            <Button variant="ghost">Załóż konto</Button>
-                        </Link>
+                        {/* Side by side, not stacked. Three full-width buttons
+                            in a column give the same weight to signing in, to
+                            registering and to a forgotten password, and only
+                            the first is why anybody opened this screen.
+                            Registration still has to be here at all: without it
+                            the app from the store is a dead end for anybody who
+                            does not already have an account (L26-MOB-A01). */}
+                        <View className="flex-row justify-center gap-2">
+                            <Link href="/rejestracja" asChild>
+                                <Button variant="ghost" size="sm">
+                                    Załóż konto
+                                </Button>
+                            </Link>
 
-                        <Link href="/reset-hasla" asChild>
-                            <Button variant="ghost">Nie pamiętam hasła</Button>
-                        </Link>
+                            <Link href="/reset-hasla" asChild>
+                                <Button variant="ghost" size="sm">
+                                    Nie pamiętam hasła
+                                </Button>
+                            </Link>
+                        </View>
                     </View>
                 </View>
             </KeyboardAvoiding>

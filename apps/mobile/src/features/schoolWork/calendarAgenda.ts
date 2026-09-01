@@ -16,10 +16,10 @@ export function startOfWeek(date: Date): Date {
     return addDays(local, -mondayOffset);
 }
 
-// e.g. "13.07 – 19.07.2026" for the week header.
+// e.g. "13.07 - 19.07.2026" for the week header.
 export function formatWeekRange(weekStart: Date): string {
     const weekEnd = addDays(weekStart, 6);
-    return `${formatDate(toISODate(weekStart)).slice(0, 5)} – ${formatDate(
+    return `${formatDate(toISODate(weekStart)).slice(0, 5)} - ${formatDate(
         toISODate(weekEnd),
     )}`;
 }

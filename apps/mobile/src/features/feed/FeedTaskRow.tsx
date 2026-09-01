@@ -1,7 +1,9 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { Button, Text } from '@/components/ui';
+import { ChevronRight } from 'lucide-react-native';
+
+import { Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
@@ -24,19 +26,21 @@ const MARKER_TOKEN: Record<FeedTaskTone, keyof ThemeColors> = {
  * urgent than the next, even though the whole point of the feed is that the
  * top one expires first. A row with a tone stripe keeps the ranking and fits
  * the whole list without scrolling.
+ *
+ * The action used to be a filled button inside the row. With two tasks that was
+ * two blue pills stacked a finger apart, and with six it would have been six:
+ * the exact "an action per row multiplies chrome by the item count" failure the
+ * rest of this redesign removed. The row itself is the target now, so the feed
+ * reads as a list of things rather than a column of buttons. Its label survives
+ * as the accessibility hint, because "Do dostarczenia: 2 dokumenty" says what
+ * the task is, not where tapping it goes.
  */
 export function FeedTaskRow({ task }: { task: FeedTask }) {
     const colors = useThemeColors();
+    const { action } = task;
 
-    return (
-        <View
-            className={cn(
-                'flex-row gap-3 border-b border-border px-5 py-4',
-                task.settled && 'opacity-70',
-            )}
-            accessible
-            accessibilityLabel={`${task.title}. ${task.meta}`}
-        >
+    const body = (
+        <>
             <View
                 testID="feed-task-tone"
                 aria-hidden
@@ -58,23 +62,45 @@ export function FeedTaskRow({ task }: { task: FeedTask }) {
                         {task.meta}
                     </Text>
                 )}
-                {task.actions.length > 0 && (
-                    <View className="mt-2 flex-row flex-wrap gap-2">
-                        {task.actions.map((action, index) => (
-                            <Button
-                                key={action.href + action.label}
-                                size="sm"
-                                variant={index === 0 ? 'primary' : 'outline'}
-                                onPress={() =>
-                                    router.push(action.href as never)
-                                }
-                            >
-                                {action.label}
-                            </Button>
-                        ))}
-                    </View>
-                )}
             </View>
-        </View>
+
+            {action && (
+                <ChevronRight
+                    size={20}
+                    color={colors['muted-foreground']}
+                    // The chevron repeats what the row's role already says.
+                    aria-hidden
+                />
+            )}
+        </>
+    );
+
+    const className = cn(
+        'flex-row items-center gap-3 border-b border-border px-5 py-4',
+        task.settled && 'opacity-70',
+    );
+
+    if (!action) {
+        return (
+            <View
+                className={className}
+                accessible
+                accessibilityLabel={`${task.title}. ${task.meta}`}
+            >
+                {body}
+            </View>
+        );
+    }
+
+    return (
+        <Pressable
+            className={cn(className, 'active:bg-muted')}
+            accessibilityRole="button"
+            accessibilityLabel={`${task.title}. ${task.meta}`}
+            accessibilityHint={action.label}
+            onPress={() => router.push(action.href as never)}
+        >
+            {body}
+        </Pressable>
     );
 }

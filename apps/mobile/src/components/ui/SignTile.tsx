@@ -19,6 +19,13 @@ const TILE = {
     lg: { box: 'h-14 w-14 rounded-md', icon: 28 },
 } as const;
 
+// The tile is always the brand's. A failure needs red rather than blue
+// (DESIGN.md §5), but no screen asks this component for it: `EmptyState` is
+// the only way to get a tile on screen, and the auth screens that announce
+// "Link nie zadziałał" say it in the copy and the button instead. A tone this
+// component cannot be handed is a promise it does not keep, so when a screen
+// needs one it arrives with its call site.
+
 export function SignTile({
     icon: Icon,
     variant = 'soft',
@@ -31,6 +38,7 @@ export function SignTile({
     className?: string;
 }) {
     const colors = useThemeColors();
+
     return (
         <View
             testID="sign-tile"

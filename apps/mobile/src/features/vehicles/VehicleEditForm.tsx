@@ -2,17 +2,19 @@ import { useState } from 'react';
 import { Alert, View } from 'react-native';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { CircleCheck, CircleX } from 'lucide-react-native';
 
 import {
     Button,
     Card,
-    Chip,
     DateTimeField,
     Field,
     Input,
+    SegmentedControl,
     Text,
 } from '@/components/ui';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
+import { useThemeColors } from '@/theme/useThemeColors';
 
 import { updateSchoolVehicle, type Vehicle } from './api';
 
@@ -21,6 +23,19 @@ const STATUS_OPTIONS: readonly { value: Vehicle['status']; label: string }[] = [
     { value: 'SERVICE', label: 'Serwis' },
     { value: 'RETIRED', label: 'Wycofany' },
 ];
+
+// What a newly chosen status does, in words: "Serwis" and "Wycofany" name a
+// state, not its consequence. Both take the car out of the lists that assign a
+// vehicle (SchoolVehicle.save derives is_active from status, and those lists
+// filter on is_active); only retiring also asks first, because only it is the
+// destructive one.
+const STATUS_EFFECT: Record<Vehicle['status'], string> = {
+    ACTIVE: 'Po zapisie pojazd wróci na listę do wyboru przy planowaniu jazd.',
+    SERVICE:
+        'Po zapisie pojazd zniknie z listy do wyboru przy planowaniu jazd. Jazdy już na nim zaplanowane zostają.',
+    RETIRED:
+        'Po zapisie pojazd zniknie z listy do wyboru przy planowaniu jazd. Jazdom już na nim zaplanowanym trzeba ręcznie przypisać inny pojazd.',
+};
 
 type Draft = {
     status: Vehicle['status'];
@@ -46,10 +61,19 @@ function draftFromVehicle(vehicle: Vehicle): Draft {
  * registration and license category stay read-only on the phone; adding a new
  * vehicle is still a computer-only action, named as such on the list screen.
  *
+ * The panel never prints the registration number. The screen it renders into
+ * carries the plate as the header's eyebrow, and that screen deliberately
+ * dropped the card that used to repeat it; naming the car here again would put
+ * the repetition straight back.
+ *
  * The backend write serializer is not a partial update: every declared field is
  * applied to the instance on save, so the fields this form does not expose are
  * carried through unchanged from the already-fetched `vehicle` rather than
  * omitted, or the PATCH would silently reset them (see api.ts).
+ *
+ * Status is one segmented control rather than three chips, because the three
+ * values are one mutually exclusive question, and a choice that has not been
+ * saved yet says underneath what saving it will do.
  *
  * Choosing "Wycofany" here is the phone's equivalent of the web's dedicated
  * deactivate action: the backend derives `is_active` from `status` either way
@@ -65,6 +89,7 @@ export function VehicleEditForm({
     schoolUuid: string;
     vehicle: Vehicle;
 }) {
+    const colors = useThemeColors();
     const queryClient = useQueryClient();
     const [draft, setDraft] = useState<Draft>(() => draftFromVehicle(vehicle));
     const [error, setError] = useState<string | null>(null);
@@ -112,6 +137,12 @@ export function VehicleEditForm({
         setDraft((current) => ({ ...current, ...patch }));
     };
 
+    // The effect line describes a change nobody has saved yet, so it goes the
+    // moment the save lands. `vehicle` keeps the old status until the
+    // invalidated query comes back, and comparing against it alone would leave
+    // the card saying "Zmiany zapisano." and "Po zapisie: ..." at once.
+    const statusChanged = !saved && draft.status !== vehicle.status;
+
     // Retiring is a one-tap-plus-save destructive change (the vehicle drops out
     // of booking eligibility and any lesson still scheduled on it needs a manual
     // reassignment), so newly choosing it asks first, the way the web deactivate
@@ -139,70 +170,58 @@ export function VehicleEditForm({
     };
 
     return (
-        <Card className="gap-3">
+        // `plain` (the default), never `quiet`. A quiet card is `bg-muted`, and
+        // both controls in here report a press by turning `bg-muted`: the ghost
+        // clear buttons and the unselected segments. On a muted card that is
+        // the same colour in both themes, so the press would stop showing at
+        // all. The edge is what sets this card apart anyway, which is the rule
+        // the identity states: meaning rides on the border, not on the fill.
+        <Card className="gap-4">
             <Text weight="bold">Edytuj pojazd</Text>
 
             <Field label="Status">
-                <View className="flex-row flex-wrap gap-2">
-                    {STATUS_OPTIONS.map((option) => (
-                        <Chip
-                            key={option.value}
-                            label={option.label}
-                            selected={draft.status === option.value}
-                            disabled={save.isPending}
-                            onPress={() => update({ status: option.value })}
-                        />
-                    ))}
-                </View>
+                <SegmentedControl
+                    options={STATUS_OPTIONS}
+                    value={draft.status}
+                    onChange={(status) => update({ status })}
+                    disabled={save.isPending}
+                />
+                {statusChanged && (
+                    <Text className="text-caption text-muted-foreground">
+                        {STATUS_EFFECT[draft.status]}
+                    </Text>
+                )}
             </Field>
 
-            <DateTimeField
+            <ValidityField
                 label="Przegląd ważny do"
-                mode="date"
+                clearLabel="Usuń datę przeglądu"
                 value={draft.inspectionValidUntil}
                 onChange={(inspectionValidUntil) =>
                     update({ inspectionValidUntil })
                 }
                 disabled={save.isPending}
             />
-            {draft.inspectionValidUntil && (
-                <ClearDateButton
-                    disabled={save.isPending}
-                    onPress={() => update({ inspectionValidUntil: '' })}
-                />
-            )}
 
-            <DateTimeField
+            <ValidityField
                 label="OC ważne do"
-                mode="date"
+                clearLabel="Usuń datę OC"
                 value={draft.insuranceValidUntil}
                 onChange={(insuranceValidUntil) =>
                     update({ insuranceValidUntil })
                 }
                 disabled={save.isPending}
             />
-            {draft.insuranceValidUntil && (
-                <ClearDateButton
-                    disabled={save.isPending}
-                    onPress={() => update({ insuranceValidUntil: '' })}
-                />
-            )}
 
-            <DateTimeField
+            <ValidityField
                 label="AC (autocasco) ważne do"
-                mode="date"
+                clearLabel="Usuń datę AC"
                 value={draft.autocascoValidUntil}
                 onChange={(autocascoValidUntil) =>
                     update({ autocascoValidUntil })
                 }
                 disabled={save.isPending}
             />
-            {draft.autocascoValidUntil && (
-                <ClearDateButton
-                    disabled={save.isPending}
-                    onPress={() => update({ autocascoValidUntil: '' })}
-                />
-            )}
 
             <Field label="Notatki serwisowe">
                 <Input
@@ -217,21 +236,40 @@ export function VehicleEditForm({
                 />
             </Field>
 
+            {/* The outcome carries a glyph as well as a colour, taken from the
+                tone-to-glyph map `Badge` holds (success is the check in a
+                circle, failure the cross), so success and failure do not differ
+                by hue alone.
+
+                The row is marked `accessible`, which is what makes it one
+                element rather than a decorative glyph followed by a sentence: a
+                bare View carrying `accessibilityRole` is not an accessibility
+                element on iOS, so the alert would never be announced. */}
             {error && (
-                <Text
-                    className="text-dense text-destructive"
+                <View
+                    accessible
                     accessibilityRole="alert"
+                    accessibilityLabel={error}
+                    className="flex-row items-start gap-2"
                 >
-                    {error}
-                </Text>
+                    <CircleX size={16} color={colors.destructive} />
+                    <Text className="flex-1 text-dense text-destructive">
+                        {error}
+                    </Text>
+                </View>
             )}
             {saved && !error && (
-                <Text
-                    className="text-dense text-success"
+                <View
+                    accessible
                     accessibilityLiveRegion="polite"
+                    accessibilityLabel="Zmiany zapisano."
+                    className="flex-row items-start gap-2"
                 >
-                    Zmiany zapisano.
-                </Text>
+                    <CircleCheck size={16} color={colors.success} />
+                    <Text className="flex-1 text-dense text-success">
+                        Zmiany zapisano.
+                    </Text>
+                </View>
             )}
 
             <Button loading={save.isPending} onPress={submit}>
@@ -241,22 +279,54 @@ export function VehicleEditForm({
     );
 }
 
-function ClearDateButton({
-    onPress,
+/**
+ * One expiry date, with the button that empties it.
+ *
+ * The button sits under the field rather than beside it, and that is a
+ * constraint rather than a preference: `DateTimeField` renders the picker
+ * inside its own `Field`, so anything narrowing the field's column narrows the
+ * picker with it. On iOS the picker is the inline three-wheel spinner and
+ * `Card` clips what overflows it, so a fixed button column beside the field
+ * would cut the wheels off rather than merely crowd them.
+ *
+ * Clearing goes through the field's own `onChange`, so an emptied date travels
+ * the path a picked one does and the payload keeps turning it into null.
+ */
+function ValidityField({
+    label,
+    clearLabel,
+    value,
+    onChange,
     disabled,
 }: {
-    onPress: () => void;
+    label: string;
+    /** Spoken name of the clear button: "Usuń datę" alone names three of them. */
+    clearLabel: string;
+    value: string;
+    onChange: (value: string) => void;
     disabled: boolean;
 }) {
     return (
-        <Button
-            variant="ghost"
-            size="sm"
-            disabled={disabled}
-            onPress={onPress}
-            className="self-start"
-        >
-            Usuń datę
-        </Button>
+        <View className="gap-1.5">
+            <DateTimeField
+                label={label}
+                mode="date"
+                value={value}
+                onChange={onChange}
+                disabled={disabled}
+            />
+            {!!value && (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={disabled}
+                    onPress={() => onChange('')}
+                    accessibilityLabel={clearLabel}
+                    className="self-start"
+                >
+                    Usuń datę
+                </Button>
+            )}
+        </View>
     );
 }

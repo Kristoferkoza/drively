@@ -13,13 +13,14 @@ import { Text } from './Text';
  * 2026-08-29). A segmented control is one bordered container with dividers, so
  * the group is visibly a group.
  *
- * It also fixes what the chip row did to type. `Chip` shrinks a long label to
+ * It also fixes what the chip row did to type. A chip shrank a long label to
  * keep it on one line, so "Zarządzanie" rendered visibly smaller than "Brak"
  * next to it. Here every segment is the same width and every label the same
  * size; a long one wraps onto a second line and all the segments grow together.
  *
- * For a multi-select filter row, keep using `Chip`: chips are the right shape
- * when each one is independent.
+ * There is no primitive for a multi-select filter row, because no screen asks
+ * for one. If one ever does it is a new component, not a revival of `Chip`:
+ * that one is deleted, along with the six touch targets it sized at 38.5 dp.
  */
 export function SegmentedControl<T extends string>({
     options,

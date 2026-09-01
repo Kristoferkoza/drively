@@ -31,6 +31,18 @@ describe('formatUnits', () => {
     it('falls back to hours when the label is missing', () => {
         expect(formatUnits(2, '')).toBe('2 h');
     });
+
+    it('keeps an abbreviation directly after the count', () => {
+        expect(formatUnits(1.5, 'godz.')).toBe('1,5 godz.');
+        expect(formatUnits(5, 'szt.')).toBe('5 szt.');
+    });
+
+    it('multiplies a whole word, which would otherwise need to decline', () => {
+        // The catalog sells "pakiet" and "dzień"; "5 pakiet" and "3 dzień" are
+        // both wrong, and the correct forms differ by count.
+        expect(formatUnits(5, 'pakiet')).toBe('5 × pakiet');
+        expect(formatUnits(3, 'dzień')).toBe('3 × dzień');
+    });
 });
 
 describe('describeBalance', () => {
@@ -38,7 +50,7 @@ describe('describeBalance', () => {
         // "2 h left" out of ten bought is what starts a support ticket. Naming
         // the booked and driven ones is the whole explanation.
         expect(describeBalance(balance())).toBe(
-            '2 h do umówienia · 2 h już zarezerwowane · 6 h wyjeżdżone',
+            '2 h do umówienia · zarezerwowane: 2 h · wyjeżdżone: 6 h',
         );
     });
 
@@ -52,6 +64,23 @@ describe('describeBalance', () => {
                 }),
             ),
         ).toBe('10 h do umówienia');
+    });
+
+    it('stays grammatical when the school sells a whole-word unit', () => {
+        // `unitLabel` is typed by the school, and "pakiet" is singular
+        // masculine: an adjective placed after the amount ("1 × pakiet
+        // zarezerwowane") has nothing to agree with. Leading with the category
+        // makes it a heading, which is correct for any unit.
+        expect(
+            describeBalance(
+                balance({
+                    unitLabel: 'pakiet',
+                    availableUnits: 4,
+                    scheduledUnits: 1,
+                    usedUnits: 0,
+                }),
+            ),
+        ).toBe('4 × pakiet do umówienia · zarezerwowane: 1 × pakiet');
     });
 });
 

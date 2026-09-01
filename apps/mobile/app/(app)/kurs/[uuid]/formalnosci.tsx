@@ -1,17 +1,19 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-    Camera,
-    Check,
-    CircleDashed,
-    FileText,
-    Images,
-} from 'lucide-react-native';
+import { Camera, Check, CircleDashed, FileCheck } from 'lucide-react-native';
 
-import { Badge, Button, Card, QueryState, Screen, Text } from '@/components/ui';
+import {
+    EmptyState,
+    Group,
+    QueryState,
+    Row,
+    Screen,
+    ScreenHeader,
+    Text,
+} from '@/components/ui';
 import {
     captureDocument,
     isTooLarge,
@@ -28,8 +30,12 @@ import {
     readinessBadgeLabel,
     visibleReadinessItems,
     type CourseDocument,
+    type CourseReadiness,
     type CourseReadinessItem,
 } from '@/features/courses/readiness';
+import { cn } from '@/lib/cn';
+import { formatDate } from '@/lib/date';
+import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -39,6 +45,14 @@ import { useThemeColors } from '@/theme/useThemeColors';
  * The panel shows the same material as a checklist an employee ticks; here it
  * is ordered by whose move it is. What the learner has to do comes first, the
  * rest is history they can scroll to.
+ *
+ * That order used to exist only in the source. Every document was a card of the
+ * same weight carrying its own pair of upload buttons, so seven documents meant
+ * seven identical rectangles and fourteen buttons, and a certificate nobody has
+ * sent yet ranked no higher than one accepted in March. Now the header answers
+ * the question the screen is opened with, and the documents are rows: the ones
+ * waiting on the learner come first with one action each, the rest are a line
+ * apiece.
  */
 export default function CourseFormalitiesScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
@@ -60,92 +74,122 @@ export default function CourseFormalitiesScreen() {
     const settled = documents.filter(
         (document) => !outstanding.includes(document),
     );
+    const checklist = readiness ? visibleReadinessItems(readiness.items) : [];
 
     return (
-        <Screen scroll className="gap-6 p-6" edges={['bottom']}>
+        // The native stack header owns the top inset, so only guard the bottom.
+        <Screen scroll edges={['bottom']} className="pb-6" onRefresh={refetch}>
             <Stack.Screen options={{ title: 'Formalności' }} />
 
             <QueryState
+                skeleton="detail"
+                loadingLabel="Wczytuję formalności"
                 isLoading={isLoading}
                 isError={!!error}
                 onRetry={refetch}
                 errorText="Nie udało się wczytać formalności."
             >
                 {readiness && (
-                    <View className="gap-6">
-                        <Card className="gap-2">
-                            {/* Same wrap-safe row as DocumentCard below: the
-                                badge drops to its own line at 320 dp instead
-                                of clipping, which matters more now that the
-                                pending-review label runs longer than the raw
-                                backend text. */}
-                            <View className="flex-row flex-wrap items-center gap-2">
-                                <Text weight="bold" className="flex-1">
-                                    Gotowość do egzaminu
-                                </Text>
-                                <Badge
-                                    variant={
-                                        readiness.practicalExamReady
-                                            ? 'success'
-                                            : 'pending'
-                                    }
-                                >
-                                    {readinessBadgeLabel(readiness)}
-                                </Badge>
-                            </View>
-                            <Text className="text-dense text-muted-foreground">
-                                {outstanding.length > 0
-                                    ? `${outstanding.length} ${documentWord(outstanding.length)} czeka na Ciebie.`
-                                    : 'Ze strony dokumentów nic Cię nie blokuje.'}
-                            </Text>
-                            {readiness.pkkNumber && (
-                                <Text className="text-dense text-muted-foreground">
-                                    Numer PKK: {readiness.pkkNumber}
-                                </Text>
-                            )}
-                        </Card>
+                    <View>
+                        <ScreenHeader
+                            // No plate. The object here is a set of documents,
+                            // and no letter on this screen means anything; the
+                            // licence category sits one screen up, on the plate
+                            // that earns it.
+                            eyebrow="Dokumenty kursu"
+                            title={headline(outstanding.length)}
+                            stats={headerStats(readiness, outstanding.length)}
+                        />
 
-                        {outstanding.length > 0 && (
-                            <Section title="Do dostarczenia">
-                                {outstanding.map((document) => (
-                                    <DocumentCard
-                                        key={document.uuid}
-                                        document={document}
-                                        courseUuid={uuid}
-                                        canUpload
-                                    />
-                                ))}
-                            </Section>
-                        )}
+                        {documents.length === 0 ? (
+                            <EmptyState
+                                icon={FileCheck}
+                                title="Brak dokumentów"
+                                description="Szkoła nie prosi Cię o nic do dostarczenia. Gdy to się zmieni, dokumenty pojawią się tutaj."
+                            />
+                        ) : (
+                            <>
+                                {outstanding.length > 0 && (
+                                    <>
+                                        <Group title="Twoja kolej">
+                                            {outstanding.map(
+                                                (document, index) => (
+                                                    <DocumentTaskRow
+                                                        key={document.uuid}
+                                                        document={document}
+                                                        courseUuid={uuid}
+                                                        last={
+                                                            index ===
+                                                            outstanding.length -
+                                                                1
+                                                        }
+                                                    />
+                                                ),
+                                            )}
+                                        </Group>
+                                        {/* The accepted formats and the cap
+                                            used to sit under every upload
+                                            button, so the same sentence was on
+                                            the screen as many times as there
+                                            were documents. It is one fact about
+                                            the whole group. */}
+                                        <Text className="px-5 pt-2 text-caption text-muted-foreground">
+                                            Zdjęcie z aparatu albo plik z
+                                            galerii. JPG, PNG lub WEBP, do 10
+                                            MB.
+                                        </Text>
+                                    </>
+                                )}
 
-                        {settled.length > 0 && (
-                            <Section title="Pozostałe dokumenty">
-                                {settled.map((document) => (
-                                    <DocumentCard
-                                        key={document.uuid}
-                                        document={document}
-                                        courseUuid={uuid}
-                                    />
-                                ))}
-                            </Section>
-                        )}
-
-                        {readiness.items.length > 0 && (
-                            <Section title="Lista gotowości">
-                                <Card className="gap-4">
-                                    {visibleReadinessItems(readiness.items).map(
-                                        (item) => (
-                                            <ReadinessRow
-                                                key={item.key}
-                                                item={item}
+                                {settled.length > 0 && (
+                                    <Group title="Pozostałe dokumenty">
+                                        {settled.map((document, index) => (
+                                            <SettledDocumentRow
+                                                key={document.uuid}
+                                                document={document}
+                                                last={
+                                                    index === settled.length - 1
+                                                }
                                             />
-                                        ),
-                                    )}
-                                </Card>
-                            </Section>
+                                        ))}
+                                    </Group>
+                                )}
+                            </>
                         )}
 
-                        <Text className="text-dense text-muted-foreground">
+                        {/* Both verdicts travel in this payload and only the
+                            practical one was ever read, so a learner whose
+                            theory already clears could not tell that from a
+                            learner blocked on both. */}
+                        <Group title="Gotowość do egzaminu">
+                            <Row
+                                label="Egzamin teoretyczny"
+                                value={examReadyLabel(
+                                    readiness.theoryExamReady,
+                                )}
+                            />
+                            <Row
+                                label="Egzamin praktyczny"
+                                value={examReadyLabel(
+                                    readiness.practicalExamReady,
+                                )}
+                                last
+                            />
+                        </Group>
+
+                        {checklist.length > 0 && (
+                            <Group title="Lista gotowości">
+                                {checklist.map((item, index) => (
+                                    <ChecklistRow
+                                        key={item.key}
+                                        item={item}
+                                        last={index === checklist.length - 1}
+                                    />
+                                ))}
+                            </Group>
+                        )}
+
+                        <Text className="px-5 pt-5 text-caption text-muted-foreground">
                             Dokumenty przyjmuje i akceptuje szkoła. Jeśli coś
                             wymaga poprawy, znajdziesz powód przy dokumencie.
                         </Text>
@@ -156,103 +200,119 @@ export default function CourseFormalitiesScreen() {
     );
 }
 
-function Section({
-    title,
-    children,
-}: {
-    title: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <View className="gap-3">
-            <Text weight="bold">{title}</Text>
-            {children}
-        </View>
+/**
+ * The one question this screen is opened with, put where a screen names its
+ * object.
+ *
+ * The count is `outstandingDocuments`, never "documents that are not accepted
+ * yet": a document sitting in review is not the learner's move, and calling it
+ * missing is the mistake `readinessBadgeLabel` exists to correct.
+ */
+function headline(outstandingCount: number): string {
+    if (outstandingCount === 0) return 'Nic na Ciebie nie czeka';
+
+    const noun = plural(
+        outstandingCount,
+        'dokument',
+        'dokumenty',
+        'dokumentów',
     );
-}
-
-function DocumentCard({
-    document,
-    courseUuid,
-    canUpload = false,
-}: {
-    document: CourseDocument;
-    courseUuid: string;
-    canUpload?: boolean;
-}) {
-    const status = DOCUMENT_STATUS[document.status];
-    const reviewedLabel = documentReviewedLabel(document);
-    const colors = useThemeColors();
-
-    return (
-        <Card className="gap-2">
-            <View className="flex-row items-start gap-3">
-                <FileText size={18} color={colors['muted-foreground']} />
-                <View className="flex-1 gap-1">
-                    <View className="flex-row flex-wrap items-center gap-2">
-                        <Text weight="bold" className="flex-1">
-                            {document.typeLabel}
-                        </Text>
-                        <Badge variant={status.variant}>{status.label}</Badge>
-                    </View>
-                    {document.typeDescription && (
-                        <Text className="text-dense text-muted-foreground">
-                            {document.typeDescription}
-                        </Text>
-                    )}
-                    {document.documentNumber && (
-                        <Text className="text-dense text-muted-foreground">
-                            Numer: {document.documentNumber}
-                        </Text>
-                    )}
-                    {/* The reason a document came back is the only thing that
-                        tells the learner what to fix, so it is never truncated
-                        away. */}
-                    {document.note && (
-                        <Text className="text-dense text-warning">
-                            {document.note}
-                        </Text>
-                    )}
-                    {reviewedLabel && (
-                        <Text className="text-dense text-muted-foreground">
-                            {reviewedLabel}
-                        </Text>
-                    )}
-                </View>
-            </View>
-
-            {canUpload && (
-                <DocumentUpload
-                    courseUuid={courseUuid}
-                    documentUuid={document.uuid}
-                />
-            )}
-        </Card>
-    );
+    return `${outstandingCount} ${noun} do wysłania`;
 }
 
 /**
- * Camera-or-gallery upload for one document.
+ * The facts that belong beside the answer.
+ *
+ * "Dostarczone" counts required documents only, the way the staff-facing card
+ * already counts them: an optional attachment nobody asked for must not make a
+ * complete file look incomplete. The PKK number used to be the last line of the
+ * first card, and it is the one string on this screen a learner gets asked to
+ * read out at the exam centre, so it goes where the numbers are.
+ */
+function headerStats(
+    readiness: CourseReadiness,
+    outstandingCount: number,
+): { label: string; value: string }[] {
+    const required = readiness.documents.filter(
+        (document) => document.required,
+    );
+    const stats = [
+        { label: 'Gotowość', value: readinessBadgeLabel(readiness) },
+    ];
+
+    if (required.length > 0) {
+        stats.unshift({
+            label: 'Dostarczone',
+            value: `${required.length - outstandingCount} z ${required.length}`,
+        });
+    }
+    if (readiness.pkkNumber) {
+        stats.push({ label: 'Numer PKK', value: readiness.pkkNumber });
+    }
+    return stats;
+}
+
+const examReadyLabel = (ready: boolean): string =>
+    ready ? 'Wymagania spełnione' : 'Jeszcze nie';
+
+// The state is a word first and a colour second, so a document that came back
+// still reads as such in greyscale (DESIGN.md §5).
+const STATUS_TEXT: Record<
+    'success' | 'warning' | 'destructive' | 'pending',
+    string
+> = {
+    success: 'text-success',
+    warning: 'text-warning',
+    destructive: 'text-destructive',
+    pending: 'text-muted-foreground',
+};
+
+/**
+ * The number the school filed, prefixed so it cannot be read as a date.
+ *
+ * A Polish document number looks like "123/2026", which is exactly what a date
+ * looks like in the same right-aligned tabular slot. Both document rows spell
+ * the prefix, so neither leaves the reader guessing which of the two arrived.
+ */
+const documentNumberLabel = (document: CourseDocument): string =>
+    document.documentNumber ? `nr ${document.documentNumber}` : '';
+
+/**
+ * One document the learner still owes, with the single action that settles it.
+ *
+ * The row itself is the action: tapping it asks camera or gallery in a native
+ * sheet, so the choice costs no space until it is being made. A pair of buttons
+ * per document meant the chrome grew with the list, and the list is what the
+ * learner came to read.
  *
  * The camera comes first because that is the whole point of doing this on a
  * phone: the certificate is on the table, not in a folder. The size check runs
  * before the request, since a rejected upload still spends one of the learner's
  * throttled attempts.
  */
-function DocumentUpload({
+function DocumentTaskRow({
+    document,
     courseUuid,
-    documentUuid,
+    last = false,
 }: {
+    document: CourseDocument;
     courseUuid: string;
-    documentUuid: string;
+    last?: boolean;
 }) {
-    const queryClient = useQueryClient();
     const colors = useThemeColors();
+    const queryClient = useQueryClient();
     const [error, setError] = useState<string | null>(null);
 
+    const status = DOCUMENT_STATUS[document.status];
+    const reviewedLabel = documentReviewedLabel(document);
+
     const mutation = useMutation({
-        mutationFn: (document: PickedDocument) =>
-            uploadCourseDocument({ courseUuid, documentUuid, document }),
+        mutationFn: (picked: PickedDocument) =>
+            uploadCourseDocument({
+                courseUuid,
+                documentUuid: document.uuid,
+                document: picked,
+            }),
         onSuccess: () =>
             queryClient.invalidateQueries({
                 queryKey: ['course-readiness', courseUuid],
@@ -263,52 +323,117 @@ function DocumentUpload({
     const send = async (pick: () => Promise<PickedDocument | null>) => {
         setError(null);
         try {
-            const document = await pick();
-            if (!document) return;
-            if (isTooLarge(document)) {
+            const picked = await pick();
+            if (!picked) return;
+            if (isTooLarge(picked)) {
                 setError(
                     'Zdjęcie jest za duże (limit to 10 MB). Zrób je z mniejszej odległości albo wybierz inny plik.',
                 );
                 return;
             }
-            mutation.mutate(document);
+            mutation.mutate(picked);
         } catch (pickError) {
             setError(uploadErrorMessage(pickError));
         }
     };
 
+    const askHow = () =>
+        Alert.alert(document.typeLabel, 'Jak chcesz wysłać ten dokument?', [
+            { text: 'Zrób zdjęcie', onPress: () => void send(captureDocument) },
+            {
+                text: 'Wybierz z galerii',
+                onPress: () => void send(pickDocumentFromLibrary),
+            },
+            { text: 'Anuluj', style: 'cancel' },
+        ]);
+
+    // The state and what the document is are two different things, so they are
+    // coloured differently: the state carries the tone, the explanation stays
+    // muted. Tinting the whole line turned a definition of "Profil Kandydata na
+    // Kierowcę" into three lines of alarm red.
+    const rest = [documentNumberLabel(document), document.typeDescription]
+        .filter(Boolean)
+        .join(' · ');
+    const detail = [status.label, rest].filter(Boolean).join(' · ');
+
     return (
-        <View className="gap-2">
-            <View className="flex-row flex-wrap gap-2">
-                <Button
-                    size="sm"
-                    onPress={() => void send(captureDocument)}
-                    loading={mutation.isPending}
-                    accessibilityLabel="Zrób zdjęcie dokumentu"
-                >
-                    Zrób zdjęcie
-                </Button>
-                <Button
-                    size="sm"
-                    variant="outline"
-                    onPress={() => void send(pickDocumentFromLibrary)}
-                    disabled={mutation.isPending}
-                    accessibilityLabel="Wybierz dokument z galerii"
-                >
-                    Wybierz z galerii
-                </Button>
-            </View>
-            <View className="flex-row items-center gap-2">
-                <Camera size={14} color={colors['muted-foreground']} />
-                <Images size={14} color={colors['muted-foreground']} />
-                <Text className="flex-1 text-caption text-muted-foreground">
-                    JPG, PNG lub WEBP, do 10 MB. Szkoła sprawdzi dokument po
-                    wysłaniu.
-                </Text>
-            </View>
+        <View className={cn(!last && 'border-b border-border')}>
+            <Pressable
+                onPress={askHow}
+                disabled={mutation.isPending}
+                accessibilityRole="button"
+                accessibilityLabel={`${document.typeLabel}. ${detail}${
+                    document.note ? `. ${document.note}` : ''
+                }`}
+                accessibilityHint="Wyślij zdjęcie dokumentu albo plik z galerii"
+                className="min-h-[56px] flex-row items-start gap-3 px-5 py-3 active:bg-muted"
+            >
+                {/* No disc behind the icon: DESIGN.md §5 asks for the glyph on
+                    its own, and it aligns to the document's name rather than
+                    floating against a block that runs several lines. */}
+                <View className="mt-0.5">
+                    <Camera size={20} color={colors.primary} />
+                </View>
+
+                <View className="flex-1 gap-0.5">
+                    {/* Nothing in this column is truncated. Document types run
+                        long ("Orzeczenie lekarskie o braku przeciwwskazań"),
+                        and a name cut at the screen edge is how a learner sends
+                        the wrong file. */}
+                    <Text weight="bold" className="text-dense">
+                        {document.typeLabel}
+                    </Text>
+                    <Text
+                        className="text-caption text-muted-foreground"
+                        // The filed number rides in this line, and a number is
+                        // scanned rather than read (DESIGN.md §5 point 4).
+                        style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                        <Text
+                            className={cn(
+                                'text-caption',
+                                STATUS_TEXT[status.variant],
+                            )}
+                        >
+                            {status.label}
+                        </Text>
+                        {rest ? ` · ${rest}` : ''}
+                    </Text>
+                    {/* The reason a document came back is the only thing that
+                        tells the learner what to fix, so it is never truncated
+                        away. `SettledDocumentRow` carries the same line, so the
+                        reason survives whichever group a document lands in. */}
+                    {document.note && (
+                        <Text className="text-dense">{document.note}</Text>
+                    )}
+                    {reviewedLabel && (
+                        <Text
+                            className="text-caption text-muted-foreground"
+                            style={{ fontVariant: ['tabular-nums'] }}
+                        >
+                            {reviewedLabel}
+                        </Text>
+                    )}
+                </View>
+
+                {/* The action belongs to the whole row, so it stays on the
+                    row's centre line however far the reason runs. */}
+                <View className="self-center">
+                    {mutation.isPending ? (
+                        <ActivityIndicator color={colors.primary} />
+                    ) : (
+                        <Text weight="bold" className="text-dense text-link">
+                            {document.status === 'MISSING'
+                                ? 'Wyślij'
+                                : 'Popraw'}
+                        </Text>
+                    )}
+                </View>
+            </Pressable>
+
             {error && (
                 <Text
-                    className="text-dense text-destructive"
+                    className="px-5 pb-3 text-dense text-destructive"
                     accessibilityRole="alert"
                 >
                     {error}
@@ -318,36 +443,107 @@ function DocumentUpload({
     );
 }
 
-function ReadinessRow({ item }: { item: CourseReadinessItem }) {
+/**
+ * A document that is not the learner's move, as one line.
+ *
+ * The value is the most specific thing the school recorded: the number it
+ * filed, else the day somebody looked at it, else nothing but the state. The
+ * state word rides along as the hint, so "zaakceptowany" and "do weryfikacji"
+ * are told apart by reading them and not by their colour.
+ *
+ * The school's note gets a second line under the row. This group is not only
+ * finished business: `outstandingDocuments` keeps every optional document out
+ * of "Twoja kolej" whatever its state, so an optional attachment the school
+ * rejected lands here, and without that line the learner would read
+ * "odrzucony" and nowhere the reason for it. There is no document detail
+ * screen to tap through to, and this screen is the only place a learner ever
+ * sees `note` at all.
+ */
+function SettledDocumentRow({
+    document,
+    last = false,
+}: {
+    document: CourseDocument;
+    last?: boolean;
+}) {
+    const status = DOCUMENT_STATUS[document.status];
+    const fact =
+        documentNumberLabel(document) ||
+        (document.verifiedAt ? formatDate(document.verifiedAt) : '');
+
+    const row = (
+        <Row
+            label={document.typeLabel}
+            value={fact || status.label}
+            hint={fact ? status.label.toLowerCase() : undefined}
+            // An optional document can still come back for correction. The
+            // learner has no upload for it here (only required documents are
+            // theirs to send), but it must not read as settled either.
+            danger={status.actionable}
+            // The separator belongs under the whole entry, so a row carrying a
+            // reason does not draw a line between itself and that reason.
+            last={last || Boolean(document.note)}
+        />
+    );
+
+    if (!document.note) return row;
+
+    return (
+        <View className={cn(!last && 'border-b border-border')}>
+            {row}
+            <Text className="px-5 pb-3 text-dense">{document.note}</Text>
+        </View>
+    );
+}
+
+/**
+ * One line of the readiness checklist.
+ *
+ * The tick keeps the shape the old list had, and the state is spelled out
+ * beside it: a checklist read in greyscale still has to say which line is done.
+ */
+function ChecklistRow({
+    item,
+    last = false,
+}: {
+    item: CourseReadinessItem;
+    last?: boolean;
+}) {
     const colors = useThemeColors();
     const done = item.status === 'COMPLETED';
 
     return (
-        <View className="flex-row items-start gap-3">
+        <View
+            className={cn(
+                'min-h-[44px] flex-row items-start gap-3 px-5 py-3',
+                !last && 'border-b border-border',
+            )}
+        >
             {done ? (
                 <Check size={18} color={colors.success} />
             ) : (
                 <CircleDashed size={18} color={colors['muted-foreground']} />
             )}
             <View className="flex-1 gap-0.5">
-                <Text className={done ? 'text-muted-foreground' : undefined}>
+                <Text
+                    className={cn(
+                        'text-dense',
+                        done && 'text-muted-foreground',
+                    )}
+                >
                     {item.label}
                 </Text>
                 {item.description && (
-                    <Text className="text-dense text-muted-foreground">
+                    <Text className="text-caption text-muted-foreground">
                         {item.description}
                     </Text>
                 )}
             </View>
+            <Text
+                className={cn('text-caption', done && 'text-muted-foreground')}
+            >
+                {done ? 'Zrobione' : 'Do zrobienia'}
+            </Text>
         </View>
     );
 }
-
-const documentWord = (count: number): string => {
-    if (count === 1) return 'dokument';
-    const rest = count % 10;
-    const teens = count % 100;
-    if (rest >= 2 && rest <= 4 && (teens < 12 || teens > 14))
-        return 'dokumenty';
-    return 'dokumentów';
-};

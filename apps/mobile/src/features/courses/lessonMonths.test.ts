@@ -1,27 +1,4 @@
-import { type CourseLesson } from './api';
-import {
-    groupLessonsByDay,
-    monthOf,
-    shiftMonth,
-    summariseMonth,
-} from './lessonMonths';
-
-const lesson = (overrides: Partial<CourseLesson> = {}): CourseLesson =>
-    ({
-        type: 'lesson',
-        uuid: 'lesson-1',
-        date: '2026-07-15',
-        startTime: '09:00',
-        endTime: '10:30',
-        title: 'Jazda',
-        subtitle: '',
-        status: 'scheduled',
-        statusLabel: 'Zaplanowana',
-        tone: 'primary',
-        note: '',
-        instructorName: 'Marek Zając',
-        ...overrides,
-    }) as CourseLesson;
+import { monthOf, shiftMonth } from './lessonMonths';
 
 describe('monthOf', () => {
     it('spans the whole calendar month, which the endpoint accepts as one call', () => {
@@ -52,55 +29,5 @@ describe('shiftMonth', () => {
         const january = monthOf(new Date(2026, 0, 31));
 
         expect(shiftMonth(january, 1).label).toBe('luty 2026');
-    });
-});
-
-describe('groupLessonsByDay', () => {
-    it('orders days and, inside a day, start times', () => {
-        const sections = groupLessonsByDay([
-            lesson({ uuid: 'b', date: '2026-07-16', startTime: '08:00' }),
-            lesson({ uuid: 'c', date: '2026-07-15', startTime: '14:00' }),
-            lesson({ uuid: 'a', date: '2026-07-15', startTime: '09:00' }),
-        ]);
-
-        expect(sections.map((section) => section.date)).toEqual([
-            '2026-07-15',
-            '2026-07-16',
-        ]);
-        expect(sections[0]?.data.map((item) => item.uuid)).toEqual(['a', 'c']);
-    });
-});
-
-describe('summariseMonth', () => {
-    it('counts what happened apart from what is still coming', () => {
-        const summary = summariseMonth([
-            lesson({ uuid: '1', status: 'completed' }),
-            lesson({ uuid: '2', status: 'completed' }),
-            lesson({ uuid: '3', status: 'scheduled' }),
-        ]);
-
-        expect(summary).toBe('2 odbyte · 1 zaplanowana');
-    });
-
-    it('does not count a lesson that never happened as one that did', () => {
-        // Cancelled and expired lessons share a muted tone with nothing in
-        // particular, which is why the count reads the domain status.
-        const summary = summariseMonth([
-            lesson({ uuid: '1', status: 'cancelled', tone: 'muted' }),
-            lesson({ uuid: '2', status: 'expired', tone: 'muted' }),
-            lesson({ uuid: '3', status: 'no_show', tone: 'destructive' }),
-        ]);
-
-        expect(summary).toBe('');
-    });
-
-    it('counts an unconfirmed proposal as something still ahead', () => {
-        expect(summariseMonth([lesson({ status: 'proposed' })])).toBe(
-            '1 zaplanowana',
-        );
-    });
-
-    it('says nothing about an empty month', () => {
-        expect(summariseMonth([])).toBe('');
     });
 });

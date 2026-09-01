@@ -1,9 +1,9 @@
-import { View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 
-import { Card, Heading, NavRow, Screen, Text } from '@/components/ui';
+import { Group, NavRow, Screen, ScreenHeader, Text } from '@/components/ui';
+import { fetchMe } from '@/features/account/api';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import {
     getOverflowTabs,
@@ -20,9 +20,15 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
  * native shape for the same job, and it costs no sheet library. The list is the
  * registry's answer, so a destination can never appear in both places or in
  * neither.
+ *
+ * It used to be a rounded card floating on the background with its rows inset
+ * twice over, which is the component-kit look this redesign is getting away
+ * from. Rows now run edge to edge under a header that says whose account this
+ * is, because on a menu screen the only fact worth carrying is who is signed in.
  */
 export default function MoreScreen() {
     const { status, activeSchool } = useActiveSchool();
+    const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });
     const notifications = useQuery({
         queryKey: ['notifications', 'all'],
         queryFn: () => fetchNotifications('all'),
@@ -37,31 +43,38 @@ export default function MoreScreen() {
     const items = getOverflowTabs(nav);
 
     return (
-        <Screen scroll edges={['top']} className="gap-6 p-6">
-            <Heading>Więcej</Heading>
+        // A tab screen owns the top inset: the bar hides the navigator header,
+        // so the header below is the only place this screen names itself.
+        <Screen scroll edges={['top']} className="pb-6">
+            <ScreenHeader
+                eyebrow={activeSchool?.schoolName ?? me.data?.email}
+                title="Więcej"
+            />
 
-            <Card className="gap-0 p-0">
+            <Group>
                 {items.map((item, index) => {
                     const count = item.badge?.(nav) ?? null;
                     return (
-                        <View key={item.key}>
-                            {index > 0 && <View className="h-px bg-border" />}
-                            <NavRow
-                                icon={item.icon}
-                                label={item.label}
-                                description={
-                                    count
-                                        ? `Nieprzeczytane: ${count}`
-                                        : undefined
-                                }
-                                onPress={() => router.push(tabHref(item))}
-                            />
-                        </View>
+                        <NavRow
+                            key={item.key}
+                            icon={item.icon}
+                            label={item.label}
+                            description={
+                                count ? `Nieprzeczytane: ${count}` : undefined
+                            }
+                            className={
+                                index < items.length - 1
+                                    ? 'border-b border-border'
+                                    : undefined
+                            }
+                            onPress={() => router.push(tabHref(item))}
+                            last
+                        />
                     );
                 })}
-            </Card>
+            </Group>
 
-            <Text className="text-dense text-muted-foreground">
+            <Text className="px-5 pt-4 text-caption text-muted-foreground">
                 Pozostałe sekcje są na pasku na dole ekranu.
             </Text>
         </Screen>

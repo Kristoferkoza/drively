@@ -9,17 +9,14 @@ import { useThemeColors } from '@/theme/useThemeColors';
  * Month header with previous/next arrows.
  *
  * The arrows are 44x44 even though the glyph is 20: on a phone the thumb aims
- * at a target, not at an icon. The summary under the label is optional, so the
- * header keeps its height whether or not the month has anything to count.
+ * at a target, not at an icon.
  */
 export function MonthSwitch({
     label,
-    summary,
     onPrevious,
     onNext,
 }: {
     label: string;
-    summary?: string;
     onPrevious: () => void;
     onNext: () => void;
 }) {
@@ -32,11 +29,6 @@ export function MonthSwitch({
             />
             <View className="flex-1 items-center">
                 <Text weight="bold">{label}</Text>
-                {summary && (
-                    <Text className="text-caption text-muted-foreground">
-                        {summary}
-                    </Text>
-                )}
             </View>
             <Arrow
                 label="Następny miesiąc"
@@ -63,7 +55,11 @@ function Arrow({
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={onPress}
-            className="h-11 w-11 items-center justify-center rounded-lg border border-border active:bg-muted"
+            // `md`, not `lg`: the radius follows the nesting, and a
+            // control standing on a surface is not itself a surface
+            // (DESIGN.md §5). The identical stepper on the school
+            // schedule already spelled it this way.
+            className="h-[44px] w-[44px] items-center justify-center rounded-md border border-border active:bg-muted"
         >
             <Icon size={20} color={colors.foreground} />
         </Pressable>

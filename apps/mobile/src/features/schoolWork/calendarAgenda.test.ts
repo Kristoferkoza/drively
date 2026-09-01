@@ -16,6 +16,8 @@ const event = (overrides: Partial<CalendarEvent>): CalendarEvent => ({
     endTime: '11:00',
     title: 'Jan Kowalski',
     subtitle: '',
+    // The backend's own state, which the week agenda counts and marks by.
+    status: 'scheduled',
     statusLabel: '',
     tone: 'primary',
     ...overrides,
@@ -40,7 +42,7 @@ describe('week helpers', () => {
 
     it('formatWeekRange shows the Mon-Sun span', () => {
         expect(formatWeekRange(new Date(2026, 0, 5))).toBe(
-            '05.01 – 11.01.2026',
+            '05.01 - 11.01.2026',
         );
     });
 });

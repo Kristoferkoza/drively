@@ -28,6 +28,19 @@ describe('SignTile', () => {
             'no-hide-descendants',
         );
     });
+    it('carries the brand', () => {
+        // The failure tone went with the prop nothing could pass: EmptyState is
+        // the only way to get a tile on screen and never forwarded it, so a red
+        // tile was unreachable and the test for it was passing on a code path
+        // no user could reach.
+        render(<SignTile icon={Car} variant="solid" />);
+        expect(
+            String(
+                screen.getByTestId('sign-tile', queryOptions).props.className,
+            ),
+        ).toContain('bg-primary');
+    });
+
     // The plate is a flat sign, not a lamp (DESIGN.md par. 5, owner 2026-07-27).
     // The glow was removed from web then and stayed here behind a colour-scheme
     // check, which is how it came back through the side door (L26-HYG-05).

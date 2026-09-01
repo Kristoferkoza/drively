@@ -146,7 +146,7 @@ describe('buildFeedTasks', () => {
         const theory = tasks.find((task) => task.id === 'theory-done');
 
         expect(theory?.settled).toBe(true);
-        expect(theory?.actions).toEqual([]);
+        expect(theory?.action).toBeUndefined();
     });
 
     it('enriches open theory with the test accuracy when it is known', () => {
@@ -197,7 +197,7 @@ describe('buildFeedTasks', () => {
 
         expect(documents?.title).toContain('Orzeczenie lekarskie');
         expect(documents?.meta).toBe('Skan jest nieczytelny.');
-        expect(documents?.actions[0]?.href).toBe('/kurs/course-1/formalnosci');
+        expect(documents?.action?.href).toBe('/kurs/course-1/formalnosci');
     });
 
     it('counts several documents in the Polish form the number takes', () => {

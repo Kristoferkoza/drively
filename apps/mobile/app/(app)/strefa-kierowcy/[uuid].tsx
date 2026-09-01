@@ -4,12 +4,12 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 
 import {
-    Badge,
     Button,
-    Card,
-    Heading,
+    Group,
     QueryState,
+    Row,
     Screen,
+    ScreenHeader,
     Text,
 } from '@/components/ui';
 import { SaveMaterialButton } from '@/features/driverZone/SaveMaterialButton';
@@ -21,9 +21,15 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 /**
  * One article, read start to finish (L26-MOB-E01).
  *
- * Reading only: saving, rating and reporting stay off this screen for now.
- * Buying material is gone from the web panel too (QA-FIN-005 slice 1/3), so
- * there is no purchase notice to show here either.
+ * The list this opens from is rows under a header; landing on a stack of
+ * bordered cards made the two look like different products. The header carries
+ * the kind and the title, the facts that decide whether the article applies
+ * become rows, and the body is left alone: it is prose, and prose does not want
+ * a box around it.
+ *
+ * Reading only: rating and reporting stay off this screen for now. Buying
+ * material is gone from the web panel too (QA-FIN-005 slice 1/3), so there is
+ * no purchase notice to show here either.
  */
 export default function DriverZonePostScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
@@ -38,106 +44,126 @@ export default function DriverZonePostScreen() {
     const data = post.data;
 
     return (
-        <Screen scroll edges={['bottom']} className="gap-4 p-6">
+        <Screen
+            scroll
+            edges={['bottom']}
+            className="pb-8"
+            onRefresh={uuid ? post.refetch : undefined}
+        >
             <Stack.Screen options={{ title: 'Artykuł' }} />
 
-            <QueryState
-                isLoading={post.isLoading}
-                isError={!!post.error}
-                onRetry={post.refetch}
-                errorText="Nie udało się wczytać artykułu."
-            >
-                {data && (
-                    <View className="gap-4">
-                        <View className="gap-2">
-                            {data.kindLabel && (
-                                <Badge variant="secondary">
-                                    {data.kindLabel}
-                                </Badge>
-                            )}
-                            <Heading className="text-display">
-                                {data.title}
-                            </Heading>
+            {/* The header and the groups run to the edges, so the gutter
+                belongs to the two states that are neither. */}
+            <View className={post.isLoading || post.error ? 'px-5 pt-5' : ''}>
+                <QueryState
+                    isLoading={post.isLoading}
+                    isError={!!post.error}
+                    onRetry={post.refetch}
+                    errorText="Nie udało się wczytać artykułu."
+                >
+                    {data && (
+                        <View>
+                            {/* No plate: an article has no short fact to carry
+                                on one, and an initial of its title would be
+                                decoration. */}
+                            <ScreenHeader
+                                eyebrow={data.kindLabel || undefined}
+                                title={data.title}
+                            />
+
                             {data.excerpt && (
-                                <Text className="text-muted-foreground">
+                                <Text className="px-5 pt-5 text-muted-foreground">
                                     {data.excerpt}
                                 </Text>
                             )}
-                        </View>
 
-                        {/*
-                         * A legal update is only useful with the date it starts
-                         * applying from, so it sits above the body rather than
-                         * in a footer somebody scrolls past.
-                         */}
-                        {data.effectiveFrom && (
-                            <Card className="gap-1">
-                                <Text weight="bold" className="text-dense">
-                                    {`Obowiązuje od ${formatDate(data.effectiveFrom)}`}
-                                </Text>
-                                {data.legalImpactLevelLabel && (
-                                    <Text className="text-dense text-muted-foreground">
-                                        {data.legalImpactLevelLabel}
-                                    </Text>
+                            {/* Above the body rather than in a footer somebody
+                                scrolls past: a legal update is only useful with
+                                the day it starts applying from, and the impact
+                                level is what says whether to read on. */}
+                            {(data.effectiveFrom ||
+                                data.legalImpactLevelLabel) && (
+                                <Group>
+                                    {data.effectiveFrom && (
+                                        <Row
+                                            label="Obowiązuje od"
+                                            value={formatDate(
+                                                data.effectiveFrom,
+                                            )}
+                                            last={!data.legalImpactLevelLabel}
+                                        />
+                                    )}
+                                    {data.legalImpactLevelLabel && (
+                                        <Row
+                                            label="Waga zmiany"
+                                            value={data.legalImpactLevelLabel}
+                                            last
+                                        />
+                                    )}
+                                </Group>
+                            )}
+
+                            {data.summaryForLearners && (
+                                <Group title="Co to znaczy dla kursanta">
+                                    <View className="px-5 py-3">
+                                        <Text className="text-dense">
+                                            {data.summaryForLearners}
+                                        </Text>
+                                    </View>
+                                </Group>
+                            )}
+
+                            <View className="gap-3 px-5 pt-6">
+                                {getParagraphs(data.content).map(
+                                    (paragraph) => (
+                                        <Text
+                                            key={paragraph}
+                                            className="leading-6"
+                                        >
+                                            {paragraph}
+                                        </Text>
+                                    ),
                                 )}
-                            </Card>
-                        )}
+                            </View>
 
-                        {data.summaryForLearners && (
-                            <Card className="gap-1">
-                                <Text weight="bold" className="text-dense">
-                                    Co to znaczy dla kursanta
-                                </Text>
-                                <Text className="text-dense">
-                                    {data.summaryForLearners}
-                                </Text>
-                            </Card>
-                        )}
+                            <View className="gap-3 px-5 pt-6">
+                                {isSavable(data) && (
+                                    <SaveMaterialButton
+                                        postUuid={data.uuid}
+                                        isSaved={data.isSaved}
+                                    />
+                                )}
 
-                        <View className="gap-3">
-                            {getParagraphs(data.content).map((paragraph) => (
-                                <Text key={paragraph} className="leading-6">
-                                    {paragraph}
+                                {/* Where it came from. An article about the
+                                    rules that does not say who said so is an
+                                    opinion. */}
+                                {data.sourceUrl && (
+                                    <Button
+                                        variant="outline"
+                                        onPress={() =>
+                                            void Linking.openURL(data.sourceUrl)
+                                        }
+                                    >
+                                        {data.sourceLabel || 'Zobacz źródło'}
+                                    </Button>
+                                )}
+
+                                <Text className="text-caption text-muted-foreground">
+                                    {[
+                                        data.authorName,
+                                        data.organizationName,
+                                        data.contentLastReviewedAt
+                                            ? `Sprawdzone ${formatDate(data.contentLastReviewedAt)}`
+                                            : '',
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' · ')}
                                 </Text>
-                            ))}
+                            </View>
                         </View>
-
-                        {isSavable(data) && (
-                            <SaveMaterialButton
-                                postUuid={data.uuid}
-                                isSaved={data.isSaved}
-                            />
-                        )}
-
-                        {/*
-                         * Where it came from. An article about the rules that
-                         * does not say who said so is an opinion.
-                         */}
-                        {data.sourceUrl && (
-                            <Button
-                                variant="outline"
-                                onPress={() =>
-                                    void Linking.openURL(data.sourceUrl)
-                                }
-                            >
-                                {data.sourceLabel || 'Zobacz źródło'}
-                            </Button>
-                        )}
-
-                        <Text className="text-caption text-muted-foreground">
-                            {[
-                                data.authorName,
-                                data.organizationName,
-                                data.contentLastReviewedAt
-                                    ? `Sprawdzone ${formatDate(data.contentLastReviewedAt)}`
-                                    : '',
-                            ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                        </Text>
-                    </View>
-                )}
-            </QueryState>
+                    )}
+                </QueryState>
+            </View>
         </Screen>
     );
 }

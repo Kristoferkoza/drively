@@ -13,6 +13,10 @@ import { updateSchoolVehicle, type Vehicle } from './api';
  * (brand/model/year/registration/category/transmission), because the backend
  * write serializer replaces any field it does not receive with that field's
  * own default rather than leaving it untouched.
+ *
+ * The last three pin what the redesign of this card got wrong once: the plate
+ * printed twice on one screen, an effect line that outlived the save it was
+ * warning about, and three clear buttons that all answered to the same name.
  */
 jest.mock('./api', () => ({
     ...jest.requireActual('./api'),
@@ -174,5 +178,49 @@ describe('VehicleEditForm', () => {
 
         expect(await screen.findByText('Nieprawidłowa data.')).toBeTruthy();
         expect(screen.queryByText('Zmiany zapisano.')).toBeNull();
+    });
+
+    // The screen this card renders into puts the plate in the header's eyebrow
+    // and dropped the card that repeated it, so printing it here would say the
+    // registration twice on one screen.
+    it('leaves the registration number to the screen header', () => {
+        renderWithProviders(
+            <VehicleEditForm schoolUuid="s-1" vehicle={VEHICLE} />,
+        );
+
+        expect(screen.queryByText('WA 12345')).toBeNull();
+    });
+
+    it('names what a newly chosen status will do, and stops once it is saved', async () => {
+        mockedUpdate.mockResolvedValue({ ...VEHICLE, status: 'SERVICE' });
+        renderWithProviders(
+            <VehicleEditForm schoolUuid="s-1" vehicle={VEHICLE} />,
+        );
+
+        expect(screen.queryByText(/^Po zapisie/)).toBeNull();
+
+        fireEvent.press(screen.getByText('Serwis'));
+        expect(screen.getByText(/^Po zapisie/)).toBeTruthy();
+
+        fireEvent.press(screen.getByText('Zapisz zmiany'));
+
+        // `vehicle` still carries the old status until the invalidated query
+        // comes back, so this is where the card used to promise a change and
+        // report it saved at the same time.
+        expect(await screen.findByText('Zmiany zapisano.')).toBeTruthy();
+        expect(screen.queryByText(/^Po zapisie/)).toBeNull();
+    });
+
+    it('gives each clear button the name of the date it empties', () => {
+        renderWithProviders(
+            <VehicleEditForm
+                schoolUuid="s-1"
+                vehicle={{ ...VEHICLE, insuranceValidUntil: '2027-01-31' }}
+            />,
+        );
+
+        expect(screen.getByLabelText('Usuń datę przeglądu')).toBeTruthy();
+        expect(screen.getByLabelText('Usuń datę OC')).toBeTruthy();
+        expect(screen.queryByLabelText('Usuń datę AC')).toBeNull();
     });
 });

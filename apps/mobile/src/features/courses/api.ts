@@ -199,7 +199,6 @@ const lessonToneSchema = z.enum([
     'muted',
     'info',
 ]);
-export type LessonTone = z.infer<typeof lessonToneSchema>;
 
 // Read-only subset of the calendar/range event feed. Only lesson metadata the
 // agenda renders; the bookable-slot / reservation fields are dropped (booking
@@ -212,9 +211,9 @@ const calendarEventSchema = z.object({
     endTime: z.string(),
     title: z.string(),
     subtitle: z.string(),
-    // Domain status ('completed', 'scheduled', ...). Counting a month reads
+    // Domain status ('completed', 'scheduled', ...). Ranking a month reads
     // this rather than the tone: cancelled and expired share a muted colour,
-    // and a lesson that never happened must not be counted as one that did.
+    // and a lesson that never happened must not be read as one that did.
     status: z.string(),
     statusLabel: z.string(),
     tone: lessonToneSchema,

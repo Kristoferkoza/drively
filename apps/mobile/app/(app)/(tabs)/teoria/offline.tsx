@@ -1,16 +1,32 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+    type ReactNode,
+} from 'react';
+import { Pressable, View, type TextStyle } from 'react-native';
+import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { TriangleAlert, Wifi } from 'lucide-react-native';
+import {
+    Check,
+    Lock,
+    RefreshCw,
+    TriangleAlert,
+    Wifi,
+    type LucideIcon,
+} from 'lucide-react-native';
 
 import {
     Button,
     Card,
-    Heading,
+    Group,
+    ProgressBar,
     QueryState,
+    Row,
     Screen,
+    ScreenHeader,
     Text,
 } from '@/components/ui';
 import {
@@ -18,17 +34,19 @@ import {
     fetchLicenseCategories,
     resolveLicenseCategory,
 } from '@/features/theory/api';
-import { CatalogUpdateNotice } from '@/features/theory/offline/CatalogUpdateNotice';
-import { LayerRow } from '@/features/theory/offline/LayerRow';
-import { OfflineStatusCard } from '@/features/theory/offline/OfflineStatusCard';
-import { evaluateOfflineAccess } from '@/features/theory/offline/access';
+import {
+    describeOfflineAccess,
+    evaluateOfflineAccess,
+} from '@/features/theory/offline/access';
 import {
     fetchCatalogManifest,
+    type CatalogManifest,
     type MediaLayer,
 } from '@/features/theory/offline/api';
 import {
     countCatalogChanges,
     forgetCachedCatalog,
+    type CatalogChanges,
 } from '@/features/theory/offline/catalog';
 import {
     createDownloadHandle,
@@ -45,14 +63,38 @@ import {
     readState,
 } from '@/features/theory/offline/storage';
 import { applyManifest } from '@/features/theory/offline/sync';
+import { cn } from '@/lib/cn';
+import { formatDate, toWarsawISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
+// Sizes and counts are scanned down a column rather than read (DESIGN.md §5
+// point 4). React Native takes this as a style, never as a class.
+const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
+
+/**
+ * What a first download offers to take: the questions and their pictures.
+ *
+ * Films are the largest part of the package, so they are opt-in
+ * (docs/features/theory.md). This is only the starting point for a phone that
+ * holds nothing yet; one that already holds a download answers with the layers
+ * that download was started with.
+ */
+const DEFAULT_LAYERS: MediaLayer[] = ['images'];
+
+/**
+ * Getting the question catalog onto the phone, and saying what that costs.
+ *
+ * Three numbers decide everything here: what this download still has to fetch,
+ * how much room the phone has, and how big the catalog is. They sit on the
+ * plate, because they are what somebody opens this screen to compare. Below it
+ * the screen is one list of what to take, one button, and what the phone
+ * already holds.
+ */
 export default function TheoryOfflineScreen() {
     const colors = useThemeColors();
     const params = useLocalSearchParams<{ licenseCategory?: string }>();
-    const [layers, setLayers] = useState<MediaLayer[]>(['images']);
     const [progress, setProgress] = useState<DownloadProgress | null>(null);
     const [failure, setFailure] = useState<string | null>(null);
     const [withdrawn, setWithdrawn] = useState(0);
@@ -62,6 +104,13 @@ export default function TheoryOfflineScreen() {
     const [stored, setStored] = useState(() =>
         readState(params.licenseCategory || DEFAULT_LICENSE_CATEGORY),
     );
+    // What the learner ticked on this visit, or null while they have not
+    // touched a box. Null does not mean "nothing chosen": it defers to the
+    // download already on disk, so a pause with films ticked reopens with films
+    // still ticked and the button offers to finish that download. Seeding a
+    // plain `['images']` instead is what made "Dokończ pobieranie" quietly drop
+    // the films and then report the package as complete without them.
+    const [chosen, setChosen] = useState<MediaLayer[] | null>(null);
     // Both are native filesystem reads: walking a directory of two thousand
     // files on every render would stall the screen each time a box is ticked.
     const [onDisk, setOnDisk] = useState(0);
@@ -106,13 +155,26 @@ export default function TheoryOfflineScreen() {
         setFree(availableDiskSpace());
     }, [code, manifest]);
 
-    const toggle = useCallback((layer: MediaLayer, checked: boolean) => {
-        setLayers((current) =>
-            checked
-                ? [...current, layer]
-                : current.filter((entry) => entry !== layer),
-        );
-    }, []);
+    // Derived rather than seeded into state, so the disk stays the answer until
+    // the learner gives one of their own: the state above is re-read whenever a
+    // manifest arrives, and an effect copying it into a second piece of state
+    // would undo a tick made between two refreshes.
+    const layers = useMemo(
+        () => chosen ?? stored?.layers ?? DEFAULT_LAYERS,
+        [chosen, stored],
+    );
+
+    const toggle = useCallback(
+        (layer: MediaLayer, checked: boolean) => {
+            setChosen((current) => {
+                const base = current ?? layers;
+                return checked
+                    ? [...base, layer]
+                    : base.filter((entry) => entry !== layer);
+            });
+        },
+        [layers],
+    );
 
     const start = useCallback(async () => {
         if (!manifest) {
@@ -150,6 +212,10 @@ export default function TheoryOfflineScreen() {
         forgetCachedCatalog();
         setStored(null);
         setProgress(null);
+        // The sentence about withdrawn questions is about a package that no
+        // longer exists. Leaving the count in state kept it ready to reappear
+        // under the next download, which never withdrew anything.
+        setWithdrawn(0);
         setOnDisk(0);
         setFree(availableDiskSpace());
     }, [code]);
@@ -173,17 +239,93 @@ export default function TheoryOfflineScreen() {
     );
     const doesNotFit = required > free;
 
+    const access = stored ? evaluateOfflineAccess(stored) : null;
+    // Named at the top only when there is something wrong with it; the valid
+    // case says the same thing in one line under the download it describes.
+    // In practice that means `expired`: `applyManifest` has just recorded
+    // contact with the server, which restarts the no-contact clock and the
+    // guard against a moved device clock, so the other two verdicts survive at
+    // most the render before that effect runs.
+    const accessProblem = access && access.state !== 'valid' ? access : null;
+    // Red for the verdict that actually stops the learner; the other two are a
+    // check the phone has not managed to make, which is a warning, not a loss.
+    const accessTone =
+        accessProblem?.state === 'expired'
+            ? colors.destructive
+            : colors.warning;
+
+    // Three labels, because the button does three different things: it starts a
+    // download, it finishes the one a pause left half-done, or it replaces the
+    // catalog with a newer release.
+    const actionLabel = !stored
+        ? 'Pobierz na telefon'
+        : stored.complete
+          ? 'Zaktualizuj bazę'
+          : 'Dokończ pobieranie';
+
+    // The three figures worth reading before any scrolling, and all three come
+    // from the manifest or from the disk. Nothing is shown before the manifest
+    // answers: a size built from a request that failed would be a number nobody
+    // gave, in the most authoritative place on the screen.
+    const stats = manifest
+        ? [
+              {
+                  label: 'Pytania w katalogu',
+                  value: `${manifest.layers.text.questionCount}`,
+              },
+              { label: 'Do pobrania', value: formatBytes(required) },
+              { label: 'Wolne miejsce', value: formatBytes(free) },
+          ]
+        : [];
+
     return (
-        <Screen scroll>
-            <View className="gap-4">
-                <View className="gap-1">
-                    <Heading>Nauka bez internetu</Heading>
+        <Screen
+            scroll
+            edges={['bottom']}
+            className="pb-8"
+            // The gesture people try first while waiting on a number to change,
+            // and this screen is mostly numbers about a catalog on a server.
+            onRefresh={manifestQuery.refetch}
+        >
+            {/* `teoria/_layout.tsx` hides the header for every screen in the
+                stack, so a pushed screen arrives with no title and no back
+                arrow. This one asks for its own, the way `app/zgody.tsx` does.
+                Its peers here (historia, egzamin, kategorie) set a title and
+                still render no header at all: a pre-existing gap in that
+                layout, not something this screen can fix on their behalf. */}
+            <Stack.Screen
+                options={{ headerShown: true, title: 'Nauka bez internetu' }}
+            />
+
+            <ScreenHeader
+                // A licence category is a letter that means something, which is
+                // the only thing the plate is for. The hub carries the same one.
+                plate={code}
+                eyebrow="Teoria"
+                title="Nauka bez internetu"
+                stats={stats}
+            />
+
+            {/* The pitch for a feature nobody has used yet. Once the base is on
+                the phone it is the download that has something to say, not the
+                reason for having one. */}
+            {stored ? null : (
+                <View className="px-5 pt-5">
                     <Text className="text-dense text-muted-foreground">
                         Pobierz bazę pytań na telefon, żeby uczyć się w metrze,
                         w pociągu albo na wyczerpanym pakiecie danych.
                     </Text>
                 </View>
+            )}
 
+            {/* Groups run edge to edge and pay for their own inset, so only the
+                two states around them are padded here. */}
+            <View
+                className={cn(
+                    (manifestQuery.isLoading || manifestQuery.isError) &&
+                        'px-5 pt-5',
+                )}
+            >
                 <QueryState
                     isLoading={manifestQuery.isLoading}
                     isError={manifestQuery.isError}
@@ -192,16 +334,43 @@ export default function TheoryOfflineScreen() {
                     skeleton="list"
                 >
                     {manifest ? (
-                        <View className="gap-4">
-                            {changes ? (
-                                <CatalogUpdateNotice
-                                    version={manifest.release.version}
-                                    publishedAt={manifest.release.publishedAt}
-                                    changes={changes}
-                                />
+                        <>
+                            {accessProblem || changes ? (
+                                <View className="gap-3 px-5 pt-5">
+                                    {/* Lapsed access does not hide the release
+                                        the ministry published: the download
+                                        button still works here, and spending
+                                        hundreds of megabytes without being told
+                                        what changed is the trade this notice
+                                        exists to prevent. */}
+                                    {accessProblem ? (
+                                        <Note
+                                            icon={TriangleAlert}
+                                            color={accessTone}
+                                            marker
+                                        >
+                                            {describeOfflineAccess(
+                                                accessProblem,
+                                            )}
+                                        </Note>
+                                    ) : null}
+
+                                    {changes ? (
+                                        <Note
+                                            icon={RefreshCw}
+                                            color={colors.primary}
+                                            marker={!accessProblem}
+                                            title={releaseHeadline(
+                                                manifest.release,
+                                            )}
+                                        >
+                                            {describeChanges(changes)}
+                                        </Note>
+                                    ) : null}
+                                </View>
                             ) : null}
 
-                            <View className="gap-2">
+                            <Group title="Co pobrać">
                                 <LayerRow
                                     title="Pytania i odpowiedzi"
                                     questionCount={
@@ -232,126 +401,287 @@ export default function TheoryOfflineScreen() {
                                     onChange={(checked) =>
                                         toggle('videos', checked)
                                     }
+                                    last
                                 />
-                            </View>
+                            </Group>
 
-                            <Card className="gap-2">
-                                <View className="flex-row items-center justify-between">
-                                    <Text className="text-dense text-muted-foreground">
-                                        Do pobrania
-                                    </Text>
-                                    <Text weight="bold">
-                                        {formatBytes(required)}
-                                    </Text>
-                                </View>
-                                <View className="flex-row items-center justify-between">
-                                    <Text className="text-dense text-muted-foreground">
-                                        Wolne miejsce
-                                    </Text>
-                                    <Text className="text-dense">
-                                        {formatBytes(free)}
-                                    </Text>
-                                </View>
-                            </Card>
-
-                            {layers.includes('videos') && !doesNotFit ? (
-                                <View className="flex-row items-start gap-2 rounded-lg border border-border bg-muted p-3">
-                                    <Wifi
-                                        size={18}
+                            <View className="gap-3 px-5 pt-5">
+                                {layers.includes('videos') && !doesNotFit ? (
+                                    <Note
+                                        icon={Wifi}
                                         color={colors['muted-foreground']}
-                                    />
-                                    <Text className="flex-1 text-dense">
+                                    >
                                         Filmy to największa część pobrania. Zrób
                                         to przez Wi-Fi, żeby nie zużyć pakietu
                                         danych.
-                                    </Text>
-                                </View>
-                            ) : null}
+                                    </Note>
+                                ) : null}
 
-                            {doesNotFit ? (
-                                <View className="flex-row items-start gap-2 rounded-lg border border-border bg-muted p-3">
-                                    <TriangleAlert
-                                        size={18}
+                                {doesNotFit ? (
+                                    <Note
+                                        icon={TriangleAlert}
                                         color={colors.destructive}
-                                    />
-                                    <Text className="flex-1 text-dense">
+                                    >
                                         Na telefonie zabraknie miejsca. Odznacz
                                         filmy albo zwolnij miejsce i spróbuj
                                         ponownie.
+                                    </Note>
+                                ) : null}
+
+                                {withdrawn > 0 ? (
+                                    <Text className="text-dense text-muted-foreground">
+                                        {`Ministerstwo wycofało ${withdrawn} ${plural(withdrawn, 'pytanie', 'pytania', 'pytań')}. Usunęliśmy je z pobranej bazy.`}
                                     </Text>
-                                </View>
-                            ) : null}
+                                ) : null}
 
-                            {withdrawn > 0 ? (
-                                <Text className="text-dense text-muted-foreground">
-                                    {`Ministerstwo wycofało ${withdrawn} ${plural(withdrawn, 'pytanie', 'pytania', 'pytań')}. Usunęliśmy je z pobranej bazy.`}
-                                </Text>
-                            ) : null}
+                                {stored && !stored.complete ? (
+                                    <Text className="text-dense text-muted-foreground">
+                                        Poprzednie pobieranie zostało przerwane,
+                                        więc część zdjęć i filmów jeszcze nie
+                                        zeszła. Dokończ je, żeby mieć komplet.
+                                    </Text>
+                                ) : null}
 
-                            {stored && !stored.complete ? (
-                                <Text className="text-dense text-muted-foreground">
-                                    Poprzednie pobieranie zostało przerwane,
-                                    więc część zdjęć i filmów jeszcze nie
-                                    zeszła. Dokończ je, żeby mieć komplet.
-                                </Text>
-                            ) : null}
+                                {failure ? (
+                                    <Text
+                                        accessibilityRole="alert"
+                                        className="text-dense text-destructive"
+                                    >
+                                        {failure}
+                                    </Text>
+                                ) : null}
 
-                            {failure ? (
-                                <Text className="text-dense text-destructive">
-                                    {failure}
-                                </Text>
-                            ) : null}
-
-                            {progress && handle ? (
-                                <View className="gap-2">
-                                    <View className="flex-row items-center gap-2">
-                                        <ActivityIndicator
-                                            color={colors.primary}
+                                {progress && handle ? (
+                                    <View className="gap-2">
+                                        {/* Files, not bytes: the loop reports a
+                                            file at a time, and a bar that
+                                            counts what it actually moves is the
+                                            one that never jumps backwards. */}
+                                        <ProgressBar
+                                            done={progress.completed}
+                                            total={progress.total}
                                         />
-                                        <Text className="flex-1 text-dense">
-                                            Pobrano {progress.completed} z{' '}
-                                            {progress.total} plików (
-                                            {formatBytes(progress.bytes)})
+                                        <Text className="text-dense">
+                                            {`Pobrano ${progress.completed} z ${progress.total} plików (${formatBytes(progress.bytes)})`}
+                                        </Text>
+                                        <Button
+                                            variant="secondary"
+                                            onPress={() => handle.pause()}
+                                        >
+                                            Wstrzymaj
+                                        </Button>
+                                        <Text className="text-caption text-muted-foreground">
+                                            Wstrzymane pobieranie zachowuje to,
+                                            co już zeszło. Wznowienie nie
+                                            zaczyna od zera.
                                         </Text>
                                     </View>
+                                ) : (
                                     <Button
-                                        variant="secondary"
-                                        onPress={() => handle.pause()}
+                                        onPress={start}
+                                        disabled={doesNotFit}
                                     >
-                                        Wstrzymaj
+                                        {actionLabel}
                                     </Button>
-                                    <Text className="text-caption text-muted-foreground">
-                                        Wstrzymane pobieranie zachowuje to, co
-                                        już zeszło. Wznowienie nie zaczyna od
-                                        zera.
-                                    </Text>
-                                </View>
-                            ) : (
-                                <Button onPress={start} disabled={doesNotFit}>
-                                    {stored
-                                        ? 'Zaktualizuj bazę'
-                                        : 'Pobierz na telefon'}
-                                </Button>
-                            )}
+                                )}
+                            </View>
 
-                            {stored ? (
-                                <OfflineStatusCard
-                                    state={stored}
-                                    access={evaluateOfflineAccess(stored)}
-                                    onDisk={onDisk}
-                                >
-                                    <Button
-                                        variant="secondary"
-                                        onPress={remove}
-                                    >
-                                        {`Usuń pobraną bazę (${formatBytes(onDisk)})`}
-                                    </Button>
-                                </OfflineStatusCard>
+                            {stored && access ? (
+                                <>
+                                    <Group title="Na telefonie">
+                                        <Row
+                                            label="Wersja katalogu"
+                                            value={stored.releaseVersion}
+                                        />
+                                        <Row
+                                            label="Pobrana"
+                                            value={formatDate(
+                                                toWarsawISODate(
+                                                    new Date(
+                                                        stored.downloadedAt,
+                                                    ),
+                                                ),
+                                            )}
+                                            last
+                                        />
+                                    </Group>
+
+                                    <View className="gap-3 px-5 pt-5">
+                                        {access.state === 'valid' ? (
+                                            <Text className="text-dense text-muted-foreground">
+                                                {describeOfflineAccess(access)}
+                                            </Text>
+                                        ) : null}
+                                        <Button
+                                            variant="secondary"
+                                            onPress={remove}
+                                        >
+                                            {`Usuń pobraną bazę (${formatBytes(onDisk)})`}
+                                        </Button>
+                                    </View>
+                                </>
                             ) : null}
-                        </View>
+                        </>
                     ) : null}
                 </QueryState>
             </View>
         </Screen>
     );
+}
+
+/**
+ * One downloadable layer: what it costs and what it buys.
+ *
+ * Both numbers come from the manifest rather than the app, because hard-coded
+ * sizes start lying the first time the ministry republishes the catalog, and a
+ * number that lies is worse than no number.
+ *
+ * The text layer is locked on: without the questions there is nothing to study.
+ * The box is the shared `Checkbox` primitive's box, to the pixel, because two
+ * checkboxes in one app that do not look alike is a bug the reader has to solve
+ * before ticking either; the primitive itself cannot serve here, having neither
+ * a locked state nor a trailing value.
+ */
+function LayerRow({
+    title,
+    questionCount,
+    bytes,
+    checked,
+    locked = false,
+    last = false,
+    onChange,
+}: {
+    title: string;
+    questionCount: number;
+    bytes: number;
+    checked: boolean;
+    locked?: boolean;
+    last?: boolean;
+    onChange?: (checked: boolean) => void;
+}) {
+    const colors = useThemeColors();
+    const questions = `${questionCount} ${plural(questionCount, 'pytanie', 'pytania', 'pytań')}`;
+
+    return (
+        <Pressable
+            onPress={locked ? undefined : () => onChange?.(!checked)}
+            disabled={locked}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked, disabled: locked }}
+            accessibilityLabel={`${title}, ${questions}, ${formatBytes(bytes)}`}
+            className={cn(
+                // 44 px is the floor for a touch target on this project; px-5
+                // puts the box on the same vertical line as every other row.
+                'min-h-[44px] flex-row items-center gap-3 px-5 py-3',
+                !locked && 'active:bg-muted',
+                !last && 'border-b border-border',
+            )}
+        >
+            <View
+                className={cn(
+                    'size-6 items-center justify-center rounded-md border-2',
+                    checked ? 'border-primary bg-primary' : 'border-border',
+                )}
+            >
+                {locked ? (
+                    <Lock
+                        size={14}
+                        color={colors['primary-foreground']}
+                        aria-hidden
+                    />
+                ) : checked ? (
+                    <Check
+                        size={16}
+                        strokeWidth={3}
+                        color={colors['primary-foreground']}
+                        aria-hidden
+                    />
+                ) : null}
+            </View>
+            <View className="flex-1 gap-0.5">
+                <Text weight="bold">{title}</Text>
+                <Text className="text-dense text-muted-foreground">
+                    {questions}
+                </Text>
+            </View>
+            <Text className="text-dense text-muted-foreground" style={TABULAR}>
+                {formatBytes(bytes)}
+            </Text>
+        </Pressable>
+    );
+}
+
+/**
+ * A short thing the screen has to say before the button is pressed.
+ *
+ * The glyph stands on its own, without a tinted disc behind it (DESIGN.md §5),
+ * and it never carries the message alone: colour marks the tone, the sentence
+ * states it.
+ */
+function Note({
+    icon: Icon,
+    color,
+    marker = false,
+    title,
+    children,
+}: {
+    icon: LucideIcon;
+    color: string;
+    /** One card per screen carries it, the one that has to be acted on first. */
+    marker?: boolean;
+    /** A headline worth reading on its own; the body then explains it. */
+    title?: string;
+    children: ReactNode;
+}) {
+    return (
+        <Card
+            weight="quiet"
+            marker={marker}
+            className="flex-row items-start gap-3"
+        >
+            <View className="mt-0.5">
+                <Icon size={18} color={color} aria-hidden />
+            </View>
+            <View className="flex-1 gap-0.5">
+                {title ? (
+                    <Text weight="bold" className="text-dense">
+                        {title}
+                    </Text>
+                ) : null}
+                <Text
+                    className={cn(
+                        'text-dense',
+                        title && 'text-muted-foreground',
+                    )}
+                >
+                    {children}
+                </Text>
+            </View>
+        </Card>
+    );
+}
+
+/** Which catalog the ministry publishes now, and from when. */
+function releaseHeadline(release: CatalogManifest['release']): string {
+    const published = release.publishedAt
+        ? ` z ${formatDate(toWarsawISODate(new Date(release.publishedAt)))}`
+        : '';
+    return `Jest nowsze wydanie katalogu: ${release.version}${published}`;
+}
+
+/**
+ * What the learner actually gains, because a version number alone asks somebody
+ * to spend hundreds of megabytes on faith.
+ */
+function describeChanges(changes: CatalogChanges): string {
+    if (changes.total === 0) {
+        return 'Zmienił się tylko numer wydania, treść pytań jest ta sama. Aktualizacja niczego nie doda do nauki.';
+    }
+
+    const parts: string[] = [];
+    if (changes.added > 0) parts.push(`nowe: ${changes.added}`);
+    if (changes.edited > 0) parts.push(`zmienione: ${changes.edited}`);
+    if (changes.removed > 0) parts.push(`wycofane: ${changes.removed}`);
+    const noun = plural(changes.total, 'pytanie', 'pytania', 'pytań');
+    return `Różnica wobec pobranej bazy: ${changes.total} ${noun} (${parts.join(', ')}).`;
 }

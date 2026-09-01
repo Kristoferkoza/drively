@@ -1,7 +1,11 @@
-import { render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+
+import { render, screen, userEvent } from '@testing-library/react-native';
 
 import { FeedTaskRow } from './FeedTaskRow';
 import { type FeedTask } from './tasks';
+
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const task = (overrides: Partial<FeedTask> = {}): FeedTask =>
     ({
@@ -9,7 +13,7 @@ const task = (overrides: Partial<FeedTask> = {}): FeedTask =>
         tone: 'warning',
         title: 'Szkoła proponuje termin jazdy',
         meta: 'czwartek, 3 września, 14:00 do 16:00',
-        actions: [{ label: 'Potwierdź', href: '/kurs/1' }],
+        action: { label: 'Potwierdź', href: '/kurs/1' },
         settled: false,
         ...overrides,
     }) as FeedTask;
@@ -32,9 +36,18 @@ describe('FeedTaskRow', () => {
         ).toBeTruthy();
     });
 
-    it('renders its actions', () => {
+    it('opens the task by tapping the row, without a button of its own', async () => {
         render(<FeedTaskRow task={task()} />);
-        expect(screen.getByText('Potwierdź')).toBeTruthy();
+        // The action's label is the hint, not a visible control: a filled
+        // button per row is the chrome this feed exists without.
+        expect(screen.queryByText('Potwierdź')).toBeNull();
+
+        await userEvent.press(
+            screen.getByLabelText(
+                'Szkoła proponuje termin jazdy. czwartek, 3 września, 14:00 do 16:00',
+            ),
+        );
+        expect(router.push).toHaveBeenCalledWith('/kurs/1');
     });
 
     it('renders a task with no action at all', () => {
@@ -42,7 +55,7 @@ describe('FeedTaskRow', () => {
             <FeedTaskRow
                 task={task({
                     title: 'Najbliższa jazda: jutro 14:00',
-                    actions: [],
+                    action: undefined,
                 })}
             />,
         );

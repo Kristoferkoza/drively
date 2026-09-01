@@ -32,13 +32,41 @@ export function bookingWindow(
     return { dateFrom: toISODate(start), dateTo: toISODate(end) };
 }
 
-/** "30.07 – 29.08" for the window header. */
+/**
+ * "30.07": one day, short enough for a label with no room for the year.
+ *
+ * Exported rather than kept private to `formatWindow`, because the booking
+ * header states the first free opening in the same form as the window it was
+ * found in. Two copies of this would drift apart the day the format changes.
+ */
+export function shortDate(iso: string): string {
+    return `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
+}
+
+/** "30.07 - 29.08" for the window header. */
 export function formatWindow(window: {
     dateFrom: string;
     dateTo: string;
 }): string {
-    const short = (iso: string) => iso.slice(8, 10) + '.' + iso.slice(5, 7);
-    return `${short(window.dateFrom)} – ${short(window.dateTo)}`;
+    return `${shortDate(window.dateFrom)} - ${shortDate(window.dateTo)}`;
+}
+
+type SoonestSlot = { date: string; startTime: string };
+
+/**
+ * The soonest opening the payload offers, or null when it offers none.
+ *
+ * It is the first slot of the first day that has one, in the order the endpoint
+ * sent them, which is exactly the tile at the top of the list. Nothing is
+ * sorted or ranked here on purpose: a header that ordered the days itself could
+ * name a time the reader then cannot find on the screen under it.
+ */
+export function firstBookableSlot(slots: BookableSlots): SoonestSlot | null {
+    for (const day of slots.days) {
+        const first = day.slots[0];
+        if (first) return { date: day.date, startTime: first.startTime };
+    }
+    return null;
 }
 
 export type BookingEmptyReason = 'not-enough-hours' | 'no-slots' | null;

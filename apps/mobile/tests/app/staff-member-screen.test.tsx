@@ -42,6 +42,10 @@ const member = (overrides: Record<string, unknown> = {}) =>
         status: 'ACTIVE',
         dataScope: 'own',
         branchUuids: [],
+        // Read by the access panel this screen renders. The cast below hides a
+        // missing field until it is dereferenced, and without this the panel
+        // threw on first render and the screen never settled.
+        permissions: {},
         joinDate: '2026-08-27',
         categories: ['B', 'B+E'],
         medicalExamValidUntil: '2027-03-12',

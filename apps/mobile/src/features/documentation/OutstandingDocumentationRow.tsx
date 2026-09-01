@@ -2,7 +2,8 @@ import { Pressable, View } from 'react-native';
 
 import { ChevronRight } from 'lucide-react-native';
 
-import { Badge, Card, Text } from '@/components/ui';
+import { Badge, Text } from '@/components/ui';
+import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { useThemeColors } from '@/theme/useThemeColors';
 
@@ -23,9 +24,14 @@ const DUE_BADGE = {
 export function OutstandingDocumentationRow({
     entry,
     onPress,
+    first = false,
+    last = false,
 }: {
     entry: OutstandingDocumentation;
     onPress: () => void;
+    /** The row paints its own surface and rules: no Group wraps a list. */
+    first?: boolean;
+    last?: boolean;
 }) {
     const colors = useThemeColors();
     const due = entry.due_level ? DUE_BADGE[entry.due_level] : null;
@@ -37,9 +43,13 @@ export function OutstandingDocumentationRow({
                 entry.lesson_date,
             )}`}
             onPress={onPress}
-            className="active:opacity-70"
+            className={cn(
+                'flex-row items-center gap-3 border-b border-border bg-card px-5 py-3 active:bg-muted',
+                first && 'border-t',
+                last && 'border-b-0',
+            )}
         >
-            <Card className="flex-row items-center gap-3">
+            <>
                 <View className="flex-1 gap-1">
                     <Text weight="bold">{entry.student_name}</Text>
                     <Text className="text-dense text-muted-foreground">
@@ -49,7 +59,7 @@ export function OutstandingDocumentationRow({
                 </View>
 
                 <ChevronRight size={20} color={colors['muted-foreground']} />
-            </Card>
+            </>
         </Pressable>
     );
 }

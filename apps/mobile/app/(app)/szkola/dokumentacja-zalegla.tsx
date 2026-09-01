@@ -6,12 +6,12 @@ import { useQuery } from '@tanstack/react-query';
 import { FileCheck2 } from 'lucide-react-native';
 
 import {
-    Chip,
     EmptyState,
-    HScroll,
     ListTruncationNotice,
     QueryState,
     Screen,
+    ScreenHeader,
+    Tabs,
 } from '@/components/ui';
 import { OutstandingDocumentationRow } from '@/features/documentation/OutstandingDocumentationRow';
 import {
@@ -19,6 +19,7 @@ import {
     type OutstandingDueLevel,
 } from '@/features/documentation/api';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { cn } from '@/lib/cn';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const FILTERS: { value: OutstandingDueLevel; label: string }[] = [
@@ -53,77 +54,122 @@ export default function OutstandingDocumentationScreen() {
     });
     useAuthErrorSignOut(outstanding.error);
 
+    const items = outstanding.data?.results ?? [];
+
     return (
-        <Screen edges={['bottom']} className="gap-4 p-6">
+        <Screen
+            edges={['bottom']}
+            className={cn(
+                (access.status !== 'ready' || !access.allowed) && 'px-5 pt-4',
+            )}
+        >
             <Stack.Screen options={{ title: 'Do uzupełnienia' }} />
 
             <SchoolGate
                 access={access}
                 deniedDescription="Nie masz uprawnień do dokumentacji jazd."
             >
-                <HScroll contentClassName="gap-2">
-                    {FILTERS.map((filter) => (
-                        <Chip
-                            key={filter.label}
-                            label={filter.label}
-                            selected={filter.value === dueLevel}
-                            onPress={() => setDueLevel(filter.value)}
-                        />
-                    ))}
-                </HScroll>
+                <ScreenHeader
+                    eyebrow={access.activeSchool?.schoolName}
+                    title="Do uzupełnienia"
+                    stats={
+                        outstanding.data
+                            ? [
+                                  {
+                                      label: 'Wpisy',
+                                      value: String(outstanding.data.count),
+                                  },
+                              ]
+                            : []
+                    }
+                />
 
-                <QueryState
-                    isLoading={outstanding.isLoading}
-                    isError={!!outstanding.error}
-                    onRetry={outstanding.refetch}
-                    errorText="Nie udało się wczytać dokumentacji."
+                {/* Tabs, as on the office inbox and the lesson list: the same
+                    job deserves the same shape on every screen. */}
+                {/* `null` is the API's word for "no filter" and Tabs speaks in
+                    strings, so the two meet at 'all' here rather than pushing
+                    a nullable into a shared primitive. */}
+                <Tabs
+                    value={dueLevel ?? 'all'}
+                    onChange={(value) =>
+                        setDueLevel(
+                            value === 'all'
+                                ? null
+                                : (value as OutstandingDueLevel),
+                        )
+                    }
+                    options={FILTERS.map((filter) => ({
+                        value: filter.value ?? 'all',
+                        label: filter.label,
+                    }))}
+                />
+
+                <View
+                    className={cn(
+                        'flex-1',
+                        (outstanding.isLoading || !!outstanding.error) &&
+                            'px-5 pt-4',
+                    )}
                 >
-                    <FlatList
-                        className="flex-1"
-                        data={outstanding.data?.results ?? []}
-                        keyExtractor={(item) => item.lesson_uuid}
-                        renderItem={({ item }) => (
-                            <OutstandingDocumentationRow
-                                entry={item}
-                                onPress={() =>
-                                    router.push(
-                                        `/szkola/dokumentacja/${item.lesson_uuid}`,
-                                    )
-                                }
-                            />
-                        )}
-                        ItemSeparatorComponent={() => <View className="h-3" />}
-                        showsVerticalScrollIndicator={false}
-                        onRefresh={outstanding.refetch}
-                        refreshing={outstanding.isRefetching}
-                        ListFooterComponent={
-                            <ListTruncationNotice
-                                shown={outstanding.data?.results.length ?? 0}
-                                total={outstanding.data?.count ?? 0}
-                                nouns={{
-                                    one: 'wpisu',
-                                    few: 'wpisów',
-                                    many: 'wpisów',
-                                }}
-                            />
-                        }
-                        ListEmptyComponent={
-                            <EmptyState
-                                icon={FileCheck2}
-                                title={
-                                    dueLevel
-                                        ? 'Nic w tym stanie'
-                                        : 'Wszystko podpisane'
-                                }
-                                description={
-                                    dueLevel
-                                        ? 'Żaden wpis nie jest jeszcze na tym poziomie zaległości.'
-                                        : 'Nie ma jazd czekających na dokumentację.'
-                                }
-                            />
-                        }
-                    />
-                </QueryState>
+                    <QueryState
+                        isLoading={outstanding.isLoading}
+                        isError={!!outstanding.error}
+                        onRetry={outstanding.refetch}
+                        errorText="Nie udało się wczytać dokumentacji."
+                    >
+                        <FlatList
+                            className="flex-1"
+                            data={items}
+                            keyExtractor={(item) => item.lesson_uuid}
+                            renderItem={({ item, index }) => (
+                                <OutstandingDocumentationRow
+                                    entry={item}
+                                    first={index === 0}
+                                    last={index === items.length - 1}
+                                    onPress={() =>
+                                        router.push(
+                                            `/szkola/dokumentacja/${item.lesson_uuid}`,
+                                        )
+                                    }
+                                />
+                            )}
+                            showsVerticalScrollIndicator={false}
+                            contentContainerStyle={{ paddingBottom: 24 }}
+                            onRefresh={outstanding.refetch}
+                            refreshing={outstanding.isRefetching}
+                            ListFooterComponent={
+                                <View className="px-5">
+                                    <ListTruncationNotice
+                                        shown={items.length}
+                                        total={outstanding.data?.count ?? 0}
+                                        nouns={{
+                                            one: 'wpisu',
+                                            few: 'wpisów',
+                                            many: 'wpisów',
+                                        }}
+                                    />
+                                </View>
+                            }
+                            ListEmptyComponent={
+                                <View className="px-5 pt-6">
+                                    <EmptyState
+                                        icon={FileCheck2}
+                                        title={
+                                            dueLevel
+                                                ? 'Nic w tym stanie'
+                                                : 'Wszystko podpisane'
+                                        }
+                                        description={
+                                            dueLevel
+                                                ? 'Żaden wpis nie jest jeszcze na tym poziomie zaległości.'
+                                                : 'Nie ma jazd czekających na dokumentację.'
+                                        }
+                                    />
+                                </View>
+                            }
+                        />
+                    </QueryState>
+                </View>
             </SchoolGate>
         </Screen>
     );

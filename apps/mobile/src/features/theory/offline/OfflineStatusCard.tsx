@@ -1,4 +1,3 @@
-import { type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { HardDrive } from 'lucide-react-native';
@@ -8,7 +7,6 @@ import { formatDate, toWarsawISODate } from '@/lib/date';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 import { describeOfflineAccess, type OfflineAccess } from './access';
-import { formatBytes } from './format';
 import type { OfflineState } from './storage';
 
 /**
@@ -21,17 +19,12 @@ import type { OfflineState } from './storage';
 export function OfflineStatusCard({
     state,
     access,
-    onDisk,
     pending = 0,
-    children,
 }: {
     state: OfflineState;
     access: OfflineAccess;
-    /** Bytes on disk; omitted where the screen has not measured them. */
-    onDisk?: number;
     /** Answers and attempts still waiting to reach the server. */
     pending?: number;
-    children?: ReactNode;
 }) {
     const colors = useThemeColors();
 
@@ -45,9 +38,6 @@ export function OfflineStatusCard({
                         {formatDate(
                             toWarsawISODate(new Date(state.downloadedAt)),
                         )}
-                        {onDisk === undefined
-                            ? ''
-                            : `, zajmuje ${formatBytes(onDisk)}`}
                     </Text>
                     <Text className="text-dense text-muted-foreground">
                         {describeOfflineAccess(access)}
@@ -63,7 +53,6 @@ export function OfflineStatusCard({
                     ) : null}
                 </View>
             </View>
-            {children}
         </Card>
     );
 }

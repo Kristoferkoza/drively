@@ -4,6 +4,8 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 
 import {
+    Badge,
+    Card,
     Group,
     QueryState,
     Row,
@@ -12,20 +14,29 @@ import {
     Text,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
-import {
-    VehicleCard,
-    isValidityExpired,
-} from '@/features/vehicles/VehicleCard';
 import { VehicleEditForm } from '@/features/vehicles/VehicleEditForm';
 import { fetchSchoolVehicle } from '@/features/vehicles/api';
+import {
+    VEHICLE_TRANSMISSION,
+    getVehicleNotice,
+} from '@/features/vehicles/status';
+import { isValidityExpired } from '@/features/vehicles/validity';
 import { formatDate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-// Vehicle detail. Reuses VehicleCard for the shared summary and adds the fields
-// the list omits (full category name, lesson counts, service notes). Guarded on
-// the vehicles section like the list. Members with vehicles:manage additionally
-// get VehicleEditForm below (QA-MOBILE-020); everyone else keeps the read-only
-// view that shipped before.
+/**
+ * One car of the school's fleet.
+ *
+ * The question that opens this screen is whether the car can be driven today,
+ * so the answer comes first, and only when it is not a plain yes: one card,
+ * carrying the screen's single marker. Everything below it is rows, because the
+ * card that used to hold the dates repeated the make, the plate and the
+ * category the header had just given.
+ *
+ * Guarded on the vehicles section like the list. Members with vehicles:manage
+ * additionally get VehicleEditForm below (QA-MOBILE-020); everyone else keeps
+ * the read-only view that shipped before.
+ */
 export default function VehicleDetailScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const access = useSchoolAccess('vehicles:view');
@@ -40,10 +51,18 @@ export default function VehicleDetailScreen() {
     });
     useAuthErrorSignOut(vehicle.error);
 
+    const data = vehicle.data;
     const today = new Date();
+    const notice = data ? getVehicleNotice(data, today) : null;
+
+    // `refetch` ignores a query's `enabled`, and this gesture sits on the
+    // Screen, which wraps SchoolGate rather than living inside it. Wired only
+    // once there is a school to ask about: on the gate's refusal a pull would
+    // otherwise call the endpoint with "undefined" in the path.
+    const refresh = schoolUuid ? () => vehicle.refetch() : undefined;
 
     return (
-        <Screen scroll edges={['bottom']} className="pb-6">
+        <Screen scroll edges={['bottom']} className="pb-6" onRefresh={refresh}>
             <Stack.Screen options={{ title: 'Pojazd' }} />
 
             <SchoolGate
@@ -58,65 +77,103 @@ export default function VehicleDetailScreen() {
                     onRetry={vehicle.refetch}
                     errorText="Nie udało się wczytać pojazdu."
                 >
-                    {vehicle.data && (
+                    {data && (
                         <View>
                             <ScreenHeader
-                                plate={vehicle.data.licenseCategoryName.charAt(
-                                    0,
-                                )}
-                                eyebrow={
-                                    vehicle.data.registrationNumber || undefined
-                                }
-                                title={`${vehicle.data.brand} ${vehicle.data.model}`}
+                                // The category code, which is what a sign on a
+                                // roof carries. Not `licenseCategoryName`: the
+                                // serializer maps that one to
+                                // `license_category.name`, and the licensing
+                                // seed sets `name` to the code itself for every
+                                // driving category, so it is the same string
+                                // with one extra way to go wrong (the
+                                // non-driving "TRAM" row is named "Tramwaj", a
+                                // word on a plate meant for a category).
+                                plate={data.licenseCategory || undefined}
+                                eyebrow={data.registrationNumber || undefined}
+                                title={`${data.brand} ${data.model}`}
                                 stats={[
-                                    {
-                                        label: 'Kategoria',
-                                        value: vehicle.data.licenseCategoryName,
-                                    },
                                     {
                                         label: 'Zaplanowane',
                                         value: String(
-                                            vehicle.data.scheduledLessonsCount,
+                                            data.scheduledLessonsCount,
                                         ),
                                     },
                                     {
                                         label: 'Zakończone',
                                         value: String(
-                                            vehicle.data.completedLessonsCount,
+                                            data.completedLessonsCount,
                                         ),
                                     },
                                 ]}
                             />
 
-                            {/* The header already names the vehicle, so
-                                repeating the card here would say it twice. What
-                                is left is the only thing the header cannot
-                                carry: the dates that decide whether the car may
-                                be driven at all. */}
+                            {notice && (
+                                <Card
+                                    weight="hero"
+                                    marker
+                                    className="mx-5 mt-5 gap-2"
+                                >
+                                    <Badge variant={notice.variant}>
+                                        {notice.label}
+                                    </Badge>
+                                    <Text className="text-dense text-muted-foreground">
+                                        {notice.description}
+                                    </Text>
+                                </Card>
+                            )}
+
+                            {/* The plate is decoration and the primitive hides
+                                it from assistive tech, so the category it shows
+                                is a labelled row here as well, the same
+                                arrangement szkola/jazda/[uuid] uses. The other
+                                two facts appear nowhere else on this screen. */}
+                            <Group title="Dane pojazdu">
+                                <Row
+                                    label="Kategoria"
+                                    value={data.licenseCategory}
+                                />
+                                <Row
+                                    label="Skrzynia biegów"
+                                    value={
+                                        VEHICLE_TRANSMISSION[data.transmission]
+                                    }
+                                />
+                                <Row
+                                    label="Rocznik"
+                                    value={String(data.year)}
+                                    last
+                                />
+                            </Group>
+
+                            {/* The card above answers whether the car may be
+                                driven; these are the dates it answered from,
+                                plus the optional cover it deliberately does not
+                                answer from. */}
                             <Group title="Ważność">
                                 <ValidityRow
                                     label="Przegląd"
-                                    iso={vehicle.data.inspectionValidUntil}
+                                    iso={data.inspectionValidUntil}
                                     today={today}
                                 />
                                 <ValidityRow
                                     label="OC"
-                                    iso={vehicle.data.insuranceValidUntil}
+                                    iso={data.insuranceValidUntil}
                                     today={today}
                                 />
                                 <ValidityRow
                                     label="AC"
-                                    iso={vehicle.data.autocascoValidUntil}
+                                    iso={data.autocascoValidUntil}
                                     today={today}
                                     last
                                 />
                             </Group>
 
-                            {vehicle.data.serviceNotes && (
+                            {data.serviceNotes && (
                                 <Group title="Notatki serwisowe">
                                     <View className="px-5 py-3">
                                         <Text className="text-dense text-muted-foreground">
-                                            {vehicle.data.serviceNotes}
+                                            {data.serviceNotes}
                                         </Text>
                                     </View>
                                 </Group>
@@ -126,7 +183,7 @@ export default function VehicleDetailScreen() {
                                 <View className="px-5 pt-5">
                                     <VehicleEditForm
                                         schoolUuid={schoolUuid}
-                                        vehicle={vehicle.data}
+                                        vehicle={data}
                                     />
                                 </View>
                             )}

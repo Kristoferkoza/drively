@@ -25,7 +25,8 @@ export interface FeedTask {
     tone: FeedTaskTone;
     title: string;
     meta: string;
-    actions: FeedTaskAction[];
+    /** Where the row goes when tapped. Absent when nothing is asked. */
+    action?: FeedTaskAction;
     /** Nothing to do here; shown quietly so progress is visible too. */
     settled?: boolean;
 }
@@ -91,12 +92,10 @@ export function buildFeedTasks({
             ]
                 .filter(Boolean)
                 .join(' · '),
-            actions: [
-                {
-                    label: 'Odpowiedz na propozycję',
-                    href: `${courseHref}/jazdy`,
-                },
-            ],
+            action: {
+                label: 'Odpowiedz na propozycję',
+                href: `${courseHref}/jazdy`,
+            },
         });
     }
 
@@ -109,9 +108,7 @@ export function buildFeedTasks({
             meta: [lesson.instructorName, lesson.startLocation]
                 .filter(Boolean)
                 .join(' · '),
-            actions: [
-                { label: 'Szczegóły jazdy', href: `${courseHref}/jazdy` },
-            ],
+            action: { label: 'Szczegóły jazdy', href: `${courseHref}/jazdy` },
         });
     }
 
@@ -123,7 +120,7 @@ export function buildFeedTasks({
             tone: 'warning',
             title: 'Płatność za kurs nie doszła do skutku',
             meta: 'Spróbuj ponownie albo skontaktuj się ze szkołą.',
-            actions: [{ label: 'Zobacz kurs', href: courseHref }],
+            action: { label: 'Zobacz kurs', href: courseHref },
         });
     } else if (!course.payment) {
         tasks.push({
@@ -131,7 +128,7 @@ export function buildFeedTasks({
             tone: 'warning',
             title: 'Kurs czeka na opłatę',
             meta: 'Do czasu opłacenia szkoła może wstrzymać zapisy na jazdy.',
-            actions: [{ label: 'Zobacz kurs', href: courseHref }],
+            action: { label: 'Zobacz kurs', href: courseHref },
         });
     }
 
@@ -167,12 +164,10 @@ export function buildFeedTasks({
                     : outstanding
                           .map((document) => document.typeLabel)
                           .join(' · '),
-            actions: [
-                {
-                    label: 'Otwórz formalności',
-                    href: `${courseHref}/formalnosci`,
-                },
-            ],
+            action: {
+                label: 'Otwórz formalności',
+                href: `${courseHref}/formalnosci`,
+            },
         });
     } else if (readiness && readiness.documents.some((doc) => doc.required)) {
         tasks.push({
@@ -180,7 +175,6 @@ export function buildFeedTasks({
             tone: 'success',
             title: 'Formalności po Twojej stronie zamknięte',
             meta: 'Wszystkie wymagane dokumenty są u szkoły.',
-            actions: [],
             settled: true,
         });
     }
@@ -192,9 +186,10 @@ export function buildFeedTasks({
             tone: 'info',
             title: 'Czekasz na przydzielenie instruktora',
             meta: 'Bez instruktora nie umówisz jazdy. Szkoła robi to po swojej stronie.',
-            actions: [
-                { label: 'Napisz do szkoły', href: `${courseHref}/wiadomosci` },
-            ],
+            action: {
+                label: 'Napisz do szkoły',
+                href: `${courseHref}/wiadomosci`,
+            },
         });
     }
 
@@ -208,7 +203,7 @@ export function buildFeedTasks({
             meta: theory
                 ? `${theoryProgress.done} z ${theoryProgress.required} godzin · skuteczność testów ${theory.accuracy}%`
                 : `${theoryProgress.done} z ${theoryProgress.required} godzin`,
-            actions: [{ label: 'Ucz się teorii', href: '/teoria' }],
+            action: { label: 'Ucz się teorii', href: '/teoria' },
         });
     } else if (theoryProgress && theoryProgress.required > 0) {
         tasks.push({
@@ -216,7 +211,6 @@ export function buildFeedTasks({
             tone: 'success',
             title: 'Teoria zaliczona',
             meta: 'Nic tu nie musisz robić.',
-            actions: [],
             settled: true,
         });
     }

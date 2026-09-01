@@ -3,7 +3,13 @@ import {
     driverZonePostSchema,
     type DriverZonePost,
 } from './api';
-import { describePostMeta } from './postMeta';
+import {
+    describePostMeta,
+    postColumnLabel,
+    scanValue,
+    spokenLabel,
+    supportingLine,
+} from './postMeta';
 
 // Trimmed from a live GET /api/v1/driver-zone/posts/?kind=LEGAL_UPDATE answer.
 // The real one carries 102 fields per entry; the ones below are the subset this
@@ -33,6 +39,17 @@ const LIVE_LEGAL_UPDATE = {
     commercialLabel: '',
 };
 
+const post = (overrides: Partial<DriverZonePost>): DriverZonePost =>
+    driverZonePostSchema.parse({ ...LIVE_LEGAL_UPDATE, ...overrides });
+
+const material = (overrides: Partial<DriverZonePost> = {}): DriverZonePost =>
+    post({
+        kind: 'EDUCATIONAL_MATERIAL',
+        materialTypeLabel: 'Kurs online',
+        estimatedLearningMinutes: 120,
+        ...overrides,
+    });
+
 describe('buildDriverZonePostsPath', () => {
     it('asks for one kind, newest first, at the shared page limit', () => {
         expect(buildDriverZonePostsPath('EDUCATIONAL_MATERIAL')).toBe(
@@ -61,20 +78,20 @@ describe('buildDriverZonePostsPath', () => {
 
 describe('driverZonePostSchema', () => {
     it('keeps what a reader needs from the live payload', () => {
-        const post = driverZonePostSchema.parse(LIVE_LEGAL_UPDATE);
+        const parsed = driverZonePostSchema.parse(LIVE_LEGAL_UPDATE);
 
-        expect(post.title).toBe(LIVE_LEGAL_UPDATE.title);
-        expect(post.kindLabel).toBe('Aktualność prawna');
-        expect(post.effectiveFrom).toBe('2026-08-07');
-        expect(post.legalImpactLevelLabel).toBe('Ważna dla kursantów');
+        expect(parsed.title).toBe(LIVE_LEGAL_UPDATE.title);
+        expect(parsed.kindLabel).toBe('Aktualność prawna');
+        expect(parsed.effectiveFrom).toBe('2026-08-07');
+        expect(parsed.legalImpactLevelLabel).toBe('Ważna dla kursantów');
     });
 
     it('drops the fields that belong to the editorial desk', () => {
-        const post = driverZonePostSchema.parse(LIVE_LEGAL_UPDATE);
+        const parsed = driverZonePostSchema.parse(LIVE_LEGAL_UPDATE);
 
-        expect(post).not.toHaveProperty('summaryForSchools');
-        expect(post).not.toHaveProperty('employerVerificationStatus');
-        expect(post).not.toHaveProperty('priceAmount');
+        expect(parsed).not.toHaveProperty('summaryForSchools');
+        expect(parsed).not.toHaveProperty('employerVerificationStatus');
+        expect(parsed).not.toHaveProperty('priceAmount');
     });
 
     it('refuses an entry with no uuid rather than rendering a row that opens nothing', () => {
@@ -83,39 +100,115 @@ describe('driverZonePostSchema', () => {
     });
 });
 
-describe('describePostMeta', () => {
-    const post = (overrides: Partial<DriverZonePost>): DriverZonePost =>
-        driverZonePostSchema.parse({ ...LIVE_LEGAL_UPDATE, ...overrides });
+describe('postColumnLabel', () => {
+    it('names the date column, because a bare date does not say which date it is', () => {
+        expect(postColumnLabel('LEGAL_UPDATE')).toBe('Obowiązuje od');
+    });
 
+    it('names the duration column', () => {
+        expect(postColumnLabel('EDUCATIONAL_MATERIAL')).toBe('Czas');
+    });
+});
+
+describe('scanValue', () => {
     it('answers "from when" for a legal update', () => {
-        expect(describePostMeta(post({ kind: 'LEGAL_UPDATE' }))).toBe(
-            'Obowiązuje od 07.08.2026 · Redakcja Drively',
-        );
+        expect(scanValue(post({ kind: 'LEGAL_UPDATE' }))).toBe('07.08.2026');
     });
 
     it('answers "how long" for a material, not "from when"', () => {
-        const material = post({
-            kind: 'EDUCATIONAL_MATERIAL',
-            materialTypeLabel: 'Kurs online',
-            estimatedLearningMinutes: 120,
-            // A material carries no effectiveFrom, and even if one leaked in it
-            // is not what somebody choosing a material is asking.
-            effectiveFrom: '2026-08-07',
-        });
-
-        expect(describePostMeta(material)).toBe(
-            'Kurs online · 120 min · kat. B',
+        // A material carries no effectiveFrom, and even if one leaked in it is
+        // not what somebody choosing a material is asking.
+        expect(scanValue(material({ effectiveFrom: '2026-08-07' }))).toBe(
+            '120 min',
         );
     });
 
-    it('leaves out a part it has no value for instead of an empty separator', () => {
-        const material = post({
-            kind: 'EDUCATIONAL_MATERIAL',
-            materialTypeLabel: 'Artykuł',
-            estimatedLearningMinutes: null,
-            licenseCategory: '',
-        });
+    it('is empty when the entry has no such fact, rather than a dangling unit', () => {
+        expect(scanValue(material({ estimatedLearningMinutes: null }))).toBe(
+            '',
+        );
+        expect(scanValue(post({ effectiveFrom: null }))).toBe('');
+    });
+});
 
-        expect(describePostMeta(material)).toBe('Artykuł');
+describe('supportingLine', () => {
+    // On a list where every entry changes the law, the impact level is the only
+    // thing that ranks them: without it the reader gets a date and a name.
+    it('leads a legal update with its impact level, then the author', () => {
+        expect(supportingLine(post({ kind: 'LEGAL_UPDATE' }))).toBe(
+            'Ważna dla kursantów · Redakcja Drively',
+        );
+    });
+
+    it('leaves out an impact level the backend did not send', () => {
+        expect(
+            supportingLine(
+                post({ kind: 'LEGAL_UPDATE', legalImpactLevelLabel: '' }),
+            ),
+        ).toBe('Redakcja Drively');
+    });
+
+    it('carries a material type and category, and not the duration twice', () => {
+        // The duration has a column of its own, so repeating it under the title
+        // would spend a line saying what the row already says.
+        expect(supportingLine(material())).toBe('Kurs online · kat. B');
+    });
+
+    it('leaves out a part it has no value for instead of an empty separator', () => {
+        expect(
+            supportingLine(
+                material({
+                    materialTypeLabel: 'Artykuł',
+                    licenseCategory: '',
+                }),
+            ),
+        ).toBe('Artykuł');
+    });
+});
+
+describe('describePostMeta', () => {
+    it('names the date for a legal update, having no column header over it', () => {
+        expect(describePostMeta(post({ kind: 'LEGAL_UPDATE' }))).toBe(
+            'Obowiązuje od 07.08.2026 · Ważna dla kursantów · Redakcja Drively',
+        );
+    });
+
+    it('leads with the duration for a material and does not label it', () => {
+        // The scanned fact leads in both shapes, so the sentence and the column
+        // agree. '120 min' already says which quantity it is, so unlike a date
+        // it does not need the column label spelled out in front of it.
+        expect(
+            describePostMeta(material({ effectiveFrom: '2026-08-07' })),
+        ).toBe('120 min · Kurs online · kat. B');
+    });
+
+    it('leaves out a part it has no value for instead of an empty separator', () => {
+        expect(
+            describePostMeta(
+                material({
+                    materialTypeLabel: 'Artykuł',
+                    estimatedLearningMinutes: null,
+                    licenseCategory: '',
+                }),
+            ),
+        ).toBe('Artykuł');
+    });
+});
+
+describe('spokenLabel', () => {
+    it('reads the column value out loud, because a header is not read per row', () => {
+        expect(spokenLabel(post({ kind: 'LEGAL_UPDATE' }), false)).toBe(
+            'Nowe zasady dokumentów wymaganych przed egzaminem WORD · Obowiązuje od 07.08.2026 · Ważna dla kursantów · Redakcja Drively',
+        );
+    });
+
+    it('announces the saved mark only when the entry shows it', () => {
+        // The caller passes the same boolean it draws the mark from. A screen
+        // reader naming a state nothing on screen shows is the defect this
+        // argument exists to make impossible.
+        const saved = material({ isSaved: true });
+
+        expect(spokenLabel(saved, true)).toContain('Zapisane');
+        expect(spokenLabel(saved, false)).not.toContain('Zapisane');
     });
 });

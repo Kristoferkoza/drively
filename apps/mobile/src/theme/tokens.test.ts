@@ -15,6 +15,24 @@ describe('spacing scale', () => {
         expect(tokens.spacing['4']).toBe('16px');
         expect(tokens.spacing['6']).toBe('24px');
     });
+
+    it('covers every step Tailwind would otherwise resolve against rem', () => {
+        // `spacing` sits under `theme.extend`, which MERGES with Tailwind's
+        // default scale rather than replacing it. Any step missing here still
+        // resolves through nativewind's rem = 14 and comes out 12.5% short
+        // while reading as compliant: `h-11` looked like the 44dp touch floor
+        // and measured 38.5dp on two real buttons.
+        const spacing = tokens.spacing as Record<string, string | undefined>;
+        for (const step of [
+            9, 11, 14, 24, 28, 32, 36, 40, 44, 48, 56, 64, 96,
+        ]) {
+            expect(spacing[String(step)]).toBe(`${step * 4}px`);
+        }
+    });
+
+    it('puts the touch floor exactly on the step that names it', () => {
+        expect(tokens.spacing['11']).toBe('44px');
+    });
 });
 
 describe('type scale roles', () => {

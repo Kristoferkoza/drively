@@ -33,7 +33,7 @@ describe('OfferCard', () => {
     it('shows the offer price at its real zloty scale, not divided by 100', () => {
         renderWithProviders(<OfferCard offer={offer({ basePrice: 4800 })} />);
 
-        expect(screen.getByText('4800,00 zł')).toBeTruthy();
+        expect(screen.getByText('4 800,00 zł')).toBeTruthy();
         expect(screen.queryByText('48,00 zł')).toBeNull();
     });
 });

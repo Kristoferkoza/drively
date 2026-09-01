@@ -1,12 +1,14 @@
 import { ApiError } from '@/lib/api/client';
 
-import { type BookableSlots } from './api';
+import { type BookableSlot, type BookableSlots } from './api';
 import {
     bookingErrorMessage,
     bookingWindow,
+    firstBookableSlot,
     formatBookableHours,
     formatWindow,
     getBookingEmptyReason,
+    shortDate,
 } from './bookingState';
 
 const slots = (overrides: Partial<BookableSlots> = {}): BookableSlots => ({
@@ -15,6 +17,13 @@ const slots = (overrides: Partial<BookableSlots> = {}): BookableSlots => ({
     bookablePracticeUnits: 10,
     days: [],
     ...overrides,
+});
+
+const slot = (uuid: string, startTime: string): BookableSlot => ({
+    bookableSlotUuid: uuid,
+    startTime,
+    endTime: '10:30',
+    vehicleName: 'Toyota Yaris',
 });
 
 describe('bookingWindow', () => {
@@ -41,11 +50,51 @@ describe('bookingWindow', () => {
     });
 });
 
+describe('shortDate', () => {
+    it('drops the year the label has no room for', () => {
+        expect(shortDate('2026-07-30')).toBe('30.07');
+    });
+});
+
 describe('formatWindow', () => {
     it('labels the window without repeating the year twice', () => {
         expect(
             formatWindow({ dateFrom: '2026-07-30', dateTo: '2026-08-29' }),
-        ).toBe('30.07 – 29.08');
+        ).toBe('30.07 - 29.08');
+    });
+});
+
+describe('firstBookableSlot', () => {
+    it('names the opening the top of the list shows, not the earliest clock time', () => {
+        // The header must state what the screen under it shows. Ranking the
+        // days here would let it name a time the reader cannot find.
+        expect(
+            firstBookableSlot(
+                slots({
+                    days: [
+                        { date: '2026-07-30', slots: [slot('a', '14:00')] },
+                        { date: '2026-07-31', slots: [slot('b', '08:00')] },
+                    ],
+                }),
+            ),
+        ).toEqual({ date: '2026-07-30', startTime: '14:00' });
+    });
+
+    it('skips a day that came back with an empty slot list', () => {
+        expect(
+            firstBookableSlot(
+                slots({
+                    days: [
+                        { date: '2026-07-30', slots: [] },
+                        { date: '2026-07-31', slots: [slot('b', '08:00')] },
+                    ],
+                }),
+            ),
+        ).toEqual({ date: '2026-07-31', startTime: '08:00' });
+    });
+
+    it('has nothing to name when nothing is free', () => {
+        expect(firstBookableSlot(slots())).toBeNull();
     });
 });
 

@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { Plate } from './Plate';
 import { Heading, Text } from './Text';
 
 /**
@@ -33,6 +34,11 @@ export function ScreenHeader({
     plate?: string;
     eyebrow?: string;
     title: string;
+    /**
+     * At most three. They share the row as equal columns, and a fourth column
+     * is narrower than the shortest label this app uses. A header that wants a
+     * fourth number is a header that has stopped choosing.
+     */
     stats?: { label: string; value: string }[];
     /** Anything the screen needs on the plate itself, such as a progress bar. */
     children?: ReactNode;
@@ -46,21 +52,7 @@ export function ScreenHeader({
             }}
         >
             <View className="flex-row items-center gap-3">
-                {plate && (
-                    <View
-                        testID="screen-header-plate"
-                        // Decoration: the title beside it already names the
-                        // object, so a screen reader announcing a lone letter
-                        // adds noise.
-                        accessibilityElementsHidden
-                        importantForAccessibility="no-hide-descendants"
-                        className="h-11 w-11 items-center justify-center rounded-sm bg-primary-foreground"
-                    >
-                        <Heading className="text-title text-primary">
-                            {plate}
-                        </Heading>
-                    </View>
-                )}
+                {plate && <Plate sign={plate} />}
 
                 <View className="flex-1">
                     {eyebrow && (
@@ -77,10 +69,14 @@ export function ScreenHeader({
             {stats.length > 0 && (
                 <View
                     testID="screen-header-stats"
-                    className="flex-row flex-wrap gap-x-6 gap-y-3 border-t border-primary-foreground/25 pt-4"
+                    // Equal columns, so a long label wraps inside its own
+                    // column instead of pushing the last stat onto a line of
+                    // its own: an orphan reads as a layout accident, not as a
+                    // third number.
+                    className="flex-row gap-x-6 border-t border-primary-foreground/25 pt-4"
                 >
                     {stats.map((stat) => (
-                        <View key={stat.label} className="shrink gap-0.5">
+                        <View key={stat.label} className="flex-1 gap-0.5">
                             <Text className="text-label uppercase text-primary-foreground opacity-70">
                                 {stat.label}
                             </Text>

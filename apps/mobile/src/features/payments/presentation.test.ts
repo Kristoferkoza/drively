@@ -47,7 +47,7 @@ describe('formatAmount', () => {
     it('turns minor units into a Polish amount', () => {
         // Money is grosze all the way through the payment module; a screen that
         // divides on its own eventually forgets to.
-        expect(formatAmount(300000, 'PLN')).toBe('3000,00 zł');
+        expect(formatAmount(300000, 'PLN')).toBe('3 000,00 zł');
         expect(formatAmount(4999, 'PLN')).toBe('49,99 zł');
         expect(formatAmount(0, 'PLN')).toBe('0,00 zł');
     });
@@ -68,7 +68,7 @@ describe('formatPaymentAmount', () => {
                 payment({ sourceType: 'course_enrollment', amount: 4960 }),
                 4960,
             ),
-        ).toBe('4960,00 zł');
+        ).toBe('4 960,00 zł');
     });
 
     // Every source other than `course_enrollment` keeps the historical

@@ -42,8 +42,6 @@ export const reviewSummarySchema = z.object({
     categoryCounts: z.array(categoryCountSchema),
 });
 
-export type ReviewSummary = z.infer<typeof reviewSummarySchema>;
-
 const reviewsResponseSchema = z.object({
     items: z.array(reviewSchema),
     totalCount: z.number().int(),

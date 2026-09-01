@@ -6,11 +6,11 @@ import { MessageCircle } from 'lucide-react-native';
 
 import {
     Badge,
-    Card,
     EmptyState,
-    Heading,
+    Group,
     QueryState,
     Screen,
+    ScreenHeader,
     Text,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
@@ -19,6 +19,7 @@ import {
     type ChatThread,
 } from '@/features/schoolChat/api';
 import { groupThreads, previewLine } from '@/features/schoolChat/threads';
+import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
@@ -44,14 +45,48 @@ export default function SchoolThreadsScreen() {
         ? groupThreads(threads.data)
         : { waitingOnUs: [], answered: [] };
 
+    // `refetch` ignores a query's `enabled`, and this gesture sits on the
+    // Screen, which wraps SchoolGate rather than living inside it. Wired only
+    // once there is a school to ask about: on the gate's refusal a pull would
+    // otherwise call the endpoint with "undefined" in the path.
+    const refresh = schoolUuid ? () => threads.refetch() : undefined;
+
     return (
-        <Screen scroll edges={['bottom']} className="gap-4 p-6">
+        <Screen scroll edges={['bottom']} className="pb-6" onRefresh={refresh}>
             <Stack.Screen options={{ title: 'Wiadomości' }} />
 
             <SchoolGate
                 access={access}
                 deniedDescription="Nie masz uprawnień do wiadomości szkoły."
             >
+                <ScreenHeader
+                    eyebrow={access.activeSchool?.schoolName}
+                    title="Wiadomości"
+                    stats={
+                        threads.data
+                            ? [
+                                  {
+                                      label: 'Rozmowy',
+                                      value: String(threads.data.length),
+                                  },
+                                  // The only number worth acting on: how many
+                                  // are waiting on the school rather than on
+                                  // the learner.
+                                  ...(groups.waitingOnUs.length > 0
+                                      ? [
+                                            {
+                                                label: 'Bez odpowiedzi',
+                                                value: String(
+                                                    groups.waitingOnUs.length,
+                                                ),
+                                            },
+                                        ]
+                                      : []),
+                              ]
+                            : []
+                    }
+                />
+
                 <QueryState
                     skeleton="list"
                     loadingLabel="Wczytuję wiadomości"
@@ -61,13 +96,15 @@ export default function SchoolThreadsScreen() {
                     errorText="Nie udało się wczytać wiadomości."
                 >
                     {threads.data?.length === 0 ? (
-                        <EmptyState
-                            icon={MessageCircle}
-                            title="Brak rozmów"
-                            description="Nikt jeszcze nie napisał do szkoły. Rozmowa zaczyna się od kursanta albo od Ciebie na jego karcie."
-                        />
+                        <View className="px-5 pt-6">
+                            <EmptyState
+                                icon={MessageCircle}
+                                title="Brak rozmów"
+                                description="Nikt jeszcze nie napisał do szkoły. Rozmowa zaczyna się od kursanta albo od Ciebie na jego karcie."
+                            />
+                        </View>
                     ) : (
-                        <View className="gap-6">
+                        <>
                             {groups.waitingOnUs.length > 0 && (
                                 <Section
                                     title="Czekają na odpowiedź"
@@ -80,7 +117,7 @@ export default function SchoolThreadsScreen() {
                                     threads={groups.answered}
                                 />
                             )}
-                        </View>
+                        </>
                     )}
                 </QueryState>
             </SchoolGate>
@@ -90,16 +127,19 @@ export default function SchoolThreadsScreen() {
 
 function Section({ title, threads }: { title: string; threads: ChatThread[] }) {
     return (
-        <View className="gap-3">
-            <Heading className="text-section">{title}</Heading>
-            {threads.map((thread) => (
-                <ThreadRow key={thread.enrollmentUuid} thread={thread} />
+        <Group title={title}>
+            {threads.map((thread, index) => (
+                <ThreadRow
+                    key={thread.enrollmentUuid}
+                    thread={thread}
+                    last={index === threads.length - 1}
+                />
             ))}
-        </View>
+        </Group>
     );
 }
 
-function ThreadRow({ thread }: { thread: ChatThread }) {
+function ThreadRow({ thread, last }: { thread: ChatThread; last: boolean }) {
     return (
         <Pressable
             accessibilityRole="button"
@@ -107,30 +147,31 @@ function ThreadRow({ thread }: { thread: ChatThread }) {
             onPress={() =>
                 router.push(`/szkola/wiadomosci/${thread.enrollmentUuid}`)
             }
-            className="active:opacity-70"
+            className={cn(
+                'gap-0.5 px-5 py-3 active:bg-muted',
+                !last && 'border-b border-border',
+            )}
         >
-            <Card className="gap-1">
-                <View className="flex-row items-center gap-2">
-                    <Text weight="bold" className="flex-1">
-                        {thread.studentName}
-                    </Text>
-                    {thread.unreadCount > 0 && (
-                        <Badge variant="destructive">
-                            {String(thread.unreadCount)}
-                        </Badge>
-                    )}
-                </View>
-
-                <Text className="text-dense text-muted-foreground">
-                    {previewLine(thread)}
+            <View className="flex-row items-center gap-2">
+                <Text weight="bold" className="flex-1">
+                    {thread.studentName}
                 </Text>
+                {thread.unreadCount > 0 && (
+                    <Badge variant="destructive">
+                        {String(thread.unreadCount)}
+                    </Badge>
+                )}
+            </View>
 
-                <Text className="text-caption text-muted-foreground">
-                    {`kat. ${thread.category} · ${formatDateTime(
-                        thread.lastMessageAt,
-                    )}`}
-                </Text>
-            </Card>
+            <Text className="text-dense text-muted-foreground">
+                {previewLine(thread)}
+            </Text>
+
+            <Text className="text-caption text-muted-foreground">
+                {`kat. ${thread.category} · ${formatDateTime(
+                    thread.lastMessageAt,
+                )}`}
+            </Text>
         </Pressable>
     );
 }

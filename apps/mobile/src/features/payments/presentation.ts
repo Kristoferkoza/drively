@@ -97,9 +97,9 @@ export function getBillingPeriodLabel(billingPeriod: string): string {
 // Mirrors PaymentSubscriptionStatus (apps/backend/apps/payments/choices.py)
 // and the web labels (apps/web/src/lib/payments/labels/subscriptions.ts):
 // same four states, same wording, so a learner reads the same status on both
-// platforms. `ACTIVE` never reaches the badge today - SubscriptionCard shows
-// the renewal line instead - but it is listed here so the map still degrades
-// safely if that ever changes.
+// platforms. `ACTIVE` never reaches the badge today - a renewing plan shows the
+// renewal line instead - but it is listed here so the map still degrades safely
+// if that ever changes.
 const SUBSCRIPTION_STATUS: Record<string, PaymentPresentation> = {
     ACTIVE: { label: 'Aktywna', variant: 'success' },
     CANCELLED: { label: 'Anulowana', variant: 'secondary' },

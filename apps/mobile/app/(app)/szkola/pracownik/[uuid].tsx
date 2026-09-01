@@ -8,9 +8,10 @@ import { fetchMe } from '@/features/account/api';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { StaffAccessPanel } from '@/features/staff/StaffAccessPanel';
 import { fetchStaffMember } from '@/features/staff/api';
-import { isValidityExpired } from '@/features/vehicles/VehicleCard';
+import { isValidityExpired } from '@/features/vehicles/validity';
 import { formatDate } from '@/lib/date';
 import { DATA_SCOPE_LABELS } from '@/lib/permissions/workPermissions';
+import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
@@ -74,7 +75,6 @@ export default function StaffMemberScreen() {
                     {data && (
                         <View>
                             <ScreenHeader
-                                plate="L"
                                 eyebrow={`Kadra · ${DATA_SCOPE_LABELS[data.dataScope]}`}
                                 title={fullName || data.email}
                                 stats={[
@@ -132,7 +132,12 @@ export default function StaffMemberScreen() {
                                     label="Zakres"
                                     value={
                                         data.dataScope === 'branches'
-                                            ? `${data.branchUuids.length} przypisanych`
+                                            ? `${data.branchUuids.length} ${plural(
+                                                  data.branchUuids.length,
+                                                  'oddział',
+                                                  'oddziały',
+                                                  'oddziałów',
+                                              )}`
                                             : 'bez ograniczeń'
                                     }
                                     last

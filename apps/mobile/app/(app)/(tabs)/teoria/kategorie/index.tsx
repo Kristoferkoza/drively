@@ -1,11 +1,17 @@
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
 import { Lock, Search } from 'lucide-react-native';
 
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
-import { CategoryCard } from '@/features/theory/CategoryCard';
+import {
+    EmptyState,
+    Group,
+    QueryState,
+    Screen,
+    ScreenHeader,
+} from '@/components/ui';
+import { CategoryRow } from '@/features/theory/CategoryRow';
 import {
     DEFAULT_LICENSE_CATEGORY,
     fetchTheoryAccess,
@@ -13,8 +19,14 @@ import {
 } from '@/features/theory/api';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-// Topic grid. Subscription-gated like the practice modes, so we resolve access
-// before fetching the categories.
+/**
+ * The theory topics, and how far through each of them the learner is.
+ *
+ * Subscription-gated like the practice modes, so access resolves before the
+ * topics are fetched. The header carries the two numbers somebody opens this
+ * screen to compare against: how many topics there are, and how much of the
+ * whole question bank is behind them.
+ */
 export default function CategoriesScreen() {
     const params = useLocalSearchParams<{ licenseCategory?: string }>();
     const code = params.licenseCategory || DEFAULT_LICENSE_CATEGORY;
@@ -33,78 +45,96 @@ export default function CategoriesScreen() {
     });
     useAuthErrorSignOut(accessQuery.error ?? categoriesQuery.error);
 
-    return (
-        <Screen edges={[]}>
-            <Stack.Screen options={{ title: 'Kategorie' }} />
-            {renderContent()}
-        </Screen>
+    const categories = categoriesQuery.data ?? [];
+    const done = categories.reduce(
+        (sum, category) => sum + category.completedQuestions,
+        0,
+    );
+    const total = categories.reduce(
+        (sum, category) => sum + category.totalQuestions,
+        0,
     );
 
-    function renderContent() {
-        if (accessQuery.isLoading || (hasAccess && categoriesQuery.isLoading)) {
-            return (
-                <View className="flex-1 items-center justify-center">
-                    <ActivityIndicator />
-                </View>
-            );
-        }
+    return (
+        <Screen scroll edges={[]} className="pb-6">
+            <Stack.Screen options={{ title: 'Kategorie' }} />
 
-        if (!hasAccess) {
-            return (
-                <EmptyState
-                    icon={Lock}
-                    title="Funkcja subskrypcyjna"
-                    description="Nauka z kategorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym Drively."
-                    className="flex-1"
-                />
-            );
-        }
-
-        if (categoriesQuery.error) {
-            return (
-                <View className="flex-1 items-center justify-center gap-3 p-6">
-                    <Text className="text-destructive">
-                        Nie udało się wczytać kategorii.
-                    </Text>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onPress={() => categoriesQuery.refetch()}
-                    >
-                        Spróbuj ponownie
-                    </Button>
-                </View>
-            );
-        }
-
-        return (
-            <FlatList
-                data={categoriesQuery.data ?? []}
-                keyExtractor={(category) => category.id}
-                renderItem={({ item }) => (
-                    <CategoryCard
-                        category={item}
-                        onPress={() =>
-                            router.push({
-                                pathname: '/teoria/kategorie/[categoryId]',
-                                params: {
-                                    categoryId: item.id,
-                                    licenseCategory: code,
-                                    name: item.name,
-                                },
-                            })
-                        }
-                    />
-                )}
-                contentContainerClassName="gap-3 p-6"
-                ListEmptyComponent={
-                    <EmptyState
-                        icon={Search}
-                        title="Brak kategorii"
-                        description="Dla tej kategorii prawa jazdy nie ma jeszcze tematów."
-                    />
+            <ScreenHeader
+                // The licence category is a real short fact, which is what the
+                // plate is for.
+                plate={code}
+                eyebrow="Teoria"
+                title="Kategorie"
+                stats={
+                    // Nothing is claimed before the topics arrive: "0 z 0" from
+                    // a request still in flight is an answer nobody gave.
+                    categoriesQuery.data
+                        ? [
+                              {
+                                  label: 'Tematy',
+                                  value: String(categories.length),
+                              },
+                              {
+                                  label: 'Przerobione',
+                                  value: `${done} z ${total}`,
+                              },
+                          ]
+                        : []
                 }
             />
-        );
-    }
+
+            {!hasAccess && accessQuery.isSuccess ? (
+                <View className="px-5 pt-6">
+                    <EmptyState
+                        icon={Lock}
+                        title="Funkcja subskrypcyjna"
+                        description="Nauka z kategorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym Drively."
+                    />
+                </View>
+            ) : (
+                <QueryState
+                    skeleton="list"
+                    loadingLabel="Wczytuję kategorie"
+                    isLoading={
+                        accessQuery.isLoading ||
+                        (hasAccess && categoriesQuery.isLoading)
+                    }
+                    isError={!!categoriesQuery.error}
+                    onRetry={categoriesQuery.refetch}
+                    errorText="Nie udało się wczytać kategorii."
+                >
+                    {categories.length > 0 ? (
+                        <Group>
+                            {categories.map((category, index) => (
+                                <CategoryRow
+                                    key={category.id}
+                                    category={category}
+                                    last={index === categories.length - 1}
+                                    onPress={() =>
+                                        router.push({
+                                            pathname:
+                                                '/teoria/kategorie/[categoryId]',
+                                            params: {
+                                                categoryId: category.id,
+                                                licenseCategory: code,
+                                                name: category.name,
+                                            },
+                                        })
+                                    }
+                                />
+                            ))}
+                        </Group>
+                    ) : (
+                        <View className="px-5 pt-6">
+                            <EmptyState
+                                icon={Search}
+                                title="Brak kategorii"
+                                description="Dla tej kategorii prawa jazdy nie ma jeszcze tematów."
+                            />
+                        </View>
+                    )}
+                </QueryState>
+            )}
+        </Screen>
+    );
 }
