@@ -33,7 +33,6 @@ export const CoursePromotionCodeCard = ({
                 <div className="flex flex-col gap-2 sm:flex-row">
                     <Input
                         id="course-promotion-code"
-                        placeholder="np. KURS-TEORIA7"
                         maxLength={40}
                         {...promotionCodeField}
                     />

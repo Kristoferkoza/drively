@@ -31,7 +31,6 @@ export const PaymentPromotionCodeField = ({
                 value={value}
                 onChange={(event) => onChange(event.target.value.toUpperCase())}
                 maxLength={40}
-                placeholder="np. THEORY20"
                 disabled={disabled}
             />
             <Button

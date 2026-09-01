@@ -32,9 +32,15 @@ export const PaymentCheckoutConsent = ({
          * for "regulamin" means to do. Everything else in the label still
          * toggles, so the checkbox keeps its whole sentence as a hit area.
          */}
+        {/*
+         * `block` overrides the primitive's `flex`, which is right for a label
+         * made of an icon and a word and wrong for a sentence: every span and
+         * every link here would become its own flex item with a gap beside it,
+         * so the consent broke into blocks instead of wrapping as prose.
+         */}
         <Label
             htmlFor={id}
-            className="text-muted-foreground text-xs leading-relaxed font-normal"
+            className="text-muted-foreground block text-xs leading-relaxed font-normal"
         >
             {segments.map((segment, index) =>
                 typeof segment === 'string' ? (
