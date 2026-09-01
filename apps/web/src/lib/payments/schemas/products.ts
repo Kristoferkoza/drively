@@ -25,17 +25,30 @@ export const paymentCheckoutConsentSchema = z.object({
     acceptedAt: z.string().min(1).optional(),
 });
 
+/**
+ * Every product type the catalogue can answer with, mirroring
+ * `PaymentProductType` in `apps/backend/apps/payments/choices.py`.
+ *
+ * The two lists drifted once and the whole pricing page went down with it:
+ * one seeded `DRIVER_ZONE_MATERIAL` product failed validation, and because the
+ * list is parsed as a whole, the four products that did validate went with it.
+ * A test keeps the lists equal, because nothing here reads the field and a
+ * missing value therefore buys an outage and nothing else.
+ */
+export const PAYMENT_PRODUCT_TYPES = [
+    'COURSE_ENROLLMENT',
+    'THEORY_ACCESS',
+    'PREMIUM_ACCESS',
+    'SCHOOL_SERVICE',
+    'DRIVER_ZONE_MATERIAL',
+] as const;
+
 const paymentProductSchema = z.object({
     uuid: z.uuid(),
     code: z.string().min(1),
     name: z.string().min(1),
     description: z.string(),
-    productType: z.enum([
-        'COURSE_ENROLLMENT',
-        'THEORY_ACCESS',
-        'PREMIUM_ACCESS',
-        'SCHOOL_SERVICE',
-    ]),
+    productType: z.enum(PAYMENT_PRODUCT_TYPES),
     accessMode: z.enum(['ONE_TIME', 'LIFETIME', 'SUBSCRIPTION']),
     requiredConsents: z.array(paymentCheckoutConsentSchema),
     prices: z.array(paymentPriceSchema),
