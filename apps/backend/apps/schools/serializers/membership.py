@@ -50,6 +50,27 @@ class DashboardNavSchoolSerializer(serializers.ModelSerializer):
         fields = ("uuid", "slug", "name")
 
 
+class WorkDayEntrySerializer(serializers.Serializer):
+    """One school this person works at, and what they have on there today.
+
+    Every count is about the asker: lessons they teach, documentation waiting on
+    them, students assigned to them. Nothing here says what their position is
+    called, because the home screen hides a sub-block whose number is zero and
+    that is the whole difference between an instructor's day and an office
+    member's.
+    """
+
+    schoolUuid = serializers.UUIDField(source="school_uuid")
+    schoolSlug = serializers.CharField(source="school_slug")
+    schoolName = serializers.CharField(source="school_name")
+    lessonsToday = serializers.IntegerField(source="lessons_today", min_value=0)
+    nextLessonAt = serializers.DateTimeField(source="next_lesson_at", allow_null=True)
+    outstandingDocumentation = serializers.IntegerField(
+        source="outstanding_documentation", min_value=0
+    )
+    activeStudents = serializers.IntegerField(source="active_students", min_value=0)
+
+
 class DashboardNavStateSerializer(serializers.Serializer):
     hideLearningSection = serializers.BooleanField()
     unreadNotificationsCount = serializers.IntegerField(min_value=0)

@@ -67,3 +67,18 @@ test("a fresh account is offered a way in, not empty counters", async ({ page })
     await expect(page.getByRole("link", { name: "Zacznij naukę" })).toBeVisible();
     await expectNoLearnerAssumptions(page);
 });
+
+test("an employee sees what their school needs from them", async ({ page }) => {
+    // Sub-blocks appear only when the number behind them is not zero, so an
+    // office member gets the school and the way in while somebody carrying
+    // lessons gets their day. Neither is classified to make that happen.
+    await signInAs(page, "instructor");
+    await page.goto("/strona-glowna");
+
+    const work = page.locator('[data-slot="card"]').filter({ hasText: "Twoja praca" });
+    await expect(work).toBeVisible();
+    await expect(
+        work.getByRole("link", { name: "Przejdź do panelu szkoły" }).first(),
+    ).toBeVisible();
+    await expect(work.getByText(/Do domknięcia:/)).toBeVisible();
+});

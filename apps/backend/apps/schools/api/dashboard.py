@@ -1,3 +1,4 @@
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.response import Response
@@ -10,11 +11,13 @@ from apps.users.models import UserNotification
 from ..models import CourseEnrollment, CourseEnrollmentStatus
 from ..selectors.common import get_active_staff_memberships, get_user_learning_hidden
 from ..selectors.dashboard import build_school_dashboard_payload
+from ..selectors.work_day import work_day_for
 from ..serializers.dashboard import SchoolDashboardSerializer
 from ..serializers.membership import (
     DashboardNavStateSerializer,
     SchoolMembershipDetailSerializer,
     SchoolMembershipSerializer,
+    WorkDayEntrySerializer,
 )
 from ..services.lessons import build_lesson_serializer_context
 from .memberships import resolve_active_membership
@@ -58,6 +61,20 @@ class DashboardNavStateView(APIView):
             }
         )
         return Response(serializer.data)
+
+
+@extend_schema(responses=WorkDayEntrySerializer(many=True))
+class WorkDayView(APIView):
+    """What the asker has on today, per school they work at.
+
+    Empty for somebody who works nowhere, which is not an error: the home screen
+    only calls it when the nav state already said there is a school.
+    """
+
+    def get(self, request):
+        entries = work_day_for(request.user, now=timezone.localtime())
+
+        return Response(WorkDayEntrySerializer(entries, many=True).data)
 
 
 class SchoolMembershipListView(generics.ListAPIView):

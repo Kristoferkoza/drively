@@ -5,11 +5,18 @@ import { getCurrentUser } from '@/server';
 
 import { getDashboardNavState } from '../lib/api';
 import { getDriverZonePanelData } from '../strefa-kierowcy/lib/panel/activeCourse';
+import { getDriverZoneMoves } from '../strefa-kierowcy/lib/panel/nextMoves';
 import { CourseBlock } from './components/CourseBlock';
 import { StartBlock } from './components/StartBlock';
 import { TheoryBlock } from './components/TheoryBlock';
 import { WorkBlock } from './components/WorkBlock';
-import { orderHomeBlocks, resolveHomeBlocks } from './lib/blocks';
+import {
+    orderHomeBlocks,
+    resolveHomeBlocks,
+    type HomeBlockKey,
+} from './lib/blocks';
+import { hasOverdueWork } from './lib/workDay';
+import { getWorkDay } from './lib/workDayApi';
 
 export const metadata = privatePageMetadata(
     'Strona główna',
@@ -35,23 +42,39 @@ const DashboardPage = async () => {
     ]);
 
     // Blocks are chosen from what this person has, never from what they are
-    // called. The order is fixed for now; the urgency exception arrives with
-    // the work block, where both sources of overdue work are known at once.
-    const blocks = orderHomeBlocks(
-        resolveHomeBlocks({
-            schoolCount: navState.schools.length,
-            hasEnrollments: navState.hasEnrollments,
-            hasTheoryActivity: navState.hasTheoryActivity,
-            hideLearningSection: navState.hideLearningSection,
-        }),
-        new Set(),
-    );
+    // called.
+    const qualifying = resolveHomeBlocks({
+        schoolCount: navState.schools.length,
+        hasEnrollments: navState.hasEnrollments,
+        hasTheoryActivity: navState.hasTheoryActivity,
+        hideLearningSection: navState.hideLearningSection,
+    });
 
-    // Only asked for when a block needs it, and cached, so the course block and
-    // this lookup share one trip to the backend.
-    const courseCategoryCode = blocks.includes('theory')
-        ? ((await getDriverZonePanelData()).course?.category ?? undefined)
-        : undefined;
+    // Only what a qualifying block needs, in parallel. The panel data is cached
+    // per request, so the course block asks for it again for free.
+    const [workDay, panel] = await Promise.all([
+        qualifying.includes('work') ? getWorkDay() : Promise.resolve([]),
+        qualifying.includes('course') || qualifying.includes('theory')
+            ? getDriverZonePanelData()
+            : Promise.resolve(null),
+    ]);
+
+    // A block holding something late outranks the reading order (DESIGN.md).
+    const overdue = new Set<HomeBlockKey>();
+    if (hasOverdueWork(workDay)) overdue.add('work');
+    if (
+        panel?.course &&
+        getDriverZoneMoves({
+            readiness: panel.readiness,
+            course: panel.course,
+            now: new Date(),
+        }).some((move) => move.urgency === 'overdue')
+    ) {
+        overdue.add('course');
+    }
+
+    const blocks = orderHomeBlocks(qualifying, overdue);
+    const courseCategoryCode = panel?.course?.category ?? undefined;
 
     return (
         <div className="space-y-6">
@@ -74,6 +97,7 @@ const DashboardPage = async () => {
                         <WorkBlock
                             key={block}
                             schools={navState.schools}
+                            entries={workDay}
                             marker={marker}
                         />
                     );

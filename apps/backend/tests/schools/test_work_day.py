@@ -1,0 +1,148 @@
+from datetime import date, timedelta
+
+import pytest
+from django.utils import timezone
+
+from apps.schools.models import CourseEnrollment, DrivingLesson, DrivingLessonStatus
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.schools.selectors.work_day import work_day_for
+from tests.helpers.api import authenticated_client
+from tests.helpers.schools import (
+    create_membership,
+    create_school,
+    create_user,
+    get_category,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+def _lesson(membership, *, starts_at, status=DrivingLessonStatus.SCHEDULED):
+    # A lesson needs exactly one source (`driving_lesson_single_source`), so it
+    # hangs off an enrolment rather than a standalone hour balance.
+    student = create_user(email=f"work-day-student-{starts_at.timestamp()}@example.com")
+    enrollment = CourseEnrollment.objects.create(
+        user=student,
+        school=membership.school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    return DrivingLesson.objects.create(
+        enrollment=enrollment,
+        school=membership.school,
+        instructor=membership,
+        category=get_category(),
+        status=status,
+        starts_at=starts_at,
+        ends_at=starts_at + timedelta(minutes=90),
+    )
+
+
+def _instructor_at(school, email):
+    user = create_user(email=email)
+    return create_membership(user, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
+
+
+def _at(hour):
+    """A local time today, so the day boundary is the school's, not UTC's."""
+    return timezone.localtime().replace(hour=hour, minute=0, second=0, microsecond=0)
+
+
+def test_work_day_counts_todays_lessons_and_names_the_next_one():
+    school = create_school()
+    membership = _instructor_at(school, "work-day-mine@example.com")
+    _lesson(membership, starts_at=_at(14))
+    _lesson(membership, starts_at=_at(9))
+
+    [entry] = work_day_for(membership.user, now=timezone.localtime())
+
+    assert entry["lessons_today"] == 2
+    assert timezone.localtime(entry["next_lesson_at"]).hour == 9
+    assert entry["school_name"] == school.name
+
+
+def test_work_day_ignores_another_instructors_lessons():
+    school = create_school()
+    mine = _instructor_at(school, "work-day-a@example.com")
+    theirs = _instructor_at(school, "work-day-b@example.com")
+    _lesson(theirs, starts_at=_at(10))
+
+    [entry] = work_day_for(mine.user, now=timezone.localtime())
+
+    assert entry["lessons_today"] == 0
+    assert entry["next_lesson_at"] is None
+
+
+def test_work_day_ignores_tomorrow():
+    school = create_school()
+    membership = _instructor_at(school, "work-day-tomorrow@example.com")
+    _lesson(membership, starts_at=_at(10) + timedelta(days=1))
+
+    [entry] = work_day_for(membership.user, now=timezone.localtime())
+
+    assert entry["lessons_today"] == 0
+
+
+def test_work_day_ignores_a_cancelled_lesson():
+    school = create_school()
+    membership = _instructor_at(school, "work-day-cancelled@example.com")
+    _lesson(membership, starts_at=_at(11), status=DrivingLessonStatus.CANCELLED)
+
+    [entry] = work_day_for(membership.user, now=timezone.localtime())
+
+    assert entry["lessons_today"] == 0
+
+
+def test_work_day_is_empty_for_somebody_who_works_nowhere():
+    # A learner asking this question is not an error, it is the common case:
+    # the home screen only calls it when the nav state says there is a school.
+    user = create_user(email="work-day-learner@example.com")
+
+    assert work_day_for(user, now=timezone.localtime()) == []
+
+
+def test_work_day_reports_each_school_separately():
+    first = create_school(name="OSK Pierwsza")
+    second = create_school(name="OSK Druga")
+    user = create_user(email="work-day-two-schools@example.com")
+    membership_one = create_membership(user, first, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
+    create_membership(user, second, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
+    _lesson(membership_one, starts_at=_at(8))
+
+    entries = work_day_for(user, now=timezone.localtime())
+
+    assert len(entries) == 2
+    by_name = {entry["school_name"]: entry for entry in entries}
+    assert by_name["OSK Pierwsza"]["lessons_today"] == 1
+    assert by_name["OSK Druga"]["lessons_today"] == 0
+
+
+def test_work_day_endpoint_reports_the_day_under_row_level_security():
+    # Through the API on purpose: the RLS floor is put on per request, so a
+    # selector called directly in a test never sits under it and a missing
+    # school scope would stay invisible.
+    school = create_school()
+    membership = _instructor_at(school, "work-day-api@example.com")
+    _lesson(membership, starts_at=_at(9))
+    client = authenticated_client(membership.user)
+
+    response = client.get("/api/v1/dashboard/praca/")
+
+    assert response.status_code == 200
+    assert len(response.data) == 1
+    assert response.data[0]["schoolName"] == school.name
+    assert response.data[0]["lessonsToday"] == 1
+    assert response.data[0]["nextLessonAt"] is not None
+
+
+def test_work_day_endpoint_is_empty_for_somebody_who_works_nowhere():
+    user = create_user(email="work-day-api-learner@example.com")
+    client = authenticated_client(user)
+
+    response = client.get("/api/v1/dashboard/praca/")
+
+    assert response.status_code == 200
+    assert response.data == []
