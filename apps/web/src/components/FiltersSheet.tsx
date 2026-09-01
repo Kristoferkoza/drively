@@ -50,7 +50,14 @@ export const FiltersSheet = ({
                 <SheetTitle>{title}</SheetTitle>
             </SheetHeader>
 
-            <div className="custom-scrollbar mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 pb-4">
+            {/* The ring recipe paints 4px outside the field (ring-2
+                ring-offset-2), and `overflow-y-auto` clips at the padding box
+                on both axes: a box cannot scroll one axis and overflow the
+                other, so the browser computes overflow-x as auto too. Without
+                room the first field lost the top and every field lost the left
+                edge of its ring. The negative margin gives that room back
+                without moving the fields. */}
+            <div className="custom-scrollbar -mx-1 mt-3 min-h-0 flex-1 space-y-4 overflow-y-auto px-1 pt-1 pb-4">
                 {children}
 
                 <Button

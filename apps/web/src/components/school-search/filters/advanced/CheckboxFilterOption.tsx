@@ -15,7 +15,11 @@ export const CheckboxFilterOption = ({
     onCheckedChange,
 }: CheckboxFilterOptionProps) => (
     <div className="flex items-start gap-3">
+        {/* items-start, plus 2px, so the box sits on the optical centre of the
+            FIRST line: (20px line - 16px box) / 2. items-center would centre it
+            against the whole label, which drifts off on the two-line options. */}
         <Checkbox
+            className="mt-0.5"
             id={id}
             checked={checked}
             onCheckedChange={(nextChecked) =>
