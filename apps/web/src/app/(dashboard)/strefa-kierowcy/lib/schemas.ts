@@ -64,6 +64,7 @@ export {
 export {
     DECLARATION_LABELS,
     DECLARATION_STEP_IDS,
+    learnerDeclarationFormSchema,
     learnerDeclarationKindSchema,
     type LearnerDeclaration,
     type LearnerDeclarationKind,

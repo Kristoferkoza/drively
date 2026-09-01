@@ -5,7 +5,6 @@ import { CandidateProfileSummary } from '@/components/candidate-profile';
 
 import { getMyCandidateProfiles } from '@/lib/candidate-profile/api';
 
-import { DriverZoneLegalAlertsSection } from './components/DriverZoneLegalAlertsSection';
 import { DriverZoneAfterPassingSection } from './components/panel/DriverZoneAfterPassingSection';
 import { DriverZoneDeadlinesSection } from './components/panel/DriverZoneDeadlinesSection';
 import { DriverZoneLibraryLinks } from './components/panel/DriverZoneLibraryLinks';
@@ -13,11 +12,7 @@ import { DriverZoneNowSection } from './components/panel/DriverZoneNowSection';
 import { DriverZoneRoadmap } from './components/panel/DriverZoneRoadmap';
 import { DriverZoneStateHeader } from './components/panel/DriverZoneStateHeader';
 import { DriverZoneWaitingSection } from './components/panel/DriverZoneWaitingSection';
-import {
-    getDriverZonePosts,
-    getDriverZoneReminders,
-    getLearnerDeclarations,
-} from './lib/api';
+import { getDriverZoneReminders, getLearnerDeclarations } from './lib/api';
 import { getDriverZonePanelData } from './lib/panel/activeCourse';
 import {
     getDriverZoneDeadlines,
@@ -34,15 +29,8 @@ export const metadata: Metadata = {
 };
 
 const DriverZonePage = async () => {
-    const [legalAlerts, panel, reminders, declarations, candidateProfiles] =
+    const [panel, reminders, declarations, candidateProfiles] =
         await Promise.all([
-            getDriverZonePosts({
-                kind: 'LEGAL_UPDATE',
-                legalAlertOnly: true,
-                sort: 'NEWEST',
-                limit: 2,
-                offset: 0,
-            }),
             getDriverZonePanelData(),
             getDriverZoneReminders(),
             getLearnerDeclarations(),
@@ -98,8 +86,6 @@ const DriverZonePage = async () => {
             <DriverZoneAfterPassingSection window={temporaryLicence} />
 
             <DriverZoneRoadmap rows={roadmap} declarations={declarations} />
-
-            <DriverZoneLegalAlertsSection posts={legalAlerts.items} />
 
             <DriverZoneLibraryLinks />
         </div>

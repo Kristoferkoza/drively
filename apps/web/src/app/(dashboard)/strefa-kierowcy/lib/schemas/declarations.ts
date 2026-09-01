@@ -48,3 +48,18 @@ export const DECLARATION_LABELS: Record<LearnerDeclarationKind, string> = {
     WORD_BOOKED: 'Zapisałem się na egzamin w WORD',
     DOCUMENT_COLLECTED: 'Odebrałem dokument w urzędzie',
 };
+
+export const learnerDeclarationFormSchema = z.object({
+    happenedOn: z
+        .string()
+        .trim()
+        .min(1, 'Podaj datę.')
+        .refine((value) => z.iso.date().safeParse(value).success, {
+            message: 'Podaj poprawną datę.',
+        }),
+    note: z
+        .string()
+        .trim()
+        .max(500, 'Notatka może mieć maksymalnie 500 znaków.')
+        .default(''),
+});
