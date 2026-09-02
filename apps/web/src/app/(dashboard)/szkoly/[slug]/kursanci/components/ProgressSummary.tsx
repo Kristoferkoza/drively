@@ -1,8 +1,10 @@
 import { SegmentedProgress } from '@/components/SegmentedProgress';
 import { Progress } from '@/components/ui/progress';
 
+import { calculatePercent } from '@/lib/formatters/number';
+
 import type { CourseProgressSection } from '../lib/schemas';
-import { formatProgressValue, getProgressPercentage } from '../lib/utils';
+import { formatProgressValue } from '../lib/utils';
 
 interface ProgressSummaryProps {
     label: string;
@@ -27,7 +29,7 @@ export const ProgressSummary = ({
     variant = 'segments',
     note,
 }: ProgressSummaryProps) => {
-    const percentage = getProgressPercentage(value);
+    const percentage = calculatePercent(value.done, value.required);
 
     return (
         <div className="space-y-1">

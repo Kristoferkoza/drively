@@ -57,9 +57,3 @@ export const getBirthDateValidationError = (iso: string): string | null => {
 
     return null;
 };
-
-// Validates a birth date in ISO format (YYYY-MM-DD): calendar-valid (rejects
-// e.g. 2023-02-31, which Date "rolls over" into March), not in the future and
-// not older than MAX_BIRTH_AGE_YEARS. There is no lower age bound.
-export const isBirthDateWithinRange = (iso: string): boolean =>
-    getBirthDateValidationError(iso) === null;

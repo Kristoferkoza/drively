@@ -11,6 +11,7 @@ import { TimeInput } from '@/components/inputs/TimeInput';
 import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
+import { formatDate } from '@/lib/formatters/date';
 
 import type { AvailabilityDateExceptionsFormInput } from '../../../../lib/availability-schemas';
 
@@ -35,19 +36,6 @@ interface AvailabilityDateExceptionRowProps {
     isOpen: boolean;
     onToggleOpen: () => void;
 }
-
-// "5 sierpnia 2026" reads like a date; "2026-08-05" reads like a database.
-const formatExceptionDate = (value?: string) => {
-    if (!value) return 'Wybierz datę';
-    const parsed = new Date(value);
-    if (Number.isNaN(parsed.getTime())) return value;
-
-    return parsed.toLocaleDateString('pl-PL', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    });
-};
 
 export const AvailabilityDateExceptionRow = ({
     form,
@@ -90,7 +78,7 @@ export const AvailabilityDateExceptionRow = ({
                 three closures into a page of forms (owner's note 6). */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3">
                 <span className="text-sm font-bold">
-                    {formatExceptionDate(date)}
+                    {formatDate(date, { long: true, fallback: 'Wybierz datę' })}
                 </span>
                 <span className="text-muted-foreground min-w-0 flex-1 text-sm tabular-nums">
                     {isAvailable ? labels.available : labels.unavailable}

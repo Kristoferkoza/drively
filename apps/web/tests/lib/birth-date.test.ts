@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 import {
     MAX_BIRTH_AGE_YEARS,
     getBirthDateValidationError,
-    isBirthDateWithinRange,
 } from '@/lib/birth-date';
 
 const toIso = (date: Date) =>
@@ -17,51 +16,23 @@ const shiftYears = (years: number) => {
     return new Date(now.getFullYear() - years, now.getMonth(), now.getDate());
 };
 
-describe('isBirthDateWithinRange', () => {
-    it('accepts a plausible past date', () => {
-        assert.equal(isBirthDateWithinRange('1990-03-15'), true);
+describe('getBirthDateValidationError', () => {
+    it('returns null for a valid birth date', () => {
+        assert.equal(getBirthDateValidationError('1990-03-15'), null);
     });
 
-    it('accepts today (born today)', () => {
-        assert.equal(isBirthDateWithinRange(toIso(new Date())), true);
-    });
-
-    it('rejects dates in the future', () => {
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        assert.equal(isBirthDateWithinRange(toIso(tomorrow)), false);
+    it('returns null for today (born today)', () => {
+        assert.equal(getBirthDateValidationError(toIso(new Date())), null);
     });
 
     it('has no lower age floor - accepts very young learners', () => {
         // AM od 14 lat, karta rowerowa mlodsza - dowolny wiek jest dozwolony.
-        assert.equal(isBirthDateWithinRange(toIso(shiftYears(5))), true);
-        assert.equal(isBirthDateWithinRange(toIso(shiftYears(14))), true);
+        assert.equal(getBirthDateValidationError(toIso(shiftYears(5))), null);
+        assert.equal(getBirthDateValidationError(toIso(shiftYears(14))), null);
     });
 
-    it('accepts an age just under the 120-year guard', () => {
-        assert.equal(isBirthDateWithinRange(toIso(shiftYears(119))), true);
-    });
-
-    it('rejects ages beyond the 120-year typo guard', () => {
-        assert.equal(isBirthDateWithinRange(toIso(shiftYears(121))), false);
-    });
-
-    it('rejects impossible calendar dates', () => {
-        assert.equal(isBirthDateWithinRange('2023-02-31'), false);
-        assert.equal(isBirthDateWithinRange('1990-13-01'), false);
-        assert.equal(isBirthDateWithinRange('1990-00-10'), false);
-    });
-
-    it('rejects malformed input', () => {
-        assert.equal(isBirthDateWithinRange(''), false);
-        assert.equal(isBirthDateWithinRange('15.03.1990'), false);
-        assert.equal(isBirthDateWithinRange('1990-3-5'), false);
-    });
-});
-
-describe('getBirthDateValidationError', () => {
-    it('returns null for a valid birth date', () => {
-        assert.equal(getBirthDateValidationError('1990-03-15'), null);
+    it('returns null for an age just under the 120-year guard', () => {
+        assert.equal(getBirthDateValidationError(toIso(shiftYears(119))), null);
     });
 
     it('explains dates in the future', () => {
@@ -76,6 +47,14 @@ describe('getBirthDateValidationError', () => {
             getBirthDateValidationError('2023-02-31'),
             'Podana data urodzenia nie istnieje w kalendarzu',
         );
+        assert.equal(
+            getBirthDateValidationError('1990-13-01'),
+            'Podana data urodzenia nie istnieje w kalendarzu',
+        );
+        assert.equal(
+            getBirthDateValidationError('1990-00-10'),
+            'Podana data urodzenia nie istnieje w kalendarzu',
+        );
     });
 
     it('explains dates beyond the typo guard', () => {
@@ -88,6 +67,14 @@ describe('getBirthDateValidationError', () => {
     it('explains malformed input', () => {
         assert.equal(
             getBirthDateValidationError('15.03.1990'),
+            'Podaj datę urodzenia w formacie DD.MM.RRRR',
+        );
+        assert.equal(
+            getBirthDateValidationError(''),
+            'Podaj datę urodzenia w formacie DD.MM.RRRR',
+        );
+        assert.equal(
+            getBirthDateValidationError('1990-3-5'),
             'Podaj datę urodzenia w formacie DD.MM.RRRR',
         );
     });

@@ -16,10 +16,8 @@ export const isHrefActive = (pathname: string, href: string): boolean => {
     const pathnameNormalized = normalizeHref(pathname);
     const hrefNormalized = normalizeHref(href);
 
-    // Exact match
     if (pathnameNormalized === hrefNormalized) return true;
 
-    // Subroute match
     return pathnameNormalized.startsWith(`${hrefNormalized}/`);
 };
 
