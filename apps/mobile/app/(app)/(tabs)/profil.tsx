@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
     Bell,
     ExternalLink,
+    LifeBuoy,
     PackageOpen,
     Receipt,
     ShieldCheck,
@@ -156,6 +157,16 @@ export default function ProfileScreen() {
                         onChange={setPreference}
                     />
                 </View>
+            </Group>
+
+            <Group title="Pomoc">
+                <NavRow
+                    icon={LifeBuoy}
+                    label="Zgłoś problem"
+                    description="Opisz, co się nie udało, odezwiemy się"
+                    onPress={() => router.push('/profil/zglos-problem')}
+                    last
+                />
             </Group>
 
             <Group title="Informacje prawne">
