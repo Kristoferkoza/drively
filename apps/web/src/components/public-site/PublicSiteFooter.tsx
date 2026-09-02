@@ -1,4 +1,5 @@
 import { DrivelyLogo } from '@/components/LogoLink';
+import { SupportReportDialog } from '@/components/support/SupportReportDialog';
 
 import { BRAND_NAME } from '@/lib/brand';
 
@@ -68,6 +69,12 @@ export const PublicSiteFooter = () => (
                                     </PublicSiteLink>
                                 </li>
                             ))}
+                            <li>
+                                <SupportReportDialog
+                                    surface="WEB_PUBLIC"
+                                    triggerClassName={footerLinkClass}
+                                />
+                            </li>
                         </ul>
                     </nav>
                 </div>

@@ -1,3 +1,5 @@
+import { SupportReportDialog } from '@/components/support/SupportReportDialog';
+
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 
@@ -47,6 +49,12 @@ export const Footer = ({ className }: { className?: string }) => {
                         href="/usuniecie-konta"
                         label="Usunięcie konta"
                     />
+                    <li>
+                        <SupportReportDialog
+                            surface="WEB_APP"
+                            triggerClassName="hover:underline"
+                        />
+                    </li>
                 </ul>
             </nav>
         </footer>
