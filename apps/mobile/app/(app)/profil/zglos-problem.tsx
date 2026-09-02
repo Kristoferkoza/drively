@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { createSupportReport } from '@/features/support/api';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
+import { SHEET_PRESENTATION } from '@/theme/sheetPresentation';
 
 const MIN_SUBJECT_LENGTH = 5;
 // Mirrors SupportReportCreateSerializer (apps/backend/apps/common/support.py):
@@ -60,7 +61,9 @@ export default function SupportReportScreen() {
 
     return (
         <Screen scroll edges={['bottom']} className="pb-8">
-            <Stack.Screen options={{ title: 'Zgłoś problem' }} />
+            <Stack.Screen
+                options={{ title: 'Zgłoś problem', ...SHEET_PRESENTATION }}
+            />
 
             <ScreenHeader eyebrow="Pomoc" title="Zgłoś problem" stats={[]} />
 
