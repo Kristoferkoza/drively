@@ -44,9 +44,11 @@ Stop, **end the loop**, report, and select nothing if any of these holds:
 - `git status --porcelain` on `main` is dirty, or the current branch is not
   `main`. A leftover working tree means the previous turn did not land; hand it
   to the human instead of building on it.
-- `gh pr list --state open --head 'claude/*'` is not empty. An open PR is a turn
-  that did not land; a second turn on top of it stacks on a base that never
-  merged. Report the number and stop.
+- `gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("claude/"))] | length'`
+  is not `0`. `gh pr list --head` filters on an exact ref and would never
+  match a glob; the `--json`/`--jq` form above actually works. An open PR is a
+  turn that did not land; a second turn on top of it stacks on a base that
+  never merged. Report the number and stop.
 
 ## 2. Select
 
