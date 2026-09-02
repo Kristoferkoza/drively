@@ -22,6 +22,7 @@ ALLOWED_OVERRIDES = {
     "AllowAny": "public endpoint, nobody is signed in to owe an acceptance",
     "IsAdminUser": "our own console; locking the team out of it on consent helps nobody",
     "IsPaymentAdmin": "same, the payments console is staff-only",
+    "IsContentModerator": "same, the content-moderation queue is staff-only",
     "HasEditorialIngestKey": "machine-to-machine, there is no person to ask",
 }
 
