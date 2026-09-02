@@ -19,7 +19,6 @@ import {
 import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import { schoolSlugSchema } from '@/lib/schemas/transforms';
 import { isForbidden } from '@/server';
-import type { FormState } from '@/types/formState';
 
 import {
     approveSchoolLessonDocumentationAmendment,
@@ -36,59 +35,15 @@ import {
     signSchoolLessonDocumentationAsInstructor,
     updateSchoolLessonDocumentation,
 } from '../../lib/api';
-import type { LessonFormState } from './lesson-action-errors';
-import {
-    cancelLessonAction as cancelLesson,
-    completeLessonAction as completeLesson,
-    createLessonAction as createLesson,
-    markLessonNoShowAction as markLessonNoShow,
-    recordBackdatedLessonAction as recordBackdatedLesson,
-    rescheduleLessonAction as rescheduleLesson,
+
+export {
+    cancelLessonAction,
+    completeLessonAction,
+    createLessonAction,
+    markLessonNoShowAction,
+    recordBackdatedLessonAction,
+    rescheduleLessonAction,
 } from './lesson-actions';
-
-export async function createLessonAction(
-    previousState: LessonFormState,
-    formData: FormData,
-): Promise<LessonFormState> {
-    return createLesson(previousState, formData);
-}
-
-export async function recordBackdatedLessonAction(
-    previousState: LessonFormState,
-    formData: FormData,
-): Promise<LessonFormState> {
-    return recordBackdatedLesson(previousState, formData);
-}
-
-export async function rescheduleLessonAction(
-    previousState: LessonFormState,
-    formData: FormData,
-): Promise<LessonFormState> {
-    return rescheduleLesson(previousState, formData);
-}
-
-export async function cancelLessonAction(
-    previousState: FormState,
-    formData: FormData,
-): Promise<FormState> {
-    return cancelLesson(previousState, formData);
-}
-
-export async function completeLessonAction(
-    schoolSlug: string,
-    lessonUuid: string,
-    completionNote = '',
-): Promise<FormState> {
-    return completeLesson(schoolSlug, lessonUuid, completionNote);
-}
-
-export async function markLessonNoShowAction(
-    schoolSlug: string,
-    lessonUuid: string,
-    note = '',
-): Promise<FormState> {
-    return markLessonNoShow(schoolSlug, lessonUuid, note);
-}
 
 const lessonAvailableSlotsActionSchema = z
     .object({

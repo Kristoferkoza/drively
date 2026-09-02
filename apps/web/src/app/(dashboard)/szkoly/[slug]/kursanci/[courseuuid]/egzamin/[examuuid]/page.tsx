@@ -3,9 +3,11 @@ import { notFound } from 'next/navigation';
 import { PrintPageActions } from '@/components/PrintPageActions';
 import { DateTime } from '@/components/time/DateTime';
 
+import type { CourseExamStatus } from '@/lib/course-exams/schemas';
 import { printTemplateLine } from '@/lib/print/template-version';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { getCourseExamStatusLabel } from '@/lib/status/exams';
 import { query } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { safeGet } from '@/utils/safeGet';
@@ -18,7 +20,6 @@ import { SchoolAreaForbidden } from '../../../../shared/components/SchoolAreaFor
 import { ExamSheetSignatureActions } from './components/ExamSheetSignatureActions';
 import { EXAM_SHEET_PRINT_STYLES } from './exam-sheet-print-styles';
 import {
-    EXAM_SHEET_STATUS_LABELS,
     EXAM_SHEET_TYPE_LABELS,
     rawInternalExamSheetSchema,
 } from './exam-sheet-schemas';
@@ -58,8 +59,9 @@ const SchoolInternalExamSheetPage = async ({
     if (!sheet) notFound();
 
     const typeLabel = safeGet(EXAM_SHEET_TYPE_LABELS, sheet.type) ?? sheet.type;
-    const statusLabel =
-        safeGet(EXAM_SHEET_STATUS_LABELS, sheet.status) ?? sheet.status;
+    const statusLabel = getCourseExamStatusLabel(
+        sheet.status as CourseExamStatus,
+    );
     const canManageExams = access.canManageExams || access.canManageStudents;
 
     return (

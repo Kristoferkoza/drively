@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
+import { LessonStatusBadge } from '@/components/status';
 import { TimeRange } from '@/components/time/TimeRange';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,6 @@ import type {
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
 
-import { LessonStatusBadge } from '../../../(upcoming-lessons)/components/LessonStatusBadge';
 import { CancelLessonDialog } from './CancelLessonDialog';
 import { CompleteLessonButton } from './CompleteLessonButton';
 import { LessonDocumentationDialog } from './LessonDocumentationDialog';
@@ -136,7 +136,11 @@ export const UpcomingLessonItem = ({
                     <p className="min-w-0 truncate text-sm font-bold">
                         {lesson.studentName}
                     </p>
-                    <LessonStatusBadge status={lesson.status} />
+                    <LessonStatusBadge
+                        status={lesson.status}
+                        compact
+                        hideScheduled
+                    />
                     {lesson.sourceType === 'driving_hour_balance' && (
                         <Badge variant="secondary">Saldo godzin</Badge>
                     )}

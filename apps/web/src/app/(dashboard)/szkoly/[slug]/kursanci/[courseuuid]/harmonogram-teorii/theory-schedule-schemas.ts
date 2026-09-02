@@ -33,9 +33,3 @@ const theoryScheduleSchema = z.object({
 export const rawTheoryScheduleSchema = createRawSchema(theoryScheduleSchema);
 
 export type TheorySchedule = z.infer<typeof theoryScheduleSchema>;
-
-export const THEORY_SCHEDULE_STATUS_LABELS: Record<string, string> = {
-    PRESENT: 'Obecny',
-    ABSENT: 'Nieobecny',
-    EXCUSED: 'Usprawiedliwiony',
-};

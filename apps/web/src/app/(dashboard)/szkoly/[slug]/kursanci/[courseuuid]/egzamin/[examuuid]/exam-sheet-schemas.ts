@@ -28,13 +28,6 @@ export const rawInternalExamSheetSchema = createRawSchema(
 
 export type InternalExamSheet = z.output<typeof internalExamSheetSchema>;
 
-export const EXAM_SHEET_STATUS_LABELS: Record<string, string> = {
-    SCHEDULED: 'Zaplanowany',
-    PASSED: 'Zdany',
-    FAILED: 'Niezdany',
-    CANCELLED: 'Odwołany',
-};
-
 export const EXAM_SHEET_TYPE_LABELS: Record<string, string> = {
     THEORY: 'teoretyczny',
     PRACTICAL: 'praktyczny',

@@ -2,8 +2,8 @@ import { DateTime } from '@/components/time/DateTime';
 
 import { safeGet } from '@/utils/safeGet';
 
+import { THEORY_ATTENDANCE_STATUS_LABELS } from '../../teoria/lib/schemas';
 import type { TheorySchedule } from './theory-schedule-schemas';
-import { THEORY_SCHEDULE_STATUS_LABELS } from './theory-schedule-schemas';
 
 const formatDuration = (minutes: number) => {
     const hours = Math.floor(minutes / 60);
@@ -91,7 +91,7 @@ export const TheoryScheduleDocument = ({
                             <td className="border p-2">{entry.location}</td>
                             <td className="border p-2">
                                 {safeGet(
-                                    THEORY_SCHEDULE_STATUS_LABELS,
+                                    THEORY_ATTENDANCE_STATUS_LABELS,
                                     entry.status,
                                 ) ?? entry.status}
                             </td>
