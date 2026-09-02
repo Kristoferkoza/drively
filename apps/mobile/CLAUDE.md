@@ -42,9 +42,12 @@ compatibility is decided by the SDK version alone, not by the patch: Expo Go
 checks `sdkVersion == Constants.SDK_VERSION`, so any `54.0.x` runs on any Expo Go
 build for SDK 54.
 
-`knip` mirrors the web target and is likewise outside `check` while its backlog
-of dead exports is open (`L26-HYG-09`). Two entries in `knip.json` need their
-reason recorded here, because JSON cannot hold a comment:
+`knip` mirrors the web target and is likewise outside `check` by design: a
+separate gate whose report is read, not trusted blindly, the same reasoning
+`apps/web/CLAUDE.md` states for web's `knip`. Not because of an open backlog:
+`L26-HYG-09` closed and a current run reports zero dead exports. Two entries
+in `knip.json` need their reason recorded here, because JSON cannot hold a
+comment:
 
 - **`expo-font`** looks unused because nothing imports it directly. It is
   load-bearing: `@expo-google-fonts/*` re-exports `useFonts`, which imports

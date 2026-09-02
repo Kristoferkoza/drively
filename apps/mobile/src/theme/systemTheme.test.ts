@@ -7,10 +7,10 @@ import packageJson from '../../package.json';
 // dependency. Android ignores the config property without the package.
 //
 // That makes the dependency invisible to every tool that reasons about imports.
-// Knip reports it as unused, and the mobile knip backlog (L26-HYG-09) is an open
-// queue row, so "remove the unused dependency" is a change somebody will
-// plausibly make. It would break dark mode on every Android device and no test,
-// type or lint would notice: the app would simply stay light.
+// Knip reports it as unused, so "remove the unused dependency" is a change
+// somebody will plausibly make. It would break dark mode on every Android
+// device and no test, type or lint would notice: the app would simply stay
+// light.
 //
 // Verified on a device 2026-08-04 (Pixel 7, Android 15): the theme follows
 // `cmd uimode night yes/no` live, without restarting the app.

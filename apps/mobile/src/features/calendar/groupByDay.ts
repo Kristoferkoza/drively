@@ -21,14 +21,6 @@ export function defaultVisibleTypes(
 }
 
 /**
- * Events as days, in order, with empty days left out.
- *
- * An empty day header is not information on a phone: the next heading already
- * says nothing happens until then, and printing "wtorek" over a gap makes the
- * list longer without making it say more.
- */
-
-/**
  * Which course a row belongs to, or null when it belongs to none.
  *
  * The context kind is `course` and its uuid is the enrollment's, which is what
