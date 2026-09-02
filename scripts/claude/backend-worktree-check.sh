@@ -25,7 +25,11 @@ backend_path="$current_root/apps/backend"
 # Use the main checkout's ignored .env, but mount code from the current branch.
 export BACKEND_HOST_PATH="$backend_path"
 compose=(podman compose --project-directory "$compose_dir" -f "$compose_file")
-fast=(run --rm --no-deps backend pytest --ds=config.test_settings --ignore=tests/payments/test_refund_concurrency.py)
+# The PostgreSQL row-lock concurrency test needs the full line (apps/backend/CLAUDE.md:18).
+# --deselect, not --ignore: --ignore never collects the file, so a run scoped to
+# tests/payments looks complete with no mention of the skip (QA-TESTS-003).
+# --deselect still collects it, then reports "N deselected" in the summary.
+fast=(run --rm --no-deps backend pytest --ds=config.test_settings --deselect=tests/payments/test_refund_concurrency.py)
 
 case "$lane" in
   test-fast) "${compose[@]}" "${fast[@]}" "$@" ;;

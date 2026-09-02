@@ -41,10 +41,14 @@ function Invoke-BackendCompose([string[]]$CommandArgs) {
   }
 }
 
+# --deselect, not --ignore: --ignore never collects the file, so a run scoped
+# to tests/payments looks complete with no mention of the skip (QA-TESTS-003).
+# --deselect still collects it, then reports "N deselected" in the summary.
+# The full PostgreSQL line still runs it (apps/backend/CLAUDE.md:18).
 $fastPytest = @(
   'run', '--rm', '--no-deps', 'backend',
   'pytest', '--ds=config.test_settings',
-  '--ignore=tests/payments/test_refund_concurrency.py'
+  '--deselect=tests/payments/test_refund_concurrency.py'
 ) + $ExtraArgs
 
 switch ($Lane) {

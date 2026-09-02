@@ -44,7 +44,7 @@
     "test:fast": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "podman compose run --rm --no-deps backend pytest --ds=config.test_settings --ignore=tests/payments/test_refund_concurrency.py",
+        "command": "podman compose run --rm --no-deps backend pytest --ds=config.test_settings --deselect=tests/payments/test_refund_concurrency.py",
         "cwd": "apps/backend"
       },
       "inputs": [
