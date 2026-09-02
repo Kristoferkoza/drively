@@ -7,7 +7,8 @@ every colleague's contact data behind the single ``canViewStaff`` key.
 
 import pytest
 
-from apps.schools.models import SchoolStaffMembership
+from apps.schools.models import Branch, SchoolStaffMembership
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
@@ -138,6 +139,52 @@ def test_the_scope_helper_passes_office_through_and_narrows_an_instructor():
 
     assert list(apply_staff_scope(base, instructor_a)) == [instructor_a]
     assert apply_staff_scope(base, manager).count() == 3
+
+
+def test_a_branch_scoped_instructor_sees_their_branch_not_the_whole_school():
+    """L26-KAD-03: a membership *is* in a branch through ``.branches``, and the
+    roster narrows to it the same way it already does for OWN and SCHOOL."""
+    school = create_school("OSK Scope Oddzialow")
+    branch_a = Branch.objects.create(school=school, name="Mokotow")
+    branch_b = Branch.objects.create(school=school, name="Praga")
+
+    scoped = _member(
+        school,
+        "scoped",
+        INSTRUCTOR_WITH_STAFF_VIEW,
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    scoped.branches.set([branch_a])
+    colleague_same_branch = _member(school, "same-branch", INSTRUCTOR_WITH_STAFF_VIEW)
+    colleague_same_branch.branches.set([branch_a])
+    colleague_other_branch = _member(school, "other-branch", INSTRUCTOR_WITH_STAFF_VIEW)
+    colleague_other_branch.branches.set([branch_b])
+
+    response = _client(scoped).get(STAFF_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    seen = {item["uuid"] for item in response.data["items"]}
+    assert seen == {str(scoped.user.uuid), str(colleague_same_branch.user.uuid)}
+
+
+def test_a_branch_scoped_instructor_with_no_branch_sees_only_themselves():
+    """An empty ``.branches`` is "no reach", never "every branch"."""
+    school = create_school("OSK Bez Oddzialu")
+    branch = Branch.objects.create(school=school, name="Wola")
+    unassigned = _member(
+        school,
+        "unassigned",
+        INSTRUCTOR_WITH_STAFF_VIEW,
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    colleague = _member(school, "colleague", INSTRUCTOR_WITH_STAFF_VIEW)
+    colleague.branches.set([branch])
+
+    response = _client(unassigned).get(STAFF_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(unassigned.user.uuid)
 
 
 def test_a_hand_built_view_only_membership_sees_only_itself():
