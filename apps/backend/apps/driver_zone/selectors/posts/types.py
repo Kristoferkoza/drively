@@ -16,7 +16,6 @@ class DriverZonePostFilters:
     material_type: str = ""
     learning_category: str = ""
     course_stage: str = ""
-    price_type: str = ""
     material_difficulty_level: str = ""
     material_duration_range: str = ""
     author_verification_status: str = ""
@@ -55,7 +54,6 @@ class DriverZoneFilterOptions:
     material_types: Iterable[DriverZoneFilterOption]
     learning_categories: Iterable[DriverZoneFilterOption]
     course_stages: Iterable[DriverZoneFilterOption]
-    price_types: Iterable[DriverZoneFilterOption]
     material_difficulty_levels: Iterable[DriverZoneFilterOption]
     material_duration_ranges: Iterable[DriverZoneFilterOption]
     author_verification_statuses: Iterable[DriverZoneFilterOption]

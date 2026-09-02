@@ -4,7 +4,6 @@ from apps.driver_zone.models import DriverZonePost
 
 from ..common import DriverZoneTagSerializer
 from ..post_mixins import (
-    DriverZonePaidContentMixin,
     DriverZonePostAuthorMixinBase,
     DriverZonePostLabelMixinBase,
 )
@@ -12,14 +11,13 @@ from .user_state import DriverZonePostUserStateMixin
 
 
 class DriverZonePostSerializer(
-    DriverZonePaidContentMixin,
     DriverZonePostAuthorMixinBase,
     DriverZonePostLabelMixinBase,
     DriverZonePostUserStateMixin,
     serializers.ModelSerializer,
 ):
     kindLabel = serializers.CharField(source="get_kind_display")
-    content = serializers.SerializerMethodField()
+    content = serializers.CharField()
     authorName = serializers.SerializerMethodField()
     organizationName = serializers.CharField(
         source="organization_name",
@@ -94,8 +92,6 @@ class DriverZonePostSerializer(
     learningCategoryLabel = serializers.SerializerMethodField()
     courseStage = serializers.CharField(source="course_stage", allow_blank=True)
     courseStageLabel = serializers.SerializerMethodField()
-    priceType = serializers.CharField(source="price_type", allow_blank=True)
-    priceTypeLabel = serializers.SerializerMethodField()
     materialDifficultyLevel = serializers.CharField(
         source="material_difficulty_level",
         allow_blank=True,
@@ -112,21 +108,6 @@ class DriverZonePostSerializer(
         source="recommended_after_problem",
         allow_blank=True,
     )
-    priceAmount = serializers.DecimalField(
-        source="price_amount",
-        max_digits=8,
-        decimal_places=2,
-        coerce_to_string=False,
-        allow_null=True,
-    )
-    priceCurrency = serializers.CharField(source="price_currency", allow_blank=True)
-    isDrivelyIntermediated = serializers.BooleanField(
-        source="is_drively_intermediated",
-    )
-    isPremiumIncluded = serializers.BooleanField(source="is_premium_included")
-    requiresPayment = serializers.SerializerMethodField()
-    hasAccess = serializers.SerializerMethodField()
-    paymentSourceType = serializers.SerializerMethodField()
     commercialLabel = serializers.CharField(source="commercial_label", allow_blank=True)
     commercialLabelLabel = serializers.SerializerMethodField()
     authorRole = serializers.CharField(source="author_role", allow_blank=True)
@@ -193,8 +174,6 @@ class DriverZonePostSerializer(
             "learningCategoryLabel",
             "courseStage",
             "courseStageLabel",
-            "priceType",
-            "priceTypeLabel",
             "materialDifficultyLevel",
             "materialDifficultyLevelLabel",
             "estimatedLearningMinutes",
@@ -202,13 +181,6 @@ class DriverZonePostSerializer(
             "learningGoal",
             "practiceTasks",
             "recommendedAfterProblem",
-            "priceAmount",
-            "priceCurrency",
-            "isDrivelyIntermediated",
-            "isPremiumIncluded",
-            "requiresPayment",
-            "hasAccess",
-            "paymentSourceType",
             "commercialLabel",
             "commercialLabelLabel",
             "authorRole",

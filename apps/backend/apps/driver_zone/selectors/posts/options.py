@@ -8,7 +8,6 @@ from apps.driver_zone.choices import (
     DriverZoneLegalUpdateScope,
     DriverZoneMaterialDifficultyLevel,
     DriverZoneMaterialDurationRange,
-    DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
 )
@@ -128,17 +127,6 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         if include_material_filters
         else []
     )
-    price_types = (
-        get_choice_filter_options(
-            choices=DriverZoneMaterialPriceType,
-            values=queryset.exclude(price_type="")
-            .order_by("price_type")
-            .values_list("price_type", flat=True)
-            .distinct(),
-        )
-        if include_material_filters
-        else []
-    )
     material_difficulty_levels = (
         get_choice_filter_options(
             choices=DriverZoneMaterialDifficultyLevel,
@@ -246,7 +234,6 @@ def get_driver_zone_filter_options(*, kind: str | None) -> DriverZoneFilterOptio
         material_types=material_types,
         learning_categories=learning_categories,
         course_stages=course_stages,
-        price_types=price_types,
         material_difficulty_levels=material_difficulty_levels,
         material_duration_ranges=material_duration_ranges,
         author_verification_statuses=author_verification_statuses,

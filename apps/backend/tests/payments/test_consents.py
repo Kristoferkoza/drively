@@ -55,7 +55,7 @@ def test_user_agent_reads_the_header_verbatim():
 def test_consent_definition_uses_the_generic_digital_content_text_by_default():
     definition = get_checkout_consent_definition(
         PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
-        PaymentProductType.DRIVER_ZONE_MATERIAL,
+        PaymentProductType.THEORY_ACCESS,
     )
 
     assert "cyfrowej" in definition["statement"]

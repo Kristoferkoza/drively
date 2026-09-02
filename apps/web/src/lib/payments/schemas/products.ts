@@ -30,17 +30,16 @@ export const paymentCheckoutConsentSchema = z.object({
  * `PaymentProductType` in `apps/backend/apps/payments/choices.py`.
  *
  * The two lists drifted once and the whole pricing page went down with it:
- * one seeded `DRIVER_ZONE_MATERIAL` product failed validation, and because the
- * list is parsed as a whole, the four products that did validate went with it.
- * A test keeps the lists equal, because nothing here reads the field and a
- * missing value therefore buys an outage and nothing else.
+ * one seeded product failed validation, and because the list is parsed as a
+ * whole, the products that did validate went with it. A test keeps the
+ * lists equal, because nothing here reads the field and a missing value
+ * therefore buys an outage and nothing else.
  */
 export const PAYMENT_PRODUCT_TYPES = [
     'COURSE_ENROLLMENT',
     'THEORY_ACCESS',
     'PREMIUM_ACCESS',
     'SCHOOL_SERVICE',
-    'DRIVER_ZONE_MATERIAL',
 ] as const;
 
 const paymentProductSchema = z.object({

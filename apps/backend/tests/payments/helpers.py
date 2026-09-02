@@ -43,12 +43,6 @@ SUBSCRIPTION_CHECKOUT_CONSENTS = [
     PaymentCheckoutConsentType.SUBSCRIPTION_RENEWAL,
 ]
 
-MATERIAL_CHECKOUT_CONSENTS = [
-    PaymentCheckoutConsentType.TERMS_AND_CONDITIONS,
-    PaymentCheckoutConsentType.REFUND_POLICY,
-    PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS,
-]
-
 
 def post_demo_webhook(payload, *, timestamp=None, body=None, signature=None):
     """Send a demo webhook the way a provider does: signed over the exact bytes.
@@ -77,15 +71,6 @@ def subscription_checkout_payload(price_code: str, **overrides):
     return {
         "priceCode": price_code,
         "acceptedConsents": SUBSCRIPTION_CHECKOUT_CONSENTS,
-        **overrides,
-    }
-
-
-def material_checkout_payload(source_uuid, **overrides):
-    return {
-        "sourceType": "driver_zone_material",
-        "sourceUuid": str(source_uuid),
-        "acceptedConsents": MATERIAL_CHECKOUT_CONSENTS,
         **overrides,
     }
 

@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 import pytest
 
 from apps.driver_zone.choices import (
@@ -7,7 +5,6 @@ from apps.driver_zone.choices import (
     DriverZoneLearningCategory,
     DriverZoneMaterialDifficultyLevel,
     DriverZoneMaterialDurationRange,
-    DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
 )
@@ -21,22 +18,19 @@ pytestmark = pytest.mark.django_db
 
 def test_driver_zone_material_list_filters_by_material_metadata():
     matching_post = create_post(
-        title="Płatne wideo o parkowaniu przed egzaminem",
+        title="Wideo o parkowaniu przed egzaminem",
         material_type=DriverZoneMaterialType.VIDEO,
         learning_category=DriverZoneLearningCategory.PARKING,
         course_stage=DriverZoneCourseStage.BEFORE_STATE_EXAM,
-        price_type=DriverZoneMaterialPriceType.PAID,
-        price_amount=Decimal("39.00"),
         material_difficulty_level=DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
         estimated_learning_minutes=45,
         learning_goal="Kursant wie, jak zaplanować jazdę miejską po materiale.",
     )
     create_post(
-        title="Darmowa checklista przed pierwszą jazdą",
+        title="Checklista przed pierwszą jazdą",
         material_type=DriverZoneMaterialType.CHECKLIST,
         learning_category=DriverZoneLearningCategory.CITY_DRIVING,
         course_stage=DriverZoneCourseStage.FIRST_DRIVES,
-        price_type=DriverZoneMaterialPriceType.FREE,
     )
     client = authenticated_client()
 
@@ -47,7 +41,6 @@ def test_driver_zone_material_list_filters_by_material_metadata():
             "materialType": DriverZoneMaterialType.VIDEO,
             "learningCategory": DriverZoneLearningCategory.PARKING,
             "courseStage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "priceType": DriverZoneMaterialPriceType.PAID,
             "materialDifficultyLevel": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
         },
     )
@@ -55,7 +48,6 @@ def test_driver_zone_material_list_filters_by_material_metadata():
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["uuid"] == str(matching_post.uuid)
-    assert response.data["items"][0]["priceAmount"] == Decimal("39.00")
 
 
 def test_driver_zone_material_list_filters_by_quality_metadata():

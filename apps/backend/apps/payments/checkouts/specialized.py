@@ -2,14 +2,8 @@ from ..choices import PaymentScenario
 from ..constants import (
     COURSE_ENROLLMENT_COMMISSION_RATE,
     COURSE_ENROLLMENT_PRODUCT_CODE,
-    DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
-    DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
 )
-from ..exceptions import PaymentCheckoutError
-from ..seller_accounts import (
-    ensure_driver_zone_material_seller_account,
-    get_school_seller_account_for_sale,
-)
+from ..seller_accounts import get_school_seller_account_for_sale
 from .creation import create_dynamic_checkout_session
 from .types import CheckoutResult
 
@@ -67,41 +61,6 @@ def create_course_enrollment_checkout(
         source_label=source_label or course_offer.display_name,
         seller_account=get_school_seller_account_for_sale(course_offer.school),
         metadata=metadata,
-        idempotency_key=idempotency_key,
-        promotion_code=promotion_code,
-        accepted_consents=accepted_consents,
-        consent_ip_address=consent_ip_address,
-        consent_user_agent=consent_user_agent,
-        require_consents=require_consents,
-    )
-
-
-def create_driver_zone_material_checkout(
-    *,
-    user,
-    post,
-    scenario=PaymentScenario.SUCCESS,
-    idempotency_key: str = "",
-    promotion_code: str = "",
-    accepted_consents=None,
-    consent_ip_address: str = "",
-    consent_user_agent: str = "",
-    require_consents: bool = False,
-) -> CheckoutResult:
-    if not post.price_amount:
-        raise PaymentCheckoutError("Materiał nie ma ceny płatności przez Drively.")
-
-    return create_dynamic_checkout_session(
-        user=user,
-        product_code=DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
-        amount=int(post.price_amount),
-        commission_rate=DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
-        scenario=scenario,
-        source_type="driver_zone_material",
-        source_id=str(post.uuid),
-        source_label=post.title,
-        seller_account=ensure_driver_zone_material_seller_account(post),
-        metadata={"postUuid": str(post.uuid), "authorName": post.author_name},
         idempotency_key=idempotency_key,
         promotion_code=promotion_code,
         accepted_consents=accepted_consents,

@@ -12,7 +12,6 @@ a school that renames itself should not keep settling under the old name.
 """
 
 from django.utils import timezone
-from django.utils.text import slugify
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from .choices import (
@@ -71,31 +70,6 @@ def ensure_school_seller_account(school) -> PaymentSellerAccount:
                 "schoolUuid": str(school.uuid),
                 "city": getattr(school, "city", ""),
                 "settlementNote": "Środki szkoły są rozdzielane przez operatora płatności.",
-            },
-        },
-    )
-
-
-def ensure_driver_zone_material_seller_account(post) -> PaymentSellerAccount:
-    author_name = (post.author_name or "Autor materiałów").strip()
-    source_id = slugify(author_name) or str(post.uuid)
-    return _ensure(
-        source_type="driver_zone_author",
-        source_id=source_id,
-        display_name=author_name,
-        defaults={
-            "account_type": PaymentSellerAccountType.AUTHOR,
-            "status": PaymentSellerAccountStatus.NEEDS_VERIFICATION,
-            "provider": PaymentProvider.DEMO,
-            "provider_account_id": f"demo_author_{source_id}",
-            "onboarding_status": PaymentSellerOnboardingStatus.PENDING,
-            "settlement_model": PaymentSettlementModel.PROVIDER_SPLIT,
-            "payouts_managed_by_provider": True,
-            "currency": "PLN",
-            "metadata": {
-                "authorName": author_name,
-                "samplePostUuid": str(post.uuid),
-                "settlementNote": "Środki autora są rozdzielane przez operatora płatności.",
             },
         },
     )

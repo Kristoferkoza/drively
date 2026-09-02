@@ -22,8 +22,8 @@ from apps.payments.choices import (
 )
 from apps.payments.complaints import create_payment_complaint, update_payment_complaint_status
 from apps.payments.constants import (
-    DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
-    DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
+    COURSE_ENROLLMENT_COMMISSION_RATE,
+    COURSE_ENROLLMENT_PRODUCT_CODE,
     THEORY_ACCESS_ENTITLEMENT,
 )
 from apps.payments.entitlements import grant_manual_entitlement
@@ -239,27 +239,27 @@ def create_demo_subscription_states(*, users, now):
 
 
 def create_demo_refund_states(*, users):
-    material_result = create_dynamic_checkout_session(
+    demo_result = create_dynamic_checkout_session(
         user=users["student"],
-        product_code=DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
+        product_code=COURSE_ENROLLMENT_PRODUCT_CODE,
         amount=49,
-        commission_rate=DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
+        commission_rate=COURSE_ENROLLMENT_COMMISSION_RATE,
         scenario=PaymentScenario.SUCCESS,
-        source_type="driver_zone_material",
-        source_id="demo-material-partial-refund",
-        source_label="Demo materiału z częściowym zwrotem",
-        idempotency_key="demo-seed-material-partial-refund",
+        source_type="demo_seed",
+        source_id="demo-refund-states-partial-refund",
+        source_label="Demo płatności z częściowym zwrotem",
+        idempotency_key="demo-seed-refund-states-partial-refund",
         metadata={"demoSeed": True, "scenario": "partial-refund"},
     )
-    if not material_result.session.refunds.filter(status=PaymentRefundStatus.SUCCEEDED).exists():
+    if not demo_result.session.refunds.filter(status=PaymentRefundStatus.SUCCEEDED).exists():
         # QA-OPS-005: create_refund_for_session only starts the refund PENDING
         # now, so the demo settles it explicitly to keep showing one fully
         # confirmed refund alongside the PENDING/FAILED rows below.
         settled_refund = create_refund_for_session(
-            session=material_result.session,
+            session=demo_result.session,
             refund_type=PaymentRefundType.WITHDRAWAL,
             amount=20,
-            reason="Demo: częściowy zwrot po korekcie ceny materiału.",
+            reason="Demo: częściowy zwrot po korekcie ceny.",
         )
         apply_refund_verdict(
             refund=settled_refund,
@@ -267,25 +267,25 @@ def create_demo_refund_states(*, users):
             source="demo_seed",
         )
 
-    transaction = material_result.session.transactions.first()
+    transaction = demo_result.session.transactions.first()
     for suffix, status, amount, reason in (
         ("PENDING", PaymentRefundStatus.PENDING, 5, "Demo zwrotu oczekującego na operatora."),
         ("FAILED", PaymentRefundStatus.FAILED, 5, "Demo zwrotu odrzuconego przez operatora."),
     ):
         PaymentRefund.objects.update_or_create(
-            provider_reference=f"{material_result.session.provider_reference}-REFUND-{suffix}",
+            provider_reference=f"{demo_result.session.provider_reference}-REFUND-{suffix}",
             defaults={
-                "checkout_session": material_result.session,
-                "order": getattr(material_result.session, "order", None),
+                "checkout_session": demo_result.session,
+                "order": getattr(demo_result.session, "order", None),
                 "transaction": transaction,
-                "seller_account": material_result.session.seller_account,
-                "provider": material_result.session.provider,
+                "seller_account": demo_result.session.seller_account,
+                "provider": demo_result.session.provider,
                 "status": status,
                 "amount": amount,
                 "platform_fee_amount": 0,
                 "provider_fee_amount": 0,
                 "seller_amount": amount,
-                "currency": material_result.session.currency,
+                "currency": demo_result.session.currency,
                 "reason": reason,
                 "processed_at": timezone.now() if status == PaymentRefundStatus.FAILED else None,
                 "metadata": {"demoSeed": True, "scenario": f"refund-{suffix.lower()}"},

@@ -32,10 +32,9 @@ const LIVE_LEGAL_UPDATE = {
     materialTypeLabel: '',
     estimatedLearningMinutes: null,
     publishedAt: '2026-07-31T17:56:50.893674+02:00',
-    // Not the phone's business: moderation, employer verification, pricing.
+    // Not the phone's business: moderation, employer verification.
     employerVerificationStatus: '',
     summaryForSchools: 'Warto przypomnieć kursantom o kontroli danych.',
-    priceAmount: null,
     commercialLabel: '',
 };
 
@@ -91,7 +90,6 @@ describe('driverZonePostSchema', () => {
 
         expect(parsed).not.toHaveProperty('summaryForSchools');
         expect(parsed).not.toHaveProperty('employerVerificationStatus');
-        expect(parsed).not.toHaveProperty('priceAmount');
     });
 
     it('refuses an entry with no uuid rather than rendering a row that opens nothing', () => {

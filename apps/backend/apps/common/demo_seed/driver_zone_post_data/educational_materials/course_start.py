@@ -4,7 +4,6 @@ from apps.driver_zone.choices import (
     DriverZoneCourseStage,
     DriverZoneLearningCategory,
     DriverZoneMaterialDifficultyLevel,
-    DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
 )
@@ -22,7 +21,6 @@ def build_course_start_material_posts(
             "material_type": DriverZoneMaterialType.VIDEO,
             "learning_category": DriverZoneLearningCategory.MANEUVERING_AREA,
             "course_stage": DriverZoneCourseStage.FIRST_DRIVES,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 18,
             "learning_goal": (
@@ -58,7 +56,6 @@ def build_course_start_material_posts(
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
             "course_stage": DriverZoneCourseStage.FIRST_DRIVES,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 12,
             "learning_goal": (
@@ -96,7 +93,6 @@ def build_course_start_material_posts(
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.THEORY,
             "course_stage": DriverZoneCourseStage.BEFORE_COURSE,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 15,
             "learning_goal": (
@@ -132,7 +128,6 @@ def build_course_start_material_posts(
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.THEORY,
             "course_stage": DriverZoneCourseStage.BEFORE_COURSE,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 14,
             "learning_goal": (
@@ -167,7 +162,6 @@ def build_course_start_material_posts(
             "material_type": DriverZoneMaterialType.VIDEO,
             "learning_category": DriverZoneLearningCategory.MANEUVERING_AREA,
             "course_stage": DriverZoneCourseStage.FIRST_DRIVES,
-            "price_type": DriverZoneMaterialPriceType.PAID,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 45,
             "learning_goal": (
@@ -177,8 +171,6 @@ def build_course_start_material_posts(
                 "Przed jazdą przypomnij sobie trzy zasady pracy wzrokiem i omów z instruktorem najczęstsze błędy przy wolnych manewrach."
             ),
             "recommended_after_problem": "Trudności z równowagą, sprzęgłem albo płynną jazdą w wolnych manewrach motocyklowych.",
-            "price_amount": "49.00",
-            "purchase_url": "https://example.com/materialy/podstawy-motocykla/kup",
             "excerpt": (
                 "Materiał dla kandydatów na kategorie motocyklowe: pozycja, wzrok, "
                 "sprzęgło i spokojna praca gazem."

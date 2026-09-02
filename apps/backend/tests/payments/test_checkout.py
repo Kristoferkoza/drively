@@ -1,16 +1,6 @@
 import pytest
 from django.utils import timezone
 
-from apps.driver_zone.choices import (
-    DriverZoneCourseStage,
-    DriverZoneLearningCategory,
-    DriverZoneMaterialDifficultyLevel,
-    DriverZoneMaterialPriceType,
-    DriverZoneMaterialType,
-    DriverZonePostKind,
-    DriverZonePostStatus,
-)
-from apps.driver_zone.models import DriverZonePost
 from apps.payments.choices import (
     PaymentCheckoutConsentType,
     PaymentOrderStatus,
@@ -30,10 +20,12 @@ from apps.payments.models import (
     PaymentTransaction,
 )
 from tests.helpers.api import authenticated_client
+from tests.helpers.schools import create_selling_school
 from tests.payments.helpers import (
-    material_checkout_payload,
+    school_service_checkout_payload,
     subscription_checkout_payload,
 )
+from tests.payments.test_school_service_checkout import create_standalone_driving_service
 
 pytestmark = pytest.mark.django_db
 
@@ -277,93 +269,65 @@ def test_price_checkout_uses_catalog_commission_policy_snapshot(user):
 
 
 def test_specific_commission_policy_overrides_default_for_source(user):
-    product = PaymentProduct.objects.get(code="driver-zone-material-lifetime")
-    post = DriverZonePost.objects.create(
-        kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
-        status=DriverZonePostStatus.PUBLISHED,
-        title="Premium: jazda nocą",
-        excerpt="Materiał o jeździe nocą.",
-        content="Pełna treść premium o jeździe nocą." * 3,
-        material_type=DriverZoneMaterialType.ARTICLE,
-        learning_category=DriverZoneLearningCategory.PRACTICAL_EXAM,
-        course_stage=DriverZoneCourseStage.BEFORE_STATE_EXAM,
-        price_type=DriverZoneMaterialPriceType.PAID,
-        material_difficulty_level=DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
-        estimated_learning_minutes=25,
-        learning_goal="Przygotować jazdę po zmroku.",
-        price_amount=100,
-        price_currency="PLN",
-        is_drively_intermediated=True,
-        published_at=timezone.now(),
-    )
+    product = PaymentProduct.objects.get(code="school-service")
+    school = create_selling_school("OSK Prowizja Specjalna")
+    service = create_standalone_driving_service(school)
     PaymentCommissionPolicy.objects.create(
-        code="night-driving-author-special",
-        name="Specjalna prowizja autora jazdy nocnej",
+        code="night-driving-school-special",
+        name="Specjalna prowizja dla usługi jazdy nocnej",
         product_type=product.product_type,
-        source_type="driver_zone_material",
-        source_id=str(post.uuid),
-        rate="5.00",
+        source_type="school_service",
+        source_id=str(service.uuid),
+        rate="8.00",
         priority=300,
     )
 
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        material_checkout_payload(post.uuid),
+        school_service_checkout_payload(service.uuid, quantity=1),
         format="json",
     )
 
     assert response.status_code == 201
-    assert response.data["commissionPolicyCode"] == "night-driving-author-special"
-    assert response.data["platformCommissionRate"] == 5
-    assert response.data["platformFeeAmount"] == 5
-    assert response.data["providerFeeAmount"] == 1
+    assert response.data["commissionPolicyCode"] == "night-driving-school-special"
+    assert response.data["platformCommissionRate"] == 8
+    assert response.data["platformFeeAmount"] == 16
+    assert response.data["providerFeeAmount"] == 2
     assert response.data["providerFeePolicyCode"] == "demo-provider-fee-default"
-    assert response.data["sellerAmount"] == 95
+    assert response.data["sellerAmount"] == 184
 
 
 def test_specific_provider_fee_policy_overrides_default_for_source(user):
-    product = PaymentProduct.objects.get(code="driver-zone-material-lifetime")
-    post = DriverZonePost.objects.create(
-        kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
-        status=DriverZonePostStatus.PUBLISHED,
-        title="Premium: jazda w deszczu",
-        excerpt="Materiał o jeździe w deszczu.",
-        content="Pełna treść premium o jeździe w deszczu." * 3,
-        material_type=DriverZoneMaterialType.ARTICLE,
-        learning_category=DriverZoneLearningCategory.PRACTICAL_EXAM,
-        course_stage=DriverZoneCourseStage.BEFORE_STATE_EXAM,
-        price_type=DriverZoneMaterialPriceType.PAID,
-        material_difficulty_level=DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
-        estimated_learning_minutes=20,
-        learning_goal="Przygotować jazdę po mokrej nawierzchni.",
-        price_amount=100,
-        price_currency="PLN",
-        is_drively_intermediated=True,
-        published_at=timezone.now(),
-    )
+    product = PaymentProduct.objects.get(code="school-service")
+    school = create_selling_school("OSK Oplata Operatora Specjalna")
+    service = create_standalone_driving_service(school)
     PaymentProviderFeePolicy.objects.create(
         code="rain-driving-provider-fee-special",
         name="Specjalna opłata operatora dla jazdy w deszczu",
         provider="DEMO",
         product_type=product.product_type,
-        source_type="driver_zone_material",
-        source_id=str(post.uuid),
-        rate="2.00",
+        source_type="school_service",
+        source_id=str(service.uuid),
+        rate="3.00",
         priority=300,
     )
 
     response = authenticated_client(user).post(
         "/api/v1/payments/checkout-sessions/",
-        material_checkout_payload(post.uuid),
+        school_service_checkout_payload(service.uuid, quantity=1),
         format="json",
     )
 
     assert response.status_code == 201
     assert response.data["providerFeePolicyCode"] == "rain-driving-provider-fee-special"
-    assert response.data["providerFeePolicySnapshot"]["rate"] == "2.00"
-    assert response.data["providerFeeAmount"] == 2
-    assert response.data["platformFeeAmount"] == 10
-    assert response.data["sellerAmount"] == 90
+    assert response.data["providerFeePolicySnapshot"]["rate"] == "3.00"
+    assert response.data["providerFeeAmount"] == 6
+    # The effective default commission for a freshly created school resolves
+    # to 1.5%, not the standalone SCHOOL_SERVICE_COMMISSION_RATE constant
+    # (matches the existing 1900 * 1.5% = 29 baseline in
+    # test_school_service_checkout_uses_standalone_quantity_discount).
+    assert response.data["platformFeeAmount"] == 3
+    assert response.data["sellerAmount"] == 197
 
 
 def test_checkout_session_creates_order_with_primary_line(user):

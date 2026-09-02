@@ -9,10 +9,7 @@ from .school_services import (
     resolve_school_service_checkout_bundle_details,
     resolve_school_service_checkout_details,
 )
-from .specialized import (
-    create_course_enrollment_checkout,
-    create_driver_zone_material_checkout,
-)
+from .specialized import create_course_enrollment_checkout
 from .types import CheckoutResult
 from .validation import (
     ensure_idempotent_checkout_matches_request,
@@ -26,7 +23,6 @@ __all__ = [
     "create_checkout_session",
     "create_checkout_session_for_price",
     "create_course_enrollment_checkout",
-    "create_driver_zone_material_checkout",
     "create_dynamic_checkout_session",
     "create_school_service_checkout",
     "resolve_school_service_checkout_bundle_details",

@@ -1,11 +1,5 @@
 from rest_framework import serializers
 
-from apps.driver_zone.choices import (
-    DriverZoneMaterialPriceType,
-    DriverZonePostKind,
-    DriverZonePostStatus,
-)
-from apps.driver_zone.models import DriverZonePost
 from apps.schools.models import SchoolCourseOffer
 
 from ..checkouts import (
@@ -14,7 +8,6 @@ from ..checkouts import (
 )
 from ..constants import (
     COURSE_ENROLLMENT_PRODUCT_CODE,
-    DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
     SCHOOL_SERVICE_PRODUCT_CODE,
 )
 from ..exceptions import PaymentCheckoutError
@@ -87,9 +80,8 @@ class PaymentPromotionCodeSchoolServiceItemSerializer(serializers.Serializer):
 
 class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
     default_error_messages = {
-        "missing_source": "Podaj produkt, materiał albo samodzielny kod do sprawdzenia.",
+        "missing_source": "Podaj produkt albo samodzielny kod do sprawdzenia.",
         "invalid_source_type": "Nieobsługiwany typ źródła płatności.",
-        "invalid_material": "Materiał edukacyjny nie jest dostępny do zakupu przez Drively.",
         "invalid_course": "Kurs nie jest dostępny do zakupu przez Drively.",
         "invalid_school_service": "Usługa szkoły nie jest dostępna do zakupu przez Drively.",
         "missing_amount": "Podaj kwotę kursu do sprawdzenia kodu promocyjnego.",
@@ -187,38 +179,9 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                         source_label=details.source_label,
                     ).payload
 
-                if source_type != "driver_zone_material":
-                    raise serializers.ValidationError(
-                        {"sourceType": [self.error_messages["invalid_source_type"]]}
-                    )
-                if source_uuid is None:
-                    raise serializers.ValidationError(
-                        {"sourceUuid": [self.error_messages["missing_source"]]}
-                    )
-                post = DriverZonePost.objects.filter(
-                    uuid=source_uuid,
-                    kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
-                    status=DriverZonePostStatus.PUBLISHED,
-                    price_type__in=(
-                        DriverZoneMaterialPriceType.PAID,
-                        DriverZoneMaterialPriceType.FREEMIUM,
-                    ),
-                    is_drively_intermediated=True,
-                ).first()
-                if not post or not post.price_amount:
-                    raise serializers.ValidationError(
-                        {"sourceUuid": [self.error_messages["invalid_material"]]}
-                    )
-                return preview_promotion_code_for_dynamic_checkout(
-                    user=request.user,
-                    raw_code=raw_code,
-                    product_code=DRIVER_ZONE_MATERIAL_PRODUCT_CODE,
-                    amount=int(post.price_amount),
-                    currency="PLN",
-                    source_type="driver_zone_material",
-                    source_id=str(post.uuid),
-                    source_label=post.title,
-                ).payload
+                raise serializers.ValidationError(
+                    {"sourceType": [self.error_messages["invalid_source_type"]]}
+                )
 
             return preview_standalone_promotion_code(
                 user=request.user,

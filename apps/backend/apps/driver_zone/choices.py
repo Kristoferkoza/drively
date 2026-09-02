@@ -41,12 +41,6 @@ class DriverZoneCourseStage(models.TextChoices):
     AFTER_PASSED_EXAM = "AFTER_PASSED_EXAM", "Po zdanym egzaminie"
 
 
-class DriverZoneMaterialPriceType(models.TextChoices):
-    FREE = "FREE", "Darmowy"
-    PAID = "PAID", "Płatny"
-    FREEMIUM = "FREEMIUM", "Freemium"
-
-
 class DriverZoneMaterialDifficultyLevel(models.TextChoices):
     BASIC = "BASIC", "Podstawowy"
     INTERMEDIATE = "INTERMEDIATE", "Średniozaawansowany"

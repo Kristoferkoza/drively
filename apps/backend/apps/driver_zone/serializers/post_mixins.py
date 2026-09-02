@@ -1,53 +1,9 @@
 from django.utils import timezone
 
-from apps.driver_zone.choices import (
-    DriverZoneMaterialPriceType,
-    DriverZonePostKind,
-    DriverZonePostStatus,
-)
+from apps.driver_zone.choices import DriverZonePostKind, DriverZonePostStatus
 from apps.driver_zone.models import DriverZonePost
-from apps.payments.constants import PREMIUM_ACCESS_ENTITLEMENT
-from apps.payments.entitlements import get_driver_zone_material_entitlement_code
 
 from .common import get_material_duration_range_label
-
-
-class DriverZonePaidContentMixin:
-    def get_requiresPayment(self, post):
-        return (
-            post.kind == DriverZonePostKind.EDUCATIONAL_MATERIAL
-            and post.is_drively_intermediated
-            and post.price_type
-            in (
-                DriverZoneMaterialPriceType.PAID,
-                DriverZoneMaterialPriceType.FREEMIUM,
-            )
-            and bool(post.price_amount)
-        )
-
-    def get_hasAccess(self, post):
-        if not self.get_requiresPayment(post):
-            return True
-
-        entitlement_codes: set[str] = self.context.get("user_entitlement_codes", set())
-        material_code = get_driver_zone_material_entitlement_code(str(post.uuid))
-        if material_code in entitlement_codes:
-            return True
-        if post.is_premium_included and PREMIUM_ACCESS_ENTITLEMENT in entitlement_codes:
-            return True
-        return False
-
-    def get_paymentSourceType(self, post):
-        if not self.get_requiresPayment(post):
-            return ""
-
-        return "driver_zone_material"
-
-    def get_content(self, post):
-        if self.get_requiresPayment(post) and not self.get_hasAccess(post):
-            return post.excerpt
-
-        return post.content
 
 
 class DriverZonePostAuthorMixinBase:
@@ -119,9 +75,6 @@ class DriverZonePostLabelMixinBase:
 
     def get_courseStageLabel(self, post):
         return post.get_course_stage_display() if post.course_stage else ""
-
-    def get_priceTypeLabel(self, post):
-        return post.get_price_type_display() if post.price_type else ""
 
     def get_materialDifficultyLevelLabel(self, post):
         if not post.material_difficulty_level:

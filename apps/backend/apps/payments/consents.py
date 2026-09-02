@@ -110,11 +110,10 @@ def get_checkout_consent_definition(consent_type: str, product_type: str = "") -
 # Art. 15 ust. 3 and art. 21 ust. 2 u.p.k. require an explicit consumer request
 # to start performance before the withdrawal deadline; without it, art. 36 pkt
 # 1 lit. b entitles the consumer to a full refund even after performance has
-# started. The same request applies whether what starts is a digital material,
-# a course enrollment or a school service - none of them can be undone once
-# delivered, so all three need it before checkout can proceed.
+# started. The same request applies whether what starts is a course enrollment
+# or a school service - neither can be undone once delivered, so both need it
+# before checkout can proceed.
 EARLY_PERFORMANCE_REQUEST_PRODUCT_TYPES = (
-    PaymentProductType.DRIVER_ZONE_MATERIAL,
     PaymentProductType.COURSE_ENROLLMENT,
     PaymentProductType.SCHOOL_SERVICE,
 )

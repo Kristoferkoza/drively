@@ -1,15 +1,7 @@
 from rest_framework import serializers
 
-from apps.driver_zone.choices import (
-    DriverZoneMaterialPriceType,
-    DriverZonePostKind,
-    DriverZonePostStatus,
-)
-from apps.driver_zone.models import DriverZonePost
-
 from ..checkouts import (
     create_checkout_session_for_price,
-    create_driver_zone_material_checkout,
     create_school_service_checkout,
 )
 from ..choices import PaymentCheckoutConsentType, PaymentScenario
@@ -211,7 +203,6 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
     sourceType = serializers.ChoiceField(
         choices=(
             ("", "Brak"),
-            ("driver_zone_material", "Materiał w Strefie kierowcy"),
             ("school_service", "Usługa szkoły"),
         ),
         default="",
@@ -258,9 +249,8 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
     )
 
     default_error_messages = {
-        "missing_product": "Wybierz plan, płatny materiał albo usługę szkoły.",
+        "missing_product": "Wybierz plan albo usługę szkoły.",
         "missing_source": "Wybierz źródło zakupu.",
-        "invalid_material": "Materiał nie jest dostępny do zakupu przez Drively.",
     }
 
     def get_client_ip_address(self) -> str:
@@ -279,9 +269,6 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
             return attrs
 
         if source_type == "school_service" and (source_uuid or school_service_items):
-            return attrs
-
-        if source_type == "driver_zone_material" and source_uuid:
             return attrs
 
         raise serializers.ValidationError(self.error_messages["missing_product"])
@@ -320,14 +307,7 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
                     accepted_consents=accepted_consents,
                 )
 
-            return self.create_material_checkout(
-                user=request.user,
-                source_uuid=validated_data.get("sourceUuid"),
-                scenario=scenario,
-                idempotency_key=idempotency_key,
-                promotion_code=promotion_code,
-                accepted_consents=accepted_consents,
-            )
+            raise serializers.ValidationError(self.error_messages["missing_product"])
         except PaymentCheckoutError as exc:
             raise serializers.ValidationError({"nonFieldErrors": [str(exc)]}) from exc
 
@@ -353,48 +333,6 @@ class PaymentCheckoutSessionCreateSerializer(serializers.Serializer):
             service_uuid=source_uuid,
             quantity=quantity,
             service_items=service_items,
-            scenario=scenario,
-            idempotency_key=idempotency_key,
-            promotion_code=promotion_code,
-            accepted_consents=accepted_consents,
-            consent_ip_address=self.get_client_ip_address(),
-            consent_user_agent=self.get_user_agent(),
-            require_consents=True,
-        ).session
-
-    def create_material_checkout(
-        self,
-        *,
-        user,
-        source_uuid,
-        scenario,
-        idempotency_key,
-        accepted_consents,
-        promotion_code="",
-    ):
-        if not source_uuid:
-            raise serializers.ValidationError(
-                {"sourceUuid": [self.error_messages["missing_source"]]}
-            )
-
-        post = DriverZonePost.objects.filter(
-            uuid=source_uuid,
-            kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            status=DriverZonePostStatus.PUBLISHED,
-            price_type__in=(
-                DriverZoneMaterialPriceType.PAID,
-                DriverZoneMaterialPriceType.FREEMIUM,
-            ),
-            is_drively_intermediated=True,
-        ).first()
-        if not post:
-            raise serializers.ValidationError(
-                {"sourceUuid": [self.error_messages["invalid_material"]]}
-            )
-
-        return create_driver_zone_material_checkout(
-            user=user,
-            post=post,
             scenario=scenario,
             idempotency_key=idempotency_key,
             promotion_code=promotion_code,

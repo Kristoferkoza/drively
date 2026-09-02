@@ -4,7 +4,6 @@ from apps.driver_zone.models import DriverZonePost
 from apps.driver_zone.services.editorial_drafts import EDITORIAL_AGENT_AUTHOR_NAME
 
 from ..post_mixins import (
-    DriverZonePaidContentMixin,
     DriverZonePostAuthorMixinBase,
     DriverZonePostLabelMixinBase,
     DriverZonePostTagListMixin,
@@ -13,7 +12,6 @@ from .status_history import DriverZonePostStatusHistorySerializer
 
 
 class DriverZoneModerationSubmissionSerializer(
-    DriverZonePaidContentMixin,
     DriverZonePostAuthorMixinBase,
     DriverZonePostLabelMixinBase,
     DriverZonePostTagListMixin,
@@ -95,8 +93,6 @@ class DriverZoneModerationSubmissionSerializer(
     learningCategoryLabel = serializers.SerializerMethodField()
     courseStage = serializers.CharField(source="course_stage", allow_blank=True)
     courseStageLabel = serializers.SerializerMethodField()
-    priceType = serializers.CharField(source="price_type", allow_blank=True)
-    priceTypeLabel = serializers.SerializerMethodField()
     materialDifficultyLevel = serializers.CharField(
         source="material_difficulty_level",
         allow_blank=True,
@@ -113,21 +109,6 @@ class DriverZoneModerationSubmissionSerializer(
         source="recommended_after_problem",
         allow_blank=True,
     )
-    priceAmount = serializers.DecimalField(
-        source="price_amount",
-        max_digits=8,
-        decimal_places=2,
-        coerce_to_string=False,
-        allow_null=True,
-    )
-    priceCurrency = serializers.CharField(source="price_currency", allow_blank=True)
-    isDrivelyIntermediated = serializers.BooleanField(
-        source="is_drively_intermediated",
-    )
-    isPremiumIncluded = serializers.BooleanField(source="is_premium_included")
-    requiresPayment = serializers.SerializerMethodField()
-    hasAccess = serializers.SerializerMethodField()
-    paymentSourceType = serializers.SerializerMethodField()
     commercialLabel = serializers.CharField(source="commercial_label", allow_blank=True)
     commercialLabelLabel = serializers.SerializerMethodField()
     authorRole = serializers.CharField(source="author_role", allow_blank=True)
@@ -200,8 +181,6 @@ class DriverZoneModerationSubmissionSerializer(
             "learningCategoryLabel",
             "courseStage",
             "courseStageLabel",
-            "priceType",
-            "priceTypeLabel",
             "materialDifficultyLevel",
             "materialDifficultyLevelLabel",
             "estimatedLearningMinutes",
@@ -209,13 +188,6 @@ class DriverZoneModerationSubmissionSerializer(
             "learningGoal",
             "practiceTasks",
             "recommendedAfterProblem",
-            "priceAmount",
-            "priceCurrency",
-            "isDrivelyIntermediated",
-            "isPremiumIncluded",
-            "requiresPayment",
-            "hasAccess",
-            "paymentSourceType",
             "commercialLabel",
             "commercialLabelLabel",
             "authorRole",

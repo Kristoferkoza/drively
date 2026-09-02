@@ -49,7 +49,6 @@ class DriverZonePostListView(APIView):
                 material_type=request.query_params.get("materialType", ""),
                 learning_category=request.query_params.get("learningCategory", ""),
                 course_stage=request.query_params.get("courseStage", ""),
-                price_type=request.query_params.get("priceType", ""),
                 material_difficulty_level=request.query_params.get(
                     "materialDifficultyLevel",
                     "",

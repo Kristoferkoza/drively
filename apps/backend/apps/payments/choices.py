@@ -6,7 +6,6 @@ class PaymentProductType(models.TextChoices):
     SCHOOL_SERVICE = "SCHOOL_SERVICE", "Usługa szkoły"
     THEORY_ACCESS = "THEORY_ACCESS", "Dostęp do teorii"
     PREMIUM_ACCESS = "PREMIUM_ACCESS", "Premium Drively"
-    DRIVER_ZONE_MATERIAL = "DRIVER_ZONE_MATERIAL", "Materiał w Strefie kierowcy"
 
 
 class PaymentAccessMode(models.TextChoices):
@@ -125,7 +124,6 @@ class PaymentSubscriptionStatus(models.TextChoices):
 class PaymentSellerAccountType(models.TextChoices):
     PLATFORM = "PLATFORM", "Drively"
     SCHOOL = "SCHOOL", "Szkoła jazdy"
-    AUTHOR = "AUTHOR", "Autor materiałów"
 
 
 class PaymentSellerAccountStatus(models.TextChoices):

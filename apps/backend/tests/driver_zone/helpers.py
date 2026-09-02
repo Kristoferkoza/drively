@@ -4,7 +4,6 @@ from apps.driver_zone.choices import (
     DriverZoneCourseStage,
     DriverZoneLearningCategory,
     DriverZoneMaterialDifficultyLevel,
-    DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostStatus,
@@ -49,7 +48,6 @@ def create_post(**overrides):
             DriverZoneLearningCategory.PRACTICAL_EXAM,
         )
         defaults.setdefault("course_stage", DriverZoneCourseStage.BEFORE_STATE_EXAM)
-        defaults.setdefault("price_type", DriverZoneMaterialPriceType.FREE)
         defaults.setdefault(
             "material_difficulty_level",
             DriverZoneMaterialDifficultyLevel.BASIC,
@@ -59,7 +57,6 @@ def create_post(**overrides):
             "learning_goal",
             "Kursant wie, jak wykorzystać materiał podczas kolejnej jazdy.",
         )
-        defaults.setdefault("price_currency", "PLN")
 
     post = DriverZonePost.objects.create(**defaults)
     if tags:

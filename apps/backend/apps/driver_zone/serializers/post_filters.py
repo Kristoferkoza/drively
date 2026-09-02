@@ -32,10 +32,6 @@ class DriverZonePostFilterOptionsSerializer(serializers.Serializer):
         source="course_stages",
         many=True,
     )
-    priceTypes = DriverZoneFilterOptionSerializer(
-        source="price_types",
-        many=True,
-    )
     materialDifficultyLevels = DriverZoneFilterOptionSerializer(
         source="material_difficulty_levels",
         many=True,

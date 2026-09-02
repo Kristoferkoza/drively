@@ -1,7 +1,6 @@
 from .choices import PaymentAccessMode, PaymentBillingPeriod, PaymentProductType
 from .constants import (
     COURSE_ENROLLMENT_COMMISSION_RATE,
-    DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
     PLATFORM_COMMISSION_RATE,
     PROVIDER_FEE_RATE,
     SCHOOL_SERVICE_COMMISSION_RATE,
@@ -26,16 +25,6 @@ DEFAULT_COMMISSION_POLICIES = [
         "priority": 100,
         "metadata": {
             "description": "Standardowa prowizja 5% od usług dodatkowych szkoły.",
-        },
-    },
-    {
-        "code": "driver-zone-material-default",
-        "name": "Domyślna prowizja Drively od materiału autora",
-        "product_type": PaymentProductType.DRIVER_ZONE_MATERIAL,
-        "rate": DRIVER_ZONE_MATERIAL_COMMISSION_RATE,
-        "priority": 100,
-        "metadata": {
-            "description": "Standardowa prowizja 10% od materiałów edukacyjnych autorów.",
         },
     },
     {
@@ -140,7 +129,7 @@ DEFAULT_PAYMENT_CATALOG = [
     {
         "code": "drively-premium",
         "name": "Drively Premium",
-        "description": "Pełny dostęp do teorii oraz materiałów premium dostępnych przez Drively.",
+        "description": "Pełny dostęp do teorii.",
         "product_type": PaymentProductType.PREMIUM_ACCESS,
         "access_mode": PaymentAccessMode.SUBSCRIPTION,
         "prices": [
@@ -178,14 +167,6 @@ DEFAULT_PAYMENT_CATALOG = [
         "description": "Jednorazowa płatność za usługę dodatkową oferowaną przez szkołę jazdy.",
         "product_type": PaymentProductType.SCHOOL_SERVICE,
         "access_mode": PaymentAccessMode.ONE_TIME,
-        "prices": [],
-    },
-    {
-        "code": "driver-zone-material-lifetime",
-        "name": "Materiał edukacyjny premium",
-        "description": "Jednorazowy zakup materiału edukacyjnego w Strefie kierowcy.",
-        "product_type": PaymentProductType.DRIVER_ZONE_MATERIAL,
-        "access_mode": PaymentAccessMode.LIFETIME,
         "prices": [],
     },
 ]

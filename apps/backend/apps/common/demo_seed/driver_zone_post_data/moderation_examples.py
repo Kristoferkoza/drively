@@ -4,7 +4,6 @@ from apps.driver_zone.choices import (
     DriverZoneCourseStage,
     DriverZoneLearningCategory,
     DriverZoneMaterialDifficultyLevel,
-    DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostStatus,
@@ -52,7 +51,6 @@ def build_demo_moderation_example_posts(
             "material_type": DriverZoneMaterialType.EXAM_ROUTE,
             "learning_category": DriverZoneLearningCategory.ROUNDABOUTS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.ADVANCED,
             "estimated_learning_minutes": 60,
             "learning_goal": (
@@ -97,7 +95,6 @@ def build_demo_moderation_example_posts(
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.ROUNDABOUTS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 35,
             "learning_goal": (

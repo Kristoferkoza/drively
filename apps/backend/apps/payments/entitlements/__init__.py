@@ -1,4 +1,3 @@
-from .codes import get_driver_zone_material_entitlement_code
 from .grants import create_entitlement, get_extended_expiry, grant_entitlements_for_session
 from .manual import grant_manual_entitlement
 from .queries import (
@@ -13,7 +12,6 @@ __all__ = [
     "active_entitlement_filter",
     "create_entitlement",
     "get_active_entitlement_codes",
-    "get_driver_zone_material_entitlement_code",
     "get_extended_expiry",
     "get_theory_access_status",
     "get_theory_free_exam_attempts_remaining",

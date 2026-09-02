@@ -12,7 +12,6 @@ from apps.driver_zone.choices import (
     DriverZoneLegalUpdateScope,
     DriverZoneMaterialDifficultyLevel,
     DriverZoneMaterialDurationRange,
-    DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostSort,
@@ -54,7 +53,6 @@ def filter_driver_zone_posts(
             | Q(material_type__icontains=search)
             | Q(learning_category__icontains=search)
             | Q(course_stage__icontains=search)
-            | Q(price_type__icontains=search)
             | Q(material_difficulty_level__icontains=search)
             | Q(learning_goal__icontains=search)
             | Q(practice_tasks__icontains=search)
@@ -98,9 +96,6 @@ def filter_driver_zone_posts(
 
     if filters.course_stage in DriverZoneCourseStage.values:
         queryset = queryset.filter(course_stage=filters.course_stage)
-
-    if filters.price_type in DriverZoneMaterialPriceType.values:
-        queryset = queryset.filter(price_type=filters.price_type)
 
     if filters.material_difficulty_level in DriverZoneMaterialDifficultyLevel.values:
         queryset = queryset.filter(material_difficulty_level=filters.material_difficulty_level)

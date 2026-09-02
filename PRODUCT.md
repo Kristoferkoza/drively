@@ -188,6 +188,14 @@ drogą publikacji aktualności prawnych ze szkiców automatu. Zakres finalnej
 Strefy Kierowcy opisuje
 [`docs/superpowers/specs/2026-08-10-strefa-kierowcy-design.md`](docs/superpowers/specs/2026-08-10-strefa-kierowcy-design.md).
 
+**Korekta 2026-09-02 (QA-FIN-005, decyzja właściciela 2026-08-26).** Ścieżka
+płatności za materiały edukacyjne w Strefie Kierowcy została usunięta z kodu,
+nie odłożona: stawka prowizji 10% nie miała drugiego miejsca w żadnym
+kanonicznym dokumencie i nie była chroniona żadnym strażnikiem. Materiał,
+autor, moderacja i kategorie zostają - znika wyłącznie atrybut ceny/płatności.
+Posty, które w seedzie miały status PAID/FREEMIUM, zostają opublikowane jako
+darmowe, nie znikają.
+
 **Non-goal (2026-08-01):** Drively nie jest i nie będzie sprzedawane jako
 instalacja u klienta. Model prowizyjny i marketplace nie mają sensu w wariancie
 on-premise, więc nie jest to kwestia kosztu, tylko sprzeczność z tezą produktu.

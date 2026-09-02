@@ -46,10 +46,10 @@ def test_staff_can_create_product_and_price():
     product_response = client.post(
         "/api/v1/payments/admin/products/",
         {
-            "code": "DRIVER-ZONE-BUNDLE-DEMO",
-            "name": "Pakiet materiałów Strefy kierowcy",
-            "description": "Produkt testowy pod przyszłe pakiety materiałów.",
-            "productType": PaymentProductType.DRIVER_ZONE_MATERIAL,
+            "code": "SCHOOL-SERVICE-BUNDLE-DEMO",
+            "name": "Pakiet usług dodatkowych szkoły",
+            "description": "Produkt testowy pod przyszłe pakiety usług.",
+            "productType": PaymentProductType.SCHOOL_SERVICE,
             "accessMode": PaymentAccessMode.ONE_TIME,
             "metadata": {"demo": True},
         },
@@ -57,15 +57,15 @@ def test_staff_can_create_product_and_price():
     )
 
     assert product_response.status_code == 201, product_response.data
-    assert product_response.data["code"] == "driver-zone-bundle-demo"
-    assert product_response.data["productType"] == PaymentProductType.DRIVER_ZONE_MATERIAL
+    assert product_response.data["code"] == "school-service-bundle-demo"
+    assert product_response.data["productType"] == PaymentProductType.SCHOOL_SERVICE
     assert product_response.data["priceCount"] == 0
 
     price_response = client.post(
         "/api/v1/payments/admin/prices/",
         {
             "productCode": product_response.data["code"],
-            "code": "DRIVER-ZONE-BUNDLE-DEMO-30D",
+            "code": "SCHOOL-SERVICE-BUNDLE-DEMO-30D",
             "label": "Pakiet na 30 dni",
             "amount": 4900,
             "billingPeriod": PaymentBillingPeriod.ONE_TIME,
@@ -77,7 +77,7 @@ def test_staff_can_create_product_and_price():
     )
 
     assert price_response.status_code == 201, price_response.data
-    assert price_response.data["code"] == "driver-zone-bundle-demo-30d"
+    assert price_response.data["code"] == "school-service-bundle-demo-30d"
     assert price_response.data["productCode"] == product_response.data["code"]
     assert price_response.data["amount"] == 4900
 
@@ -97,9 +97,9 @@ def test_staff_can_manage_commission_and_provider_fee_policies():
     commission_response = client.post(
         "/api/v1/payments/admin/commission-policies/",
         {
-            "code": "DRIVER-ZONE-BUNDLE-COMMISSION",
-            "name": "Prowizja dla pakietów materiałów",
-            "productType": PaymentProductType.DRIVER_ZONE_MATERIAL,
+            "code": "SCHOOL-SERVICE-BUNDLE-COMMISSION",
+            "name": "Prowizja dla pakietów usług",
+            "productType": PaymentProductType.SCHOOL_SERVICE,
             "rate": "5.00",
             "fixedFeeAmount": 100,
             "priority": 250,
@@ -108,8 +108,8 @@ def test_staff_can_manage_commission_and_provider_fee_policies():
     )
 
     assert commission_response.status_code == 201, commission_response.data
-    assert commission_response.data["code"] == "driver-zone-bundle-commission"
-    assert commission_response.data["productType"] == PaymentProductType.DRIVER_ZONE_MATERIAL
+    assert commission_response.data["code"] == "school-service-bundle-commission"
+    assert commission_response.data["productType"] == PaymentProductType.SCHOOL_SERVICE
     assert commission_response.data["fixedFeeAmount"] == 100
 
     commission_uuid = commission_response.data["uuid"]
@@ -126,10 +126,10 @@ def test_staff_can_manage_commission_and_provider_fee_policies():
     provider_fee_response = client.post(
         "/api/v1/payments/admin/provider-fee-policies/",
         {
-            "code": "DEMO-DRIVER-ZONE-BUNDLE-FEE",
-            "name": "Opłata PSP dla pakietów materiałów",
+            "code": "DEMO-SCHOOL-SERVICE-BUNDLE-FEE",
+            "name": "Opłata PSP dla pakietów usług",
             "provider": PaymentProvider.DEMO,
-            "productType": PaymentProductType.DRIVER_ZONE_MATERIAL,
+            "productType": PaymentProductType.SCHOOL_SERVICE,
             "rate": "1.20",
             "fixedFeeAmount": 30,
             "priority": 300,
@@ -140,7 +140,7 @@ def test_staff_can_manage_commission_and_provider_fee_policies():
     assert provider_fee_response.status_code == 201, provider_fee_response.data
     assert provider_fee_response.data["provider"] == PaymentProvider.DEMO
     assert Decimal(str(provider_fee_response.data["rate"])) == Decimal("1.20")
-    assert PaymentProviderFeePolicy.objects.filter(code="demo-driver-zone-bundle-fee").exists()
+    assert PaymentProviderFeePolicy.objects.filter(code="demo-school-service-bundle-fee").exists()
 
 
 def test_staff_can_manage_seller_accounts_and_provider_payout_snapshots():
@@ -149,12 +149,12 @@ def test_staff_can_manage_seller_accounts_and_provider_payout_snapshots():
     seller_response = client.post(
         "/api/v1/payments/admin/seller-accounts/",
         {
-            "accountType": PaymentSellerAccountType.AUTHOR,
-            "sourceType": "driver_zone_author",
-            "sourceId": "author-demo-1",
-            "displayName": "Autor Demo",
+            "accountType": PaymentSellerAccountType.SCHOOL,
+            "sourceType": "school",
+            "sourceId": "school-demo-1",
+            "displayName": "Szkoła Demo",
             "provider": PaymentProvider.DEMO,
-            "providerAccountId": "acct_demo_author_1",
+            "providerAccountId": "acct_demo_school_1",
             "settlementModel": PaymentSettlementModel.PROVIDER_SPLIT,
             "payoutsManagedByProvider": True,
         },
@@ -162,7 +162,7 @@ def test_staff_can_manage_seller_accounts_and_provider_payout_snapshots():
     )
 
     assert seller_response.status_code == 201, seller_response.data
-    assert seller_response.data["sourceType"] == "driver_zone_author"
+    assert seller_response.data["sourceType"] == "school"
     assert seller_response.data["payoutCount"] == 0
 
     seller_uuid = seller_response.data["uuid"]
@@ -178,7 +178,7 @@ def test_staff_can_manage_seller_accounts_and_provider_payout_snapshots():
             "providerFeeAmount": 300,
             "sellerAmount": 10500,
             "payoutAmount": 10500,
-            "payoutReference": "po_demo_author_1",
+            "payoutReference": "po_demo_school_1",
             "notes": "Snapshot rozliczenia z operatora.",
         },
         format="json",
@@ -201,7 +201,7 @@ def test_staff_can_manage_seller_accounts_and_provider_payout_snapshots():
 
     seller_list_response = client.get(
         "/api/v1/payments/admin/seller-accounts/",
-        {"sourceType": "driver_zone_author", "sourceId": "author-demo"},
+        {"sourceType": "school", "sourceId": "school-demo"},
     )
 
     assert seller_list_response.status_code == 200

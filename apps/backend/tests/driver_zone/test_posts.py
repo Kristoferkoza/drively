@@ -7,7 +7,6 @@ from apps.driver_zone.choices import (
     DriverZoneContentFreshnessStatus,
     DriverZoneCourseStage,
     DriverZoneLearningCategory,
-    DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostStatus,
@@ -38,8 +37,6 @@ def test_user_can_read_published_driver_zone_post_detail():
     assert response.data["materialTypeLabel"] == "Artykuł"
     assert response.data["learningCategory"] == DriverZoneLearningCategory.PRACTICAL_EXAM
     assert response.data["courseStage"] == DriverZoneCourseStage.BEFORE_STATE_EXAM
-    assert response.data["priceType"] == DriverZoneMaterialPriceType.FREE
-    assert response.data["priceCurrency"] == "PLN"
     assert response.data["authorPublishedMaterialsCount"] == 1
     assert response.data["contentFreshnessStatus"] == DriverZoneContentFreshnessStatus.CURRENT
     assert response.data["contentFreshnessStatusLabel"] == "Aktualne"

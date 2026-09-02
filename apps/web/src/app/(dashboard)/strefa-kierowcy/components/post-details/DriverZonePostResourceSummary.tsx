@@ -11,27 +11,19 @@ interface DriverZonePostResourceSummaryProps {
 export const DriverZonePostResourceSummary = ({
     post,
 }: DriverZonePostResourceSummaryProps) => {
-    if (!post.sourceLabel && !post.isDrivelyIntermediated) return null;
+    if (!post.sourceLabel) return null;
 
     return (
         <div className="space-y-3">
-            {post.sourceLabel && (
-                <IconText
-                    icon={LinkIcon}
-                    align="start"
-                    size="sm"
-                    className="text-muted-foreground leading-relaxed"
-                    childrenAsText
-                >
-                    Źródło: {post.sourceLabel}
-                </IconText>
-            )}
-
-            {post.isDrivelyIntermediated && (
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                    Kontakt możesz obsłużyć bezpośrednio przez Drively.
-                </p>
-            )}
+            <IconText
+                icon={LinkIcon}
+                align="start"
+                size="sm"
+                className="text-muted-foreground leading-relaxed"
+                childrenAsText
+            >
+                Źródło: {post.sourceLabel}
+            </IconText>
         </div>
     );
 };

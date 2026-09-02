@@ -7,7 +7,6 @@ from apps.driver_zone.choices import (
     DriverZoneCourseStage,
     DriverZoneLearningCategory,
     DriverZoneMaterialDifficultyLevel,
-    DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
 )
@@ -25,7 +24,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.VIDEO,
             "learning_category": DriverZoneLearningCategory.PARKING,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREEMIUM,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 35,
             "learning_goal": (
@@ -35,11 +33,7 @@ def build_exam_preparation_material_posts(
                 "Na placu lub spokojnej ulicy przećwicz trzy powtórzenia z nazwaniem punktów obserwacyjnych przed każdym ruchem kierownicą."
             ),
             "recommended_after_problem": "Nieudane parkowanie równoległe, za późne skręcanie albo brak kontroli toru jazdy.",
-            "price_amount": "29.00",
-            "purchase_url": "https://example.com/materialy/parkowanie-rownolegle/premium",
             "commercial_label": DriverZoneCommercialLabel.PARTNER_MATERIAL,
-            "is_drively_intermediated": True,
-            "is_premium_included": True,
             "author_school_name": "OSK Demo Partner",
             "author_verification_status": DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER,
             "excerpt": (
@@ -68,7 +62,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.ROUNDABOUTS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 28,
             "learning_goal": (
@@ -103,7 +96,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.EXERCISES,
             "learning_category": DriverZoneLearningCategory.EXAM_STRESS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 16,
             "learning_goal": (
@@ -137,7 +129,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.THEORY_EXAM,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 12,
             "learning_goal": (
@@ -173,7 +164,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.PRACTICAL_EXAM,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 14,
             "learning_goal": (
@@ -208,7 +198,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.PRACTICAL_EXAM,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 26,
             "learning_goal": (
@@ -243,7 +232,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.EXAM_STRESS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 18,
             "learning_goal": (
@@ -278,7 +266,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.PRACTICAL_EXAM,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 18,
             "learning_goal": (
@@ -313,7 +300,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.EXERCISES,
             "learning_category": DriverZoneLearningCategory.EXAM_STRESS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 12,
             "learning_goal": (
@@ -349,7 +335,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.THEORY_EXAM,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 20,
             "learning_goal": (
@@ -385,7 +370,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.ONLINE_COURSE,
             "learning_category": DriverZoneLearningCategory.THEORY_EXAM,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.PAID,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 120,
             "learning_goal": (
@@ -395,11 +379,7 @@ def build_exam_preparation_material_posts(
                 "Po każdym teście próbnym zapisz trzy najczęstsze błędy i wróć do nich w planie nauki teorii."
             ),
             "recommended_after_problem": "Powtarzające się błędy w testach próbnych albo niska pewność przed egzaminem teoretycznym.",
-            "price_amount": "79.00",
-            "purchase_url": "https://example.com/materialy/pakiet-teoria-kat-b/kup",
             "commercial_label": DriverZoneCommercialLabel.PROMOTED,
-            "is_drively_intermediated": True,
-            "is_premium_included": True,
             "author_school_name": "OSK Demo Partner",
             "author_verification_status": DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER,
             "excerpt": (
@@ -427,7 +407,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.EBOOK,
             "learning_category": DriverZoneLearningCategory.PARKING,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.PAID,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 55,
             "learning_goal": (
@@ -437,8 +416,6 @@ def build_exam_preparation_material_posts(
                 "Wybierz dwa manewry z e-booka i poproś instruktora o ocenę pozycji auta przed rozpoczęciem skrętu."
             ),
             "recommended_after_problem": "Problemy z parkowaniem, korektami i stresem na placu lub w ruchu miejskim.",
-            "price_amount": "39.00",
-            "purchase_url": "https://example.com/materialy/ebook-parkowanie/kup",
             "commercial_label": DriverZoneCommercialLabel.EXTERNAL_OFFER,
             "author_role": "Instruktor kat. B",
             "author_city": "Warszawa",
@@ -467,7 +444,6 @@ def build_exam_preparation_material_posts(
             "material_type": DriverZoneMaterialType.EXERCISES,
             "learning_category": DriverZoneLearningCategory.EXAM_STRESS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREEMIUM,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 40,
             "learning_goal": (
@@ -477,11 +453,7 @@ def build_exam_preparation_material_posts(
                 "Przed jazdą kontrolną wypisz trzy sytuacje, które najbardziej Cię stresują, i omów je z instruktorem."
             ),
             "recommended_after_problem": "Silny stres, chaos w dniu egzaminu albo brak planu ostatniej jazdy kontrolnej.",
-            "price_amount": "19.00",
-            "purchase_url": "https://example.com/materialy/stres-egzaminacyjny/freemium",
             "commercial_label": DriverZoneCommercialLabel.PARTNER_MATERIAL,
-            "is_drively_intermediated": True,
-            "is_premium_included": True,
             "author_school_name": "OSK Demo Partner",
             "author_verification_status": DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER,
             "excerpt": (

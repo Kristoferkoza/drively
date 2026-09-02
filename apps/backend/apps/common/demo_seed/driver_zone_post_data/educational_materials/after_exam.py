@@ -4,7 +4,6 @@ from apps.driver_zone.choices import (
     DriverZoneCourseStage,
     DriverZoneLearningCategory,
     DriverZoneMaterialDifficultyLevel,
-    DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
 )
@@ -23,7 +22,6 @@ def build_after_exam_material_posts(
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 24,
             "learning_goal": (
@@ -58,7 +56,6 @@ def build_after_exam_material_posts(
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.THEORY,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 32,
             "learning_goal": (
@@ -93,7 +90,6 @@ def build_after_exam_material_posts(
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 20,
             "learning_goal": (
@@ -129,7 +125,6 @@ def build_after_exam_material_posts(
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 16,
             "learning_goal": (
@@ -164,7 +159,6 @@ def build_after_exam_material_posts(
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.THEORY,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 25,
             "learning_goal": (
@@ -199,7 +193,6 @@ def build_after_exam_material_posts(
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 20,
             "learning_goal": (
@@ -233,7 +226,6 @@ def build_after_exam_material_posts(
             "material_type": DriverZoneMaterialType.EXERCISES,
             "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 22,
             "learning_goal": (
@@ -268,7 +260,6 @@ def build_after_exam_material_posts(
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.THEORY,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
-            "price_type": DriverZoneMaterialPriceType.FREE,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 18,
             "learning_goal": (

@@ -14,8 +14,6 @@ from apps.payments.events import record_provider_event
 from apps.payments.models import PaymentCheckoutSession, PaymentEntitlement, PaymentSubscription
 from apps.payments.subscriptions import create_subscription_for_session
 
-from .codes import get_driver_zone_material_entitlement_code
-
 
 def ensure_related_school_service_orders(session: PaymentCheckoutSession) -> None:
     if session.product.product_type not in (
@@ -150,15 +148,6 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
                     now=now,
                     duration_days=duration_days,
                 ),
-            )
-        )
-    elif product.product_type == PaymentProductType.DRIVER_ZONE_MATERIAL:
-        entitlements.append(
-            create_entitlement(
-                session=session,
-                code=get_driver_zone_material_entitlement_code(session.source_id),
-                label=session.source_label or "Materiał edukacyjny premium",
-                expires_at=None,
             )
         )
     elif product.product_type == PaymentProductType.COURSE_ENROLLMENT and session.source_id:

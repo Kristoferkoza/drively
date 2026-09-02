@@ -56,7 +56,6 @@ export const driverZoneContentFieldsSchema = z.object({
     learningGoal: z.string(),
     practiceTasks: z.string(),
     recommendedAfterProblem: z.string(),
-    isDrivelyIntermediated: z.boolean(),
     commercialLabel: z.string(),
     commercialLabelLabel: z.string(),
     authorRole: z.string(),

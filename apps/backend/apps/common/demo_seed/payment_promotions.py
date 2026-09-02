@@ -62,35 +62,6 @@ def create_demo_promotion_codes(*, now):
         },
     )
     PaymentPromotionCode.objects.update_or_create(
-        code="MATERIAL100",
-        defaults={
-            "name": "Darmowy materiał edukacyjny",
-            "description": "Kod demonstracyjny obniżający zakup materiału do 0 PLN.",
-            "discount_type": PaymentPromotionDiscountType.PERCENTAGE,
-            "discount_percent": Decimal("100.00"),
-            "discount_amount": 0,
-            "currency": "PLN",
-            "minimum_amount": 0,
-            "requires_purchase": True,
-            "applies_to_product_type": PaymentProductType.DRIVER_ZONE_MATERIAL,
-            "applies_to_product": None,
-            "applies_to_price": None,
-            "source_type": "",
-            "source_id": "",
-            "bonus_product": None,
-            "bonus_entitlement_code": "",
-            "bonus_entitlement_label": "",
-            "bonus_duration_days": None,
-            "max_redemptions": 200,
-            "max_redemptions_per_user": 1,
-            "redeemed_count": 0,
-            "starts_at": now - timedelta(days=1),
-            "ends_at": now + timedelta(days=30),
-            "is_active": True,
-            "metadata": {"demoSeed": True, "campaign": "material-free-demo"},
-        },
-    )
-    PaymentPromotionCode.objects.update_or_create(
         code="PREMIUM3",
         defaults={
             "name": "3 dni Premium za darmo",

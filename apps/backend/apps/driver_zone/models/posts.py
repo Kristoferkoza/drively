@@ -13,7 +13,6 @@ from ..choices import (
     DriverZoneLegalImpactLevel,
     DriverZoneLegalUpdateScope,
     DriverZoneMaterialDifficultyLevel,
-    DriverZoneMaterialPriceType,
     DriverZoneMaterialType,
     DriverZonePostKind,
     DriverZonePostStatus,
@@ -95,11 +94,6 @@ class DriverZonePost(models.Model):
         choices=DriverZoneCourseStage.choices,
         blank=True,
     )
-    price_type = models.CharField(
-        max_length=20,
-        choices=DriverZoneMaterialPriceType.choices,
-        blank=True,
-    )
     material_difficulty_level = models.CharField(
         max_length=32,
         choices=DriverZoneMaterialDifficultyLevel.choices,
@@ -112,15 +106,6 @@ class DriverZonePost(models.Model):
     learning_goal = models.CharField(max_length=300, blank=True)
     practice_tasks = models.TextField(blank=True)
     recommended_after_problem = models.CharField(max_length=250, blank=True)
-    price_amount = models.DecimalField(
-        max_digits=8,
-        decimal_places=2,
-        null=True,
-        blank=True,
-    )
-    price_currency = models.CharField(max_length=3, blank=True)
-    is_drively_intermediated = models.BooleanField(default=False)
-    is_premium_included = models.BooleanField(default=False)
     commercial_label = models.CharField(
         max_length=32,
         choices=DriverZoneCommercialLabel.choices,
@@ -195,10 +180,6 @@ class DriverZonePost(models.Model):
             models.Index(
                 fields=("status", "kind", "course_stage"),
                 name="dz_post_course_stage_idx",
-            ),
-            models.Index(
-                fields=("status", "kind", "price_type"),
-                name="dz_post_price_type_idx",
             ),
             models.Index(
                 fields=("status", "kind", "material_difficulty_level"),
