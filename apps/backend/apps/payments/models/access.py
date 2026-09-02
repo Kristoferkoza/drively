@@ -75,12 +75,6 @@ class PaymentEntitlement(models.Model):
             models.Index(fields=("expires_at",)),
         ]
 
-    @property
-    def is_active_now(self) -> bool:
-        return self.status == PaymentEntitlementStatus.ACTIVE and (
-            self.expires_at is None or self.expires_at > timezone.now()
-        )
-
     def __str__(self) -> str:
         return f"{self.user_id}: {self.code}"
 
@@ -128,12 +122,6 @@ class PaymentSubscription(models.Model):
             models.Index(fields=("product", "status")),
             models.Index(fields=("cancel_at_period_end", "current_period_end")),
         ]
-
-    @property
-    def is_active_now(self) -> bool:
-        return self.status == PaymentSubscriptionStatus.ACTIVE and (
-            self.current_period_end > timezone.now()
-        )
 
     def __str__(self) -> str:
         return f"{self.user_id}: {self.product.code} - {self.status}"
