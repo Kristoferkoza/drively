@@ -74,23 +74,8 @@ imports from `serializers/`.
   not add generator or provenance comments to migration files; record any
   needed context in feature docs instead.
 - School work-panel permissions are centralized in
-  `apps/schools/permissions.py`. Use the helpers rather than reading
-  `membership.permissions` directly, and import presets from the same
-  module (not a separate constants file):
-
-```py
-has_school_permission(membership, "canManageExams")
-has_any_school_permission(membership, ["canViewStudents", "canManageStudents"])
-# presets: MANAGER_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS
-```
-
-Enforcement (raising `PermissionDenied`) lives one layer up, in
-`apps/schools/capabilities.py`, and works on capabilities rather than raw
-permission keys:
-
-```py
-require_any_capability(membership, ["students:view"], "Brak uprawnień")
-```
+  `apps/schools/permissions.py`; see `docs/development/permissions.md` for
+  the helper pattern and the enforcement layer in `apps/schools/capabilities.py`.
 
 ### Scheduled work
 

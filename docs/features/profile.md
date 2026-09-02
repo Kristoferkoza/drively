@@ -103,7 +103,7 @@ Ekran **Twoje konto** pokazuje, kim jesteś, i prowadzi dalej:
 - **Dane**, imię, nazwisko, telefon i data urodzenia. Datę wpisuje się jako
   `DD.MM.RRRR` na klawiaturze numerycznej; adres e-mail jest tylko do odczytu,
   tak samo jak w panelu.
-- **Powiadomienia**, kanały (telefon, e-mail, SMS) i tematy. Przełącznik
+- **Powiadomienia**, kanał (e-mail) i tematy. Przełącznik
   reaguje od razu, a jeśli zapis się nie powiedzie, wraca do poprzedniego stanu
   i mówi dlaczego.
 - **Bezpieczeństwo**, zmiana hasła i historia ostatnich logowań, z oznaczeniem

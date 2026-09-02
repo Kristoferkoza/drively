@@ -36,7 +36,7 @@ Czesc powiadomien zalezy od Twoich wlasnych ustawien:
 - **Zapisane aktualnosci prawne** - powiadomienia o zmianach przychodza z tematow, ktore obserwujesz.
 - **Prywatne przypomnienia** - sam ustawiasz, o czym i kiedy chcesz dostac przypomnienie.
 
-Sposob dostarczania (e-mail, push, SMS) i ogolne rodzaje powiadomien wlaczasz
+Sposob dostarczania (e-mail) i ogolne rodzaje powiadomien wlaczasz
 w **Profil > Preferencje**.
 
 ## Dostarczanie powiadomien e-mail
