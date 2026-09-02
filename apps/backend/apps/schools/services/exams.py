@@ -1,5 +1,3 @@
-from django.utils import timezone
-
 from apps.users.models import (
     UserNotificationPriority,
     UserNotificationStatus,
@@ -8,6 +6,7 @@ from apps.users.models import (
 from apps.users.services.notifications import create_user_notification
 
 from ..models import CourseExamStatus, CourseExamType
+from ..presenters.exams import format_scheduled_at
 
 
 def _exam_reminders_enabled(user) -> bool:
@@ -17,12 +16,6 @@ def _exam_reminders_enabled(user) -> bool:
     """
     preferences = getattr(user, "notification_preferences", None)
     return preferences is None or preferences.exam_reminders
-
-
-def _format_scheduled_at(exam) -> str | None:
-    if exam.scheduled_at is None:
-        return None
-    return timezone.localtime(exam.scheduled_at).strftime("%d.%m.%Y %H:%M")
 
 
 def create_exam_notification(exam, *, created):
@@ -39,7 +32,7 @@ def create_exam_notification(exam, *, created):
     if not _exam_reminders_enabled(user):
         return
     label = f"{exam.get_kind_display().lower()} {exam.get_type_display().lower()}"
-    scheduled_at = _format_scheduled_at(exam)
+    scheduled_at = format_scheduled_at(exam)
     if exam.status == CourseExamStatus.SCHEDULED:
         if scheduled_at is None:
             message = f"Dodano planowany {label}."

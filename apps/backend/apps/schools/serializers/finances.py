@@ -74,10 +74,6 @@ class SchoolFinancePayoutSerializer(serializers.Serializer):
     notes = serializers.CharField(allow_blank=True)
 
 
-class SchoolFinanceLastPayoutSerializer(SchoolFinancePayoutSerializer):
-    pass
-
-
 class SchoolFinanceSettlementSerializer(serializers.Serializer):
     sellerAccountUuid = serializers.UUIDField(allow_null=True)
     sellerName = serializers.CharField(allow_blank=True)
@@ -96,7 +92,7 @@ class SchoolFinanceSettlementSerializer(serializers.Serializer):
     providerPaidAmount = serializers.IntegerField(min_value=0)
     providerScheduledAmount = serializers.IntegerField(min_value=0)
     providerPendingAmount = serializers.IntegerField(min_value=0)
-    lastProviderPayout = SchoolFinanceLastPayoutSerializer(allow_null=True)
+    lastProviderPayout = SchoolFinancePayoutSerializer(allow_null=True)
 
 
 class SchoolFinanceOverviewSerializer(serializers.Serializer):

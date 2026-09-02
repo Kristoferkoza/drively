@@ -3,7 +3,7 @@ from django.utils import timezone
 from ..models import CourseExamStatus, CourseExamType
 
 
-def _format_scheduled_at(exam) -> str | None:
+def format_scheduled_at(exam) -> str | None:
     if exam.scheduled_at is None:
         return None
     return timezone.localtime(exam.scheduled_at).strftime("%d.%m.%Y %H:%M")
@@ -11,7 +11,7 @@ def _format_scheduled_at(exam) -> str | None:
 
 def _describe_current_exam_state(exam) -> str:
     if exam.status == CourseExamStatus.SCHEDULED:
-        scheduled_at = _format_scheduled_at(exam)
+        scheduled_at = format_scheduled_at(exam)
         if scheduled_at is None:
             return "Egzamin jest teraz zaplanowany, bez ustalonej godziny."
         return f"Egzamin jest teraz zaplanowany na {scheduled_at}."

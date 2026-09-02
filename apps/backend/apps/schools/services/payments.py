@@ -460,15 +460,7 @@ def build_school_finance_settlement_payload(school):
 
 
 def finance_csv_status_label(status_value):
-    if status_value == CoursePaymentStatus.SUCCEEDED:
-        return "Opłacona"
-    if status_value == CoursePaymentStatus.FAILED:
-        return "Odrzucona"
-    if status_value == CoursePaymentStatus.PARTIALLY_REFUNDED:
-        return "Częściowo zwrócona"
-    if status_value == CoursePaymentStatus.REFUNDED:
-        return "Zwrócona"
-    return "Brak płatności"
+    return dict(CoursePaymentStatus.choices).get(status_value, "Brak płatności")
 
 
 def build_school_finance_csv_response(membership, request):

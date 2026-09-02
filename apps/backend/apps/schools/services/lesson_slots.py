@@ -163,18 +163,7 @@ def _build_slot_payload_with_vehicle(
 def _get_scheduled_vehicle_lessons(school, vehicle, date_from, date_to):
     if vehicle is None:
         return []
-
-    period_start, _ = get_local_day_bounds(date_from)
-    _, period_end = get_local_day_bounds(date_to)
-    return list(
-        DrivingLesson.objects.filter(
-            school=school,
-            vehicle=vehicle,
-            status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
-            starts_at__lt=period_end,
-            ends_at__gt=period_start,
-        ).order_by("starts_at", "id")
-    )
+    return _get_scheduled_lessons_for_vehicles(school, [vehicle], date_from, date_to)
 
 
 def _lesson_ranges_for_date(lessons, date_value):

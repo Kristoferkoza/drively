@@ -11,10 +11,12 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..permissions import has_school_permission
-from ..presenters.users import get_user_display_name
 from ..selectors.staff_counts import with_active_students_count
 from .course_closure import assert_enrollment_open
-from .instructor_notifications import notify_about_course_instructor_assignment
+from .instructor_notifications import (
+    get_instructor_display_name,
+    notify_about_course_instructor_assignment,
+)
 
 
 def get_assignable_instructors(school, category: str | None = None):
@@ -60,12 +62,6 @@ def get_assignable_instructor_or_error(school, instructor_uuid, category: str):
             {"instructorUuid": "Instruktor nie prowadzi lekcji dla kategorii kursu."}
         )
     return instructor
-
-
-def get_instructor_display_name(instructor):
-    if instructor is None:
-        return ""
-    return get_user_display_name(instructor.user)
 
 
 def get_instructor_phone(instructor):

@@ -174,16 +174,12 @@ class DriverZonePostAdmin(admin.ModelAdmin):
     filter_horizontal = ("tags",)
 
 
-class DriverZoneSavedPostAdmin(admin.ModelAdmin):
+@admin.register(DriverZoneSavedEducationalMaterial)
+class DriverZoneSavedEducationalMaterialAdmin(admin.ModelAdmin):
     list_display = ("user", "post", "created_at")
     list_filter = ("created_at",)
     search_fields = ("user__email", "post__title", "post__organization_name")
     readonly_fields = ("created_at",)
-
-
-@admin.register(DriverZoneSavedEducationalMaterial)
-class DriverZoneSavedEducationalMaterialAdmin(DriverZoneSavedPostAdmin):
-    pass
 
 
 @admin.register(DriverZoneCompletedEducationalMaterial)
