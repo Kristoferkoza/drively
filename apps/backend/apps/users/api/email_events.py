@@ -1,6 +1,6 @@
 """The address configured in the Resend dashboard's webhook settings (QA-MAIL-011).
 
-Answers `200` for anything it could attribute to a known signature, even an
+Answers `204` for anything it could attribute to a known signature, even an
 event it goes on to ignore, and `403` only for a signature that does not
 check out - the same one-answer-for-every-rejection-reason shape as the
 payment webhooks (`apps/payments/views/webhooks.py`), so a probe cannot learn
@@ -24,7 +24,7 @@ from apps.users.services.email_suppression import record_email_provider_event
 logger = logging.getLogger("drively.events")
 
 
-@extend_schema(request=ResendWebhookEventSerializer, responses={200: None})
+@extend_schema(request=ResendWebhookEventSerializer, responses={204: None})
 class ResendEmailWebhookView(APIView):
     permission_classes = (AllowAny,)
     # The default anonymous throttle (100/day) is sized for a human hitting
@@ -62,4 +62,4 @@ class ResendEmailWebhookView(APIView):
             provider_event_id=request.META.get("HTTP_SVIX_ID", ""),
             **serializer.validated_data,
         )
-        return Response(status=status.HTTP_200_OK)
+        return Response(status=status.HTTP_204_NO_CONTENT)

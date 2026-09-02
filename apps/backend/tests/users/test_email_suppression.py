@@ -413,7 +413,7 @@ def test_is_suppressed_is_false_for_an_address_never_seen():
 def test_the_endpoint_accepts_a_genuine_bounce_and_suppresses_the_address():
     response = _post(_bounced_payload(email="webhook-bounce@example.com"), svix_id="evt-webhook-1")
 
-    assert response.status_code == 200
+    assert response.status_code == 204
     assert EmailProviderEvent.objects.filter(provider_event_id="evt-webhook-1").exists()
     assert is_suppressed("webhook-bounce@example.com") is True
 
@@ -448,8 +448,8 @@ def test_a_retried_delivery_from_the_provider_is_processed_once():
     first = _post(payload, svix_id="evt-retry-http", timestamp=now - 2)
     second = _post(payload, svix_id="evt-retry-http", timestamp=now - 1)
 
-    assert first.status_code == 200
-    assert second.status_code == 200
+    assert first.status_code == 204
+    assert second.status_code == 204
     assert EmailProviderEvent.objects.filter(provider_event_id="evt-retry-http").count() == 1
 
 
