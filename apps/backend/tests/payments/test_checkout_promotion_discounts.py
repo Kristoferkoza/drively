@@ -1,7 +1,9 @@
 import pytest
+from django.utils import timezone
 
 from apps.payments.choices import (
     CheckoutSessionStatus,
+    PaymentProductType,
     PaymentPromotionDiscountType,
     PaymentPromotionRedemptionStatus,
 )
@@ -14,10 +16,48 @@ from apps.payments.models import (
     PaymentPromotionRedemption,
     PaymentSubscription,
 )
+from apps.payments.seller_accounts import approve_school_seller_account
+from apps.schools.models import DrivingSchool, SchoolCourseOffer
 from tests.helpers.api import authenticated_client
+from tests.helpers.schools import get_category
+from tests.helpers.users import create_user
 from tests.payments.helpers import subscription_checkout_payload
 
 pytestmark = pytest.mark.django_db
+
+
+def _enroll_with_promotion_code(email: str, *, base_price: int, promotion_code: str):
+    user = create_user(
+        email=email,
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    school = DrivingSchool.objects.create(name="OSK Promocje Drively", city="Warszawa")
+    # A school in onboarding cannot sell (L26-PAY-02); this test is about the
+    # commission split, not about the gate.
+    approve_school_seller_account(school)
+    offer = SchoolCourseOffer.objects.create(
+        school=school,
+        category=get_category("B"),
+        base_price=base_price,
+        theory_hours=30,
+        practice_hours=30,
+    )
+
+    response = authenticated_client(user).post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+            "acceptedServiceStart": True,
+            "promotionCode": promotion_code,
+        },
+        format="json",
+    )
+    assert response.status_code == 201
+    return PaymentCheckoutSession.objects.get(
+        source_type="course_enrollment", source_id=str(offer.uuid)
+    )
 
 
 def test_checkout_session_applies_percentage_promotion_code(user):
@@ -88,3 +128,54 @@ def test_checkout_session_accepts_full_discount_code_and_grants_access(user):
     ).exists()
     assert PaymentSubscription.objects.filter(user=user).exists()
     assert response.data["billingDocuments"][0]["amount"] == 0
+
+
+def test_promotion_discount_smaller_than_commission_is_absorbed_by_platform_fee():
+    # QA-FIN-003: the commission base stays the offer price (PRODUCT.md §2),
+    # so a Drively promo code costs Drively its own commission first. Here the
+    # discount (1% of 4000 = 40) is smaller than the course-enrollment default
+    # commission (1.5% of 4000 = 60), so the school's payout is fully
+    # protected: it gets exactly what it would have without any discount.
+    PaymentPromotionCode.objects.create(
+        code="SMALL10",
+        name="Mały rabat Drively",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="1.00",
+        applies_to_product_type=PaymentProductType.COURSE_ENROLLMENT,
+    )
+
+    checkout = _enroll_with_promotion_code(
+        "fin003-small@example.com",
+        base_price=4000,
+        promotion_code="SMALL10",
+    )
+
+    assert checkout.amount == 3960
+    assert checkout.promotion_discount_amount == 40
+    assert checkout.platform_fee_amount == 20
+    assert checkout.seller_amount == 3940
+
+
+def test_promotion_discount_larger_than_commission_floors_platform_fee_at_zero():
+    # Discount (10% of 4000 = 400) exceeds the full-price commission
+    # (1.5% of 4000 = 60): Drively's fee floors at 0 rather than going
+    # negative, and only the excess beyond Drively's own commission spills
+    # onto the seller_amount actually collected.
+    PaymentPromotionCode.objects.create(
+        code="BIG10",
+        name="Duży rabat Drively",
+        discount_type=PaymentPromotionDiscountType.PERCENTAGE,
+        discount_percent="10.00",
+        applies_to_product_type=PaymentProductType.COURSE_ENROLLMENT,
+    )
+
+    checkout = _enroll_with_promotion_code(
+        "fin003-big@example.com",
+        base_price=4000,
+        promotion_code="BIG10",
+    )
+
+    assert checkout.amount == 3600
+    assert checkout.promotion_discount_amount == 400
+    assert checkout.platform_fee_amount == 0
+    assert checkout.seller_amount == 3600

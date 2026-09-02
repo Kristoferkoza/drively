@@ -1,4 +1,5 @@
 import logging
+from dataclasses import replace
 from datetime import timedelta
 from decimal import Decimal
 from uuid import uuid4
@@ -207,12 +208,24 @@ def create_checkout_session(
         )
 
     commission = calculate_commission(
-        amount=amount,
+        amount=promotion.original_amount,
         product=product,
         commission_rate=commission_rate,
         source_type=source_type,
         source_id=source_id,
     )
+    if promotion.discount_amount:
+        # QA-FIN-003: the commission base stays the offer price (PRODUCT.md
+        # §2), so a Drively promo code costs Drively its own commission
+        # before it ever touches the seller's payout. Only a discount larger
+        # than the full-price commission spills onto seller_amount, and even
+        # then never below what was actually collected.
+        platform_fee_amount = max(0, commission.platform_fee_amount - promotion.discount_amount)
+        commission = replace(
+            commission,
+            platform_fee_amount=platform_fee_amount,
+            seller_amount=amount - platform_fee_amount,
+        )
     provider = get_active_provider_adapter()
     provider_fee = calculate_provider_fee(
         amount=amount,
