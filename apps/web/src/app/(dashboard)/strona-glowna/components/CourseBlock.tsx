@@ -69,7 +69,10 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
     const required = course.progress.practice.required;
     const percent = calculatePercent(done, required);
     const nextLessonLabel = course.nextLesson
-        ? formatLessonLabel(course.nextLesson)
+        ? formatLessonLabel(
+              course.nextLesson,
+              course.nextLessonAwaitingSchoolConfirmation,
+          )
         : null;
 
     return (
@@ -128,7 +131,11 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
 
                 {nextLessonLabel ? (
                     <Badge
-                        variant="pending"
+                        variant={
+                            course.nextLessonAwaitingSchoolConfirmation
+                                ? 'warning'
+                                : 'pending'
+                        }
                         className="max-w-full text-left leading-snug whitespace-normal"
                     >
                         {nextLessonLabel}

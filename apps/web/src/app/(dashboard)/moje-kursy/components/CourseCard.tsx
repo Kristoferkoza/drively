@@ -165,7 +165,10 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                     <CourseInfoStat
                         icon={Calendar}
                         label="Najbliższa lekcja"
-                        value={formatLessonLabel(course.nextLesson)}
+                        value={formatLessonLabel(
+                            course.nextLesson,
+                            course.nextLessonAwaitingSchoolConfirmation,
+                        )}
                     />
                     <CourseInfoStat
                         icon={CreditCard}

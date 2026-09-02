@@ -65,8 +65,17 @@ export const formatCourseTitle = (
         ? `Kat. ${course.category} - ${course.courseLabel}`
         : `Kat. ${course.category}`;
 
-export const formatLessonLabel = (lesson: DrivingLesson | null): string => {
+/**
+ * QA-WEB-014: a lesson still awaiting the school's decision (SCHEDULED, but
+ * its end already passed) reads as a future appointment if formatted with
+ * its own date - the same label `/kalendarz` already shows for it.
+ */
+export const formatLessonLabel = (
+    lesson: DrivingLesson | null,
+    awaitingSchoolConfirmation = false,
+): string => {
     if (!lesson) return 'Brak zaplanowanej lekcji';
+    if (awaitingSchoolConfirmation) return 'Czeka na potwierdzenie szkoły';
 
     return `${formatDateTime(toLessonDateTime(lesson, lesson.startTime))} · ${lesson.instructorName}`;
 };

@@ -1,3 +1,4 @@
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -7,6 +8,10 @@ from ...services.course_chat import _get_last_read_at, _unread_filter
 from ...services.lessons import (
     get_scheduled_course_practice_units,
     get_used_course_practice_units,
+)
+from ...services.student_calendar import (
+    STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS,
+    _student_lesson_status,
 )
 from ..exams import CourseExamSerializer
 from ..instructor_proposals import InstructorAssignmentProposalSerializer
@@ -41,6 +46,14 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     closureReasonLabel = serializers.CharField(source="get_closure_reason_display")
     closureNote = serializers.CharField(source="closure_note", allow_blank=True)
     nextLesson = serializers.SerializerMethodField()
+    # QA-WEB-014: a SCHEDULED lesson the school has not closed yet is still the
+    # learner's most relevant lesson even once its end passed, but its status
+    # stays "scheduled" (a shared, closed enum other consumers of
+    # DrivingLessonSerializer rely on) rather than switching to the calendar's
+    # student-only pseudo-status. This sibling flag carries that distinction
+    # instead, so `nextLesson.status` never gains a value web/mobile schemas
+    # do not expect.
+    nextLessonAwaitingSchoolConfirmation = serializers.SerializerMethodField()
     school = serializers.SerializerMethodField()
     instructor = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
@@ -69,6 +82,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "lastLessonAt",
             "nextLessonAt",
             "nextLesson",
+            "nextLessonAwaitingSchoolConfirmation",
             "selectedServiceAddons",
             "theoryMode",
             "theoryModeLabel",
@@ -91,7 +105,11 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "email": enrollment.school.email,
         }
 
-    def get_nextLesson(self, enrollment):
+    def _resolve_next_lesson(self, enrollment):
+        cache = self.__dict__.setdefault("_next_lesson_cache", {})
+        if enrollment.pk in cache:
+            return cache[enrollment.pk]
+
         prefetched_lessons = getattr(enrollment, "prefetched_upcoming_lessons", None)
         if prefetched_lessons is not None:
             lesson = prefetched_lessons[0] if prefetched_lessons else None
@@ -108,20 +126,36 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
                 )
                 .filter(
                     enrollment=enrollment,
-                    status__in=(
-                        DrivingLessonStatus.PROPOSED,
-                        DrivingLessonStatus.SCHEDULED,
-                    ),
-                    ends_at__gte=timezone.now(),
+                )
+                .filter(
+                    # QA-WEB-014: a SCHEDULED lesson the school has not closed
+                    # yet stays relevant even once its end passed (it is
+                    # awaiting the school's decision, not gone); a PROPOSED one
+                    # that never got confirmed genuinely expires and drops off.
+                    Q(status=DrivingLessonStatus.SCHEDULED)
+                    | Q(status=DrivingLessonStatus.PROPOSED, ends_at__gte=timezone.now()),
                 )
                 .order_by("starts_at", "id")
                 .first()
             )
 
+        cache[enrollment.pk] = lesson
+        return lesson
+
+    def get_nextLesson(self, enrollment):
+        lesson = self._resolve_next_lesson(enrollment)
         if lesson is None:
             return None
 
         return DrivingLessonSerializer(lesson, context=self.context).data
+
+    def get_nextLessonAwaitingSchoolConfirmation(self, enrollment):
+        lesson = self._resolve_next_lesson(enrollment)
+        if lesson is None:
+            return False
+
+        display_status, _label, _tone = _student_lesson_status(lesson)
+        return display_status == STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS
 
     def get_instructor(self, enrollment):
         return get_enrollment_instructor_payload(enrollment)

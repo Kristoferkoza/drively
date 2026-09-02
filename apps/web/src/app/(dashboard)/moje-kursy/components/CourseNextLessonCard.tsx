@@ -9,6 +9,7 @@ import {
 
 import { IconText } from '@/components/IconText';
 import { LessonStatusBadge } from '@/components/status';
+import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardAction,
@@ -29,6 +30,14 @@ import { ProposalResponseForm } from './ProposalResponseForm';
 interface CourseNextLessonCardProps {
     courseUuid: string;
     lesson: DrivingLesson | null;
+    /**
+     * QA-WEB-014: `lesson.status` stays "scheduled" (a closed enum other
+     * consumers of this shape rely on) even once its slot passed without the
+     * school closing it, so the card needs this sibling flag to know when
+     * "Zaplanowana i potwierdzona" would be a claim about a future that no
+     * longer exists.
+     */
+    awaitingSchoolConfirmation?: boolean;
     respondToLessonProposalAction: (
         prev: FormState,
         formData: FormData,
@@ -38,6 +47,7 @@ interface CourseNextLessonCardProps {
 export const CourseNextLessonCard = ({
     courseUuid,
     lesson,
+    awaitingSchoolConfirmation = false,
     respondToLessonProposalAction,
 }: CourseNextLessonCardProps) => {
     if (!lesson) return null;
@@ -51,7 +61,13 @@ export const CourseNextLessonCard = ({
                     <CardTitle>Najbliższa jazda</CardTitle>
                 </IconText>
                 <CardAction>
-                    <LessonStatusBadge status={lesson.status} />
+                    {awaitingSchoolConfirmation ? (
+                        <Badge variant="warning">
+                            Czeka na potwierdzenie szkoły
+                        </Badge>
+                    ) : (
+                        <LessonStatusBadge status={lesson.status} />
+                    )}
                 </CardAction>
                 {isProposal && (
                     <CardDescription>
@@ -66,7 +82,10 @@ export const CourseNextLessonCard = ({
                     <CourseInfoStat
                         icon={Calendar}
                         label="Termin"
-                        value={formatLessonLabel(lesson)}
+                        value={formatLessonLabel(
+                            lesson,
+                            awaitingSchoolConfirmation,
+                        )}
                     />
                     <CourseInfoStat
                         icon={Car}

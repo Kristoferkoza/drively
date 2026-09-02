@@ -38,11 +38,12 @@ def get_user_course_enrollments(user):
     upcoming_lessons = (
         get_driving_lesson_queryset()
         .filter(
-            status__in=(
-                DrivingLessonStatus.PROPOSED,
-                DrivingLessonStatus.SCHEDULED,
-            ),
-            ends_at__gte=timezone.now(),
+            # QA-WEB-014: a SCHEDULED lesson the school has not closed yet stays
+            # relevant to the learner even once its end passed (it is awaiting
+            # the school's decision, not gone); a PROPOSED one that never got
+            # confirmed genuinely expires and drops off.
+            Q(status=DrivingLessonStatus.SCHEDULED)
+            | Q(status=DrivingLessonStatus.PROPOSED, ends_at__gte=timezone.now()),
         )
         .order_by("starts_at", "id")
     )

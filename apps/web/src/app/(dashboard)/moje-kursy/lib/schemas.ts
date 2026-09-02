@@ -229,6 +229,11 @@ const myCourseSchema = z.object({
     lastLessonAt: dateTimeSchema.nullable(),
     nextLessonAt: dateTimeSchema.nullable(),
     nextLesson: drivingLessonSchema.nullable(),
+    // QA-WEB-014: true when `nextLesson` is a SCHEDULED lesson whose end
+    // already passed without the school closing it - still relevant, but not
+    // a future appointment, so it renders as "Czeka na potwierdzenie szkoły"
+    // instead of a date/time.
+    nextLessonAwaitingSchoolConfirmation: z.boolean().default(false),
 
     selectedServiceAddons: z
         .array(selectedCourseServiceAddonSchema)

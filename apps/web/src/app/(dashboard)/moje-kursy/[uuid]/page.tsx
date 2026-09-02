@@ -67,6 +67,9 @@ const MyCourseOverviewPage = async ({
                 <CourseNextLessonCard
                     courseUuid={course.uuid}
                     lesson={course.nextLesson}
+                    awaitingSchoolConfirmation={
+                        course.nextLessonAwaitingSchoolConfirmation
+                    }
                     respondToLessonProposalAction={
                         respondToMyCourseLessonProposalAction
                     }
