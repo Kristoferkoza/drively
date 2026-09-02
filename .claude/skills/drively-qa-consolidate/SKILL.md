@@ -23,12 +23,12 @@ plik i przydzieliłaby ID znalezisku, które sesja jeszcze dopisuje.
 ## 2. Znajdź niescalone pliki sesji
 
 ```bash
-grep -rL '^\*\*Konsolidacja:\*\* 20' docs/qa/sesje/*.md
+ls docs/qa/sesje/*.md
 ```
 
-Plik bez wypełnionego `**Konsolidacja:**` (puste albo `_(puste; ...)_` z
-szablonu) jest niescalony. Pusty wynik: nic do zrobienia, zakończ i powiedz to
-w jednym zdaniu, nie zaczynaj gałęzi.
+Każdy plik, który tam leży, czeka na konsolidację: skonsolidowany znika w kroku
+3. Pusty katalog: nic do zrobienia, zakończ i powiedz to w jednym zdaniu, nie
+zaczynaj gałęzi.
 
 Grupuj wynik po domenie (prefiks nazwy pliku `<data>-<domena>-`): każda domena
 konsoliduje się osobno, bo licznik ID jest per domena.
@@ -63,10 +63,14 @@ sekwencyjny punkt, który usprawiedliwia, że sesje mogły biec równolegle.
    ostatnia wygrywa.
 7. **Dopisz nowe świadome nieobecności do `docs/qa/poza-zakresem.md`**, jeśli
    sesja jakieś odkryła.
-8. **Wypełnij `**Konsolidacja:**` w pliku sesji**: data i zakres przydzielonych
-   ID (`QA-DESIGN-011 do QA-DESIGN-013`, albo „brak znalezisk", albo notatka o
-   duplikacie z kroku 3). Sam plik sesji zostaje, to jest archiwum tego, co
-   dokładnie ta tura zrobiła; nie usuwaj go i nie przenoś.
+8. **Usuń plik sesji** (`git rm`). Jego treść jest już rozdzielona do czterech
+   plików wyżej i to one obowiązują; zostawiony plik byłby drugą kopią tych
+   samych kart, rozjeżdżającą się przy każdej zmianie `Stan`. Historia gita
+   trzyma pełny zapis tury, a numer PR-a konsolidacji wskazuje commit, spod
+   którego `git show <sha>:docs/qa/sesje/<plik>` go wydobędzie. Zakres
+   przydzielonych ID wpisz do opisu PR-a, jeden wiersz na plik
+   (`2026-08-19-design-a → QA-DESIGN-011 do QA-DESIGN-013`, albo „brak
+   znalezisk", albo notatka o duplikacie z kroku 3).
 
 ## 4. Zamknięcie
 
@@ -81,11 +85,11 @@ gh pr create --base main --head claude/qa-konsolidacja-<data> --body-file <plik>
 ```
 
 Diff dozwolony: dokładnie `docs/qa/pokrycie.md`, `docs/qa/znaleziska.md`,
-`docs/qa/rejestr-narracji.md`, `docs/qa/poza-zakresem.md`, i wyłącznie te
-pliki `docs/qa/sesje/*.md`, które właśnie skonsolidowano (ich `Konsolidacja`
-się wypełnia, poza tym nie zmieniają się). Zero nowych plików sesji, zero
-zmian w `docs/backlog/launch-2026.md`: awans znaleziska do kolejki jest
-decyzją sesji, nie konsolidacji, i dzieje się w PR-ze tamtej sesji.
+`docs/qa/rejestr-narracji.md`, `docs/qa/poza-zakresem.md`, i wyłącznie
+usunięcia tych plików `docs/qa/sesje/*.md`, które właśnie skonsolidowano. Zero
+nowych plików sesji, zero zmian w `docs/backlog/launch-2026.md`: awans
+znaleziska do kolejki jest decyzją sesji, nie konsolidacji, i dzieje się w
+PR-ze tamtej sesji.
 
 **Merge tego PR-a nie jest objęty wyjątkiem bez nadzoru z `CLAUDE.md`.** W
 odróżnieniu od `drively-qa-next`, konsolidacja dopisuje do wspólnego, trwałego
@@ -96,8 +100,9 @@ sesja robocza dostała jawną, bieżącą zgodę na samodzielny merge.
 
 - Nigdy nie edytuj treści karty znaleziska poza nagłówkiem (ID). Treść jest
   obserwacją z konkretnej chwili, konsolidacja tylko ją przenosi.
-- Nigdy nie usuwaj ani nie przenoś pliku `docs/qa/sesje/*.md`: to jedyny zapis
-  tego, co dokładnie ta tura zrobiła, przed skonsolidowaniem.
+- Nigdy nie usuwaj pliku sesji, którego jeszcze nie przeczytałeś do końca i nie
+  rozdzieliłeś. Usunięcie jest ostatnim krokiem kroku 3, nie pierwszym: plik
+  niescalony jest jedynym zapisem tego, co ta tura zrobiła.
 - Dwie domeny w jednym kroku 3 na raz to błąd konsolidacji: liczniki ID
   kolidowałyby dokładnie tak, jak miały kolidować sesje przed tą zmianą.
 - Jeśli plik sesji jest strukturalnie złamany (brakuje sekcji, których nagłówek

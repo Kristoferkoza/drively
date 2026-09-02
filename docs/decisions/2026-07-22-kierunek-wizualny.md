@@ -16,8 +16,8 @@ twardych ograniczeniach (2026-07-16, potwierdzone 2026-07-22): niebieski zostaje
 kolorem głównym, oba motywy zostają, **to nie jest redesign**, strona „nie
 wygląda źle”.
 
-Rozpoznanie w `docs/backlog/design/00-spec-tozsamosc-wizualna.md` wyklucza
-najbardziej naturalną hipotezę. System tokenów istnieje i jest dobry: Tailwind v4,
+Rozpoznanie z tamtej sesji wykluczyło najbardziej naturalną hipotezę.
+System tokenów istnieje i jest dobry: Tailwind v4,
 pełna paleta OKLCH, kompletne light i dark, trzy kroje, 37 prymitywów, parytet
 hexów z mobile. Generyczność bierze się stąd, że `DESIGN.md` §5 składał się
 niemal wyłącznie z zakazów, definiował jakość, nie tożsamość.

@@ -185,8 +185,7 @@ użytkowników zostały usunięte z kodu, nie odłożone: obie funkcje istniały
 całości, a żadna nie miała trafić na premierę, więc utrzymywanie ich za flagą
 kosztowało przegląd bez korzyści. Kolejka moderacji została, bo jest jedyną
 drogą publikacji aktualności prawnych ze szkiców automatu. Zakres finalnej
-Strefy Kierowcy opisuje
-[`docs/superpowers/specs/2026-08-10-strefa-kierowcy-design.md`](docs/superpowers/specs/2026-08-10-strefa-kierowcy-design.md).
+Strefy Kierowcy zamknęły wiersze `L26-DZ-*` kolejki.
 
 **Korekta 2026-09-02 (QA-FIN-005, decyzja właściciela 2026-08-26).** Ścieżka
 płatności za materiały edukacyjne w Strefie Kierowcy została usunięta z kodu,

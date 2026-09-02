@@ -21,7 +21,7 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 | Funkcje produktu (co robi aplikacja) | [`docs/features/`](features/) |
 | Dokumentacja dla programistow (architektura, wzorce, testy) | [`docs/development/`](development/) |
 | Decyzje architektoniczne (ADR) | [`docs/decisions/`](decisions/) |
-| Backlogi i dane seed | [`docs/backlog/`](backlog/README.md) |
+| Specyfikacje otwartych wierszy kolejki | [`docs/backlog/`](backlog/README.md) |
 | QA eksploracyjne: metoda, pokrycie, znaleziska | [`docs/qa/`](qa/README.md) |
 | Audyty: datowane migawki stanu, ktorych sie nie zmienia | [`docs/audits/`](audits/) |
 | System projektowy: tokeny, plan wdrożenia, makiety | [`docs/design/`](design/) |
@@ -64,6 +64,7 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 - [Operacje szkoły](features/school-operations.md) - skrzynka spraw, szybkie akcje i zadania biura.
 - [Teoria w szkole](features/school-theory.md) - zajęcia grupowe, obecności i postęp teoretyczny kursantów.
 - [Zapytania do szkoły](features/school-leads.md) - zgłoszenia od kandydatów, ich statusy i obsługa przez szkołę.
+- [Zgłoszenia problemów](features/support-reports.md) - skrzynka zgłoszeń od użytkowników weba i aplikacji mobilnej.
 
 ### Pozyskiwanie i mobile
 
@@ -121,9 +122,14 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
   dla każdego zamkniętego wiersza numer PR-a z łańcucha dowodowego musi być
   zmergowany i musi leżeć na `main` (wprost albo przez stos). Potrzebuje `gh`
   i sieci, więc nie jest bramką preflightu, tylko audytem na żądanie.
-- Profile realnych szkol (dane zrodlowe seeda) zyja w [`backlog/seed-data/`](backlog/seed-data/) - material do demo i testow, nie opis dzialajacej funkcji.
+- Profile realnych szkol (dane zrodlowe seeda) zyja w kodzie seeda,
+  `apps/backend/apps/common/demo_seed/school_profiles/`, razem ze zrodlem i data
+  weryfikacji kazdego profilu.
 - Archiwum backlogu **nie istnieje jako katalog**; sladem po usunietym pliku jest
   historia gita (`git show <sha>:<sciezka>`, SHA podane w `backlog/README.md`).
+- Specyfikacja zuzyta przez zamkniety wiersz jest usuwana razem z zamknieciem
+  porzadkow, a kolumna `Spec` takiego wiersza brzmi `—`. Plan sprzed wdrozenia
+  nie jest opisem produktu; opis produktu jest w `features/` i `development/`.
 
 ## Konwencje
 

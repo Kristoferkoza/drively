@@ -6,7 +6,6 @@ przeglądarce (działa bez aplikacji i offline; fonty Archivo/Manrope leżą obo
 `fonts/`).
 
 Wejścia: [audyt designu](../audits/2026-07-21-audyt-designu.md),
-[spec tożsamości](../backlog/design/00-spec-tozsamosc-wizualna.md),
 `DESIGN.md` §5.
 
 > **Uwaga (2026-08-06).** Ten dokument jest zapisem propozycji z sesji

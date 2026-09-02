@@ -6,17 +6,15 @@ Backend application for Drively built with Django, Django REST Framework, JWT au
 
 Start with the documentation index:
 
-- [Backend documentation](docs/README.md)
+- [Documentation index](../../docs/README.md)
 
 Main documents:
 
-- [Architecture](docs/architecture.md)
-- [Backend structure](docs/backend.md)
-- [Environment configuration](docs/environment.md)
-- [API overview](docs/api-overview.md)
-- [Public school search](docs/public-school-search.md)
-- [Profile preferences](docs/profile-preferences.md)
-- [Testing](docs/testing.md)
+- [Architecture](../../docs/development/architecture.md)
+- [Environment configuration](../../docs/development/environment.md)
+- [API conventions](../../docs/development/api.md)
+- [Permissions](../../docs/development/permissions.md)
+- [Testing](../../docs/development/testing.md)
 
 ## Requirements
 
@@ -31,7 +29,7 @@ Copy the environment file:
 cp .env.example .env
 ```
 
-The example contains only local defaults and placeholders. Keep real secrets in `.env`, which is ignored by Git. Details are documented in [Environment configuration](docs/environment.md).
+The example contains only local defaults and placeholders. Keep real secrets in `.env`, which is ignored by Git. Details are documented in [Environment configuration](../../docs/development/environment.md).
 
 Start containers (commands below use Podman; with Docker replace `podman` with `docker`):
 
@@ -92,8 +90,7 @@ podman compose exec backend python manage.py seed_demo_data \
 ```
 
 The command prints a summary distinguishing the registry-tracked rows it
-removed from object types not yet covered by the registry (see
-`docs/backlog/seed/00-spec-seed-i-dane-demo.md`, SEED-002, for the current known gaps).
+removed from object types not yet covered by the registry.
 
 Pass `--with-synthetic-reviews` to generate 40 clearly synthetic `SchoolReview`
 rows (public and pending, spread across many months) for `--demo-school`. This

@@ -91,9 +91,9 @@ punktów nie dopisuje już bezpośrednio do `rejestr-narracji.md` ani
 `znaleziska.md`.
 
 0. **Weź niedokończone.** Wiersze `⬜` i `🔎` dla tego obszaru z
-   `docs/qa/rejestr-narracji.md` **i** z każdego jeszcze nieskonsolidowanego
-   `docs/qa/sesje/*-<domena>-<obszar-slug>.md` (brak nagłówka
-   `**Konsolidacja:**` wypełnionego datą) idą pierwsze: koszt ich wymyślenia
+   `docs/qa/rejestr-narracji.md` **i** z każdego pliku
+   `docs/qa/sesje/*-<domena>-<obszar-slug>.md`, jaki jeszcze tam leży (co
+   znaczy: czeka na konsolidację) idą pierwsze: koszt ich wymyślenia
    jest już zapłacony. Skopiuj ich treść do sekcji „Wpisy rejestru narracji"
    własnego pliku, zachowując tekst dosłownie; numerację `N…` kontynuuj lokalnie
    od tego pliku. Dopiero gdy się skończą, generujesz własne.

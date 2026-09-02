@@ -15,8 +15,6 @@ through to the official journal.
 
 The popularity sort is unaffected. `view_count` was already its primary key and
 this counter only broke ties.
-
-See docs/superpowers/specs/2026-08-10-strefa-kierowcy-design.md.
 """
 
 from django.db import migrations

@@ -136,8 +136,8 @@ i obrysu na interakcjach), **potwierdzenie** (toast po akcji), **błąd**
 
 Twarde ograniczenia (decyzja właściciela 2026-07-16, potwierdzona 2026-07-22):
 niebieski zostaje kolorem głównym, oba motywy zostają, to **nie jest** redesign.
-Szczegóły i stan faktyczny systemu tokenów:
-[`docs/backlog/design/00-spec-tozsamosc-wizualna.md`](docs/backlog/design/00-spec-tozsamosc-wizualna.md).
+Stan faktyczny systemu tokenów opisuje
+[`docs/design/00-tokeny-i-system.md`](docs/design/00-tokeny-i-system.md).
 
 ### Źródła tokenów
 

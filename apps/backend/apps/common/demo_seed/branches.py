@@ -2,9 +2,9 @@
 
 L26-DATA-07 slice 2. The seed never created branches, so every seeded school had
 none and every branch-scoped resource carried ``branch=NULL``. This module gives
-the managed demo school a default branch plus two extra ones (the 2-3 target of
-`data-07-architektura-seeda.md`), keeps the secondary school single-branch for
-contrast, and spreads staff and resources across them.
+the managed demo school a default branch plus two extra ones, keeps the
+secondary school single-branch for contrast, and spreads staff and resources
+across them.
 
 Branch selection always goes through the IDENT-02 services
 (``ensure_default_branch``, ``resolve_membership_home_branch``); the scope logic

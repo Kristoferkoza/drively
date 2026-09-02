@@ -304,8 +304,7 @@ class Przelewy24Adapter:
     def check_refund_status(self, intent: RefundIntent) -> RefundStatusResult:
         """Ask Przelewy24 what happened to a refund it already accepted.
 
-        Not implemented against the real API: QA-OPS-005's design (`docs/
-        superpowers/specs/2026-08-26-zwrot-pending-do-succeeded-design.md`, D2)
+        Not implemented against the real API: QA-OPS-005's design decision D2
         found no verifiable documentation for the exact request shape and no
         sandbox account to confirm one against, both required by `L26-PAY-03`
         slice 3/3, which has not run. The interface exists so this adapter does

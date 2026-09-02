@@ -1,8 +1,8 @@
 # Language convention (PL vs EN)
 
-Source of truth for the decision: `docs/backlog/refactor-jezyk-i-url.md`,
-sections "Decyzje (2026-07-16)" and "Decyzje (2026-07-17)". This document turns
-those decisions into executable rules for new code across `apps/backend`,
+The owner decided this on 2026-07-16 and 2026-07-17; `L26-STD-01` to
+`L26-STD-05` carried it out. This document is the standing source of truth and
+turns those decisions into executable rules for new code across `apps/backend`,
 `apps/web` and `apps/mobile`. It does not retroactively change existing code -
 the sweep of existing code against this convention is tracked separately as
 `L26-STD-02`.
@@ -203,5 +203,4 @@ above is). Linting or CI enforcement, where practical, and the sweep of existing
 non-conforming code are tracked in `L26-STD-02`.
 
 A detector has to tokenize and skip string literals; a regex over diacritics or
-Polish stems does not work here. `L26-STD-02` in
-`docs/backlog/refactor-jezyk-i-url.md` records why, with numbers.
+Polish stems does not work here. `L26-STD-02` measured that and closed on it.
