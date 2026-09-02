@@ -16,7 +16,7 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
-import { createLessonAction } from '../../lekcje/lib/actions';
+import { createLessonAction } from '../../lekcje/lib/lesson-actions';
 import { lessonScheduleSchema } from '../../lekcje/lib/schemas';
 import { LessonScheduleFields } from '../../lekcje/nadchodzace/components/LessonScheduleFields';
 import { getDefaultLessonScheduleValues } from '../../lekcje/nadchodzace/components/lesson-schedule-defaults';

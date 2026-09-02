@@ -25,7 +25,7 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
-import { recordBackdatedLessonAction } from '../../lib/actions';
+import { recordBackdatedLessonAction } from '../../lib/lesson-actions';
 import { backdatedLessonScheduleSchema } from '../../lib/schemas';
 import { LessonBackdatedScheduleFields } from './LessonBackdatedScheduleFields';
 import { getDefaultLessonScheduleValues } from './lesson-schedule-defaults';

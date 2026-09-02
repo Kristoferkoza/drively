@@ -2,7 +2,7 @@
 
 import { Check } from 'lucide-react';
 
-import { completeLessonAction } from '../../lib/actions';
+import { completeLessonAction } from '../../lib/lesson-actions';
 import { LessonOutcomeDialog } from './LessonOutcomeDialog';
 
 interface CompleteLessonButtonProps {

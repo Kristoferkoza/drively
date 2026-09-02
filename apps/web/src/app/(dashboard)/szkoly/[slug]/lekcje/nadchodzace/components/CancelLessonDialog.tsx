@@ -21,7 +21,7 @@ import { Form } from '@/components/ui/form';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
-import { cancelLessonAction } from '../../lib/actions';
+import { cancelLessonAction } from '../../lib/lesson-actions';
 import { cancelLessonSchema } from '../../lib/schemas';
 
 interface CancelLessonDialogProps {

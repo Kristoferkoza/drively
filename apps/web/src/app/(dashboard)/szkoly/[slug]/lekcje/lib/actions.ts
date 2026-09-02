@@ -36,15 +36,6 @@ import {
     updateSchoolLessonDocumentation,
 } from '../../lib/api';
 
-export {
-    cancelLessonAction,
-    completeLessonAction,
-    createLessonAction,
-    markLessonNoShowAction,
-    recordBackdatedLessonAction,
-    rescheduleLessonAction,
-} from './lesson-actions';
-
 const lessonAvailableSlotsActionSchema = z
     .object({
         schoolSlug: schoolSlugSchema,

@@ -28,7 +28,10 @@ import type {
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
 
-import { createLessonAction, rescheduleLessonAction } from '../../lib/actions';
+import {
+    createLessonAction,
+    rescheduleLessonAction,
+} from '../../lib/lesson-actions';
 import { lessonScheduleSchema } from '../../lib/schemas';
 import { LessonScheduleFields } from './LessonScheduleFields';
 import { getDefaultLessonScheduleValues } from './lesson-schedule-defaults';
