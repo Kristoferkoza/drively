@@ -76,6 +76,9 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     ScheduledTask("purge_expired_student_leads", 24 * 60 * 60),
     # Support reports carry a contact e-mail and free text (L26-OPER-05).
     ScheduledTask("purge_expired_support_reports", 24 * 60 * 60),
+    # A declined or unresponsive school gave contact details for a
+    # conversation that is now over (L26-SUPPLY-08).
+    ScheduledTask("anonymize_expired_school_leads", 24 * 60 * 60),
     # Notifications the product promises in its own UI and never delivered,
     # because seven `notify_*` commands existed and not one of them was on this
     # list (L26-RUN-03). Every one of them is day-granular by its own
