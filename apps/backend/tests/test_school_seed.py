@@ -328,8 +328,11 @@ def test_seed_school_course_offers_uses_theory_options_without_legacy_variants()
         price_delta=0,
     ).exists()
 
+    # L26-DATA-09: AUTOWERA's own B+E offer was removed, its live pricing page
+    # no longer lists that category. Auto-Top's B+E offer is theory_hours=0
+    # the same way and still exercises this path.
     none_theory_option = SchoolCourseTheoryOption.objects.filter(
-        course_offer__school__slug="warszawa-autowera",
+        course_offer__school__slug="warszawa-auto-top",
         course_offer__category__code="B+E",
         mode=CourseTheoryMode.NONE,
     ).get()
@@ -526,7 +529,7 @@ def test_seed_school_course_offers_adds_real_skill_profile_only():
     assert school.postal_code == "03-310"
     assert school.phone == "+48 500 100 300"
     assert school.email == ""
-    assert school.website == ""
+    assert school.website == "https://szkola.example/"
     assert school.reviews.count() == 0
     assert school.pass_rate == 0
     assert not school.is_registry_verified
@@ -548,7 +551,7 @@ def test_seed_school_course_offers_adds_real_mdk_profile_only():
     assert school.postal_code == "01-905"
     assert school.phone == "+48 500 100 300"
     assert school.email == ""
-    assert school.website == ""
+    assert school.website == "https://szkola.example/"
     assert school.reviews.count() == 0
     assert school.pass_rate == 0
     assert not school.is_registry_verified
