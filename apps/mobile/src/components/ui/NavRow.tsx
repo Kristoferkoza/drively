@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
+import { feedback } from '@/theme/haptics';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 import { Text } from './Text';
@@ -42,12 +43,19 @@ export function NavRow({
 }) {
     const colors = useThemeColors();
 
+    // Reinforcement, never the message itself, the same contract as Button:
+    // the pressed style below is what actually reports the tap.
+    const handlePress = () => {
+        void feedback('select');
+        onPress();
+    };
+
     return (
         <Pressable
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityHint={description}
-            onPress={onPress}
+            onPress={handlePress}
             className={cn(
                 // px-5 matches Row, so a nav row and a plain row inside the
                 // same Group start on the same vertical line.
@@ -58,6 +66,12 @@ export function NavRow({
                 !last && 'border-b border-border',
                 className,
             )}
+            // A state change, not motion (Button's own reasoning), so it is
+            // exempt from the reduced-motion gate: `active:` alone lags on
+            // native, this is immediate.
+            style={({ pressed }) =>
+                pressed ? { transform: [{ scale: 0.98 }] } : null
+            }
         >
             {/* The icon stands on its own, without the grey disc it used to sit
                 in. A filled circle behind every icon is the house style of every

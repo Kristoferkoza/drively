@@ -192,7 +192,12 @@ export default function SchoolSlotsScreen() {
         : [];
 
     return (
-        <Screen scroll edges={['bottom']} className="pb-6">
+        <Screen
+            scroll
+            edges={['bottom']}
+            className="pb-6"
+            onRefresh={preview.refetch}
+        >
             <Stack.Screen options={{ title: 'Wystaw terminy' }} />
 
             <SchoolGate

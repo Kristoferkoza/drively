@@ -57,7 +57,12 @@ export default function StaffMemberScreen() {
     const today = new Date();
 
     return (
-        <Screen scroll edges={['bottom']} className="pb-6">
+        <Screen
+            scroll
+            edges={['bottom']}
+            className="pb-6"
+            onRefresh={member.refetch}
+        >
             <Stack.Screen options={{ title: fullName || 'Pracownik' }} />
 
             <SchoolGate

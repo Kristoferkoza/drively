@@ -56,7 +56,14 @@ export default function CategoriesScreen() {
     );
 
     return (
-        <Screen scroll edges={[]} className="pb-6">
+        <Screen
+            scroll
+            edges={[]}
+            className="pb-6"
+            onRefresh={() =>
+                Promise.all([accessQuery.refetch(), categoriesQuery.refetch()])
+            }
+        >
             <Stack.Screen options={{ title: 'Kategorie' }} />
 
             <ScreenHeader

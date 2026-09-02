@@ -93,7 +93,12 @@ export default function PublicSchoolScreen() {
     const mapsUrl = /^https?:\/\//.test(rawMapsUrl) ? rawMapsUrl : '';
 
     return (
-        <Screen scroll edges={['bottom']} className="pb-6">
+        <Screen
+            scroll
+            edges={['bottom']}
+            className="pb-6"
+            onRefresh={school.refetch}
+        >
             {/* The bar keeps the name, the way the staff profile does. This
                 route is reachable as a deep link, so the bar is frequently the
                 only thing left once the reader has scrolled the header away,

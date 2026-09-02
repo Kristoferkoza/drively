@@ -123,7 +123,12 @@ export default function SchoolSettingsScreen() {
 
     return (
         <KeyboardAvoiding className="flex-1">
-            <Screen scroll edges={['bottom']} className="pb-6">
+            <Screen
+                scroll
+                edges={['bottom']}
+                className="pb-6"
+                onRefresh={settings.refetch}
+            >
                 <Stack.Screen options={{ title: 'Ustawienia szkoły' }} />
 
                 <SchoolGate
