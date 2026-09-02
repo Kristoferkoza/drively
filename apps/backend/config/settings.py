@@ -576,6 +576,18 @@ REST_FRAMEWORK = {
         # Funnel beacons write, reads do not, and a beacon storm must not be able
         # to close the catalogue - which is exactly what one shared bucket did.
         "funnel_beacon": "600/hour",
+        # L26-OPER-05: problem reports from any surface, including the public
+        # web where SSR means every anonymous visitor shares one address (see
+        # the public_discovery comment above) - the aggregate rate has to fit
+        # a whole site's worth of reports, not one person's, the same reason
+        # public_discovery and funnel_beacon are sized in the hundreds rather
+        # than the tens. The per-address bucket is a volume backstop;
+        # support_report_email (keyed on the reporter's contact address in
+        # apps/common/throttling.py, rotatable and therefore not a real bound
+        # on its own) is what actually stops one address from flooding the
+        # inbox.
+        "support_report": "300/hour",
+        "support_report_email": "3/hour",
         # L26-DZ-06: drafts filed by the source watcher. Generous for an agent
         # that reports a handful of legal changes a day, tight enough that a
         # loop cannot fill the moderation queue faster than a human empties it.

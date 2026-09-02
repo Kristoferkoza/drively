@@ -176,6 +176,26 @@ def test_anonymisation_deletes_the_linked_social_account():
     assert not SocialAccount.objects.filter(user=person).exists()
 
 
+def test_anonymisation_deletes_the_persons_support_reports():
+    """L26-OPER-05: a support report carries a real contact e-mail and free
+    text the person wrote, and reporter is SET_NULL on delete, so a report
+    left in place would outlive the account by its whole retention window
+    with the address still attached. No regulatory purpose keeps it."""
+    from apps.common.models import SupportReport, SupportSurface
+
+    person = _create_person(email="zglaszajacy@example.com")
+    SupportReport.objects.create(
+        surface=SupportSurface.WEB_APP,
+        subject="Problem z płatnością",
+        message="Płatność nie przeszła, mimo że karta została obciążona.",
+        reporter=person,
+    )
+
+    anonymize_user(person)
+
+    assert not SupportReport.objects.filter(reporter=person).exists()
+
+
 def test_deleting_an_account_frees_the_social_link_for_the_same_person(settings, monkeypatch):
     """The social counterpart of test_deleting_an_account_frees_the_address_
     for_the_same_person: before the fix, the surviving SocialAccount row kept

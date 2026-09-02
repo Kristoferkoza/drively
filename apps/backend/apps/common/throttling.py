@@ -306,3 +306,26 @@ class UserScopedRateThrottle(ViewScopedRateThrottle):
             "scope": self.scope,
             "ident": request.user.pk,
         }
+
+
+class SupportReportEmailRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
+    """Rate-limit support report submission by the reporter's contact e-mail.
+
+    The scoped ``support_report`` throttle bounds volume per source address,
+    but SSR means every anonymous visitor shares the web server's address
+    (see the ``anon``/``public_discovery`` comments in settings.py), so an
+    IP-keyed limit alone would not stop one contact address from being used
+    to flood the inbox. Mirrors ``apps.users.throttling.EmailScopedRateThrottle``
+    for the differently-named ``contactEmail`` field this endpoint accepts.
+    """
+
+    scope = "support_report_email"
+
+    def get_cache_key(self, request, view):
+        data = request.data if isinstance(request.data, dict) else {}
+        # Capped rather than trusted with length: this becomes a Redis key,
+        # and nothing has validated the request body yet at throttle time.
+        email = (data.get("contactEmail") or "").strip().lower()[:254]
+        if not email:
+            return None
+        return self.cache_format % {"scope": self.scope, "ident": email}

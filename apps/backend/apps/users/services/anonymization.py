@@ -62,6 +62,20 @@ def _delete_social_accounts(user: User) -> None:
     SocialAccount.objects.filter(user=user).delete()
 
 
+def _delete_support_reports(user: User) -> None:
+    """Removes the person's problem reports entirely (L26-OPER-05).
+
+    Same reasoning as ``_delete_social_accounts``: a support report carries
+    no regulatory or audit purpose, only a contact e-mail and free text the
+    person wrote about themselves. ``reporter`` is ``SET_NULL`` on delete, so
+    leaving the row in place would let it outlive the account for up to
+    ``SUPPORT_REPORT_RETENTION_MONTHS`` with the real address still attached.
+    """
+    from apps.common.models import SupportReport
+
+    SupportReport.objects.filter(reporter=user).delete()
+
+
 @transaction.atomic
 def anonymize_user(user: User) -> User:
     """Strips the person from the account and releases their email address.
@@ -80,6 +94,7 @@ def anonymize_user(user: User) -> User:
     _snapshot_identity(user)
     _anonymize_reviews(user)
     _delete_social_accounts(user)
+    _delete_support_reports(user)
 
     # QA-STORE-004: clearing the field only stops the app from linking to the
     # photo; the file itself stayed in storage under a public, unauthenticated

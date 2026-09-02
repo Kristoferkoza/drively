@@ -74,6 +74,8 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     # Learner inquiries do have one: a name and a phone number of somebody who
     # asked a school a question and usually never enrolled (L26-MKT-01).
     ScheduledTask("purge_expired_student_leads", 24 * 60 * 60),
+    # Support reports carry a contact e-mail and free text (L26-OPER-05).
+    ScheduledTask("purge_expired_support_reports", 24 * 60 * 60),
     # Notifications the product promises in its own UI and never delivered,
     # because seven `notify_*` commands existed and not one of them was on this
     # list (L26-RUN-03). Every one of them is day-granular by its own
