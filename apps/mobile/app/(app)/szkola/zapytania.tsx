@@ -9,6 +9,11 @@ import {
     Phone,
     type LucideIcon,
 } from 'lucide-react-native';
+import Animated, {
+    FadeIn,
+    FadeOut,
+    LinearTransition,
+} from 'react-native-reanimated';
 
 import {
     Button,
@@ -32,7 +37,16 @@ import { cn } from '@/lib/cn';
 import { formatDateTime, warsawParts } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
+import { useMotion } from '@/theme/motion';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
+
+/**
+ * A row leaves the open segment the moment it is closed, mid-list rather
+ * than at the end. Reduced motion holds it at its resting value instead of
+ * scaling the transition down (DESIGN.md), same rule the scroll-driven
+ * header already applies.
+ */
+const LIST_TRANSITION_MS = 200;
 
 type LeadView = 'open' | 'closed';
 
@@ -501,6 +515,7 @@ function LeadRow({
     onStatus: (status: StudentLeadStatus) => void;
 }) {
     const colors = useThemeColors();
+    const motion = useMotion();
     const days = daysWaiting(lead.createdAt, today);
     // Only an unanswered inquiry can go stale: once somebody called back, the
     // clock this row was running against has stopped.
@@ -508,7 +523,22 @@ function LeadRow({
     const channels = contactChannels(lead);
 
     return (
-        <View className="flex-row gap-3 border-b border-border px-5 py-3">
+        <Animated.View
+            layout={
+                motion.enabled
+                    ? LinearTransition.duration(LIST_TRANSITION_MS)
+                    : undefined
+            }
+            entering={
+                motion.enabled ? FadeIn.duration(LIST_TRANSITION_MS) : undefined
+            }
+            exiting={
+                motion.enabled
+                    ? FadeOut.duration(LIST_TRANSITION_MS)
+                    : undefined
+            }
+            className="flex-row gap-3 border-b border-border px-5 py-3"
+        >
             <View
                 testID="lead-tone"
                 aria-hidden
@@ -633,6 +663,6 @@ function LeadRow({
                     )}
                 </View>
             </View>
-        </View>
+        </Animated.View>
     );
 }
