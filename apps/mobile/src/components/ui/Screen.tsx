@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { useState, type ComponentProps, type ReactNode } from 'react';
+import { RefreshControl, View } from 'react-native';
 
+import Animated from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { cn } from '@/lib/cn';
@@ -15,6 +16,8 @@ export function Screen({
     className,
     edges = ['top', 'bottom'],
     onRefresh,
+    onScroll,
+    scrollEventThrottle,
 }: {
     children: ReactNode;
     scroll?: boolean;
@@ -28,6 +31,16 @@ export function Screen({
      * list that looks stale, and until now nothing happened when they did.
      */
     onRefresh?: () => Promise<unknown>;
+    /**
+     * For a screen driving its own header off scroll position
+     * (L26-MDS-07's "duży tytuł reagujący na przewijanie"): pass the handler
+     * from Reanimated's `useAnimatedScrollHandler`. The underlying scroller is
+     * already `Animated.ScrollView`, which behaves identically to a plain
+     * `ScrollView` when this is left unset, so every other screen is
+     * unaffected.
+     */
+    onScroll?: ComponentProps<typeof Animated.ScrollView>['onScroll'];
+    scrollEventThrottle?: number;
 }) {
     const colors = useThemeColors();
     const [refreshing, setRefreshing] = useState(false);
@@ -36,10 +49,12 @@ export function Screen({
         <View className="flex-1 bg-background">
             <SafeAreaView style={{ flex: 1 }} edges={edges}>
                 {scroll ? (
-                    <ScrollView
+                    <Animated.ScrollView
                         className="flex-1"
                         contentContainerClassName={cn('grow', className)}
                         keyboardShouldPersistTaps="handled"
+                        onScroll={onScroll}
+                        scrollEventThrottle={scrollEventThrottle}
                         refreshControl={
                             // A real RefreshControl element, never a component
                             // that renders one. On Android ScrollView clones
@@ -69,7 +84,7 @@ export function Screen({
                         }
                     >
                         {children}
-                    </ScrollView>
+                    </Animated.ScrollView>
                 ) : (
                     <View className={cn('flex-1', className)}>{children}</View>
                 )}
