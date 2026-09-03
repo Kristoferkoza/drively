@@ -281,7 +281,11 @@ export default function TheoryOfflineScreen() {
     return (
         <Screen
             scroll
-            edges={['bottom']}
+            // Neither edge needs guarding: the native header below owns the
+            // top inset, and this route is still nested inside the Teoria
+            // tab, so the bottom tab bar is on screen and already owns the
+            // bottom one.
+            edges={[]}
             className="pb-8"
             // The gesture people try first while waiting on a number to change,
             // and this screen is mostly numbers about a catalog on a server.

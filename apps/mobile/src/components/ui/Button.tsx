@@ -61,7 +61,7 @@ export function Button({
     loading = false,
     disabled,
     className,
-    haptic = 'press',
+    haptic = false,
     onPress,
     ...rest
 }: PressableProps & {

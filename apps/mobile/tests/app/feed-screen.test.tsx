@@ -1,4 +1,6 @@
 import { fetchMyCourses } from '@/features/courses/api';
+import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
+import { type SchoolMembership } from '@/features/memberships/api';
 import { renderWithProviders, screen } from '@/test';
 
 import HomeScreen from '../../app/(app)/(tabs)/index';
@@ -27,10 +29,35 @@ jest.mock('@/features/theory/api', () => ({
     fetchTheorySummary: jest.fn().mockResolvedValue(null),
     resolveLicenseCategory: () => undefined,
 }));
+jest.mock('@/features/memberships/ActiveSchoolProvider', () => ({
+    useActiveSchool: jest.fn(),
+}));
 
 const mockedCourses = fetchMyCourses as jest.MockedFunction<
     typeof fetchMyCourses
 >;
+const mockedActiveSchool = useActiveSchool as jest.MockedFunction<
+    typeof useActiveSchool
+>;
+
+// A plain learner: no active staff membership anywhere, the default for every
+// test in this file except the ones that are explicitly about staff.
+const noSchool = {
+    status: 'no-school' as const,
+    memberships: [],
+    activeSchool: null,
+    setActiveSchool: jest.fn(),
+    refetch: jest.fn(),
+    revokedSchool: null,
+    dismissRevokedSchool: jest.fn(),
+};
+
+const membership = (overrides: Partial<SchoolMembership> = {}) =>
+    ({
+        uuid: 'school-1',
+        schoolName: 'OSK Fenix',
+        ...overrides,
+    }) as SchoolMembership;
 
 const course = (overrides: Record<string, unknown> = {}) =>
     ({
@@ -43,6 +70,10 @@ const course = (overrides: Record<string, unknown> = {}) =>
     }) as unknown as Awaited<ReturnType<typeof fetchMyCourses>>[number];
 
 describe('learner feed', () => {
+    beforeEach(() => {
+        mockedActiveSchool.mockReturnValue(noSchool);
+    });
+
     it('greets by name and puts the course on the header', async () => {
         mockedCourses.mockResolvedValue([course()]);
 
@@ -69,5 +100,34 @@ describe('learner feed', () => {
         renderWithProviders(<HomeScreen />);
 
         expect(await screen.findByText('Nie masz jeszcze kursu')).toBeTruthy();
+    });
+});
+
+// Composed from what this person has, not from what they are called
+// (mirrors the web home screen's block composition): active staff with no
+// personal course are not a prospective learner, so the screen owes them a
+// way to their work day instead of a course-enrollment prompt.
+describe('staff without a course of their own', () => {
+    beforeEach(() => {
+        mockedCourses.mockResolvedValue([]);
+        mockedActiveSchool.mockReturnValue({
+            ...noSchool,
+            status: 'ready',
+            memberships: [membership()],
+            activeSchool: membership(),
+        });
+    });
+
+    it('never greets active staff as a learner', async () => {
+        renderWithProviders(<HomeScreen />);
+
+        expect(await screen.findByText('Twoja praca')).toBeTruthy();
+        expect(screen.queryByText('Nie masz jeszcze kursu')).toBeNull();
+    });
+
+    it('points at the school instead', async () => {
+        renderWithProviders(<HomeScreen />);
+
+        expect(await screen.findByText('OSK Fenix')).toBeTruthy();
     });
 });

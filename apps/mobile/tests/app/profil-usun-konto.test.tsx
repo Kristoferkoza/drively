@@ -159,13 +159,18 @@ describe('delete account screen', () => {
     it('does not hand the form back once the account is gone', async () => {
         await show();
 
+        // Captured before the press: loading swaps the label for a spinner, so
+        // querying by name again afterwards would find nothing. The password
+        // field's own reveal toggle is a second button on this screen now, so
+        // the query has to name this one rather than assume it is the only one.
+        const button = confirmButton();
         fireEvent.changeText(confirmField(), 'USUŃ KONTO');
-        fireEvent.press(confirmButton());
+        fireEvent.press(button);
 
         // `signOut()` empties the query cache. An observer switched back on
         // here would refetch `['me']` with no token, throw `AuthError` and sign
         // the session out a second time on the way to the login screen.
-        await waitFor(() => expect(screen.getByRole('button')).toBeBusy());
+        await waitFor(() => expect(button).toBeBusy());
         expect(mockedMe).toHaveBeenCalledTimes(1);
     });
 

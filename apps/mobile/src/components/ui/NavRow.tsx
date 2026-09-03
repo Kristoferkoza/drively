@@ -4,7 +4,6 @@ import { Pressable, View } from 'react-native';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/lib/cn';
-import { feedback } from '@/theme/haptics';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 import { Text } from './Text';
@@ -43,26 +42,24 @@ export function NavRow({
 }) {
     const colors = useThemeColors();
 
-    // Reinforcement, never the message itself, the same contract as Button:
-    // the pressed style below is what actually reports the tap.
-    const handlePress = () => {
-        void feedback('select');
-        onPress();
-    };
+    // Without a description the row is one line, and a taller min-height than
+    // that line must centre it, not pin it to the top: `items-start` is only
+    // right once a description makes the row two or three lines tall, so a
+    // centred icon would end up beside the description rather than the label
+    // it names.
+    const singleLine = !description;
 
     return (
         <Pressable
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityHint={description}
-            onPress={handlePress}
+            onPress={onPress}
             className={cn(
                 // px-5 matches Row, so a nav row and a plain row inside the
                 // same Group start on the same vertical line.
-                // items-start, not items-center: with a description the row is
-                // two or three lines tall, and a centred icon ends up beside
-                // the description rather than the thing it labels.
-                'min-h-[56px] flex-row items-start gap-3 px-5 py-3 active:bg-muted',
+                'min-h-[56px] flex-row gap-3 px-5 py-3 active:bg-muted',
+                singleLine ? 'items-center' : 'items-start',
                 !last && 'border-b border-border',
                 className,
             )}
@@ -77,8 +74,9 @@ export function NavRow({
                 in. A filled circle behind every icon is the house style of every
                 component kit, which is the look this app is getting away from
                 (DESIGN.md §5: the edge carries the structure, not a fill).
-                The nudge optically centres a 20 px glyph on a 24 px line. */}
-            <View className="mt-0.5">
+                The nudge optically centres a 20 px glyph on the label's own line;
+                once the row itself is centred, the row already does that job. */}
+            <View className={singleLine ? undefined : 'mt-0.5'}>
                 <Icon size={20} color={colors.primary} />
             </View>
             <View className="flex-1 gap-0.5">

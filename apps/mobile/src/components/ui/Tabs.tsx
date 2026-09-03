@@ -1,7 +1,6 @@
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
-import { feedback } from '@/theme/haptics';
 
 import { HScroll } from './HScroll';
 import { Text } from './Text';
@@ -52,7 +51,6 @@ export function Tabs<T extends string>({
                             }
                             onPress={() => {
                                 if (selected) return;
-                                void feedback('select');
                                 onChange(option.value);
                             }}
                             className={cn(

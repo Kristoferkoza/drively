@@ -245,7 +245,13 @@ export function PracticeScreen({
     return (
         <Screen
             scroll
-            edges={['bottom']}
+            // Neither edge needs guarding: the native header below claims the
+            // top inset, and every route in this stack is still nested inside
+            // the Teoria tab, so the bottom tab bar is on screen and already
+            // reserves the bottom one. Guarding it here added it a second
+            // time, inside the area the tab bar had already excluded, and
+            // pinched the "Dalej"/"Sprawdź" button against it.
+            edges={[]}
             className="pb-8"
             // Off while a drill is on screen: pulling would either interrupt an
             // answer in progress or replace a finished run behind the reader,
@@ -566,13 +572,7 @@ function Drill({
                         {isLast ? 'Zakończ' : 'Następne pytanie'}
                     </Button>
                 ) : (
-                    <Button
-                        onPress={onSubmit}
-                        loading={submitting}
-                        // The verdict buzzes a moment later, and two rounds of
-                        // feedback for one tap read as a stutter.
-                        haptic={mode === 'feedback' ? false : 'press'}
-                    >
+                    <Button onPress={onSubmit} loading={submitting}>
                         {mode === 'feedback'
                             ? 'Sprawdź'
                             : isLast

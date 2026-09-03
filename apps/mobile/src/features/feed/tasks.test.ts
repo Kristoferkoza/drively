@@ -4,7 +4,12 @@ import {
     type CourseReadiness,
 } from '@/features/courses/readiness';
 
-import { buildFeedTasks, primaryCourse, type FeedInput } from './tasks';
+import {
+    buildFeedTasks,
+    primaryCourse,
+    showsCourseFeed,
+    type FeedInput,
+} from './tasks';
 
 const course = (overrides: Partial<MyCourse> = {}): MyCourse =>
     ({
@@ -294,5 +299,23 @@ describe('primaryCourse', () => {
 
     it('returns null for a learner with no courses at all', () => {
         expect(primaryCourse([])).toBeNull();
+    });
+});
+
+describe('showsCourseFeed', () => {
+    it('shows the feed for a plain learner with no course yet', () => {
+        expect(showsCourseFeed({ isStaff: false, hasCourse: false })).toBe(
+            true,
+        );
+    });
+
+    it('hides the feed for staff with no course of their own', () => {
+        expect(showsCourseFeed({ isStaff: true, hasCourse: false })).toBe(
+            false,
+        );
+    });
+
+    it('shows the feed for staff who are also enrolled', () => {
+        expect(showsCourseFeed({ isStaff: true, hasCourse: true })).toBe(true);
     });
 });

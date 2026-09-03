@@ -219,6 +219,25 @@ export function buildFeedTasks({
 }
 
 /**
+ * Whether the "Co teraz" feed section has anything true left to say.
+ *
+ * Composed from what this person has, not from what they are called: the
+ * section's own empty state ("Nie masz jeszcze kursu") is a prompt for a
+ * prospective learner, and it stops being true the moment somebody is active
+ * staff at a school with no course of their own, that person's "what now" lives
+ * on the Praca tab instead (mirrors the web home screen's block composition).
+ */
+export function showsCourseFeed({
+    isStaff,
+    hasCourse,
+}: {
+    isStaff: boolean;
+    hasCourse: boolean;
+}): boolean {
+    return hasCourse || !isStaff;
+}
+
+/**
  * The course the feed talks about.
  *
  * A learner can hold more than one enrollment; the feed is a single answer, so

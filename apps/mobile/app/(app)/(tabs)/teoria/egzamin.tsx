@@ -155,8 +155,13 @@ export default function ExamScreen() {
     return (
         <Screen
             scroll
-            // The native bar owns the top inset, so only the bottom is guarded.
-            edges={['bottom']}
+            // Neither edge needs guarding here: the native bar owns the top
+            // inset, and this route is still nested inside the Teoria tab, so
+            // the bottom tab bar is on screen and already owns the bottom one.
+            // `['bottom']` added it a second time, inside the space the tab
+            // bar had already excluded, and rendered a stray band of
+            // background colour just above the bar.
+            edges={[]}
             className="pb-6"
             // The gesture somebody makes after paying in the web panel, or
             // after walking out of the metro: both change the same answer. Not

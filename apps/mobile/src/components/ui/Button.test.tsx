@@ -19,12 +19,12 @@ describe('Button', () => {
         expect(onPress).toHaveBeenCalledTimes(1);
     });
 
-    it('gives haptic feedback by default', () => {
+    it('stays silent by default', () => {
         render(<Button onPress={() => {}}>Zapłać</Button>);
 
         fireEvent.press(screen.getByRole('button'));
 
-        expect(mockedFeedback).toHaveBeenCalledWith('press');
+        expect(mockedFeedback).not.toHaveBeenCalled();
     });
 
     it('can be told which feedback the action deserves', () => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Link } from 'expo-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -58,7 +58,15 @@ export default function LoginScreen() {
     return (
         <Screen>
             <KeyboardAvoiding className="flex-1">
-                <View className="flex-1 justify-center gap-8 px-6">
+                {/* A scroller by construction rather than by luck (the same
+                    fix `rejestracja.tsx` and `reset-hasla` already carry): a
+                    fixed-height centred column left the keyboard covering the
+                    password field the moment it opened, on any device short
+                    enough that the two do not both fit. */}
+                <ScrollView
+                    contentContainerClassName="grow justify-center gap-8 px-6"
+                    keyboardShouldPersistTaps="handled"
+                >
                     {/* The app's own mark rather than a stock icon in a tile:
                         the plate is what every screen inside carries, so the
                         first screen is where it should be introduced
@@ -152,7 +160,7 @@ export default function LoginScreen() {
                             </Link>
                         </View>
                     </View>
-                </View>
+                </ScrollView>
             </KeyboardAvoiding>
         </Screen>
     );

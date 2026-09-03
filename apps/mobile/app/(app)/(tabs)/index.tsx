@@ -3,7 +3,12 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, GraduationCap, MessageSquare } from 'lucide-react-native';
+import {
+    BookOpen,
+    Briefcase,
+    GraduationCap,
+    MessageSquare,
+} from 'lucide-react-native';
 
 import {
     Button,
@@ -21,7 +26,13 @@ import { fetchMe, type User } from '@/features/account/api';
 import { fetchMyCourses } from '@/features/courses/api';
 import { fetchCourseReadiness } from '@/features/courses/readiness';
 import { FeedTaskRow } from '@/features/feed/FeedTaskRow';
-import { buildFeedTasks, primaryCourse } from '@/features/feed/tasks';
+import {
+    buildFeedTasks,
+    primaryCourse,
+    showsCourseFeed,
+} from '@/features/feed/tasks';
+import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
+import { type SchoolMembership } from '@/features/memberships/api';
 import {
     fetchLicenseCategories,
     fetchTheorySummary,
@@ -65,6 +76,12 @@ export default function HomeScreen() {
 
     useAuthErrorSignOut(coursesQuery.error ?? categoriesQuery.error);
 
+    // Active staff at at least one school, the same test the tab bar uses
+    // (features/navigation/tabs.ts) to decide whether this person gets a
+    // "Praca" tab at all.
+    const { status, memberships } = useActiveSchool();
+    const isStaff = status === 'ready' && memberships.length > 0;
+
     const course = coursesQuery.data ? primaryCourse(coursesQuery.data) : null;
     // Readiness needs a course uuid, so it can only start once the course list
     // has landed. Like the theory summary, it enriches the feed rather than
@@ -99,68 +116,82 @@ export default function HomeScreen() {
                 // falls back to the trade's own letter rather than an empty box.
                 plate={course?.category ?? 'L'}
                 eyebrow={course?.school.name}
-                title={`Cześć, ${name}`}
+                title={name ? `Cześć, ${name}` : 'Cześć'}
             >
                 {course && <PracticeProgress course={course} />}
             </ScreenHeader>
 
-            {/* `Group` spelled out rather than used, for one reason: the
-                heading has to survive the loading and error states that
-                QueryState renders instead of the rows, and a Group would take
-                it away with them. The surface is the Group's own, so this
-                block and the real Group below it read at one level. */}
-            <Label className="px-5 pb-2 pt-5">Co teraz</Label>
+            {/* Composed from what this person has, not from what they are
+                called: active staff get a way to their work day even with no
+                course of their own (mirrors the web home screen's blocks). */}
+            {isStaff && <WorkSignpost memberships={memberships} />}
 
-            {/* The theory summary only enriches a line of copy, so its loading
-                state must not hold the feed hostage. */}
-            <QueryState
-                isLoading={coursesQuery.isLoading}
-                isError={!!coursesQuery.error}
-                onRetry={coursesQuery.refetch}
-                errorText="Nie udało się wczytać Twojego kursu."
-            >
-                {tasks.length > 0 ? (
-                    <View className="border-y border-border bg-card">
-                        {tasks.map((task) => (
-                            <FeedTaskRow key={task.id} task={task} />
-                        ))}
-                    </View>
-                ) : (
-                    <View className="px-5">
-                        {course ? (
-                            <EmptyState
-                                icon={GraduationCap}
-                                title="Nic nie czeka na Ciebie"
-                                description="Nie ma zaległości ani terminu do potwierdzenia. Zajrzyj do kursu, żeby zaplanować kolejną jazdę."
-                                action={
-                                    <Button
-                                        variant="outline"
-                                        onPress={() =>
-                                            router.push(`/kurs/${course.uuid}`)
-                                        }
-                                    >
-                                        Otwórz kurs
-                                    </Button>
-                                }
-                            />
+            {showsCourseFeed({ isStaff, hasCourse: Boolean(course) }) && (
+                <>
+                    {/* `Group` spelled out rather than used, for one reason:
+                        the heading has to survive the loading and error
+                        states that QueryState renders instead of the rows,
+                        and a Group would take it away with them. The surface
+                        is the Group's own, so this block and the real Group
+                        below it read at one level. */}
+                    <Label className="px-5 pb-2 pt-5">Co teraz</Label>
+
+                    {/* The theory summary only enriches a line of copy, so
+                        its loading state must not hold the feed hostage. */}
+                    <QueryState
+                        isLoading={coursesQuery.isLoading}
+                        isError={!!coursesQuery.error}
+                        onRetry={coursesQuery.refetch}
+                        errorText="Nie udało się wczytać Twojego kursu."
+                    >
+                        {tasks.length > 0 ? (
+                            <View className="border-y border-border bg-card">
+                                {tasks.map((task) => (
+                                    <FeedTaskRow key={task.id} task={task} />
+                                ))}
+                            </View>
                         ) : (
-                            <EmptyState
-                                icon={BookOpen}
-                                title="Nie masz jeszcze kursu"
-                                description="Gdy szkoła zapisze Cię na kurs, zobaczysz tu wszystko, co masz do zrobienia. Do tego czasu możesz uczyć się teorii."
-                                action={
-                                    <Button
-                                        variant="outline"
-                                        onPress={() => router.push('/teoria')}
-                                    >
-                                        Ucz się teorii
-                                    </Button>
-                                }
-                            />
+                            <View className="px-5">
+                                {course ? (
+                                    <EmptyState
+                                        icon={GraduationCap}
+                                        title="Nic nie czeka na Ciebie"
+                                        description="Nie ma zaległości ani terminu do potwierdzenia. Zajrzyj do kursu, żeby zaplanować kolejną jazdę."
+                                        action={
+                                            <Button
+                                                variant="outline"
+                                                onPress={() =>
+                                                    router.push(
+                                                        `/kurs/${course.uuid}`,
+                                                    )
+                                                }
+                                            >
+                                                Otwórz kurs
+                                            </Button>
+                                        }
+                                    />
+                                ) : (
+                                    <EmptyState
+                                        icon={BookOpen}
+                                        title="Nie masz jeszcze kursu"
+                                        description="Gdy szkoła zapisze Cię na kurs, zobaczysz tu wszystko, co masz do zrobienia. Do tego czasu możesz uczyć się teorii."
+                                        action={
+                                            <Button
+                                                variant="outline"
+                                                onPress={() =>
+                                                    router.push('/teoria')
+                                                }
+                                            >
+                                                Ucz się teorii
+                                            </Button>
+                                        }
+                                    />
+                                )}
+                            </View>
                         )}
-                    </View>
-                )}
-            </QueryState>
+                    </QueryState>
+                </>
+            )}
 
             {course && <CourseFacts course={course} />}
         </Screen>
@@ -291,9 +322,38 @@ function PracticeProgress({
     );
 }
 
-function welcomeName(user: User | undefined): string {
-    if (!user) return 'Kursancie';
+function welcomeName(user: User | undefined): string | null {
+    if (!user) return null;
     const first = user.firstName?.trim();
     if (first) return first;
-    return user.email.split('@')[0] || 'Kursancie';
+    return user.email.split('@')[0] || null;
+}
+
+/**
+ * The way in to this person's work day, for whoever has one.
+ *
+ * A signpost, not a second "Praca" tab on this screen: what is on today
+ * already lives there (school-work hub), this only says which school(s) and
+ * points at it, so a school employee with no course of their own is not left
+ * facing a prompt written for a prospective learner.
+ */
+function WorkSignpost({
+    memberships,
+}: {
+    memberships: readonly SchoolMembership[];
+}) {
+    return (
+        <Group title="Twoja praca" className="mt-2">
+            {memberships.map((school, index) => (
+                <NavRow
+                    key={school.uuid}
+                    icon={Briefcase}
+                    label={school.schoolName}
+                    description="Otwórz panel pracy"
+                    onPress={() => router.push('/praca')}
+                    last={index === memberships.length - 1}
+                />
+            ))}
+        </Group>
+    );
 }

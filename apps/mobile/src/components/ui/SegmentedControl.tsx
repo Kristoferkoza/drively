@@ -1,7 +1,6 @@
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
-import { feedback } from '@/theme/haptics';
 
 import { Text } from './Text';
 
@@ -57,7 +56,6 @@ export function SegmentedControl<T extends string>({
                         disabled={disabled}
                         onPress={() => {
                             if (selected) return;
-                            void feedback('select');
                             onChange(option.value);
                         }}
                         className={cn(

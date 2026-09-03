@@ -67,8 +67,10 @@ export default function ExamHistoryScreen() {
     const category = attempts[0]?.licenseCategory;
 
     return (
-        // The native stack header owns the top inset, so only guard the bottom.
-        <Screen edges={['bottom']}>
+        // Neither edge needs guarding: the native stack header owns the top
+        // inset, and this route is still nested inside the Teoria tab, so the
+        // bottom tab bar is on screen and already owns the bottom one.
+        <Screen edges={[]}>
             <Stack.Screen
                 // The Teoria stack hides its header for the hub, which draws
                 // one of its own. A pushed screen has to ask for it back, or it
