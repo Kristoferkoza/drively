@@ -1,8 +1,9 @@
 // Drives the Android emulator for mobile QA: dump the screen, find an element by
 // its text or content-description, tap it, type into it, screenshot, resize.
 //
-// Playwright does not reach a native screen, so the mobile half of `docs/qa/`
-// has no browser to point at. `uiautomator dump` does reach it, and it returns a
+// Playwright does not reach a native screen, so a task carrying the
+// `mobile-toolchain` gate has no browser to point at. `uiautomator dump` does
+// reach it, and it returns a
 // tree with text and pixel bounds rather than pixels alone, which is what makes
 // an assertion possible at all: "the row says 99+ but renders 9…" needs both the
 // label and the box it did not fit into.
@@ -25,9 +26,8 @@ import { fileURLToPath } from "node:url";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-// Setup lives in the memory note and in docs/qa/README.md, section "Mobile:
-// różnice względem weba"; both point at %LOCALAPPDATA%\Android\Sdk because the
-// SDK went in per-user, without admin.
+// Setup lives in the memory note, which points at %LOCALAPPDATA%\Android\Sdk
+// because the SDK went in per-user, without admin.
 const SDK = process.env.ANDROID_HOME
   || path.join(process.env.LOCALAPPDATA ?? "", "Android", "Sdk");
 const ADB = process.platform === "win32"

@@ -331,7 +331,7 @@ liczbę bez żadnego dodatkowego kroku. Nadwyżkę ponad plan kursu, którą tak
 korekta może odsłonić, produkt zostawia widoczną, tak samo jak przy jeździe z
 pakietu godzin dokupionego w trakcie kursu. Korekta nie cofa sama z siebie
 już wydanego zaświadczenia ani nie zgłasza z automatu, że kurs stał się
-gotowy do jego wydania — to osobna decyzja szkoły, nie coś, co dzieje się
+gotowy do jego wydania, to osobna decyzja szkoły, nie coś, co dzieje się
 przy okazji.
 
 Pod korektami stoi **dziennik dostępów**: kto czytał, edytował, podpisał i

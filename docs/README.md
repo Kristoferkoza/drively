@@ -9,7 +9,7 @@ programistow opisuje **jak to jest zbudowane** - warstwy, konwencje i wzorce.
 
 Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 [`DESIGN.md`](../DESIGN.md), a jedyna aktywna kolejka znajduje sie w
-[`docs/backlog/launch-2026.md`](backlog/launch-2026.md).
+[`docs/backlog/zadania.md`](backlog/zadania.md).
 
 ## Co gdzie trzymamy
 
@@ -17,12 +17,12 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 |---|---|
 | Kierunek produktu i launch gates | [`PRODUCT.md`](../PRODUCT.md) |
 | Zasady UX/UI i audytu | [`DESIGN.md`](../DESIGN.md) |
-| Kanoniczna kolejka wykonawcza | [`docs/backlog/launch-2026.md`](backlog/launch-2026.md) |
+| Kanoniczna kolejka wykonawcza | [`docs/backlog/zadania.md`](backlog/zadania.md) |
 | Funkcje produktu (co robi aplikacja) | [`docs/features/`](features/) |
 | Dokumentacja dla programistow (architektura, wzorce, testy) | [`docs/development/`](development/) |
 | Decyzje architektoniczne (ADR) | [`docs/decisions/`](decisions/) |
 | Specyfikacje otwartych wierszy kolejki | [`docs/backlog/`](backlog/README.md) |
-| QA eksploracyjne: metoda, pokrycie, znaleziska | [`docs/qa/`](qa/README.md) |
+| Kierunek na 2026: pilot jednej szkoły | [`docs/backlog/pilot-2026.md`](backlog/pilot-2026.md) |
 | Audyty: datowane migawki stanu, ktorych sie nie zmienia | [`docs/audits/`](audits/) |
 | System projektowy: tokeny, plan wdrożenia, makiety | [`docs/design/`](design/) |
 | Przekrojowe plany techniczne | ten katalog (`docs/`) |
@@ -107,21 +107,16 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 
 ## Backlogi
 
-- [Kanoniczny backlog premiery 2026](backlog/launch-2026.md) - jedyna kolejnosc
-  pracy, bramki demo/pilota, kryteria i odroczenia. Zawiera **jedyna legende**
-  statusow i priorytetow w repozytorium.
-- [Indeks specyfikacji backlogu](backlog/README.md) - mapa modulow i refactorow;
+- [Lista zadan](backlog/zadania.md) - jedyna kolejnosc pracy. Kolejnosc w pliku
+  jest priorytetem, a zadanie ukonczone znika z pliku razem ze swoim ID w cudzych
+  kolumnach `Zalezy od`. Zawiera **jedyna legende** statusow w repozytorium.
+- [Kierunek na 2026](backlog/pilot-2026.md) - pilot jednej szkoly, bez
+  wyszukiwarki, checkoutu i wydania mobilnego; co i dlaczego odroczono na 2027.
+- [Indeks specyfikacji backlogu](backlog/README.md) - mapa plikow pomocniczych;
   nie jest druga kolejka.
-- Struktura: **modul** to podfolder z jednym plikiem na kanoniczne ID nazwanym
-  tym ID (`backlog/operacje/ops-01-*.md`); **refactor** to plik plasko z sekcja
-  `## [ID]` na zadanie (`backlog/refactor-abac.md`). Kolumna `Spec` w kolejce
-  podaje dokladna sciezke.
-- Spojnosc kolejki pilnuje `node scripts/claude/validate-backlog.mjs`, wpiety w
-  preflight jako bramka globalna.
-- Czy klasa `✅` jest prawdziwa, sprawdza `node scripts/claude/verify-evidence.mjs`:
-  dla każdego zamkniętego wiersza numer PR-a z łańcucha dowodowego musi być
-  zmergowany i musi leżeć na `main` (wprost albo przez stos). Potrzebuje `gh`
-  i sieci, więc nie jest bramką preflightu, tylko audytem na żądanie.
+- Spojnosc listy pilnuje `node scripts/claude/validate-backlog.mjs`, wpiety w
+  preflight jako bramka globalna. Historia zamknietych zadan mieszka w `git log`
+  i w numerach pull requestow, wiec repozytorium nie prowadzi archiwum wierszy.
 - Profile realnych szkol (dane zrodlowe seeda) zyja w kodzie seeda,
   `apps/backend/apps/common/demo_seed/school_profiles/`, razem ze zrodlem i data
   weryfikacji kazdego profilu.

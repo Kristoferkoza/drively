@@ -8,7 +8,7 @@
 //      `check-pr-content.mjs` already rejects a Co-Authored-By trailer, but only
 //      when someone remembers to run it, and it never sees a commit message.
 //   2. `check-pr-content.mjs` itself. It is the gate for the PR body contract
-//      and the launch-2026 row, and a documented incident had its exit code
+//      and the task row, and a documented incident had its exit code
 //      swallowed by a pipe, putting a broken queue row on main.
 //
 // So the hook runs the existing validator instead of restating it, and adds the

@@ -31,19 +31,20 @@ gates are authoritative.
 4. **Push**: `git push -u origin claude/<slug>`.
 5. **Create the PR** with a **Polish** body (`gh pr create --base main --head
    claude/<slug> --title ... --body-file <path>`). Capture the returned PR
-   number `#N`. A backlog-slice body carries the narrative headings (`## Cel`,
+   number `#N`. A task PR body carries the narrative headings (`## Cel`,
    `## Zakres zmian`, `## Testy`, `## Dowody weryfikacji`, `## Ryzyka i
-   ograniczenia`) and the metadata block (`Slice: n/total`, `Stack-ID`,
-   `Base-branch`, `Depends-on`, `Backlog-status`, `Next-slice`, `Verification`,
+   ograniczenia`) and the metadata block (`Stack-ID`, `Base-branch`,
+   `Depends-on`, `Backlog-status`, `Next-slice`, `Verification`,
    `Subagents-used`). An infra/config PR needs neither, `check-pr-content.mjs`
    accepts it on the no-attribution rule alone.
-6. **Close the row in this PR** (`docs/backlog/launch-2026.md`): set `Stan` to
-   `✅`, and write `(#N)` into the row's evidence, the **long last column**, not
-   `Cap` (column 9 is `—`/`cap:…`; a `#N` there fails `validate-backlog`). Set
-   `Backlog-status: complete`, `Verification: passed`, `Next-slice: none`. No
-   pipe `|` characters in cell text (they break the table). Commit and push this
-   update to the same branch (a second commit is fine, the squash-merge
-   collapses it).
+6. **Close the row in this PR** (`docs/backlog/zadania.md`): **delete the row**,
+   and delete its ID from every other row's `Zależy od`. There is no done state
+   and no evidence column: the proof is `#N` in the history, and a dependency
+   counts as satisfied exactly when its ID is gone from the file. Leaving the ID
+   behind in someone else's `Zależy od` fails `validate-backlog`. Set
+   `Backlog-status: complete`, `Verification: passed`, `Next-slice: none`.
+   Commit and push this update to the same branch (a second commit is fine, the
+   squash-merge collapses it).
 7. **Validate**: `node scripts/claude/validate-backlog.mjs` (0 errors) and
    `node scripts/claude/check-pr-content.mjs --base main --body-file <path>`.
 8. **Merge only when authorized.** Merging needs a human instruction in the

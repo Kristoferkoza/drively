@@ -87,41 +87,20 @@ check("the automation gate still runs the dependency audit validator", result.ga
 result = requiredChecksForFiles(["apps/web/src/app/page.tsx", "apps/backend/apps/schools/api/views.py", "scripts/claude/dev-env.mjs"]);
 check("cross-cutting change accumulates all areas", ["automation", "backend", "web"].every((a) => result.areas.includes(a)));
 
-// task capability derivation
-check("MOB task maps to mobile toolchain", capabilitiesForTaskRow("L26-MOB-L02", "").includes("mobile-toolchain"));
-check("DOC task maps to playwright+podman", JSON.stringify(capabilitiesForTaskRow("L26-DOC-03", "")) === JSON.stringify(["playwright", "podman"]));
-check("PAY task maps to podman", JSON.stringify(capabilitiesForTaskRow("L26-PAY-02", "")) === JSON.stringify(["podman"]));
-check("unknown prefix defaults to podman", JSON.stringify(capabilitiesForTaskRow("L26-XYZ-01", "")) === JSON.stringify(["podman"]));
-check("explicit cap tag overrides prefix", JSON.stringify(capabilitiesForTaskRow("L26-PAY-02", "| L26-PAY-02 | ... cap:playwright,podman ... |")) === JSON.stringify(["playwright", "podman"]));
-
-// `/^L26-MOB-/` does not match `L26-MOBP-01`: the character after MOB is `P`,
-// not `-`, so the policy-parity tasks used to fall through to `podman`.
-check("MOBP task maps to mobile toolchain, not podman", JSON.stringify(capabilitiesForTaskRow("L26-MOBP-01", "")) === JSON.stringify(["mobile-toolchain"]));
-
-// Every Phase 1.5 prefix used to be unknown, so nine web tasks asked for podman
-// and would have skipped browser QA entirely.
-for (const id of ["L26-STD-02", "L26-LIFE-01", "L26-IDENT-01", "L26-ABAC-01", "L26-ONB-01"]) {
-  check(`${id} resolves to podman by prefix, not fallback`, JSON.stringify(capabilitiesForTaskRow(id, "")) === JSON.stringify(["podman"]));
-}
-for (const id of ["L26-UST-01", "L26-SHELL-01", "L26-DS-01", "L26-FRM-01", "L26-KOM-01", "L26-LEX-04", "L26-HYG-04"]) {
-  check(`${id} requires browser QA`, capabilitiesForTaskRow(id, "").includes("playwright"), JSON.stringify(capabilitiesForTaskRow(id, "")));
-}
-
-// The cap regex was unanchored, so any prose word ending in `cap:` won the row.
+// task capability derivation: the row names its gates in the last column, so
+// nothing is guessed from the ID. The previous list inferred the gate from the
+// ID prefix and fell back to `podman`, which silently sent a web task to an
+// environment with no browser and skipped browser QA entirely.
+const gateRow = (gates) => `| PANEL-01 | ⬜ | Kryterium | — | — | tak | ${gates} |`;
+check("a row naming one gate resolves to it", JSON.stringify(capabilitiesForTaskRow("PANEL-01", gateRow("podman"))) === JSON.stringify(["podman"]));
+check("a row naming two gates resolves to both, sorted", JSON.stringify(capabilitiesForTaskRow("PANEL-01", gateRow("podman,playwright"))) === JSON.stringify(["playwright", "podman"]));
+check("a row naming no gate resolves to none", JSON.stringify(capabilitiesForTaskRow("PANEL-01", gateRow("—"))) === JSON.stringify([]));
+check("a missing row resolves to none rather than podman", JSON.stringify(capabilitiesForTaskRow("PANEL-01", "")) === JSON.stringify([]));
+// The gate column is the last one, so prose earlier in the row cannot win it.
 check(
-  "recap: in prose is not a cap tag",
-  JSON.stringify(capabilitiesForTaskRow("L26-PAY-02", "| L26-PAY-02 | recap:wszystko dziala |")) === JSON.stringify(["podman"]),
-  JSON.stringify(capabilitiesForTaskRow("L26-PAY-02", "| L26-PAY-02 | recap:wszystko dziala |")),
-);
-check(
-  "handicap: in prose is not a cap tag",
-  JSON.stringify(capabilitiesForTaskRow("L26-DOC-01", "| L26-DOC-01 | handicap:brak |")) === JSON.stringify(["playwright", "podman"]),
-);
-// `[a-z0-9,-]+` stopped at the space and silently dropped `podman`.
-check(
-  "cap tag tolerates a space after the comma",
-  JSON.stringify(capabilitiesForTaskRow("L26-MOB-L02", "| x | cap:playwright, podman |")) === JSON.stringify(["playwright", "podman"]),
-  JSON.stringify(capabilitiesForTaskRow("L26-MOB-L02", "| x | cap:playwright, podman |")),
+  "prose in the criterion is not read as a gate",
+  JSON.stringify(capabilitiesForTaskRow("PANEL-01", "| PANEL-01 | ⬜ | Uruchom podman i playwright | — | — | tak | mobile-toolchain |")) === JSON.stringify(["mobile-toolchain"]),
+  JSON.stringify(capabilitiesForTaskRow("PANEL-01", "| PANEL-01 | ⬜ | Uruchom podman i playwright | — | — | tak | mobile-toolchain |")),
 );
 
 const rows = [

@@ -8,7 +8,7 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, Skill
 **One invocation delivers one slice and ends.** It does not loop by itself. The
 loop is `/loop`, and it turns again only because this skill returned.
 
-Everything that survives a turn lives in `docs/backlog/launch-2026.md`, never in
+Everything that survives a turn lives in `docs/backlog/zadania.md`, never in
 the conversation. Assume the next turn remembers nothing.
 
 ## 0. Ending a turn is not ending the loop
@@ -53,7 +53,7 @@ Stop, **end the loop**, report, and select nothing if any of these holds:
 ## 2. Select
 
 ```bash
-node scripts/claude/validate-backlog.mjs --next --n3 --json
+node scripts/claude/validate-backlog.mjs --next --autonomiczne --json
 ```
 
 Read the exit code, not the prose:
@@ -64,13 +64,14 @@ Read the exit code, not the prose:
 | 3 | nothing selectable | **end the loop** and report that the queue is dry |
 | 1 | the queue is structurally broken | **end the loop**, print the errors |
 
-Never override the answer. If it looks wrong, the fix is the ordering data in
-`EXECUTION_ORDER` or the row's columns, in its own PR, not a different pick this
-turn. Warnings on stderr go into the final report verbatim.
+Never override the answer. Order in the file is the priority, so if the pick
+looks wrong, the fix is moving the row or correcting its columns, in its own PR,
+not a different pick this turn. Warnings on stderr go into the final report
+verbatim.
 
-The JSON already carries `id`, `priority`, `slice`, `outcome`, `dependsOn`,
-`spec`, `cap` and `section`. That is the whole row. **Do not read the queue file
-to re-read it**: that is 900 lines of context for data you already have.
+The JSON already carries `id`, `status`, `outcome`, `dependsOn`, `spec`,
+`autonomy` and `gates`. That is the whole row. **Do not read the list file to
+re-read it**: that is context spent on data you already have.
 
 ## 3. Bound the work
 
@@ -85,21 +86,27 @@ Delegate anything wider to `drively-scout`, which returns a conclusion instead o
 file contents. Then follow **Mandatory routing** in the root `CLAUDE.md` for the
 kind of change the row implies.
 
-`cap:` names what the row needs: `podman` a running backend, `playwright` a
-browser, `mobile-toolchain` an Expo lane. A capability you cannot start is a
-blocker: leave the row untouched, report it, and end the loop.
+`gates` names what the row needs: `podman` a running backend, `playwright` a
+browser, `mobile-toolchain` an Expo lane. A gate you cannot start is a blocker:
+leave the row untouched, report it, and end the loop.
 
 ## 4. Deliver
 
-Deliver **one slice** through `drively-ship-slice`, verified by
-`drively-test-and-verify`. The row's `slice` field says how many slices the task
-was cut into; a `0/2` row means this turn ships slice 1 and the row stays `🟡`
-with `Slice: 1/2` and the PR number in its evidence.
+Deliver the row through `drively-ship-slice`, verified by
+`drively-test-and-verify`. **A row is delivered whole.** There is no slice
+counter any more: if the work genuinely splits into separate concerns, split the
+row into two rows in the list, ship the first and leave the second, rather than
+half-shipping one row.
+
+Closing a row means **deleting it** from `docs/backlog/zadania.md`, together with
+its ID wherever another row names it in `Zależy od`. The proof is the pull
+request number in the history, not a state column, and a dependency is satisfied
+exactly when its ID is gone. Forgetting the second half fails the validator.
 
 Merging is authorized for this mode and only this mode: the row came from
-`--next --n3`, the local gates are green, and `validate-backlog.mjs` reports zero
-errors. Anything else stops at an open PR. See **Git and release safety** in the
-root `CLAUDE.md`.
+`--next --autonomiczne`, the local gates are green, and `validate-backlog.mjs`
+reports zero errors. Anything else stops at an open PR. See **Git and release
+safety** in the root `CLAUDE.md`.
 
 ## 5. End the turn
 
@@ -109,10 +116,10 @@ loop is stopped between turns, never inside one.
 Leave nothing behind: `main` checked out and clean, the working branch gone both
 locally and on the origin, no open PR of your own.
 
-Report, in at most five lines: the ID, what shipped, the PR number, the row's new
-state, and any warning from step 2. Do not select the next row, do not summarize
-the session so far, and do not carry findings forward, write them into the queue
-or into a PR, or let them go.
+Report, in at most five lines: the ID, what shipped, the PR number, whether the
+row was deleted or left open, and any warning from step 2. Do not select the next
+row, do not summarize the session so far, and do not carry findings forward,
+write them into the list or into a PR, or let them go.
 
 Last, keep the loop alive per §0: on a self-paced `/loop`, schedule the next turn
 before you return. That call is part of finishing the turn, not an optional
@@ -120,9 +127,12 @@ extra.
 
 ## Guardrails
 
-- Never edit a row other than the one selected. A discovered defect elsewhere is
-  a new row appended with `⬜`, not a repair done in passing.
-- Never lower `N3`, clear a `⛔`, or edit `Depends-on` to make a row selectable.
+- Never edit a row other than the one selected, with one exception: deleting a
+  finished row means striking its ID from every `Zależy od` that named it. A
+  discovered defect elsewhere is a new row appended with `⬜`, not a repair done
+  in passing.
+- Never change `Bez człowieka`, clear a `⛔`, move a row up the file, or edit
+  `Zależy od` to make a row selectable.
 - Never install a dependency, seed, or migrate a database that was not already
   running. Those need a human and this mode has none.
 - A row that cannot be finished without a decision is a stop, not a guess: leave

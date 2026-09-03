@@ -83,7 +83,7 @@ test("flags a Polish line inside a block comment", () => {
 
 test("ignores files that are not code", () => {
   assert.deepEqual(findViolations("docs/features/lekcje.md", "# Lekcje kursanta"), []);
-  assert.deepEqual(findViolations("docs/backlog/launch-2026.md", "| Kolejność | Cel |"), []);
+  assert.deepEqual(findViolations("docs/backlog/zadania.md", "| Kolejność | Cel |"), []);
 });
 
 test("stays silent for clean code", () => {

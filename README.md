@@ -10,7 +10,7 @@ Nx + pnpm workspace for the Drively driving-school platform.
 
 ## Documentation
 
-All project documentation lives in [`docs/`](docs/README.md); the app directories hold code only. Start points: [product direction](PRODUCT.md), [cross-platform design](DESIGN.md), [development docs](docs/development/), [feature behavior](docs/features/), [the launch queue](docs/backlog/launch-2026.md), [architecture decisions](docs/decisions/), [dependency major-upgrade plan](docs/major-upgrades.md), [Nx module boundaries](docs/nx-module-boundaries.md).
+All project documentation lives in [`docs/`](docs/README.md); the app directories hold code only. Start points: [product direction](PRODUCT.md), [cross-platform design](DESIGN.md), [development docs](docs/development/), [feature behavior](docs/features/), [the task list](docs/backlog/zadania.md), [architecture decisions](docs/decisions/), [dependency major-upgrade plan](docs/major-upgrades.md), [Nx module boundaries](docs/nx-module-boundaries.md).
 
 ## Requirements
 

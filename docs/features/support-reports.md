@@ -1,7 +1,7 @@
 # Zgłoszenia do zespołu Drively
 
 Z każdej powierzchni produktu (panel na webie, publiczna strona, aplikacja
-mobilna) można zgłosić problem — bez konta i bez zalogowania również.
+mobilna) można zgłosić problem, bez konta i bez zalogowania również.
 Zgłoszenie niesie automatycznie dołączony kontekst: wersję aplikacji, bieżącą
 trasę, konto zgłaszającego (jeśli jest zalogowany) i identyfikator
 korelacyjny ostatniego żądania, żeby zespół nie musiał prosić o powtórzenie
@@ -20,9 +20,9 @@ bramka blokuje, musi mieć jak zgłosić właśnie tę blokadę.
 ## Gdzie trafiają zgłoszenia
 
 Wszystkie zgłoszenia trafiają do jednego miejsca widocznego dla zespołu
-Drively — panelu administracyjnego Django (`/admin/`), nie do panelu szkoły
+Drively, czyli panelu administracyjnego Django (`/admin/`), nie do panelu szkoły
 ani panelu kursanta. Osoba z zespołu oznacza zgłoszenie jako w obsłudze, co
-zapisuje czas pierwszej odpowiedzi (tylko raz — kolejne oznaczenia go nie
+zapisuje czas pierwszej odpowiedzi (tylko raz, kolejne oznaczenia go nie
 nadpisują).
 
 ## Ochrona przed nadużyciem

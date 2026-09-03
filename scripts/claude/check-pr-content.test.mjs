@@ -41,7 +41,7 @@ ${metadata}
 `;
 
 try {
-  const queue = path.join(repo, "docs/backlog/launch-2026.md");
+  const queue = path.join(repo, "docs/backlog/zadania.md");
   run("git", ["init", "-q", "-b", "main"]);
   run("git", ["config", "user.name", "Content Test"]);
   run("git", ["config", "user.email", "content@example.invalid"]);
@@ -97,12 +97,12 @@ try {
   const missingQueue = run(process.execPath, [script, "--base", "main", "--body-file", bodyPath]);
   check(
     "rejects slice that does not update the canonical queue",
-    missingQueue.status === 2 && missingQueue.stderr.includes("docs/backlog/launch-2026.md"),
+    missingQueue.status === 2 && missingQueue.stderr.includes("docs/backlog/zadania.md"),
     missingQueue.stderr || missingQueue.stdout,
   );
 
   // An infra / config PR carries no slice metadata, so it owes only the
-  // no-attribution rule, not a launch-2026 row (still on claude/test-no-queue,
+  // no-attribution rule, not a task row (still on claude/test-no-queue,
   // which changes source.txt and never touches the queue).
   const infraBody = "## Zmiana konfiguracji\nUsunięto martwy target formatu.\n";
   fs.writeFileSync(bodyPath, infraBody);

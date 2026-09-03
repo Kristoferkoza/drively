@@ -182,50 +182,22 @@ export function requiredChecksForFiles(files) {
 // Capability derivation for a backlog task. An explicit `cap:a,b` tag in the
 // task row overrides the ID-prefix heuristic. A task whose prefix is missing
 // here silently falls back to `podman`, so a web task would skip browser QA:
-// every prefix used by the queue must be listed. `validate-backlog.mjs`
+// every gate a task needs must be named in its own row. `validate-backlog.mjs`
 // enforces that.
 export const KNOWN_CAPABILITIES = ["git", "github", "mobile-toolchain", "playwright", "podman"];
 
-const PREFIX_CAPABILITIES = [
-  // Mobile-only. `MOBP` (policy/parity refactor) must be matched before the
-  // broader `MOB` family, and neither may swallow the other: `/^L26-MOB-/`
-  // does not match `L26-MOBP-01`, which is why MOBP is spelled out.
-  // `MDS` is the mobile design system redesign: tokens, primitives, and the
-  // screens rebuilt on them. Verified on an emulator, never in a browser.
-  [/^L26-(MOB|MOBP|MDS)-/i, ["mobile-toolchain"]],
-  // Web-facing: a change here reaches a route, so browser QA is mandatory.
-  // `HYG` (code hygiene sweep) defaults here because most of its rows touch web
-  // primitives; the backend-only and mobile-only rows carry an explicit cap tag.
-  // `KON` (contract debt between DRF and Zod) and `OPER` (platform operator:
-  // legal documents, consent versioning, support surface) both land on a route,
-  // so they belong here rather than with the backend-only family.
-  [/^L26-(UX|DS|DOC|FRM|DISC|AN|OPS|FIN|FUNNEL|MKT|KUR|KAD|EGZ|HAR|FLO|UST|SHELL|TEO|KOM|SUPPLY|LEX|SUPPORT|HYG|KON|OPER|HOME)-/i, ["playwright", "podman"]],
-  // Accessibility work is verified in a browser and nowhere else.
-  [/^L26-DOST-/i, ["playwright"]],
-  // Backend, infrastructure and decision-only work. `RUN` is the production
-  // runtime family: images, healthcheck, cache, backup drill, query budget.
-  [/^L26-(DATA|SEED|PAY|SEC|THEORY|FND|DZ|PREM|STD|LIFE|IDENT|ABAC|ONB|RT|OBS|REL|UAT|RUN)-/i, ["podman"]],
-  // Human-only gates (owner audits): no agent capabilities required.
-  [/^L26-AUD-/i, []],
-];
-
-// `capabilitiesForTaskRow` cannot express "I did not recognise this prefix":
-// its fallback and a genuine backend task both return ["podman"]. The queue
-// validator needs the difference, so the check is exposed separately.
-export function hasKnownPrefix(taskId) {
-  return PREFIX_CAPABILITIES.some(([pattern]) => pattern.test(taskId));
-}
-
-export function capabilitiesForTaskRow(taskId, rowText) {
-  // Anchored so that `recap:`/`handicap:` in prose cannot be read as a cap tag.
-  // A space after a comma would silently truncate the list, so it is allowed
-  // here and rejected by validate-backlog.mjs rather than parsed as an end.
-  const explicit = String(rowText ?? "").match(/(?:^|[\s|])cap:([a-z0-9,\s-]*[a-z0-9])/i);
-  if (explicit) return explicit[1].split(",").map((item) => item.trim()).filter(Boolean).sort();
-  for (const [pattern, caps] of PREFIX_CAPABILITIES) {
-    if (pattern.test(taskId)) return [...caps].sort();
-  }
-  return ["podman"];
+// The task list names the gates in its last column, so nothing is inferred from
+// the ID. The previous list guessed from the ID prefix and fell back to
+// `podman`, which meant an unrecognised prefix quietly sent a web task to an
+// environment with no browser and skipped browser QA entirely.
+export function capabilitiesForTaskRow(_taskId, rowText) {
+  const cells = String(rowText ?? "")
+    .split(/(?<!\\)\|/)
+    .slice(1, -1)
+    .map((item) => item.replace(/\\\|/g, "|").trim());
+  const gates = cells[cells.length - 1] ?? "";
+  if (!gates || gates === "—") return [];
+  return gates.split(",").map((item) => item.trim()).filter(Boolean).sort();
 }
 
 export function findTaskRow(backlogText, taskId) {
@@ -252,7 +224,7 @@ function main() {
 
   const taskId = value("--task");
   if (taskId) {
-    const backlogPath = path.join(process.cwd(), "docs/backlog/launch-2026.md");
+    const backlogPath = path.join(process.cwd(), "docs/backlog/zadania.md");
     const backlog = fs.existsSync(backlogPath) ? fs.readFileSync(backlogPath, "utf8") : "";
     const row = findTaskRow(backlog, taskId);
     const capabilities = capabilitiesForTaskRow(taskId, row ?? "");
@@ -263,7 +235,7 @@ function main() {
     // the one answer that lets a run start on a task that does not exist.
     // A typo in a cap tag (`cap:pdoman`) used to pass just as quietly.
     if (row === null) {
-      console.error(`ERROR: nie znaleziono ${taskId} w docs/backlog/launch-2026.md`);
+      console.error(`ERROR: nie znaleziono ${taskId} w docs/backlog/zadania.md`);
       process.exitCode = 1;
     } else if (unknown.length) {
       console.error(`ERROR: nieznane capability: ${unknown.join(", ")} (znane: ${KNOWN_CAPABILITIES.join(", ")})`);

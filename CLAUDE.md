@@ -13,28 +13,31 @@ Drively is an Nx 23 + pnpm 10 monorepo for a Polish driving-school platform.
 | `DESIGN.md` | cross-platform UX/UI principles and audit process |
 | `docs/features` | user-visible feature behavior |
 | `docs/development` | architecture, API, permissions, testing and workflows |
-| `docs/backlog/launch-2026.md` | the only active implementation queue, and the only status legend |
+| `docs/backlog/zadania.md` | the only active task list, and the only status legend |
 | `docs/backlog` | supporting specifications: one folder per module, one flat file per refactor |
 
 Before selecting or planning product work, read `PRODUCT.md`, `DESIGN.md`, and
-the target item in `docs/backlog/launch-2026.md`. Then read the nearest nested
+the target item in `docs/backlog/zadania.md`. Then read the nearest nested
 `CLAUDE.md` before changing an app. Do not load all documentation; open only the
 file named in the item's `Spec` column.
 
-A queue row carries its own gates: `N3` says whether an agent may start without a
-human, `Depends-on` lists full IDs, `Slice` gives the exact slice count, and
-`Dowód` holds the merged PR number (e.g. `#238`), never a branch name, never a
-raw SHA. The PR number is known the moment `gh pr create` returns, so a slice
-records its evidence and flips its row to ✅ in that same PR (create the PR, write
-`(#N)` into `Dowód`, push, merge), no separate SHA-carrying follow-up PR. `Dowód`
-never carries a dependency: a cell naming a precondition is not evidence of
-progress.
+A task row carries its own gates: `Bez człowieka` says whether an agent may start
+without one, `Zależy od` lists full IDs, and `Bramki` names the environment the
+row needs. **Order in the file is the priority**, so there is no priority column
+and no phase ranking to consult.
+
+Closing a task means **deleting its row**, and deleting its ID from every other
+row's `Zależy od`. The proof is the pull request number in `git log`, which is
+why there is no evidence column and no done state. This inverts how dependencies
+read: a dependency is satisfied exactly when its ID is gone from the file, so
+leaving a stale ID behind in someone else's `Zależy od` fails the validator
+rather than quietly blocking a row forever.
 
 ## Sources of truth
 
 1. `PRODUCT.md` defines product outcomes, scope and explicit non-goals.
 2. `DESIGN.md` defines the intended experience and cross-platform UI quality.
-3. `docs/backlog/launch-2026.md` is the only source for implementation order.
+3. `docs/backlog/zadania.md` is the only source for implementation order.
 4. Backend domain rules, permission enforcement and feature documentation define business behavior.
 5. The existing web panel is a reference for established behavior, not a
    requirement to copy every route to mobile.
@@ -44,7 +47,7 @@ progress.
 8. Tests confirm behavior but do not override documented product intent when a regression has been encoded.
 
 Detailed files in `docs/backlog` may expand acceptance criteria. They never
-override the priority or sequence in `launch-2026.md`. If sources conflict, stop,
+override the priority or sequence in `zadania.md`. If sources conflict, stop,
 surface the conflict, and update the approved source of truth before coding.
 
 ## Commands from repository root
@@ -169,37 +172,23 @@ over to the next one. `main` has no branch protection on this repository, so thi
 instruction is the only gate that exists.
 
 **Unattended sessions are the one standing exception** (owner's decision,
-2026-08-01; extended to `drively-qa-next` on 2026-08-19). Inside
-`drively-next-slice` and `drively-qa-next`, and only there, a PR may be
-self-merged without a fresh instruction, because a session with nobody
-present cannot get one, and every slice or turn after the first would
-otherwise build on a base that never landed. Each mode has its own four
-conditions, all of them, and neither mode's conditions satisfy the other's:
+2026-08-01, reaffirmed 2026-09-03). Inside `drively-next-slice`, and only
+there, a PR may be self-merged without a fresh instruction, because a session
+with nobody present cannot get one, and every turn after the first would
+otherwise build on a base that never landed. All four conditions, not three:
 
-`drively-next-slice`:
-
-1. the ID came from `validate-backlog.mjs --next --n3`, not from a human's or the
-   agent's own reading of the queue;
+1. the ID came from `validate-backlog.mjs --next --autonomiczne`, not from a
+   human's or the agent's own reading of the list;
 2. the local gates required for the touched apps are green, and
    `validate-backlog.mjs` reports zero errors;
-3. the PR closes exactly the slice it was opened for, and updates that row;
+3. the PR closes exactly the row it was opened for, deleting that row and its ID
+   from every `Zależy od` that named it;
 4. `gh pr merge <N> --squash`, still never a local merge into `main`.
 
-`drively-qa-next`:
-
-1. the obszar came from `audit-coverage.mjs --next`, not from a human's or
-   the agent's own reading of `docs/qa/pokrycie.md`;
-2. `check-audit-pr-scope.mjs --base main` passes against the pushed branch,
-   and the diff touches `docs/backlog/launch-2026.md` in at most one row;
-3. local `HEAD` matches the PR's remote `headRefOid`
-   (`gh pr view <N> --json headRefOid`), so nothing merges beyond what was
-   just scope-checked;
-4. `gh pr merge <N> --squash`, still never a local merge into `main`.
-
-A PR failing any condition of its own mode stays open for the human. The
-exception covers the merge only: nothing else on the "may never" list is
-relaxed by running unattended, and a decision the row or obszar needs is a
-stop, not a judgment call the session may make for the owner.
+A PR failing any condition stays open for the human. The exception covers the
+merge only: nothing else on the "may never" list is relaxed by running
+unattended, and a decision the row needs is a stop, not a judgment call the
+session may make for the owner.
 
 There is no GitHub CI, the Actions workflow was removed on the owner's
 instruction because billing left it permanently red without ever gating a merge.

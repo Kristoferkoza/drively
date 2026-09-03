@@ -54,7 +54,7 @@ if (/co-authored-by\s*:/i.test(body)) errors.push("PR body contains Co-Authored-
 // A backlog-slice PR carries the metadata block (Backlog-status et al.) and must
 // satisfy the full slice contract below. An infra / config / docs-tooling PR has
 // no slice to record, so it only owes the universal no-AI-attribution rule,
-// forcing it to invent a launch-2026 row and slice metadata would be noise. The
+// forcing it to invent a task row and its metadata would be noise. The
 // `Backlog-status:` line is the discriminator: slice PRs always include it.
 const isSlicePr = /^Backlog-status:\s*\S/m.test(body);
 if (!isSlicePr) {
@@ -93,17 +93,16 @@ if (backlogStatus === "blocked"
     && (verification === "passed" || String(nextSlice).toLowerCase() === "none")) {
   errors.push("blocked backlog requires blocked/failed verification and a concrete next slice");
 }
-const slice = body.match(/^Slice:\s*(\d+)\/(\d+)\s*$/m);
-if (!slice) errors.push("Slice must use an exact numeric n/total value");
-else if (Number(slice[1]) < 1 || Number(slice[1]) > Number(slice[2])) {
-  errors.push("Slice number must be between 1 and the exact total");
-}
+// No `Slice:` line any more. The task list has no slice counter: a row is
+// delivered whole, and work that genuinely splits becomes two rows rather than
+// one row shipped in halves. A required field whose only legal value was `1/1`
+// is a field nobody reads.
 
 // The queue is the only carrier of progress that survives a merge: once a human
 // merges the stack, its PRs leave `gh pr list --state open` and the train state
 // goes empty. A slice that does not write its own status back to the queue is
 // invisible to the next run, which then restarts it from slice 1.
-const QUEUE = "docs/backlog/launch-2026.md";
+const QUEUE = "docs/backlog/zadania.md";
 if (!changed.includes(QUEUE)) {
   errors.push(`slice must record its status in ${QUEUE} (progress must survive the merge)`);
 }
