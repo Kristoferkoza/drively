@@ -24,7 +24,11 @@ export const FinanceCategoryTotals = ({
                 <EmptyState
                     icon={ReceiptText}
                     title="Brak danych finansowych"
-                    description="Nie znaleziono danych finansowych dla wybranych filtrów."
+                    // No boolean here: `finanse/page.tsx` calls
+                    // `getSchoolFinances` with no search params, so this card
+                    // is never filtered and the old copy blamed a filter that
+                    // cannot exist on this screen.
+                    description="Podział na kategorie pojawi się po pierwszej zaksięgowanej płatności."
                     variant="inline"
                 />
             ) : (

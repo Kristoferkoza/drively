@@ -1,4 +1,4 @@
-import { ReceiptText } from 'lucide-react';
+import { ReceiptText, SearchX } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { StaticTable } from '@/components/static-table';
@@ -8,18 +8,28 @@ import { financePaymentColumns } from './columns';
 
 interface FinancePaymentsTableProps {
     payments: FinancePayment[];
+    hasActiveFilters: boolean;
 }
 
 export const FinancePaymentsTable = ({
     payments,
+    hasActiveFilters,
 }: FinancePaymentsTableProps) => {
     if (payments.length === 0) {
         return (
             <EmptyState
                 variant="card"
-                icon={ReceiptText}
-                title="Brak płatności"
-                description="Nie znaleziono płatności dla wybranych filtrów."
+                icon={hasActiveFilters ? SearchX : ReceiptText}
+                title={
+                    hasActiveFilters
+                        ? 'Brak pasujących płatności'
+                        : 'Brak płatności'
+                }
+                description={
+                    hasActiveFilters
+                        ? 'Żadna płatność nie pasuje do wybranych filtrów. Wyczyść je, żeby zobaczyć wszystkie wpłaty.'
+                        : 'Płatności pojawią się tutaj, gdy kursant zapłaci pierwszą ratę albo zaksięgujesz wpłatę ręcznie.'
+                }
             />
         );
     }

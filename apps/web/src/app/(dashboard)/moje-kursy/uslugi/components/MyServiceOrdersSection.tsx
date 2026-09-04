@@ -2,7 +2,7 @@
 
 import { useTransition } from 'react';
 
-import { SearchIcon } from 'lucide-react';
+import { SearchIcon, SearchX } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { ServiceOrderFilters } from '@/components/ServiceOrderFilters';
@@ -17,6 +17,7 @@ import { MyServiceOrderCard } from './MyServiceOrderCard';
 interface MyServiceOrdersSectionProps {
     orders: MyServiceOrder[];
     ordersTotalCount: number;
+    hasActiveFilters: boolean;
 }
 
 const sortOrders = (orders: MyServiceOrder[]) =>
@@ -31,6 +32,7 @@ const sortOrders = (orders: MyServiceOrder[]) =>
 export const MyServiceOrdersSection = ({
     orders,
     ordersTotalCount,
+    hasActiveFilters,
 }: MyServiceOrdersSectionProps) => {
     const [pending, startTransition] = useTransition();
     const sortedOrders = sortOrders(orders);
@@ -55,15 +57,31 @@ export const MyServiceOrdersSection = ({
                     </div>
                 ) : (
                     <EmptyState
-                        title="Brak kupionych usług"
-                        description="Po zakupie usługi poza kursem zobaczysz tutaj status płatności, realizację oraz instrukcje przekazane przez szkołę."
+                        // Filtered and never-bought are opposite situations,
+                        // so they get opposite actions too. Sending someone
+                        // who already owns services off to find a school is
+                        // the wrong door when a filter is what emptied the
+                        // list.
+                        icon={hasActiveFilters ? SearchX : undefined}
+                        title={
+                            hasActiveFilters
+                                ? 'Brak pasujących usług'
+                                : 'Brak kupionych usług'
+                        }
+                        description={
+                            hasActiveFilters
+                                ? 'Żadna z Twoich usług nie pasuje do wybranych filtrów. Wyczyść je, żeby zobaczyć wszystkie zamówienia.'
+                                : 'Po zakupie usługi poza kursem zobaczysz tutaj status płatności, realizację oraz instrukcje przekazane przez szkołę.'
+                        }
                         action={
-                            <EmptyStateAction
-                                href={searchRoutes.schools.format()}
-                                icon={SearchIcon}
-                            >
-                                Znajdź szkołę
-                            </EmptyStateAction>
+                            hasActiveFilters ? undefined : (
+                                <EmptyStateAction
+                                    href={searchRoutes.schools.format()}
+                                    icon={SearchIcon}
+                                >
+                                    Znajdź szkołę
+                                </EmptyStateAction>
+                            )
                         }
                     />
                 )}

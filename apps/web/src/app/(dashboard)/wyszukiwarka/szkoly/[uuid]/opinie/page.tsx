@@ -72,6 +72,10 @@ const PublicSchoolReviewsPage = async ({
                 reviews={reviews.items}
                 totalCount={reviews.totalCount}
                 summary={reviews.summary}
+                // `sortowanie` reorders, it never removes a row, and it always
+                // carries a value, so counting it would mark every visit as
+                // filtered.
+                hasActiveFilters={Boolean(szukaj || ocena || kategoria)}
             />
         </div>
     );

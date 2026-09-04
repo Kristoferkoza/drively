@@ -1,4 +1,4 @@
-import { FileText } from 'lucide-react';
+import { FileText, SearchX } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { StaticTable } from '@/components/static-table';
@@ -10,20 +10,30 @@ interface DocumentsTableProps {
     schoolSlug: string;
     documents: SchoolCourseDocument[];
     canManageDocuments: boolean;
+    hasActiveFilters: boolean;
 }
 
 export const DocumentsTable = ({
     schoolSlug,
     documents,
     canManageDocuments,
+    hasActiveFilters,
 }: DocumentsTableProps) => {
     if (documents.length === 0) {
         return (
             <EmptyState
                 variant="card"
-                icon={FileText}
-                title="Brak dokumentów"
-                description="Nie znaleziono dokumentów dla wybranych filtrów."
+                icon={hasActiveFilters ? SearchX : FileText}
+                title={
+                    hasActiveFilters
+                        ? 'Brak pasujących dokumentów'
+                        : 'Brak dokumentów'
+                }
+                description={
+                    hasActiveFilters
+                        ? 'Żaden dokument nie pasuje do wybranych filtrów. Wyczyść je, żeby zobaczyć całą listę.'
+                        : 'Dokumenty pojawią się tutaj, gdy wystawisz pierwszy dokument kursantowi.'
+                }
             />
         );
     }

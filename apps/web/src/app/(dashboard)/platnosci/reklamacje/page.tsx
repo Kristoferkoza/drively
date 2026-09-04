@@ -57,7 +57,10 @@ const PaymentComplaintAdminPage = async ({
 
             <PaymentComplaintAdminSummary stats={stats} />
             <PaymentComplaintStatusFilters status={status} />
-            <PaymentComplaintAdminList complaints={complaints} />
+            <PaymentComplaintAdminList
+                complaints={complaints}
+                hasActiveFilters={status !== undefined}
+            />
         </div>
     );
 };

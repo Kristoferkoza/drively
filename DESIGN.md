@@ -313,6 +313,13 @@ Każdy ekran i każda niezależna sekcja obsługuje cztery stany:
 
 Brak uprawnienia nie jest empty state. Brak danych nie jest wartością zero.
 
+Pusta lista ma dwie różne przyczyny i ekran mówi, którą ma przed sobą. „Nic tu
+jeszcze nie ma" zaprasza do pierwszego wpisu i prowadzi do akcji, która go
+tworzy. „Filtr niczego nie znalazł" nazywa filtr i prowadzi do jego wyczyszczenia.
+Wypisanie drugiego, gdy żaden filtr nie jest ustawiony, wysyła świeże konto na
+poszukiwanie ustawienia, którego nie ma. Sortowanie nie jest filtrem: zmienia
+kolejność, nigdy nie usuwa wiersza, więc nie liczy się do tego rozróżnienia.
+
 #### Czym jest ekran ładowania (decyzja właściciela, 2026-08-09)
 
 Produkt ma **dwa** ekrany ładowania i jest to podział celowy, nie niedokończona

@@ -55,6 +55,9 @@ const MyServiceOrdersPage = async ({
             <MyServiceOrdersSection
                 orders={ordersResponse.orders}
                 ordersTotalCount={ordersResponse.ordersTotalCount}
+                hasActiveFilters={Boolean(
+                    szukaj || status || realizacja || typ || sposob,
+                )}
             />
         </div>
     );

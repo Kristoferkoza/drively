@@ -52,6 +52,12 @@ const ReviewsPage = async ({
                 reviews={reviews.items}
                 totalCount={reviews.totalCount}
                 summary={reviews.summary}
+                // `sortowanie` is deliberately absent: it reorders the list,
+                // it never removes a row, and it always carries a value, so
+                // counting it would mark every visit as filtered.
+                hasActiveFilters={Boolean(
+                    szukaj || status || ocena || kategoria,
+                )}
             />
         </>
     );

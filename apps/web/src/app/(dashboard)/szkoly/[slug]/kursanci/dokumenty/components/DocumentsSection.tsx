@@ -16,6 +16,7 @@ interface DocumentsSectionProps {
     documents: SchoolCourseDocumentListResponse;
     canManageDocuments: boolean;
     categories: LicenseCategory[];
+    hasActiveFilters: boolean;
 }
 
 export const DocumentsSection = ({
@@ -23,6 +24,7 @@ export const DocumentsSection = ({
     documents,
     canManageDocuments,
     categories,
+    hasActiveFilters,
 }: DocumentsSectionProps) => {
     const [pending, startTransition] = useTransition();
 
@@ -37,6 +39,7 @@ export const DocumentsSection = ({
                     schoolSlug={schoolSlug}
                     documents={documents.items}
                     canManageDocuments={canManageDocuments}
+                    hasActiveFilters={hasActiveFilters}
                 />
                 <Pagination
                     totalItems={documents.totalCount}

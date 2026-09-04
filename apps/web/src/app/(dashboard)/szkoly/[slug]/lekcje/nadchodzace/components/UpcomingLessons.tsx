@@ -2,7 +2,7 @@
 
 import { useTransition } from 'react';
 
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, SearchX } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Pagination } from '@/components/pagination';
@@ -19,8 +19,15 @@ interface UpcomingLessonsProps {
     groupedLessons: LessonDayGroup[];
     totalCount: number;
     schoolSlug: string;
+    /** Shown when the list is empty and no filter narrowed it. */
     emptyMessage?: string;
     showFilters?: boolean;
+    /**
+     * True when at least one filter is narrowing the list. Only the upcoming
+     * page can set it: the other two consumers render with `showFilters`
+     * false, so nothing there can narrow anything.
+     */
+    hasActiveFilters?: boolean;
     schedulingOptions?: LessonSchedulingOptions | null;
     categories?: LicenseCategory[];
 }
@@ -31,6 +38,7 @@ export const UpcomingLessons = ({
     schoolSlug,
     emptyMessage = 'Brak nadchodzących lekcji.',
     showFilters = true,
+    hasActiveFilters = false,
     schedulingOptions,
     categories = [],
 }: UpcomingLessonsProps) => {
@@ -46,9 +54,17 @@ export const UpcomingLessons = ({
 
             {!groupedLessons.length ? (
                 <EmptyState
-                    icon={CalendarDays}
-                    title="Brak lekcji"
-                    description={emptyMessage}
+                    icon={hasActiveFilters ? SearchX : CalendarDays}
+                    title={
+                        hasActiveFilters
+                            ? 'Brak pasujących lekcji'
+                            : 'Brak lekcji'
+                    }
+                    description={
+                        hasActiveFilters
+                            ? 'Żadna lekcja nie pasuje do wybranych filtrów. Wyczyść je, żeby zobaczyć cały grafik.'
+                            : emptyMessage
+                    }
                     variant="compact"
                     className={cn(
                         pending && 'pointer-events-none opacity-50 select-none',

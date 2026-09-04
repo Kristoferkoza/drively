@@ -69,6 +69,9 @@ const FinancePaymentsPage = async ({
                 paymentsTotalCount={finances.paymentsTotalCount}
                 categories={categories}
                 exportHref={buildFinanceExportHref(slug, parsedSearchParams)}
+                hasActiveFilters={Boolean(
+                    szukaj || kategoria || status || od || dateTo,
+                )}
             />
         </>
     );

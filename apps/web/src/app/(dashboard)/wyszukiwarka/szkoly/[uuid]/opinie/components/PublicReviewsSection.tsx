@@ -25,12 +25,14 @@ interface PublicReviewsSectionProps {
     reviews: Review[];
     totalCount: number;
     summary: PublicReviewsSummary;
+    hasActiveFilters: boolean;
 }
 
 export const PublicReviewsSection = ({
     reviews,
     totalCount,
     summary,
+    hasActiveFilters,
 }: PublicReviewsSectionProps) => {
     const [pending, startTransition] = useTransition();
 
@@ -74,8 +76,16 @@ export const PublicReviewsSection = ({
                         ))
                     ) : (
                         <EmptyState
-                            title="Brak opinii"
-                            description="Nie znaleziono opinii spełniających aktualne filtry."
+                            title={
+                                hasActiveFilters
+                                    ? 'Brak pasujących opinii'
+                                    : 'Brak opinii'
+                            }
+                            description={
+                                hasActiveFilters
+                                    ? 'Żadna opinia nie pasuje do wybranych filtrów. Wyczyść je, żeby zobaczyć wszystkie.'
+                                    : 'Ta szkoła nie ma jeszcze opublikowanych opinii.'
+                            }
                             variant="compact"
                         />
                     )}

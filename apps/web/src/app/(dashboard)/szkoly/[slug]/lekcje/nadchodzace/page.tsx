@@ -50,6 +50,9 @@ const UpcomingLessonsPage = async ({
             totalCount={lessons.totalCount}
             schedulingOptions={schedulingOptions}
             categories={categories}
+            hasActiveFilters={Boolean(
+                filters.szukaj || filters.termin || filters.kategoria,
+            )}
         />
     );
 };

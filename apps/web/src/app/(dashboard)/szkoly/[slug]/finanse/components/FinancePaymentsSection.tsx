@@ -15,12 +15,14 @@ interface FinancePaymentsSectionProps {
     payments: FinancePayment[];
     paymentsTotalCount: number;
     categories: LicenseCategory[];
+    hasActiveFilters: boolean;
 }
 
 export const FinancePaymentsSection = ({
     payments,
     paymentsTotalCount,
     categories,
+    hasActiveFilters,
 }: FinancePaymentsSectionProps) => {
     const [pending, startTransition] = useTransition();
 
@@ -31,7 +33,10 @@ export const FinancePaymentsSection = ({
                 categories={categories}
             />
             <EntityListContent pending={pending}>
-                <FinancePaymentsTable payments={payments} />
+                <FinancePaymentsTable
+                    payments={payments}
+                    hasActiveFilters={hasActiveFilters}
+                />
                 <Pagination
                     totalItems={paymentsTotalCount}
                     pending={pending}
