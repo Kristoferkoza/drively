@@ -87,6 +87,17 @@ class CourseEnrollment(models.Model):
         default=CourseEnrollmentSource.SCHOOL_DIRECT,
         db_index=True,
     )
+    # Who put this person on the course, when a person did (PANEL-01). Null for
+    # every row that predates the panel path and for a checkout, where the
+    # learner enrolled themselves. An enrolment reaches somebody's name, phone
+    # and whole training history, so the one thing it must not be is anonymous.
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="created_course_enrollments",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
     preferred_instructor = models.ForeignKey(
         "schools.SchoolStaffMembership",
         related_name="preferred_course_enrollments",

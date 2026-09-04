@@ -12,6 +12,8 @@ from ..models import (
     CourseEnrollment,
     CourseInstructorAssignmentHistory,
     InstructorAssignmentProposal,
+    SchoolCourseOffer,
+    SchoolCourseVariant,
     SchoolStaffMembership,
 )
 from ..selectors.exams import get_course_exam_queryset
@@ -35,6 +37,7 @@ from ..serializers.readiness import (
 from ..serializers.students import (
     SchoolPreferredInstructorQueueResponseSerializer,
     SchoolStudentDetailSerializer,
+    SchoolStudentEnrollmentCreateSerializer,
     SchoolStudentInstructorAssignmentSerializer,
     SchoolStudentInstructorOptionsResponseSerializer,
     SchoolStudentInstructorProposalCancelSerializer,
@@ -48,6 +51,10 @@ from ..services.instructor_proposals import (
     expire_school_instructor_assignment_proposals,
 )
 from ..services.readiness import build_readiness_payload
+from ..services.student_enrollment import (
+    create_school_student_enrollment,
+    resolve_panel_learner_account,
+)
 from ..services.student_instructors import (
     assign_course_instructor,
     get_assignable_instructor_or_error,
@@ -413,3 +420,54 @@ class SchoolStudentReadinessView(APIView):
             build_readiness_payload(refreshed, include_staff_notes=True)
         )
         return Response(response_serializer.data)
+
+
+class SchoolStudentEnrollmentCreateView(APIView):
+    """PANEL-01: the office puts a learner on a course, without a checkout.
+
+    Everything that decides hours is resolved here from the school's own price
+    list rather than taken from the request, so a caller cannot enrol somebody
+    on another school's offer or invent a theory total.
+    """
+
+    def _get_offer(self, membership, offer_uuid):
+        return get_object_or_404(
+            SchoolCourseOffer.objects.select_related("category").filter(
+                school=membership.school,
+                is_active=True,
+            ),
+            uuid=offer_uuid,
+        )
+
+    def _get_variant(self, offer, variant_uuid):
+        if variant_uuid is None:
+            return None
+        return get_object_or_404(
+            SchoolCourseVariant.objects.filter(course_offer=offer, is_active=True),
+            uuid=variant_uuid,
+        )
+
+    @transaction.atomic
+    def post(self, request, school_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        serializer = SchoolStudentEnrollmentCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        offer = self._get_offer(membership, data["offerUuid"])
+        enrollment = create_school_student_enrollment(
+            membership=membership,
+            user=resolve_panel_learner_account(
+                membership,
+                email=data["email"].strip(),
+                first_name=data["firstName"].strip(),
+                last_name=data["lastName"].strip(),
+                phone=data.get("phone", "").strip(),
+            ),
+            created_by=request.user,
+            offer=offer,
+            variant=self._get_variant(offer, data.get("variantUuid")),
+            total_price=data["totalPrice"],
+            started_at=data.get("startedAt"),
+        )
+        return Response({"uuid": str(enrollment.uuid)}, status=201)

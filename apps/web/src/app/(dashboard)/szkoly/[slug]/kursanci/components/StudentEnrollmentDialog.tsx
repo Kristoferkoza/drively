@@ -1,0 +1,142 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+
+import { EntityFormDialog } from '@/components/entity';
+import {
+    DateFieldFormField,
+    InputFormField,
+    PhoneFormField,
+    SingleSelectFormField,
+} from '@/components/form-fields';
+
+import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
+import { useDialogFormReset } from '@/hooks/useDialogFormReset';
+import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+
+import { createStudentEnrollment } from '../lib/actions';
+import { studentEnrollmentCreateFormSchema } from '../lib/enrollmentSchemas';
+
+export interface EnrollableCourseOption {
+    uuid: string;
+    label: string;
+    basePrice: number;
+}
+
+/**
+ * PANEL-01: put a learner on a course from the panel, without a checkout.
+ *
+ * Only the person, the course, the price and the start date. The instalment
+ * schedule is agreed afterwards on the learner's own card, where the schedule
+ * component already lives: building a second one into this form would leave
+ * the panel with two places that create instalments and one of them would rot.
+ */
+export const StudentEnrollmentDialog = ({
+    schoolSlug,
+    offers,
+}: {
+    schoolSlug: string;
+    offers: EnrollableCourseOption[];
+}) => {
+    const [open, setOpen] = useState(false);
+    const defaultFormValues = useMemo(
+        () => ({
+            schoolSlug,
+            email: '',
+            firstName: '',
+            lastName: '',
+            phone: '',
+            offerUuid: offers.length === 1 ? offers[0].uuid : '',
+            totalPrice: offers.length === 1 ? String(offers[0].basePrice) : '',
+            startedAt: '',
+        }),
+        [offers, schoolSlug],
+    );
+
+    const { form, formRef, handleSubmit, state, pending } =
+        useHookFormActionState({
+            action: createStudentEnrollment,
+            schema: studentEnrollmentCreateFormSchema,
+            defaultFormValues,
+        });
+
+    const closeDialogOnSuccess = useCloseDialogOnSuccess({ setOpen });
+
+    useDialogFormReset({ form, open, values: defaultFormValues });
+    useFormStateToast(state, { onSuccess: closeDialogOnSuccess });
+
+    const offerOptions = useMemo(
+        () =>
+            offers.map((offer) => ({
+                value: offer.uuid,
+                label: offer.label,
+            })),
+        [offers],
+    );
+
+    return (
+        <EntityFormDialog
+            isEditing={false}
+            createTriggerLabel="Zapisz kursanta"
+            title="Zapisz kursanta na kurs"
+            description="Godziny teorii i praktyki biorą się z wybranego kursu w cenniku. Cena jest tą, którą uzgodniliście."
+            submitLabel="Zapisz kursanta"
+            open={open}
+            setOpen={setOpen}
+            pending={pending}
+            form={form}
+            formRef={formRef}
+            handleSubmit={handleSubmit}
+        >
+            <input
+                type="hidden"
+                value={schoolSlug}
+                {...form.register('schoolSlug')}
+            />
+            <InputFormField
+                control={form.control}
+                name="email"
+                label="Adres e-mail kursanta"
+                placeholder="kursant@example.com"
+                inputMode="email"
+            />
+            <InputFormField
+                control={form.control}
+                name="firstName"
+                label="Imię"
+                placeholder="Anna"
+            />
+            <InputFormField
+                control={form.control}
+                name="lastName"
+                label="Nazwisko"
+                placeholder="Kowalska"
+            />
+            <PhoneFormField
+                control={form.control}
+                name="phone"
+                label="Telefon (opcjonalnie)"
+            />
+            <SingleSelectFormField
+                control={form.control}
+                name="offerUuid"
+                label="Kurs z cennika"
+                options={offerOptions}
+                showClearOption={false}
+            />
+            <InputFormField
+                control={form.control}
+                name="totalPrice"
+                label="Uzgodniona cena (zł)"
+                placeholder="4200"
+                inputMode="decimal"
+            />
+            <DateFieldFormField
+                control={form.control}
+                name="startedAt"
+                label="Data rozpoczęcia (domyślnie dzisiaj)"
+            />
+        </EntityFormDialog>
+    );
+};

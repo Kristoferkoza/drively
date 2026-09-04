@@ -1,10 +1,17 @@
+import Link from 'next/link';
+
 import type { SearchParams } from 'nuqs/server';
 
+import { Button } from '@/components/ui/button';
+
 import { getLicenseCategories } from '@/lib/category/api';
+import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
+import { getSchoolCourseOffers } from '../finanse/cennik/lib/api';
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
+import { StudentEnrollmentDialog } from './components/StudentEnrollmentDialog';
 import { StudentsAreaShell } from './components/StudentsAreaShell';
 import { StudentsList } from './components/StudentsList';
 import { StudentsSummaryCards } from './components/StudentsSummaryCards';
@@ -50,7 +57,7 @@ const StudentsPage = async ({
     }
     const { schoolDetails } = access;
 
-    const [students, summary, categories] = await Promise.all([
+    const [students, summary, categories, offers] = await Promise.all([
         getSchoolStudents(slug, {
             search: szukaj,
             category: kategoria,
@@ -71,10 +78,51 @@ const StudentsPage = async ({
         // also drives `StudentsList`'s pagination below.
         getSchoolStudents(slug, { limit: 1, offset: 0 }),
         getLicenseCategories(),
+        // PANEL-01: the enrolment form picks a course from the school's own
+        // price list, because that is where the theory and practice hours the
+        // regulation ties to a category are already stated. Fetched only for
+        // somebody who may actually enrol, so a reader does not pay for it.
+        access.canManageStudents
+            ? getSchoolCourseOffers(slug)
+            : Promise.resolve([]),
     ]);
 
+    const enrollableOffers = offers
+        .filter((offer) => offer.isActive)
+        .map((offer) => ({
+            uuid: offer.uuid,
+            label: `${offer.name || offer.categoryName} (kat. ${offer.category})`,
+            basePrice: offer.basePrice,
+        }));
+
     return (
-        <StudentsAreaShell schoolDetails={schoolDetails}>
+        <StudentsAreaShell
+            schoolDetails={schoolDetails}
+            headerActions={
+                access.canManageStudents ? (
+                    enrollableOffers.length > 0 ? (
+                        <StudentEnrollmentDialog
+                            schoolSlug={slug}
+                            offers={enrollableOffers}
+                        />
+                    ) : (
+                        // A school with no course to enrol onto gets a way to
+                        // build one, not a form it cannot finish. The hours the
+                        // regulation ties to a category live on the offer, so
+                        // the price list is where an enrolment gets its numbers.
+                        <Button asChild variant="outline">
+                            <Link
+                                href={schoolRoutes.pricing.format({
+                                    schoolSlug: slug,
+                                })}
+                            >
+                                Dodaj kurs do cennika, żeby zapisywać kursantów
+                            </Link>
+                        </Button>
+                    )
+                ) : undefined
+            }
+        >
             <StudentsSummaryCards
                 totalCount={summary.totalCount}
                 activeCount={summary.activeCount}

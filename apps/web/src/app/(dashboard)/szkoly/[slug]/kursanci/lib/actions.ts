@@ -14,6 +14,7 @@ import {
     addSchoolStudentInstallment,
     cancelSchoolStudentInstructorProposal,
     closeSchoolStudentCourse,
+    createSchoolStudentEnrollment,
     createSchoolStudentInstructorProposal,
     deleteSchoolStudentInstallment,
     issueSchoolStudentCompletionCertificate,
@@ -23,6 +24,10 @@ import {
     updateSchoolStudentInstructor,
     updateSchoolStudentReadiness,
 } from './api';
+import {
+    studentEnrollmentCreateFormSchema,
+    type StudentEnrollmentCreateInput,
+} from './enrollmentSchemas';
 import {
     courseInstallmentCreateSchema,
     courseInstallmentTargetSchema,
@@ -600,6 +605,55 @@ export const closeStudentCourse = async (
         invalidMessage: 'Wybierz powód zakończenia kursu.',
         errorMessage: 'Nie udało się zamknąć kursu.',
         logLabel: 'closeStudentCourse',
+    });
+
+    return mutation(_prev, formData);
+};
+
+export const createStudentEnrollment = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (
+            data: FormData,
+        ): ValidationResult<StudentEnrollmentCreateInput> => {
+            const getField = createFieldGetter(data);
+            const parsed = studentEnrollmentCreateFormSchema.safeParse({
+                schoolSlug: getField('schoolSlug'),
+                email: getField('email') ?? '',
+                firstName: getField('firstName') ?? '',
+                lastName: getField('lastName') ?? '',
+                phone: getField('phone') ?? '',
+                offerUuid: getField('offerUuid'),
+                totalPrice: getField('totalPrice') ?? '',
+                startedAt: getField('startedAt') ?? '',
+            });
+            if (!parsed.success) return { success: false };
+            return { success: true, data: parsed.data };
+        },
+        mutate: (input) => createSchoolStudentEnrollment(input),
+        isSuccess: (result) => result.ok,
+        // The roster changed, so the list has to be refetched; the new card is
+        // where the office goes next to agree the instalments, which is why
+        // this stops at creating the enrolment (PANEL-01) and the schedule
+        // stays with the card that already knows how to edit one.
+        revalidate: ({ input }) => [
+            schoolRoutes.students.format({ schoolSlug: input.schoolSlug }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Kursant został zapisany na kurs.',
+            description: 'Otwórz jego kartę, żeby uzgodnić harmonogram wpłat.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.message ?? 'Nie udało się zapisać kursanta.',
+        }),
+        invalidMessage:
+            'Wskaż kursanta albo podaj dane nowej osoby, wybierz kurs i podaj cenę.',
+        errorMessage: 'Nie udało się zapisać kursanta.',
+        logLabel: 'createStudentEnrollment',
     });
 
     return mutation(_prev, formData);

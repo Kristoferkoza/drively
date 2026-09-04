@@ -2,10 +2,34 @@
 
 > **Zakup wyłączony do 2027.** Do końca 2026 kurs sprzedaje szkoła poza
 > Drively, więc wybór oferty w wyszukiwarce, checkout i blokowanie zapisu na
-> pojemności są zgaszone. Kursant trafia dziś do systemu importem z linii
-> poleceń, bo trasy zapisu w panelu jeszcze nie ma i buduje ją `PANEL-01`.
-> Cykl życia kursu po zapisie, czyli dokumenty, jazdy, teoria i egzaminy,
-> działa normalnie. Powód i termin powrotu: `PRODUCT.md` §13.
+> pojemności są zgaszone. Cykl życia kursu po zapisie, czyli dokumenty, jazdy,
+> teoria i egzaminy, działa normalnie. Powód i termin powrotu: `PRODUCT.md` §13.
+
+## Zapis kursanta przez szkołę
+
+Przy wyłączonym checkoucie kursanta zapisuje szkoła, z zakładki **Kursanci**,
+przyciskiem „Zapisz kursanta". Formularz zbiera cztery rzeczy: adres e-mail,
+imię i nazwisko, kurs z cennika szkoły, uzgodnioną cenę i datę rozpoczęcia.
+
+Godziny teorii i praktyki **nie są wpisywane ręcznie**, tylko biorą się z
+wybranej pozycji cennika, bo rozporządzenie wiąże je z kategorią. Dlatego szkoła
+bez ani jednej pozycji w cenniku widzi w tym miejscu odnośnik do jego
+uzupełnienia zamiast formularza. Cena jest odwrotnie: cennik mówi, co szkoła
+ogłasza, a pole mówi, co uzgodniła z tą osobą.
+
+Harmonogram wpłat ustala się po zapisie, na karcie kursanta, tam gdzie i tak
+edytuje się raty.
+
+Adres e-mail rozstrzyga, kogo zapisujemy. Adres nieznany zakłada konto bez hasła
+i bez żadnej zgody: ta osoba o nic nie prosiła, więc do czasu zaproszenia
+(`PANEL-03`) nie może się zalogować. Adres, który należy do konta niezwiązanego
+z tą szkołą, jest **odrzucany**: lista kursantów czyta imię, nazwisko i telefon
+z konta, więc dopisanie obcej osoby oznaczałoby wydanie jej danych temu, kto
+zgadł adres. Kursanta, który ma już konto, szkoła przyjmuje kodem dostępu.
+
+Każdy zapis notuje, kto go utworzył.
+
+Import z linii poleceń zostaje dla przenoszenia całego rocznika naraz.
 
 Kurs to nauka jazdy w konkretnej szkole na wybrana kategorie prawa jazdy - od
 zapisu i platnosci, przez dokumenty i jazdy, az po egzaminy. Kursant wybiera i

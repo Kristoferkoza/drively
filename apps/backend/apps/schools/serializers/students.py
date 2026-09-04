@@ -588,3 +588,27 @@ class SchoolStudentInstructorProposalSerializer(serializers.Serializer):
 
 class SchoolStudentInstructorProposalCancelSerializer(serializers.Serializer):
     note = serializers.CharField(required=False, allow_blank=True, max_length=1200)
+
+
+class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
+    """PANEL-01: the office putting a learner on a course.
+
+    The person is identified by e-mail and nothing else. That one field covers
+    both cases the row asks for: an address already on the platform enrols that
+    person, an address nobody has creates the account. A separate picker over
+    existing people would be a second way in, and a search surface over
+    everyone's addresses, to answer a question the address already answers.
+    """
+
+    email = serializers.EmailField()
+    firstName = serializers.CharField(max_length=150)
+    lastName = serializers.CharField(max_length=150)
+    phone = serializers.CharField(required=False, allow_blank=True, max_length=32)
+
+    offerUuid = serializers.UUIDField()
+    variantUuid = serializers.UUIDField(required=False, allow_null=True)
+    # Whole zloty, like every other price in the panel. Zero is allowed: a
+    # school settling outside the system still records the enrolment, and a
+    # price it has not agreed yet is nearer to nothing than to a guess.
+    totalPrice = serializers.IntegerField(min_value=0)
+    startedAt = serializers.DateField(required=False, allow_null=True)

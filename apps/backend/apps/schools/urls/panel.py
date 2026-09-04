@@ -107,6 +107,7 @@ from ..api.student_leads import (
 from ..api.students import (
     SchoolPreferredInstructorQueueView,
     SchoolStudentDetailView,
+    SchoolStudentEnrollmentCreateView,
     SchoolStudentInstructorAssignmentView,
     SchoolStudentInstructorProposalCancelView,
     SchoolStudentInstructorProposalView,
@@ -343,6 +344,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/students/",
         SchoolStudentListView.as_view(),
         name="school-student-list",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/enrollments/",
+        SchoolStudentEnrollmentCreateView.as_view(),
+        name="school-student-enrollment-create",
     ),
     path(
         "memberships/<slug:school_uuid>/students/waiting-instructor/",

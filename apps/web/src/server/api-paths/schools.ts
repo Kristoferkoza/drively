@@ -168,6 +168,9 @@ export const schoolsApiPaths = {
     membershipStudents: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/students/',
     ),
+    membershipStudentEnrollments: routePath(
+        '/api/v1/schools/memberships/{schoolSlug}/students/enrollments/',
+    ),
     membershipStudentsWaitingInstructor: routePath(
         '/api/v1/schools/memberships/{schoolSlug}/students/waiting-instructor/',
     ),

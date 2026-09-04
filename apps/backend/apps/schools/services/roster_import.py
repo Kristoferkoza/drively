@@ -30,7 +30,6 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from io import StringIO
 
-from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
@@ -50,6 +49,7 @@ from ..models import (
 from ..models.choices import SchoolStaffDataScope, VehicleTransmission
 from ..permissions import INSTRUCTOR_WORK_PERMISSIONS
 from .branches import ensure_default_branch
+from .student_enrollment import ensure_learner_account
 
 STUDENT_COLUMNS = (
     "email",
@@ -249,17 +249,12 @@ def plan_instructor_import(school, text) -> ImportPlan:
 def _user_for(entry):
     """The account behind an imported row, reused when it already exists.
 
-    Created without a usable password and without any consent: the person has
-    agreed to nothing, and recording an acceptance nobody gave is the one thing
-    an import must never do.
+    The rule about consent lives in `ensure_learner_account`, shared with the
+    panel's own enrolment path (PANEL-01), because both create a learner nobody
+    asked to be created and both must record no acceptance at all.
     """
-    User = get_user_model()
-    user = User.objects.filter(email__iexact=entry["email"]).first()
-    if user is not None:
-        return user
-    return User.objects.create_user(
+    return ensure_learner_account(
         email=entry["email"],
-        password=None,
         first_name=entry["first_name"],
         last_name=entry["last_name"],
         phone=entry["phone"],

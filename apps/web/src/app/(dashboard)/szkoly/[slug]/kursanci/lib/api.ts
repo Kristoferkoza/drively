@@ -31,7 +31,9 @@ import {
     rawDocumentBulkExportSchema,
     type DocumentBulkExport,
 } from './documentBulkExportSchemas';
+import type { StudentEnrollmentCreateInput } from './enrollmentSchemas';
 import {
+    normalizeAmountInput,
     rawCourseInstallmentSummarySchema,
     type CourseInstallmentSummary,
 } from './installmentSchemas';
@@ -494,4 +496,35 @@ export const cancelSchoolStudentInstructorProposal = async (
 
     const raw = await response.json();
     return rawSchoolStudentDetailSchema.parse(raw);
+};
+
+export const createSchoolStudentEnrollment = async (
+    input: StudentEnrollmentCreateInput,
+): Promise<{ ok: boolean; courseUuid?: string; message?: string }> => {
+    const response = await api.post(
+        schoolsApiPaths.membershipStudentEnrollments.format({
+            schoolSlug: input.schoolSlug,
+        }),
+        {
+            email: input.email.trim(),
+            firstName: input.firstName.trim(),
+            lastName: input.lastName.trim(),
+            phone: input.phone?.trim() ?? '',
+            offerUuid: input.offerUuid,
+            // The form hands over what was typed; whole zloty is what the
+            // API takes, and this is the one place the two meet.
+            totalPrice: Number(normalizeAmountInput(input.totalPrice)),
+            ...(input.startedAt ? { startedAt: input.startedAt } : {}),
+        },
+    );
+
+    if (response.ok) {
+        const raw = (await response.json()) as { uuid?: string };
+        return { ok: true, courseUuid: raw.uuid };
+    }
+
+    return {
+        ok: false,
+        message: await parseApiErrorMessageOrUndefined(response),
+    };
 };

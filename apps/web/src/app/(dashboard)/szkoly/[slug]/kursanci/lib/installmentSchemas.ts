@@ -43,7 +43,9 @@ export type CourseInstallmentSummary = z.infer<
 // it can carry a comma decimal mark. Both are stripped before parsing, so
 // "1 200" and "1200" reach the same number, the way "1200,50" and "1200.50"
 // already do.
-const normalizeAmountInput = (value: string) =>
+// Exported since PANEL-01: the enrolment form takes a price typed the same way
+// by the same people, and a second copy of this rule would drift from the first.
+export const normalizeAmountInput = (value: string) =>
     value.replace(/\s/g, '').replace(',', '.');
 
 // What the dialog collects, shared between agreeing a new instalment and
