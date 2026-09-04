@@ -58,7 +58,7 @@ export const OrderSummaryCard = ({
                                 theoryHours,
                                 course.firstAidHours,
                             )}{' '}
-                            + {practiceHours}h praktyki
+                            + {practiceHours} godz. praktyki
                         </p>
                     </div>
 

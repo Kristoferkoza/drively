@@ -99,8 +99,8 @@ export const CourseRow = ({
                         id={metaId}
                         className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs"
                     >
-                        <span>{course.theoryHours}h teorii</span>
-                        <span>{course.practiceHours}h praktyki</span>
+                        <span>{course.theoryHours} godz. teorii</span>
+                        <span>{course.practiceHours} godz. praktyki</span>
                     </div>
 
                     {course.variants.length > 0 && (
@@ -117,8 +117,8 @@ export const CourseRow = ({
                                     </span>
                                     <span>{formatMoney(variant.price)}</span>
                                     <span>
-                                        {variant.theoryHours}h teorii ·{' '}
-                                        {variant.practiceHours}h praktyki
+                                        {variant.theoryHours} godz. teorii ·{' '}
+                                        {variant.practiceHours} godz. praktyki
                                     </span>
                                 </div>
                             ))}

@@ -1,5 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { formatPracticeHours } from '@/lib/formatters/number';
 import { formatCountPl, formatDaysPl, pluralizePl } from '@/utils/pluralizePl';
 
 import { AnalyticsSection } from './AnalyticsSection';
@@ -15,7 +16,7 @@ import type { SchoolSla } from './analytics-schemas';
  * is always the one that has not finished yet.
  */
 const formatHours = (hours: number) => {
-    if (hours < 48) return `${Math.round(hours)} h`;
+    if (hours < 48) return formatPracticeHours(Math.round(hours));
     return formatDaysPl(Math.round(hours / 24));
 };
 

@@ -20,12 +20,12 @@ export const PublicOfferDetails = ({ offer }: PublicOfferDetailsProps) => (
                 <div className="flex flex-wrap gap-2">
                     <Badge showIcon={false}>kat. {offer.category}</Badge>
                     <Badge showIcon={false}>
-                        {offer.theoryHours} h teorii
+                        {offer.theoryHours} godz. teorii
                         {offer.firstAidHours > 0 &&
-                            ` (w tym ${offer.firstAidHours} h pierwszej pomocy)`}
+                            ` (w tym ${offer.firstAidHours} godz. pierwszej pomocy)`}
                     </Badge>
                     <Badge showIcon={false}>
-                        {offer.practiceHours} h praktyki
+                        {offer.practiceHours} godz. praktyki
                     </Badge>
                 </div>
                 {offer.variants.map((variant) => (
@@ -38,7 +38,7 @@ export const PublicOfferDetails = ({ offer }: PublicOfferDetailsProps) => (
                             <p className="text-muted-foreground text-sm">
                                 {getCourseVariantTypeLabel(variant.variantType)}
                                 {' · '}
-                                {variant.practiceHours} h praktyki
+                                {variant.practiceHours} godz. praktyki
                             </p>
                         </div>
                         <span className="text-primary-text font-bold whitespace-nowrap">

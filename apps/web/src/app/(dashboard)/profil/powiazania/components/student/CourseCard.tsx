@@ -120,7 +120,7 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                         done={theoryProgress.done}
                         required={theoryProgress.required}
                         icon={BookOpen}
-                        caption={`w tym pierwsza pomoc: ${progress.firstAid.done}/${progress.firstAid.required} h`}
+                        caption={`w tym pierwsza pomoc: ${progress.firstAid.done}/${progress.firstAid.required} godz.`}
                     />
                     <ProgressRow
                         label="Praktyka"

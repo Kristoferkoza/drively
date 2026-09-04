@@ -1,6 +1,7 @@
 import { Clock3, FileWarning, Inbox, type LucideIcon } from 'lucide-react';
 
 import { formatDate } from '@/lib/formatters/date';
+import { formatNumber, formatPracticeHours } from '@/lib/formatters/number';
 import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { DriverZoneModerationStats } from '../../lib/schemas';
@@ -13,13 +14,13 @@ export interface ModerationPrimaryStatItem {
 }
 
 export const formatModerationCount = (value: number): string =>
-    value.toLocaleString('pl-PL');
+    formatNumber(value);
 
 export const formatModerationReviewTime = (value: number | null): string => {
     if (value === null) return 'Brak danych';
-    if (value < 1) return 'poniżej 1 h';
+    if (value < 1) return 'poniżej 1 godz.';
 
-    // Past two days an hour count stops being readable ("586,1 h") - show days.
+    // Past two days an hour count stops being readable ("586,1 godz.") - show days.
     if (value >= 48) {
         return formatCountPl(Math.round(value / 24), {
             one: 'dzień',
@@ -28,7 +29,7 @@ export const formatModerationReviewTime = (value: number | null): string => {
         });
     }
 
-    return `${value.toLocaleString('pl-PL')} h`;
+    return formatPracticeHours(value);
 };
 
 export const getOldestPendingSubmissionLabel = (

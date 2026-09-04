@@ -187,7 +187,7 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                         )}
                         // QA-WEB-086: first aid is a legal subset of theory
                         // hours, not a separate block next to it.
-                        caption={`w tym pierwsza pomoc: ${course.progress.firstAid.done}/${course.progress.firstAid.required} h`}
+                        caption={`w tym pierwsza pomoc: ${course.progress.firstAid.done}/${course.progress.firstAid.required} godz.`}
                     />
                     <CoursePracticeProgressRow
                         progress={course.progress.practice}

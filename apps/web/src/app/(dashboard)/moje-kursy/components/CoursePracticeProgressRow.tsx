@@ -7,18 +7,15 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 
+import { formatNumber } from '@/lib/formatters/number';
+import { pluralizePl } from '@/utils/pluralizePl';
+
 import type { PracticeProgress } from '../lib/schemas';
 import { getPracticeProgressSegments } from '../lib/utils';
 
 interface CoursePracticeProgressRowProps {
     progress: PracticeProgress;
 }
-
-const hoursFormatter = new Intl.NumberFormat('pl-PL', {
-    maximumFractionDigits: 2,
-});
-
-const formatHours = (value: number) => hoursFormatter.format(value);
 
 export const CoursePracticeProgressRow = ({
     progress,
@@ -27,9 +24,13 @@ export const CoursePracticeProgressRow = ({
     const { used, usedWithReserved, usedPercent, reservedSegmentPercent } =
         getPracticeProgressSegments(progress);
 
-    const summaryLabel = `Praktyka: ${formatHours(used)} wykorzystanych, ${formatHours(
+    const summaryLabel = `Praktyka: ${formatNumber(used)} wykorzystanych, ${formatNumber(
         usedWithReserved,
-    )} z rezerwacjami, limit ${formatHours(required)} godzin`;
+    )} z rezerwacjami, limit ${formatNumber(required)} ${pluralizePl(required, {
+        one: 'godzina',
+        few: 'godziny',
+        many: 'godzin',
+    })}`;
 
     return (
         <div className="space-y-1.5">
@@ -40,8 +41,8 @@ export const CoursePracticeProgressRow = ({
 
                 <span className="flex items-center gap-1.5">
                     <span className="text-foreground font-bold">
-                        {formatHours(used)}/{formatHours(usedWithReserved)}/
-                        {formatHours(required)} h
+                        {formatNumber(used)}/{formatNumber(usedWithReserved)}/
+                        {formatNumber(required)} godz.
                     </span>
                     <Tooltip>
                         <TooltipTrigger asChild>
@@ -63,20 +64,20 @@ export const CoursePracticeProgressRow = ({
                             <ul className="mt-1 space-y-1">
                                 <li>
                                     <span className="font-bold">
-                                        {formatHours(used)}
+                                        {formatNumber(used)}
                                     </span>{' '}
                                     - wykorzystane (zrealizowane + nieodbyte,
                                     np. nieobecność)
                                 </li>
                                 <li>
                                     <span className="font-bold">
-                                        {formatHours(usedWithReserved)}
+                                        {formatNumber(usedWithReserved)}
                                     </span>{' '}
                                     - wykorzystane + zarezerwowane na przyszłość
                                 </li>
                                 <li>
                                     <span className="font-bold">
-                                        {formatHours(required)}
+                                        {formatNumber(required)}
                                     </span>{' '}
                                     - limit godzin w kursie (może wzrosnąć po
                                     dokupieniu godzin)

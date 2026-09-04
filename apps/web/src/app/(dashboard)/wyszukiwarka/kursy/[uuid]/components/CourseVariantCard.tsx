@@ -50,8 +50,8 @@ export const CourseVariantCard = ({
         </div>
 
         <div className="text-muted-foreground mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <span>{variant.theoryHours}h teorii</span>
-            <span>{variant.practiceHours}h praktyki</span>
+            <span>{variant.theoryHours} godz. teorii</span>
+            <span>{variant.practiceHours} godz. praktyki</span>
         </div>
 
         {variant.description && (

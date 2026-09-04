@@ -21,7 +21,7 @@ export const CourseProgressCard = ({ progress }: CourseProgressCardProps) => (
             // QA-WEB-086: first aid is a legal subset of theory hours, not a
             // separate block next to it, so it is named here instead of
             // getting a third, sibling progress bar.
-            caption={`w tym pierwsza pomoc: ${progress.firstAid.done}/${progress.firstAid.required} h`}
+            caption={`w tym pierwsza pomoc: ${progress.firstAid.done}/${progress.firstAid.required} godz.`}
         />
         <CoursePracticeProgressRow progress={progress.practice} />
     </div>

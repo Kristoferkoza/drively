@@ -26,4 +26,4 @@ export const canStudentCancelLesson = (
 export const formatStudentLessonPolicyLine = (policyHours: number): string =>
     policyHours === 0
         ? 'Możesz odwołać lub przełożyć jazdę do jej startu.'
-        : `Możesz odwołać lub przełożyć jazdę najpóźniej ${policyHours} h przed startem.`;
+        : `Możesz odwołać lub przełożyć jazdę najpóźniej ${policyHours} godz. przed startem.`;

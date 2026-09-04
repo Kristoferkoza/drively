@@ -1,5 +1,7 @@
+import { formatRating } from '@/lib/formatters/number';
 import { publicRoutes } from '@/lib/routes';
 import { absoluteUrl } from '@/lib/site-origin';
+import { formatCountPl } from '@/utils/pluralizePl';
 
 const SCHEMA_ORG_CONTEXT = 'https://schema.org';
 
@@ -107,7 +109,11 @@ export const buildSchoolMetaDescription = ({
     const detailClauses = [
         reviewCount === 0
             ? null
-            : `ocena ${rating.toFixed(1)}/5 (${reviewCount} opinii)`,
+            : `ocena ${formatRating(rating)}/5 (${formatCountPl(reviewCount, {
+                  one: 'opinia',
+                  few: 'opinie',
+                  many: 'opinii',
+              })})`,
         passRate === null ? null : `zdawalność ${passRate}%`,
     ].filter((clause): clause is string => clause !== null);
     const details = detailClauses.length ? `: ${detailClauses.join(', ')}` : '';

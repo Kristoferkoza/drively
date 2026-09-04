@@ -59,7 +59,7 @@ export const StudentCourseProgressCard = ({
             <ProgressSummary
                 label="Teoria"
                 value={theoryProgress}
-                note={`w tym pierwsza pomoc: ${progress.firstAid.done}/${progress.firstAid.required} h`}
+                note={`w tym pierwsza pomoc: ${progress.firstAid.done}/${progress.firstAid.required} godz.`}
             />
             <ProgressSummary label="Praktyka" value={progress.practice} />
 

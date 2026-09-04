@@ -1,5 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { formatPracticeHours } from '@/lib/formatters/number';
 import { formatDaysPl } from '@/utils/pluralizePl';
 
 import { AnalyticsSection } from './AnalyticsSection';
@@ -12,7 +13,7 @@ import type { CapacityPlan } from './analytics-schemas';
  * shows the two inputs next to the answer instead of only the answer. A
  * forecast nobody can argue with is a forecast nobody will trust.
  */
-const hours = (value: number) => `${Math.round(value)} godz.`;
+const hours = (value: number) => formatPracticeHours(Math.round(value));
 
 export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {
     const shortfall = plan.balanceHours < 0;

@@ -43,7 +43,7 @@ export async function generateMetadata({
     const { school, offer } = data;
     return publicPageMetadata({
         title: `${offer.name} - ${school.name}, ${school.city} | cena ${formatMoney(offer.price)}`,
-        description: `Kurs prawa jazdy kategorii ${offer.category} w szkole ${school.name} (${school.city}). Cena od ${formatMoney(offer.price)}, ${offer.theoryHours} h teorii i ${offer.practiceHours} h praktyki. Zapisz się online.`,
+        description: `Kurs prawa jazdy kategorii ${offer.category} w szkole ${school.name} (${school.city}). Cena od ${formatMoney(offer.price)}, ${offer.theoryHours} godz. teorii i ${offer.practiceHours} godz. praktyki. Zapisz się online.`,
         canonical: publicRoutes.courseOffer.format({
             citySlug,
             schoolSlug: slug,

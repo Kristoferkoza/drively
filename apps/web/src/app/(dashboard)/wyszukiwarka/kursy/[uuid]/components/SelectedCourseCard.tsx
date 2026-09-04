@@ -53,7 +53,7 @@ export const SelectedCourseCard = ({
                             theoryHours,
                             firstAidHours,
                         )}{' '}
-                        + {practiceHours}h praktyki
+                        + {practiceHours} godz. praktyki
                     </p>
                     {describeSeatsLeft(seatsLeft) && (
                         <p

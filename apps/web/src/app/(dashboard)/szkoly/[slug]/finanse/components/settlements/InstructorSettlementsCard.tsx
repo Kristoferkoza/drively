@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/card';
 
 import { formatMoney } from '@/lib/formatters/money';
-import { formatNumber } from '@/lib/formatters/number';
+import { formatPracticeHours } from '@/lib/formatters/number';
 
 import type { InstructorSettlements } from '../../lib/instructorSettlementSchemas';
 
@@ -27,7 +27,9 @@ type SettlementRow = InstructorSettlements['rows'][number];
  */
 const formatSettlementHours = (hours: string): string => {
     const value = Number(hours);
-    return Number.isFinite(value) ? `${formatNumber(value)} h` : `${hours} h`;
+    return Number.isFinite(value)
+        ? formatPracticeHours(value)
+        : `${hours} godz.`;
 };
 
 const baseColumns = [

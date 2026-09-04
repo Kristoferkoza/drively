@@ -127,7 +127,7 @@ export const getActiveSchoolFilters = ({
     if (filters.minGodzinPraktyki) {
         activeFilters.push({
             key: 'minGodzinPraktyki',
-            label: `Praktyka od ${filters.minGodzinPraktyki} h`,
+            label: `Praktyka od ${filters.minGodzinPraktyki} godz.`,
             onRemove: () => actions.setMinPracticeHours(null),
         });
     }

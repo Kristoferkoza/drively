@@ -49,7 +49,7 @@ export const getCourseOfferColumns = ({
     createColumn<CourseOffer>({
         header: 'Godziny',
         cell: (offer) =>
-            `${offer.theoryHours}h teorii · ${offer.practiceHours}h praktyki`,
+            `${offer.theoryHours} godz. teorii · ${offer.practiceHours} godz. praktyki`,
     }),
     createColumn<CourseOffer>({
         header: 'Warianty',

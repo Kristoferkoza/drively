@@ -18,6 +18,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { SCHOOL_HOURS_WARNING_COPY } from '@/lib/availability';
 import { formatDate } from '@/lib/formatters/date';
+import { formatPracticeHours } from '@/lib/formatters/number';
 import { schoolRoutes } from '@/lib/routes';
 import type { TimeRange } from '@/lib/time';
 import { formatCountPl } from '@/utils/pluralizePl';
@@ -27,10 +28,7 @@ import type {
     ExtraAvailabilityExistingTermConflict,
     ExtraAvailabilityVacationConflict,
 } from './extraAvailabilityEditorHelpers';
-import {
-    formatHours,
-    getSuggestedHours,
-} from './extraAvailabilityEditorHelpers';
+import { getSuggestedHours } from './extraAvailabilityEditorHelpers';
 
 interface ExtraAvailabilityVacationConflictDialogProps {
     schoolSlug: string;
@@ -265,10 +263,9 @@ export const ExtraAvailabilityConfirmationDialog = ({
                                         {confirmation.requestedFrom} -{' '}
                                         {confirmation.requestedTo}
                                         {' · '}
-                                        {formatHours(
+                                        {formatPracticeHours(
                                             confirmation.requestedHours,
-                                        )}{' '}
-                                        h
+                                        )}
                                     </p>
 
                                     {confirmation.savedRanges.length > 0 ? (
@@ -300,10 +297,9 @@ export const ExtraAvailabilityConfirmationDialog = ({
                                             </div>
                                             <p className="text-muted-foreground">
                                                 Realny dodatkowy czas:{' '}
-                                                {formatHours(
+                                                {formatPracticeHours(
                                                     confirmation.savedHours,
-                                                )}{' '}
-                                                h
+                                                )}
                                             </p>
                                         </div>
                                     ) : (
@@ -343,16 +339,16 @@ export const ExtraAvailabilityConfirmationDialog = ({
                                                 <p>
                                                     Po pominięciu zwykłej
                                                     dostępności realnie zostaje{' '}
-                                                    {formatHours(
+                                                    {formatPracticeHours(
                                                         getSuggestedHours(
                                                             confirmation
                                                                 .overlapPreview
                                                                 .suggestedRanges,
                                                         ),
                                                     )}{' '}
-                                                    h dodatkowego czasu.
-                                                    Formularz zapisze tylko
-                                                    skorygowane fragmenty.
+                                                    dodatkowego czasu. Formularz
+                                                    zapisze tylko skorygowane
+                                                    fragmenty.
                                                 </p>
                                             </div>
                                         </div>

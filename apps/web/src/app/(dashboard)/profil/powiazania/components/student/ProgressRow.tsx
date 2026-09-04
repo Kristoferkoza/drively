@@ -37,13 +37,13 @@ export const ProgressRow = ({
                 {label}
             </IconText>
             <span className="font-bold tabular-nums">
-                {done}/{required} h
+                {done}/{required} godz.
             </span>
         </div>
 
         <Progress
             value={calculatePercent(done, required)}
-            aria-label={`${label}: ${done}/${required} h`}
+            aria-label={`${label}: ${done}/${required} godz.`}
         />
 
         {caption && (

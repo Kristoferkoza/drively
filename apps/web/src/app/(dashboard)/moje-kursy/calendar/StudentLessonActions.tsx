@@ -84,7 +84,7 @@ export const StudentLessonActions = ({
                         aria-hidden="true"
                     />
                     <p>
-                        Minęło wymagane wyprzedzenie {policyHours} h, więc
+                        Minęło wymagane wyprzedzenie {policyHours} godz., więc
                         przełożenie terminu nie jest już możliwe. Jazdę możesz
                         odwołać do jej startu, ale te godziny przepadną zgodnie
                         z polityką szkoły.
@@ -146,7 +146,7 @@ export const StudentLessonActions = ({
                                     />
                                     <p>
                                         Odwołujesz jazdę później niż{' '}
-                                        {policyHours} h przed startem. Te
+                                        {policyHours} godz. przed startem. Te
                                         godziny przepadną zgodnie z polityką
                                         szkoły.
                                     </p>

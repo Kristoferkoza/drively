@@ -105,7 +105,7 @@ describe('getStudentScheduleCalendarEventDetails', () => {
         assert.deepEqual(details, [
             { label: 'Instruktor', value: 'Adam Instruktor' },
             { label: 'Pojazd', value: 'Toyota Yaris · WI 10001' },
-            { label: 'Długość jazdy', value: '1.5 h' },
+            { label: 'Długość jazdy', value: '1,5 godz.' },
         ]);
     });
 
@@ -115,6 +115,6 @@ describe('getStudentScheduleCalendarEventDetails', () => {
         ]);
         const [, , duration] = getStudentScheduleCalendarEventDetails(event);
 
-        assert.equal(duration.value, '2 h');
+        assert.equal(duration.value, '2 godz.');
     });
 });

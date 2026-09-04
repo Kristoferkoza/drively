@@ -43,7 +43,7 @@ function priceCell(course: Course | null): CellBody {
 
 function hoursCell(hours: number | undefined): CellBody {
     return typeof hours === 'number'
-        ? value(`${hours} h`)
+        ? value(`${hours} godz.`)
         : missing('Nie podano');
 }
 

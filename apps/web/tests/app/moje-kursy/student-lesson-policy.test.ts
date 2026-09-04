@@ -89,7 +89,7 @@ describe('formatStudentLessonPolicyLine', () => {
     it('describes the window in hours', () => {
         assert.equal(
             formatStudentLessonPolicyLine(24),
-            'Możesz odwołać lub przełożyć jazdę najpóźniej 24 h przed startem.',
+            'Możesz odwołać lub przełożyć jazdę najpóźniej 24 godz. przed startem.',
         );
     });
 

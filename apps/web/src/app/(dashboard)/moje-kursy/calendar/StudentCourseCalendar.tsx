@@ -19,6 +19,7 @@ import {
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { toLessonCalendarLegend } from '@/lib/calendar/event-adapter';
+import { formatDate } from '@/lib/formatters/date';
 import { formatPracticeHours } from '@/lib/formatters/number';
 import type { FormState } from '@/types/formState';
 
@@ -222,9 +223,9 @@ export const StudentCourseCalendar = ({
                         <IconText icon={CalendarClock} iconTone="primary">
                             <span>
                                 Przekładasz jazdę z{' '}
-                                {new Intl.DateTimeFormat('pl-PL', {
-                                    dateStyle: 'long',
-                                }).format(rescheduleTarget.startsAt)}
+                                {formatDate(rescheduleTarget.startsAt, {
+                                    long: true,
+                                })}
                                 , {rescheduleTarget.startTime}. Wybierz nowy
                                 wolny termin w kalendarzu.
                             </span>

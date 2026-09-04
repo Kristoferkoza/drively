@@ -53,17 +53,18 @@ const sourceFiles = (directory: string): string[] =>
         return /\.tsx?$/.test(entry.name) ? [full] : [];
     });
 
-const findHandWrittenDays = (file: string): string[] => {
+/*
+ * Whitespace is collapsed before matching, because JSX wraps and the words a
+ * scan needs to see sit on different lines: "z ostatnich{' '}" then
+ * "{fleet.windowDays} dni". A line-by-line scan reports that correct sentence
+ * as a defect.
+ */
+const collapsedSource = (file: string): string =>
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- The path comes from `sourceFiles` above, not from input.
-    const source = readFileSync(file, 'utf8');
+    stripComments(readFileSync(file, 'utf8')).replace(/\s+/g, ' ');
 
-    /*
-     * Whitespace is collapsed before matching, because JSX wraps and the
-     * preposition regularly sits on the line above the number it governs:
-     * "z ostatnich{' '}" then "{fleet.windowDays} dni". A line-by-line scan
-     * reports that correct sentence as a defect.
-     */
-    const text = stripComments(source).replace(/\s+/g, ' ');
+const findHandWrittenDays = (file: string): string[] => {
+    const text = collapsedSource(file);
     const offenders: string[] = [];
 
     for (const match of text.matchAll(/\$?\{([^{}]{1,60}?)\} dni\b/g)) {
@@ -90,6 +91,56 @@ const findHandWrittenDays = (file: string): string[] => {
 describe('day counters', () => {
     it('never hardcode the plural noun', () => {
         const offenders = sourceFiles('src').flatMap(findHandWrittenDays);
+
+        assert.deepEqual(offenders, []);
+    });
+});
+
+/**
+ * QA-07 rule 1. An hour count is spelled "godz." everywhere. Thirty-seven
+ * places wrote "h" instead, an abbreviation Polish does not use for the hour,
+ * and a unit test on `formatPracticeHours` cannot see a call site that never
+ * calls it, so the guard has to read the source.
+ *
+ * Both spacings are matched. The first version of this guard required a space
+ * and so could not see the glued `{offer.theoryHours}h`, which is how the same
+ * two fields kept reading "30 godz." on one screen and "30h" on the next.
+ */
+const findHandWrittenHours = (file: string): string[] => {
+    const text = collapsedSource(file);
+
+    return [
+        ...text.matchAll(/\$?\{[^{}]{1,60}?\} ?h(?![a-zA-Ząćęłńóśźż])/g),
+    ].map((match) => `${file}: ${match[0]}`);
+};
+
+/**
+ * QA-07 rule 3. Both abbreviations are already uppercase everywhere, which is
+ * the state worth keeping rather than a defect to fix: "Pkk" reads as a word
+ * and "Word" reads as the text editor. Identifiers are not copy, so only
+ * quoted strings are read.
+ */
+const findMisspelledAbbreviations = (file: string): string[] => {
+    const text = collapsedSource(file);
+
+    return [
+        ...text.matchAll(
+            /['"`][^'"`]{0,120}?\b(Pkk|Word)\b[^'"`]{0,60}?['"`]/g,
+        ),
+    ].map((match) => `${file}: ${match[0]}`);
+};
+
+describe('value spelling', () => {
+    it('never writes the hour unit next to an interpolated value', () => {
+        const offenders = sourceFiles('src').flatMap(findHandWrittenHours);
+
+        assert.deepEqual(offenders, []);
+    });
+
+    it('keeps WORD and PKK uppercase in copy', () => {
+        const offenders = sourceFiles('src').flatMap(
+            findMisspelledAbbreviations,
+        );
 
         assert.deepEqual(offenders, []);
     });

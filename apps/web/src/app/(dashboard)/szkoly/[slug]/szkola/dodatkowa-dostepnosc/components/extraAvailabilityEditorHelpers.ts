@@ -73,12 +73,6 @@ export const getExtraAvailabilitySummaryLabel = (itemsCount: number) =>
         many: 'terminów',
     });
 
-export const formatHours = (hours: number) =>
-    new Intl.NumberFormat('pl-PL', {
-        maximumFractionDigits: 2,
-        minimumFractionDigits: Number.isInteger(hours) ? 0 : 1,
-    }).format(hours);
-
 export const getSuggestedHours = (ranges: TimeRange[]) =>
     ranges.reduce(
         (total, range) => total + getHoursBetween(range.from, range.to),

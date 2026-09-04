@@ -7,6 +7,7 @@ import {
     buildScheduleCalendarEventDetails,
     toScheduleCalendarEventBase,
 } from '@/lib/calendar/event-adapter';
+import { formatPracticeHours } from '@/lib/formatters/number';
 
 import type {
     StudentCalendarEvent,
@@ -36,8 +37,7 @@ const STUDENT_EVENT_KIND_LABELS: Record<StudentCalendarEventType, string> = {
 const formatLessonDuration = (minutes: number): string => {
     if (minutes < 60) return `${minutes} min`;
 
-    const hours = minutes / 60;
-    return `${Number.isInteger(hours) ? hours : hours.toFixed(1)} h`;
+    return formatPracticeHours(minutes / 60);
 };
 
 /** Maps the learner range read model onto the shared calendar event contract. */

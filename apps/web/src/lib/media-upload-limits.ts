@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { formatDateTime } from '@/lib/formatters/date';
+
 export const mediaUploadLimitSchema = z.object({
     available: z.boolean(),
     retryAfterSeconds: z.number().nullable(),
@@ -24,10 +26,7 @@ export const formatMediaUploadAvailability = (
     if (limit.availableAt) {
         const date = new Date(limit.availableAt);
         if (!Number.isNaN(date.getTime())) {
-            return new Intl.DateTimeFormat('pl-PL', {
-                dateStyle: 'short',
-                timeStyle: 'short',
-            }).format(date);
+            return formatDateTime(date);
         }
     }
 

@@ -177,7 +177,7 @@ export const SchoolCard = ({
                         )}
                         {typeof course?.practiceHours === 'number' && (
                             <Badge showIcon={false}>
-                                {course.practiceHours} h praktyki
+                                {course.practiceHours} godz. praktyki
                             </Badge>
                         )}
                     </div>

@@ -9,18 +9,17 @@ import { SectionEyebrow } from '@/components/brand/SectionEyebrow';
 import { PublicSiteShell } from '@/components/public-site';
 
 import { BRAND_EMAIL } from '@/lib/brand';
+import { formatDate } from '@/lib/formatters/date';
 
 import { LegalLaneNav } from './LegalLaneNav';
 import { LegalSection } from './LegalSection';
 import type { LegalDocumentMeta, LegalSectionData } from './legal-types';
 import { useActiveSection } from './useActiveSection';
 
-const formatLegalDate = (iso: string) =>
-    new Intl.DateTimeFormat('pl-PL', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    }).format(new Date(`${iso}T00:00:00`));
+// The bare `YYYY-MM-DD` is parsed as UTC midnight, which is still the same day
+// in Warsaw. Appending `T00:00:00` would make it local midnight instead, and
+// east of Warsaw that prints the day before.
+const formatLegalDate = (iso: string) => formatDate(iso, { long: true });
 
 interface LegalDocumentProps {
     meta: LegalDocumentMeta;

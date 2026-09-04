@@ -139,7 +139,7 @@ describe('buildSchoolMetaDescription', () => {
 
         assert.equal(
             description,
-            'Auto Szkoła Łódzka w mieście Łódź: ocena 4.8/5 (12 opinii), zdawalność 87%. Sprawdź cennik kursów i zapisz się online.',
+            'Auto Szkoła Łódzka w mieście Łódź: ocena 4,8/5 (12 opinii), zdawalność 87%. Sprawdź cennik kursów i zapisz się online.',
         );
     });
 
@@ -171,7 +171,7 @@ describe('buildSchoolMetaDescription', () => {
         assert.equal(description.includes('zdawalność'), false);
         assert.equal(
             description,
-            'Auto Szkoła Łódzka w mieście Łódź: ocena 4.8/5 (12 opinii). Sprawdź cennik kursów i zapisz się online.',
+            'Auto Szkoła Łódzka w mieście Łódź: ocena 4,8/5 (12 opinii). Sprawdź cennik kursów i zapisz się online.',
         );
     });
 

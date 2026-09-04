@@ -32,13 +32,13 @@ export const CourseProgressRow = ({
             </IconText>
 
             <span className="text-foreground font-bold">
-                {progress.done}/{progress.required} h
+                {progress.done}/{progress.required} godz.
             </span>
         </div>
 
         <Progress
             value={calculatePercent(progress.done, progress.required)}
-            aria-label={`${label}: ${progress.done}/${progress.required} h`}
+            aria-label={`${label}: ${progress.done}/${progress.required} godz.`}
         />
 
         {caption && (

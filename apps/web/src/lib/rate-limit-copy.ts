@@ -1,3 +1,5 @@
+import { pluralizePl } from '@/utils/pluralizePl';
+
 /**
  * Kept here rather than next to the server helper: this module is imported by
  * client-reachable code too, and the server one is marked `server-only`.
@@ -19,20 +21,30 @@ export const describeWait = (seconds: number | null): string => {
     if (seconds === null || seconds <= 0) return 'Spróbuj ponownie za chwilę.';
 
     if (seconds < 60) {
-        const form =
-            seconds === 1 ? 'sekundę' : seconds < 5 ? 'sekundy' : 'sekund';
+        const form = pluralizePl(seconds, {
+            one: 'sekundę',
+            few: 'sekundy',
+            many: 'sekund',
+        });
         return `Spróbuj ponownie za ${seconds} ${form}.`;
     }
 
     const minutes = Math.ceil(seconds / 60);
     if (minutes < 60) {
-        const form =
-            minutes === 1 ? 'minutę' : minutes < 5 ? 'minuty' : 'minut';
+        const form = pluralizePl(minutes, {
+            one: 'minutę',
+            few: 'minuty',
+            many: 'minut',
+        });
         return `Spróbuj ponownie za ${minutes} ${form}.`;
     }
 
     const hours = Math.ceil(minutes / 60);
-    const form = hours === 1 ? 'godzinę' : hours < 5 ? 'godziny' : 'godzin';
+    const form = pluralizePl(hours, {
+        one: 'godzinę',
+        few: 'godziny',
+        many: 'godzin',
+    });
     return `Spróbuj ponownie za ${hours} ${form}.`;
 };
 
