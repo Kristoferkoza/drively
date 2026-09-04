@@ -55,12 +55,10 @@ Not automated, but expected before merging larger refactors: review changed UI
 at mobile and tablet widths. Browser QA of a change is `drively-browser-qa` and
 `docs/development/browser-qa.md`.
 
-Exploratory QA is a separate activity with its own home: `docs/qa/` holds the
-method, the coverage register per product area and the findings ledger. It looks
-for behaviour that is wrong rather than broken, so it runs against a product
-nobody is changing at the time, and it never edits code.
-
-(This paragraph used to point at `docs/demo-scenarios.md`, which never existed.)
+Exploratory QA is a separate activity: it looks for behaviour that is wrong
+rather than broken, so it runs against a product nobody is changing at the time,
+and it never edits code. It has no register of its own any more: what it finds
+becomes a row in `docs/backlog/zadania.md`, like every other piece of work.
 
 ## Mobile
 
