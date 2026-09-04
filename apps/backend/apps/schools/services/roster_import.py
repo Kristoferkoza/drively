@@ -273,10 +273,18 @@ def apply_student_import(school, plan: ImportPlan) -> int:
         raise ValueError("Plik ma błędy, popraw je i uruchom import ponownie.")
     created = 0
     with global_scope():
+        # The vehicle import a few functions down already set this and the
+        # learner import did not, which is the whole shape of the defect: every
+        # learner imported after the backfill was invisible to a branch-scoped
+        # office member. A roster file covers the school rather than one branch,
+        # so the default branch is the honest answer, and resolving it once
+        # outside the loop keeps a whole file from asking for it per row.
+        branch = ensure_default_branch(school)
         for entry in plan.to_create:
             CourseEnrollment.objects.create(
                 user=_user_for(entry),
                 school=school,
+                branch=branch,
                 category=entry["category"],
                 status=CourseEnrollmentStatus.ACTIVE,
                 source=CourseEnrollmentSource.IMPORT,

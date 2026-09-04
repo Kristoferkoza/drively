@@ -34,6 +34,7 @@ from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 from ..selectors.lessons import apply_instructor_lesson_scope
 from .availability import create_availability_date_exception, is_lesson_within_availability
+from .branches import resolve_membership_home_branch
 from .course_closure import assert_enrollment_open
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .readiness.payload import format_hours_pl
@@ -744,6 +745,14 @@ def resolve_scheduled_lesson_payload(
         "driving_hour_balance": driving_hour_balance,
         "school": school,
         "instructor": instructor,
+        # Set here, not at the five call sites that spread this payload into
+        # `DrivingLesson.objects.create`: two of them are the learner's own
+        # booking and reschedule, where there is no staff membership to read.
+        # Read off the instructor rather than off whoever creates the record,
+        # because a lesson happens where the instructor works: an office member
+        # of one branch scheduling for an instructor of another would otherwise
+        # hide the lesson from the branch that has to run it.
+        "branch": resolve_membership_home_branch(instructor),
         "vehicle": vehicle,
         "category": category,
         "starts_at": starts_at,

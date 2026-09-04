@@ -30,6 +30,7 @@ from ...models import (
 )
 from ...presenters.users import get_user_display_name
 from ...selectors.course_offers import count_taken_seats
+from ...services.branches import ensure_default_branch, resolve_membership_home_branch
 from ...services.readiness import sync_required_course_documents
 from .common import format_enrollment_eligibility_error
 from .read import CourseEnrollmentSerializer
@@ -433,6 +434,16 @@ class CourseEnrollmentCreateSerializer(serializers.Serializer):
                     # The only path that reaches here is the paid Drively
                     # checkout, so this enrollment is a marketplace match.
                     source=CourseEnrollmentSource.MARKETPLACE,
+                    # Nobody from the school acts here, so the preferred
+                    # instructor is the one person in this record who works out
+                    # of somewhere; without one the school's default branch is
+                    # the only honest answer. Leaving it null hid a learner who
+                    # had just paid from every branch-scoped office member.
+                    branch=(
+                        resolve_membership_home_branch(instructor)
+                        if instructor
+                        else ensure_default_branch(offer.school)
+                    ),
                     preferred_instructor=instructor,
                     preferred_instructor_name=(
                         get_user_display_name(instructor.user) if instructor else ""
