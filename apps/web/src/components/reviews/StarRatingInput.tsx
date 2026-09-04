@@ -121,7 +121,13 @@ export const StarRatingInput = ({
                         hideIndicator
                         aria-label={getRatingLabel(rating, isSelected)}
                         className={cn(
-                            'focus-visible:focus-ring size-auto rounded-md border-0 bg-transparent p-1 shadow-none transition-colors data-[state=checked]:bg-transparent',
+                            // The star itself stays 20 or 24 px; the button
+                            // around it grows to 44 on a phone. Five of them
+                            // plus the row gap come to 236 px, which fits a
+                            // 390 px screen, and they sit side by side rather
+                            // than overlapping, so unlike a dense checklist
+                            // this one can afford the square.
+                            'focus-visible:focus-ring size-auto rounded-md border-0 bg-transparent p-1 shadow-none transition-colors data-[state=checked]:bg-transparent max-sm:size-11',
                             disabled
                                 ? 'cursor-not-allowed opacity-60'
                                 : 'cursor-pointer',
