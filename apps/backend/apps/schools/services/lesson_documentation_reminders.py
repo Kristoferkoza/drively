@@ -54,8 +54,7 @@ def escalation_recipients(entry, *, level):
         memberships = list(
             entry.school.staff_memberships.filter(
                 status=SchoolStaffMembershipStatus.ACTIVE,
-            )
-            .select_related("user")
+            ).select_related("user")
             # The branch check below reads this per membership, and this runs
             # once per outstanding entry in a daily batch, so without the
             # prefetch a school's whole staff costs a query each, every entry.

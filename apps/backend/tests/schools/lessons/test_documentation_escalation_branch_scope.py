@@ -46,9 +46,14 @@ def test_the_escalation_reaches_the_lesson_branch_and_no_other():
     entry.lesson.branch = here
     entry.lesson.save(update_fields=["branch", "updated_at"])
 
-    ours = _office(school, "same-branch@example.com", scope=SchoolStaffDataScope.BRANCHES, branches=[here])
+    ours = _office(
+        school, "same-branch@example.com", scope=SchoolStaffDataScope.BRANCHES, branches=[here]
+    )
     theirs = _office(
-        school, "other-branch@example.com", scope=SchoolStaffDataScope.BRANCHES, branches=[elsewhere]
+        school,
+        "other-branch@example.com",
+        scope=SchoolStaffDataScope.BRANCHES,
+        branches=[elsewhere],
     )
     school_wide = _office(school, "school-wide@example.com", scope=SchoolStaffDataScope.SCHOOL)
 
