@@ -314,6 +314,9 @@ const schoolStudentDetailSchema = schoolStudentSchema.extend({
     timeline: z.array(studentTimelineItemSchema),
     waitEstimate: studentWaitEstimateSchema,
     practiceBalance: studentPracticeBalanceSchema,
+    // PANEL-03: false while the account exists but nobody has used it. The
+    // school may send an invitation exactly then, and not afterwards.
+    accountActivated: z.boolean(),
 });
 
 export const rawSchoolStudentsResponseSchema = createRawSchema(

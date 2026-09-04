@@ -101,6 +101,25 @@ ekranie weryfikacji uzytkownik moze wyslac wiadomosc jeszcze raz, gdyby ta nie
 dotarla. Klikniecie linku potwierdza adres i pozwala przejsc do logowania.
 Nieprawidlowy lub przeterminowany link konczy sie komunikatem.
 
+## Zaproszenie od szkoły
+
+Konto założone przez szkołę, importem albo zapisem z panelu, powstaje bez hasła
+i bez potwierdzonego adresu. Stoją przed nim dwa zamki i sam reset hasła zdejmuje
+tylko jeden: logowanie odmawia na niepotwierdzonym adresie, więc kursant po
+resecie nadal nie wejdzie. Dlatego zaproszenie jest osobną ścieżką.
+
+Biuro wysyła je z karty kursanta, przyciskiem „Wyślij zaproszenie do konta".
+Przycisk jest widoczny **tylko dopóki nikt z tego konta nie korzystał**. Gdy
+kursant ustawi hasło albo potwierdzi adres, konto jest jego, a szkoła traci
+możliwość wywołania linku do niego: od tej chwili służy do tego zwykły reset
+hasła, który należy do kursanta, nie do szkoły.
+
+Link z zaproszenia prowadzi do formularza ustawienia hasła i robi obie rzeczy
+naraz: zapisuje hasło i potwierdza adres. Wolno mu, bo kursant czyta ten link
+pod adresem, który właśnie jest potwierdzany, czyli ma ten sam dowód, o który
+prosi wiadomość weryfikacyjna. Zwykły reset hasła celowo tego nie robi, żeby oba
+mechanizmy dało się od siebie odróżnić.
+
 ## Reset hasla
 
 Po wybraniu opcji przypomnienia hasla uzytkownik podaje adres e-mail. Ze wzgledow

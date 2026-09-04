@@ -31,6 +31,7 @@ import { StudentDetailsTabNav } from './StudentDetailsTabNav';
 import { StudentDocumentationCard } from './StudentDocumentationCard';
 import { StudentInstallmentsCard } from './StudentInstallmentsCard';
 import { StudentInstructorCard } from './StudentInstructorCard';
+import { StudentInvitationButton } from './StudentInvitationButton';
 import { StudentLessonSummaryCard } from './StudentLessonSummaryCard';
 import { StudentNotesCard } from './StudentNotesCard';
 import { StudentPracticeBalanceCard } from './StudentPracticeBalanceCard';
@@ -98,6 +99,15 @@ export const StudentCourseDetails = ({
             student={student}
             canOpenChat={canOpenChat}
         />
+
+        {/* PANEL-03: only while nobody has used the account the school made.
+            Afterwards the password is the learner's business, not ours. */}
+        {canManageReadiness && !student.accountActivated && (
+            <StudentInvitationButton
+                schoolSlug={schoolSlug}
+                courseUuid={courseUuid}
+            />
+        )}
 
         <StudentDetailsTabNav
             baseHref={schoolRoutes.student.format({ schoolSlug, courseUuid })}

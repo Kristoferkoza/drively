@@ -528,3 +528,23 @@ export const createSchoolStudentEnrollment = async (
         message: await parseApiErrorMessageOrUndefined(response),
     };
 };
+
+export const sendSchoolStudentInvitation = async (
+    schoolSlug: string,
+    courseUuid: string,
+): Promise<{ ok: boolean; message?: string }> => {
+    const response = await api.post(
+        schoolsApiPaths.membershipStudentInvitation.format({
+            schoolSlug,
+            courseUuid,
+        }),
+        {},
+    );
+
+    if (response.ok) return { ok: true };
+
+    return {
+        ok: false,
+        message: await parseApiErrorMessageOrUndefined(response),
+    };
+};

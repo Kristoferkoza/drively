@@ -409,6 +409,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     timeline = serializers.SerializerMethodField()
     waitEstimate = serializers.SerializerMethodField()
     practiceBalance = serializers.SerializerMethodField()
+    accountActivated = serializers.SerializerMethodField()
 
     class Meta(SchoolStudentListItemSerializer.Meta):
         fields = SchoolStudentListItemSerializer.Meta.fields + (
@@ -423,7 +424,20 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             "timeline",
             "waitEstimate",
             "practiceBalance",
+            "accountActivated",
         )
+
+    def get_accountActivated(self, enrollment):
+        """Whether this learner is using the account, rather than merely having one.
+
+        PANEL-03. An account a school entered starts with no usable password and
+        no verified address, and both have to go before anybody can sign in. The
+        panel offers to send an invitation exactly while this is false, and
+        stops offering once the account is somebody's: from that point their
+        password is their business, not the school's.
+        """
+        user = enrollment.user
+        return bool(user.email_verified_at) or user.has_usable_password()
 
     def get_documents(self, enrollment):
         documents = getattr(enrollment, "prefetched_course_documents", None)

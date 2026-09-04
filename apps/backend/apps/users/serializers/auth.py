@@ -262,6 +262,44 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         return user
 
 
+class SchoolInvitationAcceptSerializer(PasswordResetConfirmSerializer):
+    """Accepting a school's invitation: one link, both locks.
+
+    PANEL-03. An account a school entered has no usable password and no
+    verified address, and sign-in refuses on the second even after the first is
+    fixed. A password reset alone therefore leaves the learner exactly where
+    they were, which is what made this row necessary at all.
+
+    Inherits the reset's token check rather than repeating it: the token, the
+    expiry and the password rules are the same question and must not drift into
+    two answers. The only difference is the line below, and it is honest to
+    draw: the person is reading the link at the address it was sent to, which
+    is the same proof the verification mail asks for.
+    """
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        user = attrs["user"]
+        # The same condition the panel uses to decide whether to offer an
+        # invitation at all, repeated here because the token does not carry it.
+        # Every token this project issues comes from one generator, so a plain
+        # reset link would otherwise work on this endpoint and quietly verify an
+        # address its owner had deliberately left unverified. The docstring
+        # above claims the two are tellable apart; this is what makes that true.
+        if user.email_verified_at or user.has_usable_password():
+            raise serializers.ValidationError(
+                {"token": "Ten link nie służy do ustawienia hasła na tym koncie."}
+            )
+        return attrs
+
+    def save(self, **kwargs):
+        user = super().save(**kwargs)
+        if not user.email_verified_at:
+            user.email_verified_at = timezone.now()
+            user.save(update_fields=["email_verified_at"])
+        return user
+
+
 class EmailVerificationConfirmSerializer(serializers.Serializer):
     uid = serializers.CharField(write_only=True)
     token = serializers.CharField(write_only=True)

@@ -22,6 +22,7 @@ from apps.users.api.password import (
     PasswordChangeView,
     PasswordResetConfirmView,
     PasswordResetRequestView,
+    SchoolInvitationAcceptView,
 )
 from apps.users.api.profile import (
     AccountDataExportView,
@@ -144,5 +145,10 @@ urlpatterns = [
         "password/reset/confirm/",
         PasswordResetConfirmView.as_view(),
         name="auth-password-reset-confirm",
+    ),
+    path(
+        "invitation/accept/",
+        SchoolInvitationAcceptView.as_view(),
+        name="auth-school-invitation-accept",
     ),
 ]

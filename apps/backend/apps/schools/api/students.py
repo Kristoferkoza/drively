@@ -1,11 +1,16 @@
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
+from apps.common.throttling import AtomicScopedRateThrottle
+from apps.users.emails import send_school_invitation_message
+from apps.users.services.email_delivery import EmailDeliveryError, EmailSuppressedError
 
 from ..models import (
     CourseDocument,
@@ -471,3 +476,58 @@ class SchoolStudentEnrollmentCreateView(APIView):
             started_at=data.get("startedAt"),
         )
         return Response({"uuid": str(enrollment.uuid)}, status=201)
+
+
+class SchoolStudentInvitationView(APIView):
+    """PANEL-03: the school hands a learner the way into their own account.
+
+    Only for an account nobody has used yet. Once somebody has set a password
+    and verified their address, the account is theirs, and a school being able
+    to trigger a password link for it would make "my learner" a lever on
+    somebody else's login. From that point the ordinary reset is the way back
+    in, and it belongs to the person, not to the school.
+    """
+
+    throttle_classes = (AtomicScopedRateThrottle,)
+    throttle_scope = "school_student_invitation"
+
+    def post(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        enrollment = get_object_or_404(
+            get_school_student_enrollments(membership).select_related("user", "school"),
+            uuid=enrollment_uuid,
+        )
+        learner = enrollment.user
+        if learner.email_verified_at or learner.has_usable_password():
+            raise DRFValidationError(
+                {
+                    "detail": (
+                        "Ten kursant korzysta już ze swojego konta. "
+                        "Hasło może zmienić sam, przez „Nie pamiętam hasła”."
+                    )
+                }
+            )
+
+        try:
+            invitation_url = send_school_invitation_message(
+                learner, school_name=enrollment.school.name
+            )
+        except EmailSuppressedError:
+            raise DRFValidationError(
+                {
+                    "detail": (
+                        "Nie możemy wysyłać wiadomości na ten adres. "
+                        "Sprawdź go z kursantem i popraw w jego danych."
+                    )
+                }
+            ) from None
+        except EmailDeliveryError:
+            return Response(
+                {"detail": "Nie udało się wysłać zaproszenia. Spróbuj ponownie za chwilę."},
+                status=503,
+            )
+
+        data = {"detail": "Zaproszenie zostało wysłane."}
+        if settings.EMAIL_DEBUG_LINKS:
+            data["debugInvitationUrl"] = invitation_url
+        return Response(data)

@@ -609,6 +609,11 @@ REST_FRAMEWORK = {
         "password_reset_email": "3/hour",
         "password_reset_confirm": "10/min",
         "password_reset_confirm_uid": "10/min",
+        # PANEL-03: every send is a fresh sign-in link into somebody's account,
+        # posted to their inbox by a member of staff. The global bucket would
+        # let a compromised office account fire hundreds a minute, which is a
+        # mail bomb at the learner and a burnt sender reputation for everyone.
+        "school_student_invitation": "10/hour",
         "email_verify": "5/min",
         "email_verify_confirm": "10/min",
         "oauth": "30/min",

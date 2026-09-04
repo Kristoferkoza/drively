@@ -19,6 +19,7 @@ import {
     deleteSchoolStudentInstallment,
     issueSchoolStudentCompletionCertificate,
     markSchoolStudentInstallmentPaid,
+    sendSchoolStudentInvitation,
     unmarkSchoolStudentInstallmentPaid,
     updateSchoolStudentInstallment,
     updateSchoolStudentInstructor,
@@ -654,6 +655,48 @@ export const createStudentEnrollment = async (
             'Wskaż kursanta albo podaj dane nowej osoby, wybierz kurs i podaj cenę.',
         errorMessage: 'Nie udało się zapisać kursanta.',
         logLabel: 'createStudentEnrollment',
+    });
+
+    return mutation(_prev, formData);
+};
+
+export const sendStudentInvitation = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (
+            data: FormData,
+        ): ValidationResult<{ schoolSlug: string; courseUuid: string }> => {
+            const getField = createFieldGetter(data);
+            const schoolSlug = getField('schoolSlug');
+            const courseUuid = getField('courseUuid');
+            if (!schoolSlug || !courseUuid) return { success: false };
+            return { success: true, data: { schoolSlug, courseUuid } };
+        },
+        mutate: ({ schoolSlug, courseUuid }) =>
+            sendSchoolStudentInvitation(schoolSlug, courseUuid),
+        isSuccess: (result) => result.ok,
+        // The card stops offering the invitation once the learner uses the
+        // account, and that state is read on this page.
+        revalidate: ({ input }) => [
+            schoolRoutes.student.format({
+                schoolSlug: input.schoolSlug,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Zaproszenie zostało wysłane.',
+            description: 'Kursant ustawi hasło z linku w wiadomości.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.message ?? 'Nie udało się wysłać zaproszenia.',
+        }),
+        invalidMessage: 'Nie udało się wysłać zaproszenia.',
+        errorMessage: 'Nie udało się wysłać zaproszenia.',
+        logLabel: 'sendStudentInvitation',
     });
 
     return mutation(_prev, formData);

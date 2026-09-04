@@ -14,15 +14,57 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
 import { AuthResult } from '../../../../components/AuthResult';
-import { resetPassword } from '../../../lib/actions';
+import { acceptSchoolInvitation, resetPassword } from '../../../lib/actions';
 import {
     resetPasswordFormSchema,
     type ResetPasswordFormValues,
 } from '../../../lib/schemas';
 
+/**
+ * Two links end on this form and they mean different things to the reader.
+ *
+ * A reset is somebody getting back into an account they already had. An
+ * invitation (PANEL-03) is somebody meeting an account their school made for
+ * them, who has never had a password here and did not ask for one. Same
+ * fields, same rules, different words and a different endpoint, so the variant
+ * carries the difference instead of a second copy of the form.
+ */
+type SetPasswordVariant = 'reset' | 'invitation';
+
+const COPY = {
+    reset: {
+        heading: 'Ustaw nowe hasło',
+        intro: 'Wpisz nowe hasło do swojego konta. Hasło musi mieć co najmniej 10 znaków.',
+        submit: resetPassword,
+        failure: 'Nie udało się ustawić nowego hasła.',
+        successTitle: 'Hasło zostało zmienione',
+        successDescription:
+            'Możesz teraz zalogować się przy użyciu nowego hasła.',
+        recoveryHref: '/zapomnialem-hasla',
+        recoveryLabel: 'Poproś o nowy link',
+        button: 'Zmień hasło',
+    },
+    invitation: {
+        heading: 'Ustaw hasło do swojego konta',
+        intro: 'Twoja szkoła jazdy założyła Ci konto w Drively. Ustaw hasło, żeby zobaczyć swój harmonogram jazd, dokumenty i uzgodnione wpłaty. Hasło musi mieć co najmniej 10 znaków.',
+        submit: acceptSchoolInvitation,
+        failure: 'Nie udało się ustawić hasła.',
+        successTitle: 'Konto jest gotowe',
+        successDescription:
+            'Możesz teraz zalogować się przy użyciu ustawionego hasła.',
+        // Not the reset form: this person has no password to have forgotten,
+        // and their link comes from the school, so the school is who reissues
+        // it.
+        recoveryHref: '/logowanie',
+        recoveryLabel: 'Przejdź do logowania',
+        button: 'Ustaw hasło',
+    },
+} as const;
+
 interface ResetPasswordFormProps {
     uid: string;
     token: string;
+    variant?: SetPasswordVariant;
 }
 
 const defaultValues: ResetPasswordFormValues = {
@@ -30,7 +72,12 @@ const defaultValues: ResetPasswordFormValues = {
     confirmPassword: '',
 };
 
-export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
+export const ResetPasswordForm = ({
+    uid,
+    token,
+    variant = 'reset',
+}: ResetPasswordFormProps) => {
+    const copy = variant === 'invitation' ? COPY.invitation : COPY.reset;
     const [error, setError] = useState<string | null>(null);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isPending, startTransition] = useTransition();
@@ -44,16 +91,14 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
         setError(null);
 
         startTransition(async () => {
-            const result = await resetPassword({
+            const result = await copy.submit({
                 uid,
                 token,
                 ...values,
             });
 
             if (!result.success) {
-                setError(
-                    result.message ?? 'Nie udało się ustawić nowego hasła.',
-                );
+                setError(result.message ?? copy.failure);
                 return;
             }
 
@@ -65,8 +110,8 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
         return (
             <AuthResult
                 icon={CheckCircle2}
-                title="Hasło zostało zmienione"
-                description="Możesz teraz zalogować się przy użyciu nowego hasła."
+                title={copy.successTitle}
+                description={copy.successDescription}
             >
                 <Button asChild className="w-full">
                     <Link href="/logowanie">Przejdź do logowania</Link>
@@ -79,12 +124,9 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
         <>
             <div className="space-y-2">
                 <h1 className="text-foreground text-3xl font-bold">
-                    Ustaw nowe hasło
+                    {copy.heading}
                 </h1>
-                <p className="text-muted-foreground">
-                    Wpisz nowe hasło do swojego konta. Hasło musi mieć co
-                    najmniej 10 znaków.
-                </p>
+                <p className="text-muted-foreground">{copy.intro}</p>
             </div>
 
             {error && (
@@ -95,8 +137,8 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
                         password, so the screen offers the only move that gets
                         the reader anywhere: ask for a fresh one. */}
                     <Button variant="outline" asChild className="w-full">
-                        <Link href="/zapomnialem-hasla">
-                            Poproś o nowy link
+                        <Link href={copy.recoveryHref}>
+                            {copy.recoveryLabel}
                         </Link>
                     </Button>
                 </div>
@@ -137,7 +179,7 @@ export const ResetPasswordForm = ({ uid, token }: ResetPasswordFormProps) => {
                         iconClassName="size-5"
                         loading={isPending}
                     >
-                        {isPending ? 'Zapisywanie...' : 'Zmień hasło'}
+                        {isPending ? 'Zapisywanie...' : copy.button}
                     </Button>
                 </form>
             </Form>

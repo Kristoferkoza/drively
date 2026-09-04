@@ -13,6 +13,7 @@ from apps.users.serializers.auth import (
     PasswordChangeSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
+    SchoolInvitationAcceptSerializer,
 )
 from apps.users.services.email_delivery import EmailDeliveryError, EmailSuppressedError
 from apps.users.services.sessions import revoke_user_refresh_tokens
@@ -104,4 +105,24 @@ class PasswordChangeView(APIView):
         # changes nothing for them.
         revoke_user_refresh_tokens(request.user)
 
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(request=SchoolInvitationAcceptSerializer, responses={204: None})
+class SchoolInvitationAcceptView(APIView):
+    """PANEL-03: one link that sets a password and verifies the address.
+
+    Separate from the reset above so the two stay tellable apart: a plain reset
+    says nothing about who owns an address, and making it say so would change
+    what every existing reset means.
+    """
+
+    permission_classes = (AllowAny,)
+    throttle_classes = (AtomicScopedRateThrottle, PasswordResetConfirmUidRateThrottle)
+    throttle_scope = "password_reset_confirm"
+
+    def post(self, request):
+        serializer = SchoolInvitationAcceptSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
         return Response(status=status.HTTP_204_NO_CONTENT)

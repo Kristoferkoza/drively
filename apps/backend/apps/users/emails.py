@@ -120,6 +120,36 @@ def send_password_reset_message(user):
     return reset_url
 
 
+def send_school_invitation_message(user, *, school_name):
+    """The way in for somebody a school entered rather than somebody who signed up.
+
+    PANEL-03. Two locks stand between such an account and its owner, no usable
+    password and no verified address, and this link opens both: the person is
+    reading it at the address being verified, which is the proof the
+    verification mail asks for anyway.
+
+    The wording carries as much as the mechanism. "Reset hasła" would reach
+    somebody who never had one and never asked, so this names the school first.
+    """
+    uid, token = build_credentials(user)
+    invitation_url = f"{settings.FRONTEND_APP_URL}/zaproszenie/{uid}/{token}"
+    send_transactional_email(
+        subject=f"{school_name} założyła Ci konto w Drively",
+        recipient_email=user.email,
+        title="Twoje konto w Drively",
+        intro=(
+            f"{school_name} zapisała Cię na kurs i założyła Ci konto w Drively. "
+            "Ustaw hasło, żeby zobaczyć swój harmonogram jazd, dokumenty i "
+            "uzgodnione wpłaty."
+        ),
+        button_label="Ustaw hasło i wejdź",
+        button_url=invitation_url,
+        footer_note=SUPPORT_NOTE,
+        app_url=build_mobile_app_url(f"zaproszenie/{uid}/{token}"),
+    )
+    return invitation_url
+
+
 def send_existing_account_notice(user):
     # Sent when someone tries to register an address that already has an account.
     # The real owner learns about the attempt and is pointed at logging in; an

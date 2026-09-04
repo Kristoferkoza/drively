@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+
+import { signInAs } from "./auth-state";
+import { firstSchoolSlug } from "./helpers";
+
+// PANEL-03, the panel half. A learner the school entered has no way in until
+// somebody sends them one, so the offer to send it has to be on the card and
+// has to work.
+//
+// The rest of the chain, from the link to a signed-in account, is proved by
+// `tests/schools/test_student_invitation.py`: the link only exists in the API
+// response and the panel deliberately never shows it, so a browser cannot
+// follow it without the school reading somebody else's mail.
+test("a learner the school just entered is offered a way into their account", async ({
+  page,
+}) => {
+  await signInAs(page, "owner");
+  const slug = await firstSchoolSlug(page, "owner");
+
+  // A learner entered a moment ago is the only one this can be tested on: the
+  // offer disappears for anybody who has used their account, which is the
+  // whole point of it.
+  const email = `zaproszona.${Date.now()}@example.com`;
+  await page.goto(`/szkoly/${slug}/kursanci`);
+  await page.getByRole("button", { name: "Zapisz kursanta" }).click();
+
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Adres e-mail kursanta").fill(email);
+  await dialog.getByLabel("Imię").fill("Zofia");
+  await dialog.getByLabel("Nazwisko").fill("Zaproszona");
+  await dialog.getByLabel("Uzgodniona cena (zł)").fill("3000");
+  await dialog.getByLabel("Kurs z cennika").click();
+  await page.getByRole("option").first().click();
+  await dialog.getByRole("button", { name: "Zapisz kursanta" }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.goto(`/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`);
+  const card = await page
+    .locator('a[href*="/kursanci/"]')
+    .evaluateAll((links) =>
+      links
+        .map((link) => link.getAttribute("href") ?? "")
+        .find((value) => /\/kursanci\/[0-9a-f-]{36}$/.test(value)),
+    );
+  expect(card, "zapisana kursantka nie pojawiła się na liście").toBeTruthy();
+
+  await page.goto(card!);
+  const invite = page.getByRole("button", {
+    name: "Wyślij zaproszenie do konta",
+  });
+  await expect(invite).toBeVisible();
+
+  await invite.click();
+  await expect(page.getByText("Zaproszenie zostało wysłane.")).toBeVisible();
+});
