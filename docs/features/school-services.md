@@ -1,5 +1,10 @@
 # Uslugi szkoly
 
+> **Sprzedaż wyłączona do 2027.** Katalog usług, saldo godzin i sposób
+> realizacji działają, bo szkoła prowadzi je w panelu. Zgaszone jest wszystko,
+> co prowadzi przez checkout: samodzielny zakup usługi, koszyk, kody
+> promocyjne i status opłacenia. Powód i termin powrotu: `PRODUCT.md` §13.
+
 Poza samym kursem prawa jazdy szkola moze oferowac dodatkowe uslugi. To jeden
 katalog, z ktorego korzysta profil szkoly, szczegoly oferty kursu i platnosci.
 Te same uslugi moga byc dodatkiem do kursu, samodzielnym zakupem albo obiema

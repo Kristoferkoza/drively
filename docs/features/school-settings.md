@@ -1,5 +1,11 @@
 # Ustawienia szkoly
 
+> **Widoczność publiczna wyłączona do 2027.** Profil szkoły, dane rejestrowe i
+> oddziały działają, bo czyta je panel. Zgaszone jest to, co pokazuje szkołę na
+> zewnątrz: cała zakładka **Preferencje**, która steruje wyłącznie widocznością
+> w wyszukiwarce, oraz sortowanie wyników po odległości. Powód i termin
+> powrotu: `PRODUCT.md` §13.
+
 Pozwala szkole zarzadzac wlasnym profilem, danymi rejestrowymi i widocznoscia w
 serwisie. Ustawienia sa w panelu szkoly w sekcji **Szkola**, w zakladkach **Dane
 szkoly**, **Organizacja** i **Preferencje**. Wiekszosc tego, co szkola tu ustawi,

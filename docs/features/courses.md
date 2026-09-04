@@ -1,5 +1,12 @@
 # Kursy
 
+> **Zakup wyłączony do 2027.** Do końca 2026 kurs sprzedaje szkoła poza
+> Drively, więc wybór oferty w wyszukiwarce, checkout i blokowanie zapisu na
+> pojemności są zgaszone. Kursant trafia dziś do systemu importem z linii
+> poleceń, bo trasy zapisu w panelu jeszcze nie ma i buduje ją `PANEL-01`.
+> Cykl życia kursu po zapisie, czyli dokumenty, jazdy, teoria i egzaminy,
+> działa normalnie. Powód i termin powrotu: `PRODUCT.md` §13.
+
 Kurs to nauka jazdy w konkretnej szkole na wybrana kategorie prawa jazdy - od
 zapisu i platnosci, przez dokumenty i jazdy, az po egzaminy. Kursant wybiera i
 kupuje kurs w wyszukiwarce oraz na profilu szkoly (**Wyszukiwarka > Szkoly**), a

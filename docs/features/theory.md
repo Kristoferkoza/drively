@@ -1,5 +1,10 @@
 # Nauka teorii
 
+> **Moduł działa, jeden wyjątek do 2027.** Kupno dostępu w Cenniku jest
+> zgaszone razem z checkoutem (`PRODUCT.md` §13). Do końca 2026 czasowy dostęp
+> do teorii nadaje biuro szkoły, co buduje wiersz `PANEL-04`. Sama nauka,
+> egzaminy próbne i praca nad błędami działają bez zmian.
+
 Nauka teorii pozwala kursantowi przygotować się do egzaminu teoretycznego:
 uczyć się według kategorii, rozwiązywać egzaminy próbne na czas, robić szybkie
 powtórki i pracować nad własnymi błędami. Znajdziesz ją w panelu po zalogowaniu,

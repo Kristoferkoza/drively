@@ -1,5 +1,11 @@
 # Finanse szkoly
 
+> **Rozliczenia z platformą wyłączone do 2027.** Kurs kupuje się u szkoły poza
+> Drively, więc nie ma czego dzielić: kwota po prowizji, konto rozliczeniowe i
+> wypłaty od operatora są zgaszone, a skrócone rozliczenie w zakładce Przegląd
+> nie ma czego pokazać. Zostaje podgląd przychodów i kwot odnotowanych przez
+> szkołę. Powód i termin powrotu: `PRODUCT.md` §13.
+
 Panel finansowy daje szkole podglad przychodow, platnosci kursantow i rozliczen
 z platforma. Strona: **Panel szkoly > Finanse**.
 

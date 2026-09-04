@@ -1,5 +1,9 @@
 # Egzaminy
 
+> **Moduł działa, jeden wyjątek do 2027.** Zdawalność WORD nie jest nigdzie
+> pokazywana publicznie, bo do końca 2026 nie ma ani profilu szkoły, ani
+> wyszukiwarki (`PRODUCT.md` §13). Reszta opisu dotyczy pilota.
+
 Modul egzaminow zbiera w jednym miejscu egzaminy zwiazane z kursem: wewnetrzne
 egzaminy szkoly jazdy oraz panstwowe egzaminy WORD - ich terminy, statusy i
 wyniki. Kursant widzi swoje egzaminy przy szczegolach kursu, a szkola prowadzi je

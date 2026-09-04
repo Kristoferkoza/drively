@@ -1,5 +1,10 @@
 # Platnosci
 
+> **Wyłączone do 2027.** Do końca 2026 kurs kupuje się u szkoły, poza Drively,
+> więc checkout i płatności online nie są częścią produktu. Poniższy opis
+> dotyczy kodu, który istnieje i jest zgaszony. Powód i termin powrotu:
+> `PRODUCT.md` §13.
+
 Drively laczy wszystkie platnosci w jednym checkoucie: zapis na kurs, uslugi
 dodatkowe szkoly, subskrypcje teorii i platne materialy w Strefie kierowcy.
 Uzytkownik placi, dostaje status platnosci i dostep do tego, co kupil, a
@@ -10,7 +15,10 @@ szkola rozlicza swoja czesc w panelu finansow.
 - **Zapis na kurs** - jednorazowa platnosc za kurs w wybranej szkole.
 - **Uslugi dodatkowe szkoly** - np. jazdy doszkalajace, badanie lekarskie, wynajem auta na egzamin; mozna je kupic razem z kursem albo samodzielnie.
 - **Subskrypcja teorii** - dostep do modulu teorii na wybrany okres.
-- **Platne materialy w Strefie kierowcy** - jednorazowy, dozywotni dostep do konkretnego materialu.
+
+Płatne materiały w Strefie Kierowcy stały tu wcześniej jako czwarta pozycja.
+Nie są odroczone, tylko usunięte z kodu 2026-09-02 razem z atrybutem ceny
+(`PRODUCT.md` §9), więc nie wracają w 2027 z resztą tej listy.
 
 Drively Premium (subskrypcja obejmujaca teorie i materialy edukacyjne Drively)
 jest w katalogu platnosci, ale odroczona zgodnie z `PRODUCT.md` par.9: strona

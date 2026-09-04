@@ -1,8 +1,13 @@
 # Opinie o szkołach
 
-Opinie pozwalają kursantom podzielić się doświadczeniem z kursu i pomagają innym
-wybrać szkołę jazdy. Opinie są widoczne na profilu szkoły, a kursant wystawia je
-z poziomu swojego kursu.
+> **Moduł działa, jeden wyjątek do 2027.** Opinia nie ma dziś gdzie pomóc w
+> wyborze szkoły, bo nie ma ani profilu publicznego, ani wyszukiwarki
+> (`PRODUCT.md` §13). Wystawianie, moderacja i widok w panelu działają
+> normalnie: opinia jest sygnałem zwrotnym dla szkoły, a nie materiałem
+> porównawczym dla kupującego.
+
+Opinie pozwalają kursantom podzielić się doświadczeniem z kursu. Kursant
+wystawia je z poziomu swojego kursu, a szkoła czyta w panelu.
 
 ## Wystawianie opinii
 

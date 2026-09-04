@@ -1,5 +1,10 @@
 # Wyszukiwarka szkol jazdy
 
+> **Wyłączone do 2027.** Do końca 2026 nie ma publicznej wyszukiwarki: kursant
+> trafia do Drively przez szkołę, która go zapisała, a nie odwrotnie. Poniższy
+> opis dotyczy kodu, który istnieje i jest zgaszony. Powód i termin powrotu:
+> `PRODUCT.md` §13.
+
 Pozwala kursantowi znalezc i porownac szkoly jazdy, obejrzec szczegoly oferty i
 przejsc do platnosci. Strona: **Wyszukiwarka > Szkoly**.
 
