@@ -40,7 +40,7 @@ export const PaymentCheckoutConsent = ({
          */}
         <Label
             htmlFor={id}
-            className="text-muted-foreground block text-xs leading-relaxed font-normal"
+            className="text-muted-foreground block text-xs leading-relaxed font-normal max-sm:min-h-11"
         >
             {segments.map((segment, index) =>
                 typeof segment === 'string' ? (

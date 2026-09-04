@@ -225,7 +225,7 @@ export const SchoolCard = ({
                     link over the whole card; without it the checkbox would open
                     the profile instead of ticking. */}
                 {onCompareChange && (
-                    <label className="text-muted-foreground relative z-10 flex w-fit items-center gap-2 text-sm">
+                    <label className="text-muted-foreground relative z-10 flex w-fit items-center gap-2 text-sm max-sm:min-h-11">
                         <Checkbox
                             checked={isCompared}
                             disabled={!canCompare}

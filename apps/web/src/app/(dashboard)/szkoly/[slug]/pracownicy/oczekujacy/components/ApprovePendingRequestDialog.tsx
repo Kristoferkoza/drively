@@ -97,7 +97,7 @@ export const ApprovePendingRequestDialog = ({
                             />
                             <Label
                                 htmlFor={`preset-${request.uuid}-${option.key}`}
-                                className="flex-col items-start gap-1 font-normal"
+                                className="flex-col items-start gap-1 font-normal max-sm:min-h-11"
                             >
                                 <span className="font-bold">
                                     {option.label}

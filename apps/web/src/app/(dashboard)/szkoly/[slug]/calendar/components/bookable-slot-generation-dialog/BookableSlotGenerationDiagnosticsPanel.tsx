@@ -556,7 +556,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
 
                 <label
                     htmlFor="bookable-slot-generation-attention-days-only"
-                    className="bg-muted/30 flex items-start gap-3 rounded-lg border px-3 py-2 text-sm lg:max-w-xs"
+                    className="bg-muted/30 flex items-start gap-3 rounded-lg border px-3 py-2 text-sm max-sm:min-h-11 lg:max-w-xs"
                 >
                     <Checkbox
                         id="bookable-slot-generation-attention-days-only"

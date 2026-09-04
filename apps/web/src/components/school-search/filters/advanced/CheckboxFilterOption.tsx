@@ -26,7 +26,10 @@ export const CheckboxFilterOption = ({
                 onCheckedChange(nextChecked === true)
             }
         />
-        <Label htmlFor={id} className="text-sm leading-5 font-normal">
+        <Label
+            htmlFor={id}
+            className="items-start text-sm leading-5 font-normal max-sm:min-h-11"
+        >
             {label}
         </Label>
     </div>

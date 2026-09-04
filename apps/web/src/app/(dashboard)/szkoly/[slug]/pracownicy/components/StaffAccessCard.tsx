@@ -226,7 +226,7 @@ export const StaffAccessCard = ({
                                 key={value}
                                 htmlFor={`data-scope-${value}`}
                                 className={cn(
-                                    'flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-normal',
+                                    'flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-normal max-sm:min-h-11',
                                     scope === value
                                         ? 'border-primary bg-primary/5'
                                         : 'hover:border-muted-foreground/40',
@@ -256,7 +256,7 @@ export const StaffAccessCard = ({
                                 >
                                     <Label
                                         htmlFor={`branch-${branch.uuid}`}
-                                        className="text-sm font-normal"
+                                        className="text-sm font-normal max-sm:min-h-11"
                                     >
                                         {branch.name}
                                     </Label>
@@ -379,7 +379,7 @@ export const StaffAccessCard = ({
                                         >
                                             <Label
                                                 htmlFor={`permission-${flag.key}`}
-                                                className="text-sm font-normal"
+                                                className="text-sm font-normal max-sm:min-h-11"
                                             >
                                                 {flag.label}
                                             </Label>

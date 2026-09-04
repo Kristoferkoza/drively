@@ -40,7 +40,10 @@ export const PaymentComplaintRefundToggle = ({
             }}
         />
         <div className="space-y-1">
-            <Label htmlFor={`payment-complaint-create-refund-${complaintUuid}`}>
+            <Label
+                htmlFor={`payment-complaint-create-refund-${complaintUuid}`}
+                className="items-start max-sm:min-h-11"
+            >
                 Utwórz zwrot po zaakceptowaniu reklamacji
             </Label>
             <p className="text-muted-foreground">

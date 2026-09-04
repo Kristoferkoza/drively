@@ -32,7 +32,7 @@ export const PreferenceSwitchRow = ({
             <div className="space-y-0.5">
                 <Label
                     htmlFor={id}
-                    className="cursor-pointer text-sm font-bold"
+                    className="cursor-pointer items-start text-sm font-bold max-sm:min-h-11"
                 >
                     {title}
                 </Label>

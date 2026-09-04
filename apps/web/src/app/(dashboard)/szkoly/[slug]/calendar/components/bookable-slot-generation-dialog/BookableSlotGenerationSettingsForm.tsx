@@ -100,7 +100,7 @@ export const BookableSlotGenerationSettingsForm = ({
             />
             <Label
                 htmlFor="bookable-slot-generation-replace"
-                className="grid gap-1 font-normal"
+                className="grid gap-1 font-normal max-sm:min-h-11"
             >
                 <span className="font-bold">
                     Zastąp wolne istniejące sloty w tym zakresie

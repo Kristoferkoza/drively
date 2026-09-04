@@ -53,7 +53,7 @@ export const StandaloneServiceRow = ({
                     <div className="flex flex-wrap items-center gap-2">
                         <Label
                             htmlFor={selectionInputId}
-                            className="text-foreground cursor-pointer font-bold"
+                            className="text-foreground cursor-pointer font-bold max-sm:min-h-11"
                         >
                             {service.name}
                         </Label>

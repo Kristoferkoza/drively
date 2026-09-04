@@ -88,7 +88,7 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
                                 }
                             />
                             <Label
-                                className="leading-snug"
+                                className="items-start leading-snug max-sm:min-h-11"
                                 htmlFor={document.key}
                             >
                                 Akceptuję {document.accusativeTitle} w wersji{' '}
