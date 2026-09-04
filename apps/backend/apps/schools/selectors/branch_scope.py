@@ -32,6 +32,24 @@ def apply_branch_scope(queryset, membership):
     return queryset.filter(branch_id__in=branch_ids)
 
 
+def within_branch_scope(membership, record) -> bool:
+    """The single-row half of ``apply_branch_scope``, for one object in memory.
+
+    A record with no branch is outside every narrowed scope, the same way an
+    empty branch assignment matches nothing above: these callers decide who
+    reads a learner's name, so a row nobody filed in a branch reaches only the
+    people who can see the whole school.
+    """
+    if membership.data_scope != SchoolStaffDataScope.BRANCHES:
+        return True
+    if record.branch_id is None:
+        return False
+    # `.all()` rather than `.values_list()`: callers loop over many memberships
+    # and prefetch `branches` to pay for them once, and `values_list` issues its
+    # own query every time, quietly walking past that prefetch.
+    return any(branch.id == record.branch_id for branch in membership.branches.all())
+
+
 def get_requested_branch_uuid(request):
     """Read ``?branch=<uuid>`` from a list request, or ``None`` when absent.
 

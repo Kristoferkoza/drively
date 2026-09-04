@@ -10,6 +10,7 @@ from apps.common.observability import log_event
 from apps.common.panel_urls import school_outstanding_documentation_url
 from apps.schools.models import LessonDocumentationReminder, SchoolStaffMembershipStatus
 from apps.schools.models.choices import LessonDocumentationReminderLevel
+from apps.schools.selectors.branch_scope import within_branch_scope
 from apps.schools.selectors.lesson_documentation import (
     entry_due_level,
     outstanding_official_entries,
@@ -53,12 +54,21 @@ def escalation_recipients(entry, *, level):
         memberships = list(
             entry.school.staff_memberships.filter(
                 status=SchoolStaffMembershipStatus.ACTIVE,
-            ).select_related("user")
+            )
+            .select_related("user")
+            # The branch check below reads this per membership, and this runs
+            # once per outstanding entry in a daily batch, so without the
+            # prefetch a school's whole staff costs a query each, every entry.
+            .prefetch_related("branches")
         )
+    # Two questions, not one: locking the entry is a capability, reading who
+    # the learner is, is a branch. Asking only the first told an office member
+    # scoped to one branch the name of a learner from another.
     return [
         membership.user
         for membership in memberships
         if can_lock_lesson_official_entry(membership, entry.lesson)
+        and within_branch_scope(membership, entry.lesson)
     ]
 
 
