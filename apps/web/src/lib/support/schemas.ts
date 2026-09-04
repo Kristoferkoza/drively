@@ -2,8 +2,9 @@ import { z } from 'zod';
 
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-export const SUPPORT_SURFACES = ['WEB_APP', 'WEB_PUBLIC'] as const;
-export type SupportSurface = (typeof SUPPORT_SURFACES)[number];
+// The two of `SupportSurface` in apps/common/models.py that this app sends.
+// The third, MOBILE, belongs to the mobile client.
+export type SupportSurface = 'WEB_APP' | 'WEB_PUBLIC';
 
 export const createSupportReportSchema = z.object({
     subject: z
