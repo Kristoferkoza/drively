@@ -5,6 +5,12 @@ import { validatePolicyParity } from "./validate-policy-parity.mjs";
 // fact at a time, which is the only way to know the validator fails for the
 // reason claimed rather than by accident.
 const BASE = {
+  permissions: `
+WORK_PERMISSION_LABELS = {
+    "canTeachLessons": "…",
+    "canViewLessons": "…",
+}
+`,
   capabilities: `
 _MODULE_KEYS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "lessons": (a, b),
@@ -45,6 +51,12 @@ export const schoolAreaPresentation: Record<SchoolAreaKey, SchoolAreaPresentatio
     operations: { icon: ClipboardList, href: (schoolUuid) => routes.operations.format({ schoolUuid }) },
 };
 `,
+  webPermissions: `
+export const workPermissionsSchema = z.object({
+    canTeachLessons: z.boolean(),
+    canViewLessons: z.boolean(),
+});
+`,
   mobileCapabilities: `
 export type CapabilityModule = | 'lessons' | 'chat';
 export type CapabilityAction = | 'sign_lesson_documentation';
@@ -54,26 +66,54 @@ const SCHOOL_WORK_PRESENTATION: Record<string, SchoolWorkPresentation> = {
     lessons: { slug: 'zajecia', icon: CalendarDays },
 };
 `,
+  mobilePermissions: `
+export const WORK_PERMISSION_KEYS = [
+    'canTeachLessons',
+    'canViewLessons',
+] as const;
+`,
 };
 
 const run = (overrides = {}) => {
   const sources = { ...BASE, ...overrides };
   const byPath = {
+    "apps/backend/apps/schools/permissions.py": sources.permissions,
     "apps/backend/apps/schools/capabilities.py": sources.capabilities,
     "apps/backend/apps/schools/modules.py": sources.modules,
     "apps/web/src/lib/work-permissions/access.ts": sources.webCapabilities,
     "apps/web/src/app/(dashboard)/szkoly/[slug]/shared/lib/schoolAreaNavigationDefinitions.ts": sources.webModules,
+    "apps/web/src/lib/work-permissions/schemas.ts": sources.webPermissions,
     "apps/mobile/src/lib/permissions/capabilities.ts": sources.mobileCapabilities,
+    "apps/mobile/src/lib/permissions/workPermissions.ts": sources.mobilePermissions,
     "apps/mobile/src/features/schoolWork/sections.ts": sources.mobileModules,
   };
-  return validatePolicyParity({ read: (relative) => byPath[relative] });
+  // An unmapped source used to arrive as `undefined` and die inside an
+  // extractor, which reads like a validator bug instead of a missing fixture.
+  return validatePolicyParity({
+    read: (relative) => {
+      if (!(relative in byPath)) throw new Error(`no fixture for ${relative}: the validator reads a source this test never stands in for`);
+      return byPath[relative];
+    },
+  });
 };
 
 const cases = [
   {
     name: "aligned sources pass",
     overrides: {},
-    expect: (result) => result.errors.length === 0 && result.modules === 2 && result.capabilities === 3,
+    expect: (result) => result.errors.length === 0 && result.modules === 2 && result.capabilities === 3 && result.permissions === 2,
+  },
+  {
+    name: "a permission the backend defines and a client drops is reported",
+    overrides: { webPermissions: "export const workPermissionsSchema = z.object({\n    canTeachLessons: z.boolean(),\n});\n" },
+    expect: (result) =>
+      result.errors.some((error) => error.includes('web: the backend defines permission "canViewLessons"')) &&
+      !result.errors.some((error) => error.startsWith("mobile:")),
+  },
+  {
+    name: "a permission only a client knows is reported as a key no gate reads",
+    overrides: { mobilePermissions: "export const WORK_PERMISSION_KEYS = [\n    'canTeachLessons',\n    'canViewLessons',\n    'canDoMagic',\n] as const;\n" },
+    expect: (result) => result.errors.some((error) => error.includes('mobile: this client knows permission "canDoMagic"')),
   },
   {
     name: "a capability the client never names is reported",
@@ -137,6 +177,9 @@ for (const testCase of cases) {
 // A validator whose extractors stopped matching must fail loudly instead of
 // reporting a clean run over nothing.
 for (const [name, overrides] of [
+  ["permission registry", { permissions: "# renamed away\n" }],
+  ["web permission list", { webPermissions: "// renamed away\n" }],
+  ["mobile permission list", { mobilePermissions: "// renamed away\n" }],
   ["capability registry", { capabilities: "# renamed away\n" }],
   ["module registry", { modules: "# renamed away\n" }],
   ["client union", { webCapabilities: "// renamed away\n" }],
