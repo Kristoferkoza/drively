@@ -56,13 +56,25 @@ Stop, **end the loop**, report, and select nothing if any of these holds:
 node scripts/claude/validate-backlog.mjs --next --autonomiczne --json
 ```
 
+**Say what this session can run.** Add `--bramki <lista>` naming the environment
+you actually have (`--bramki podman,playwright`), or `--bez-bramek` when you
+have none. Without one of them the selector offers rows needing an environment
+this session cannot start, and the turn ends on a blockage instead of on work.
+A session in a worktree has no environment: ports and the database belong to
+the session on the main checkout.
+
 Read the exit code, not the prose:
 
 | Code | Meaning | Action |
 |---|---|---|
 | 0 | one row, printed as JSON | proceed |
 | 3 | nothing selectable | **end the loop** and report that the queue is dry |
-| 1 | the queue is structurally broken | **end the loop**, print the errors |
+| 1 | the queue is broken, or a gate name is misspelled | **end the loop**, print the errors |
+
+When the environment was declared, a `pominięto N wierszy` warning says how many
+rows this session cannot start. Code 3 with that warning present means the
+queue holds work but none of it is this session's; say which, the number is the
+difference between a dry queue and a session pointed at the wrong task.
 
 Never override the answer. Order in the file is the priority, so if the pick
 looks wrong, the fix is moving the row or correcting its columns, in its own PR,

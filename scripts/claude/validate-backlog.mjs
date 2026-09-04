@@ -10,6 +10,11 @@
 // Usage:
 //   node scripts/claude/validate-backlog.mjs [--file <path>] [--json]
 //   node scripts/claude/validate-backlog.mjs --next [--autonomiczne] [--json]
+//     [--bramki podman,playwright | --bez-bramek]
+//
+// `--bramki` names the environment the session really has and `--bez-bramek`
+// says it has none. Neither flag means no filtering, which is what every caller
+// predating them gets.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -149,11 +154,21 @@ export function validateQueue(text, { specExists, file = "zadania.md" }) {
   return { taskCount: rows.length, errors };
 }
 
+const parseGates = (cell) =>
+  cell === "—" ? [] : cell.split(",").map((item) => item.trim()).filter(Boolean);
+
 // Order in the file is the priority: a second column saying the same thing only
 // drifts from it. The single exception is work already started, which outranks
 // anything untouched no matter where it sits, because a half-finished task left
 // behind is worse than a late one.
-export function selectNext(text, { autonomiczne = false } = {}) {
+//
+// `dostepneBramki` is what this session can actually run. `null` means the
+// question was not asked and every row stays in play, which is what every
+// caller predating the flag gets. A session without podman and without a
+// browser used to be handed the first row needing both, and its only move was
+// to report a blockage and end the loop. Two of the three sessions running
+// this list have no environment by design, so that was not an edge case.
+export function selectNext(text, { autonomiczne = false, dostepneBramki = null } = {}) {
   const rows = parseQueue(text).filter(({ cells }) => cells.length === COLUMNS.length);
   const warnings = [];
 
@@ -167,8 +182,21 @@ export function selectNext(text, { autonomiczne = false } = {}) {
     return true;
   });
 
-  const started = candidates.filter(({ cells }) => cells[1] === "🟡");
-  const pool = started.length ? started : candidates;
+  const runnable =
+    dostepneBramki === null
+      ? candidates
+      : candidates.filter(({ cells }) => parseGates(cells[6]).every((gate) => dostepneBramki.includes(gate)));
+
+  // "Nothing I can run" and "the queue is dry" both come out as no row, and a
+  // session that cannot tell them apart stops for the wrong reason. The count
+  // is the only thing that separates them.
+  const skipped = candidates.length - runnable.length;
+  if (skipped > 0) {
+    warnings.push(`pominięto ${skipped} wierszy wymagających środowiska, którego ta sesja nie ma`);
+  }
+
+  const started = runnable.filter(({ cells }) => cells[1] === "🟡");
+  const pool = started.length ? started : runnable;
   if (started.length > 1) {
     warnings.push(`w toku jest ${started.length} zadań naraz: ${started.map(({ cells }) => cells[0]).join(", ")}`);
   }
@@ -185,12 +213,41 @@ export function selectNext(text, { autonomiczne = false } = {}) {
       dependsOn,
       spec,
       autonomy,
-      gates: gates === "—" ? [] : gates.split(",").map((item) => item.trim()).filter(Boolean),
+      gates: parseGates(gates),
       line: next.line,
     },
     warnings,
-    candidateCount: candidates.length,
+    candidateCount: runnable.length,
   };
+}
+
+// Both flags are Polish, like `--autonomiczne` and unlike every other flag in
+// this folder, because both of them name a column of the Polish list rather
+// than a property of the script.
+//
+// Every way of getting them wrong ends in a message, never in silence. A
+// misspelled gate would filter every row out, and `--bramki` written last with
+// nothing after it reads as "flag absent" and turns filtering off. Both hand
+// the session an answer it cannot tell from an empty queue, which is the exact
+// failure this flag exists to remove.
+export function gatesFromArgs(args) {
+  const asked = args.includes("--bramki");
+  const none = args.includes("--bez-bramek");
+  const declared = args[args.indexOf("--bramki") + 1];
+
+  if (asked && none) return { error: "--bramki i --bez-bramek wykluczają się" };
+  if (asked && (declared === undefined || declared.startsWith("--"))) {
+    return { error: "--bramki wymaga listy, np. --bramki podman; sesja bez środowiska używa --bez-bramek" };
+  }
+  if (none) return { dostepneBramki: [] };
+  if (!asked) return { dostepneBramki: null };
+
+  const dostepneBramki = parseGates(declared);
+  const unknown = dostepneBramki.filter((gate) => !GATES.includes(gate));
+  if (unknown.length) {
+    return { error: `nieznana bramka ${unknown.join(", ")}, dozwolone: ${GATES.join(", ")}` };
+  }
+  return { dostepneBramki };
 }
 
 function main(argv) {
@@ -208,8 +265,18 @@ function main(argv) {
   }
   const text = fs.readFileSync(file, "utf8");
 
+  const { dostepneBramki, error } = gatesFromArgs(args);
+  if (error) {
+    console.error(`ERROR: ${error}`);
+    process.exitCode = 1;
+    return;
+  }
+
   if (args.includes("--next")) {
-    const { next, warnings, candidateCount } = selectNext(text, { autonomiczne: args.includes("--autonomiczne") });
+    const { next, warnings, candidateCount } = selectNext(text, {
+      autonomiczne: args.includes("--autonomiczne"),
+      dostepneBramki,
+    });
     if (json) {
       console.log(JSON.stringify({ next, warnings, candidateCount }, null, 2));
     } else if (!next) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { selectNext, validateQueue } from "./validate-backlog.mjs";
+import { gatesFromArgs, selectNext, validateQueue } from "./validate-backlog.mjs";
 
 let failed = 0;
 function check(name, ok, detail = "") {
@@ -120,6 +120,62 @@ check("hands the gates over as a list", JSON.stringify(picked.next.gates) === JS
 
 picked = selectNext(queue(row({ id: "PROD-01", gates: "—" })));
 check("hands over an empty gate list", JSON.stringify(picked.next.gates) === JSON.stringify([]), JSON.stringify(picked.next.gates));
+
+// A session without an environment used to be handed the first row needing
+// one, and its only move was to report a blockage and end the loop.
+picked = selectNext(queue(row({ id: "PANEL-01", gates: "podman,playwright" }), row({ id: "QA-07", gates: "—" })), { dostepneBramki: [] });
+check("a session with no environment skips a row needing one", picked.next.id === "QA-07", JSON.stringify(picked.next));
+
+picked = selectNext(queue(row({ id: "PANEL-01", gates: "podman" }), row({ id: "QA-07", gates: "—" })), { dostepneBramki: ["podman"] });
+check("a session with podman still takes the podman row first", picked.next.id === "PANEL-01", JSON.stringify(picked.next));
+
+picked = selectNext(queue(row({ id: "PANEL-01", gates: "podman,playwright" })), { dostepneBramki: ["podman"] });
+check("half the gates is not enough", picked.next === null, JSON.stringify(picked.next));
+
+// No row and no row are the same answer to two different questions, and a
+// session that cannot tell them apart stops for the wrong reason.
+picked = selectNext(queue(row({ id: "PANEL-01", gates: "podman" })), { dostepneBramki: [] });
+check("says how many rows the environment ruled out", picked.warnings.some((warning) => warning.includes("pominięto 1")), JSON.stringify(picked.warnings));
+
+picked = selectNext(queue(row({ id: "PANEL-01", gates: "podman" })));
+check("stays quiet about gates when nobody asked", picked.warnings.length === 0 && picked.next.id === "PANEL-01", JSON.stringify(picked));
+
+// The flag narrows the pick, so the count has to narrow with it: a caller
+// reading the old number would think it had options it does not have.
+picked = selectNext(queue(row({ id: "PANEL-01", gates: "podman" }), row({ id: "QA-07", gates: "—" })), { dostepneBramki: [] });
+check("counts only the rows the session can start", picked.candidateCount === 1, JSON.stringify(picked.candidateCount));
+
+picked = selectNext(queue(row({ id: "PANEL-01", gates: "podman" }), row({ id: "QA-07", gates: "—" })));
+check("counts every candidate when no environment was declared", picked.candidateCount === 2, JSON.stringify(picked.candidateCount));
+
+// Gates narrow, they do not reorder: a started row still outranks an untouched
+// one, and only among the rows this session can actually start.
+picked = selectNext(queue(row({ id: "QA-07", gates: "—" }), row({ id: "PANEL-01", stan: "🟡", gates: "podman" })), { dostepneBramki: [] });
+check("does not resurrect a started row the session cannot run", picked.next.id === "QA-07", JSON.stringify(picked.next));
+
+// Every way of getting the flags wrong has to end in a message. Read as "flag
+// absent" they turn filtering off and hand back the row they exist to skip,
+// and the session cannot tell that from an empty queue.
+let flags = gatesFromArgs(["--next"]);
+check("no flag leaves every row in play", flags.dostepneBramki === null && !flags.error, JSON.stringify(flags));
+
+flags = gatesFromArgs(["--next", "--bez-bramek"]);
+check("--bez-bramek is the empty list", JSON.stringify(flags.dostepneBramki) === JSON.stringify([]), JSON.stringify(flags));
+
+flags = gatesFromArgs(["--next", "--bramki", "podman,playwright"]);
+check("--bramki takes a comma-separated list", JSON.stringify(flags.dostepneBramki) === JSON.stringify(["podman", "playwright"]), JSON.stringify(flags));
+
+flags = gatesFromArgs(["--next", "--bramki"]);
+check("refuses --bramki with nothing after it", flags.error?.includes("wymaga listy"), JSON.stringify(flags));
+
+flags = gatesFromArgs(["--next", "--bramki", "--json"]);
+check("does not swallow the next flag as a gate list", flags.error?.includes("wymaga listy"), JSON.stringify(flags));
+
+flags = gatesFromArgs(["--next", "--bramki", "podmna"]);
+check("refuses a misspelled gate instead of filtering everything out", flags.error?.includes("nieznana bramka"), JSON.stringify(flags));
+
+flags = gatesFromArgs(["--next", "--bramki", "podman", "--bez-bramek"]);
+check("refuses both flags at once", flags.error?.includes("wykluczają się"), JSON.stringify(flags));
 
 console.log(failed ? `${failed} FAILED` : "all checks passed");
 process.exitCode = failed ? 1 : 0;

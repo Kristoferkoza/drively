@@ -178,7 +178,9 @@ with nobody present cannot get one, and every turn after the first would
 otherwise build on a base that never landed. All four conditions, not three:
 
 1. the ID came from `validate-backlog.mjs --next --autonomiczne`, not from a
-   human's or the agent's own reading of the list;
+   human's or the agent's own reading of the list. Add `--bramki <lista>` or
+   `--bez-bramek` naming the environment this session actually has, otherwise
+   the selector offers a row the session cannot start;
 2. the local gates required for the touched apps are green, and
    `validate-backlog.mjs` reports zero errors;
 3. the PR closes exactly the row it was opened for, deleting that row and its ID
