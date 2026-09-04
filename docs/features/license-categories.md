@@ -14,7 +14,7 @@ rodzaju pojazdu:
 - **pojazdy ciężarowe** - C1, C,
 - **autobusy** - D1, D,
 - **ciągniki i pojazdy wolnobieżne** - T,
-- **tramwaj** - PT (pozwolenie),
+- **tramwaj** - TRAM (pozwolenie, nie kategoria),
 - **zespoły pojazdów z przyczepą** - B+E, C1+E, C+E, D1+E, D+E.
 
 Każda kategoria ma krótki opis i ikonę rodzaju pojazdu oraz widoczny minimalny
