@@ -7,21 +7,13 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell, Agent(drively-browser-reviewe
 
 ## Środowisko
 
-1. `node scripts/claude/dev-env.mjs diagnose`: wykryj konflikty portów i braki.
-2. `node scripts/claude/dev-env.mjs start --backend-only`: backend przez
-   compose; port 3001 zostaje wolny dla builda produkcyjnego.
-3. `node scripts/claude/web-e2e.mjs --serve-only --port 3001`: build
-   produkcyjny na porcie, który zna `.mcp.json` i domyślny `baseURL`
-   Playwrighta. Serwer zostaje w tle, PID trafia do stanu `dev-env`.
-4. `node scripts/claude/dev-env.mjs health`: oczekiwane `HEALTH: OK`.
-5. Po zakończeniu QA: `node scripts/claude/dev-env.mjs stop`: zatrzymuje
-   wyłącznie procesy uruchomione przez dev-env, w tym ten serwer.
+The startup sequence lives in one place: `docs/development/browser-qa.md`,
+section "The sequence for an exploratory session". Follow it from there rather
+than from memory: the two copies had already drifted apart once.
 
-**Dev server na maszynie referencyjnej renderuje, ale nie hydratuje**: strona
-się pokazuje, a kliknięcie nic nie robi. To nie jest błąd produktu, tylko powód,
-dla którego QA idzie przez build produkcyjny
-(`docs/development/browser-qa.md`). `dev-env start` bez `--backend-only` podnosi
-`next dev` i nadaje się wyłącznie do kontroli niezależnych od hydratacji.
+One thing worth repeating here, because without it the diagnosis goes wrong:
+**the dev server on the reference machine renders but does not hydrate.** The
+page appears and a click does nothing. That is not a product bug.
 
 ## Wybór narzędzia
 

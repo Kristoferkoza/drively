@@ -4,15 +4,8 @@ Next.js 16 App Router / React 19 / TypeScript / Tailwind CSS 4 application. The 
 
 ## Commands
 
-From the repository root:
-
-```bash
-pnpm nx serve web
-pnpm nx check web
-pnpm nx test web
-pnpm nx build web
-pnpm nx knip web
-```
+Nx targets for every app are listed once in `README.md`; this file adds only
+what is specific to `apps/web`.
 
 Use Playwright for meaningful user journeys, interaction regressions and accessibility checks. Never read `.env.local`; use `.env.example` and `docs/development/environment.md`.
 

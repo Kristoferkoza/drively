@@ -1,7 +1,7 @@
 # Mobile buildout, a design-system-aligned, PR-by-PR playbook
 
 This document is a **technical mobile playbook**, not the product queue. Select
-work only from `docs/backlog/launch-2026.md`, then use the matching stack below to
+work only from `docs/backlog/zadania.md`, then use the matching stack below to
 implement the assigned mobile slice one small PR at a time. The playbook explains
 web/mobile sharing, native adaptation, testing and review boundaries.
 
@@ -29,7 +29,7 @@ in this section win:
 3. **Driver Zone scope comes from the queue, not from here.** This paragraph used
    to forbid building it; the module is now built and documented
    (`docs/features/driver-zone.md`). Its remaining mobile scope is the
-   `L26-MOB-E01` row in `docs/backlog/launch-2026.md`.
+   `L26-MOB-E01` row in the queue.
 4. **Discovery is redesigned, city-first.** The future discovery flow is based on the
    **public city-first school search** (`docs/features/public-school-search.md`), not
    the current authenticated dashboard search. Never show a flat nationwide list by
@@ -41,34 +41,24 @@ in this section win:
    session so context from the previous task is discarded. Never merge, the user
    reviews and merges.
 
-The ordered roadmap lives in `docs/backlog/launch-2026.md`. The **"Phase 2,
-multi-role stacks"** section at the bottom is a capability map and historical
-delivery record. It does not override the canonical order. §1–§3 (code-sharing
-tiers, design system, engineering rules) still apply unchanged.
+The ordered roadmap lives in `docs/backlog/zadania.md`, where order in the file
+is the priority. The capability map below is a delivery record and does not
+override it. The code-sharing tiers, design system and engineering rules in §1
+and §3 still apply unchanged.
 
 ---
 
 ## 0. How each session works
 
-1. Read the assigned item in `docs/backlog/launch-2026.md`, then cross-check its
-   claimed state with routes, API, tests and merged PRs.
-2. Map the `L26-*` item to the relevant capability below. Do not pick the next
-   unchecked mobile item unless the canonical backlog assigns it. Split it only
-   where it genuinely contains separate concerns, and only into increments that
-   each work on their own.
-3. Create a branch, build the slice, verify (§6), and open a PR covering one
-   coherent capability (§4). Return a durable result so the next session can
-   continue with the next stacked PR of the same task. The user reviews and merges
-   later; do not merge unless explicitly instructed.
-4. Update the canonical `L26-*` status and this capability map in the same PR.
-5. Return only the compact durable result. Each slice already runs in a fresh
-   worker context; do not copy diffs, full logs or earlier task history forward.
+The same way it works everywhere else. How a task is picked, how a slice is cut,
+which model to reach for, and when a pull request may be merged are written once,
+in the repository root `CLAUDE.md` and the `drively-ship-slice` skill. Nothing
+about mobile changes any of it, and the copy that used to sit here had drifted:
+it pointed at a queue file that no longer exists and repeated a merge rule that
+has since gained an exception.
 
-Use agents for focused work only. Use **sonnet** for mechanical exploration and
-implementation, and reserve the top model for tricky integration; do not trade
-quality for context savings. Use the skills: `ponytail` always, `/code-review`
-before opening a PR, `/verify` when the PR has runtime surface, `/simplify` if a
-diff feels heavy.
+What is genuinely specific to mobile starts with the sharing rules in §1 and the
+definition of done in §6.
 
 ---
 

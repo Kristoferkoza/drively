@@ -37,16 +37,11 @@ in `apps/backend/.env`, never in the repository. That is the only env file the
 backend reads: `config/settings.py` loads `BASE_DIR / ".env"` and
 `docker-compose.yml` passes the same file. There is no root `.env`.
 
-```bash
-EMAIL_PROVIDER=smtp
-EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-EMAIL_HOST=smtp.example.com
-EMAIL_PORT=587
-EMAIL_HOST_USER=...
-EMAIL_HOST_PASSWORD=...
-EMAIL_USE_TLS=True
-DEFAULT_FROM_EMAIL=Drively <no-reply@twoja-domena.pl>
-```
+Two settings choose this road: `EMAIL_PROVIDER=smtp` and
+`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`. The rest are the
+host, port, credentials and sender address, and every one of them is described
+with its default in the e-mail table in
+[`environment.md`](environment.md#e-mail), the only list of these variables.
 
 The sending domain still needs SPF, DKIM and DMARC records (step 2 below);
 that part is the same whichever road the message takes.

@@ -70,6 +70,7 @@ Local development defaults to Django's console e-mail backend.
 | Variable | Default in settings | Purpose |
 | --- | --- | --- |
 | `DEFAULT_FROM_EMAIL` | `no-reply@drively.local` | Sender address for application e-mails. |
+| `EMAIL_PROVIDER` | `smtp` | Which road a message takes. `email-delivery.md` describes the roads; the settings reject a provider whose key is missing. |
 | `EMAIL_BACKEND` | `django.core.mail.backends.console.EmailBackend` | Django e-mail backend. |
 | `EMAIL_HOST` | empty | SMTP hostname. |
 | `EMAIL_PORT` | `587` | SMTP port. |

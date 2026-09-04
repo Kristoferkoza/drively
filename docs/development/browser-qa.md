@@ -49,6 +49,27 @@ read that as a product bug.
 `next start` is not a third option: it refuses the `output: standalone` bundle
 this project produces, which is exactly why `web-e2e.mjs` exists.
 
+### The sequence for an exploratory session
+
+`web-e2e.mjs [spec]` is self-contained and needs nothing set up around it.
+Driving the browser by hand through MCP does, because the server has to outlive
+the command that started it and has to sit on the port `.mcp.json` and
+Playwright's default `baseURL` already name:
+
+1. `node scripts/claude/dev-env.mjs diagnose`, port conflicts and missing
+   prerequisites.
+2. `node scripts/claude/dev-env.mjs start --backend-only`, the backend through
+   compose, leaving 3001 free for the production build.
+3. `node scripts/claude/web-e2e.mjs --serve-only --port 3001`, the build served
+   on that port. The server stays in the background and its PID is recorded in
+   the `dev-env` state.
+4. `node scripts/claude/dev-env.mjs health`, expect `HEALTH: OK`.
+5. `node scripts/claude/dev-env.mjs stop` when the session ends, which also
+   stops the server from step 3.
+
+`dev-env start` without `--backend-only` brings up `next dev` instead, which on
+the reference machine renders without hydrating (see above).
+
 ### Windows: a leftover QA server blocks every later build
 
 `--serve-only` detaches its server on purpose, and that server runs from inside

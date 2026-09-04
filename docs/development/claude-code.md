@@ -30,9 +30,9 @@ A guard that blocks is reserved for published state: an edit can be corrected, a
 
 ## Model policy
 
-- Opus/Fable: architecture, difficult tradeoffs, security/product ambiguity, cross-app planning.
-- Sonnet: repository scouting, implementation, tests and ordinary review.
-- The main agent owns integration and Git. Subagents remain read-only and do not edit the same area concurrently.
+In the "Agent discipline" section of the root `CLAUDE.md`, which is in context
+for every session. A rule about which model to reach for is no use to an agent
+that has to open a document to find it.
 
 ## External tooling policy
 

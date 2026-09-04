@@ -4,16 +4,13 @@ Django 5.2 + Django REST Framework API under `/api/v1/`. Podman Compose is the c
 
 ## Commands
 
-From the repository root:
+Nx targets for every app are listed once in `README.md`; this file adds only
+what is specific to `apps/backend`.
 
-```bash
-pnpm nx serve backend
-pnpm nx check backend
-pnpm nx test:fast backend
-pnpm nx test backend
-pnpm nx lint backend
-pnpm nx format:check backend
-```
+The `lint` and `format:check` targets are not part of that list on purpose:
+`pnpm nx format:check backend` resolves to Nx's own formatter rather than this
+project's black, and `check` already runs both tools in the container. See
+`.claude/rules/backend-django.md`.
 
 `check` uses the fast SQLite lane and skips the PostgreSQL concurrency test. The full PostgreSQL suite must pass before merging backend changes where database behavior matters.
 

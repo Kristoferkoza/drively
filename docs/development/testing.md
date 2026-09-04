@@ -14,11 +14,8 @@ runtime.
 
 ### Running
 
-```bash
-pnpm test          # app-local, from apps/web
-pnpm nx test web   # same, from the repo root
-pnpm nx check web  # typecheck + lint + prettier (required before merge)
-```
+The Nx targets are in `README.md`. The one this document adds is `pnpm test`,
+run from `apps/web`, which is the same suite without going through Nx.
 
 `pnpm test` compiles `tests/**/*.test.ts` plus the imported source subset with
 `tsconfig.test.json` into `.tmp/unit-tests`, rewrites compiled `@/` imports to
@@ -71,12 +68,9 @@ Jest with `@testing-library/react-native`. The same rule as on web applies for
 what is worth testing: pure logic and state transitions rather than rendered
 screens, plus the places where a native runtime differs from a browser.
 
-```bash
-pnpm nx check mobile          # typecheck + prettier, the fast gate
-pnpm nx test mobile           # Jest
-pnpm --dir apps/mobile test   # same runner, with Jest flags
-pnpm nx lint mobile           # not part of check yet, see apps/mobile/CLAUDE.md
-```
+The Nx targets are in `README.md`. The one this document adds is
+`pnpm --dir apps/mobile test`, the same Jest runner but reachable with Jest's
+own flags.
 
 Two boundaries worth knowing before writing a test here:
 
@@ -94,10 +88,8 @@ application area and, for large domains, by workflow.
 
 ### Running
 
-```bash
-pnpm nx check backend   # ruff + black + fast tests (SQLite, no db service)
-pnpm nx test backend    # full pytest suite (PostgreSQL) - run before merge
-```
+The Nx targets are in `README.md`. Which of the two lanes a change needs is the
+part that belongs here.
 
 `check backend` is the quick local gate on SQLite with no database service;
 the full suite runs against PostgreSQL and must pass before merge. Run pytest

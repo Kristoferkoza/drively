@@ -6,14 +6,8 @@ SDK 54 is the current product baseline so the app remains usable with the select
 
 ## Commands
 
-```bash
-pnpm --dir apps/mobile start   # from the repo root; this is the one that shows the QR code
-pnpm nx serve mobile           # same server without the QR code, for non-interactive use
-pnpm nx check mobile
-pnpm nx test mobile
-pnpm nx lint mobile
-pnpm nx knip mobile
-```
+Nx targets for every app are listed once in `README.md`; this file adds only
+what is specific to `apps/mobile`.
 
 `lint` is part of `check`. It used to be held out while it reported real React
 findings in exam, payment, slot and school-switching logic; those are fixed and
