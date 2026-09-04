@@ -36,13 +36,19 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 - [Preferencje profilu](features/profile-preferences.md) - wybor powiadomien (kanaly, rodzaje, marketing) i widocznosc sekcji nauki w panelu.
 - [Powiadomienia](features/notifications.md) - jedna skrzynka waznych zdarzen (platnosci, jazdy, Strefa kierowcy) z wyborem kanalow.
 
-### Wyszukiwanie i zapis na kurs
+### Zapis na kurs
 
-- [Wyszukiwarka szkol jazdy](features/public-school-search.md) - znajdowanie i porownywanie szkol, szczegoly oferty, opinie i przejscie do zapisu.
+> **Powierzchnie wyłączone do 2027.** Do końca 2026 kurs sprzedaje szkoła poza
+> Drively, więc wyszukiwarka, checkout i prowizja nie są częścią produktu.
+> Opisy poniżej oznaczone jako wyłączone mówią o kodzie, który istnieje i jest
+> zgaszony, a nie o tym, czego dziś używa szkoła. Powód i termin powrotu:
+> [`../PRODUCT.md`](../PRODUCT.md) §13.
+
+- [Wyszukiwarka szkol jazdy](features/public-school-search.md) - **wyłączone do 2027.** Znajdowanie i porownywanie szkol, szczegoly oferty, opinie i przejscie do zapisu.
 - [Kategorie prawa jazdy](features/license-categories.md) - dostepne kategorie oraz jak wiek, wczesniejsze uprawnienia i dokumenty wplywaja na dostepnosc kursu.
-- [Kursy](features/courses.md) - warianty kursu, wybor sposobu realizacji teorii i cykl zycia kursu od zapisu przez dokumenty i jazdy po egzaminy.
-- [Uslugi szkoly](features/school-services.md) - dodatkowe uslugi jako dodatki do kursu i samodzielne zakupy, z cenami kursanta i saldem godzin.
-- [Platnosci](features/payments.md) - jeden checkout na kurs, uslugi i dostep premium; statusy platnosci, faktury i zwroty.
+- [Kursy](features/courses.md) - warianty kursu, wybor sposobu realizacji teorii i cykl zycia kursu od zapisu przez dokumenty i jazdy po egzaminy. Zapis prowadzi biuro szkoły, ścieżka zakupowa jest wyłączona do 2027.
+- [Uslugi szkoly](features/school-services.md) - dodatkowe uslugi jako dodatki do kursu, z cenami kursanta i saldem godzin. Samodzielne zakupy wyłączone do 2027.
+- [Platnosci](features/payments.md) - **wyłączone do 2027.** Jeden checkout na kurs, uslugi i dostep premium; statusy platnosci, faktury i zwroty.
 
 ### Nauka
 
@@ -58,8 +64,8 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 - [Dokumenty kursanta](features/course-documents.md) - lista wymaganych dokumentow (PKK, badania, zgody) i ich weryfikacja przez szkole.
 - [Egzaminy](features/exams.md) - egzaminy wewnetrzne i WORD zwiazane z kursem, ich statusy i wplyw na gotowosc kursanta.
 - [Pojazdy](features/vehicles.md) - flota pojazdow uzywanych na jazdach: dodawanie aut i zarzadzanie statusami.
-- [Finanse szkoly](features/finances.md) - podglad przychodow, platnosci kursantow i rozliczen z platforma.
-- [Ustawienia szkoly](features/school-settings.md) - profil szkoly, dane rejestrowe i widocznosc w wyszukiwarce.
+- [Finanse szkoly](features/finances.md) - podglad przychodow i platnosci kursantow. Rozliczenia z platforma wyłączone do 2027, bo bez prowizji nie ma czego rozliczać.
+- [Ustawienia szkoly](features/school-settings.md) - profil szkoly i dane rejestrowe. Widocznosc w wyszukiwarce wyłączona do 2027.
 - [Opinie o szkolach](features/reviews.md) - wystawianie i moderowanie opinii oraz statystyka zdawalnosci WORD.
 - [Operacje szkoły](features/school-operations.md) - skrzynka spraw, szybkie akcje i zadania biura.
 - [Teoria w szkole](features/school-theory.md) - zajęcia grupowe, obecności i postęp teoretyczny kursantów.
@@ -97,8 +103,9 @@ Kierunek produktu opisuje [`PRODUCT.md`](../PRODUCT.md), zasady interfejsu
 - [Kierunek wizualny](decisions/2026-07-22-kierunek-wizualny.md) - tożsamość
   „Tablicy". Częściowo nadpisany decyzją z 2026-07-27, obowiązuje `DESIGN.md` §5.
 - [Model prowizji](backlog/finanse/adr-2026-07-21-model-prowizji.md) - baza
-  prowizji, sprzedawca, PSP. Mieszka przy module finansów, bo tam jest
-  czytany przez `scripts/claude/validate-commission-rate.mjs`.
+  prowizji, sprzedawca, PSP. Dotyczy 2027, bo w 2026 nie ma prowizji. Mieszka
+  przy module finansów, bo tam jest czytany przez
+  `scripts/claude/validate-commission-rate.mjs`.
 
 ## Plany
 

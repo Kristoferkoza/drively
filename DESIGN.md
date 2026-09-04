@@ -36,16 +36,30 @@ blokuje dalszy proces. Alert operacyjny i następny krok wyprzedzają statystyki
 
 ## 3. Główne doświadczenia
 
-### Osoba kupująca kurs
+### Osoba zapisywana na kurs
 
-Kolejność: miasto → wyniki → profil szkoły → konkretna oferta → zakres i cena →
-sprzedawca/warunki → checkout → prawdziwy status płatności → następny krok.
+Do końca 2026 kurs sprzedaje szkoła poza Drively, więc pierwszym ekranem
+kursanta nie jest wynik wyszukiwania, tylko zaproszenie do konta założonego
+przez biuro.
 
-- Cena całkowita i obowiązkowe elementy są widoczne przed CTA.
-- Brak zweryfikowanej ceny lub dostępności nie jest prezentowany jak zero.
-- Opinie wskazują sposób weryfikacji.
-- Powrót z operatora może oznaczać `pending` lub `requires action`, nie tylko
-  sukces.
+Docelowa kolejność: zaproszenie → ustawienie hasła i potwierdzenie adresu → co
+szkoła już o mnie wie → czego jeszcze ode mnie potrzebuje → następny krok.
+
+**Ta ścieżka jeszcze nie istnieje i to jest opis celu, nie stanu.** Konta z
+importu powstają dziś bez używalnego hasła (`PANEL-03`), a konto kursanta
+pokazuje „Brak płatności", bo API oddaje `payment: null` (`PANEL-02`). Zasady
+poniżej są warunkiem odbioru tych dwóch wierszy, nie opisem dzisiejszych
+ekranów.
+
+- Kursant widzi uzgodniony harmonogram wpłat i kwoty przyjęte przez szkołę poza
+  systemem, a nie „Brak płatności".
+- Konto założone przez szkołę nie kończy się ślepym ekranem logowania bez drogi
+  do hasła.
+- Brak danych, których szkoła jeszcze nie wprowadziła, jest nazwany, a nie
+  pokazany jak zero.
+
+Ścieżka zakupowa, od miasta przez wyniki i checkout do statusu płatności, wraca
+razem z marketplace'em w 2027, patrz `PRODUCT.md` §13.
 
 ### Kursant
 
@@ -404,8 +418,8 @@ Minimum dla każdej zmiany UI:
 
 ## 11. Proces audytu i użycie skilli
 
-1. Przed audytem przeczytaj `PRODUCT.md`, `DESIGN.md`, właściwy punkt
-   `docs/backlog/launch-2026.md` i najbliższy `CLAUDE.md`.
+1. Przed audytem przeczytaj `PRODUCT.md`, `DESIGN.md`, właściwy wiersz
+   `docs/backlog/zadania.md` i najbliższy `CLAUDE.md`.
 2. Zbierz screenshoty krytycznych breakpointów oraz loading/empty/error/data.
 3. Najpierw wykonaj audyt bez zmian: problem, użytkownik, dowód, skutek,
    rekomendacja i kryterium akceptacji.
@@ -417,15 +431,19 @@ Minimum dla każdej zmiany UI:
 
 ## 12. Priorytet audytów
 
-1. zakup kursu i status płatności;
+1. dzień instruktora i dokumentowanie lekcji, bo tam pilot wygrywa albo przegrywa;
 2. kursanckie „Co teraz?” i formalności;
-3. booking i zmiana jazdy;
-4. dzień instruktora i dokumentowanie lekcji;
+3. karta kursanta i dokument PDF;
+4. booking i zmiana jazdy;
 5. skrzynka operacyjna szkoły;
 6. kalendarz;
-7. karta kursanta i dokument PDF;
-8. dashboard/analityka;
-9. ustawienia i powierzchnie rzadko używane.
+7. dashboard/analityka;
+8. ustawienia i powierzchnie rzadko używane.
+
+Lista wymienia wyłącznie powierzchnie, które istnieją, bo audyt bez ekranu nie
+ma czego oglądać. Zapis kursanta przez biuro wchodzi na nią, gdy powstanie
+(`PANEL-01`), a zakup kursu i status płatności razem z marketplace'em w 2027,
+patrz `PRODUCT.md` §13.
 
 ## 13. Definition of Done UI
 
