@@ -21,7 +21,7 @@ import { describe, it } from 'node:test';
 // (`placeholder:text-muted-foreground`) long before it is a word in a sentence,
 // and the class lists read as Polish to the check below.
 const JARGON =
-    /\b(backend|frontend|payload|endpoint|API|serwer|cache|token|deploy|dashboard\w*|mock\w*)\b/i;
+    /\b(backend|frontend|payload|endpoint|API|serwer|cache|token|deploy|dashboard\w*|mock\w*|preview)\b/i;
 const LOOKS_POLISH =
     /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]|\b(i|w|z|na|do|jest|nie|się|lub|albo|oraz|Twoj\w*)\b/i;
 
@@ -57,15 +57,22 @@ const findJargon = (file: string): string[] => {
         raw.replace(/\s+/g, ' '),
     );
 
-    return [...quoted, ...jsxText]
-        .map((raw) => raw.slice(1, -1).trim())
-        .filter(
-            (text) =>
-                text.includes(' ') &&
-                LOOKS_POLISH.test(text) &&
-                JARGON.test(text),
-        )
-        .map((text) => `${file}: ${text.slice(0, 80)}`);
+    return (
+        [...quoted, ...jsxText]
+            .map((raw) => raw.slice(1, -1).trim())
+            // What a template literal interpolates is code, not copy. Without this
+            // `na ${formatDaysPl(preview.bonusDurationDays)}` reads as a Polish
+            // sentence about a preview, and the identifier inside the braces is
+            // the only thing that made it one.
+            .map((text) => text.replace(/\$\{[^}]*\}/g, ' '))
+            .filter(
+                (text) =>
+                    text.includes(' ') &&
+                    LOOKS_POLISH.test(text) &&
+                    JARGON.test(text),
+            )
+            .map((text) => `${file}: ${text.slice(0, 80)}`)
+    );
 };
 
 describe('user-facing copy', () => {

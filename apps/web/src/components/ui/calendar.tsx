@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 
+import { pl } from 'date-fns/locale';
 import {
     ChevronDownIcon,
     ChevronLeftIcon,
@@ -14,6 +15,7 @@ import {
 } from 'react-day-picker';
 
 import { Button, buttonVariants } from '@/components/ui/button';
+import { polishCalendarLabels } from '@/components/ui/calendar-labels';
 
 import { cn } from '@/lib/cn';
 
@@ -29,6 +31,7 @@ const Calendar = ({
     return (
         <DayPicker
             showOutsideDays={showOutsideDays}
+            locale={pl}
             className={cn(
                 'group/calendar bg-background p-3 [--cell-size:--spacing(10)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent sm:[--cell-size:--spacing(9)]',
                 String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
@@ -158,6 +161,7 @@ const Calendar = ({
                 ...components,
             }}
             {...props}
+            labels={{ ...polishCalendarLabels, ...props.labels }}
         />
     );
 };

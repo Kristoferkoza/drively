@@ -253,7 +253,7 @@ const MapZoomControl = ({
         <MapControlContainer className={cn(position, className)}>
             <ButtonGroup
                 orientation="vertical"
-                aria-label="Zoom controls"
+                aria-label="Sterowanie powiększeniem mapy"
                 {...props}
             >
                 <Button
@@ -261,8 +261,8 @@ const MapZoomControl = ({
                     size="circle"
                     variant="secondary"
                     icon={PlusIcon}
-                    aria-label="Zoom in"
-                    title="Zoom in"
+                    aria-label="Przybliż mapę"
+                    title="Przybliż mapę"
                     className="border"
                     disabled={zoomLevel >= map.getMaxZoom()}
                     onClick={() => map.zoomIn()}
@@ -272,8 +272,8 @@ const MapZoomControl = ({
                     size="circle"
                     variant="secondary"
                     icon={MinusIcon}
-                    aria-label="Zoom out"
-                    title="Zoom out"
+                    aria-label="Oddal mapę"
+                    title="Oddal mapę"
                     className="border"
                     disabled={zoomLevel <= map.getMinZoom()}
                     onClick={() => map.zoomOut()}

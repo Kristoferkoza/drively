@@ -250,9 +250,8 @@ export const VacationLeaveConfirmationDialog = ({
                                                 )}
                                             </div>
                                             <p className="text-xs font-bold">
-                                                Potwierdzenie urlopu jest
-                                                zablokowane, dopóki preview
-                                                zwraca kolizje lekcji.
+                                                Nie potwierdzisz urlopu, dopóki
+                                                powyższe lekcje z nim kolidują.
                                             </p>
                                         </div>
                                     ) : (

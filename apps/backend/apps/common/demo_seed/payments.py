@@ -751,7 +751,7 @@ def create_demo_provider_payouts(*, enrollments, now, scenario_key=""):
                 "currency": seller_account.currency,
                 "payout_reference": f"DEMO-PROVIDER-PAYOUT-{seller_account.source_id[:8]}",
                 "paid_at": now - timedelta(days=1),
-                "notes": "Demo provider settlement for school finance presentation.",
+                "notes": "Rozliczenie pokazowe na potrzeby prezentacji finansów szkoły.",
                 "metadata": {
                     "demoSeed": True,
                     "coursePaymentSeed": True,
