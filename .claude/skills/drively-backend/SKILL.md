@@ -5,27 +5,29 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell, Agent(drively-scout)
 ---
 # Drively backend
 
-Procedura implementacji zmiany backendu:
+How to implement a backend change:
 
-1. Zlokalizuj właściwą warstwę: widok DRF (`apps/backend/apps/<domain>/api`),
-   serializer, serwis/selektor, model. Logika domenowa trafia do serwisu,
-   nie do widoku ani serializera.
-2. Jeśli zmiana dotyka endpointu, serializera, statusu lub uprawnienia,
-   najpierw wykonaj `drively-api-contract`; jeśli dotyka danych szkoły,
+1. Find the right layer: the DRF view (`apps/backend/apps/<domain>/api`), the
+   serializer, the service or selector, the model. Domain logic goes in the
+   service, not in the view and not in the serializer.
+2. If the change touches an endpoint, a serializer, a status or a permission,
+   run `drively-api-contract` first. If it touches school data, run
    `drively-school-permissions`.
-3. Jeśli zmieniasz model, wykonaj `drively-migrations` przed commitem.
-4. Napisz test razem z zachowaniem, w `apps/backend/tests/<area>/`, używając
-   helperów z `tests/helpers/`.
-5. Weryfikacja iteracyjna: pojedynczy plik pytest, potem pełna szybka linia.
-   - główny checkout: `pnpm nx check backend`, przy ryzyku bazodanowym
-     `pnpm nx test backend`;
-   - izolowany worktree: `scripts/claude/backend-worktree-check.ps1 test-fast <ścieżka pytest>`
-     (Windows) lub `scripts/claude/backend-worktree-check.sh` (Unix),
-     finalnie lane `check`.
-6. Kontenery: compose `drively-backend` wystawia backend na 8000 i Postgres
-   na 5432; smoke konfiguracji to
+3. If you change a model, run `drively-migrations` before committing.
+4. Write the test together with the behaviour, in
+   `apps/backend/tests/<area>/`, using the helpers from `tests/helpers/`.
+5. Verify iteratively: one pytest file first, then the whole fast lane.
+   - main checkout: `pnpm nx check backend`, and `pnpm nx test backend` when
+     there is database risk;
+   - isolated worktree: `scripts/claude/backend-worktree-check.ps1 test-fast <pytest path>`
+     (Windows) or `scripts/claude/backend-worktree-check.sh` (Unix), then the
+     `check` lane at the end.
+6. Containers: the `drively-backend` compose project publishes the backend on
+   8000 and Postgres on 5432. The configuration smoke test is
    `podman compose --project-directory apps/backend -f apps/backend/docker-compose.yml config --services`.
 
-Przykład wejścia: "dodaj pole `cancelled_reason` do lekcji i zwróć je w API".
-Rezultat: serwis + migracja + serializer + testy uprawnień i kontraktu w jednym
-slice, zweryfikowane wrapperem, z aktualizacją `docs/development/api.md`.
+Example input: "add a `cancelled_reason` field to the lesson and return it in
+the API".
+Result: service plus migration plus serializer plus permission and contract
+tests in one slice, verified through the wrapper, with
+`docs/development/api.md` updated.

@@ -5,22 +5,23 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell
 ---
 # Drively test triage
 
-1. Zreprodukuj porażkę najmniejszą możliwą komendą (pojedynczy plik/test),
-   zachowując pełny traceback, nie skracaj go przed analizą.
-2. Pogrupuj porażki po wspólnej przyczynie (ten sam wyjątek, ten sam helper,
-   ta sama fixture), zanim naprawisz pierwszą z brzegu.
-3. Rozstrzygnij dla każdej grupy: błąd implementacji, nieaktualny test, czy
-   niedeterminizm (czas, kolejność, dane współdzielone). Nieaktualny test
-   aktualizujesz tylko wtedy, gdy dokumentacja produktu potwierdza nowe
-   zachowanie; inaczej to regresja implementacji.
-4. Flaky: znajdź źródło niedeterminizmu (zamrożenie czasu, sortowanie,
-   izolacja danych). Nie dodawaj retry ani sleep.
-5. Napisz test skupiony odtwarzający błąd, następnie napraw przyczynę.
-6. Po poprawce uruchom ponownie pełną bramkę obszaru, nie tylko naprawiony
-   test: web `pnpm nx check web` + `pnpm nx test web`; backend wrapper lane
-   `check`; mobile `pnpm nx check mobile` + `pnpm --dir apps/mobile test`.
-7. W dowodach weryfikacji podaj liczby: ile testów failowało przed, ile
-   przechodzi po.
+1. Reproduce the failure with the smallest command that shows it (one file, one
+   test), keeping the whole traceback. Do not trim it before reading it.
+2. Group the failures by common cause (the same exception, the same helper, the
+   same fixture) before fixing whichever one is nearest.
+3. Decide for each group: an implementation bug, a stale test, or
+   non-determinism (time, ordering, shared data). Update a stale test only when
+   the product documentation confirms the new behaviour; otherwise it is an
+   implementation regression.
+4. Flaky: find the source of the non-determinism (frozen time, sort order, data
+   isolation). Do not add a retry or a sleep.
+5. Write a focused test that reproduces the bug, then fix the cause.
+6. After the fix, re-run the whole gate for the area, not just the test you
+   repaired: web `pnpm nx check web` plus `pnpm nx test web`; backend the
+   wrapper `check` lane; mobile `pnpm nx check mobile` plus
+   `pnpm --dir apps/mobile test`.
+7. Give numbers in the verification evidence: how many tests failed before, how
+   many pass after.
 
-Do błędów produktowych bez czerwonych testów użyj `drively-debug-investigate`;
-ten skill dotyczy czerwonych lub niestabilnych testów.
+For product bugs with no red tests use `drively-debug-investigate`; this skill
+is for tests that are red or unstable.

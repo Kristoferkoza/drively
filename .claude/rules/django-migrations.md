@@ -4,21 +4,21 @@ paths:
   - "apps/backend/**/models.py"
   - "apps/backend/**/migrations/**"
 ---
-# Migracje Django
+# Django migrations
 
-- Nigdy nie edytuj migracji, która mogła zostać zastosowana poza Twoim
-  środowiskiem; twórz migrację następczą.
-- Po każdej zmianie modelu sprawdź spójność stanu:
-  `python manage.py makemigrations --check --dry-run` (w kontenerze przez
-  wrapper backendowy). Rozjazd modelu i migracji to błąd blokujący PR.
-- Konflikt numeracji (dwie migracje o tym samym numerze na różnych branchach)
-  rozwiązuj przez `makemigrations --merge` po świadomej analizie, nie przez
-  ręczną zmianę numerów.
-- Migracja danych (RunPython) wymaga: planu wstecznego (reverse), operowania na
-  `apps.get_model`, braku importów modeli aplikacji i testu na reprezentatywnych
-  danych.
-- Uruchomienie migracji na bazie aplikacji wymaga jawnej interaktywnej zgody
-  człowieka; w sesjach nocnych jest zabronione. Testowe bazy pytest wykonują
-  migracje automatycznie i to jest dozwolone.
-- Destrukcyjne operacje (usunięcie kolumny/tabeli, `migrate ... zero`, flush)
-  wymagają decyzji człowieka i audytowanej ścieżki.
+- Never edit a migration that may already have been applied outside your own
+  environment; write a follow-up migration instead.
+- After every model change, check that the state still agrees:
+  `python manage.py makemigrations --check --dry-run` (in the container, through
+  the backend wrapper). Drift between models and migrations blocks the PR.
+- A numbering conflict (two migrations with the same number on different
+  branches) is resolved with `makemigrations --merge` after looking at what each
+  one does, never by renumbering files by hand.
+- A data migration (`RunPython`) needs all four: a reverse plan, `apps.get_model`
+  rather than an imported model, no application model imports, and a test on
+  representative data.
+- Running migrations against the application database needs explicit interactive
+  human approval, and is forbidden in unattended sessions. Pytest test databases
+  migrate themselves, and that is allowed.
+- Destructive operations (dropping a column or table, `migrate ... zero`,
+  `flush`) need a human decision and an auditable path.

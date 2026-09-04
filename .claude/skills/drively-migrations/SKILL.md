@@ -3,25 +3,26 @@ name: drively-migrations
 description: Use when a Django model change requires generating, merging, or reviewing database migrations, or when makemigrations reports conflicts or model-state drift in apps/backend.
 allowed-tools: Read, Grep, Glob, Bash, PowerShell
 ---
-# Migracje Drively
+# Drively migrations
 
-1. Po zmianie modelu wygeneruj migrację w kontenerze:
-   `pnpm nx makemigrations backend`. Jeśli migracji nie da się wygenerować
-   (brak kontenera, brak zgody na operację), zatrzymaj slice na
-   `Verification: blocked` i otwórz PR jako draft, zmiana modelu bez migracji
-   nie jest kompletna.
-2. Zawsze sprawdź spójność stanu przez szybką linię wrappera, pytest wykonuje
-   migracje na izolowanej bazie i wykryje rozjazd:
-   `scripts/claude/backend-worktree-check.ps1 test-fast <test dotkniętego obszaru>`.
-3. Konflikt numeracji między branchami: nie zmieniaj numerów ręcznie; użyj
-   `makemigrations --merge` i przeczytaj wygenerowany plan.
-4. Migracja danych: `RunPython` z funkcją odwrotną, modele wyłącznie przez
-   `apps.get_model`, test na danych odzwierciedlających produkcyjne przypadki
-   brzegowe (rekordy niepełne, historyczne statusy).
-5. Przed PR-em przejrzyj wygenerowany SQL pod kątem operacji blokujących
-   (pełne przepisanie tabeli, NOT NULL bez default) i opisz je w sekcji
+1. After a model change, generate the migration in the container:
+   `pnpm nx makemigrations backend`. If it cannot be generated (no container, no
+   approval for the operation), stop the slice at `Verification: blocked` and
+   open the PR as a draft. A model change without its migration is not a
+   complete change.
+2. Always check that the state still agrees, through the wrapper's fast lane.
+   Pytest migrates an isolated database and will catch the drift:
+   `scripts/claude/backend-worktree-check.ps1 test-fast <test for the area you touched>`.
+3. A numbering conflict between branches: do not renumber by hand, use
+   `makemigrations --merge` and read the plan it generates.
+4. Data migration: `RunPython` with a reverse function, models reached only
+   through `apps.get_model`, and a test on data that mirrors the production edge
+   cases (incomplete records, historical statuses).
+5. Before the PR, read the generated SQL for locking operations (a full table
+   rewrite, NOT NULL without a default) and describe them under
    `## Ryzyka i ograniczenia`.
-6. Nigdy nie edytuj migracji już obecnej na `origin/main`; twórz następczą.
+6. Never edit a migration that is already on `origin/main`; write a follow-up.
 
-Przykład wejścia: dwa branche dodały `0042_*` równolegle.
-Rezultat: migracja merge `0043_merge_*`, zielony `test-fast`, opis ryzyka w PR.
+Example input: two branches added `0042_*` in parallel.
+Result: a `0043_merge_*` migration, a green `test-fast`, and the risk described
+in the PR.

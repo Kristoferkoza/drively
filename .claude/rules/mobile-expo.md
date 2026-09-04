@@ -4,24 +4,25 @@ paths:
 ---
 # Mobile (Expo SDK 54 / React Native)
 
-- Nawigacja przez Expo Router (file-based); style przez NativeWind. Auth
-  używa nagłówka Bearer i SecureStore, bez zmian kontraktu backendu.
-- Start do testu na telefonie: `pnpm --dir apps/mobile start`. Przez `pnpm nx
-  serve mobile` ten sam serwer wstanie, ale **bez kodu QR**: Expo rysuje QR i
-  menu klawiszy tylko przy `process.stdout.isTTY`, a Nx na tej maszynie nie ma
-  wsparcia dla pseudo-terminala i przekierowuje wyjście. Testy: `pnpm nx test mobile`
-  (Jest). Bramka: `pnpm nx check mobile` (typecheck + ESLint + prettier).
-- `lint` wchodzi do `check` od 2026-08-28. Wcześniej stał obok, bo zgłaszał realne
-  błędy Reacta w egzaminie, płatnościach, slotach i przełączaniu szkół; są
-  naprawione, więc nowe znalezisko to regresja, nie znany dług. Dwa wyjątki od
-  reguł zostały, każdy z powodem nad swoją linią (synchronizacja teorii offline z
-  dyskiem i auto-wysyłka egzaminu po upływie czasu). Nie wyciszaj reguły, żeby
-  bramka była zielona.
-- Playwright nie testuje natywnego interfejsu aplikacji mobilnej. Weryfikacja
-  UI mobile odbywa się przez Jest + testing-library oraz ręczne uruchomienie
-  w Expo; nie raportuj browser QA jako dowodu dla ekranów natywnych.
-- Parytet z webem oznacza ten sam rezultat użytkownika dla częstych czynności,
-  nie kopiowanie desktopowego UI (skill `drively-mobile-parity`).
-- Animacje i gesty przez Reanimated zgodnie ze skillem
-  `drively-mobile-animation`; szanuj reduced motion.
-- Publikacja (EAS build/submit/update) jest zabroniona dla agenta.
+- Navigation through Expo Router (file-based), styling through NativeWind. Auth
+  uses a Bearer header and SecureStore, with no change to the backend contract.
+- To test on a phone, start with `pnpm --dir apps/mobile start`. `pnpm nx serve
+  mobile` brings up the same server but **without the QR code**: Expo draws the
+  QR and the key menu only when `process.stdout.isTTY`, and Nx on this machine
+  has no pseudo-terminal support and redirects the output. Tests:
+  `pnpm nx test mobile` (Jest). Gate: `pnpm nx check mobile` (typecheck +
+  ESLint + prettier).
+- `lint` has been part of `check` since 2026-08-28. It used to sit beside it
+  because it reported real React bugs in the exam, payments, slots and school
+  switching. Those are fixed, so a new finding is a regression rather than known
+  debt. Two rule exceptions remain, each with its reason on the line above it
+  (the offline-theory sync to disk, and the exam auto-submit when time runs
+  out). Do not silence a rule to make the gate green.
+- Playwright does not test the native mobile interface. Mobile UI is verified
+  with Jest plus testing-library and by running the app in Expo by hand. Never
+  report browser QA as evidence for a native screen.
+- Parity with web means the same outcome for the user on frequent tasks, not a
+  copy of the desktop UI (skill `drively-mobile-parity`).
+- Animation and gestures go through Reanimated, following the
+  `drively-mobile-animation` skill. Respect reduced motion.
+- Publishing (EAS build/submit/update) is forbidden for the agent.

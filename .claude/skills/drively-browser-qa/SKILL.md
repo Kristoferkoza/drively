@@ -5,7 +5,7 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell, Agent(drively-browser-reviewe
 ---
 # Drively browser QA
 
-## Środowisko
+## Environment
 
 The startup sequence lives in one place: `docs/development/browser-qa.md`,
 section "The sequence for an exploratory session". Follow it from there rather
@@ -15,43 +15,48 @@ One thing worth repeating here, because without it the diagnosis goes wrong:
 **the dev server on the reference machine renders but does not hydrate.** The
 page appears and a click does nothing. That is not a product bug.
 
-## Wybór narzędzia
+## Choosing the tool
 
-- **Playwright Test** (`node scripts/claude/web-e2e.mjs [spec…]`):
-  deterministyczna regresja, specy w `e2e/` (smoke publiczny, flow
-  zalogowanego kursanta demo). Uruchamiaj zawsze przy zmianach web. Bez
-  `--serve-only` skrypt buduje, serwuje na losowym porcie, odpala Playwrighta
-  i sprząta po sobie; `pnpm exec playwright test` wprost ma sens tylko wtedy,
-  gdy serwer już stoi na 3001.
-- **Playwright MCP** (serwer `playwright` z `.mcp.json`): eksploracja zmienionych
-  tras z utrzymywanym stanem, snapshot accessibility, konsola, requesty,
-  zmiana viewportu, diagnoza interakcji. Deleguj do `drively-browser-reviewer`.
-- Szczegóły decyzji: `docs/decisions/2026-07-15-playwright-toolchain.md`.
+- **Playwright Test** (`node scripts/claude/web-e2e.mjs [spec…]`): deterministic
+  regression, specs in `e2e/` (the public smoke test, the signed-in demo student
+  flow). Always run it for a web change. Without `--serve-only` the script
+  builds, serves on a free port, runs Playwright and cleans up after itself;
+  `pnpm exec playwright test` on its own makes sense only when a server is
+  already up on 3001.
+- **Playwright MCP** (the `playwright` server from `.mcp.json`): exploring the
+  changed routes with state kept between steps, accessibility snapshots, the
+  console, requests, viewport changes, diagnosing an interaction. Delegate to
+  `drively-browser-reviewer`.
+- The reasoning behind the choice:
+  `docs/decisions/2026-07-15-playwright-toolchain.md`.
 
-## Zakres kontroli zmienionej trasy
+## What to check on a changed route
 
-Viewporty dobieraj do zmiany (minimum: ~390 px i ~1440 px; pełna lista
-reprezentatywna: 360/390/768/1280/1440/1920). Sprawdź:
-biały ekran, błędy hydratacji i konsoli, requesty 4xx/5xx, nieskończony
-loading, brak empty/error state, poziomy overflow, ucięty tekst, kontrolki
-poza viewportem, focus i obsługę klawiatury, dostępne nazwy kontrolek.
+Pick the viewports from the change (at minimum around 390 px and around
+1440 px; the full representative list is 360/390/768/1280/1440/1920). Look for:
+a white screen, hydration and console errors, 4xx/5xx requests, a loading state
+that never ends, a missing empty or error state, horizontal overflow, truncated
+text, controls outside the viewport, focus and keyboard handling, and accessible
+names on controls.
 
-Kanoniczne flow (`PRODUCT.md`/`DESIGN.md`): publiczny (miasto → wyniki →
-profil szkoły → oferta), kursant („Co teraz?" po zalogowaniu), instruktor
-(dzień + szczegół lekcji), sekretariat/właściciel (skrzynka spraw, karta
-kursanta, dashboard). Używaj wyłącznie kont demo z seedu
-(`.claude/rules/demo-data.md`).
+The canonical flows (`PRODUCT.md`, `DESIGN.md`) are: public (city, results,
+school profile, offer), student („Co teraz?" after signing in), instructor (the
+day and one lesson), office and owner (the case inbox, the student card, the
+dashboard). The Polish label above is quoted from the product and stays as it
+is. Use only the demo accounts from the seed (`.claude/rules/demo-data.md`).
 
-## Artefakty i raport
+## Artefacts and reporting
 
-- Artefakty (screenshoty, trace, snapshoty, logi) trafiają wyłącznie do
-  gitignorowanego `.claude/runtime/playwright/`; nigdy do commita.
-- Przy awarii zapisz: screenshot, snapshot accessibility, log konsoli i
-  requestów, viewport, rolę użytkownika, trasę, kroki reprodukcji.
-- W sekcji `## Dowody weryfikacji` PR-a podaj: uruchomione komendy, trasy i
-  viewporty, wynik (liczby testów), ścieżkę artefaktów.
-- Odróżniaj istniejący baseline (np. znane naruszenia axe o niższym impakcie)
-  od regresji wprowadzonej przez PR; blokują tylko regresje i naruszenia
-  krytyczne.
-- Playwright nie weryfikuje natywnego UI aplikacji mobilnej (Expo), do tego
-  służą Jest i ręczny przegląd; nie raportuj browser QA jako dowodu mobile.
+- Artefacts (screenshots, traces, snapshots, logs) go to the gitignored
+  `.claude/runtime/playwright/` and nowhere else. Never commit them.
+- On a failure, record: the screenshot, the accessibility snapshot, the console
+  and request logs, the viewport, the user role, the route, and the steps to
+  reproduce.
+- The PR's `## Dowody weryfikacji` section (that heading is Polish because
+  `check-pr-content.mjs` requires it) carries: the commands you ran, the routes
+  and viewports, the result with test counts, and the artefact path.
+- Tell an existing baseline (a known lower-impact axe violation, say) apart from
+  a regression this PR introduced. Only regressions and critical violations
+  block.
+- Playwright does not verify the native mobile UI (Expo). Jest and a manual pass
+  do that. Never report browser QA as mobile evidence.
