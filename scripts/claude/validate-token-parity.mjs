@@ -138,6 +138,9 @@ const PARITY = [
   // Section marker (DS-03): brand blue in light, the reference ADR shade
   // (#549AEF) in dark. Both sides must agree.
   { web: "marker", mobile: "marker", light: "match", dark: "match" },
+  // Brand blue as a word somebody reads: web --primary-text, mobile link.
+  { web: "primary-text", mobile: "link", light: "match",
+    dark: "both lift the dark link off brand blue, which measures 3.01:1 on the mobile dark card; web stops at #549AEF and mobile goes one step further to #60A5FA (delta 12)" },
 
   // Neutrals and statuses: aligned in light, apart in dark (see each reason).
   { web: "primary-hover", mobile: "primary-hover", light: "match",
@@ -166,7 +169,8 @@ const PARITY = [
     dark: "the web dark border is about 29/255 darker than mobile; dark was tuned independently" },
   { web: "input", mobile: "input", light: "match",
     dark: "the web dark input equals border (darker); dark was tuned independently" },
-  { web: "destructive", mobile: "destructive", light: "match",
+  { web: "destructive", mobile: "destructive",
+    light: "mobile darkens to red-700 because destructive is body text over its own #F2F6FB background, where web red-600 measures 4.45:1; apps/mobile/src/theme/contrast.test.ts pins that pair at the 4.5 AA floor",
     dark: "web keeps the full red-600 in dark, mobile lightens to #F87171 for WCAG on dark; the difference is deliberate" },
 
   // Statuses: web separates the text role (`-text`, corrected for WCAG on a
