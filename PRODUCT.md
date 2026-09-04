@@ -139,7 +139,7 @@ kanonicznym backlogu. Miasta mogą wystartować osobno.
 ## 7. Mobile parity
 
 Pełna funkcjonalność mobilna pozostaje celem docelowym, ale nie oznacza kopiowania
-132 tras webowych jeden do jednego.
+każdej trasy webowej jeden do jednego.
 
 Przed premierą wymagamy **parytetu rezultatu** dla częstych czynności kursanta i
 instruktora. Rzadkie, złożone operacje właściciela i sekretariatu mogą pozostać w

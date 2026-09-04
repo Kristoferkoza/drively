@@ -109,10 +109,10 @@ nie prowadzi donikąd.
 ## Strefa kierowcy
 
 Zakładka prowadzi do trzech list: **Materiały**, **Aktualności prawne** i
-**Zapisane**. To świadomie mniej niż w panelu web, gdzie Strefa kierowcy ma 29
-tras. Na telefon przeniesione zostało to, co się czyta; moderacja, zgłaszanie
-treści i narzędzia autorskie zostają na komputerze, bo żadna z tych czynności
-nie jest robiona na przystanku (`L26-MOB-E01`).
+**Zapisane**. To świadomie mniej niż w panelu web. Na telefon przeniesione
+zostało to, co się czyta; moderacja, zgłaszanie treści i narzędzia autorskie
+zostają na komputerze, bo żadna z tych czynności nie jest robiona na przystanku
+(`L26-MOB-E01`).
 
 Wiersz listy odpowiada na inne pytanie w zależności od rodzaju wpisu. Przy
 materiale liczy się, ile czasu zajmie: typ, liczba minut i kategoria. Przy

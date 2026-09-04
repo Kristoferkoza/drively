@@ -260,7 +260,7 @@ enrolled inside a window, this counts everyone whose course is open today.
 - **Zero vs no data:** all ten stages are always present, in `STAGE_DISPLAY_ORDER`, with `count: 0` where empty. `medianDaysInStage` is `null` rather than `0` when nothing in the stage carries a clock, because "we do not know" and "they all arrived today" are different answers. `unclassifiedCount` is structurally zero while the last stage matches everything, and is sent anyway so a course silently falling out of the pipeline would be visible instead of reading as a smaller school.
 - **Drill-down:** `GET .../students/?stage=<CODE>` filters the student list with **the same annotation**, via `apply_pipeline_stage_filter`. This is a correctness requirement, not a convenience: a stage reading 7 that opens a list of 5 is worse than no link, and `test_the_drill_down_returns_exactly_what_the_stage_counted` asserts the two agree stage by stage. The web panel reaches it as `/szkoly/<slug>/kursanci?etap=<CODE>`.
 - **Not reported:** AN-005's "przejscie do nastepnego etapu". A snapshot cannot state a transition rate without stage-event history, which this module deliberately does not keep (the same ruling as `L26-AN-07`), and the cohort conversion that *can* be stated is already delivered by the training funnel. Two numbers with one name is worse than one number.
-- **Reference test:** `apps/backend/tests/schools/test_student_pipeline.py` (29 tests; the partition and the drill-down agreement are asserted directly)
+- **Reference test:** `apps/backend/tests/schools/test_student_pipeline.py` (the partition and the drill-down agreement are asserted directly)
 
 
 ## Czas obslugi i SLA (service waiting times)
@@ -299,7 +299,7 @@ everything asked was answered.
 - **Timezone:** all intervals are differences between aware datetimes, so they are timezone-independent. The window is `now - N days`, not a calendar boundary.
 - **School scoping:** every queryset is filtered through the school (`enrollment__school` where the model has no direct FK); the endpoint resolves the caller through `get_school_student_membership`, the same gate as the rest of the analytics module. Note that `CourseChatMessage`, `CourseDocument` and `CourseDocumentAttachment` use `TenantScopedManager`, so this selector cannot be called outside a request without `global_scope()`.
 - **Zero vs no data:** all seven metrics are always present. `medianHours` and `p90Hours` are `null` rather than `0` when nothing closed in the window. `isMeasured` is false when no interval of any kind started.
-- **Reference test:** `apps/backend/tests/schools/test_service_sla.py` (23 tests; most of them are about open intervals and the chat pairing)
+- **Reference test:** `apps/backend/tests/schools/test_service_sla.py` (mostly about open intervals and the chat pairing)
 
 
 ## Aging naleznosci (receivables by age)
@@ -335,7 +335,7 @@ and no invented deadline.
 - **Timezone:** `due_on` is a `DateField` and `today` is `timezone.localdate()`, i.e. Warsaw local like every other metric here.
 - **School scoping and permission:** the queryset is filtered through `enrollment__school`, and the endpoint resolves the caller with `get_school_finance_membership`, i.e. **`finances:view`**, not the wider student gate the rest of the analytics module uses. Every number in this payload is money, and serving it through the analytics gate would hand every outstanding balance to anybody who may read the roster. The web page renders `ForbiddenState` for a reader without it rather than an empty section.
 - **Zero vs no data:** all five buckets are always present, in order, with `amount: 0` where empty.
-- **Reference test:** `apps/backend/tests/schools/test_receivables_aging.py` (24 tests; every bucket edge is asserted from both sides, and the finance gate has its own)
+- **Reference test:** `apps/backend/tests/schools/test_receivables_aging.py` (every bucket edge is asserted from both sides, and the finance gate has its own)
 
 
 ## Obraz zarzadczy finansow (managerial finance block)
@@ -398,7 +398,7 @@ what was missing.
 
 - **School scoping and permission:** every queryset is filtered through the school or its seller account; the endpoint uses `get_school_finance_membership`, i.e. `finances:view`. The web page carries the same gate, so there is no separate forbidden branch: a reader who reaches the finances route may read these numbers too.
 - **Timezone:** no date grouping, so no timezone dependency. `lastPaidAt` is serialised as an aware datetime.
-- **Reference test:** `apps/backend/tests/schools/test_managerial_finance.py` (17 tests)
+- **Reference test:** `apps/backend/tests/schools/test_managerial_finance.py`
 
 
 ## Planowanie pojemnosci (capacity plan)
@@ -439,7 +439,7 @@ answer. A forecast nobody can check is a forecast nobody will trust.
 - **School scoping:** every queryset is filtered by the school, and the instructor rows go through `apply_staff_scope` with the caller's membership, so a caller who may only see part of the team sees a plan built from that part. The endpoint uses `get_school_student_membership`, the same gate as the rest of the analytics module.
 - **Cost:** one `build_instructor_workload_rows` call per week of the horizon, i.e. up to eight, each with its own prefetches. Acceptable at this size and worth knowing before the horizon is widened.
 - **Zero vs no data:** the week list always has `horizonWeeks` entries. `weeksToClearBacklog` and `estimatedDaysToFirstLesson` are `null` rather than `0` when there is nothing to compute them from.
-- **Reference test:** `apps/backend/tests/schools/test_capacity_planning.py` (20 tests, most of them asserting an exact hour figure rather than its sign)
+- **Reference test:** `apps/backend/tests/schools/test_capacity_planning.py` (mostly asserting an exact hour figure rather than its sign)
 
 
 ## Jakosc i opinie (review quality)
@@ -493,7 +493,7 @@ question is how a school ends up with two different numbers under one name.
 - **Timezone:** `SchoolReview.date` is a `DateField`, so the month grouping needs no timezone conversion. This is the one metric in this document that does not depend on `localtime`.
 - **School scoping and permission:** the queryset is filtered by `school`; the endpoint uses `get_school_review_membership` (`reviews:view`), the gate the reviews module itself carries, rather than the student gate the rest of the analytics module uses. The analytics page therefore renders this section only for a reader who has it.
 - **Zero vs no data:** empty lists for a school with no reviews, and `commentShare: null`.
-- **Reference test:** `apps/backend/tests/schools/test_review_quality.py` (12 tests)
+- **Reference test:** `apps/backend/tests/schools/test_review_quality.py`
 
 
 ## Flota (fleet report)
@@ -549,7 +549,7 @@ So `vehicleCount = activeCount + inServiceCount` by construction.
 - **Timezone:** the window compares `starts_at__date` against a `localdate()`, Warsaw local like the rest of this document. The document dates are plain `DateField`s.
 - **School scoping and permission:** every queryset is filtered by `school`; the endpoint uses `get_school_vehicle_membership` (`vehicles:view`), the gate the fleet module itself carries, rather than the student gate the rest of the analytics module uses.
 - **Zero vs no data:** empty lists and zero counts for a school with no cars; the payload never omits a key.
-- **Reference test:** `apps/backend/tests/schools/test_fleet_report.py` (20 tests, including one that pins the `is_active` trap)
+- **Reference test:** `apps/backend/tests/schools/test_fleet_report.py` (including one that pins the `is_active` trap)
 
 
 ## Raport dokumentacji (documentation gaps)
@@ -596,4 +596,4 @@ training register that can be filed and one that cannot.
 
 - **School scoping and permission:** every queryset is filtered by `school`; the endpoint uses `get_school_document_membership` (`documents:view`), the gate the documents module itself carries.
 - **Timezone:** the window compares `starts_at__date` / `ended_at__date` / `created_at__date` against `localdate()`, Warsaw local like the rest of this document.
-- **Reference test:** `apps/backend/tests/schools/test_documentation_report.py` (18 tests, including one that pins the join fan-out)
+- **Reference test:** `apps/backend/tests/schools/test_documentation_report.py` (including one that pins the join fan-out)

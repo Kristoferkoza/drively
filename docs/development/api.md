@@ -96,8 +96,8 @@ Panel and work routes are written `memberships/<slug:school_uuid>/…`. The
 segment accepts **either** `DrivingSchool.slug` (what web routes carry, so the
 address bar stays readable) or `DrivingSchool.uuid` (what mobile stores);
 `resolve_active_membership` picks the lookup by the shape of the value. The
-kwarg keeps the name `school_uuid` across ~90 views, renaming it buys nothing
-and touches every one of them.
+kwarg keeps the name `school_uuid` in every view that takes it, renaming it buys
+nothing and touches every one of them.
 
 Which identifier was used never affects access: resolution filters the caller's
 active memberships **first**, so a guessed slug for a school the user does not
