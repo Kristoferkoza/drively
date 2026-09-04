@@ -7,6 +7,7 @@ from ..models import (
     CourseDocument,
     CourseEnrollment,
     CourseEnrollmentStatus,
+    CourseInstallment,
     CoursePaymentStatus,
     DrivingLesson,
     DrivingLessonStatus,
@@ -89,6 +90,14 @@ def get_user_course_enrollments(user):
                     "created_by",
                 ).order_by("-created_at", "-id"),
                 to_attr="prefetched_instructor_assignment_proposals",
+            ),
+            # PANEL-02: the learner reads the schedule their school agreed with
+            # them. Prefetched rather than fetched per course, because the list
+            # renders every enrolment at once and this is a second table.
+            Prefetch(
+                "installments",
+                queryset=CourseInstallment.objects.order_by("due_on", "id"),
+                to_attr="prefetched_installments",
             ),
         )
         .order_by("status", "-started_at", "-created_at")

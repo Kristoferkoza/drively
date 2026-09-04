@@ -5,6 +5,7 @@ from rest_framework import serializers
 from ...models import CourseEnrollment, DrivingLesson, DrivingLessonStatus
 from ...selectors.theory import get_theory_attendance_summary
 from ...services.course_chat import _get_last_read_at, _unread_filter
+from ...services.installments import build_installment_summary
 from ...services.lessons import (
     get_scheduled_course_practice_units,
     get_used_course_practice_units,
@@ -58,6 +59,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     instructor = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
     payment = serializers.SerializerMethodField()
+    installments = serializers.SerializerMethodField()
     exams = serializers.SerializerMethodField()
     review = serializers.SerializerMethodField()
     instructorAssignmentProposals = serializers.SerializerMethodField()
@@ -90,6 +92,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "totalPrice",
             "progress",
             "payment",
+            "installments",
             "exams",
             "review",
             "instructorAssignmentProposals",
@@ -176,6 +179,32 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
                 "created_by",
             ).order_by("-created_at", "-id")
         return InstructorAssignmentProposalSerializer(proposals, many=True).data
+
+    def get_installments(self, enrollment):
+        """What the school agreed with this learner, and what it has recorded.
+
+        PANEL-02. ``payment`` above is a Drively checkout transaction, so it is
+        null for everybody the school entered itself, which is everybody during
+        the pilot. Money that arrives in cash or by transfer is recorded by the
+        office as an instalment, and until now the learner could not see any of
+        it: three of their screens said "Brak płatności" while the panel showed
+        the same course paid.
+
+        Built by the same service the panel uses, minus ``note``. The note is
+        the office writing to itself ("dopłata po rozmowie z mamą"), and a
+        column nobody wrote for the learner is not a column to hand them.
+        """
+        summary = build_installment_summary(
+            enrollment,
+            installments=getattr(enrollment, "prefetched_installments", None),
+        )
+        return {
+            **summary,
+            "installments": [
+                {key: value for key, value in item.items() if key != "note"}
+                for item in summary["installments"]
+            ],
+        }
 
     def get_payment(self, enrollment):
         payment = getattr(enrollment, "payment", None)

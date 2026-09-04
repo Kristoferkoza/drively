@@ -93,6 +93,22 @@ wiec uzytkownik nie musi jej przeladowywac. Zwykle widoki uzytkownika nie
 pokazuja prowizji Drively ani kosztow operatora - to zostaje w rozliczeniach
 szkoly i obslugi.
 
+## Pieniądze za kurs przy wyłączonym checkoucie
+
+Wszystko powyżej opisuje płatność przez Drively, której do 2027 nie ma. Za kurs
+kursant płaci szkole poza systemem, gotówką albo przelewem, a biuro odnotowuje
+to jako raty na karcie kursanta, w zakładce **Formalności**.
+
+Kursant widzi ten sam harmonogram u siebie, na karcie kursu w **Moje kursy**:
+kwotę uzgodnioną, wpłaconą i pozostałą, a pod nimi listę rat z terminami i
+oznaczeniem, które są zapłacone, a które po terminie. Wcześniej ten ekran
+pokazywał wyłącznie transakcję z checkoutu, więc kursantowi zapisanemu przez
+szkołę mówił „Brak płatności", podczas gdy panel w tej samej chwili pokazywał
+kurs opłacony w części.
+
+Opis raty widzi wyłącznie biuro. To pole, w którym szkoła pisze do samej siebie,
+i nie jest przeznaczone dla kursanta.
+
 ## Kody promocyjne
 
 Sa dwa rodzaje kodow:

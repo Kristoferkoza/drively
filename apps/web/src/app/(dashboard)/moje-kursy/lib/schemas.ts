@@ -120,6 +120,28 @@ const coursePaymentSchema = z.object({
     refundedAt: dateTimeSchema.nullable(),
 });
 
+// PANEL-02: what the school agreed with this learner, and what it has recorded
+// as received. `payment` above is a Drively checkout transaction and is null
+// for everybody a school entered itself. No note here: that column is the
+// office writing to itself and the API does not send it.
+const courseInstallmentsSchema = z.object({
+    installments: z.array(
+        z.object({
+            uuid: z.string(),
+            amount: z.number(),
+            dueOn: dateSchema,
+            paidAt: dateTimeSchema.nullable(),
+            isPaid: z.boolean(),
+            isOverdue: z.boolean(),
+        }),
+    ),
+    totalAmount: z.number(),
+    paidAmount: z.number(),
+    outstandingAmount: z.number(),
+    overdueCount: z.number(),
+    overdueAmount: z.number(),
+});
+
 export const createMyCourseStateExamSchema = z
     .object({
         examType: z.enum(['THEORY', 'PRACTICAL']),
@@ -247,6 +269,7 @@ const myCourseSchema = z.object({
     }),
 
     payment: coursePaymentSchema.nullable(),
+    installments: courseInstallmentsSchema,
     exams: z.array(courseExamSchema).default([]),
     review: courseReviewSchema.nullable(),
     instructorAssignmentProposals: z

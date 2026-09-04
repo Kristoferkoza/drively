@@ -90,6 +90,7 @@ const MyCourseOverviewPage = async ({
                 <CourseInstructorCard instructor={course.instructor} />
                 <CoursePaymentCard
                     payment={course.payment}
+                    installments={course.installments}
                     paymentStatus={paymentStatus}
                 />
                 <CourseSchoolContactCard school={course.school} />
