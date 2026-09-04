@@ -35,7 +35,21 @@ if (-not (Test-Path $backendPath)) {
 $env:BACKEND_HOST_PATH = ($backendPath -replace '\\', '/')
 
 function Invoke-BackendCompose([string[]]$CommandArgs) {
-  & podman compose --project-directory $composeDir -f $composeFile @CommandArgs
+  # `Continue` for the native call only, then back. Podman writes a banner to
+  # stderr on every invocation ("Executing external compose provider..."), and
+  # under `Stop` Windows PowerShell turns any native stderr line into a
+  # terminating NativeCommandError before the exit code is ever read. The
+  # script then failed on a message, not on a result: every lane died on the
+  # first line podman printed, which made this wrapper unusable in exactly the
+  # isolated worktree it exists for. The exit code below is the real verdict.
+  $previous = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    & podman compose --project-directory $composeDir -f $composeFile @CommandArgs
+  }
+  finally {
+    $ErrorActionPreference = $previous
+  }
   if ($LASTEXITCODE -ne 0) {
     throw "Backend verification failed with exit code $LASTEXITCODE."
   }
