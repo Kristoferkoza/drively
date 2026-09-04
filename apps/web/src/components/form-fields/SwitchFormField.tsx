@@ -62,7 +62,15 @@ export const SwitchFormField = <
                             contentClassName,
                         )}
                     >
-                        <FormLabel className={cn('text-sm', labelClassName)}>
+                        <FormLabel
+                            className={cn(
+                                'text-sm',
+                                // The label carries the target, for the reasons
+                                // spelled out in CheckboxFormField.
+                                !description && 'max-sm:min-h-11',
+                                labelClassName,
+                            )}
+                        >
                             {label}
                         </FormLabel>
                         {description && (

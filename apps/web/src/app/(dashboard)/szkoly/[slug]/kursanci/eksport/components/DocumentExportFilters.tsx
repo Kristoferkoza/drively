@@ -54,7 +54,14 @@ export const DocumentExportFilters = () => {
                         });
                     }}
                 />
-                <Label htmlFor="document-export-ready-only">
+                {/* Hand-assembled rather than through SwitchFormField, so it
+                    does not inherit that component's touch height and needs it
+                    spelled out: the switch is 32x18 and the label is what a
+                    thumb actually lands on. */}
+                <Label
+                    htmlFor="document-export-ready-only"
+                    className="max-sm:min-h-11"
+                >
                     Tylko z wydanym zaświadczeniem
                 </Label>
             </div>

@@ -180,7 +180,9 @@ export const StudentCompletionCertificateCard = ({
                     schoolSlug,
                     courseUuid,
                 })}
-                className="focus-visible:focus-ring text-primary-text inline-block rounded-md text-xs font-bold"
+                // `text-xs` puts the line box at 18 px, so on a phone this one
+                // needs the height spelled out like the header links do.
+                className="focus-visible:focus-ring text-primary-text inline-flex items-center rounded-md text-xs font-bold max-sm:min-h-11"
             >
                 Harmonogram zajęć teoretycznych kursu
             </Link>

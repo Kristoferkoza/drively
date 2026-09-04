@@ -39,7 +39,8 @@ export const DashboardHeader = ({
         {backLinkHref && backLinkText && (
             <Link
                 href={backLinkHref}
-                className="text-muted-foreground hover:text-foreground focus-visible:focus-ring inline-flex items-center gap-1 rounded-md text-sm transition-colors"
+                // On every panel route, and a line of text is 21 px tall.
+                className="text-muted-foreground hover:text-foreground focus-visible:focus-ring inline-flex items-center gap-1 rounded-md text-sm transition-colors max-sm:min-h-11"
             >
                 <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
                 {backLinkText}
