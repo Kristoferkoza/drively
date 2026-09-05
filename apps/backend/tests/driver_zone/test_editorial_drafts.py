@@ -179,20 +179,30 @@ def test_a_rejection_without_a_reason_is_refused():
     )
 
 
+# These three used to assert `count() == 0`, which was true only because the
+# database happened to hold nothing else. Since `driver_zone/0042` files the
+# September 2026 drafts, and pytest runs migrations, zero stopped being the
+# number. The claim was never "the database is empty" but "the rejected request
+# filed nothing", so the count is taken before and after instead: a stricter
+# test, because it also fails if a request creates one entry and drops another.
 @override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
 def test_a_wrong_key_files_nothing():
+    before = DriverZonePost.objects.count()
+
     response = file_draft(key="nie-ten-klucz")
 
     assert response.status_code == 403
-    assert DriverZonePost.objects.count() == 0
+    assert DriverZonePost.objects.count() == before
 
 
 @override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
 def test_no_key_at_all_files_nothing():
+    before = DriverZonePost.objects.count()
+
     response = file_draft(key=None)
 
     assert response.status_code == 403
-    assert DriverZonePost.objects.count() == 0
+    assert DriverZonePost.objects.count() == before
 
 
 @override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY="")
@@ -200,10 +210,12 @@ def test_an_unconfigured_key_closes_the_door_instead_of_opening_it():
     # The one that matters. A blank expected value compared against a blank
     # header would be a match, and every deployment that forgot the variable
     # would accept drafts from anybody.
+    before = DriverZonePost.objects.count()
+
     assert file_draft(key=None).status_code == 403
     assert file_draft(key="").status_code == 403
     assert file_draft(key="cokolwiek").status_code == 403
-    assert DriverZonePost.objects.count() == 0
+    assert DriverZonePost.objects.count() == before
 
 
 @override_settings(DRIVER_ZONE_EDITORIAL_INGEST_KEY=TEST_KEY)
@@ -334,3 +346,25 @@ def test_a_human_submission_is_not_marked_as_an_editorial_draft():
     )
 
     assert item["isEditorialDraft"] is False
+
+
+def test_the_september_2026_drafts_wait_for_a_human():
+    # `driver_zone/0042` files two entries about the probationary period. A
+    # migration that published them would walk around decision E1, so the point
+    # of this test is the status, not the text.
+    drafts = DriverZonePost.objects.filter(
+        uuid__in=[
+            "0c1a3f52-6f1e-4a1b-9f2e-2b6c1f9d4a01",
+            "0c1a3f52-6f1e-4a1b-9f2e-2b6c1f9d4a02",
+        ]
+    )
+
+    assert drafts.count() == 2
+    for draft in drafts:
+        assert draft.status == DriverZonePostStatus.PENDING
+        assert draft.kind == DriverZonePostKind.LEGAL_UPDATE
+        assert draft.published_at is None
+        assert draft.author is None
+        assert draft.effective_from.isoformat() == "2026-09-04"
+        assert draft.content
+        assert draft.tags.filter(slug="po-egzaminie").exists()

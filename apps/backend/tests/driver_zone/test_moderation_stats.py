@@ -27,6 +27,10 @@ def test_non_staff_user_cannot_read_driver_zone_moderation_stats():
 
 
 def test_staff_user_can_read_driver_zone_moderation_stats():
+    # Every counter below is absolute, and since `driver_zone/0042` two pending
+    # entries arrive with the migrations. The test has always measured a queue
+    # it builds itself, so the starting state is emptied rather than assumed.
+    DriverZonePost.objects.all().delete()
     now = timezone.now()
     create_post(
         title="Materiał czekający w statystykach",
