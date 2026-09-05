@@ -9,6 +9,7 @@ import { ServiceOrderFilters } from '@/components/ServiceOrderFilters';
 import { EntityListContent } from '@/components/entity';
 import { Pagination } from '@/components/pagination';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
 
 import type { MyServiceOrder } from '../../lib/service-orders';
@@ -74,7 +75,8 @@ export const MyServiceOrdersSection = ({
                                 : 'Po zakupie usługi poza kursem zobaczysz tutaj status płatności, realizację oraz instrukcje przekazane przez szkołę.'
                         }
                         action={
-                            hasActiveFilters ? undefined : (
+                            hasActiveFilters ||
+                            !isModuleEnabled('marketplace') ? undefined : (
                                 <EmptyStateAction
                                     href={searchRoutes.schools.format()}
                                     icon={SearchIcon}

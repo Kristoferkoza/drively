@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import { formatNumber } from '@/lib/formatters/number';
@@ -79,15 +80,17 @@ export const MyServiceOrderCard = ({ order }: MyServiceOrderCardProps) => (
                             </Link>
                         </Button>
                     )}
-                    <Button size="xs" variant="outline" asChild>
-                        <Link
-                            href={searchRoutes.school.format({
-                                schoolUuid: order.schoolUuid,
-                            })}
-                        >
-                            Strona szkoły
-                        </Link>
-                    </Button>
+                    {isModuleEnabled('marketplace') && (
+                        <Button size="xs" variant="outline" asChild>
+                            <Link
+                                href={searchRoutes.school.format({
+                                    schoolUuid: order.schoolUuid,
+                                })}
+                            >
+                                Strona szkoły
+                            </Link>
+                        </Button>
+                    )}
                 </div>
             </div>
 

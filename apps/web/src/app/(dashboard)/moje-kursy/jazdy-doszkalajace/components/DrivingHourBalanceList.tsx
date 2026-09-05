@@ -2,6 +2,7 @@ import { SearchIcon } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
 import type { DrivingHourBalance } from '@/lib/school-services';
 
@@ -30,12 +31,14 @@ export const DrivingHourBalanceList = ({
                 title="Brak kupionych jazd doszkalających"
                 description="Po zakupie pakietu godzin poza kursem zobaczysz tutaj dostępne, zaplanowane i wykorzystane jednostki jazdy."
                 action={
-                    <EmptyStateAction
-                        href={searchRoutes.schools.format()}
-                        icon={SearchIcon}
-                    >
-                        Znajdź szkołę
-                    </EmptyStateAction>
+                    isModuleEnabled('marketplace') ? (
+                        <EmptyStateAction
+                            href={searchRoutes.schools.format()}
+                            icon={SearchIcon}
+                        >
+                            Znajdź szkołę
+                        </EmptyStateAction>
+                    ) : undefined
                 }
             />
         );

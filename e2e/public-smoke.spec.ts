@@ -2,9 +2,10 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { hasHorizontalOverflow, trackPageTelemetry } from "./helpers";
 
-// Public canonical flow: landing -> school search. Guards against white
-// screens, console errors, failed requests, horizontal overflow, and critical
-// accessibility violations on the highest-traffic public routes.
+// The landing, which is the whole public canonical flow in the pilot: the
+// school search that used to follow it is switched off (SCOPE-01) and asserted
+// gone in pilot-scope.spec.ts. Guards against white screens, console errors,
+// failed requests, horizontal overflow, and critical accessibility violations.
 
 test("strona główna renderuje się bez błędów konsoli i sieci", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
@@ -16,13 +17,6 @@ test("strona główna renderuje się bez błędów konsoli i sieci", async ({ pa
   expect(telemetry.failedRequests, `Nieudane requesty:\n${telemetry.failedRequests.join("\n")}`).toEqual([]);
 });
 
-test("wyszukiwarka szkół jazdy odpowiada i ma treść", async ({ page }) => {
-  const telemetry = trackPageTelemetry(page);
-  const response = await page.goto("/szkoly-jazdy");
-  expect(response?.status()).toBeLessThan(400);
-  await expect(page.locator("main").first()).not.toBeEmpty();
-  expect(telemetry.consoleErrors, `Błędy konsoli:\n${telemetry.consoleErrors.join("\n")}`).toEqual([]);
-});
 
 for (const viewport of [
   { name: "mobile-390", width: 390, height: 844 },

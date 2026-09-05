@@ -1,19 +1,14 @@
-export type ModuleId = 'driverZone' | 'premium';
+export type ModuleId = 'driverZone' | 'marketplace' | 'premium';
 
-const DISABLED_VALUES = new Set(['0', 'false', 'off']);
 const ENABLED_VALUES = new Set(['1', 'true', 'on']);
 
-// Every registered module defaults to enabled, so registering one never changes
-// current behavior until someone explicitly sets its variable to a disabled
-// value.
-const isEnabledByDefault = (rawValue: string | undefined): boolean =>
-    rawValue === undefined ||
-    !DISABLED_VALUES.has(rawValue.trim().toLowerCase());
-
-// Premium stays deferred (PRODUCT.md par.9, QA-DOCS-003): unlike the other
-// modules, an unset variable must not put a paid surface live by accident, so
-// only an explicit enabling value turns it on.
-const isDisabledByDefault = (rawValue: string | undefined): boolean =>
+// Every registered module is off until its variable says otherwise. Two of the
+// three are switched off by a product decision rather than by an unfinished
+// build (SCOPE-01, `docs/backlog/pilot-2026.md` par.1: no marketplace and no
+// driver zone until 2027), and premium stays deferred (PRODUCT.md par.9,
+// QA-DOCS-003). In all three cases an unset variable must not put the surface
+// live by accident, so only an explicit enabling value turns a module on.
+const isExplicitlyEnabled = (rawValue: string | undefined): boolean =>
     rawValue !== undefined && ENABLED_VALUES.has(rawValue.trim().toLowerCase());
 
 /**
@@ -32,10 +27,14 @@ const isDisabledByDefault = (rawValue: string | undefined): boolean =>
 export const isModuleEnabled = (moduleId: ModuleId): boolean => {
     switch (moduleId) {
         case 'driverZone':
-            return isEnabledByDefault(
+            return isExplicitlyEnabled(
                 process.env.NEXT_PUBLIC_FEATURE_DRIVER_ZONE,
             );
+        case 'marketplace':
+            return isExplicitlyEnabled(
+                process.env.NEXT_PUBLIC_FEATURE_MARKETPLACE,
+            );
         case 'premium':
-            return isDisabledByDefault(process.env.NEXT_PUBLIC_FEATURE_PREMIUM);
+            return isExplicitlyEnabled(process.env.NEXT_PUBLIC_FEATURE_PREMIUM);
     }
 };

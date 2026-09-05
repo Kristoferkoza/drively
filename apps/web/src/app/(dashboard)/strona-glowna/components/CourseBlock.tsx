@@ -12,6 +12,7 @@ import {
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
 import { getDriverZonePanelData } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/activeCourse';
 import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/nextMoves';
+import { isModuleEnabled } from '@/lib/feature-flags';
 import {
     calculatePercent,
     formatNumber,
@@ -146,7 +147,7 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                     </p>
                 )}
 
-                {remaining > 0 && (
+                {remaining > 0 && isModuleEnabled('driverZone') && (
                     <Link
                         href={driverZoneRoutes.hub.format()}
                         className="focus-visible:focus-ring text-primary-text inline-block rounded-md text-sm font-bold underline"

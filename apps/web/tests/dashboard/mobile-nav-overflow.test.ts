@@ -1,11 +1,20 @@
+/* eslint-disable security/detect-object-injection -- the test only reads and writes process.env under the two local constant keys. */
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import {
     getOverflowMobileNavItems,
     getPrimaryMobileNavItems,
+    getSidebarNavItems,
 } from '@/app/(dashboard)/lib/constants';
 import type { DashboardNavState } from '@/app/(dashboard)/lib/schemas';
+
+const MARKETPLACE_VAR = 'NEXT_PUBLIC_FEATURE_MARKETPLACE';
+const DRIVER_ZONE_VAR = 'NEXT_PUBLIC_FEATURE_DRIVER_ZONE';
+const ORIGINAL = {
+    [MARKETPLACE_VAR]: process.env[MARKETPLACE_VAR],
+    [DRIVER_ZONE_VAR]: process.env[DRIVER_ZONE_VAR],
+};
 
 const baseNavState = (
     overrides: Partial<DashboardNavState> = {},
@@ -18,7 +27,19 @@ const baseNavState = (
     ...overrides,
 });
 
-describe('mobile dashboard navigation', () => {
+afterEach(() => {
+    for (const [name, value] of Object.entries(ORIGINAL)) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+    }
+});
+
+describe('mobile dashboard navigation with every module on', () => {
+    beforeEach(() => {
+        process.env[MARKETPLACE_VAR] = 'true';
+        process.env[DRIVER_ZONE_VAR] = 'true';
+    });
+
     it('keeps four direct bottom nav tabs and moves remaining learner views to overflow', () => {
         const nav = baseNavState();
         const primary = getPrimaryMobileNavItems(nav);
@@ -81,3 +102,47 @@ describe('mobile dashboard navigation', () => {
         );
     });
 });
+
+// The pilot deployment sets neither variable (SCOPE-01): the proxy answers 404
+// for the search and the driver zone, and no menu may still point there.
+describe('dashboard navigation in the pilot, with nothing enabled', () => {
+    beforeEach(() => {
+        delete process.env[MARKETPLACE_VAR];
+        delete process.env[DRIVER_ZONE_VAR];
+    });
+
+    it('drops the driver zone and the search from the sidebar', () => {
+        const keys = getSidebarNavItems(baseNavState()).map((item) => item.key);
+
+        assert.deepEqual(keys, ['home', 'theory', 'myCourses', 'myCalendar']);
+    });
+
+    it('drops them from both halves of the bottom nav', () => {
+        const nav = baseNavState();
+        const primary = getPrimaryMobileNavItems(nav);
+        const overflow = getOverflowMobileNavItems(nav);
+
+        assert.deepEqual(
+            primary.map((item) => item.key),
+            ['home', 'myCourses', 'myCalendar', 'notifications'],
+        );
+        assert.deepEqual(
+            overflow.map((item) => item.key),
+            ['theory', 'profile'],
+        );
+    });
+
+    it('lets the next tab take the seat the driver zone held', () => {
+        const nav = baseNavState({
+            hideLearningSection: true,
+            hasEnrollments: false,
+        });
+
+        assert.deepEqual(
+            getPrimaryMobileNavItems(nav).map((item) => item.key),
+            ['home', 'myCalendar', 'notifications', 'profile'],
+        );
+        assert.deepEqual(getOverflowMobileNavItems(nav), []);
+    });
+});
+/* eslint-enable security/detect-object-injection */

@@ -11,11 +11,7 @@ import {
     sessionFlagCookieOptions,
     type AuthTokens,
 } from '@/lib/auth/cookies';
-import {
-    DRIVER_ZONE_VISIBLE_ENTRY,
-    isDriverZoneRouteHidden,
-    isModuleEnabled,
-} from '@/lib/feature-flags';
+import { isRouteDisabled } from '@/lib/feature-flags';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 const getAuthUrl = (): string | null => {
@@ -82,6 +78,9 @@ const setResponseAuthCookies = (
     });
 };
 
+// No page lives here on purpose: the rewrite has to land on nothing.
+const DISABLED_ROUTE_REWRITE = '/404';
+
 export async function proxy(request: NextRequest) {
     // Expose the current path to server components as `x-pathname`. The App
     // Router hides the pathname from layouts, but the dashboard auth guard needs
@@ -96,17 +95,17 @@ export async function proxy(request: NextRequest) {
     const passThrough = () =>
         NextResponse.next({ request: { headers: requestHeaders } });
 
-    // Driver Zone demo/pilot hiding (L26-DZ-01): redirect the routes the flag
-    // hides so a typed or shared link cannot reach them, matching the nav gate.
-    if (
-        !isModuleEnabled('driverZone') &&
-        isDriverZoneRouteHidden(request.nextUrl.pathname)
-    ) {
+    // The pilot switches whole route trees off (SCOPE-01): a typed or shared
+    // link answers 404, the same as an address that never existed, and the
+    // navigation drops the same routes through the same predicate. Rewriting
+    // to a path no route owns renders the site's own not-found page with that
+    // status, where a bare 404 response would be a blank tab.
+    if (isRouteDisabled(request.nextUrl.pathname)) {
         const target = request.nextUrl.clone();
-        target.pathname = DRIVER_ZONE_VISIBLE_ENTRY;
+        target.pathname = DISABLED_ROUTE_REWRITE;
         target.search = '';
 
-        return NextResponse.redirect(target);
+        return NextResponse.rewrite(target);
     }
 
     if (request.cookies.has(ACCESS_TOKEN_COOKIE)) {
@@ -149,9 +148,13 @@ export async function proxy(request: NextRequest) {
 // token pair refreshed and persisted: the user is signed out the moment the
 // access token expires while sitting on it. `kalendarz` and `platnosci` were
 // the two that had been left out.
+//
+// Every prefix `module-routes.ts` can switch off belongs here as well, public
+// ones included: a route the matcher skips is a route the pilot cannot close.
 export const config = {
     matcher: [
         '/',
+        '/api/funnel',
         '/api/payments/:path*',
         '/api/theory/:path*',
         '/kalendarz/:path*',
@@ -159,10 +162,13 @@ export const config = {
         '/platnosci/:path*',
         '/powiadomienia/:path*',
         '/profil/:path*',
+        '/redakcja/:path*',
         '/strefa-kierowcy',
         '/strefa-kierowcy/:path*',
         '/strona-glowna/:path*',
         '/szkoly/:path*',
+        '/szkoly-jazdy',
+        '/szkoly-jazdy/:path*',
         '/teoria/:path*',
         '/wyszukiwarka/:path*',
     ],

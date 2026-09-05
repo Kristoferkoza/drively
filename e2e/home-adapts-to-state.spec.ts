@@ -61,7 +61,9 @@ test("a fresh account is offered a way in, not empty counters", async ({ page })
     await page.goto("/strona-glowna");
 
     await expect(page.getByRole("heading", { name: "Od czego zaczniemy?" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Znajdź kurs" })).toBeVisible();
+    // The search is switched off in the pilot (SCOPE-01), so its entry must go
+    // with it rather than open on a 404.
+    await expect(page.getByRole("link", { name: "Znajdź kurs" })).toHaveCount(0);
     // Every entry is reachable: somebody who already holds a PKK, or who passed
     // the state theory exam, must not be walked through step one.
     await expect(page.getByRole("link", { name: "Zacznij naukę" })).toBeVisible();

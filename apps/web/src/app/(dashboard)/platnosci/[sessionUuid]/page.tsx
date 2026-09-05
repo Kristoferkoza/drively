@@ -6,6 +6,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { getPaymentCheckoutSession } from '@/lib/payments';
 import { driverZoneRoutes, theoryRoutes } from '@/lib/routes';
 
@@ -62,15 +63,17 @@ const PaymentResultPage = async ({ params }: PaymentResultPageProps) => {
                                 Przejdź do teorii
                             </Link>
                         </Button>
-                        <Button
-                            asChild
-                            variant="outline"
-                            className="w-full sm:w-auto"
-                        >
-                            <Link href={driverZoneRoutes.hub.format()}>
-                                Wróć do Strefy kierowcy
-                            </Link>
-                        </Button>
+                        {isModuleEnabled('driverZone') && (
+                            <Button
+                                asChild
+                                variant="outline"
+                                className="w-full sm:w-auto"
+                            >
+                                <Link href={driverZoneRoutes.hub.format()}>
+                                    Wróć do Strefy kierowcy
+                                </Link>
+                            </Button>
+                        )}
                     </div>
                 </CardContent>
             </Card>

@@ -6,8 +6,10 @@ import { signInAs } from "./auth-state";
 import { firstSchoolSlug } from "./helpers";
 
 /**
- * L26-DOST-01 slice 1/2: the twelve routes that carry the product, scanned in
- * both themes, failing on `critical` and `serious`.
+ * L26-DOST-01 slice 1/2: the routes that carry the product, scanned in both
+ * themes, failing on `critical` and `serious`. Twelve until SCOPE-01 switched
+ * the catalogue and the search off for the pilot; the eight that stay are the
+ * ones a school and a learner cannot work without.
  *
  * What existed before was a scan of two routes filtered to `impact === critical`,
  * which let every `serious` violation through on purpose, and a one-off audit of
@@ -19,7 +21,6 @@ import { firstSchoolSlug } from "./helpers";
  */
 
 const THEMES = ["light", "dark"] as const;
-const API_URL = process.env.DRIVELY_API_URL ?? "http://127.0.0.1:8000";
 
 interface CriticalRoute {
   id: string;
@@ -29,29 +30,13 @@ interface CriticalRoute {
 
 interface RouteContext {
   schoolSlug: string;
-  offerUuid: string;
   courseUuid: string;
-  citySlug: string;
 }
 
-// Twelve routes, chosen as the ones a school and a learner cannot work without.
-// Public discovery first, then the learner's own surfaces, then the panel views
-// that the office sits in all day.
+// The way in first, then the learner's own surfaces, then the panel views that
+// the office sits in all day.
 const CRITICAL_ROUTES: CriticalRoute[] = [
-  { id: "wyszukiwarka-publiczna", path: "/szkoly-jazdy", as: "anonymous" },
-  {
-    id: "profil-szkoly-publiczny",
-    path: ({ citySlug, schoolSlug }) =>
-      `/szkoly-jazdy/${citySlug}/${schoolSlug}`,
-    as: "anonymous",
-  },
   { id: "logowanie", path: "/logowanie", as: "anonymous" },
-  { id: "wyszukiwarka-panel", path: "/wyszukiwarka/szkoly", as: "student" },
-  {
-    id: "oferta-kursu",
-    path: ({ offerUuid }) => `/wyszukiwarka/kursy/${offerUuid}`,
-    as: "student",
-  },
   { id: "checkout-cennik", path: "/platnosci/cennik", as: "student" },
   { id: "kalendarz-kursanta", path: "/kalendarz", as: "student" },
   {
@@ -95,31 +80,13 @@ async function resolveContext(page: Page): Promise<RouteContext> {
   const courseUuid = courseHref?.split("/")[4] ?? "";
   expect(courseUuid, "brak kursanta demo w szkole").toBeTruthy();
 
-  // The offer identifier comes from the API, not from clicking through the
-  // search: public listings are prerendered with `revalidate`, so an image built
-  // without a backend serves an empty page for the whole window and the scan
-  // would fail on the fixture rather than on the product.
-  const response = await page.request.get(
-    `${API_URL}/api/v1/schools/public/by-slug/${schoolSlug}/`,
-  );
-  expect(
-    response.ok(),
-    `publiczne dane szkoły ${schoolSlug} nieosiągalne`,
-  ).toBe(true);
-  const school = (await response.json()) as {
-    citySlug?: string;
-    courses?: { uuid?: string }[];
-  };
-  const offerUuid = school.courses?.[0]?.uuid ?? "";
-  const citySlug = school.citySlug ?? "warszawa";
-
-  return { schoolSlug, courseUuid, offerUuid, citySlug };
+  return { schoolSlug, courseUuid };
 }
 
 test.describe("skan dostępności tras krytycznych", () => {
-  // Twenty-four scans behind two logins is not a fast test, and pretending
+  // Sixteen scans behind two logins is not a fast test, and pretending
   // otherwise only produces flakes. Deliberately NOT serial: one route failing
-  // must not hide what the other eleven look like, which is the whole point of
+  // must not hide what the other seven look like, which is the whole point of
   // a scan that has to produce a complete picture.
   test.describe.configure({ timeout: 240000 });
 
@@ -132,13 +99,12 @@ test.describe("skan dostępności tras krytycznych", () => {
   test.beforeAll(async ({ browser }) => {
     const page = await browser.newPage();
     context = await resolveContext(page);
-    expect(context.offerUuid, "brak oferty kursu w danych szkoły").toBeTruthy();
     // The owner is already logged in from resolving the context.
     sessions.owner = await page.context().cookies();
     await page.close();
 
     // One login per role, kept as cookies. Logging in inside each of the
-    // twenty-four scans walked straight into the auth throttle and produced
+    // scans walked straight into the auth throttle and produced
     // timeouts that said nothing about accessibility.
     const studentPage = await browser.newPage();
     await signInAs(studentPage, "student");

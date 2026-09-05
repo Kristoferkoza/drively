@@ -90,13 +90,13 @@ test("poziomo przewijalna tabela płatności szkoły jest osiągalna klawiaturą
 test("przycisk zamykania panelu bocznego ma polską nazwę i 44 px celu dotyku", async ({
   page,
 }) => {
+  // The shared Sheet primitive owns the close button, so any sheet proves it.
+  // The search filters used to be the specimen; the search is switched off in
+  // the pilot (SCOPE-01), so the bottom bar's overflow sheet stands in.
   await signInAs(page, "student");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/wyszukiwarka/szkoly");
-  await page
-    .getByRole("button", { name: /filtry/i })
-    .first()
-    .click();
+  await page.goto("/strona-glowna");
+  await page.getByRole("button", { name: "Pokaż więcej widoków" }).click();
   const close = page.getByRole("button", { name: "Zamknij" }).first();
   await expect(close).toBeVisible();
 

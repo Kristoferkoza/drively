@@ -2,6 +2,7 @@ import { SearchIcon } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
 
 import type { MyCourse } from '../lib/schemas';
@@ -17,12 +18,14 @@ export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
                 title="Brak kursów"
                 description="Nie masz jeszcze aktywnego kursu w aplikacji Drively."
                 action={
-                    <EmptyStateAction
-                        href={searchRoutes.categoryPicker.format()}
-                        icon={SearchIcon}
-                    >
-                        Znajdź kurs
-                    </EmptyStateAction>
+                    isModuleEnabled('marketplace') ? (
+                        <EmptyStateAction
+                            href={searchRoutes.categoryPicker.format()}
+                            icon={SearchIcon}
+                        >
+                            Znajdź kurs
+                        </EmptyStateAction>
+                    ) : undefined
                 }
             />
         );

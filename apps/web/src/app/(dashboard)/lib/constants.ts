@@ -10,7 +10,7 @@ import {
     User,
 } from 'lucide-react';
 
-import { isModuleEnabled } from '@/lib/feature-flags';
+import { isRouteDisabled } from '@/lib/feature-flags';
 import {
     calendarRoutes,
     driverZoneRoutes,
@@ -108,12 +108,7 @@ const navItems: NavItem[] = [
         icon: Compass,
         label: 'Strefa kierowcy',
         shortLabel: 'Strefa',
-        // Off (demo/pilot): the module is scoped to the learner journey, so the
-        // entry stays visible but points there instead of the hidden hub.
-        href: () =>
-            isModuleEnabled('driverZone')
-                ? driverZoneRoutes.hub.format()
-                : driverZoneRoutes.learnerJourney.format(),
+        href: driverZoneRoutes.hub.format(),
         show: () => true,
         mobile: 'tab',
         tabPriority: 30,
@@ -179,6 +174,13 @@ const MOBILE_DIRECT_TABS_LIMIT = 4;
 
 const byKey = (key: string) => navItems.find((i) => i.key === key)!;
 
+// `show` is what this account is owed; the pilot switch is what the deployment
+// has. Filtering on the resolved address keeps the menu in step with the
+// proxy, which answers 404 for the same routes (SCOPE-01), so an entry cannot
+// survive here while its page is gone.
+const isShown = (item: NavItem, nav: DashboardNavState): boolean =>
+    item.show(nav) && !isRouteDisabled(resolveHref(item.href, nav));
+
 const resolveNavItem = (
     item: NavItem,
     nav: DashboardNavState,
@@ -190,14 +192,14 @@ const resolveNavItem = (
 export const getSidebarNavItems = (nav: DashboardNavState) => {
     return desktopKeys
         .map(byKey)
-        .filter((item) => item.show(nav))
+        .filter((item) => isShown(item, nav))
         .map((item) => resolveNavItem(item, nav));
 };
 
 export const getSidebarBottomItems = (nav: DashboardNavState) => {
     const bottom = ['notifications', 'profile'].map(byKey);
     return bottom
-        .filter((item) => item.show(nav))
+        .filter((item) => isShown(item, nav))
         .map((item) => resolveNavItem(item, nav));
 };
 
@@ -205,7 +207,7 @@ const getVisibleMobileCandidates = (nav: DashboardNavState) => {
     return mobileKeys
         .map(byKey)
         .filter((item) => item.mobile !== 'hidden')
-        .filter((item) => item.show(nav));
+        .filter((item) => isShown(item, nav));
 };
 
 const getPreferredPrimaryMobileKeys = (nav: DashboardNavState) => [

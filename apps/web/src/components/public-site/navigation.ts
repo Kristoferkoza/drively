@@ -1,4 +1,5 @@
 import { BRAND_EMAIL } from '@/lib/brand';
+import { isRouteDisabled } from '@/lib/feature-flags';
 import { driverZoneRoutes, legalRoutes, publicRoutes } from '@/lib/routes';
 
 export interface PublicSiteNavItem {
@@ -21,6 +22,15 @@ export interface PublicSiteNavItem {
 export const isCurrentPublicRoute = (pathname: string, prefix: string) =>
     pathname === prefix || pathname.startsWith(`${prefix}/`);
 
+/**
+ * Both lists name every section the site has and then drop what the pilot has
+ * switched off, through the same predicate the proxy answers 404 with
+ * (SCOPE-01). Filtering the full list rather than writing a shorter one keeps
+ * the 2027 return a flag flip instead of an archaeology job.
+ */
+const reachable = (item: PublicSiteNavItem): boolean =>
+    !isRouteDisabled(item.href);
+
 export const publicNavItems: PublicSiteNavItem[] = [
     { href: publicRoutes.theoryExam.format(), label: 'Egzamin teoretyczny' },
     { href: publicRoutes.schoolsIndex.format(), label: 'Znajdź szkołę' },
@@ -30,7 +40,7 @@ export const publicNavItems: PublicSiteNavItem[] = [
         label: 'Strefa kierowcy',
         activePrefix: driverZoneRoutes.hub.format(),
     },
-];
+].filter(reachable);
 
 export const footerMainLinks: PublicSiteNavItem[] = [
     { href: publicRoutes.theoryExam.format(), label: 'Egzamin teoretyczny' },
@@ -40,7 +50,7 @@ export const footerMainLinks: PublicSiteNavItem[] = [
         href: driverZoneRoutes.learnerJourney.format(),
         label: 'Strefa kierowcy',
     },
-];
+].filter(reachable);
 
 export const footerLegalLinks: PublicSiteNavItem[] = [
     { href: legalRoutes.privacy.format(), label: 'Polityka prywatności' },

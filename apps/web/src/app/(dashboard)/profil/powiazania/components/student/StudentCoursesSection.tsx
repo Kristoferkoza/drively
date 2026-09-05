@@ -4,6 +4,7 @@ import { SearchIcon } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
 
 import type { StudentCourse } from '../../lib/schemas';
@@ -23,12 +24,14 @@ export const StudentCoursesSection = ({
                 title="Brak kursów"
                 description="Nie masz jeszcze przypisanych kursów."
                 action={
-                    <EmptyStateAction
-                        href={searchRoutes.categoryPicker.format()}
-                        icon={SearchIcon}
-                    >
-                        Szukaj kursu
-                    </EmptyStateAction>
+                    isModuleEnabled('marketplace') ? (
+                        <EmptyStateAction
+                            href={searchRoutes.categoryPicker.format()}
+                            icon={SearchIcon}
+                        >
+                            Szukaj kursu
+                        </EmptyStateAction>
+                    ) : undefined
                 }
             />
         );

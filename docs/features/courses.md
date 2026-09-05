@@ -2,7 +2,8 @@
 
 > **Zakup wyłączony do 2027.** Do końca 2026 kurs sprzedaje szkoła poza
 > Drively, więc wybór oferty w wyszukiwarce, checkout i blokowanie zapisu na
-> pojemności są zgaszone. Cykl życia kursu po zapisie, czyli dokumenty, jazdy,
+> pojemności są zgaszone (flaga `NEXT_PUBLIC_FEATURE_MARKETPLACE`, trasy
+> odpowiadają 404). Cykl życia kursu po zapisie, czyli dokumenty, jazdy,
 > teoria i egzaminy, działa normalnie. Powód i termin powrotu: `PRODUCT.md` §13.
 
 ## Zapis kursanta przez szkołę

@@ -59,10 +59,10 @@ test("the drawer reaches every section the wide header does", async ({ page }) =
 
   const drawer = page.getByRole("dialog");
   await expect(drawer).toBeVisible();
+  // Two of the four sections are switched off in the pilot (SCOPE-01); the
+  // drawer lists exactly what the wide header does, and nothing that is gone.
   await expect(drawer.getByRole("link")).toHaveText([
     "Egzamin teoretyczny",
-    "Znajdź szkołę",
     "Dla szkół jazdy",
-    "Strefa kierowcy",
   ]);
 });

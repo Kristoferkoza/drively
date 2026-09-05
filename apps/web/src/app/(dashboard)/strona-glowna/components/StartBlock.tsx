@@ -6,6 +6,7 @@ import { SignTile } from '@/components/brand';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { isRouteDisabled } from '@/lib/feature-flags';
 import { driverZoneRoutes, searchRoutes, theoryRoutes } from '@/lib/routes';
 
 interface StartEntry {
@@ -54,6 +55,12 @@ const START_ENTRIES: StartEntry[] = [
     },
 ];
 
+// The pilot switches the search and the driver zone off (SCOPE-01), and an
+// entry that opens on a 404 is worse than no entry, so those go with them.
+const startEntries = START_ENTRIES.filter(
+    (entry) => !isRouteDisabled(entry.href),
+);
+
 /**
  * What the screen owes somebody who has just registered.
  *
@@ -67,7 +74,7 @@ export const StartBlock = ({ marker = false }: { marker?: boolean }) => (
             <CardTitle>Od czego zaczniemy?</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-            {START_ENTRIES.map((entry) => (
+            {startEntries.map((entry) => (
                 <div
                     key={entry.href}
                     className="border-border flex flex-col gap-3 border-b pb-4 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"

@@ -223,13 +223,15 @@ container image sets nothing, so it builds without one.
 `apps/web` reads module-visibility feature flags from `NEXT_PUBLIC_*`
 variables so the browser bundle can resolve them; see
 `src/lib/feature-flags` and `docs/development/architecture.md` for the
-mechanism. Every flag defaults to enabled when unset, except `premium`
-(QA-DOCS-003): Premium stays deferred per `PRODUCT.md` par.9, so it needs an
-explicit opt-in rather than an explicit opt-out.
+mechanism. Every flag defaults to disabled when unset: two modules are off by
+the pilot decision (SCOPE-01, `docs/backlog/pilot-2026.md` par.1) and Premium
+stays deferred per `PRODUCT.md` par.9 (QA-DOCS-003), so each needs an explicit
+opt-in rather than an explicit opt-out. Only `true`/`1`/`on` enables a module.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | enabled (unset) | When `false`/`0`/`off`, scopes the Strefa kierowcy module to the learner journey ("Droga do prawa jazdy") and approved materials; the rest (hub, aktualności, the editorial queue) is hidden in the nav and via direct URL (`src/proxy.ts`). |
+| `NEXT_PUBLIC_FEATURE_MARKETPLACE` | disabled (unset) | When on, brings back the public school catalogue (`/szkoly-jazdy`), the in-app search with the offer pages and the course checkout (`/wyszukiwarka`) and the funnel beacon (`/api/funnel`). Off, those routes answer 404 (`src/proxy.ts`) and leave the sitemap and every menu. |
+| `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | disabled (unset) | When on, brings back Strefa kierowcy, public guides and signed-in hub alike (`/strefa-kierowcy`), together with the editorial queue (`/redakcja`). Off, the same 404 treatment as the marketplace. |
 | `NEXT_PUBLIC_FEATURE_PREMIUM` | disabled (unset) | When `true`/`1`/`on`, shows the Drively Premium purchase surfaces (cennik section + the "Zobacz Drively Premium" CTA). Unset or any other value hides them; backend catalog and checkout are unchanged either way. |
 
 ## Environment file rules

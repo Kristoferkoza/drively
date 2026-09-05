@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { formatDateTime } from '@/lib/formatters/date';
 import { calculatePercent, formatNumber } from '@/lib/formatters/number';
 import { searchRoutes } from '@/lib/routes';
@@ -75,15 +76,17 @@ export const DrivingHourBalanceCard = ({
                         </div>
                     </div>
 
-                    <Button size="xs" variant="outline" asChild>
-                        <Link
-                            href={searchRoutes.school.format({
-                                schoolUuid: balance.schoolUuid,
-                            })}
-                        >
-                            Dokup godziny
-                        </Link>
-                    </Button>
+                    {isModuleEnabled('marketplace') && (
+                        <Button size="xs" variant="outline" asChild>
+                            <Link
+                                href={searchRoutes.school.format({
+                                    schoolUuid: balance.schoolUuid,
+                                })}
+                            >
+                                Dokup godziny
+                            </Link>
+                        </Button>
+                    )}
                 </div>
 
                 <div className="grid gap-3 md:grid-cols-3">

@@ -1,5 +1,2 @@
 export { isModuleEnabled } from './resolve';
-export {
-    DRIVER_ZONE_VISIBLE_ENTRY,
-    isDriverZoneRouteHidden,
-} from './driver-zone';
+export { isRouteDisabled } from './module-routes';

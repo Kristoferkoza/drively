@@ -226,38 +226,39 @@ instead of keeping timeline rendering in the feature folder.
 ### Module feature flags
 
 `src/lib/feature-flags` is a generic module-visibility mechanism (env-var
-backed, default-on) so a whole module can be hidden in demo/pilot without
-new infrastructure. `driverZone` is the first registered module ID and
-defaults to enabled (visible).
+backed, default-off) so a whole module can be switched off without new
+infrastructure. Three module IDs are registered: `marketplace` and
+`driverZone`, both off for the pilot (SCOPE-01, `docs/backlog/pilot-2026.md`
+par.1, back in 2027), and `premium`, deferred per `PRODUCT.md` par.9
+(QA-DOCS-003). A module is on only when its `NEXT_PUBLIC_FEATURE_*` variable
+holds an explicit enabling value, so a deployment that forgets one cannot put a
+surface live by accident. The variables are listed in
+`docs/development/environment.md`.
 
-Per the owner decision (2026-07-17, `L26-DZ-01`), turning the `driverZone`
-flag off scopes the module down to the learner journey ("Droga do prawa
-jazdy") and approved contextual materials; the rest of `/strefa-kierowcy`
-(hub, aktualności, kolejka redakcyjna)
-is hidden. Both enforcement points read `isModuleEnabled('driverZone')`:
+`marketplace` and `driverZone` own route trees, mapped in
+`src/lib/feature-flags/module-routes.ts`: the public catalogue, the in-app
+search with the offer pages and the course checkout, and the funnel beacon for
+the first; both halves of Strefa kierowcy and the editorial queue for the
+second. One predicate, `isRouteDisabled`, serves three enforcement points:
 
-- navigation, the `driverZone` entry in
-  `src/app/(dashboard)/lib/constants.ts` stays visible but points at the
-  learner journey while the flag is off;
-- direct URL, the `proxy` in `src/proxy.ts` (Next.js middleware) redirects
-  hidden Driver Zone routes to the learner journey, so a typed or shared link
-  cannot reach a hidden route. The
-  visible/hidden split is the pure `isDriverZoneRouteHidden` allowlist in
-  `src/lib/feature-flags/driver-zone.ts`.
+- direct URL, the `proxy` in `src/proxy.ts` (Next.js middleware) rewrites a
+  disabled route to a path no page owns, so it answers the site's own
+  not-found page with status 404, for a typed link and for a route handler
+  alike;
+- navigation, the public header and footer (`components/public-site`) and the
+  panel sidebar and bottom bar (`(dashboard)/lib/constants.ts`) filter their
+  full item lists through the same predicate, so a menu cannot advertise a
+  route the proxy refuses;
+- the sitemap (`app/sitemap.ts`) adds each module's tree only while its flag
+  is on.
 
-This is demo/pilot visibility, not tenant isolation; models and migrations are
-untouched (`PRODUCT.md:157-158`).
+Calls to action inside the surfaces that stay (find a course, buy hours, back
+to the driver zone) check `isModuleEnabled` directly. `e2e/pilot-scope.spec.ts`
+asserts all of this against the running product: 404 on every disabled route,
+200 on control routes, an empty intersection between the sitemap and the
+disabled prefixes, and not one anchor into a disabled tree on the surfaces
+that remain.
 
-`premium` is the second registered module, and the one exception to "every
-flag defaults to enabled": Premium stays deferred (`PRODUCT.md` par.9,
-QA-DOCS-003), so `NEXT_PUBLIC_FEATURE_PREMIUM` defaults to disabled and needs
-an explicit `true`/`1`/`on` to show the Drively Premium purchase surfaces (the
-cennik section and the theory-access CTA), web-only, the backend catalog and
-checkout stay unchanged.
-
-The registry in `src/lib/feature-flags/constants.ts` (`MODULE_FLAGS`), together
-with the env-var table in `docs/development/environment.md`, is the source of
-truth for which unfinished modules are hidden in demo/pilot (`L26-FND-05`): the
-demo/pilot environment disables a module by setting its `NEXT_PUBLIC_*` var to a
-falsey value. Register a module here only once an explicit hiding decision has
-been made for it.
+This is product scope, not tenant isolation; models and migrations are
+untouched. `premium` is web-only as well: the backend catalog and checkout
+stay unchanged either way.

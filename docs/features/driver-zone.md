@@ -1,5 +1,12 @@
 # Strefa kierowcy
 
+> **Wyłączona do 2027.** Do końca 2026 Strefa kierowcy nie jest osiągalna:
+> trasy `/strefa-kierowcy/**`, publiczne i panelowe, oraz kolejka redakcyjna
+> `/redakcja` odpowiadają 404 i nie ma ich w mapie witryny ani w nawigacji,
+> dopóki wdrożenie nie włączy `NEXT_PUBLIC_FEATURE_DRIVER_ZONE`. Poniższy opis
+> dotyczy kodu, który istnieje i jest zgaszony. Powód i termin powrotu:
+> `docs/backlog/pilot-2026.md` §1 i `PRODUCT.md` §13.
+
 Strefa kierowcy zbiera w jednym miejscu tresci edukacyjne i praktyczne dla
 kursanta oraz swiezo upieczonego kierowcy - to, co nie naleza do jednego kursu
 w szkole jazdy, ale pomaga przejsc cala droge do prawa jazdy i pierwsze

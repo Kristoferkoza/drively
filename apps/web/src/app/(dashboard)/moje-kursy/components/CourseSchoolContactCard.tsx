@@ -6,6 +6,7 @@ import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
 
 import type { MyCourse } from '../lib/schemas';
@@ -49,11 +50,13 @@ export const CourseSchoolContactCard = ({
                 </Button>
             ) : null}
 
-            <Button variant="ghost" className="w-full" asChild>
-                <Link href={searchRoutes.categoryPicker.format()}>
-                    Znajdź kolejny kurs
-                </Link>
-            </Button>
+            {isModuleEnabled('marketplace') && (
+                <Button variant="ghost" className="w-full" asChild>
+                    <Link href={searchRoutes.categoryPicker.format()}>
+                        Znajdź kolejny kurs
+                    </Link>
+                </Button>
+            )}
         </CardContent>
     </Card>
 );

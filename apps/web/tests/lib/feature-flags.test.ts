@@ -1,72 +1,58 @@
-/* eslint-disable security/detect-object-injection -- the test only reads and writes process.env under the local constant keys ENV_VAR / PREMIUM_ENV_VAR. */
+/* eslint-disable security/detect-object-injection -- the test only reads and writes process.env under the local constant keys. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, it } from 'node:test';
 
-import { isModuleEnabled } from '@/lib/feature-flags';
+import { isModuleEnabled, type ModuleId } from '@/lib/feature-flags/resolve';
 
-const ENV_VAR = 'NEXT_PUBLIC_FEATURE_DRIVER_ZONE';
-const ORIGINAL_VALUE = process.env[ENV_VAR];
+const VARIABLES: Record<ModuleId, string> = {
+    driverZone: 'NEXT_PUBLIC_FEATURE_DRIVER_ZONE',
+    marketplace: 'NEXT_PUBLIC_FEATURE_MARKETPLACE',
+    premium: 'NEXT_PUBLIC_FEATURE_PREMIUM',
+};
+const ORIGINAL = Object.fromEntries(
+    Object.values(VARIABLES).map((name) => [name, process.env[name]]),
+);
 
 afterEach(() => {
-    if (ORIGINAL_VALUE === undefined) {
-        delete process.env[ENV_VAR];
-    } else {
-        process.env[ENV_VAR] = ORIGINAL_VALUE;
+    for (const [name, value] of Object.entries(ORIGINAL)) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
     }
 });
 
 describe('isModuleEnabled', () => {
-    it('enables the module by default when the environment variable is not set', () => {
-        delete process.env[ENV_VAR];
-        assert.equal(isModuleEnabled('driverZone'), true);
-    });
+    for (const [moduleId, envVar] of Object.entries(VARIABLES) as [
+        ModuleId,
+        string,
+    ][]) {
+        // Two of the modules are off by a product decision (SCOPE-01) and the
+        // third by deferral (QA-DOCS-003); none may go live because a
+        // deployment forgot a variable.
+        it(`keeps ${moduleId} off while ${envVar} is unset`, () => {
+            delete process.env[envVar];
+            assert.equal(isModuleEnabled(moduleId), false);
+        });
 
-    it('disables the module when the variable is explicitly turned off', () => {
-        process.env[ENV_VAR] = 'false';
+        it(`turns ${moduleId} on only for an explicit enabling value`, () => {
+            for (const value of ['true', '1', 'on', ' ON ']) {
+                process.env[envVar] = value;
+                assert.equal(isModuleEnabled(moduleId), true, value);
+            }
+            for (const value of ['false', '0', 'off', 'yes', '']) {
+                process.env[envVar] = value;
+                assert.equal(isModuleEnabled(moduleId), false, value);
+            }
+        });
+    }
+
+    it('reads each module from its own variable', () => {
+        process.env[VARIABLES.marketplace] = 'true';
+        delete process.env[VARIABLES.driverZone];
+        delete process.env[VARIABLES.premium];
+
+        assert.equal(isModuleEnabled('marketplace'), true);
         assert.equal(isModuleEnabled('driverZone'), false);
-
-        process.env[ENV_VAR] = '0';
-        assert.equal(isModuleEnabled('driverZone'), false);
-
-        process.env[ENV_VAR] = 'off';
-        assert.equal(isModuleEnabled('driverZone'), false);
-    });
-
-    it('enables the module when the variable is explicitly set to an enabling value', () => {
-        process.env[ENV_VAR] = 'true';
-        assert.equal(isModuleEnabled('driverZone'), true);
-
-        process.env[ENV_VAR] = '1';
-        assert.equal(isModuleEnabled('driverZone'), true);
-    });
-});
-
-describe('isModuleEnabled (premium module)', () => {
-    const PREMIUM_ENV_VAR = 'NEXT_PUBLIC_FEATURE_PREMIUM';
-    const PREMIUM_ORIGINAL = process.env[PREMIUM_ENV_VAR];
-
-    afterEach(() => {
-        if (PREMIUM_ORIGINAL === undefined) {
-            delete process.env[PREMIUM_ENV_VAR];
-        } else {
-            process.env[PREMIUM_ENV_VAR] = PREMIUM_ORIGINAL;
-        }
-    });
-
-    it('defaults to disabled and enables on a truthy value (QA-DOCS-003)', () => {
-        delete process.env[PREMIUM_ENV_VAR];
-        assert.equal(isModuleEnabled('premium'), false);
-
-        process.env[PREMIUM_ENV_VAR] = 'true';
-        assert.equal(isModuleEnabled('premium'), true);
-
-        process.env[PREMIUM_ENV_VAR] = '1';
-        assert.equal(isModuleEnabled('premium'), true);
-    });
-
-    it('stays disabled on an unrecognized value', () => {
-        process.env[PREMIUM_ENV_VAR] = 'yes';
         assert.equal(isModuleEnabled('premium'), false);
     });
 });
@@ -85,13 +71,10 @@ describe('isModuleEnabled reads its variables in a form the bundler can inline',
     const source = readFileSync('src/lib/feature-flags/resolve.ts', 'utf8');
 
     it('spells out every module variable in full', () => {
-        for (const envVar of [
-            'process.env.NEXT_PUBLIC_FEATURE_DRIVER_ZONE',
-            'process.env.NEXT_PUBLIC_FEATURE_PREMIUM',
-        ]) {
+        for (const envVar of Object.values(VARIABLES)) {
             assert.ok(
-                source.includes(envVar),
-                `${envVar} must be read literally, or Next cannot inline it`,
+                source.includes(`process.env.${envVar}`),
+                `process.env.${envVar} must be read literally, or Next cannot inline it`,
             );
         }
     });
