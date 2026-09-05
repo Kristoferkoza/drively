@@ -45,8 +45,11 @@ const sourceFiles = (): string[] =>
  * does not, `no-restricted-syntax` in `eslint.config.mjs` already bans it.
  *
  * ponytail: all three want a JSX parser, and the parser is worth adding the
- * day one of them actually lets a broken pair through. Today the largest
- * offender holds four controls and all four were fixed together.
+ * day one of them actually lets a broken pair through. Measured on 2026-09-05
+ * (QA-19): sixteen files hold a control, and the only one with more controls
+ * than height classes is `StaffAccessCard` (four to three), whose fourth is a
+ * `<Switch checked disabled />` shown as a read-only fact, not a target. So
+ * nothing has slipped through yet, and the scan stays.
  */
 const lacksTouchHeight = (source: string): boolean =>
     CONTROL.test(source) && !TOUCH_HEIGHT.test(source);

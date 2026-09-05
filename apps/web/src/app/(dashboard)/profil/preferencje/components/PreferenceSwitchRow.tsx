@@ -29,19 +29,31 @@ export const PreferenceSwitchRow = ({
                 />
             )}
 
-            <div className="space-y-0.5">
-                <Label
-                    htmlFor={id}
-                    className="cursor-pointer items-start text-sm font-bold max-sm:min-h-11"
+            {/* Title and description share one label, so the whole text block
+                toggles the switch and the 44 px floor covers text that is
+                already there. Stretching a one-line title alone put 26 px
+                between it and its description at 375 px and left the switch
+                33 px below the title (QA-19). The switch keeps the title as its
+                name through aria-labelledby; the description reaches assistive
+                technology as a description, not as part of the name. */}
+            <Label
+                htmlFor={id}
+                className="cursor-pointer flex-col items-start gap-0.5 text-sm max-sm:min-h-11"
+            >
+                <span id={`${id}-title`}>{title}</span>
+                <span
+                    id={`${id}-description`}
+                    className="text-muted-foreground font-normal"
                 >
-                    {title}
-                </Label>
-                <p className="text-muted-foreground text-sm">{description}</p>
-            </div>
+                    {description}
+                </span>
+            </Label>
         </div>
 
         <Switch
             id={id}
+            aria-labelledby={`${id}-title`}
+            aria-describedby={`${id}-description`}
             checked={checked}
             onCheckedChange={onToggle}
             disabled={disabled}
