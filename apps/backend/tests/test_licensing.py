@@ -76,6 +76,49 @@ def test_category_b_underage_restriction_note_covers_the_chaperone_and_transport
     assert len(category.underage_restriction_note) <= 255
 
 
+@pytest.mark.parametrize("category_code", ["A2", "B+E", "C1", "C1+E"])
+def test_only_category_b_dropped_to_17_in_2026(category_code):
+    # The act that lowered B to 17 moved these four into art. 8(1)(3a) and left
+    # them at 18. The catalogue lowered all five together, so the product told a
+    # 17-year-old they could hold an A2 or a C1. Art. 8a covers category B
+    # alone, so the under-18 note goes with the age.
+    category = LicenseCategory.objects.get(code=category_code)
+
+    assert category.min_age_years == 18
+    assert category.allows_underage_license is False
+    assert category.underage_restriction_note == ""
+
+
+def test_a_seventeen_year_old_cannot_obtain_category_c1():
+    category = LicenseCategory.objects.get(code="C1")
+
+    eligibility = build_eligibility(
+        category,
+        date(2009, 8, 1),
+        today=date(2026, 10, 1),
+    )
+
+    assert eligibility["minAgeYears"] == 18
+    assert eligibility["licenseAgeDate"] == date(2027, 8, 1)
+    assert eligibility["canObtainLicense"] is False
+
+
+@pytest.mark.parametrize(
+    ("category_code", "expected_lowest_age"),
+    [("D", "18 lat"), ("D+E", "18 lat"), ("D1", "18 lat"), ("D1+E", "18 lat")],
+)
+def test_bus_categories_state_the_professional_age_thresholds_in_force(
+    category_code, expected_lowest_age
+):
+    # art. 9(1) is in force since 3 September 2026, so the note states the
+    # thresholds instead of announcing that they may arrive.
+    category = LicenseCategory.objects.get(code=category_code)
+
+    assert "art. 9 ust. 1" in category.professional_qualification_note
+    assert expected_lowest_age in category.professional_qualification_note
+    assert "mogą obowiązywać" not in category.professional_qualification_note
+
+
 def test_category_a_can_use_lower_age_when_a2_has_been_held_for_two_years():
     category = LicenseCategory.objects.get(code="A")
     client = APIClient()

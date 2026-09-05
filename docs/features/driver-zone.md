@@ -167,6 +167,32 @@ wokol jednego tematu:
 - **Formalnosci** - kroki PKK i WORD, checklisty formalne, co robic po wyniku oraz krotki slowniczek pojec (m.in. PKK, WORD, OSK).
 - **Po zdaniu** - odbior dokumentow, pierwszy samochod, eksploatacja, bezpieczna jazda i slowniczek dla swiezego kierowcy.
 
+## Okres próbny
+
+Poradnik „Po zdaniu" prowadzi do osobnej strony o okresie próbnym: karty zasad
+z podstawą prawną przy każdej oraz kalkulator, który z daty uzyskania uprawnień
+liczy koniec okresu próbnego, koniec rocznego okna punktowego i oba okna
+ograniczeń dla prawa jazdy uzyskanego przed 18. urodzinami.
+
+Przepisy rozdziału 14 ustawy o kierujących pojazdami stosuje się **od 4 września
+2026 r.** Żaden przepis nie podaje daty dziennej: art. 9 ust. 1 ustawy
+Dz.U. 2025 poz. 1676 mówi o sześciu miesiącach od wejścia jej w życie. Na
+4 września wskazują trzy akty rządowe (Dz.U. 2026 poz. 743, poz. 1118 i
+poz. 1162), na 3 września wypowiedź rzecznika ministerstwa. Produkt trzyma się
+aktów, a rozbieżność nazywa wprost, bo dotyczy osób, które odebrały dokument
+dokładnie 3 września.
+
+Kalkulator nic nie zapisuje: data jest deklaracją wpisaną w formularzu, a nie
+danymi, które produkt zna. Punktów karnych ani wykroczeń nie śledzimy i nie
+będziemy: to dane z art. 10 RODO, a wgląd w centralną ewidencję kierowców ma
+starosta, nie szkoła jazdy. Wszędzie, gdzie mowa o terminie obwarowanym
+sankcją, wiążący jest kanał urzędowy.
+
+Praktyczne szkolenie w zakresie zagrożeń w ruchu drogowym po przekroczeniu
+12 punktów prowadzi ośrodek doskonalenia techniki jazdy, nie szkoła jazdy.
+Opłata wynosi 500 zł i jest kwotą sztywną z § 4 rozporządzenia Dz.U. 2026
+poz. 1118, nie górnym limitem.
+
 ## Przypomnienia
 
 Jako swiezy kierowca mozesz ustawic przypomnienia o terminach: OC, przeglad

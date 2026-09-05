@@ -60,6 +60,25 @@ wcześniejszą kategorię (np. A przy posiadanej A2). Przy kategoriach z przycze
 (B+E, C+E i podobnych) szkolenie można zacząć bez kategorii bazowej, ale jest
 ona wymagana do uzyskania uprawnień.
 
+## Progi wieku po nowelizacji z 2025 r.
+
+Ustawa z 17 października 2025 r. (Dz.U. 2025 poz. 1676) obniżyła próg do 17 lat
+**tylko dla kategorii B**. Pozostałe kategorie z dotychczasowego art. 8 ust. 1
+pkt 3, czyli A2, B+E, C1 i C1+E, przeniesiono do nowego pkt 3a i zostawiono na
+18 latach. Katalog kategorii miał je przez chwilę wszystkie na 17, więc
+aplikacja obiecywała siedemnastolatkowi kategorię C1. Tylko kategoria B ma
+`allowsUnderageLicense` i notę o ograniczeniach dla niepełnoletnich, bo art. 8a
+dotyczy wyłącznie jej.
+
+Dla autobusów obowiązują dwa progi naraz: ogólny z art. 8 (D1 od 21 lat, D od
+24 lat) oraz obniżony z art. 9 ust. 1 dla kierowcy zawodowego z kwalifikacją
+wstępną, stosowany od 3 września 2026 r. (18 lat dla D i D+E na liniach
+regularnych do 50 km na terytorium RP, 18 lat dla D1 i D1+E w przewozach
+krajowych, 20 lat dla D i D+E w przewozach krajowych, 21 lat poza tymi
+przypadkami). Karta pokazuje próg ogólny, a próg zawodowy nazywa w nocie: model
+kategorii wiąże obniżkę z posiadaną kategorią, a nie z rodzajem wykonywanego
+przewozu, więc policzyć jej nie potrafi.
+
 ## Dostępność a zapis
 
 Kategoria i jej wymagania działają spójnie w całej aplikacji: kursy, których

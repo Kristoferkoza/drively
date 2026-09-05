@@ -39,6 +39,17 @@ describe('getProbationSchedule', () => {
         );
     });
 
+    // The one date the boundary can be wrong on. Both the "before" case above
+    // and the "on the start day" case below stayed green while the constant
+    // read 3 September, so nothing here noticed the day the law actually
+    // starts applying. This case pins it.
+    it('does not cover a licence issued on 3 September, the day before the law starts', () => {
+        assert.deepEqual(
+            getProbationSchedule({ ...base, startDate: '2026-09-03' }),
+            { status: 'NOT_COVERED' },
+        );
+    });
+
     it('covers a licence issued exactly on the law start day', () => {
         const result = getProbationSchedule({
             ...base,

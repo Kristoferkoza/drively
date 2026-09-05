@@ -21,7 +21,7 @@ import {
 export const metadata: Metadata = {
     title: 'Okres próbny - Strefa kierowcy',
     description:
-        'Zasady okresu próbnego dla świeżych kierowców od 3 września 2026: zero alkoholu, punkty karne, ograniczenia B17 i kalkulator Twoich dat.',
+        'Zasady okresu próbnego dla świeżych kierowców od 4 września 2026: zero alkoholu, punkty karne, ograniczenia B17 i kalkulator Twoich dat.',
 };
 
 const ProbationPeriodPage = () => {
@@ -29,7 +29,7 @@ const ProbationPeriodPage = () => {
         <div className="space-y-6">
             <DashboardHeader
                 title="Okres próbny"
-                description="Od 3 września 2026 r. każde pierwsze prawo jazdy kat. B zaczyna się od okresu próbnego. Sprawdź, co Cię obowiązuje i do kiedy."
+                description="Od 4 września 2026 r. każde pierwsze prawo jazdy kat. B zaczyna się od okresu próbnego. Sprawdź, co Cię obowiązuje i do kiedy."
                 backLinkHref={driverZoneRoutes.afterPassing.format()}
                 backLinkText="Wróć do etapu po zdaniu"
             />
@@ -40,7 +40,7 @@ const ProbationPeriodPage = () => {
                         Kogo dotyczy
                     </p>
                     <h2 className="text-xl font-bold">
-                        Nowe zasady dla praw jazdy wydanych od 3 września 2026
+                        Nowe zasady dla praw jazdy wydanych od 4 września 2026
                     </h2>
                 </CardHeader>
                 <CardContent>

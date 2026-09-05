@@ -232,6 +232,7 @@ export const learnerJourneyStepGuides: LearnerJourneyStepGuide[] = [
                 'Dokumentu tożsamości ze zdjęciem, bez niego nie zostaniesz dopuszczony.',
                 'Okularów albo soczewek, jeśli masz wpisaną korekcję wzroku.',
                 'Opłaty za egzamin praktyczny, wniesionej przed terminem.',
+                'Złożonego oświadczenia o miejscu zamieszkania na terytorium Polski. Od 3 września 2026 r. składa się je pod rygorem odpowiedzialności karnej, najpóźniej w dniu przystąpienia do egzaminu państwowego albo odbioru prawa jazdy (art. 11 ust. 1a ustawy o kierujących pojazdami). Jest częścią nowego wzoru wniosku, a urząd odnotowuje jego złożenie w profilu PKK.',
                 'Spokojnej głowy: egzamin trwa około czterdziestu minut, a większość błędów krytycznych zdarza się w pierwszych pięciu.',
             ],
         },

@@ -228,7 +228,7 @@ export const ProbationScheduleCalculator = () => {
                         </p>
                         <p className="text-muted-foreground mt-1 text-sm">
                             Nowe przepisy dotyczą praw jazdy kat. B wydanych po
-                            raz pierwszy od 3 września 2026 r. Twoje prawo jazdy
+                            raz pierwszy od 4 września 2026 r. Twoje prawo jazdy
                             jest wcześniejsze, więc jeździsz na dotychczasowych
                             zasadach.
                         </p>

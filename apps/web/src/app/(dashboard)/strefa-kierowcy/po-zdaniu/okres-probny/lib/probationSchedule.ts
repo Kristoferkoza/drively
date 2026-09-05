@@ -13,7 +13,16 @@ import {
 // electronic licence (mObywatel), "obtained" means the exam-pass date, not the
 // date the physical document is later issued (art. 91(2) in conjunction with
 // art. 5b(5), as amended by Dz.U. 2026 item 180).
-export const PROBATION_LAW_START = '2026-09-03';
+//
+// No provision states a calendar date: art. 9(1) of Dz.U. 2025 item 1676 says
+// chapter 14 applies six months after the act enters into force. This constant
+// held 3 September until three government acts settled it on the 4th: the
+// ministry of digital affairs' CEPiK readiness notice (Dz.U. 2026 item 743),
+// section 5 of the hazard-training regulation (Dz.U. 2026 item 1118) and
+// section 3(1) of the licence-issuing regulation (Dz.U. 2026 item 1162). The
+// ministry spokesperson's 3 September, which most of the press repeated, now
+// stands alone against them.
+export const PROBATION_LAW_START = '2026-09-04';
 
 // Window for "exceeding 20 points within a year of the first licence issue =
 // revocation of driving privileges" (art. 103(1)(3) of the Act on Drivers).

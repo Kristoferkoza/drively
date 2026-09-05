@@ -66,7 +66,7 @@ const DriverZoneAfterPassingPage = async () => {
             <Card variant="summary">
                 <CardHeader className="space-y-2">
                     <p className="text-primary-text text-sm font-bold">
-                        Nowe przepisy od 3 września 2026
+                        Nowe przepisy od 4 września 2026
                     </p>
                     <h2 className="text-xl font-bold">
                         Okres próbny świeżego kierowcy
@@ -74,7 +74,7 @@ const DriverZoneAfterPassingPage = async () => {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <p className="text-muted-foreground max-w-3xl text-sm">
-                        Pierwsze prawo jazdy kat. B wydane od 3 września 2026 r.
+                        Pierwsze prawo jazdy kat. B wydane od 4 września 2026 r.
                         zaczyna się od okresu próbnego: zero alkoholu,
                         ostrzejsze zasady punktowe i łatwiejsze przedłużenie
                         albo cofnięcie uprawnień. Sprawdź, które daty dotyczą

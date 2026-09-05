@@ -70,7 +70,7 @@ export const freshDriverTerms: FreshDriverTerm[] = [
     {
         term: 'Okres próbny',
         description:
-            'Pierwsze 2 lata (przy B17 do 3 lat) po uzyskaniu pierwszego prawa jazdy kat. B wydanego od 3 września 2026 r. Obowiązuje m.in. zero alkoholu i ostrzejsze zasady punktowe.',
+            'Pierwsze 2 lata (przy B17 do 3 lat) po uzyskaniu pierwszego prawa jazdy kat. B wydanego od 4 września 2026 r. Obowiązuje m.in. zero alkoholu i ostrzejsze zasady punktowe.',
     },
     {
         term: 'Szkolenie po 12 punktach',
