@@ -108,6 +108,12 @@ Karta „Dostęp" odpowiada na dwa pytania, i to są dwa niezależne pytania:
    zarządzanie zawsze obejmuje podgląd, więc stan „edytuje, ale nie widzi" nie
    istnieje, zamiast być odrzucanym komunikatem po zapisie.
 
+Karta sięga tylko po osoby, które ta osoba widzi na liście zespołu, i dotyczy
+to każdej akcji na karcie: zmiany uprawnień, zawieszenia i zakończenia
+członkostwa, terminów ważności oraz historii zmian. Kierownik oddziału zarządza
+kadrą swojego oddziału, a pracownik innego oddziału jest dla niego nieznany
+(404), nie zabroniony. Identyfikator z adresu nie otwiera więcej niż lista.
+
 Nie ma presetów ani ról. Nagłówek grupy odpowiada na „czy ta osoba w ogóle
 dotyka tego obszaru", a nic na ekranie nie twierdzi, że ktoś „jest
 instruktorem": prawdą są uprawnienia i zakres, które ktoś nadał.

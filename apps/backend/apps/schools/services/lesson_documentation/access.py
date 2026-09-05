@@ -1,17 +1,27 @@
 """Lesson-documentation access helpers (ABAC-01 layer 1 x object-scope).
 
-Each helper decomposes into: the ``lessons:manage`` capability (full, unscoped
-access), then object-scope, a teaching member reaches only their own lessons
+Each helper decomposes into: the ``lessons:manage`` capability, then
+object-scope, a teaching member reaches only their own lessons
 (``_is_own_lesson``), then a named documentation *action* capability or the raw
 office key for the remaining office path. The manage/teach branches are peeled
 first, so a trailing action capability (a group that folds in ``canManageLessons``
-/ ``canTeachLessons``) reduces to exactly the office key it replaces, the
-migration widens or narrows no gate. ``_is_own_lesson`` is the reference
-object-scope primitive that ABAC-02 generalizes across modules.
+/ ``canTeachLessons``) reduces to exactly the office key it replaces.
+``_is_own_lesson`` is the reference object-scope primitive that ABAC-02
+generalizes across modules.
+
+The manage and office branches carry the stored reach as well
+(``within_branch_scope``): ``lessons:manage`` reaches the whole school for a
+school-wide member and the member's branches for a branch member. Before that,
+the lists narrowed by branch while these gates answered by school, so a branch
+office could open any lesson's documentation, with the learner's name on it, by
+uuid. ``OWN`` is not narrowed here on purpose: a member scoped to their own rows
+who holds a whole-school key is a contradictory configuration, refused where the
+membership is written rather than quietly emptied here (QA-26).
 """
 
 from ...capabilities import has_capability
 from ...permissions import has_school_permission
+from ...selectors.branch_scope import within_branch_scope
 from ...selectors.object_scope import visible_to
 
 
@@ -20,21 +30,32 @@ def _is_own_lesson(membership, lesson) -> bool:
     return bool(lesson.instructor_id and lesson.instructor_id == membership.id)
 
 
+def _manages_here(membership, record) -> bool:
+    """``lessons:manage`` inside the member's reach.
+
+    ``record`` is the lesson or the enrollment, whichever carries the branch
+    the question is about.
+    """
+    return has_capability(membership, "lessons:manage") and within_branch_scope(membership, record)
+
+
 def can_view_lesson_documentation(membership, lesson) -> bool:
     """Return whether a staff member may open official docs for this lesson.
 
     Teaching permissions are scoped to the instructor's own lessons. A broad
     documentation permission without teaching permission is intended for office
-    roles that can read official entries across the school.
+    roles that can read official entries across their reach.
     """
 
-    if has_capability(membership, "lessons:manage"):
+    if _manages_here(membership, lesson):
         return True
 
     if has_school_permission(membership, "canTeachLessons"):
         return _is_own_lesson(membership, lesson)
 
-    return has_capability(membership, "action:view_lesson_documentation")
+    return has_capability(membership, "action:view_lesson_documentation") and within_branch_scope(
+        membership, lesson
+    )
 
 
 def apply_outstanding_documentation_scope(queryset, membership):
@@ -78,8 +99,9 @@ def can_view_enrollment_documentation(membership, enrollment) -> bool:
 
     Access mirrors ``can_view_lesson_documentation`` at the enrollment level:
     ``canManageLessons`` and office ``canViewLessonDocumentation`` roles read every
-    card; a teaching member (``canTeachLessons`` without ``canManageLessons``)
-    reaches it only for an enrollment they actually teach, else 403 (SEC-04).
+    card inside their reach; a teaching member (``canTeachLessons`` without
+    ``canManageLessons``) reaches it only for an enrollment they actually teach,
+    else 403 (SEC-04).
 
     This is deliberately a whole-card access gate, not per-lesson content scoping
     (owner decision 2026-07-20): teaching at least one of the enrollment's lessons
@@ -88,23 +110,25 @@ def can_view_enrollment_documentation(membership, enrollment) -> bool:
     meaningless if narrowed to one instructor's subset of lessons.
     """
 
-    if has_capability(membership, "lessons:manage"):
+    if _manages_here(membership, enrollment):
         return True
     if has_school_permission(membership, "canTeachLessons"):
         return enrollment.driving_lessons.filter(instructor=membership).exists()
-    return has_capability(membership, "action:view_lesson_documentation")
+    return has_capability(membership, "action:view_lesson_documentation") and within_branch_scope(
+        membership, enrollment
+    )
 
 
 def can_view_lesson_teaching_note(membership, lesson) -> bool:
     """Return whether a staff member may see internal teaching notes."""
 
-    if has_capability(membership, "lessons:manage"):
+    if _manages_here(membership, lesson):
         return True
     if has_school_permission(membership, "canViewTeachingNotes") and not has_school_permission(
         membership,
         "canTeachLessons",
     ):
-        return True
+        return within_branch_scope(membership, lesson)
     return _is_own_lesson(membership, lesson) and has_capability(
         membership, "action:view_teaching_notes"
     )
@@ -118,7 +142,7 @@ def can_edit_lesson_official_entry(membership, lesson) -> bool:
     permission is enabled.
     """
 
-    if has_capability(membership, "lessons:manage"):
+    if _manages_here(membership, lesson):
         return True
 
     if has_school_permission(membership, "canTeachLessons"):
@@ -127,24 +151,26 @@ def can_edit_lesson_official_entry(membership, lesson) -> bool:
             or has_school_permission(membership, "canSignLessonDocumentation")
         )
 
-    return has_capability(membership, "action:edit_lesson_documentation")
+    return has_capability(membership, "action:edit_lesson_documentation") and within_branch_scope(
+        membership, lesson
+    )
 
 
 def can_edit_lesson_teaching_note(membership, lesson) -> bool:
-    if has_capability(membership, "lessons:manage"):
+    if _manages_here(membership, lesson):
         return True
     if has_school_permission(membership, "canEditTeachingNotes") and not has_school_permission(
         membership,
         "canTeachLessons",
     ):
-        return True
+        return within_branch_scope(membership, lesson)
     return _is_own_lesson(membership, lesson) and has_capability(
         membership, "action:edit_teaching_notes"
     )
 
 
 def can_sign_lesson_official_entry(membership, lesson) -> bool:
-    if has_capability(membership, "lessons:manage"):
+    if _manages_here(membership, lesson):
         return True
     return _is_own_lesson(membership, lesson) and has_capability(
         membership, "action:sign_lesson_documentation"
@@ -152,37 +178,41 @@ def can_sign_lesson_official_entry(membership, lesson) -> bool:
 
 
 def can_correct_lesson_official_entry(membership, lesson) -> bool:
-    if has_capability(membership, "lessons:manage"):
+    if _manages_here(membership, lesson):
         return True
     if not has_capability(membership, "action:correct_lesson_documentation"):
         return False
     if has_school_permission(membership, "canTeachLessons"):
         return _is_own_lesson(membership, lesson)
-    return True
+    return within_branch_scope(membership, lesson)
 
 
 def can_export_lesson_official_entry(membership, lesson=None) -> bool:
-    if has_capability(membership, "lessons:manage"):
+    """``lesson`` is ``None`` for the bulk export, which has no single branch to
+    ask about; every document it collects is gated on its own enrollment."""
+    if has_capability(membership, "lessons:manage") and (
+        lesson is None or within_branch_scope(membership, lesson)
+    ):
         return True
     if not has_capability(membership, "action:export_lesson_documentation"):
         return False
     if lesson is not None and has_school_permission(membership, "canTeachLessons"):
         return _is_own_lesson(membership, lesson)
-    return True
+    return lesson is None or within_branch_scope(membership, lesson)
 
 
 def can_view_lesson_documentation_audit_log(membership, lesson) -> bool:
-    if has_capability(membership, "lessons:manage"):
+    if _manages_here(membership, lesson):
         return True
     if not has_capability(membership, "action:view_lesson_documentation_audit"):
         return False
     if has_school_permission(membership, "canTeachLessons"):
         return _is_own_lesson(membership, lesson)
-    return True
+    return within_branch_scope(membership, lesson)
 
 
 def can_lock_lesson_official_entry(membership, lesson) -> bool:
-    if has_capability(membership, "lessons:manage"):
+    if _manages_here(membership, lesson):
         return True
     return _is_own_lesson(membership, lesson) and has_school_permission(
         membership, "canSignLessonDocumentation"

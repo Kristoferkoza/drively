@@ -135,6 +135,11 @@ Po lekcji szkola dokumentuje jej przebieg:
 Kazda lekcja ma czytelny status: do potwierdzenia (propozycja), zaplanowana,
 zakonczona, odwolana, nieobecnosc albo wygasla.
 
+Dokumentację jazdy otwiera zarządzanie zajęciami w zasięgu danych tej osoby:
+całej szkoły albo jej oddziałów. Jazda z innego oddziału jest niedostępna także
+wtedy, gdy ktoś zna jej identyfikator, tak samo jak nie ma jej na liście jazd.
+Instruktor niezależnie od zasięgu dokumentuje jazdy, które sam prowadził.
+
 ## Retencja dokumentacji szkoleniowej
 
 Dokumentacja jest przechowywana, bo wymaga tego prawo, a nie dlatego, ze ktos

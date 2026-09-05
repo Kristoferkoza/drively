@@ -126,10 +126,7 @@ class InstructorAvailabilityDateExceptionListView(APIView):
             request.user,
             school_uuid,
         )
-        instructor = get_instructor_availability_profile(
-            membership.school,
-            instructor_uuid,
-        )
+        instructor = get_instructor_availability_profile(membership, instructor_uuid)
         create_availability_date_exception(
             membership.school,
             instructor,
@@ -147,10 +144,7 @@ class InstructorAvailabilityDateExceptionDetailView(APIView):
             request.user,
             school_uuid,
         )
-        instructor = get_instructor_availability_profile(
-            membership.school,
-            instructor_uuid,
-        )
+        instructor = get_instructor_availability_profile(membership, instructor_uuid)
         delete_availability_date_exception(
             membership.school,
             instructor,
@@ -274,10 +268,7 @@ class InstructorAvailabilityDetailView(APIView):
 
     def get(self, request, school_uuid, instructor_uuid):
         membership = get_school_availability_membership(request.user, school_uuid)
-        instructor = get_instructor_availability_profile(
-            membership.school,
-            instructor_uuid,
-        )
+        instructor = get_instructor_availability_profile(membership, instructor_uuid)
         serializer = InstructorAvailabilityProfileSerializer(
             build_instructor_availability_profile(instructor)
         )
@@ -289,10 +280,7 @@ class InstructorAvailabilityDetailView(APIView):
             request.user,
             school_uuid,
         )
-        instructor = get_instructor_availability_profile(
-            membership.school,
-            instructor_uuid,
-        )
+        instructor = get_instructor_availability_profile(membership, instructor_uuid)
         serializer = AvailabilityWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         replace_availability_slots(
@@ -314,10 +302,7 @@ class InstructorAvailabilityPreviewView(APIView):
             request.user,
             school_uuid,
         )
-        instructor = get_instructor_availability_profile(
-            membership.school,
-            instructor_uuid,
-        )
+        instructor = get_instructor_availability_profile(membership, instructor_uuid)
         serializer = AvailabilityWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return Response(

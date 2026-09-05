@@ -160,6 +160,7 @@ def test_a_finance_viewer_scoped_to_its_own_rows_reads_no_payments():
 
 def test_nobody_grants_a_scope_wider_than_their_own():
     school = create_school("OSK Odmowy Eskalacja")
+    branch = Branch.objects.create(school=school, name="Mokotów")
     admin = _member(
         school,
         {
@@ -169,8 +170,16 @@ def test_nobody_grants_a_scope_wider_than_their_own():
             "canManageStaffPermissions": True,
         },
         scope=SchoolStaffDataScope.BRANCHES,
+        branches=[branch],
     )
-    target = _member(school, INSTRUCTOR_WORK_PERMISSIONS)
+    # Posted to the admin's branch: the card reaches only whom the roster lists,
+    # so the escalation refusal is asked about somebody the admin can see.
+    target = _member(
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        scope=SchoolStaffDataScope.BRANCHES,
+        branches=[branch],
+    )
 
     response = authenticated_client(admin.user).patch(
         f"/api/v1/schools/memberships/{school.uuid}/staff/{target.user.uuid}/permissions/",
@@ -180,7 +189,7 @@ def test_nobody_grants_a_scope_wider_than_their_own():
 
     assert response.status_code == 403
     target.refresh_from_db()
-    assert target.data_scope == SchoolStaffDataScope.OWN
+    assert target.data_scope == SchoolStaffDataScope.BRANCHES
 
 
 def test_nobody_assigns_a_branch_they_cannot_reach():
@@ -198,7 +207,12 @@ def test_nobody_assigns_a_branch_they_cannot_reach():
         scope=SchoolStaffDataScope.BRANCHES,
         branches=[mine],
     )
-    target = _member(school, INSTRUCTOR_WORK_PERMISSIONS)
+    target = _member(
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        scope=SchoolStaffDataScope.BRANCHES,
+        branches=[mine],
+    )
 
     response = authenticated_client(admin.user).patch(
         f"/api/v1/schools/memberships/{school.uuid}/staff/{target.user.uuid}/permissions/",

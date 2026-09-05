@@ -74,6 +74,18 @@ buckets**: `BRANCHES` reaches its branches' rows *or* the member's own, so an
 instructor assigned to one branch keeps the lesson they teach in another. The
 object-scope engine ORs the terms together for exactly this reason.
 
+### Lists and direct lookups narrow with the same engine
+
+A route that takes a uuid resolves its row through the engine of the list the
+uuid came from: `apply_staff_scope` for a staff card action, the hourly rate and
+an instructor's hours, `instructor_within_branch_scope` for a calendar or a
+free-slot query, `within_branch_scope` for a lesson's documentation. A row
+outside the reach is not found, never merely refused, because a uuid must not
+confirm that a colleague's record exists. The audit of 2026-09-05 found four
+staff-card routes, the instructor availability routes, the hourly rate and the
+documentation gates behind `lessons:manage` resolving by school alone, which
+made a uuid sufficient to reach across branches.
+
 ### Why the inferred roles are gone
 
 `resolve_role_attributes` used to compute `is_owner`/`is_manager`/`is_office`/

@@ -1,3 +1,4 @@
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -13,7 +14,9 @@ from ..models import (
     SchoolVehicleStatus,
 )
 from ..permissions import has_school_permission
-from ..selectors.availability import get_instructor_availability_profile
+from ..selectors.availability import get_school_instructor_or_404
+from ..selectors.object_scope import instructor_within_branch_scope
+from ..selectors.students import apply_student_scope
 from ..serializers.availability import (
     InstructorLessonSlotQuerySerializer,
     InstructorLessonSlotResponseSerializer,
@@ -31,23 +34,30 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        instructor = get_instructor_availability_profile(
-            membership.school,
-            data["instructorUuid"],
-        )
+        instructor = get_school_instructor_or_404(membership.school, data["instructorUuid"])
         if not has_school_permission(instructor, "canTeachLessons"):
             raise ValidationError({"instructorUuid": "Wybrany pracownik nie prowadzi lekcji."})
         if not has_school_permission(membership, "canManageLessons") and instructor != membership:
             raise PermissionDenied("Możesz przeglądać tylko własne wolne terminy lekcji.")
+        # Managing lessons opens other instructors' weeks; the stored scope says
+        # which ones. A branch office reaches its branch, not the whole school.
+        if not instructor_within_branch_scope(membership, instructor):
+            raise Http404
 
         student_source = None
         student_user = None
         if data.get("enrollmentUuid"):
+            # The learner's other lessons shape the answer, so naming one is
+            # reading their timetable: only a learner this membership may see.
             student_source = get_object_or_404(
-                CourseEnrollment.objects.select_related("user"),
-                school=membership.school,
+                apply_student_scope(
+                    CourseEnrollment.objects.select_related("user").filter(
+                        school=membership.school,
+                        status=CourseEnrollmentStatus.ACTIVE,
+                    ),
+                    membership,
+                ),
                 uuid=data["enrollmentUuid"],
-                status=CourseEnrollmentStatus.ACTIVE,
             )
             student_user = student_source.user
         elif data.get("drivingHourBalanceUuid"):

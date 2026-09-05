@@ -117,6 +117,21 @@ def test_an_admin_without_the_permissions_capability_is_refused():
     assert response.status_code == 403
 
 
+def test_a_staff_uuid_from_another_school_is_not_reachable():
+    """Same school in the URL, somebody else's member in the path: the request
+    that reaches the target filter, which the test below never does."""
+    client, school, _, _ = _setup()
+    outsider = create_membership(
+        create_user("audit-cross-school@example.com"),
+        create_school("OSK Obca Historia"),
+        INSTRUCTOR_WORK_PERMISSIONS,
+    )
+
+    response = client.get(_url(school, outsider))
+
+    assert response.status_code == 404
+
+
 def test_a_membership_from_another_school_is_not_reachable():
     client, _, _, _ = _setup()
     other_school = create_school("OSK Obca")

@@ -126,7 +126,9 @@ instruktor w wybranym okresie i ile mu za to przysluguje. Liczone sa wylacznie
 jazdy **zrealizowane** - zaplanowane i odwolane nie sa praca.
 
 Stawke godzinowa ustala sie **per instruktor**, bo tak umawiaja sie szkoly.
-Ustala ja osoba z dostepem do zarzadzania finansami.
+Ustala ja osoba z dostepem do zarzadzania finansami, w tym samym zasięgu, w
+jakim widzi wiersze rozliczenia: księgowość oddziału uzgadnia stawki
+instruktorów swojego oddziału, nie całej firmy.
 
 Gdy stawki nie uzgodniono, rozliczenie pokazuje godziny i mowi wprost **"brak
 ustalonej stawki"**. Zero w tym miejscu znaczyloby "nic nie jestesmy winni", co

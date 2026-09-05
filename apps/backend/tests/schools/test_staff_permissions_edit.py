@@ -244,6 +244,29 @@ def test_a_membership_from_another_school_is_not_reachable():
     assert outsider.permissions == INSTRUCTOR_WORK_PERMISSIONS
 
 
+def test_a_staff_uuid_from_another_school_is_not_reachable():
+    """The caller stays in their own school and names somebody else's member.
+
+    The test above puts the other school in the URL, so the shared membership
+    lookup answers before the target filter is ever consulted, and that test
+    still passes with the filter deleted. This is the request that reaches it.
+    """
+    client, school, _, _ = _setup()
+    outsider = create_membership(
+        create_user("permissions-cross-school@example.com"),
+        create_school("OSK Obca Uprawnienia"),
+        INSTRUCTOR_WORK_PERMISSIONS,
+    )
+
+    response = client.patch(
+        _url(school, outsider), {"permissions": OFFICE_WORK_PERMISSIONS}, format="json"
+    )
+
+    assert response.status_code == 404
+    outsider.refresh_from_db()
+    assert outsider.permissions == INSTRUCTOR_WORK_PERMISSIONS
+
+
 def test_a_named_preset_resolves_to_the_full_map_server_side():
     """L26-MOB-S03: a screen too small for a 35-checkbox grid sends the role name.
 

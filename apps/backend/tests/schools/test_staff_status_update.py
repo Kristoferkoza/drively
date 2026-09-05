@@ -145,6 +145,23 @@ def test_a_membership_from_another_school_is_not_reachable():
     assert outsider.status == SchoolStaffMembershipStatus.ACTIVE
 
 
+def test_a_staff_uuid_from_another_school_is_not_reachable():
+    """Same school in the URL, somebody else's member in the path: the request
+    that reaches the target filter, which the test above never does."""
+    client, school, _, _ = _setup()
+    outsider = create_membership(
+        create_user("status-cross-school@example.com"),
+        create_school("OSK Obca Status"),
+        INSTRUCTOR_WORK_PERMISSIONS,
+    )
+
+    response = client.patch(_url(school, outsider), {"status": "revoked"}, format="json")
+
+    assert response.status_code == 404
+    outsider.refresh_from_db()
+    assert outsider.status == SchoolStaffMembershipStatus.ACTIVE
+
+
 def test_an_unrecognised_status_is_rejected():
     client, school, _, target = _setup()
 

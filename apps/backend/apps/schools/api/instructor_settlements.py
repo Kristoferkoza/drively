@@ -61,7 +61,7 @@ class SchoolInstructorSettlementsView(APIView):
         serializer.is_valid(raise_exception=True)
         set_instructor_hourly_rate(
             serializer.validated_data["instructorUuid"],
-            school=membership.school,
+            membership=membership,
             hourly_rate=serializer.validated_data.get("hourlyRate"),
         )
 

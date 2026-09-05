@@ -29,6 +29,7 @@ from ..capabilities import has_capability
 from ..models import DrivingLesson, DrivingLessonStatus, SchoolStaffMembership
 from ..presenters.users import get_user_display_name
 from ..selectors.object_scope import visible_to
+from ..selectors.staff import apply_staff_scope
 
 SECONDS_PER_HOUR = Decimal(3600)
 
@@ -103,15 +104,22 @@ def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
     }
 
 
-def set_instructor_hourly_rate(instructor_uuid, *, school, hourly_rate):
+def set_instructor_hourly_rate(instructor_uuid, *, membership, hourly_rate):
     """Agree (or clear) the hourly rate for one instructor.
 
     Identified by the user's uuid, the way every other instructor reference in
-    the panel works, a membership has no public id of its own.
+    the panel works, a membership has no public id of its own. Reached through
+    the roster's own scope: a branch bookkeeper agrees the rates of the branch's
+    instructors, not of the whole company's.
     """
-    instructor = SchoolStaffMembership.objects.filter(
-        user__uuid=instructor_uuid, school=school
-    ).first()
+    instructor = (
+        apply_staff_scope(
+            SchoolStaffMembership.objects.filter(school=membership.school),
+            membership,
+        )
+        .filter(user__uuid=instructor_uuid)
+        .first()
+    )
     if instructor is None:
         # A uuid from another school, or a member removed since the form was
         # opened. Both are ordinary answers, not a server fault.

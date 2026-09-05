@@ -20,6 +20,14 @@ zostaja bez zmian. System o tym uprzedza, zamiast blokowac zapis: ostrzezenie
 "Szkola zwykle zamknieta tego dnia" pojawia sie zarowno przy planowaniu jazdy w
 takim terminie, jak i przy dodawaniu samego dodatkowego terminu.
 
+Grafik instruktora widzi i zmienia tylko ktoś, kogo zakres danych po niego
+sięga: sam instruktor, biuro jego oddziału albo osoba z zasięgiem całej szkoły.
+Cudzy grafik jest nieznany (404), tak samo jak cudza karta w zespole, także
+wtedy, gdy ktoś zna identyfikator instruktora. Ta sama granica dotyczy listy
+wolnych terminów: kto zarządza zajęciami, przegląda terminy instruktorów
+swojego zasięgu, a kursanta w zapytaniu może wskazać tylko spośród tych,
+których widzi na liście kursantów.
+
 ## Urlopy, zamkniecia i dodatkowe terminy
 
 Poza stalym grafikiem mozna ustawiac jednorazowe wyjatki dla konkretnych dat:

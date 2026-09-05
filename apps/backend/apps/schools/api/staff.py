@@ -72,6 +72,28 @@ from .memberships import (
 _STAFF_SCOPE_SORT_RANK = {"school": 0, "branches": 1, "own": 2}
 
 
+def _get_staff_target(membership, staff_uuid, *, for_update=False):
+    """The membership a staff-card action is about, inside the caller's reach.
+
+    Narrowed by ``apply_staff_scope`` exactly like the roster and the card: a
+    branch admin lists the people posted to their branch, so anyone else's uuid
+    appears on no screen of theirs and is not found here either. Until this
+    existed the four routes below resolved the target by ``school`` alone, and
+    a uuid was enough to edit, suspend and audit staff of another branch.
+
+    The reach is a subquery because ``apply_staff_scope`` joins the branch table
+    and de-duplicates, and PostgreSQL refuses ``FOR UPDATE`` on ``DISTINCT``.
+    """
+    reachable = apply_staff_scope(
+        SchoolStaffMembership.objects.filter(school=membership.school),
+        membership,
+    ).values("pk")
+    queryset = SchoolStaffMembership.objects.filter(pk__in=reachable).select_related("user")
+    if for_update:
+        queryset = queryset.select_for_update(of=("self",))
+    return get_object_or_404(queryset, user__uuid=staff_uuid)
+
+
 def _staff_scope_sort_key(membership):
     return (
         _STAFF_SCOPE_SORT_RANK.get(membership.data_scope, len(_STAFF_SCOPE_SORT_RANK)),
@@ -254,11 +276,7 @@ class SchoolStaffPermissionsView(APIView):
         granted_scope = payload.validated_data.get("data_scope")
         granted_branch_uuids = payload.validated_data.get("branch_uuids")
 
-        target = get_object_or_404(
-            SchoolStaffMembership.objects.select_for_update().select_related("user"),
-            school=membership.school,
-            user__uuid=staff_uuid,
-        )
+        target = _get_staff_target(membership, staff_uuid, for_update=True)
         # Editing your own set is how an admin locks themselves out of their own
         # school with one click, and there is no second admin guaranteed to undo
         # it. Changing your own access is a different job than administering
@@ -351,11 +369,7 @@ class SchoolStaffCertificatesView(APIView):
         payload = SchoolStaffCertificatesUpdateSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
 
-        target = get_object_or_404(
-            SchoolStaffMembership.objects.select_for_update(),
-            school=membership.school,
-            user__uuid=staff_uuid,
-        )
+        target = _get_staff_target(membership, staff_uuid, for_update=True)
 
         update_fields = []
         for api_field, model_field in _CERTIFICATE_FIELD_MAP.items():
@@ -404,11 +418,7 @@ class SchoolStaffStatusView(APIView):
         payload.is_valid(raise_exception=True)
         to_status = payload.validated_data["status"]
 
-        target = get_object_or_404(
-            SchoolStaffMembership.objects.select_for_update().select_related("user"),
-            school=membership.school,
-            user__uuid=staff_uuid,
-        )
+        target = _get_staff_target(membership, staff_uuid, for_update=True)
         if target.pk == membership.pk:
             raise PermissionDenied("Nie możesz zmienić statusu własnego członkostwa.")
 
@@ -439,10 +449,7 @@ class SchoolStaffMembershipAuditView(APIView):
 
     def get(self, request, school_uuid, staff_uuid):
         membership = get_staff_permissions_management_membership(request.user, school_uuid)
-        target = get_object_or_404(
-            SchoolStaffMembership.objects.filter(school=membership.school),
-            user__uuid=staff_uuid,
-        )
+        target = _get_staff_target(membership, staff_uuid)
         entries = get_membership_audit_entries(target)
         total_count = entries.count()
         offset = get_offset_query_param(request)
