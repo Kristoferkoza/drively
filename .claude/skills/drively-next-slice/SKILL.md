@@ -17,8 +17,10 @@ Read this before anything else, because getting it backwards costs a whole
 session. A finished slice ends **the turn**. The loop keeps turning, and it is
 supposed to: an unattended session is many turns, not one.
 
-**End the loop only on a condition in §1 or on exit code 1 or 3 in §2.** Those
-are the complete list. A successful turn is not on it. Neither is "the slice is
+**End the loop only on a condition in §1, on exit code 1 or 3 in §2, or on the
+third parked row in §5.** Those are the complete list. A successful turn is not
+on it, and neither is a single parked row: parking hands the turn back exactly
+as finishing does. Neither is "the slice is
 done", "there is a natural stopping point", or "the instruction said to finish
 and stop", that instruction is about the turn.
 
@@ -120,16 +122,48 @@ Merging is authorized for this mode and only this mode: the row came from
 reports zero errors. Anything else stops at an open PR. See **Git and release
 safety** in the root `CLAUDE.md`.
 
-## 5. End the turn
+## 5. Park a row that turns out to need the owner
+
+A row marked `tak` sometimes turns out, once the code is open, to rest on a
+decision only the owner can make. Until 2026-09-05 that ended the loop, and an
+overnight run could die on its first turn over a question worth one sentence.
+The owner's ruling of that date: **park the row and take the next one.**
+
+Parking is a named operation with exactly these steps, and nothing beyond them:
+
+1. Abandon the branch cleanly. Nothing half-finished is pushed, no PR is opened,
+   `main` is checked out and clean before you go on. A parked row leaves no code.
+2. Write the question into the row's outcome column, in the form the owner can
+   answer without opening the file you were in: what you found, which two or
+   three ways forward exist, and what each costs.
+3. Set that row's `Bez człowieka` to `nie`. **This is the only edit to that
+   column any turn may make**, and only here, and only downward.
+4. Leave the row where it is. Parking is not reordering.
+5. Select again from step 2 and keep going.
+
+**Three parked rows end the session.** Past that the queue is telling you the
+list is out of date, not that the rows are hard, and a fourth guess helps
+nobody. Report the three questions together, which is worth more to the owner
+than three separate stops.
+
+Park only what genuinely needs the owner: personal data, the law, money, or a
+product choice with no defensible default. A choice between two shades of the
+same behaviour is yours to make and to write down in the pull request, not a
+reason to park.
+
+## 6. End the turn
 
 Finish the slice you started. A turn is never abandoned midway to save time; the
-loop is stopped between turns, never inside one.
+loop is stopped between turns, never inside one. Parking under §5 is not an
+abandoned slice, it is a turn that ends with a question instead of a pull
+request, and it leaves the tree just as clean.
 
 Leave nothing behind: `main` checked out and clean, the working branch gone both
 locally and on the origin, no open PR of your own.
 
 Report, in at most five lines: the ID, what shipped, the PR number, whether the
-row was deleted or left open, and any warning from step 2. Do not select the next
+row was deleted or left open, and any warning from step 2. A parked row reports
+the ID, the question and how many parks the session has now used. Do not select the next
 row, do not summarize the session so far, and do not carry findings forward,
 write them into the list or into a PR, or let them go.
 
@@ -143,9 +177,11 @@ extra.
   finished row means striking its ID from every `Zależy od` that named it. A
   discovered defect elsewhere is a new row appended with `⬜`, not a repair done
   in passing.
-- Never change `Bez człowieka`, clear a `⛔`, move a row up the file, or edit
-  `Zależy od` to make a row selectable.
+- Never clear a `⛔`, move a row up the file, or edit `Zależy od` to make a row
+  selectable. `Bez człowieka` may be changed in one case only, parking under §5,
+  and only from `tak` towards `nie`. Widening it is how a turn hands itself work
+  the owner withheld.
 - Never install a dependency, seed, or migrate a database that was not already
   running. Those need a human and this mode has none.
-- A row that cannot be finished without a decision is a stop, not a guess: leave
-  it `⬜`, write the question into its evidence column, and end the session.
+- A row that cannot be finished without a decision is never a guess. Park it
+  under §5 and move on; the third park ends the session.
