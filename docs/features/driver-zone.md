@@ -193,6 +193,31 @@ Praktyczne szkolenie w zakresie zagrożeń w ruchu drogowym po przekroczeniu
 Opłata wynosi 500 zł i jest kwotą sztywną z § 4 rozporządzenia Dz.U. 2026
 poz. 1118, nie górnym limitem.
 
+## Szkolenie po 12 punktach i mapa ośrodków
+
+Osobna strona publiczna `/strefa-kierowcy/po-zdaniu/szkolenie-po-12-punktach`
+odpowiada na pytanie, kto musi odbyć to szkolenie, w jakim terminie, za ile
+i gdzie. Jest publiczna, w odróżnieniu od kalkulatora obok, bo nie ma w niej
+niczego osobistego, a szuka jej ktoś, kto właśnie dostał wezwanie ze starostwa.
+
+Danych o ośrodkach nie da się wziąć z jednego miejsca. Rejestr prowadzi wojewoda
+(art. 114 ustawy o kierujących pojazdami), więc źródłem jest szesnaście osobnych
+rejestrów w formatach od pliku PDF po tabelę wprost na stronie. **Pięciu
+wojewodów swojego rejestru nie publikuje**: łódzki, podkarpacki, podlaski,
+warmińsko-mazurski i zachodniopomorski. Strona mówi o tym wprost i nie
+przedstawia tego jako braku ośrodków, bo to dwie różne rzeczy. Ocena skutków
+regulacji do rozporządzenia Dz.U. 2026 poz. 1118 twierdziła, że dwa z tych
+województw nie mają ani jednego ośrodka, i najprawdopodobniej pomyliła brak
+publikacji z pustką.
+
+Zbiór danych leży w `lib/odtjCenters.ts` przy trasie. Nie zawiera adresów
+ośrodków, tylko nazwę, miejscowość i numer wpisu, a przy każdym województwie
+odnośnik do rejestru i deklarowaną przez urząd datę stanu. Datę podaje tylko
+część urzędów, więc pole jest nullowalne i strona nie podstawia w to miejsce
+daty modyfikacji pliku, która nie mówi, kiedy ktokolwiek zweryfikował treść.
+Mapa reużywa prymitywu `components/ui/map.tsx` i jest ilustracją: wszystko, co
+pokazuje znacznik, stoi też w liście pod nią.
+
 ## Przypomnienia
 
 Jako swiezy kierowca mozesz ustawic przypomnienia o terminach: OC, przeglad

@@ -53,6 +53,10 @@ describe('robots', () => {
             '/strefa-kierowcy/egzamin',
             '/strefa-kierowcy/formalnosci',
             '/strefa-kierowcy/po-zdaniu',
+            // Public even though its siblings under the same segment are not:
+            // the probation calculator and the reminders are personal, this
+            // page is a directory of public register entries.
+            '/strefa-kierowcy/po-zdaniu/szkolenie-po-12-punktach',
         ]) {
             assert.equal(isDisallowed(rules, path), false, path);
         }

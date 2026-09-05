@@ -80,16 +80,33 @@ const DriverZoneAfterPassingPage = async () => {
                         albo cofnięcie uprawnień. Sprawdź, które daty dotyczą
                         Ciebie.
                     </p>
-                    <Button
-                        asChild
-                        size="sm"
-                        icon={ArrowRight}
-                        iconPosition="end"
-                    >
-                        <Link href={driverZoneRoutes.probationPeriod.format()}>
-                            Sprawdź swój okres próbny
-                        </Link>
-                    </Button>
+                    <div className="flex flex-wrap gap-3">
+                        <Button
+                            asChild
+                            size="sm"
+                            icon={ArrowRight}
+                            iconPosition="end"
+                        >
+                            <Link
+                                href={driverZoneRoutes.probationPeriod.format()}
+                            >
+                                Sprawdź swój okres próbny
+                            </Link>
+                        </Button>
+                        <Button
+                            asChild
+                            size="sm"
+                            variant="outline"
+                            icon={ArrowRight}
+                            iconPosition="end"
+                        >
+                            <Link
+                                href={driverZoneRoutes.hazardTraining.format()}
+                            >
+                                Szkolenie po 12 punktach
+                            </Link>
+                        </Button>
+                    </div>
                 </CardContent>
             </Card>
 

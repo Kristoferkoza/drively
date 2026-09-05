@@ -45,6 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             driverZoneRoutes.formalities,
             driverZoneRoutes.exam,
             driverZoneRoutes.afterPassing,
+            driverZoneRoutes.hazardTraining,
             driverZoneRoutes.legalUpdates,
             driverZoneRoutes.educationalMaterials,
         ].map((route) => ({

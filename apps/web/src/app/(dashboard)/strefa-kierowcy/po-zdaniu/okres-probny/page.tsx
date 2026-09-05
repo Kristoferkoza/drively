@@ -112,6 +112,16 @@ const ProbationPeriodPage = () => {
                     icon={ArrowRight}
                     iconPosition="end"
                 >
+                    <Link href={driverZoneRoutes.hazardTraining.format()}>
+                        Szkolenie po 12 punktach
+                    </Link>
+                </Button>
+                <Button
+                    asChild
+                    variant="outline"
+                    icon={ArrowRight}
+                    iconPosition="end"
+                >
                     <Link href={driverZoneRoutes.afterPassing.format()}>
                         Materiały po zdaniu
                     </Link>
