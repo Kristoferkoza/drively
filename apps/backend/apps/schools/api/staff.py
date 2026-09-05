@@ -59,6 +59,7 @@ from ..serializers.staff.workload import SchoolStaffWorkloadResponseSerializer
 from ..services.membership import (
     reject_data_scope_escalation,
     reject_permission_escalation,
+    reject_scope_contradiction,
     set_membership_permissions,
     transition_membership_status,
 )
@@ -283,6 +284,15 @@ class SchoolStaffPermissionsView(APIView):
         # someone else's.
         if target.pk == membership.pk:
             raise PermissionDenied("Nie możesz zmienić własnych uprawnień.")
+
+        # Both halves are one decision, so the pair the card would leave behind
+        # is judged before either half is written: a scope narrowed to own rows
+        # next to a key that reaches the whole school is refused, whichever of
+        # the two this request carries (QA-26).
+        reject_scope_contradiction(
+            granted if granted is not None else target.permissions,
+            granted_scope if granted_scope is not None else target.data_scope,
+        )
 
         if granted is not None:
             reject_permission_escalation(membership, granted)

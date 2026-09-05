@@ -22,7 +22,12 @@ from ..models.choices import (
     SchoolStaffMembershipStatus,
 )
 from ..models.staff import SchoolStaffMembership, SchoolStaffMembershipAudit
-from ..permissions import WORK_PERMISSION_LABELS
+from ..permissions import (
+    OFFICE_DOCUMENTATION_KEYS,
+    SCHOOL_REACH_KEYS,
+    WORK_PERMISSION_LABELS,
+    normalize_work_permissions,
+)
 from ..selectors.staff import has_full_staff_access
 
 # `revoked` is a terminal state: it has no outgoing transitions, including
@@ -190,6 +195,68 @@ def reject_data_scope_escalation(actor_membership, granted_scope, granted_branch
         raise PermissionDenied(
             "Nie możesz przypisać oddziałów, do których sam nie masz dostępu.",
         )
+
+
+def scope_contradictions(permissions, data_scope) -> list[str]:
+    """Keys that reach the whole school while ``data_scope`` says own rows only.
+
+    Empty for every scope but ``OWN``: a branch or school-wide member holding a
+    whole-school key is the ordinary office configuration. The office
+    documentation keys count only for somebody who teaches nothing, because
+    ``canTeachLessons`` is what narrows them to the member's own lessons.
+    """
+    if data_scope != SchoolStaffDataScope.OWN:
+        return []
+    resolved = normalize_work_permissions(permissions)
+    keys = [key for key in SCHOOL_REACH_KEYS if resolved[key]]
+    if not resolved["canTeachLessons"]:
+        keys.extend(key for key in OFFICE_DOCUMENTATION_KEYS if resolved[key])
+    return keys
+
+
+def reject_scope_contradiction(permissions, data_scope):
+    """Refuse a membership whose reach and permissions contradict each other.
+
+    The lists narrow to the member's own rows while the gate behind the key
+    hands over the whole school's, so the pair is a misconfiguration rather
+    than a state to serve (QA-26). Named key by key, the way the escalation
+    refusal is, so the person at the access card knows which control to move.
+    """
+    keys = scope_contradictions(permissions, data_scope)
+    if not keys:
+        return
+    names = ", ".join(WORK_PERMISSION_LABELS[key] for key in keys)
+    raise ValidationError(
+        {
+            "detail": (
+                "Zakres „tylko własne” nie łączy się z uprawnieniami o zasięgu "
+                f"całej szkoły: {names}. Nadaj zakres oddziałów albo całej szkoły, "
+                "albo odbierz te uprawnienia."
+            )
+        }
+    )
+
+
+def resolve_approval_reach(actor_membership, granted):
+    """The reach an approval writes next to the preset it grants.
+
+    A preset made of own-row keys (the instructor's) lands with ``OWN``, the
+    narrowest reach there is. A preset carrying a whole-school key cannot: paired
+    with ``OWN`` it is the contradiction refused above, so it lands with the
+    approver's own reach, the school for a school-wide approver and the
+    approver's branches for a branch one. Never more than the approver holds,
+    which is the same rule ``reject_data_scope_escalation`` applies to the card.
+    Returns ``(scope, branch_ids)``.
+    """
+    if not scope_contradictions(granted, SchoolStaffDataScope.OWN):
+        return SchoolStaffDataScope.OWN, []
+    actor_scope = getattr(actor_membership, "data_scope", SchoolStaffDataScope.OWN)
+    # An approver scoped to their own rows has no reach to hand out, and the
+    # preset needs one: the refusal names the keys, as it would on the card.
+    reject_scope_contradiction(granted, actor_scope)
+    if actor_scope == SchoolStaffDataScope.BRANCHES:
+        return actor_scope, list(actor_membership.branches.values_list("id", flat=True))
+    return actor_scope, []
 
 
 def reject_last_full_access_removal(membership, new_permissions):

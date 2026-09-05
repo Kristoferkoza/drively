@@ -29,6 +29,7 @@ from ..services.join_request_notifications import (
 )
 from ..services.membership import (
     reject_permission_escalation,
+    resolve_approval_reach,
     set_membership_permissions,
     transition_membership_status,
 )
@@ -112,6 +113,7 @@ class SchoolStaffJoinRequestApproveView(APIView):
         preset = payload.validated_data["preset"]
         granted = WORK_PERMISSION_PRESETS[preset]
         reject_permission_escalation(membership, granted)
+        scope, branch_ids = resolve_approval_reach(membership, granted)
 
         join_request = get_object_or_404(
             SchoolStaffJoinRequest.objects.select_for_update().select_related(
@@ -132,12 +134,18 @@ class SchoolStaffJoinRequestApproveView(APIView):
             defaults={
                 "permissions": EMPTY_WORK_PERMISSIONS,
                 "status": SchoolStaffMembershipStatus.PENDING,
-                # Narrowest reach on arrival. Somebody joining with a school
-                # code has been let in, not yet scoped; widening them is a
-                # separate, deliberate edit on the access card.
                 "data_scope": SchoolStaffDataScope.OWN,
             },
         )
+        # The reach follows the preset, never a default: an instructor lands
+        # with their own rows, a front-desk or owner preset with the approver's
+        # reach, because those keys read the whole school and ``OWN`` next to
+        # them is the contradiction the card refuses (QA-26). Widening or
+        # narrowing later stays a deliberate edit on the access card.
+        if staff_membership.data_scope != scope:
+            staff_membership.data_scope = scope
+            staff_membership.save(update_fields=["data_scope", "updated_at"])
+        staff_membership.branches.set(branch_ids)
         set_membership_permissions(
             staff_membership,
             granted,

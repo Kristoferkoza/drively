@@ -254,6 +254,49 @@ SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS = (
 )
 
 
+# Keys whose gate answers by school, never by the stored reach. Not a gate
+# group (the frozen snapshot in test_permission_groups.py reads every
+# ``*_PERMISSION_KEYS`` name), a rule about the pair a key forms with the
+# stored scope. Each one names
+# the place that makes it so; a key belongs here when at least one route it
+# opens resolves its rows without consulting ``data_scope``:
+#
+# - ``canManageLessons``: every helper in ``services/lesson_documentation/
+#   access.py`` answers ``True`` on ``lessons:manage`` before object scope, and
+#   the free-slot list opens every instructor's week.
+# - ``canManageStudents``: the training register (``api/training_register.py``),
+#   the authority reports (``services/authority_report.py``), the attendance
+#   candidates of a theory class and the inquiry queue read the whole school.
+# - ``canManageStaff``: the join-request queue is the school's, not anyone's.
+# - ``canManageStaffPermissions``: the access card reaches whom the roster lists,
+#   and a roster scoped to own rows lists one person, whose own card the editor
+#   refuses.
+# - ``canManageSchoolOperations``: the weekly report describes the whole school.
+#
+# Paired with the ``OWN`` scope such a key contradicts itself: the lists show one
+# person's rows while the gate hands over everyone's. The pair is refused where
+# a membership is written (``services/membership.py::reject_scope_contradiction``)
+# rather than narrowed in the selectors, which would silence notifications a
+# school-wide member rightly receives (owner's decision, 2026-09-04, QA-26).
+SCHOOL_REACH_KEYS = (
+    "canManageLessons",
+    "canManageStudents",
+    "canManageStaff",
+    "canManageStaffPermissions",
+    "canManageSchoolOperations",
+)
+
+# The office half of the documentation gates. ``access.py`` reads each of these
+# as "any lesson in reach" unless ``canTeachLessons`` narrows it to the member's
+# own lessons, so with ``OWN`` they contradict the scope exactly when the member
+# teaches nothing.
+OFFICE_DOCUMENTATION_KEYS = (
+    "canViewLessonDocumentation",
+    "canEditLessonDocumentation",
+    "canViewTeachingNotes",
+    "canEditTeachingNotes",
+)
+
 # Keys that come in pairs: viewing and managing the same area. Every manage key
 # here is a member of its own view gate group, so "manage without view" is not a
 # configuration but a mistake, and the panel renders each pair as one control

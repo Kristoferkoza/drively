@@ -258,7 +258,9 @@ def test_managing_a_key_implies_viewing_it_however_the_request_arrives():
     """
     school = create_school("OSK Odmowy Para")
     owner = _member(school, OWNER_WORK_PERMISSIONS, scope=SchoolStaffDataScope.SCHOOL)
-    target = _member(school, INSTRUCTOR_WORK_PERMISSIONS)
+    # Managing students reads the whole school, so the target holds the reach
+    # that key needs; otherwise the card refuses the pair before normalising it.
+    target = _member(school, INSTRUCTOR_WORK_PERMISSIONS, scope=SchoolStaffDataScope.SCHOOL)
 
     response = authenticated_client(owner.user).patch(
         f"/api/v1/schools/memberships/{school.uuid}/staff/{target.user.uuid}/permissions/",

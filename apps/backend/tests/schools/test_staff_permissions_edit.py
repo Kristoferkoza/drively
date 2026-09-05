@@ -13,6 +13,7 @@ from apps.schools.models import (
     SchoolStaffMembershipAuditAction,
     SchoolStaffMembershipStatus,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -35,7 +36,15 @@ def _setup(admin_permissions=MANAGER_WORK_PERMISSIONS):
     admin = create_user("permissions-admin@example.com")
     colleague = create_user("permissions-colleague@example.com")
     admin_membership = create_membership(admin, school, admin_permissions)
-    target = create_membership(colleague, school, INSTRUCTOR_WORK_PERMISSIONS)
+    # School-wide on purpose: these tests grant office and owner keys, which the
+    # card refuses next to the "own rows" scope the helper would derive for an
+    # instructor (QA-26). Reach is not the subject here, the map is.
+    target = create_membership(
+        colleague,
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
 
     client = authenticated_client(admin)
     return client, school, admin_membership, target

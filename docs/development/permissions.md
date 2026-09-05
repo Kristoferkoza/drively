@@ -74,6 +74,23 @@ buckets**: `BRANCHES` reaches its branches' rows *or* the member's own, so an
 instructor assigned to one branch keeps the lesson they teach in another. The
 object-scope engine ORs the terms together for exactly this reason.
 
+### A contradictory pair is refused on write (QA-26)
+
+`OWN` next to a key whose gate reaches the whole school is not a configuration,
+it is a contradiction: the lists show one person's rows while the gate behind
+the key hands over everyone's. `SCHOOL_REACH_KEYS` in
+`permissions.py` names those keys and, for each, the route that makes it so;
+`OFFICE_DOCUMENTATION_KEYS` join them for a member who holds no
+`canTeachLessons`, because that key is what narrows them to own lessons.
+`services/membership.py::reject_scope_contradiction` refuses the pair on the
+access card, whichever half the request carries, and the join-request approval
+writes a reach that fits the preset (`resolve_approval_reach`: own rows for an
+instructor, the approver's reach for a front-desk or owner preset). The
+selectors deliberately do not narrow `OWN` for these keys, since that would
+silence notifications a school-wide member rightly receives. Memberships
+written before the rule are listed, never rewritten, by
+`manage.py find_scope_contradictions`, which exits with 1 when any exist.
+
 ### Lists and direct lookups narrow with the same engine
 
 A route that takes a uuid resolves its row through the engine of the list the

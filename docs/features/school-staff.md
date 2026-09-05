@@ -83,11 +83,14 @@ zgloszeniu widac imie, nazwisko, e-mail, telefon i date wyslania. Szkola moze
 **zatwierdzic** albo **odrzucic** kazde zgloszenie. Rozpatrywanie zgloszen jest
 dostepne tylko dla osob z prawem do zarzadzania kadra.
 
-Zatwierdzenie tworzy członkostwo **bez żadnego dostępu**: osoba została wpuszczona
-do szkoły, ale jeszcze nie ma do czego sięgać. Dostęp nadaje się na karcie
-pracownika, jednym ekranem, i jest to osobna, świadoma decyzja. Domyślny zakres
-danych to „tylko własne", bo osoba, której nikt jeszcze nie opisał, ma widzieć
-najmniej, nie najwięcej.
+Zatwierdzenie wymaga wyboru zestawu uprawnień (instruktor, sekretariat albo
+pełny dostęp) i nadaje dokładnie ten zestaw, nic domyślnie. Zakres danych idzie
+za zestawem, nie za osobnym wyborem: instruktor dostaje „tylko własne", bo jego
+klucze sięgają po jego jazdy i kursantów, a sekretariat i pełny dostęp dostają
+zasięg osoby zatwierdzającej (całą szkołę albo jej oddziały), bo ich klucze
+czytają całą szkołę i obok „tylko własne" byłyby sprzecznością. Nikt nie nadaje
+szerszego zasięgu, niż sam ma. Późniejsze zwężenie lub poszerzenie jest osobną,
+świadomą decyzją na karcie pracownika.
 
 Osoba, której członkostwo w tej szkole zostało wcześniej zakończone, nie może
 wrócić tym samym kodem: zgłoszenie jest odrzucane od razu przy wysyłce, zanim
@@ -113,6 +116,16 @@ to każdej akcji na karcie: zmiany uprawnień, zawieszenia i zakończenia
 członkostwa, terminów ważności oraz historii zmian. Kierownik oddziału zarządza
 kadrą swojego oddziału, a pracownik innego oddziału jest dla niego nieznany
 (404), nie zabroniony. Identyfikator z adresu nie otwiera więcej niż lista.
+
+Karta odmawia zapisu pary, która przeczy sama sobie: zakres „tylko własne"
+obok uprawnienia o zasięgu całej szkoły (zarządzanie zajęciami, edycja
+kursantów, edycja kadry, uprawnienia kadry, zamykanie kursów i raport szkoły,
+a także dokumentacja jazd u osoby, która sama nie prowadzi zajęć). Lista
+pokazałaby takiej osobie jeden wiersz, a bramka za kluczem oddałaby jej całą
+szkołę, więc komunikat nazywa sprzeczne uprawnienia i prosi o zmianę zakresu
+albo odebranie kluczy, niezależnie od tego, którą połowę zmienia ten zapis.
+Członkostwa zapisane przed tą zasadą wypisuje komenda
+`find_scope_contradictions`; nic nie jest podmieniane po cichu.
 
 Nie ma presetów ani ról. Nagłówek grupy odpowiada na „czy ta osoba w ogóle
 dotyka tego obszaru", a nic na ekranie nie twierdzi, że ktoś „jest
