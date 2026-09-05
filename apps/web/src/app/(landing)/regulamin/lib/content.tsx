@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
+import { BRAND_EMAIL, BRAND_NAME, OPERATOR_IDENTITY } from '@/lib/brand';
 
 import type {
     LegalDocumentMeta,
@@ -30,11 +30,8 @@ export const termsSections: LegalSectionData[] = [
                     </li>
                     <li>
                         Operatorem Platformy jest{' '}
-                        <strong>
-                            [ pełna nazwa podmiotu, adres siedziby, NIP ]
-                        </strong>{' '}
-                        (dalej „Operator”). Dane rejestrowe Operatora zostaną
-                        uzupełnione przed publikacją produkcyjną.
+                        <strong>{OPERATOR_IDENTITY}</strong> (dalej „Operator”),
+                        osoba fizyczna nieprowadząca działalności gospodarczej.
                     </li>
                     <li>
                         Kontakt z Operatorem jest możliwy pod adresem{' '}

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { BRAND_EMAIL, BRAND_NAME } from '@/lib/brand';
+import { BRAND_EMAIL, BRAND_NAME, OPERATOR_IDENTITY } from '@/lib/brand';
 
 import type {
     LegalDocumentMeta,
@@ -30,11 +30,9 @@ export const privacyPolicySections: LegalSectionData[] = [
                 </li>
                 <li>
                     Administratorem danych osobowych Użytkowników jest{' '}
-                    <strong>
-                        [ pełna nazwa podmiotu, adres siedziby, NIP ]
-                    </strong>{' '}
-                    - operator platformy {BRAND_NAME}. Dane rejestrowe zostaną
-                    uzupełnione przed publikacją produkcyjną.
+                    <strong>{OPERATOR_IDENTITY}</strong> - osoba fizyczna
+                    nieprowadząca działalności gospodarczej, operator platformy{' '}
+                    {BRAND_NAME}.
                 </li>
                 <li>
                     W sprawach dotyczących danych osobowych można kontaktować
