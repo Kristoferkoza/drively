@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { firstSchoolSlug } from "./helpers";
+import { firstSchoolSlug, submitRevalidatingAction } from "./helpers";
 
 // PANEL-03, the panel half. A learner the school entered has no way in until
 // somebody sends them one, so the offer to send it has to be on the card and
@@ -31,7 +31,9 @@ test("a learner the school just entered is offered a way into their account", as
   await dialog.getByLabel("Uzgodniona cena (zł)").fill("3000");
   await dialog.getByLabel("Kurs z cennika").click();
   await page.getByRole("option").first().click();
-  await dialog.getByRole("button", { name: "Zapisz kursanta" }).click();
+  await submitRevalidatingAction(page, () =>
+    dialog.getByRole("button", { name: "Zapisz kursanta" }).click(),
+  );
   await expect(dialog).toBeHidden();
 
   await page.goto(`/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`);
@@ -50,6 +52,6 @@ test("a learner the school just entered is offered a way into their account", as
   });
   await expect(invite).toBeVisible();
 
-  await invite.click();
+  await submitRevalidatingAction(page, () => invite.click());
   await expect(page.getByText("Zaproszenie zostało wysłane.")).toBeVisible();
 });

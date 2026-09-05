@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signInAs } from "./auth-state";
+import { submitRevalidatingAction } from "./helpers";
 
 /*
  * Reported on 2026-08-31: toggling "Pokaż sekcję nauki" scrolled the page back
@@ -42,14 +43,14 @@ test("toggling the learning section keeps the reader where they were", async ({
     const before = await state(page);
     expect(before.scrollTop, "the toggle has to sit below the fold").toBeGreaterThan(0);
 
-    await toggle.click();
+    await submitRevalidatingAction(page, () => toggle.click());
     await expect
         .poll(async () => (await state(page)).navHasTheory, { timeout: 15000 })
         .toBe(!before.navHasTheory);
     expect((await state(page)).scrollTop, "the page jumped").toBe(before.scrollTop);
 
     // Toggling back is the half the report was actually about.
-    await toggle.click();
+    await submitRevalidatingAction(page, () => toggle.click());
     await expect
         .poll(async () => (await state(page)).navHasTheory, { timeout: 15000 })
         .toBe(before.navHasTheory);

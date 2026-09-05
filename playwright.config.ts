@@ -12,6 +12,15 @@ export default defineConfig({
   // of unrelated screens and read as a mass regression.
   globalSetup: "./e2e/auth-state.ts",
   fullyParallel: true,
+  // The ceiling of the local stack, measured on 2026-09-05 (QA-14) after
+  // SCOPE-01 and QA-16 had removed the rate-limit failures that used to pass
+  // for isolation problems. Six workers (the default on twelve cores) make
+  // the dev backend answer in seconds (a learner card 3 s, the school
+  // documents list 32 s) and the specs that walk several panel pages hit the
+  // 30 s test timeout without a single assertion failing. Three workers run
+  // the suite in 2.5 min with the same result as one worker in 4.3 min, twice
+  // in a row. A faster backend moves this number; measure before raising it.
+  workers: 3,
   retries: 0,
   reporter: [
     ["list"],

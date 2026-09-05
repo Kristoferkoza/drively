@@ -34,6 +34,31 @@ decision (Playwright Test vs CLI vs MCP) is documented in
 The script never resets data, never reads `.env` contents (it only checks that
 `apps/backend/.env` exists), and never kills processes it did not start.
 
+The suite expects the demo data the seed produces with both opt-in flags, and
+`dev-env` does not seed, so before a session run:
+
+```
+podman compose --project-directory apps/backend -f apps/backend/docker-compose.yml \
+  run --rm backend python manage.py seed_demo_data --with-synthetic-school-data --with-synthetic-reviews
+```
+
+Without the second flag the review-form sweep in `touch-targets-fit-a-thumb`
+has nothing to measure and says so; without the first the school panel is a
+scaffold.
+
+`playwright.config.ts` pins three workers, the measured ceiling of this stack
+(QA-14): above it the dev backend answers in seconds and the specs that walk
+several panel pages die on the 30 s test timeout rather than on an assertion,
+so a higher count buys failures, not minutes. Below it the result is the same
+as with one worker. Measure again before changing the number; the comment in
+the config says what was measured.
+
+Four specs submit a form whose server action revalidates the current route
+through `submitRevalidatingAction` in `e2e/helpers.ts`, which hands the
+action's response to the page in one piece. That is QA-33, a React defect in
+Next 16 that sometimes leaves the dialog on its spinner after a successful
+write; the helper's comment says when to delete it.
+
 The backend it starts runs its rate limits at a hundred times production
 (`DJANGO_THROTTLE_RATE_MULTIPLIER` in `docker-compose.yml`, see
 `docs/development/rate-limiting.md`), so repeated suite runs never spend a daily

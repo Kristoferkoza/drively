@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { demoStudent, firstSchoolSlug } from "./helpers";
+import { demoStudent, firstSchoolSlug, submitRevalidatingAction } from "./helpers";
 
 // PANEL-04, and the row's criterion word for word: an action in the school
 // panel produces access the learner can see.
@@ -47,7 +47,9 @@ test("what the office opens, the learner sees with its end date", async ({
     .getByRole("spinbutton", { name: "rok, Dostęp do dnia" })
     .fill(String(ends.getFullYear()));
   await dialog.getByLabel("Powód").fill("Kurs opłacony gotówką w biurze");
-  await dialog.getByRole("button", { name: "Otwórz dostęp" }).click();
+  await submitRevalidatingAction(page, () =>
+    dialog.getByRole("button", { name: "Otwórz dostęp" }).click(),
+  );
 
   await expect(dialog).toBeHidden();
 

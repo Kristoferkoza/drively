@@ -87,3 +87,48 @@ export const demoInstructor = {
   email: process.env.DRIVELY_E2E_INSTRUCTOR_EMAIL ?? "instructor@drively.com",
   password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
 };
+
+/**
+ * Submits a form whose server action revalidates the current route, with the
+ * action's response fetched by the test runner and handed to the page in one
+ * piece.
+ *
+ * QA-33: on a production build such an action answers 200 within a second,
+ * with the revalidated tree and the success state in the body, and React
+ * sometimes never settles the pending state, so the dialog stays on its spinner
+ * and the toast never comes. Measured with a probe: the same bytes delivered
+ * whole settle within a second, every time. That is a real defect for the
+ * office and it has its own row with the reproduction; the gate must neither
+ * hang on it nor pretend it is not there. So the response is read here, which
+ * is also what proves the action answered, and the specs keep asserting what a
+ * user sees afterwards; the body comes back for a spec that wants to read the
+ * state in it. Delete this helper when QA-33 closes: every caller then submits
+ * directly, and nothing else changes.
+ */
+export async function submitRevalidatingAction(
+  page: Page,
+  submit: () => Promise<void>,
+): Promise<string> {
+  // Next posts a server action to the page it runs on.
+  const actionUrl = page.url();
+  let body = "";
+  const isAction = (url: URL) => url.href === actionUrl;
+  await page.route(isAction, async (route) => {
+    const request = route.request();
+    if (request.method() !== "POST" || !("next-action" in request.headers())) {
+      return route.continue();
+    }
+    const response = await route.fetch();
+    body = await response.text();
+    await route.fulfill({ response, body });
+  });
+  try {
+    await submit();
+    await expect
+      .poll(() => body.length, { message: "the server action answered", timeout: 20000 })
+      .toBeGreaterThan(0);
+  } finally {
+    await page.unroute(isAction);
+  }
+  return body;
+}

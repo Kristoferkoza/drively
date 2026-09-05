@@ -181,7 +181,16 @@ async function sweepFirstReady(
 ) {
   for (const candidate of candidates.slice(0, 5)) {
     await page.goto(url(candidate));
-    if (!(await ready())) continue;
+    // `goto` resolves on load, and the controls this looks for are drawn by
+    // client components after hydration, so one immediate look answered "not
+    // here" on a page that had the form a moment later and blamed the seed
+    // (QA-14). A short poll tells absent from late; a candidate without the
+    // form costs the wait once and is skipped as before.
+    const isReady = await expect
+      .poll(ready, { timeout: 5000 })
+      .toBe(true)
+      .then(() => true, () => false);
+    if (!isReady) continue;
     expect(await undersizedTargets(page)).toEqual([]);
     return;
   }
