@@ -37,6 +37,12 @@ const SKIP_DIRS = new Set([
     // `.tmp` holds the TypeScript the unit-test run compiles; it is generated
     // output, so a dash there is a copy of one already checked in the source.
     '.tmp',
+    // A parallel session's git worktree is a second copy of this repository
+    // under `.claude/worktrees/`. Every file in it is already scanned at its
+    // real path, and the allow-list is keyed on that path, so scanning the copy
+    // reports the four allowed print-template notices as fourteen violations
+    // and turns the gate red for whoever happens to have a worktree open.
+    'worktrees',
     'runtime', 'private-media', 'media', '__pycache__',
     // Frozen history: a migration is not edited after it ships.
     'migrations',
