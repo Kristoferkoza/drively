@@ -1,14 +1,18 @@
+import sys
 from datetime import timedelta
 from pathlib import Path
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
 
+from config.throttle_scaling import scale_throttle_rates
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env(
     DJANGO_DEBUG=(bool, False),
     DJANGO_NUM_PROXIES=(int, 0),
+    DJANGO_THROTTLE_RATE_MULTIPLIER=(int, 1),
     DJANGO_ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
     DJANGO_CORS_ALLOWED_ORIGINS=(list, ["http://localhost:3001"]),
     ACCESS_TOKEN_LIFETIME_MINUTES=(int, 15),
@@ -650,6 +654,22 @@ REST_FRAMEWORK = {
         "content_report": "20/hour",
     },
 }
+
+# QA-16: the rates above are production's, and a development stack that runs the
+# browser suite several times a day spends the tight ones (`guest_exam_create`
+# 5/day, `school_student_invitation` 10/hour) by lunch, after which every run
+# fails on 429 for a reason that is not the product's. The multiplier scales only
+# the counts, so every scope keeps its window and a limit stays a limit;
+# `docker-compose.yml` sets it for the local stack and nothing else does.
+#
+# Both pytest lanes run inside that same compose service and would inherit the
+# scaled rates, while the throttle tests measure the production ones; pytest is
+# already imported when it loads these settings, so it is the one caller that
+# always gets the multiplier of 1 (pinned in tests/common/test_throttle_rate_multiplier.py).
+REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = scale_throttle_rates(
+    REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"],
+    1 if "pytest" in sys.modules else env("DJANGO_THROTTLE_RATE_MULTIPLIER"),
+)
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env("ACCESS_TOKEN_LIFETIME_MINUTES")),

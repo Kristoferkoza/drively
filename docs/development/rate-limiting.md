@@ -65,6 +65,26 @@ limiter and the counter read 158; the remaining 42 never got that far, because
 budget. Compare the same measurement before this change: 360 parallel requests,
 zero refusals, 26 timestamps recorded.
 
+## The development stack runs at a hundred times the rate
+
+The rates are production's, and a development stack is where the browser suite
+runs several times a day. Measured on 2026-09-05: `guest_exam_create` (5/day)
+answered 429 to the mock exam spec from the sixth run of the day, and
+`school_student_invitation` (10/hour) sent the invitation spec to the
+`/limit-zapytan` page after ten runs in an hour. Neither was a finding about the
+product (QA-16).
+
+`DJANGO_THROTTLE_RATE_MULTIPLIER` scales the request count of every rate and
+leaves every period alone (`config/throttle_scaling.py`), so a scaled stack keeps
+the shape of each limit: a burst ceiling stays a burst ceiling, a daily quota
+stays daily. `docker-compose.yml` sets `100` for the local `backend` service and
+nothing else sets it, which makes the local threshold explicit rather than a
+production rate somebody has to remember is wrong here. Tests run at `1`, pinned
+in `tests/common/test_throttle_rate_multiplier.py`, because the throttle tests
+measure the production limits. A browser spec that wanted to assert a 429 would
+have to spend a hundred times the budget first, so none does; that assertion
+belongs to pytest.
+
 ## Where the counters live
 
 `CACHES["throttle"]`, which `docker-compose.yml` points at a Redis service

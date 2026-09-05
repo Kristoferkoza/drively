@@ -34,6 +34,11 @@ decision (Playwright Test vs CLI vs MCP) is documented in
 The script never resets data, never reads `.env` contents (it only checks that
 `apps/backend/.env` exists), and never kills processes it did not start.
 
+The backend it starts runs its rate limits at a hundred times production
+(`DJANGO_THROTTLE_RATE_MULTIPLIER` in `docker-compose.yml`, see
+`docs/development/rate-limiting.md`), so repeated suite runs never spend a daily
+budget such as the guest mock exam's, and no browser spec may assert a 429.
+
 ### Which server to point Playwright at
 
 `dev-env start` brings up `next dev` on 3001. On the reference Windows machine

@@ -11,6 +11,13 @@ services:
       - .env
     environment:
       DJANGO_THROTTLE_REDIS_URL: redis://redis:6379/0
+      # QA-16: production rates, times a hundred. The browser suite runs against
+      # this stack several times a day and used to spend the tight per-action
+      # budgets (guest exam 5/day, learner invitation 10/hour) by lunch, after
+      # which every later run answered 429 for reasons that were not the
+      # product's. Only the counts scale, so a limit is still a limit here, and
+      # nothing outside this file sets the variable: production stays at 1.
+      DJANGO_THROTTLE_RATE_MULTIPLIER: "100"
     volumes:
       - ${BACKEND_HOST_PATH:-.}:/app
     ports:
