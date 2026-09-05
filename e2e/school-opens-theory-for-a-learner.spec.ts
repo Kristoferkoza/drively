@@ -1,0 +1,60 @@
+import { expect, test } from "@playwright/test";
+
+import { signInAs } from "./auth-state";
+import { demoStudent, firstSchoolSlug } from "./helpers";
+
+// PANEL-04, and the row's criterion word for word: an action in the school
+// panel produces access the learner can see.
+//
+// Both halves in one test, because either alone would pass while the other end
+// stayed dark, which is the state this row exists to end.
+test("what the office opens, the learner sees with its end date", async ({
+  page,
+}) => {
+  await signInAs(page, "owner");
+  const slug = await firstSchoolSlug(page, "owner");
+
+  await page.goto(
+    `/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(demoStudent.email)}`,
+  );
+  const card = await page
+    .locator('a[href*="/kursanci/"]')
+    .evaluateAll((links) =>
+      links
+        .map((link) => link.getAttribute("href") ?? "")
+        .find((value) => /\/kursanci\/[0-9a-f-]{36}$/.test(value)),
+    );
+  expect(card, "seed demo nie ma kursanta pod adresem konta demo").toBeTruthy();
+  await page.goto(card!);
+
+  await page.getByRole("button", { name: "Otwórz dostęp do teorii" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+
+  // A segmented date field: day, month and year are three spinbuttons, so an
+  // ISO string typed into it matches four elements and fills none.
+  // Computed, not hardcoded: the grant has to be in the future and within the
+  // year the backend allows, and a fixed date stops being both.
+  const ends = new Date();
+  ends.setMonth(ends.getMonth() + 3);
+  await dialog
+    .getByRole("spinbutton", { name: "dzień, Dostęp do dnia" })
+    .fill(String(ends.getDate()));
+  await dialog
+    .getByRole("spinbutton", { name: "miesiąc, Dostęp do dnia" })
+    .fill(String(ends.getMonth() + 1));
+  await dialog
+    .getByRole("spinbutton", { name: "rok, Dostęp do dnia" })
+    .fill(String(ends.getFullYear()));
+  await dialog.getByLabel("Powód").fill("Kurs opłacony gotówką w biurze");
+  await dialog.getByRole("button", { name: "Otwórz dostęp" }).click();
+
+  await expect(dialog).toBeHidden();
+
+  await signInAs(page, "student");
+  await page.goto("/teoria");
+  // The end date is the point of a temporary grant, so the learner's card has
+  // to name it rather than call the access a subscription.
+  await expect(page.getByText("Pełny dostęp do teorii aktywny")).toBeVisible();
+  await expect(page.getByText(/Dostęp trwa do/)).toBeVisible();
+});

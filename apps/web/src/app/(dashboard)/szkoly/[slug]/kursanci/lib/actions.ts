@@ -17,6 +17,7 @@ import {
     createSchoolStudentEnrollment,
     createSchoolStudentInstructorProposal,
     deleteSchoolStudentInstallment,
+    grantSchoolStudentTheoryAccess,
     issueSchoolStudentCompletionCertificate,
     markSchoolStudentInstallmentPaid,
     sendSchoolStudentInvitation,
@@ -27,7 +28,9 @@ import {
 } from './api';
 import {
     studentEnrollmentCreateFormSchema,
+    studentTheoryAccessFormSchema,
     type StudentEnrollmentCreateInput,
+    type StudentTheoryAccessInput,
 } from './enrollmentSchemas';
 import {
     courseInstallmentCreateSchema,
@@ -697,6 +700,47 @@ export const sendStudentInvitation = async (
         invalidMessage: 'Nie udało się wysłać zaproszenia.',
         errorMessage: 'Nie udało się wysłać zaproszenia.',
         logLabel: 'sendStudentInvitation',
+    });
+
+    return mutation(_prev, formData);
+};
+
+export const grantStudentTheoryAccess = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (data: FormData): ValidationResult<StudentTheoryAccessInput> => {
+            const getField = createFieldGetter(data);
+            const parsed = studentTheoryAccessFormSchema.safeParse({
+                schoolSlug: getField('schoolSlug'),
+                courseUuid: getField('courseUuid'),
+                expiresAt: getField('expiresAt') ?? '',
+                reason: getField('reason') ?? '',
+            });
+            if (!parsed.success) return { success: false };
+            return { success: true, data: parsed.data };
+        },
+        mutate: (input) => grantSchoolStudentTheoryAccess(input),
+        isSuccess: (result) => result.ok,
+        revalidate: ({ input }) => [
+            schoolRoutes.student.format({
+                schoolSlug: input.schoolSlug,
+                courseUuid: input.courseUuid,
+            }),
+        ],
+        success: () => ({
+            success: true,
+            message: 'Dostęp do teorii został otwarty.',
+            description: 'Kursant widzi go u siebie razem z datą końca.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message: result.message ?? 'Nie udało się otworzyć dostępu.',
+        }),
+        invalidMessage: 'Podaj datę końca i powód otwarcia dostępu.',
+        errorMessage: 'Nie udało się otworzyć dostępu.',
+        logLabel: 'grantStudentTheoryAccess',
     });
 
     return mutation(_prev, formData);

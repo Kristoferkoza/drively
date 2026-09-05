@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { isModuleEnabled } from '@/lib/feature-flags';
+import { formatDate } from '@/lib/formatters/date';
 import type { PaymentAccessSummary } from '@/lib/payments/schemas';
 import { getPaymentPricingPath } from '@/lib/routes';
 
@@ -33,13 +34,25 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                     <p className="text-muted-foreground text-sm">
                         Masz odblokowane ćwiczenia, szybką powtórkę, pracę na
                         błędach i egzaminy próbne.
+                        {/* PANEL-04: a school can open theory for a while, and
+                            for that grant the end date is the point. The card
+                            knew the date all along and said "Subskrypcja"
+                            instead, which is the one thing a temporary access
+                            is not. */}
+                        {access.theoryAccessExpiresAt && (
+                            <>
+                                {' '}
+                                Dostęp trwa do{' '}
+                                {formatDate(access.theoryAccessExpiresAt)}.
+                            </>
+                        )}
                     </p>
                 </div>
                 <Badge
                     variant="success"
                     className="hidden shrink-0 sm:inline-flex"
                 >
-                    Subskrypcja
+                    {access.theoryAccessExpiresAt ? 'Na czas' : 'Subskrypcja'}
                 </Badge>
             </div>
         );

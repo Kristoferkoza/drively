@@ -36,6 +36,30 @@ pojazdu) - bardziej szczegółowe niż jeden wspólny zestaw. Wybierasz kategori
 Kolejka pytań zmienia się w miarę odpowiadania, więc skupiasz się na tym, czego
 jeszcze nie umiesz.
 
+## Skąd bierze się pełny dostęp
+
+Pełny dostęp do teorii można mieć na dwa sposoby, a do 2027 realny jest tylko
+drugi, bo płatności w Drively są wyłączone.
+
+Pierwszy to zakup w Drively: dostęp trwa tyle, ile wykupiony plan.
+
+Drugi to **otwarcie dostępu przez szkołę**. Biuro robi to z karty kursanta,
+przyciskiem „Otwórz dostęp do teorii", podając datę końca i powód. To jest
+ścieżka dla kursanta, który zapłacił szkole poza systemem: szkoła sprzedała kurs
+z teorią, więc szkoła otwiera teorię.
+
+Dostęp od szkoły jest **zawsze na czas** i zawsze ma zapisany powód oraz osobę,
+która go nadała. Dostęp bez końca byłby abonamentem, za który nikt się nie
+umówił płacić, a dostęp bez powodu to wpis, którego rok później nikt nie umie
+ocenić. Kursant widzi datę końca u siebie, na karcie dostępu w module teorii.
+
+Najdalsza data, jaką biuro może wskazać, to **rok od dziś**. Jedno naciśnięcie
+klawisza robi z 2027 roku 2207, a stu lat darmowej teorii nic dalej by nie
+podważyło. Kurs dłuższy niż rok wymaga otwarcia dostępu po raz drugi.
+
+Nadanie nie skraca ani nie kasuje dostępu, który kursant już ma: liczy się
+najdalsza data spośród wszystkich jego uprawnień.
+
 ## Egzamin próbny
 
 Egzamin próbny odwzorowuje prawdziwy egzamin teoretyczny i jest **na czas** - z

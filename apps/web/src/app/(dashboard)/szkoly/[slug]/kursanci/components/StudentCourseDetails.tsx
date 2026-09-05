@@ -36,6 +36,7 @@ import { StudentLessonSummaryCard } from './StudentLessonSummaryCard';
 import { StudentNotesCard } from './StudentNotesCard';
 import { StudentPracticeBalanceCard } from './StudentPracticeBalanceCard';
 import { StudentRisksCard } from './StudentRisksCard';
+import { StudentTheoryAccessDialog } from './StudentTheoryAccessDialog';
 import { StudentTheoryPracticeCard } from './StudentTheoryPracticeCard';
 import { StudentTimelineCard } from './StudentTimelineCard';
 
@@ -100,14 +101,24 @@ export const StudentCourseDetails = ({
             canOpenChat={canOpenChat}
         />
 
-        {/* PANEL-03: only while nobody has used the account the school made.
-            Afterwards the password is the learner's business, not ours. */}
-        {canManageReadiness && !student.accountActivated && (
-            <StudentInvitationButton
-                schoolSlug={schoolSlug}
-                courseUuid={courseUuid}
-            />
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+            {/* PANEL-03: only while nobody has used the account the school made.
+                Afterwards the password is the learner's business, not ours. */}
+            {canManageReadiness && !student.accountActivated && (
+                <StudentInvitationButton
+                    schoolSlug={schoolSlug}
+                    courseUuid={courseUuid}
+                />
+            )}
+
+            {/* PANEL-04: theory for somebody who paid the school, not Drively. */}
+            {canManageReadiness && (
+                <StudentTheoryAccessDialog
+                    schoolSlug={schoolSlug}
+                    courseUuid={courseUuid}
+                />
+            )}
+        </div>
 
         <StudentDetailsTabNav
             baseHref={schoolRoutes.student.format({ schoolSlug, courseUuid })}

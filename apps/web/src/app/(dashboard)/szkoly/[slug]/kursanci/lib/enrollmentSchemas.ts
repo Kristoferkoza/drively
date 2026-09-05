@@ -32,3 +32,17 @@ export const studentEnrollmentCreateFormSchema = z.object({
 export type StudentEnrollmentCreateInput = z.infer<
     typeof studentEnrollmentCreateFormSchema
 >;
+
+export const studentTheoryAccessFormSchema = z.object({
+    schoolSlug: z.string().min(1),
+    courseUuid: z.string().min(1),
+    expiresAt: z.string().min(1, 'Podaj datę, do której dostęp ma trwać.'),
+    reason: z
+        .string()
+        .min(1, 'Napisz, dlaczego szkoła otwiera dostęp.')
+        .max(255),
+});
+
+export type StudentTheoryAccessInput = z.infer<
+    typeof studentTheoryAccessFormSchema
+>;

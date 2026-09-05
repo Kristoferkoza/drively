@@ -104,6 +104,7 @@ from ..api.student_leads import (
     SchoolStudentLeadDetailView,
     SchoolStudentLeadListView,
 )
+from ..api.student_theory_access import SchoolStudentTheoryAccessView
 from ..api.students import (
     SchoolPreferredInstructorQueueView,
     SchoolStudentDetailView,
@@ -345,6 +346,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/students/",
         SchoolStudentListView.as_view(),
         name="school-student-list",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/theory-access/",
+        SchoolStudentTheoryAccessView.as_view(),
+        name="school-student-theory-access",
     ),
     path(
         "memberships/<slug:school_uuid>/students/<uuid:enrollment_uuid>/invitation/",

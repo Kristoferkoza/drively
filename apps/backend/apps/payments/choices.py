@@ -112,6 +112,9 @@ class PaymentEntitlementGrantSource(models.TextChoices):
     MANUAL = "MANUAL", "Ręczny grant"
     PROMOTION = "PROMOTION", "Promocja"
     SUPPORT = "SUPPORT", "Obsługa klienta"
+    # Its own value rather than MANUAL: a school opening theory for its learner
+    # is a different act from support fixing something.
+    SCHOOL = "SCHOOL", "Nadane przez szkołę"
 
 
 class PaymentSubscriptionStatus(models.TextChoices):

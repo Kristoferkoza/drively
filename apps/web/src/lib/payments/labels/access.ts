@@ -11,4 +11,5 @@ export const paymentEntitlementGrantSourceLabels = {
     MANUAL: 'Nadany ręcznie',
     PROMOTION: 'Promocja',
     SUPPORT: 'Obsługa klienta',
+    SCHOOL: 'Nadany przez szkołę',
 } as const satisfies Record<PaymentEntitlement['grantSource'], string>;

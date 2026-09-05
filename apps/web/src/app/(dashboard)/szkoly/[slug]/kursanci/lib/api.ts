@@ -31,7 +31,10 @@ import {
     rawDocumentBulkExportSchema,
     type DocumentBulkExport,
 } from './documentBulkExportSchemas';
-import type { StudentEnrollmentCreateInput } from './enrollmentSchemas';
+import type {
+    StudentEnrollmentCreateInput,
+    StudentTheoryAccessInput,
+} from './enrollmentSchemas';
 import {
     normalizeAmountInput,
     rawCourseInstallmentSummarySchema,
@@ -539,6 +542,31 @@ export const sendSchoolStudentInvitation = async (
             courseUuid,
         }),
         {},
+    );
+
+    if (response.ok) return { ok: true };
+
+    return {
+        ok: false,
+        message: await parseApiErrorMessageOrUndefined(response),
+    };
+};
+
+export const grantSchoolStudentTheoryAccess = async (
+    input: StudentTheoryAccessInput,
+): Promise<{ ok: boolean; message?: string }> => {
+    const response = await api.post(
+        schoolsApiPaths.membershipStudentTheoryAccess.format({
+            schoolSlug: input.schoolSlug,
+            courseUuid: input.courseUuid,
+        }),
+        {
+            // The form collects a day; access runs to the end of it, not to
+            // midnight at its start, or a grant "until the 30th" would expire
+            // before the learner opens the app on the 30th.
+            expiresAt: `${input.expiresAt}T23:59:59`,
+            reason: input.reason,
+        },
     );
 
     if (response.ok) return { ok: true };
