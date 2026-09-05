@@ -10,6 +10,19 @@ from tests.helpers.users import create_user
 from tests.theory_question_seed import QUESTIONS
 
 
+def pytest_configure():
+    """Hash test passwords with MD5 instead of a million PBKDF2 rounds.
+
+    Every account the helpers build gets a password, and the default hasher
+    takes 0.26 s per account in the container: a 258-test sample of the
+    PostgreSQL lane spent 90 of its 220 seconds hashing fixtures nobody signs
+    in with (measured 2026-09-05). Set once here rather than per test: it
+    covers both lanes and every fixture scope, and nothing but pytest imports
+    this file, so production keeps the default.
+    """
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+
 @pytest.fixture(autouse=True)
 def _clear_rate_limit_cache():
     """Reset throttle counters between tests.

@@ -129,6 +129,12 @@ MANUAL_COMMANDS: frozenset[str] = frozenset(
         # rows, so a clock would have nothing to do but re-read a file that is
         # not there (L26-SUPPLY-02).
         "import_school_roster",
+        # A census, not a chore. It lists the memberships written before QA-26
+        # started refusing the "own rows" scope next to a whole-school key, and
+        # every write since then is refused at the card, so the list can only
+        # shrink as a school fixes each row by hand. On a clock it would find
+        # the same rows every night and exit 1 at nobody.
+        "find_scope_contradictions",
     }
 )
 

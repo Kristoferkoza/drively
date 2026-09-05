@@ -14,6 +14,7 @@ carrying its own count.
 from datetime import date
 
 import pytest
+from django.utils import timezone
 
 from apps.schools.models import (
     SchoolReview,
@@ -188,7 +189,10 @@ def test_the_endpoint_answers_for_a_reader_of_reviews(school):
         OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
-    _review(school, rating=4, comment="Dobrze")
+    # Dated today rather than on the fixed TODAY: the endpoint counts its
+    # window back from the real clock, and a review pinned to one day leaves
+    # that window when the calendar moves on (DEBT-03).
+    _review(school, rating=4, comment="Dobrze", when=timezone.localdate())
     client = authenticated_client(owner)
 
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/analytics/review-quality/")

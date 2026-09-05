@@ -35,7 +35,14 @@ class SchoolStudentTheoryAccessSerializer(serializers.Serializer):
         return value
 
 
-@extend_schema(request=SchoolStudentTheoryAccessSerializer, responses={201: None})
+class SchoolStudentTheoryAccessGrantedSerializer(serializers.Serializer):
+    expiresAt = serializers.DateTimeField()
+
+
+@extend_schema(
+    request=SchoolStudentTheoryAccessSerializer,
+    responses={201: SchoolStudentTheoryAccessGrantedSerializer},
+)
 class SchoolStudentTheoryAccessView(APIView):
 
     def post(self, request, school_uuid, enrollment_uuid):

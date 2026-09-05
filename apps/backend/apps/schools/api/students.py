@@ -42,11 +42,13 @@ from ..serializers.readiness import (
 from ..serializers.students import (
     SchoolPreferredInstructorQueueResponseSerializer,
     SchoolStudentDetailSerializer,
+    SchoolStudentEnrollmentCreatedSerializer,
     SchoolStudentEnrollmentCreateSerializer,
     SchoolStudentInstructorAssignmentSerializer,
     SchoolStudentInstructorOptionsResponseSerializer,
     SchoolStudentInstructorProposalCancelSerializer,
     SchoolStudentInstructorProposalSerializer,
+    SchoolStudentInvitationResponseSerializer,
     SchoolStudentListResponseSerializer,
     SchoolStudentWaitingInstructorResponseSerializer,
 )
@@ -427,6 +429,10 @@ class SchoolStudentReadinessView(APIView):
         return Response(response_serializer.data)
 
 
+@extend_schema(
+    request=SchoolStudentEnrollmentCreateSerializer,
+    responses={201: SchoolStudentEnrollmentCreatedSerializer},
+)
 class SchoolStudentEnrollmentCreateView(APIView):
     """PANEL-01: the office puts a learner on a course, without a checkout.
 
@@ -478,6 +484,15 @@ class SchoolStudentEnrollmentCreateView(APIView):
         return Response({"uuid": str(enrollment.uuid)}, status=201)
 
 
+@extend_schema(
+    # No body: the enrolment in the address is the whole request, so the
+    # operation stays on the body-less list in tests/api_schema_baseline.py.
+    request=None,
+    responses={
+        200: SchoolStudentInvitationResponseSerializer,
+        503: SchoolStudentInvitationResponseSerializer,
+    },
+)
 class SchoolStudentInvitationView(APIView):
     """PANEL-03: the school hands a learner the way into their own account.
 

@@ -24,6 +24,12 @@ compiled `*.test.js` with `node --test`. Running `tsc` through Node keeps it
 portable across Windows, macOS and Linux. `.tmp/` is gitignored and safe to
 delete.
 
+`pnpm nx build web` needs the backend answering on `http://127.0.0.1:8000`:
+`/strefa-kierowcy/egzamin` fetches its posts while the page is prerendered, and
+without the API the build stops on that page and leaves the rest unchecked.
+Start the stack first (`node scripts/claude/dev-env.mjs start --backend-only`
+or `pnpm nx serve backend`).
+
 ### Layout and conventions
 
 - Tests live in one top-level `tests/` directory, grouped by domain
@@ -90,8 +96,20 @@ The Nx targets are in `README.md`. Which of the two lanes a change needs is the
 part that belongs here.
 
 `check backend` is the quick local gate on SQLite with no database service;
-the full suite runs against PostgreSQL and must pass before merge. Run pytest
-directly in the container to scope a subset:
+the full suite runs against PostgreSQL and must pass before merge.
+
+The full PostgreSQL lane takes about 25 minutes on the reference
+machine (2026-09-05, 2785 tests), longer than the 10-minute foreground cap of
+an agent session, so run it in the background with the output redirected to a
+file and never through `tail`, which keeps the last lines and loses every
+failure summary but one. Where the time goes: 78 s is the test database (254
+migrations), an ordinary API test costs about 0.08 s, and the largest share is
+the demo seed tests, which rebuild the whole demo world 61 times at 18 to 48 s
+each (QA-36). `tests/conftest.py` hashes passwords with MD5 in both lanes: a
+PBKDF2 hash costs 0.26 s in the container, and that alone took a 258-test
+sample from 220 s to 130 s.
+
+Run pytest directly in the container to scope a subset:
 
 ```powershell
 podman compose exec backend pytest

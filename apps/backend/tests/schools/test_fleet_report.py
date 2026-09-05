@@ -30,7 +30,11 @@ from tests.helpers.schools import (
 
 pytestmark = pytest.mark.django_db
 
-TODAY = date(2026, 8, 4)
+# The wall clock rather than a fixed day: the endpoint tests below read the real
+# report, which counts its window back from today, and a date written down once
+# walked out of that window a month later (DEBT-03). Every fixture is relative
+# to TODAY, so the selector tests stay deterministic either way.
+TODAY = timezone.localdate()
 _counter = {"n": 0}
 
 

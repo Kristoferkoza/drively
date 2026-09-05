@@ -17,11 +17,17 @@ paths:
   `pnpm nx check backend` (ruff + black + the fast SQLite tests) and
   `pnpm nx test backend` (full PostgreSQL). From an isolated worktree, only the
   `scripts/claude/backend-worktree-check.ps1` / `.sh` wrapper.
-- **A limit of this environment:** long background processes (~10+ min) are
-  killed by the system, and the foreground has a hard 10-minute cap, so **the
-  full suite (`nx check backend` with the whole `test:fast`, and `nx test
-  backend` on PostgreSQL) CANNOT be run to completion here.** Run the **narrow
-  area you touched** instead, directly, as a single container: `podman compose
+- **A limit of this environment:** the foreground has a hard 10-minute cap and
+  the full suite is longer than that (`nx test backend` on PostgreSQL took
+  25 min alone on 2026-09-05; `nx run backend:check` runs the whole `test:fast`
+  lane and is of the same order), so **run the full suite in the background with
+  the output redirected to a file** (`> "$TEMP/pytest.log" 2>&1`, never through
+  `tail`, which keeps the last lines and loses every failure but one). A
+  background run of that length does complete here; both lanes were measured
+  to the end that day. Two PostgreSQL runs at once collide on the test
+  database name, so start the second only after the first has finished. While
+  iterating, run the **narrow area you touched**, directly, as a single
+  container: `podman compose
   run --rm backend pytest tests/<area> [-p no:cacheprovider]` (without
   `--no-deps` you get PostgreSQL; with `--ds=config.test_settings` you get the
   fast SQLite lane). Pair that with a **blast-radius analysis** (`git grep` for
