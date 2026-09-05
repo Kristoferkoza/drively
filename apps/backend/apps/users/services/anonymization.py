@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.utils import timezone
 
+from apps.common.db_scope import set_current_user
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD, delete_owned_media_url
 from apps.users.models import SocialAccount, User
 
@@ -21,6 +22,14 @@ def _snapshot_identity(user: User) -> None:
     from apps.schools.models import CourseEnrollment
     from apps.schools.presenters.users import get_user_display_name
 
+    # The enrollment table sits behind row level security, and this update
+    # runs inside the account request, which has proved no school and, until
+    # now, no user either. Under PostgreSQL the policy then matched no row and
+    # the update was a silent zero: the account was stripped and the training
+    # register lost the name it is required to keep (QA-06). Declaring whose
+    # rows these are is what the learner-side selectors do before their first
+    # read, and outside a request the call is a no-op.
+    set_current_user(user.pk)
     display_name = get_user_display_name(user)
     CourseEnrollment.objects.filter(user=user).update(
         student_name=display_name,

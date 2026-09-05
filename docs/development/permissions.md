@@ -273,30 +273,96 @@ Filtering by school in a queryset is opt-in once per query, so one forgotten
 API request runs as `drively_app`, a role the policies bind, and rows outside
 the scope the request already proved simply are not there.
 
-The covered set is not listed here by hand, because a list maintained by hand
-goes stale silently while the floor keeps growing. `TABLES_WITHOUT_A_TENANT_FLOOR`
-in `apps/backend/tests/schools/test_tenant_floor_coverage.py` names what is
-still outside the floor, and the test fails when a new unscoped table appears.
-Read it for the current answer.
+### What the floor covers, and what it does not
 
-Two session settings carry the scope. Both are written where the request proves
-what it may reach, never from an identifier in the URL:
+Measured by the audit of 2026-09-05 and pinned by
+`tests/schools/test_row_level_security_floor.py` together with
+`tests/schools/test_tenant_floor_coverage.py`: when a set below changes, the
+test and this section change in the same commit. This is the input to the
+description of security measures in the data processing agreement (LEGAL-02),
+so it is written to be accurate rather than reassuring.
+
+The `schools` app has 46 tables (105 across all apps).
+
+- **13 tables are under row level security.** Seven are keyed on the school or
+  the user directly: `schools_courseenrollment`,
+  `schools_schoolstaffmembership`, `schools_officetask`,
+  `schools_studentlead`, `schools_candidateprofile`,
+  `schools_trainingcompletioncertificate` and
+  `schools_trainingcompletioncertificaterefusal`. Six reach the scope through
+  the enrollment they hang off: `schools_coursedocument`,
+  `schools_coursedocumentattachment`, `schools_coursechatmessage`,
+  `schools_courseinstallment`, `schools_generateddocumentsnapshot` and
+  `schools_theoryattendance`. For these a request outside the proved scope
+  reads nothing, whatever the view forgets.
+- **22 tables carry a direct key to a school and no floor.** They are named in
+  `TABLES_WITHOUT_A_TENANT_FLOOR` and include the driving lessons, the official
+  lesson entries and teaching notes, the exams, the driving-hour balances, the
+  staff join requests, the theory classes and the vehicles. For each of them the
+  only isolation is the ORM filter in the selector or view that reads it,
+  resolved through `resolve_active_membership` and the object-scope engine. The
+  audit walked every DRF view against that filter; no test enforces it
+  generically, so a view that forgets the filter is caught only by its own
+  cross-school test.
+- **9 tables reach a school only through another row and have no floor:**
+  `schools_courserequirementstatus`, `schools_coursechatreadstate`,
+  `schools_coursepayment`, `schools_schoolcourseofferscope`,
+  `schools_schoolcoursetheoryoption`, `schools_schoolcoursevariant`,
+  `schools_lessondocumentationreminder`, `schools_schoolstaffmembershipaudit`
+  and `schools_contentreport`. Same protection as the group above, usually
+  through a parent row that is itself scoped.
+- **14 models carry `TenantScopedManager`**: the 13 above and
+  `schools_schoollead`, which holds a school's own application to the platform
+  and no tenant's rows. The manager guards code that runs outside a request
+  (commands, the scheduler, the seed). Inside a request it decides nothing: the
+  middleware declares `global_scope()` for every request, so only the policy
+  narrows. A table with the manager and no policy is therefore readable in full
+  by any request, which is why the floor test makes the manager imply the
+  policy.
+- **Other apps hold no school rows.** Payments, theory practice, notifications
+  and the driver zone are keyed on the user and read through
+  `filter(user=request.user)`; platform-wide reports are `is_staff` only.
+
+Three limits of the floor itself:
+
+- `SET ROLE` is undone by `RESET ROLE`, so the floor stops a forgotten filter,
+  not code that runs SQL by hand. The backend contains no `raw()`, `cursor()`
+  or `.extra()` outside `db_scope.py` and the migrations, and the three named
+  ways past the policies (`scope_bootstrap`, `public_scope`, `operator_scope`)
+  are pinned by `tests/schools/test_scope_escape_call_sites.py`.
+- The fast test lane is SQLite, which has no roles and no policies. Every
+  statement about the floor is proved on the PostgreSQL lane only. The API
+  tests authenticate with `force_authenticate`, which skips the authentication
+  class, so the scope declarations live in the selectors and views the tests do
+  reach, never in authentication.
+- A query issued before the request declares its scope returns no rows, not an
+  error. Account deletion did exactly that to the identity snapshot on the
+  enrollments (QA-06) until `anonymize_user` declared the user first; the
+  register would have lost the name it is required to keep, and only a test on
+  the PostgreSQL lane, through the API, sees it.
+
+Two session settings carry the scope:
 
 | Setting | Written in | Means |
 |---|---|---|
 | `app.current_school` | `api/memberships.py::resolve_active_membership` | a staff membership in this school was just verified |
-| `app.current_user` | `selectors/students.py::get_user_course_enrollments` | the request is acting on its own courses |
+| `app.current_user` | `selectors/students.py::get_user_course_enrollments` and the other learner-side entry points | the request is acting on its own account |
 
-A student belongs to whole schools at a time and the course list counts unread
-messages per enrollment, so one school setting could never describe the student
-side, hence the second one. **Neither set means no rows.** Unscoped is empty,
-not everything.
+Both are written where the request proves what it may reach, with one
+deliberate exception: the public inquiry form
+(`services/student_leads.py::create_student_lead`) declares the school named in
+the URL so that the insert passes the policy's `WITH CHECK`. That endpoint is
+write-only and returns no row, so the declaration opens nothing to read. A
+student belongs to whole schools at a time and the course list counts unread
+messages per enrollment, so one school setting could never describe the
+student side, hence the second one. **Neither set means no rows.** Unscoped is
+empty, not everything.
 
 ### Outside a request the models raise instead
 
 Only HTTP requests under `/api/` enter the restricted role, so migrations,
 management commands, the demo seed and the Django admin have no floor beneath
-them. Rather than let them read every school by accident, the three models use
+them. Rather than let them read every school by accident, the fourteen models use
 `TenantScopedManager`, which refuses to build a queryset unless something has
 declared a scope:
 
@@ -358,6 +424,10 @@ about.
 - `tests/schools/test_row_level_security.py` pairs every "the floor holds" test
   with a "this path still works" one. Keep that pairing: a policy that is too
   tight fails silently, so proving the deny is only half the evidence.
+- A new policy is proved, not listed: `tests/schools/test_row_level_security_floor.py`
+  builds a row in two schools for every policied table and reads them under the
+  restricted role. Add the table to its world when you add a policy; a policy
+  written as `USING (true)` passes `pg_policies` and fails only there.
 - **Every `/api/` request returns 500 until migration `0074` has run**, because
   the middleware enters a role the database does not have yet. On a development
   database that has been sitting unmigrated, `pnpm nx run backend:migrate` is the

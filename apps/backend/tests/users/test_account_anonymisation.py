@@ -5,11 +5,12 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+from django.db import connection
 from django.test import override_settings
 from rest_framework.test import APIClient
 
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD
-from apps.schools.models import SchoolReview, SchoolReviewStatus
+from apps.schools.models import CourseEnrollment, SchoolReview, SchoolReviewStatus
 from apps.users.models import SocialAccount, SocialAuthProvider
 from apps.users.services.anonymization import ANONYMIZED_DISPLAY_NAME, anonymize_user
 from tests.helpers.schools import create_school, get_category
@@ -73,6 +74,46 @@ def test_deleting_an_account_frees_the_address_for_the_same_person(settings):
     # documentation points at it.
     assert User.objects.filter(email__iexact="odchodzi@example.com").count() == 1
     assert User.objects.count() == 2
+
+
+@pytest.mark.skipif(
+    connection.vendor != "postgresql",
+    reason="Row level security does not exist on the SQLite fast lane.",
+)
+def test_deleting_the_account_through_the_api_keeps_the_name_on_the_register():
+    """QA-06. The training register reads the name off the enrollment snapshot.
+
+    Every other test here calls the service directly, which never enters the
+    restricted role, and none of them asserts the snapshot at all, so the
+    suite stayed green while a real deletion under PostgreSQL updated zero
+    rows: the account request proves no school and, before the fix, declared
+    no user either, and the policy on the enrollment table matched nothing.
+    """
+    person = _create_person(email="rejestr@example.com")
+    school = create_school("OSK Rejestr")
+    enrollment = CourseEnrollment.objects.create(
+        user=person,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    client = APIClient()
+    client.force_authenticate(user=person)
+
+    response = client.delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "USUŃ KONTO", "currentPassword": PASSWORD},
+        format="json",
+    )
+
+    assert response.status_code == 204, response.content
+    enrollment.refresh_from_db()
+    assert enrollment.student_name == "Anna Kowalska"
+    assert enrollment.student_birth_date == date(1998, 4, 12)
+    person.refresh_from_db()
+    assert person.last_name == ""
 
 
 def test_anonymisation_strips_the_person_and_blocks_the_password():
