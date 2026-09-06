@@ -200,6 +200,13 @@ diagnosing a specific area.
   at a time, but other files in a full-suite run still compete for the CPU and
   inflate the long tasks. Routes the pilot switched off answer 404 and are
   skipped, and get measured again when their flag returns.
+- `pnpm exec playwright test e2e/list-scroll-returns-to-top.spec.ts`, the
+  scroll reset after paging and after narrowing the search (QA-31), measured on
+  the school's student list at 1440x600 as the demo owner. The panel scrolls
+  the parent of `main`, the public shell `main` itself, and the spec finds the
+  scroller with the same predicate the app uses (the app additionally falls
+  back to the document). The public shell is not measured: both of its long
+  lists sit behind flags switched off for the pilot. Requires a seeded backend.
 - `pnpm exec playwright test e2e/heading-outline.spec.ts`, the heading
   outline (QA-09): exactly one h1 and no skipped level on the students table at
   phone and desktop width (the outlines must match), the relations tab of the
