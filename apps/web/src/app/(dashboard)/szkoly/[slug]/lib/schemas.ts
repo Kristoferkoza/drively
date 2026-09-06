@@ -48,6 +48,9 @@ export const schoolDetails = z.object({
     dataScope: dataScopeSchema,
     capabilities: capabilitiesSchema,
     modules: schoolModulesSchema,
+    // QA-30: the branches this member has to choose between when enrolling a
+    // learner or planning a class; empty when the choice is not theirs.
+    branchChoices: z.array(z.object({ uuid: z.uuid(), name: z.string() })),
 });
 
 export type SchoolDetails = z.infer<typeof schoolDetails>;

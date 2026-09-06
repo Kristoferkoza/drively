@@ -518,6 +518,7 @@ export const createSchoolStudentEnrollment = async (
             // API takes, and this is the one place the two meet.
             totalPrice: Number(normalizeAmountInput(input.totalPrice)),
             ...(input.startedAt ? { startedAt: input.startedAt } : {}),
+            ...(input.branchUuid ? { branchUuid: input.branchUuid } : {}),
         },
     );
 

@@ -173,3 +173,40 @@ describe('theorySessionFormSchema', () => {
         assert.equal(result.success, false);
     });
 });
+
+describe('the branch of a class (QA-30)', () => {
+    const input = {
+        schoolSlug: 'osk',
+        topic: 'Znaki drogowe',
+        location: 'Sala 2',
+        date: '2026-10-05',
+        startTime: '16:00',
+        endTime: '18:00',
+        notes: '',
+        instructorUuid: '',
+    };
+
+    it('is optional at the schema level and empty by default', () => {
+        assert.equal(
+            theorySessionFormSchema.safeParse({ ...input, branchUuid: '' })
+                .success,
+            true,
+        );
+        assert.equal(theorySessionFormSchema.safeParse(input).success, true);
+    });
+
+    it('accepts a branch uuid and rejects anything else', () => {
+        assert.equal(
+            theorySessionFormSchema.safeParse({
+                ...input,
+                branchUuid: '33333333-3333-4333-8333-333333333333',
+            }).success,
+            true,
+        );
+        assert.equal(
+            theorySessionFormSchema.safeParse({ ...input, branchUuid: 'x' })
+                .success,
+            false,
+        );
+    });
+});

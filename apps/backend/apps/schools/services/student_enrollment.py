@@ -24,7 +24,7 @@ from ..models import (
     CourseEnrollmentSource,
     CourseEnrollmentStatus,
 )
-from .branches import resolve_membership_home_branch
+from .branches import resolve_creation_branch
 
 
 def resolve_panel_learner_account(membership, *, email, first_name, last_name, phone=""):
@@ -100,6 +100,7 @@ def create_school_student_enrollment(
     variant=None,
     total_price,
     started_at=None,
+    branch_uuid=None,
 ):
     """Put ``user`` on ``offer`` for the school ``membership`` works for."""
     if offer.school_id != membership.school_id:
@@ -121,7 +122,7 @@ def create_school_student_enrollment(
     return CourseEnrollment.objects.create(
         user=user,
         school=membership.school,
-        branch=resolve_membership_home_branch(membership),
+        branch=resolve_creation_branch(membership, branch_uuid),
         course_offer=offer,
         course_variant=variant,
         category=category_code,

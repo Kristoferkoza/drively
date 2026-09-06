@@ -8,6 +8,7 @@ import {
     DateFieldFormField,
     InputFormField,
     SearchableSelectFormField,
+    SingleSelectFormField,
     TextareaFormField,
     TimeRangeFormFields,
 } from '@/components/form-fields';
@@ -29,6 +30,7 @@ import { useDialogFormReset } from '@/hooks/useDialogFormReset';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
+import type { SchoolDetails } from '../../../lib/schemas';
 import { createTheorySession } from '../lib/actions';
 import {
     theorySessionFormSchema,
@@ -47,11 +49,29 @@ import {
 export const TheorySessionForm = ({
     schoolSlug,
     instructorOptions,
+    branchChoices,
 }: {
     schoolSlug: string;
     instructorOptions: TheoryInstructorOption[];
+    // QA-30: the branches this office has to choose between; empty means
+    // the backend files the class in the office's own branch by itself.
+    branchChoices: SchoolDetails['branchChoices'];
 }) => {
     const [open, setOpen] = useState(false);
+    const schema = useMemo(
+        () =>
+            branchChoices.length > 0
+                ? theorySessionFormSchema.refine(
+                      (value) => Boolean(value.branchUuid),
+                      {
+                          path: ['branchUuid'],
+                          message:
+                              'Wybierz oddział, w którym odbędą się zajęcia.',
+                      },
+                  )
+                : theorySessionFormSchema,
+        [branchChoices.length],
+    );
     const defaultFormValues = useMemo(
         () => ({
             schoolSlug,
@@ -62,13 +82,14 @@ export const TheorySessionForm = ({
             endTime: '',
             notes: '',
             instructorUuid: '',
+            branchUuid: '',
         }),
         [schoolSlug],
     );
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: createTheorySession,
-            schema: theorySessionFormSchema,
+            schema,
             defaultFormValues,
         });
 
@@ -146,6 +167,20 @@ export const TheorySessionForm = ({
                             clearOptionText="Bez przypisanego prowadzącego"
                             options={instructorSelectOptions}
                         />
+                        {branchChoices.length > 0 && (
+                            <SingleSelectFormField
+                                control={form.control}
+                                name="branchUuid"
+                                label="Oddział"
+                                description="Pracujesz w kilku oddziałach, więc wskaż, w którym odbędą się zajęcia."
+                                options={branchChoices.map((branch) => ({
+                                    value: branch.uuid,
+                                    label: branch.name,
+                                }))}
+                                placeholder="Wybierz oddział"
+                                showClearOption={false}
+                            />
+                        )}
                         <TextareaFormField
                             control={form.control}
                             name="notes"

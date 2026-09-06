@@ -19,6 +19,10 @@ planującego: biuro z zakresem całej szkoły wybiera spośród wszystkich, biur
 zakresem oddziałów spośród pracowników swoich oddziałów): pole jest
 opcjonalne, ale bez niego zajęcia nie pojawią się na koncie żadnego
 instruktora - patrz „Kto co widzi i kto zapisuje" niżej.
+Biuro przypisane do kilku oddziałów wskazuje też **oddział** zajęć; przy
+jednym oddziale zajęcia trafiają do niego bez pytania, a oddział spoza zasięgu
+planującego jest odrzucany (ta sama reguła co przy zapisie kursanta, patrz
+`docs/features/school-students.md`).
 
 ## Lista obecności
 

@@ -104,6 +104,7 @@ const StudentsPage = async ({
                         <StudentEnrollmentDialog
                             schoolSlug={slug}
                             offers={enrollableOffers}
+                            branchChoices={schoolDetails.branchChoices}
                         />
                     ) : (
                         // A school with no course to enrol onto gets a way to

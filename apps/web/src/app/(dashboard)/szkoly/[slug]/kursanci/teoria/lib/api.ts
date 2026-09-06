@@ -57,6 +57,7 @@ export interface TheorySessionCreateInput {
     endsAt: string;
     notes?: string;
     instructorUuid?: string | null;
+    branchUuid?: string | null;
 }
 
 export const createSchoolTheorySession = async (

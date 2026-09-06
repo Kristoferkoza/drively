@@ -626,6 +626,9 @@ class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
     # price it has not agreed yet is nearer to nothing than to a guess.
     totalPrice = serializers.IntegerField(min_value=0)
     startedAt = serializers.DateField(required=False, allow_null=True)
+    # QA-30: required exactly when the office is assigned to more than one
+    # branch; the service decides, see `resolve_creation_branch`.
+    branchUuid = serializers.UUIDField(required=False, allow_null=True)
 
 
 class SchoolStudentEnrollmentCreatedSerializer(serializers.Serializer):

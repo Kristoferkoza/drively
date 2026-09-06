@@ -68,6 +68,7 @@ const SchoolTheoryPage = async ({
                         <TheorySessionForm
                             schoolSlug={slug}
                             instructorOptions={instructorOptions}
+                            branchChoices={access.schoolDetails.branchChoices}
                         />
                     )}
                 </div>

@@ -480,6 +480,7 @@ class SchoolStudentEnrollmentCreateView(APIView):
             variant=self._get_variant(offer, data.get("variantUuid")),
             total_price=data["totalPrice"],
             started_at=data.get("startedAt"),
+            branch_uuid=data.get("branchUuid"),
         )
         return Response({"uuid": str(enrollment.uuid)}, status=201)
 

@@ -163,6 +163,17 @@ in branches, so `get_theory_instructor_options` narrows through
 the same queryset. `tests/schools/test_branch_on_unfiled_records.py` pins
 all four with a member of the other branch and an unfiled row.
 
+Where a member creates, `resolve_membership_home_branch` files the record in
+their one branch, or in the default branch for a member with none or several.
+The latter put an office of several branches out of reach of its own record,
+so enrolling a learner from the panel and planning a theory class go through
+`resolve_creation_branch` (QA-30): the form asks for the branch exactly when
+the member is assigned to more than one active branch (`branchChoices` on
+the membership payload lists them; a deactivated branch keeps its assignment
+and does not count), a named branch has to be within the member's reach, and
+with one branch nothing changes. `tests/schools/test_branch_choice_on_create.py`
+pins the four cases.
+
 ### Why the inferred roles are gone
 
 `resolve_role_attributes` used to compute `is_owner`/`is_manager`/`is_office`/

@@ -632,6 +632,7 @@ export const createStudentEnrollment = async (
                 offerUuid: getField('offerUuid'),
                 totalPrice: getField('totalPrice') ?? '',
                 startedAt: getField('startedAt') ?? '',
+                branchUuid: getField('branchUuid') ?? '',
             });
             if (!parsed.success) return { success: false };
             return { success: true, data: parsed.data };

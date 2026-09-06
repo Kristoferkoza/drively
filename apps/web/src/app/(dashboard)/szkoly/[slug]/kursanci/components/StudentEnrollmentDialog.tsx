@@ -15,6 +15,7 @@ import { useDialogFormReset } from '@/hooks/useDialogFormReset';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 
+import type { SchoolDetails } from '../../lib/schemas';
 import { createStudentEnrollment } from '../lib/actions';
 import { studentEnrollmentCreateFormSchema } from '../lib/enrollmentSchemas';
 
@@ -35,11 +36,28 @@ export interface EnrollableCourseOption {
 export const StudentEnrollmentDialog = ({
     schoolSlug,
     offers,
+    branchChoices,
 }: {
     schoolSlug: string;
     offers: EnrollableCourseOption[];
+    // QA-30: the branches this office has to choose between; empty means
+    // the backend files the enrolment in the office's own branch by itself.
+    branchChoices: SchoolDetails['branchChoices'];
 }) => {
     const [open, setOpen] = useState(false);
+    const schema = useMemo(
+        () =>
+            branchChoices.length > 0
+                ? studentEnrollmentCreateFormSchema.refine(
+                      (value) => Boolean(value.branchUuid),
+                      {
+                          path: ['branchUuid'],
+                          message: 'Wybierz oddział, do którego trafi zapis.',
+                      },
+                  )
+                : studentEnrollmentCreateFormSchema,
+        [branchChoices.length],
+    );
     const defaultFormValues = useMemo(
         () => ({
             schoolSlug,
@@ -50,6 +68,7 @@ export const StudentEnrollmentDialog = ({
             offerUuid: offers.length === 1 ? offers[0].uuid : '',
             totalPrice: offers.length === 1 ? String(offers[0].basePrice) : '',
             startedAt: '',
+            branchUuid: '',
         }),
         [offers, schoolSlug],
     );
@@ -57,7 +76,7 @@ export const StudentEnrollmentDialog = ({
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: createStudentEnrollment,
-            schema: studentEnrollmentCreateFormSchema,
+            schema,
             defaultFormValues,
         });
 
@@ -118,6 +137,20 @@ export const StudentEnrollmentDialog = ({
                 name="phone"
                 label="Telefon (opcjonalnie)"
             />
+            {branchChoices.length > 0 && (
+                <SingleSelectFormField
+                    control={form.control}
+                    name="branchUuid"
+                    label="Oddział"
+                    description="Pracujesz w kilku oddziałach, więc wskaż, do którego trafia ten zapis."
+                    options={branchChoices.map((branch) => ({
+                        value: branch.uuid,
+                        label: branch.name,
+                    }))}
+                    placeholder="Wybierz oddział"
+                    showClearOption={false}
+                />
+            )}
             <SingleSelectFormField
                 control={form.control}
                 name="offerUuid"

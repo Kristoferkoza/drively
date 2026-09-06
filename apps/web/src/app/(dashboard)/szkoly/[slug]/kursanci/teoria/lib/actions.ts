@@ -24,6 +24,7 @@ const getSessionInput = (
         endTime: getField('endTime') ?? '',
         notes: getField('notes') ?? '',
         instructorUuid: getField('instructorUuid') ?? '',
+        branchUuid: getField('branchUuid') ?? '',
     });
 
     if (!parsed.success) {
@@ -64,6 +65,7 @@ export const createTheorySession = async (
                 endsAt: `${input.date}T${input.endTime}`,
                 notes: input.notes ?? '',
                 instructorUuid: input.instructorUuid || null,
+                branchUuid: input.branchUuid || null,
             }),
         isSuccess: (result) => result.ok,
         revalidate: ({ input }) => [

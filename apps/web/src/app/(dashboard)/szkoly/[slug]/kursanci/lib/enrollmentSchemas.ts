@@ -27,6 +27,9 @@ export const studentEnrollmentCreateFormSchema = z.object({
             'Cena nie może być ujemna.',
         ),
     startedAt: z.string(),
+    // QA-30: empty unless the office has several branches to choose between;
+    // the dialog requires it then, and the API refuses a branch outside reach.
+    branchUuid: z.uuid().or(z.literal('')),
 });
 
 export type StudentEnrollmentCreateInput = z.infer<

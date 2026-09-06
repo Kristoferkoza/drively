@@ -23,7 +23,7 @@ from ..serializers.theory import (
     TheorySessionSerializer,
     TheorySessionWriteSerializer,
 )
-from ..services.branches import resolve_membership_home_branch
+from ..services.branches import resolve_creation_branch
 from ..services.theory import set_session_attendance
 from .memberships import get_school_student_membership
 
@@ -90,7 +90,7 @@ class SchoolTheorySessionListView(APIView):
 
         session = TheorySession.objects.create(
             school=membership.school,
-            branch=resolve_membership_home_branch(membership),
+            branch=resolve_creation_branch(membership, data.get("branchUuid")),
             topic=data["topic"],
             location=data["location"],
             starts_at=data["startsAt"],

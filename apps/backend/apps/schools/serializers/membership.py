@@ -5,6 +5,7 @@ from ..models import SchoolStaffMembership
 from ..modules import resolve_school_modules
 from ..selectors.pass_rate import get_school_practical_exam_pass_rate
 from ..selectors.review_stats import get_public_review_stats
+from ..services.branches import get_creation_branch_choices
 from .work_permissions import WorkPermissionsSerializerMixin
 
 
@@ -148,6 +149,9 @@ class SchoolMembershipDetailSerializer(
         allow_null=True,
     )
     isRegistryVerified = serializers.BooleanField(source="school.is_registry_verified")
+    # QA-30: the branches this member has to choose between when it enrols a
+    # learner or plans a class; empty when the choice is not theirs to make.
+    branchChoices = serializers.SerializerMethodField()
     # Replaces roleLabel/roleAttributes. Those were a role inferred from the
     # permission map, which is exactly what the panel stopped having; this is a
     # stored field and it answers the only question they were really asked,
@@ -186,7 +190,14 @@ class SchoolMembershipDetailSerializer(
             "dataScope",
             "capabilities",
             "modules",
+            "branchChoices",
         )
+
+    def get_branchChoices(self, membership):
+        return [
+            {"uuid": str(branch.uuid), "name": branch.name}
+            for branch in get_creation_branch_choices(membership)
+        ]
 
     def get_passRate(self, membership):
         return get_school_practical_exam_pass_rate(membership.school)

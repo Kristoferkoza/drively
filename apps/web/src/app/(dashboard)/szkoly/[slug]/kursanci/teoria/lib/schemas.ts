@@ -88,6 +88,9 @@ export const theorySessionFormSchema = z
         endTime: z.string().min(1, 'Podaj godzinę zakończenia.'),
         notes: z.string().max(2000).optional(),
         instructorUuid: z.uuid().or(z.literal('')).optional(),
+        // QA-30: empty unless the office has several branches to choose
+        // between; the form requires it then, the API refuses one out of reach.
+        branchUuid: z.uuid().or(z.literal('')).optional(),
     })
     .refine((value) => value.endTime > value.startTime, {
         path: ['endTime'],

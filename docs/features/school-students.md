@@ -33,6 +33,17 @@ Zakres obowiazuje wszedzie tam, gdzie modul czyta kursanta: liste, wyszukiwarke
 checkliste gotowosci i przypisywanie instruktora. Karta kursanta spoza zakresu nie
 otwiera sie - strona pokazuje "nie znaleziono", a nie pusta karte.
 
+Pracownik przypisany do **kilku oddziałów** wskazuje oddział w formularzu, gdy
+zapisuje kursanta z panelu albo planuje zajęcia teoretyczne: pole jest wymagane
+wtedy i tylko wtedy, gdy oddziałów jest więcej niż jeden, a lista podaje tylko
+jego oddziały. Przy dokładnie jednym oddziale nic się nie zmienia, wpis trafia
+do niego bez pytania. Wcześniej taki zapis lądował w oddziale domyślnym szkoły,
+często poza zasięgiem osoby, która go założyła, i nowy kursant znikał z jej
+listy tuż po zapisaniu (decyzja właściciela z 2026-09-05; odmowa zapisu bez
+oddziału została odrzucona, bo dawałaby błąd zamiast pola do wypełnienia).
+Oddział spoza zasięgu wpisującego jest odrzucany, żeby pole nie stało się
+obejściem zakresu danych.
+
 Trzy widoki działają w drugą stronę: **książka ewidencji osób szkolonych i oba
 zgłoszenia do starosty wymagają zasięgu całej szkoły**. Pracownik z zakresem
 oddziałów albo własnych kursantów dostaje odmowę, która nazywa powód, choćby

@@ -55,6 +55,7 @@ const payload = (overrides: Record<string, unknown> = {}) => ({
     dataScope: 'school',
     capabilities: { modules: {}, actions: {} },
     modules: [],
+    branchChoices: [],
     ...overrides,
 });
 
