@@ -129,6 +129,26 @@ staff-card routes, the instructor availability routes, the hourly rate and the
 documentation gates behind `lessons:manage` resolving by school alone, which
 made a uuid sufficient to reach across branches.
 
+### Rows that may have no branch (QA-28)
+
+Office tasks, learner inquiries and service orders carry a `branch` since
+the owner's ruling of 2026-09-05; before it they had no branch column, so a
+`BRANCHES` member read the whole school's. A task is filed where its creator
+works (`resolve_membership_home_branch`, the rule every created record
+follows). An inquiry from the public form and an order a learner placed stay
+unfiled, because nothing there knows a branch and nothing guesses one. An
+empty branch on these three models means "visible to the whole school", so
+their lists and uuid lookups narrow through
+`apply_branch_scope_or_unfiled`: the member's branches or no branch at all.
+That is the opposite reading from `apply_branch_scope` and
+`within_branch_scope`, which guard vehicles and classes that always have a
+branch and treat an empty one as misfiled. The fourth gap the audit named,
+the theory instructor picker, was a query and not a column: staff already sit
+in branches, so `get_theory_instructor_options` narrows through
+`apply_staff_scope` and the POST that pins the instructor resolves through
+the same queryset. `tests/schools/test_branch_on_unfiled_records.py` pins
+all four with a member of the other branch and an unfiled row.
+
 ### Why the inferred roles are gone
 
 `resolve_role_attributes` used to compute `is_owner`/`is_manager`/`is_office`/

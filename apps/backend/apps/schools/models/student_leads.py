@@ -38,6 +38,16 @@ class StudentLead(models.Model):
         related_name="student_leads",
         on_delete=models.CASCADE,
     )
+    # QA-28: empty for an inquiry from the public form, which knows nothing
+    # of branches; empty means visible to the whole school, see
+    # `apply_branch_scope_or_unfiled`.
+    branch = models.ForeignKey(
+        "schools.Branch",
+        related_name="student_leads",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
     category = models.ForeignKey(
         "licensing.LicenseCategory",
         related_name="student_leads",

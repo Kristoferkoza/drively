@@ -3,7 +3,6 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import OfficeTask
 from ..serializers.office_tasks import (
     OfficeTaskCreateSerializer,
     OfficeTaskListSerializer,
@@ -12,6 +11,7 @@ from ..serializers.office_tasks import (
 from ..services.office_tasks import (
     build_office_task_list,
     create_office_task,
+    get_office_tasks,
     set_office_task_done,
 )
 from .memberships import get_school_student_management_membership
@@ -58,9 +58,7 @@ class SchoolOfficeTaskDetailView(APIView):
 
     def patch(self, request, school_uuid, task_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        task = get_object_or_404(
-            OfficeTask.objects.filter(school=membership.school), uuid=task_uuid
-        )
+        task = get_object_or_404(get_office_tasks(membership), uuid=task_uuid)
         serializer = OfficeTaskUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         set_office_task_done(task, done=serializer.validated_data["done"])

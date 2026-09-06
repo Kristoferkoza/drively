@@ -15,7 +15,7 @@ from rest_framework.views import APIView
 
 from apps.common.throttling import AtomicScopedRateThrottle
 
-from ..models import DrivingSchool, SchoolCourseOffer, StudentLead
+from ..models import DrivingSchool, SchoolCourseOffer
 from ..serializers.student_leads import (
     StudentLeadCreateSerializer,
     StudentLeadListSerializer,
@@ -26,6 +26,7 @@ from ..services.student_leads import (
     build_student_lead_list,
     create_student_lead,
     delete_student_lead,
+    get_student_leads,
     set_student_lead_status,
 )
 from .memberships import get_school_student_management_membership
@@ -107,9 +108,7 @@ class SchoolStudentLeadDetailView(APIView):
 
     def patch(self, request, school_uuid, lead_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        lead = get_object_or_404(
-            StudentLead.objects.filter(school=membership.school), uuid=lead_uuid
-        )
+        lead = get_object_or_404(get_student_leads(membership), uuid=lead_uuid)
         serializer = StudentLeadUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         set_student_lead_status(
@@ -131,8 +130,6 @@ class SchoolStudentLeadDetailView(APIView):
         only ever reaches inquiries nobody asked about.
         """
         membership = get_school_student_management_membership(request.user, school_uuid)
-        lead = get_object_or_404(
-            StudentLead.objects.filter(school=membership.school), uuid=lead_uuid
-        )
+        lead = get_object_or_404(get_student_leads(membership), uuid=lead_uuid)
         delete_student_lead(lead)
         return Response(status=status.HTTP_204_NO_CONTENT)

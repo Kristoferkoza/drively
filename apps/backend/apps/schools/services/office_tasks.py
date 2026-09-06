@@ -5,12 +5,21 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from ..models import CourseEnrollment, OfficeTask, OfficeTaskStatus, SchoolStaffMembership
 from ..presenters.users import get_user_display_name
+from ..selectors.branch_scope import apply_branch_scope_or_unfiled
+from .branches import resolve_membership_home_branch
+
+
+def get_office_tasks(membership):
+    """The tasks ``membership`` may read and close (QA-28): one queryset for
+    the list and the single-task route, so a task outside the reach is not
+    found rather than merely refused."""
+    return apply_branch_scope_or_unfiled(
+        OfficeTask.objects.filter(school=membership.school), membership
+    )
 
 
 def build_office_task_list(membership, *, include_done=False) -> dict:
-    tasks = OfficeTask.objects.filter(school=membership.school).select_related(
-        "assigned_to__user", "enrollment__user"
-    )
+    tasks = get_office_tasks(membership).select_related("assigned_to__user", "enrollment__user")
     if not include_done:
         tasks = tasks.filter(status=OfficeTaskStatus.OPEN)
 
@@ -71,6 +80,8 @@ def create_office_task(
 
     return OfficeTask.objects.create(
         school=membership.school,
+        # Filed where the creator works, the rule every created record follows.
+        branch=resolve_membership_home_branch(membership),
         title=title.strip(),
         note=note or "",
         due_on=due_on,

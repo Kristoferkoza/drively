@@ -88,6 +88,11 @@ zrealizowane, anulowane). Uslugi automatyczne, jak saldo godzin, sa oznaczane
 jako zrealizowane od razu po utworzeniu salda; uslugi wymagajace obslugi reka
 zostaja przy statusie "oczekuje", zeby szkola mogla sie nimi zajac.
 
+Zamówienie złożone przez kursanta nie ma oddziału, bo kursant kupuje usługę
+szkoły, nie oddziału, i taki pusty oddział znaczy „widzi cała szkoła".
+Pracownik z zakresem oddziałów widzi zamówienia swoich oddziałów oraz te bez
+oddziału; pracownik z zakresem całej szkoły widzi wszystkie.
+
 ## Usługi i saldo godzin w aplikacji mobilnej
 
 Kursant znajduje je w profilu, pod pozycją **Usługi i godziny**. Na górze

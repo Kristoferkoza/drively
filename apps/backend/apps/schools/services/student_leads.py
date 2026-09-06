@@ -8,6 +8,7 @@ from apps.licensing.models import LicenseCategory
 
 from ..models import StudentLead, StudentLeadStatus
 from ..presenters.users import get_user_display_name
+from ..selectors.branch_scope import apply_branch_scope_or_unfiled
 from ..selectors.course_offers import get_seats_left
 
 
@@ -53,8 +54,16 @@ def create_student_lead(
     )
 
 
+def get_student_leads(membership):
+    """The inquiries ``membership`` may read and handle (QA-28): one queryset
+    for the list and the single-inquiry routes."""
+    return apply_branch_scope_or_unfiled(
+        StudentLead.objects.filter(school=membership.school), membership
+    )
+
+
 def build_student_lead_list(membership, *, include_closed=False) -> dict:
-    leads = StudentLead.objects.filter(school=membership.school).select_related(
+    leads = get_student_leads(membership).select_related(
         "category", "handled_by", "course_offer", "course_offer__category"
     )
     if not include_closed:

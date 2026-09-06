@@ -36,6 +36,15 @@ class OfficeTask(models.Model):
         related_name="office_tasks",
         on_delete=models.CASCADE,
     )
+    # QA-28: filed where the creator works; empty means visible to the whole
+    # school, see `apply_branch_scope_or_unfiled`.
+    branch = models.ForeignKey(
+        "schools.Branch",
+        related_name="office_tasks",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
     title = models.CharField(max_length=160)
     note = models.CharField(max_length=500, blank=True)
     due_on = models.DateField(null=True, blank=True)

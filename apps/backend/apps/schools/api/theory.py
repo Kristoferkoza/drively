@@ -6,12 +6,7 @@ from rest_framework.views import APIView
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..capabilities import has_capability
-from ..models import (
-    CourseEnrollment,
-    SchoolStaffMembership,
-    SchoolStaffMembershipStatus,
-    TheorySession,
-)
+from ..models import CourseEnrollment, TheorySession
 from ..selectors.theory import (
     get_attendance_candidates,
     get_school_theory_sessions,
@@ -86,17 +81,11 @@ class SchoolTheorySessionListView(APIView):
         instructor = None
         instructor_uuid = data.get("instructorUuid")
         if instructor_uuid:
-            # Active only: matches `get_theory_instructor_options`, the list the
-            # form's picker offers. A lapsed membership cannot reach this school
-            # to authenticate, so this closes an inconsistency, not a hole, but
-            # letting a POST pin a class to someone the picker never offered
-            # would contradict the selector's own docstring.
+            # The list the form's picker offers, active and within the
+            # planner's reach: letting a POST pin a class to someone the
+            # picker never offered would contradict the selector's docstring.
             instructor = get_object_or_404(
-                SchoolStaffMembership.objects.filter(
-                    school=membership.school,
-                    status=SchoolStaffMembershipStatus.ACTIVE,
-                ),
-                user__uuid=instructor_uuid,
+                get_theory_instructor_options(membership), user__uuid=instructor_uuid
             )
 
         session = TheorySession.objects.create(
@@ -134,7 +123,7 @@ class SchoolTheorySessionInstructorOptionsView(APIView):
                 {"detail": "Nie masz uprawnień do planowania zajęć teoretycznych."},
                 status=403,
             )
-        options = get_theory_instructor_options(membership.school)
+        options = get_theory_instructor_options(membership)
         return Response(TheorySessionInstructorSerializer(options, many=True).data)
 
 

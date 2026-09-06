@@ -109,6 +109,13 @@ Skrzynka pokazuje wylacznie sprawy z uprawnien danego pracownika: typ sprawy,
 ktorego nie wolno mu ogladac, nie pojawia sie wcale, a instruktor widzi
 dokumentacje wlasnych jazd, nie calej szkoly.
 
+Zadania biura i zapytania kandydatów mają oddział. Zadanie trafia do oddziału
+pracownika, który je założył, więc pracownik z zakresem oddziałów widzi zadania
+swoich oddziałów, a nie całej szkoły. Zapytanie z publicznego formularza nie ma
+oddziału, bo formularz o oddziałach nie wie, i taki pusty oddział znaczy
+„widzi cała szkoła", nie „oddział domyślny"; to samo dotyczy zadania bez
+oddziału. Pracownik z zakresem całej szkoły widzi wszystko jak dotąd.
+
 
 ## Zgloszenia do starosty
 

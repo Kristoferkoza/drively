@@ -13,6 +13,7 @@ from ..models import (
     SchoolServiceOrderFulfillmentStatus,
     SchoolServiceOrderStatus,
 )
+from ..selectors.branch_scope import apply_branch_scope_or_unfiled
 
 
 def get_service_balance_category(service, *, category_code: str = ""):
@@ -355,3 +356,11 @@ def ensure_course_service_orders_for_session(session) -> list[SchoolServiceOrder
         )
 
     return orders
+
+
+def get_school_service_orders(membership):
+    """The orders ``membership`` may read and fulfil (QA-28): one queryset for
+    the list and the single-order route."""
+    return apply_branch_scope_or_unfiled(
+        SchoolServiceOrder.objects.filter(school=membership.school), membership
+    )

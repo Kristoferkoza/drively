@@ -8,6 +8,7 @@ is the branch primitive it builds on.
 
 from uuid import UUID
 
+from django.db.models import Q
 from rest_framework.exceptions import ValidationError
 
 from ..models.choices import SchoolStaffDataScope
@@ -30,6 +31,25 @@ def apply_branch_scope(queryset, membership):
         return queryset
     branch_ids = list(membership.branches.values_list("id", flat=True))
     return queryset.filter(branch_id__in=branch_ids)
+
+
+def apply_branch_scope_or_unfiled(queryset, membership):
+    """``apply_branch_scope`` for rows that may have no branch at all (QA-28).
+
+    Office tasks, learner inquiries and service orders got a branch column on
+    the owner's ruling of 2026-09-05, so a member scoped to branches stops
+    reading the whole school's. The same ruling says what an empty branch
+    means: a row nobody could file (an inquiry from the public form, an order
+    a learner placed) is visible to the whole school, never filed in the
+    default branch by guesswork. So the empty branch widens here where
+    ``apply_branch_scope`` and ``within_branch_scope`` close it: those guard
+    vehicles and classes, which always have a branch, and there an empty one
+    is a misfiled row rather than a school-wide one.
+    """
+    if membership.data_scope != SchoolStaffDataScope.BRANCHES:
+        return queryset
+    branch_ids = list(membership.branches.values_list("id", flat=True))
+    return queryset.filter(Q(branch_id__in=branch_ids) | Q(branch__isnull=True))
 
 
 def within_branch_scope(membership, record) -> bool:

@@ -211,6 +211,15 @@ class SchoolServiceOrder(models.Model):
         related_name="service_orders",
         on_delete=models.CASCADE,
     )
+    # QA-28: empty for an order a learner placed; empty means visible to the
+    # whole school, see `apply_branch_scope_or_unfiled`.
+    branch = models.ForeignKey(
+        "schools.Branch",
+        related_name="service_orders",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
     service = models.ForeignKey(
         "schools.SchoolService",
         related_name="orders",

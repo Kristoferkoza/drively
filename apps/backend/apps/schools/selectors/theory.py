@@ -13,6 +13,7 @@ from ..models import (
 )
 from ..models.choices import SchoolStaffDataScope
 from .branch_scope import apply_branch_scope
+from .staff import apply_staff_scope
 
 
 def is_theory_session_scope_narrowed_to_instructor(membership) -> bool:
@@ -69,16 +70,23 @@ def get_enrollment_theory_sessions(enrollment):
     return queryset.select_related("instructor", "instructor__user", "branch")
 
 
-def get_theory_instructor_options(school):
-    """Staff who can be named the instructor of a theory class.
+def get_theory_instructor_options(membership):
+    """Staff ``membership`` can name as the instructor of a theory class.
 
     Only active memberships are offered: someone whose membership lapsed does
     not belong in a scheduling picker, even though a class already assigned to
     them keeps pointing at that membership until the record itself changes.
+    Narrowed by the planner's reach through ``apply_staff_scope`` (QA-28): a
+    branch-scoped office names its branches' staff, not the whole school's.
+    The POST that pins the instructor resolves through the same queryset, so
+    the picker and the write agree.
     """
     return (
-        SchoolStaffMembership.objects.filter(
-            school=school, status=SchoolStaffMembershipStatus.ACTIVE
+        apply_staff_scope(
+            SchoolStaffMembership.objects.filter(
+                school=membership.school, status=SchoolStaffMembershipStatus.ACTIVE
+            ),
+            membership,
         )
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__email")

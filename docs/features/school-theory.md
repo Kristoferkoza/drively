@@ -14,8 +14,10 @@ odnotowana. Wiersz prowadzi do listy obecności.
 Zajęcia planuje biuro przyciskiem **Zaplanuj zajęcia**. Formularz pyta o temat,
 miejsce, dzień oraz godziny rozpoczęcia i zakończenia - dokładnie o to, czego
 ustawa wymaga od harmonogramu zajęć teoretycznych. Notatka jest opcjonalna.
-Formularz pyta też o **prowadzącego** (dowolny aktywny pracownik szkoły):
-pole jest opcjonalne, ale bez niego zajęcia nie pojawią się na koncie żadnego
+Formularz pyta też o **prowadzącego** (aktywny pracownik w zasięgu
+planującego: biuro z zakresem całej szkoły wybiera spośród wszystkich, biuro z
+zakresem oddziałów spośród pracowników swoich oddziałów): pole jest
+opcjonalne, ale bez niego zajęcia nie pojawią się na koncie żadnego
 instruktora - patrz „Kto co widzi i kto zapisuje" niżej.
 
 ## Lista obecności

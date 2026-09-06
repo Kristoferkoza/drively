@@ -14,6 +14,7 @@ from ..serializers.service_orders import (
     SchoolServiceOrderFulfillmentUpdateSerializer,
     SchoolServiceOrderManagementSerializer,
 )
+from ..services.service_orders import get_school_service_orders
 from .memberships import (
     get_school_finance_management_membership,
     get_school_finance_membership,
@@ -105,9 +106,9 @@ class MySchoolServiceOrderDetailView(APIView):
 @extend_schema(responses=SchoolServiceOrderManagementSerializer(many=True))
 class SchoolServiceOrderListView(APIView):
 
-    def get_queryset(self, school):
+    def get_queryset(self, membership):
         queryset = (
-            SchoolServiceOrder.objects.filter(school=school)
+            get_school_service_orders(membership)
             .select_related("user", "school", "service", "driving_hour_balance")
             .order_by("-paid_at", "-created_at")
         )
@@ -140,7 +141,7 @@ class SchoolServiceOrderListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
-        queryset = self.get_queryset(membership.school)
+        queryset = self.get_queryset(membership)
         total_count = queryset.count()
         limit = max(min(int(request.query_params.get("limit", 50)), 100), 1)
         offset = max(int(request.query_params.get("offset", 0)), 0)
@@ -165,8 +166,8 @@ class SchoolServiceOrderListView(APIView):
 )
 class SchoolServiceOrderDetailView(APIView):
 
-    def get_object(self, school, order_uuid, *, lock=False):
-        queryset = SchoolServiceOrder.objects.filter(school=school).select_related(
+    def get_object(self, membership, order_uuid, *, lock=False):
+        queryset = get_school_service_orders(membership).select_related(
             "user",
             "school",
             "service",
@@ -178,20 +179,21 @@ class SchoolServiceOrderDetailView(APIView):
 
     def get(self, request, school_uuid, order_uuid):
         membership = get_school_finance_membership(request.user, school_uuid)
-        order = self.get_object(membership.school, order_uuid)
+        order = self.get_object(membership, order_uuid)
         return Response(SchoolServiceOrderManagementSerializer(order).data)
 
     @transaction.atomic
     def patch(self, request, school_uuid, order_uuid):
         membership = get_school_finance_management_membership(request.user, school_uuid)
-        order = self.get_object(membership.school, order_uuid, lock=True)
+        order = self.get_object(membership, order_uuid, lock=True)
         serializer = SchoolServiceOrderFulfillmentUpdateSerializer(
             order,
             data=request.data,
         )
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        response_serializer = SchoolServiceOrderManagementSerializer(
-            self.get_object(membership.school, order.uuid),
+        # The update only touches fields on the locked instance, so it already
+        # carries the new state and its related rows; no second read.
+        return Response(
+            SchoolServiceOrderManagementSerializer(order).data, status=status.HTTP_200_OK
         )
-        return Response(response_serializer.data, status=status.HTTP_200_OK)
