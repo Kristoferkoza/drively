@@ -39,6 +39,7 @@ minut).
 - **Dopasowanie do kategorii** - do wybranej kategorii da sie przypisac tylko instruktora i pojazd, ktore ja obsluguja. Jesli nie ma pasujacego instruktora ani aktywnego pojazdu, lekcji nie da sie zapisac.
 - **Temat i miejsce startu** - do lekcji mozna dopisac temat oraz miejsce i notatke o miejscu rozpoczecia (np. plac manewrowy). Miejsce startu widac potem na liscie lekcji i na karcie kursanta.
 - **Kolizje** - jesli termin sie nie zgadza, system pokazuje przy odpowiednim polu, co jest zajete: instruktor, pojazd albo kursant ma juz lekcje w tym czasie, albo zabraklo godzin praktyki. Ostateczna kontrola odbywa sie przy zapisie, wiec dwie osoby nie zarezerwuja tego samego okienka.
+- **Limit godzin dziennie (§ 11)** - kursant może mieć w jednym dniu najwyżej 2 godziny jazd przez pierwsze 8 godzin szkolenia praktycznego (pierwsze 4 godziny dla kategorii AM, A1, A2 i A), potem 3 godziny; 4 godziny dziennie dopuszczają wyłącznie kategorie ciężarowe i autobusowe (C1, C1+E, C, C+E, D1, D1+E, D, D+E). O fazie szkolenia decydują godziny zaliczone w kursie przed tym dniem razem z jazdami zaplanowanymi na wcześniejsze dni; odwołanie jednej z tych wcześniejszych jazd nie sprawdza ponownie jazd zaplanowanych po niej. Do sumy dnia liczą się jazdy zaplanowane, zaproponowane i zakończone tego dnia w tej samej kategorii, z kursu i z salda razem; odwołane, wygasłe i nieobecności nie liczą się wcale. Jazda ponad limit jest odrzucana z komunikatem nazywającym § 11 ust. 1 rozporządzenia w sprawie szkolenia osób ubiegających się o uprawnienia do kierowania pojazdami oraz sumę godzin tego dnia. Ta sama reguła obowiązuje przy zmianie terminu, wpisie wstecznym i samodzielnej rezerwacji kursanta. Teorii limit nie dotyczy.
 - **Zaległość przy źródle lekcji** - jeśli kursant ma nieopłaconą, przeterminowaną ratę, jego pozycja na liście źródeł niesie kwotę zaległości od razu, bez przechodzenia na kartę kursanta. Ostrzeżenie niczego nie blokuje, decyzję o wstrzymaniu szkolenia podejmuje szkoła (L26-FIN-02).
 
 Okno „Zaplanuj jazdę" (oraz „Zmień termin") przyjmuje wyłącznie datę w
@@ -58,7 +59,7 @@ formularza zapisuje jazdę i zamyka ją, zamiast zostawiać drugi krok w
 zakładce „Jazdy do rozliczenia" (ta zakładka służy zaległościom, które
 szkoła zapomniała zamknąć, nie jazdom wpisywanym świadomie po fakcie).
 Wszystkie zwykłe reguły nadal obowiązują: limit godzin kursu albo salda,
-kolizja instruktora, pojazdu i kursanta, zamknięty kurs blokuje wpis tak
+dobowy limit godzin z § 11, kolizja instruktora, pojazdu i kursanta, zamknięty kurs blokuje wpis tak
 samo jak zwykłe planowanie, a termin poza zadeklarowaną dostępnością
 instruktora wymaga tego samego potwierdzenia „Dodaj dostępność i zapisz
 mimo to", co zwykłe planowanie.
@@ -120,7 +121,8 @@ przypisane do terminu. Ten sam widok jest dostepny jako kalendarz, gdzie kursant
 widzi swoje jazdy i wolne terminy obok siebie.
 
 Kursant nie zarezerwuje wiecej godzin, niz zostalo mu w kursie - juz zaplanowane i
-zaproponowane jazdy pomniejszaja dostepna pule. Jesli kurs nie ma aktywnego
+zaproponowane jazdy pomniejszaja dostepna pule. Obowiązuje go też dobowy limit
+godzin z § 11, ten sam co w panelu szkoły. Jesli kurs nie ma aktywnego
 przypisanego instruktora, samodzielna rezerwacja jest niedostepna.
 
 ## Prowadzenie i dokumentowanie lekcji

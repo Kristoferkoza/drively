@@ -27,3 +27,32 @@ test('other errors map to a message', () => {
         message: 'Termin koliduje z inną jazdą.',
     });
 });
+
+test('a field-keyed refusal maps to its sentence', () => {
+    const result = mapDragRescheduleResponse(false, {
+        startsAt:
+            'Po pierwszych 8 godzinach szkolenia praktycznego kursant może mieć najwyżej 3 godziny jazd dziennie.',
+    });
+    assert.deepEqual(result, {
+        status: 'error',
+        message:
+            'Po pierwszych 8 godzinach szkolenia praktycznego kursant może mieć najwyżej 3 godziny jazd dziennie.',
+    });
+});
+
+test('a bare list refusal maps to its first sentence', () => {
+    const result = mapDragRescheduleResponse(false, [
+        'Lekcję można zaplanować wyłącznie w przyszłości.',
+    ]);
+    assert.deepEqual(result, {
+        status: 'error',
+        message: 'Lekcję można zaplanować wyłącznie w przyszłości.',
+    });
+});
+
+test('an empty body keeps the default message', () => {
+    assert.deepEqual(mapDragRescheduleResponse(false, { fields: {} }), {
+        status: 'error',
+        message: 'Nie udało się zmienić terminu jazdy.',
+    });
+});

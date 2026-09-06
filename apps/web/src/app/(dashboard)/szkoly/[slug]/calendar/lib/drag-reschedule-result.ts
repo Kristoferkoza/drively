@@ -5,6 +5,31 @@ export type DragRescheduleResult =
 
 const DEFAULT_ERROR = 'Nie udało się zmienić terminu jazdy.';
 
+/**
+ * A refusal keyed by the offending field (`{"startsAt": "..."}`, the shape of
+ * the daily practice cap and of the course capacity check) or a bare list from
+ * a plain `ValidationError("...")` carries its sentence as the first string in
+ * the body; without this fallback the office saw the generic line instead of
+ * the regulation the backend named.
+ */
+const firstString = (value: unknown): string | null => {
+    if (typeof value === 'string') return value || null;
+    if (Array.isArray(value)) {
+        for (const entry of value) {
+            const found = firstString(entry);
+            if (found) return found;
+        }
+        return null;
+    }
+    if (value && typeof value === 'object') {
+        for (const entry of Object.values(value)) {
+            const found = firstString(entry);
+            if (found) return found;
+        }
+    }
+    return null;
+};
+
 const extractMessage = (body: unknown): string => {
     if (body && typeof body === 'object') {
         const record = body as Record<string, unknown>;
@@ -19,7 +44,7 @@ const extractMessage = (body: unknown): string => {
             if (typeof first.message === 'string') return first.message;
         }
     }
-    return DEFAULT_ERROR;
+    return firstString(body) ?? DEFAULT_ERROR;
 };
 
 const hasAvailabilityCode = (body: unknown): boolean => {

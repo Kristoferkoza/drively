@@ -36,6 +36,7 @@ from ..selectors.lessons import apply_instructor_lesson_scope
 from .availability import create_availability_date_exception, is_lesson_within_availability
 from .branches import resolve_membership_home_branch
 from .course_closure import assert_enrollment_open
+from .lesson_daily_limit import validate_daily_practice_limit
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .readiness.payload import format_hours_pl
 
@@ -739,6 +740,20 @@ def resolve_scheduled_lesson_payload(
     )
     if conflict_errors:
         raise ValidationError({"conflicts": conflict_errors})
+
+    # After the collision checks on purpose: a slot the learner, instructor or
+    # vehicle already holds is the more specific refusal, and the daily cap only
+    # means something for a slot that is otherwise free.
+    validate_daily_practice_limit(
+        school=school,
+        student_user=student_user,
+        category=category,
+        enrollment=enrollment,
+        driving_hour_balance=driving_hour_balance,
+        starts_at=starts_at,
+        practice_units=practice_units,
+        excluded_lesson=lesson,
+    )
 
     return {
         "enrollment": enrollment,
