@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { firstSchoolSlug } from "./helpers";
+import { entityLinks, firstSchoolSlug } from "./helpers";
 
 // QA-01. A control and the label tied to it by `htmlFor` are one target: the
 // label toggles the control, so the bigger of the two is what a thumb aims at.
@@ -133,33 +133,6 @@ async function undersizedTargets(page: import("@playwright/test").Page) {
         .filter((target) => target.height < minimum || target.width < minimum),
     { selector: INTERACTIVE, minimum: MIN_TOUCH_TARGET },
   );
-}
-
-/**
- * Distinct hrefs that end in `/<segment>/<uuid>`, in page order.
- *
- * By the uuid, not by position: these lists carry their own tab links
- * (`/kursanci/eksport` and friends) and picking one of those lands on a page
- * with none of the controls under test on it. Matched on the segment rather
- * than on the start of the href, because a student link is nested under the
- * school (`/szkoly/<slug>/kursanci/<uuid>`) while a course link is not.
- */
-async function entityLinks(
-  page: import("@playwright/test").Page,
-  segment: string,
-) {
-  return page
-    .locator(`a[href*="/${segment}/"]`)
-    .evaluateAll(
-      (links, pattern) => [
-        ...new Set(
-          links
-            .map((link) => link.getAttribute("href") ?? "")
-            .filter((value) => new RegExp(pattern).test(value)),
-        ),
-      ],
-      `/${segment}/[0-9a-f-]{36}$`,
-    );
 }
 
 /**

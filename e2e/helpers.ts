@@ -67,6 +67,30 @@ export async function firstSchoolSlug(page: Page, who = "demo"): Promise<string>
   return slug;
 }
 
+/**
+ * Distinct hrefs that end in `/<segment>/<uuid>`, in page order.
+ *
+ * By the uuid, not by position: these lists carry their own tab links
+ * (`/kursanci/eksport` and friends) and picking one of those lands on a page
+ * with none of the controls under test on it. Matched on the segment rather
+ * than on the start of the href, because a student link is nested under the
+ * school (`/szkoly/<slug>/kursanci/<uuid>`) while a course link is not.
+ */
+export async function entityLinks(page: Page, segment: string) {
+  return page
+    .locator(`a[href*="/${segment}/"]`)
+    .evaluateAll(
+      (links, pattern) => [
+        ...new Set(
+          links
+            .map((link) => link.getAttribute("href") ?? "")
+            .filter((value) => new RegExp(pattern).test(value)),
+        ),
+      ],
+      `/${segment}/[0-9a-f-]{36}$`,
+    );
+}
+
 export async function hasHorizontalOverflow(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
 }
@@ -106,6 +130,14 @@ export const demoInstructor = {
   email: process.env.DRIVELY_E2E_INSTRUCTOR_EMAIL ?? "instructor@drively.com",
   password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
 };
+
+/** Owner of the seed's fresh school: a panel with nothing in it yet (QA-34). */
+export const demoFreshOwner = {
+  email: process.env.DRIVELY_E2E_FRESH_OWNER_EMAIL ?? "owner-new@drively.com",
+  password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
+};
+
+export const FRESH_SCHOOL_SLUG = "warszawa-czysta-karta";
 
 /**
  * Submits a form whose server action revalidates the current route, with the

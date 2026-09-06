@@ -184,8 +184,22 @@ diagnosing a specific area.
   `/strona-glowna`. Requires a seeded backend.
 - `pnpm exec playwright test e2e/a11y-keyboard-semantics.spec.ts`, a11y
   regressions from the 2026-07-15 audit wave: skip link, calendar timeline
-  semantics, `aria-invalid` on switches, scrollable-table focusability.
-  Requires a seeded backend (student, instructor and owner demo accounts).
+  semantics, `aria-invalid` on switches, scrollable-table focusability, and
+  the message log on the demo student's running course, which the seed gives
+  a two-message thread so the log actually renders (QA-34). Requires a seeded
+  backend (student, instructor and owner demo accounts).
+- `pnpm exec playwright test e2e/empty-states-name-the-real-cause.spec.ts`,
+  an empty list blames the cause it has (QA-02): with no filter set, the five
+  panel lists of the seed's fresh school (`owner-new@drively.com`, slug
+  `warszawa-czysta-karta`, an owner and nothing else) show a "nothing here
+  yet" state, and a search that matches nothing on the AUTOWERA owner's lists
+  blames the filter. Requires a seeded backend.
+- `pnpm exec playwright test e2e/school-inbox-quick-assign.spec.ts`, the
+  operations inbox offers a one-click assignment for a waiting student and a
+  planning link for a course without a first lesson (L26-OPS-03). The second
+  row is the seed's paperwork persona (instructor assigned, one cancelled
+  lesson, nothing scheduled), pinned by a seed test so the spec does not go
+  quiet when the seed changes (QA-34). Requires a seeded backend.
 - `pnpm exec playwright test e2e/theme-contrast.spec.ts`, axe
   `color-contrast` regressions on `/logowanie` (light + dark) and the school
   owner dashboard (dark). Requires a seeded backend.

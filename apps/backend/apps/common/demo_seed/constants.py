@@ -22,6 +22,9 @@ RECONSENT_USER_EMAIL = f"reconsent@{DEMO_DOMAIN}"
 DOCS_CLERK_USER_EMAIL = f"office-docs@{DEMO_DOMAIN}"
 PRICING_CLERK_USER_EMAIL = f"office-pricing@{DEMO_DOMAIN}"
 IDLE_INSTRUCTOR_USER_EMAIL = f"instructor-new@{DEMO_DOMAIN}"
+# Owner of the fresh school the seed creates with nothing in it (QA-34): the
+# one panel whose every list is empty.
+FRESH_OWNER_USER_EMAIL = f"owner-new@{DEMO_DOMAIN}"
 ADMIN_USER_EMAIL = f"admin@{DEMO_DOMAIN}"
 
 DEPRECATED_DEMO_EMAILS = (

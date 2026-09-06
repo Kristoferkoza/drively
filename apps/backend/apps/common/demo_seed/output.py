@@ -17,6 +17,7 @@ from .constants import (
     ENROLLED_USER_EMAIL,
     EXAM_READY_USER_EMAIL,
     FAILED_EXAM_USER_EMAIL,
+    FRESH_OWNER_USER_EMAIL,
     INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
     INSTRUCTOR_USER_EMAIL,
     MANAGER_USER_EMAIL,
@@ -173,6 +174,14 @@ def write_demo_seed_summary(
         stdout.write(
             "\nAUTOWERA also includes a pending lesson proposal for student@drively.com "
             "and a guaranteed self-service booking slot for the assigned instructor."
+        )
+        stdout.write(
+            "\nstudent@drively.com has a two-message thread with the assigned instructor "
+            "on the running category B course."
+        )
+        stdout.write(
+            f"\nOSK Czysta Karta ({FRESH_OWNER_USER_EMAIL} / {DEMO_PASSWORD}) is a fresh "
+            "synthetic school with an owner and nothing else: every panel list is empty."
         )
         stdout.write(
             "\nBackground layer (bg-student-*/bg-instr-* w AUTOWERA) - stabilne "

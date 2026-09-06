@@ -1,6 +1,5 @@
 from datetime import date, timedelta
 
-from django.contrib.auth import get_user_model
 from django.core.management.base import CommandError
 
 from apps.schools.models import (
@@ -29,6 +28,7 @@ from .branches import (
     create_demo_branches,
     create_demo_single_branch_school,
 )
+from .chat import create_demo_chat_messages
 from .constants import (
     DOCS_CLERK_USER_EMAIL,
     IDLE_INSTRUCTOR_USER_EMAIL,
@@ -37,6 +37,7 @@ from .constants import (
 from .documents import create_demo_readiness
 from .enrollments import close_demo_enrollments, create_demo_enrollments
 from .exams import create_demo_course_exams
+from .fresh_school import create_demo_fresh_school
 from .lessons import create_demo_lessons
 from .notifications import (
     create_demo_notifications,
@@ -45,8 +46,8 @@ from .notifications import (
 )
 from .payments import create_demo_payments
 from .registry import register
+from .staff_personas import create_demo_staff_persona
 from .time_helpers import demo_datetime_at
-from .users import create_demo_user
 from .vehicles import create_demo_vehicle_operations
 
 DEMO_MANAGED_SCHOOL_NAME = "AUTOWERA"
@@ -234,6 +235,11 @@ def create_demo_school_data(
         instructor_two_schools_membership=memberships["instructor_two_schools"],
         now=now,
     )
+    create_demo_chat_messages(
+        enrollment=enrollments["student_b"],
+        instructor=memberships["instructor"],
+        now=now,
+    )
     create_demo_background_operations(
         school=school,
         offer=offers["b"],
@@ -244,6 +250,7 @@ def create_demo_school_data(
     # post-pass can place staff, vehicles, enrollments and lessons in one go.
     assign_demo_branch_scope(school=school, branches=create_demo_branches(school=school))
     create_demo_single_branch_school(school=secondary_school)
+    create_demo_fresh_school(scenario_key=scenario_key)
     create_demo_notifications(
         student=student,
         enrolled=enrolled,
@@ -431,31 +438,8 @@ def create_demo_limited_role_staff(*, school, scenario_key):
     `--reset-demo-school-data` removes them. The instructor persona intentionally
     gets no lessons -- it is the "instructor with no lessons yet" empty state.
     """
-    user_model = get_user_model()
     for spec in LIMITED_ROLE_STAFF:
-        user = user_model.objects.filter(email=spec["email"]).first()
-        if user is None:
-            user = create_demo_user(
-                email=spec["email"],
-                first_name=spec["first_name"],
-                last_name=spec["last_name"],
-                birth_date=spec["birth_date"],
-                phone=spec["phone"],
-            )
-        membership, _ = SchoolStaffMembership.objects.update_or_create(
-            user=user,
-            school=school,
-            defaults={
-                "instructor_record_number": spec["instructor_record_number"],
-                "categories": spec["categories"],
-                "permissions": spec["permissions"],
-                "data_scope": spec["data_scope"],
-                "preferred_lesson_duration_minutes": 90,
-                "next_lesson_at": None,
-                "status": SchoolStaffMembershipStatus.ACTIVE,
-            },
-        )
-        register(scenario_key, membership)
+        create_demo_staff_persona(school=school, scenario_key=scenario_key, spec=spec)
 
 
 def create_demo_staff_memberships(

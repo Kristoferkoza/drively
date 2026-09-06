@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { firstSchoolSlug } from "./helpers";
+import {
+  FRESH_SCHOOL_SLUG,
+  demoFreshOwner,
+  firstSchoolSlug,
+  signInWithCredentials,
+} from "./helpers";
 
 // QA-02. An empty list has two very different causes and the screen has to say
 // which one it is. "Nothing here yet" invites the first document, the first
@@ -26,12 +31,16 @@ async function emptyStateText(page: import("@playwright/test").Page) {
 
 test.describe("an empty list names the cause it actually has", () => {
   test("no filter set, so nothing blames a filter", async ({ page }) => {
-    await signInAs(page, "owner");
-    const slug = await firstSchoolSlug(page, "owner");
+    // The fresh-account path the audit row describes, on the account the seed
+    // keeps fresh: the AUTOWERA owner has rows on every one of these screens,
+    // so signed in as them the empty state never showed and nothing was
+    // asserted (QA-34). A direct sign-in rather than a stored session, because
+    // this is the only spec that needs the account.
+    await signInWithCredentials(page, demoFreshOwner);
+    const slug = FRESH_SCHOOL_SLUG;
 
-    // Bare URLs on purpose: this is the fresh-account path the audit row
-    // describes. A screen with rows returns null and passes trivially, which
-    // is correct, the rule only has something to say when the list is empty.
+    // Bare URLs on purpose: no filter is set, so the only honest empty state
+    // is the "nothing here yet" one.
     const screens = [
       `/szkoly/${slug}/kursanci/dokumenty`,
       `/szkoly/${slug}/opinie`,
@@ -43,9 +52,12 @@ test.describe("an empty list names the cause it actually has", () => {
     for (const screen of screens) {
       await page.goto(screen);
       const text = await emptyStateText(page);
-      if (text === null) continue;
+      expect(
+        text,
+        `${screen} shows no empty state although the school has no data yet`,
+      ).not.toBeNull();
 
-      expect(text, `pusty stan na ${screen} obwinia filtry, choć żaden nie jest ustawiony`).not.toMatch(
+      expect(text!, `pusty stan na ${screen} obwinia filtry, choć żaden nie jest ustawiony`).not.toMatch(
         BLAMES_A_FILTER,
       );
     }

@@ -11,6 +11,7 @@ from apps.theory.models import Question
 from .driver_zone import create_demo_driver_zone_posts
 from .driver_zone_exam_mistakes import create_demo_driver_zone_exam_mistakes
 from .driver_zone_glossary import create_demo_driver_zone_glossary_terms
+from .fresh_school import reset_demo_fresh_school
 from .output import write_demo_seed_summary
 from .payment_promotions import create_demo_promotion_codes
 from .payment_showcase import create_demo_payment_showcase
@@ -81,6 +82,7 @@ def seed_demo_data(
         call_command("seed_school_course_offers", reset=True)
 
     reset_demo_users()
+    reset_demo_fresh_school()
     sync_payment_catalog()
     now = timezone.now()
     create_demo_promotion_codes(now=now)

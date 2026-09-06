@@ -33,6 +33,7 @@ from apps.common.demo_seed.constants import (
     ENROLLED_USER_EMAIL,
     EXAM_READY_USER_EMAIL,
     FAILED_EXAM_USER_EMAIL,
+    FRESH_OWNER_USER_EMAIL,
     IDLE_INSTRUCTOR_USER_EMAIL,
     INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
     INSTRUCTOR_USER_EMAIL,
@@ -47,6 +48,7 @@ from apps.common.demo_seed.constants import (
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
+from apps.common.demo_seed.fresh_school import DEMO_FRESH_SCHOOL_SLUG
 from apps.common.demo_seed.registry import (
     count_scenario,
     count_scenario_by_model,
@@ -93,6 +95,7 @@ from apps.payments.models import (
 )
 from apps.schools.models import (
     Branch,
+    CourseChatMessage,
     CourseDocument,
     CourseDocumentStatus,
     CourseEnrollment,
@@ -131,6 +134,7 @@ from apps.schools.models import (
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
+from apps.schools.selectors.dashboard.students import get_enrollments_without_first_lesson
 from apps.schools.selectors.review_stats import get_public_review_stats
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
@@ -171,8 +175,9 @@ CURATED_STAFF_EMAILS = [
 # background layer: 7 enrollments, 7 staff memberships, 3 limited-role/empty-state
 # staff memberships (docs-only, pricing-only, idle instructor), 1 instructor
 # assignment proposal, 2 announcements, 2 join requests, 7 CoursePayment rows,
-# 9 checkout sessions, 2 payouts and the school-wide availability slots.
-CURATED_SCENARIO_ROOTS = 54
+# 9 checkout sessions, 2 payouts, the school-wide availability slots, and the
+# fresh school with its owner membership (QA-34).
+CURATED_SCENARIO_ROOTS = 56
 
 
 def create_user(email: str, first_name: str, last_name: str):
@@ -211,6 +216,10 @@ def create_users():
 
 def seed_demo_schools(users, now):
     call_command("seed_school_course_offers", reset=True)
+    create_demo_school_data_for(users, now)
+
+
+def create_demo_school_data_for(users, now):
     create_demo_school_data(
         student=users["student"],
         enrolled=users["enrolled"],
@@ -796,6 +805,11 @@ def test_demo_school_data_covers_course_lifecycle_personas():
     assert paperwork.requirement_status.pkk_completed is False
     assert paperwork.requirement_status.medical_certificate_completed is False
     assert paperwork.next_lesson_at is None
+    # QA-34: the inbox spec expects the "Kurs bez pierwszej jazdy" row, and this
+    # persona is that row: an instructor assigned, one cancelled lesson and
+    # nothing completed or scheduled, so the seed has to keep it that way.
+    owner = SchoolStaffMembership.objects.get(school=school, user__email=OWNER_USER_EMAIL)
+    assert paperwork in get_enrollments_without_first_lesson(owner)
 
     exam_ready = enrollments_by_email[EXAM_READY_USER_EMAIL]
     assert exam_ready.theory_done == exam_ready.theory_required
@@ -2193,3 +2207,70 @@ def test_full_seed_background_layer_is_deterministic():
     )
 
     assert background_signature() == first
+
+
+def test_demo_school_data_seeds_a_read_thread_on_the_demo_students_running_course():
+    """QA-34: the keyboard-semantics spec needs a thread with messages, and a
+    second run must not double it."""
+    users = create_users()
+    now = timezone.now()
+
+    seed_demo_schools(users, now)
+    create_demo_school_data_for(users, now)
+
+    enrollment = CourseEnrollment.objects.get(
+        user__email=DEMO_USER_EMAIL,
+        status=CourseEnrollmentStatus.ACTIVE,
+    )
+    messages = list(enrollment.chat_messages.select_related("sender"))
+    assert [message.sender.email for message in messages] == [
+        INSTRUCTOR_USER_EMAIL,
+        DEMO_USER_EMAIL,
+    ]
+    assert messages[0].created_at < messages[1].created_at < now
+    assert CourseChatMessage.objects.filter(enrollment__school=enrollment.school).count() == 2
+
+    read_states = {
+        state.user.email: state.last_read_at
+        for state in enrollment.chat_read_states.select_related("user")
+    }
+    assert read_states == {
+        INSTRUCTOR_USER_EMAIL: messages[1].created_at,
+        DEMO_USER_EMAIL: messages[1].created_at,
+    }
+
+
+def test_demo_school_data_seeds_a_fresh_school_with_an_owner_and_nothing_else(seeded_questions):
+    """QA-34: the empty-state spec needs one owner whose every list is empty."""
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+
+    school = DrivingSchool.objects.get(slug=DEMO_FRESH_SCHOOL_SLUG)
+    assert school.is_active is True
+    assert Branch.objects.filter(school=school).count() == 1
+    owner = SchoolStaffMembership.objects.get(school=school, user__email=FRESH_OWNER_USER_EMAIL)
+    assert owner.status == SchoolStaffMembershipStatus.ACTIVE
+    assert owner.permissions["canViewDocuments"] is True
+    assert owner.permissions["canViewLessons"] is True
+    assert owner.user.check_password(DEMO_PASSWORD)
+    assert SchoolStaffMembership.objects.filter(school=school).count() == 1
+
+    assert not CourseEnrollment.objects.filter(school=school).exists()
+    assert not DrivingLesson.objects.filter(school=school).exists()
+    assert not SchoolReview.objects.filter(school=school).exists()
+    # No offer on purpose: the public search lists only schools with an active
+    # offer, so the fresh school stays out of the real Warsaw results.
+    assert not SchoolCourseOffer.objects.filter(school=school).exists()
+
+    # Both registered under the school scenario, the school first, so the
+    # selective reset deletes the membership before the school it protects.
+    scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
+    registered = [(type(obj).__name__, obj.pk) for obj in iter_scenario_objects(scenario_key)]
+    assert registered.index(("DrivingSchool", school.pk)) < registered.index(
+        ("SchoolStaffMembership", owner.pk)
+    )
+
+    # A plain seed leaves the real schools only: the fresh school and its
+    # account go with it, and the next flagged run recreates both from scratch.
+    call_command("seed_demo_data")
+    assert not DrivingSchool.objects.filter(slug=DEMO_FRESH_SCHOOL_SLUG).exists()
+    assert not get_user_model().objects.filter(email=FRESH_OWNER_USER_EMAIL).exists()

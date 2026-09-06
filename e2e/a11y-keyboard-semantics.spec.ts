@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { signInAs } from "./auth-state";
-import { firstSchoolSlug } from "./helpers";
+import { entityLinks, firstSchoolSlug } from "./helpers";
 
 // A11y regressions fixed in the 2026-07-15 audit wave: the skip link (WCAG 2.4.1),
 // aria-invalid on checkbox/switch fields (aria-allowed-attr) and focusability of
@@ -176,17 +176,14 @@ test("lista wiadomości jest osiągalna klawiaturą i ma nazwę", async ({
 }) => {
   await signInAs(page, "student");
   await page.goto("/moje-kursy");
-  const courseLink = page.locator('a[href^="/moje-kursy/"]').first();
-  if ((await courseLink.count()) === 0) {
-    test.skip(true, "konto demo nie ma kursu z wiadomościami");
-  }
-  const href = await courseLink.getAttribute("href");
-  await page.goto(`${href}/wiadomosci`);
-  await page.waitForLoadState("networkidle");
+  // The list puts running courses first and the seed writes a two-message
+  // thread on the demo student's running course (QA-34), so the first course
+  // link leads to a thread that has a log.
+  const [courseHref] = await entityLinks(page, "moje-kursy");
+  expect(courseHref, "the demo account has no course").toBeTruthy();
+  await page.goto(`${courseHref}/wiadomosci`);
 
   const log = page.getByRole("log", { name: "Historia wiadomości" });
-  if ((await log.count()) === 0) {
-    test.skip(true, "wątek nie ma jeszcze wiadomości");
-  }
+  await expect(log).toBeVisible();
   await expect(log).toHaveAttribute("tabindex", "0");
 });
