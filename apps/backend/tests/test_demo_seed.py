@@ -43,6 +43,7 @@ from apps.common.demo_seed.constants import (
     PASSED_USER_EMAIL,
     PAYMENTS_STAFF_USER_EMAIL,
     PRICING_CLERK_USER_EMAIL,
+    RECONSENT_USER_EMAIL,
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
@@ -66,7 +67,11 @@ from apps.common.demo_seed.theory import (
     create_demo_theory_progress,
     pick_demo_questions,
 )
-from apps.common.demo_seed.users import create_demo_users, reset_demo_users
+from apps.common.demo_seed.users import (
+    OUTDATED_PRIVACY_VERSION,
+    create_demo_users,
+    reset_demo_users,
+)
 from apps.common.models import DemoSeedRecord
 from apps.payments.catalog_sync import sync_payment_catalog
 from apps.payments.choices import (
@@ -251,6 +256,7 @@ def test_create_demo_users_builds_named_personas_on_drively_domain():
         "support",
         "payments_staff",
         "candidate",
+        "reconsent",
     }
     demo_user_emails = set(DEMO_EMAILS) - {ADMIN_USER_EMAIL}
 
@@ -264,6 +270,18 @@ def test_create_demo_users_builds_named_personas_on_drively_domain():
     assert users["theory_heavy"].email == THEORY_HEAVY_USER_EMAIL
     assert users["payments_staff"].email == PAYMENTS_STAFF_USER_EMAIL
     assert users["payments_staff"].is_staff is True
+    # The one account the consent gate has a question for: the privacy policy
+    # accepted a version behind, the terms current, everybody else current.
+    assert users["reconsent"].email == RECONSENT_USER_EMAIL
+    assert users["reconsent"].privacy_accepted_version == OUTDATED_PRIVACY_VERSION
+    assert users["reconsent"].privacy_accepted_version != CURRENT_PRIVACY_VERSION
+    assert users["reconsent"].terms_accepted_version == CURRENT_TERMS_VERSION
+    assert users["reconsent"].privacy_accepted_at < users["reconsent"].terms_accepted_at
+    assert all(
+        user.privacy_accepted_version == CURRENT_PRIVACY_VERSION
+        for key, user in users.items()
+        if key != "reconsent"
+    )
     assert users["support"].is_staff is False
     assert all(user.email.endswith("@drively.com") for user in users.values())
 

@@ -33,11 +33,15 @@ export const ProfileConnectionsTab = ({
                 </TabsTrigger>
             </TabsList>
 
+            {/* The tab list is not a heading and the cards below are h3s,
+                so each panel names its level in the outline (QA-09). */}
             <TabsContent value="student">
+                <h2 className="sr-only">Twoje kursy</h2>
                 <StudentCoursesSection courses={connections.studentCourses} />
             </TabsContent>
 
             <TabsContent value="instructor">
+                <h2 className="sr-only">Twoje szkoły</h2>
                 <InstructorSchoolsSection
                     schools={connections.instructorAffiliations}
                     pendingJoinRequests={connections.pendingJoinRequests}

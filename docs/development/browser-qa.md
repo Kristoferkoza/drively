@@ -200,6 +200,14 @@ diagnosing a specific area.
   at a time, but other files in a full-suite run still compete for the CPU and
   inflate the long tasks. Routes the pilot switched off answer 404 and are
   skipped, and get measured again when their flag returns.
+- `pnpm exec playwright test e2e/heading-outline.spec.ts`, the heading
+  outline (QA-09): exactly one h1 and no skipped level on the students table at
+  phone and desktop width (the outlines must match), the relations tab of the
+  profile and the consent gate. The gate signs in as the seed's
+  `reconsent@drively.com`, the one account that still owes an acceptance.
+  Accepting the gate once makes that account current, so a QA click on
+  "Akceptuję" consumes the fixture: reseed before rerunning. Requires a seeded
+  backend.
 
 Artifacts (traces, screenshots, HTML report) land in the gitignored
 `.claude/runtime/playwright/`.

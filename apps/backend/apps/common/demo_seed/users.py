@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -26,6 +26,7 @@ from .constants import (
     PAPERWORK_USER_EMAIL,
     PASSED_USER_EMAIL,
     PAYMENTS_STAFF_USER_EMAIL,
+    RECONSENT_USER_EMAIL,
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
@@ -167,7 +168,20 @@ DEMO_USER_SPECS = (
         "birth_date": date(1996, 8, 18),
         "phone": "+48 501 700 800",
     },
+    {
+        "key": "reconsent",
+        "email": RECONSENT_USER_EMAIL,
+        "first_name": "Renata",
+        "last_name": "Zgodna",
+        "birth_date": date(1991, 2, 11),
+        "phone": "+48 501 900 100",
+    },
 )
+
+# The privacy policy version the reconsent account accepted: one behind
+# `CURRENT_PRIVACY_VERSION`, so the consent gate (`/zgody`) has an account to
+# show itself to. Nothing else in the demo world owes an acceptance.
+OUTDATED_PRIVACY_VERSION = "1.0"
 
 
 def reset_demo_users():
@@ -266,6 +280,11 @@ def create_demo_users():
         )
         for spec in DEMO_USER_SPECS
     }
+    # Version and timestamp move together, as the acceptance endpoint writes
+    # them: an old version accepted "just now" is a pair no real account has.
+    users["reconsent"].privacy_accepted_version = OUTDATED_PRIVACY_VERSION
+    users["reconsent"].privacy_accepted_at = timezone.now() - timedelta(days=365)
+    users["reconsent"].save(update_fields=["privacy_accepted_version", "privacy_accepted_at"])
     grant_payment_admin_group(users["payments_staff"])
     create_demo_social_accounts(users)
     return users

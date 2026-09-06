@@ -71,6 +71,25 @@ export async function hasHorizontalOverflow(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
 }
 
+/**
+ * Signs in through the login form and waits for the app to take over. The
+ * stored sessions of the three demo roles cover most specs; this is for the
+ * one-off accounts whose state a spec needs (a fresh account, a learner with
+ * theory access, an account that still owes a consent).
+ */
+export async function signInWithCredentials(
+  page: Page,
+  { email, password }: { email: string; password: string },
+): Promise<void> {
+  await page.goto("/logowanie");
+  await page.locator("input[type=email]").fill(email);
+  await page.locator("input[type=password]").fill(password);
+  await page.locator("button[type=submit]").click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/logowanie"), {
+    timeout: 30000,
+  });
+}
+
 // Committed demo credentials from apps/backend/apps/common/demo_seed/constants.py.
 // These are public seed data for local environments, not secrets.
 export const demoStudent = {

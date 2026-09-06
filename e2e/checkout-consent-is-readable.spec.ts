@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
+import { expectNoPageErrors, signInWithCredentials, trackPageTelemetry } from "./helpers";
 
 // Launch blockers 3 and 4. The consent at checkout named a regulamin nobody
 // could open from the screen where money leaves the account, and the pricing
@@ -19,13 +19,7 @@ test("the pricing page opens what it asks you to accept, and says what a purchas
 }) => {
   const telemetry = trackPageTelemetry(page);
 
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(learnerWithAccess.email);
-  await page.locator("input[type=password]").fill(learnerWithAccess.password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/logowanie"), {
-    timeout: 30000,
-  });
+  await signInWithCredentials(page, learnerWithAccess);
 
   await page.goto("/platnosci/cennik");
 

@@ -88,13 +88,17 @@ const CardHeader = ({ className, ...props }: React.ComponentProps<'div'>) => {
  * navigating by heading skipped every section of every screen. `h2` is the
  * right default because a card sits under the page title (`h1`); a card nested
  * inside another card passes `as="h3"`, and `as="div"` stays available for the
- * rare title that is not a section heading.
+ * rare title that is not a section heading. `as="h1"` is for a screen whose
+ * card is the whole page, such as the consent gate, which has no page title
+ * above it.
  */
 const CardTitle = ({
     className,
     as: Component = 'h2',
     ...props
-}: React.ComponentProps<'div'> & { as?: 'div' | 'h2' | 'h3' | 'h4' }) => {
+}: React.ComponentProps<'div'> & {
+    as?: 'div' | 'h1' | 'h2' | 'h3' | 'h4';
+}) => {
     return (
         <Component
             data-slot="card-title"

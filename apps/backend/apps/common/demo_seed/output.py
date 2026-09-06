@@ -25,6 +25,7 @@ from .constants import (
     PAPERWORK_USER_EMAIL,
     PASSED_USER_EMAIL,
     PAYMENTS_STAFF_USER_EMAIL,
+    RECONSENT_USER_EMAIL,
     SUPPORT_USER_EMAIL,
     THEORY_HEAVY_USER_EMAIL,
 )
@@ -94,6 +95,10 @@ def write_demo_seed_summary(
     stdout.write("\nDemo users:")
     stdout.write(
         f"- {NEW_USER_EMAIL} / {DEMO_PASSWORD} - nowe konto bez kursu, postępu teorii i płatności"
+    )
+    stdout.write(
+        f"- {RECONSENT_USER_EMAIL} / {DEMO_PASSWORD} - konto z zaległą zgodą na nową politykę "
+        "prywatności, po zalogowaniu trafia na bramkę zgód"
     )
     stdout.write(
         f"- {DEMO_USER_EMAIL} / {DEMO_PASSWORD} - historia egzaminów, "

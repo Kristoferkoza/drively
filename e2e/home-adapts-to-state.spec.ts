@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signInAs } from "./auth-state";
+import { signInWithCredentials } from "./helpers";
 
 /*
  * The home screen used to fetch learner data only and branch on nothing but
@@ -51,12 +52,9 @@ test("exactly one block carries the section marker", async ({ page }) => {
 });
 
 test("a fresh account is offered a way in, not empty counters", async ({ page }) => {
-    await page.goto("/logowanie");
-    await page.locator("input[type=email]").fill("new@drively.com");
-    await page.locator("input[type=password]").fill("StrongPass123!");
-    await page.locator("button[type=submit]").click();
-    await page.waitForURL((url) => !url.pathname.startsWith("/logowanie"), {
-        timeout: 30000,
+    await signInWithCredentials(page, {
+        email: "new@drively.com",
+        password: "StrongPass123!",
     });
     await page.goto("/strona-glowna");
 

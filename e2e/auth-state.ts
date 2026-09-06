@@ -4,7 +4,12 @@ import path from "node:path";
 import type { Browser, BrowserContext, Cookie, Page } from "@playwright/test";
 import { chromium } from "@playwright/test";
 
-import { demoInstructor, demoOwner, demoStudent } from "./helpers";
+import {
+  demoInstructor,
+  demoOwner,
+  demoStudent,
+  signInWithCredentials,
+} from "./helpers";
 
 // The app names this cookie; the harness must not guess it.
 const REFRESH_TOKEN_COOKIE = "drively_refresh";
@@ -37,15 +42,7 @@ export const statePath = (role: DemoRole) =>
 async function signInOnce(browser: Browser, role: DemoRole, baseURL: string) {
   const context = await browser.newContext({ baseURL });
   const page = await context.newPage();
-  const { email, password } = CREDENTIALS[role];
-
-  await page.goto("/logowanie");
-  await page.locator("input[type=email]").fill(email);
-  await page.locator("input[type=password]").fill(password);
-  await page.locator("button[type=submit]").click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/logowanie"), {
-    timeout: 30000,
-  });
+  await signInWithCredentials(page, CREDENTIALS[role]);
 
   // Save the access token, drop the refresh token.
   //

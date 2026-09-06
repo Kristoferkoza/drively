@@ -30,7 +30,8 @@ export interface StaticTableProps<TData> {
     /** Column definitions */
     columns: StaticTableColumnDef<TData>[];
     /**
-     * Accessible name of the table, rendered as a visually hidden caption.
+     * Accessible name of the table (a visually hidden caption) and of the
+     * card list it becomes on a phone (the group label).
      * Without it a screen reader announces an unnamed table, which is useless
      * on a screen that carries more than one.
      */
@@ -333,8 +334,12 @@ export const StaticTable = <TData,>({
                 disabled && 'pointer-events-none opacity-50 select-none',
             )}
             aria-disabled={disabled || undefined}
+            // The caption names the card list the way it names the table: as
+            // a label, not a heading. A heading here existed on phones only,
+            // so the outline changed with the viewport (QA-09).
+            role={caption ? 'group' : undefined}
+            aria-label={caption}
         >
-            {caption && <h2 className="sr-only">{caption}</h2>}
             <StaticTableCards
                 data={data}
                 columns={columns}
