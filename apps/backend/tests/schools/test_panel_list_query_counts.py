@@ -65,13 +65,13 @@ def panel():
     return {"school": school, "owner": owner, "client": client}
 
 
-def _add_students(school, count, offset=0):
+def _add_students(school, count, offset=0, category="B"):
     for index in range(offset, offset + count):
         student = create_user(f"student-{index}@example.com", first_name=f"Kursant{index}")
         CourseEnrollment.objects.create(
             user=student,
             school=school,
-            category="B",
+            category=category,
             course_label="Standardowy",
             status="ACTIVE",
             started_at=date(2026, 1, 10),
@@ -173,6 +173,40 @@ def test_students_list_does_not_query_per_student(panel):
         f"/api/v1/schools/memberships/{school.slug}/students/",
         lambda: _add_students(school, BASE_ROWS, offset=BASE_ROWS),
         "lista kursantów",
+    )
+
+
+def test_documents_list_does_not_query_per_course(panel):
+    """QA-35: the list backfills the placeholder rows of every course before it
+    answers, so this measures the cold path on purpose. The enrollments are
+    bare (no document rows, no requirement status), the first request creates
+    the rows for three of them and the second for three more; a backfill that
+    works per course shows up as the count growing with the rows."""
+    school = panel["school"]
+    _add_students(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.uuid}/documents/",
+        lambda: _add_students(school, BASE_ROWS, offset=BASE_ROWS),
+        "documents list",
+    )
+
+
+def test_documents_list_does_not_query_per_course_outside_the_catalog(panel):
+    """A roster import accepts any category code, and a course whose code is
+    not in the catalog used to cost the catalog lookup per course, in the
+    backfill and again on the page: "not in the catalog" has to count as
+    resolved, or the N+1 the bulk helper removes comes back for exactly the
+    courses an import brings in."""
+    school = panel["school"]
+    _add_students(school, BASE_ROWS, category="B96")
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.uuid}/documents/",
+        lambda: _add_students(school, BASE_ROWS, offset=BASE_ROWS, category="B96"),
+        "documents list, code outside the catalog",
     )
 
 

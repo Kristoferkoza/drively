@@ -1,4 +1,4 @@
-from django.db.models import Prefetch, Q
+from django.db.models import Count, Prefetch, Q
 
 from ..models import CourseDocument, CourseDocumentAttachment, CourseDocumentStatus
 from ..services.documents import ensure_school_course_documents
@@ -66,12 +66,22 @@ def apply_school_document_filters(queryset, request):
 
 
 def get_document_counts(queryset):
-    missing_count = queryset.filter(status=CourseDocumentStatus.MISSING).count()
-    needs_correction_count = queryset.filter(
-        status__in=(
-            CourseDocumentStatus.NEEDS_CORRECTION,
-            CourseDocumentStatus.REJECTED,
-        )
-    ).count()
-    accepted_count = queryset.filter(status=CourseDocumentStatus.ACCEPTED).count()
-    return missing_count, needs_correction_count, accepted_count
+    """The list's four headline numbers in one round trip (QA-35).
+
+    Four separate counts each re-ran the scope subquery and the joins; one
+    aggregate with filtered counts reads the rows once.
+    """
+    return queryset.aggregate(
+        total=Count("id"),
+        missing=Count("id", filter=Q(status=CourseDocumentStatus.MISSING)),
+        needs_correction=Count(
+            "id",
+            filter=Q(
+                status__in=(
+                    CourseDocumentStatus.NEEDS_CORRECTION,
+                    CourseDocumentStatus.REJECTED,
+                )
+            ),
+        ),
+        accepted=Count("id", filter=Q(status=CourseDocumentStatus.ACCEPTED)),
+    )

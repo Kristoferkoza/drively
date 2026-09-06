@@ -27,7 +27,7 @@ from ..serializers.documents.write import (
     CourseDocumentUploadSerializer,
 )
 from ..services.documents import remove_course_document_attachment
-from ..services.readiness import get_required_course_document_types
+from ..services.readiness import get_required_course_document_types_for
 from ..throttling import SchoolUserScopedRateThrottle
 from .memberships import (
     get_school_document_management_membership,
@@ -42,23 +42,20 @@ class SchoolCourseDocumentListView(APIView):
         membership = get_school_document_membership(request.user, school_uuid)
         base_queryset = get_school_course_document_queryset(membership)
         queryset = apply_school_document_filters(base_queryset, request)
-        missing_count, needs_correction_count, accepted_count = get_document_counts(queryset)
-
-        total_count = queryset.count()
+        counts = get_document_counts(queryset)
         offset = get_offset_query_param(request)
         limit = get_limit_query_param(request, default=20)
         items = list(queryset[offset : offset + limit])
-        required_types_by_enrollment = {
-            document.enrollment_id: get_required_course_document_types(document.enrollment)
-            for document in items
-        }
+        required_types_by_enrollment = get_required_course_document_types_for(
+            {document.enrollment_id: document.enrollment for document in items}.values()
+        )
         serializer = SchoolCourseDocumentListResponseSerializer(
             {
                 "items": items,
-                "totalCount": total_count,
-                "missingCount": missing_count,
-                "needsCorrectionCount": needs_correction_count,
-                "acceptedCount": accepted_count,
+                "totalCount": counts["total"],
+                "missingCount": counts["missing"],
+                "needsCorrectionCount": counts["needs_correction"],
+                "acceptedCount": counts["accepted"],
             },
             context={
                 "request": request,

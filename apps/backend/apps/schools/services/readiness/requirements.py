@@ -32,8 +32,14 @@ def get_enrollment_license_category(enrollment):
     return LicenseCategory.objects.filter(code=enrollment.category).first()
 
 
-def is_guardian_consent_required(enrollment, category=None):
-    category = category or get_enrollment_license_category(enrollment)
+# "Not resolved yet" and "not in the catalog" are different answers: the
+# second must not trigger a lookup that would only find the same nothing.
+_UNRESOLVED = object()
+
+
+def is_guardian_consent_required(enrollment, category=_UNRESOLVED):
+    if category is _UNRESOLVED:
+        category = get_enrollment_license_category(enrollment)
     if category is not None and not category.requires_guardian_consent_under_18:
         return False
     # QA-WEB-032: minority is fixed at the moment the obligation arose, the
@@ -46,8 +52,15 @@ def is_guardian_consent_required(enrollment, category=None):
     return is_user_minor(enrollment.user, today=reference_date)
 
 
-def get_required_course_document_types(enrollment):
-    category = get_enrollment_license_category(enrollment)
+def get_required_course_document_types(enrollment, category=_UNRESOLVED):
+    """The document types this course has to collect.
+
+    ``category`` lets a caller that already resolved the catalog row pass it
+    in, None included when the code is not in the catalog; a course without an
+    offer otherwise costs a catalog lookup each time.
+    """
+    if category is _UNRESOLVED:
+        category = get_enrollment_license_category(enrollment)
     document_types = [
         CourseDocumentType.PKK,
         CourseDocumentType.MEDICAL_CERTIFICATE,
@@ -60,3 +73,34 @@ def get_required_course_document_types(enrollment):
         document_types.append(CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE)
 
     return tuple(document_types)
+
+
+def get_required_course_document_types_for(enrollments):
+    """The required types of many courses, keyed by enrollment id.
+
+    One catalog lookup for every course that carries no offer, instead of one
+    per course (QA-35): the documents list backfills a whole school and then
+    serializes a page, and both used to pay that lookup per course.
+    """
+    enrollments = list(enrollments)
+    codes = {
+        enrollment.category for enrollment in enrollments if enrollment.course_offer_id is None
+    }
+    categories_by_code = (
+        {category.code: category for category in LicenseCategory.objects.filter(code__in=codes)}
+        if codes
+        else {}
+    )
+    # A course with an offer keeps the offer's category, as the single-course
+    # helper does; the catalog map answers only for the courses without one.
+    return {
+        enrollment.pk: (
+            get_required_course_document_types(enrollment)
+            if enrollment.course_offer_id is not None
+            else get_required_course_document_types(
+                enrollment,
+                category=categories_by_code.get(enrollment.category),
+            )
+        )
+        for enrollment in enrollments
+    }
