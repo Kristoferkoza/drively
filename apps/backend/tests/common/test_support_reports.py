@@ -1,18 +1,17 @@
 """L26-OPER-05: filing a problem report from any surface."""
 
 import logging
-from unittest import mock
 
 import pytest
 from django.contrib.admin.sites import AdminSite
 from django.core.cache import cache
 from rest_framework.test import APIClient
-from rest_framework.throttling import SimpleRateThrottle
 
 from apps.common.admin import SupportReportAdmin
 from apps.common.models import SupportReport, SupportReportStatus, SupportSurface
 from apps.common.observability import ForbiddenLogField, log_event
 from tests.helpers.api import authenticated_client
+from tests.helpers.throttling import throttle_rate
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -118,7 +117,7 @@ def test_first_responded_at_is_stamped_once_by_the_admin_action(user):
     assert report.first_responded_at == first_stamp
 
 
-@mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"support_report_email": "1/hour"})
+@throttle_rate("support_report_email", "1/hour")
 def test_the_email_throttle_bounds_one_contact_address():
     cache.clear()
     client = APIClient()
@@ -131,7 +130,7 @@ def test_the_email_throttle_bounds_one_contact_address():
     assert second.status_code == 429
 
 
-@mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"support_report_email": "1/hour"})
+@throttle_rate("support_report_email", "1/hour")
 def test_the_email_throttle_does_not_bound_a_different_address():
     cache.clear()
     client = APIClient()

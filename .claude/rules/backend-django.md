@@ -17,20 +17,21 @@ paths:
   `pnpm nx check backend` (ruff + black + the fast SQLite tests) and
   `pnpm nx test backend` (full PostgreSQL). From an isolated worktree, only the
   `scripts/claude/backend-worktree-check.ps1` / `.sh` wrapper.
-- **A limit of this environment:** the foreground has a hard 10-minute cap and
-  the full suite is longer than that (`nx test backend` on PostgreSQL took
-  25 min alone on 2026-09-05; `nx run backend:check` runs the whole `test:fast`
-  lane and is of the same order), so **run the full suite in the background with
-  the output redirected to a file** (`> "$TEMP/pytest.log" 2>&1`, never through
-  `tail`, which keeps the last lines and loses every failure but one). A
-  background run of that length does complete here; both lanes were measured
-  to the end that day. Two PostgreSQL runs at once collide on the test
-  database name, so start the second only after the first has finished. While
-  iterating, run the **narrow area you touched**, directly, as a single
-  container: `podman compose
-  run --rm backend pytest tests/<area> [-p no:cacheprovider]` (without
-  `--no-deps` you get PostgreSQL; with `--ds=config.test_settings` you get the
-  fast SQLite lane). Pair that with a **blast-radius analysis** (`git grep` for
+- **Time and the 10-minute foreground cap:** `pytest.ini` runs every lane on
+  six xdist workers with work stealing (`-n 6 --dist worksteal`), and the full
+  PostgreSQL lane takes about 9 min this way (2026-09-06; the numbers behind the
+  six are in `docs/development/testing.md`). That is under the cap with little
+  to spare, so **run a full lane in the background with the output redirected
+  to a file** (`> "$TEMP/pytest.log" 2>&1`, never through `tail`, which keeps
+  the last lines and loses every failure but one). Two PostgreSQL runs at once
+  collide on the per-worker test database names, so start the second only
+  after the first has finished. While iterating, run the **narrow area you
+  touched**, directly, as a single container: `podman compose run --rm backend
+  pytest -n 0 tests/<area> [-p no:cacheprovider]` (`-n 0` keeps one process,
+  which is faster than six on PostgreSQL for one file because each worker
+  migrates its own database; without `--no-deps` you get PostgreSQL; with
+  `--ds=config.test_settings` you get the fast SQLite lane). Pair that with a
+  **blast-radius analysis** (`git grep` for
   importers of the functions you changed): if the only consumer is an endpoint
   covered by a test file that passes, the full suite adds nothing. Ruff and
   black separately: `podman compose run --rm --no-deps backend sh -c "ruff check

@@ -11,15 +11,13 @@ The remaining tests dial rates down on purpose: they are about which bucket a
 request lands in, and that is only observable when a bucket can be emptied.
 """
 
-from unittest import mock
-
 import pytest
 from django.core.cache import cache
 from rest_framework.test import APIClient
-from rest_framework.throttling import SimpleRateThrottle
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import DrivingSchool, SchoolCourseOffer
+from tests.helpers.throttling import throttle_rate
 
 pytestmark = pytest.mark.django_db
 
@@ -73,7 +71,7 @@ def test_five_walkthroughs_from_one_address_are_never_throttled(catalogue):
     assert [response.status_code for response in responses] == [200] * len(responses)
 
 
-@mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"anon": "1/min"})
+@throttle_rate("anon")
 def test_catalogue_reads_do_not_spend_the_shared_anonymous_budget(catalogue):
     """The bucket the sign-up form and the guest exam draw on is left alone."""
 
@@ -93,7 +91,7 @@ def test_catalogue_reads_do_not_spend_the_shared_anonymous_budget(catalogue):
     assert still_reading.status_code == 200
 
 
-@mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"funnel_beacon": "1/min"})
+@throttle_rate("funnel_beacon")
 def test_funnel_beacons_cannot_close_the_catalogue(catalogue):
     """Measuring the funnel is not worth answering 429 to a reader."""
 
@@ -110,7 +108,7 @@ def test_funnel_beacons_cannot_close_the_catalogue(catalogue):
     assert reading.status_code == 200
 
 
-@mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"public_discovery": "1/min"})
+@throttle_rate("public_discovery")
 def test_the_catalogue_budget_is_still_a_limit(catalogue):
     """A scraper is the reason the scope exists, not a reason to remove it."""
 

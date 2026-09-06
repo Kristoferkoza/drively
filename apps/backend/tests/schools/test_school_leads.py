@@ -4,18 +4,15 @@ The endpoint is anonymous, so every guarantee has to hold server-side: consent
 is a hard stop, attribution cannot be poisoned, the response says nothing back,
 and there is no way to read a lead through the API at all.
 
-The rate-limit test patches ``SimpleRateThrottle.THROTTLE_RATES`` for the same
-reason the document-upload one does, DRF resolves that table at import time,
-so ``override_settings`` does not reliably reach it.
+The rate-limit test lowers the rate through ``tests.helpers.throttling.throttle_rate``
+for the same reason the document-upload one does, DRF resolves that table at
+import time, so ``override_settings`` does not reliably reach it.
 """
-
-from unittest import mock
 
 import pytest
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from rest_framework.test import APIClient
-from rest_framework.throttling import SimpleRateThrottle
 
 from apps.schools.models import (
     SchoolLead,
@@ -27,6 +24,7 @@ from apps.schools.models import (
     SchoolLeadStatus,
 )
 from tests.helpers.schools import create_user
+from tests.helpers.throttling import throttle_rate
 
 pytestmark = pytest.mark.django_db
 
@@ -173,7 +171,7 @@ def test_the_form_cannot_be_read_back_through_the_api():
     assert client.get(URL).status_code == 405
 
 
-@mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"school_lead_create": "1/min"})
+@throttle_rate("school_lead_create")
 def test_submissions_are_rate_limited_per_address():
     assert _post().status_code == 201
 

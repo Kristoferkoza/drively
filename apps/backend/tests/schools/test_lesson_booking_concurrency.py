@@ -38,7 +38,11 @@ from tests.helpers.schools import (
 )
 
 pytestmark = [
-    pytest.mark.django_db(transaction=True),
+    # serialized_rollback: the flush after a transactional test also empties what the
+    # data migrations wrote, and tests/conftest.py loads it back afterwards for
+    # whichever test the worker runs next. This flag keeps that restore consistent
+    # by stopping the flush from re-creating content types and permissions first.
+    pytest.mark.django_db(transaction=True, serialized_rollback=True),
     pytest.mark.skipif(
         connection.vendor != "postgresql",
         reason="row-lock serialization requires PostgreSQL; select_for_update is a no-op on SQLite",

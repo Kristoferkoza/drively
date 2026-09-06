@@ -5,21 +5,20 @@ The audit of 2026-08-07 measured a panel view at 6 to 15 requests, so the previo
 for the rest of the day. These tests pin the two properties that make the new shape
 usable: the window is per minute, and a throttled answer says how long to wait.
 
-The rate is patched down to 1/min so the limit is reachable in two requests.
-Patching ``SimpleRateThrottle.THROTTLE_RATES`` is the deterministic route - DRF
-resolves that class attribute at import time, so ``@override_settings`` does not
-reliably reach it (same reason as ``test_document_upload_rate_limit``).
+The rate is lowered to 1/min through ``tests.helpers.throttling.throttle_rate``,
+so the limit is reachable in two requests on a throttle clock that stands still
+for the test. Patching ``THROTTLE_RATES`` is the route because DRF resolves that
+class attribute at import time, so ``@override_settings`` does not reliably
+reach it (same reason as ``test_document_upload_rate_limit``).
 """
-
-from unittest import mock
 
 import pytest
 from django.conf import settings
 from django.core.cache import cache
-from rest_framework.throttling import SimpleRateThrottle
 
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_user
+from tests.helpers.throttling import throttle_rate
 
 pytestmark = pytest.mark.django_db
 
@@ -36,7 +35,7 @@ def test_authenticated_burst_limit_is_per_minute_not_per_day():
     )
 
 
-@mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"user": "1/min"})
+@throttle_rate("user")
 def test_second_request_is_throttled_and_says_how_long_to_wait():
     cache.clear()
     user = create_user(email="burst@drively.com")
@@ -53,7 +52,7 @@ def test_second_request_is_throttled_and_says_how_long_to_wait():
     assert int(second.headers["Retry-After"]) >= 0
 
 
-@mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"user": "1/min"})
+@throttle_rate("user")
 def test_one_account_hitting_the_limit_does_not_throttle_another():
     """The counter keys on the user, so a busy office cannot lock out an instructor."""
     cache.clear()

@@ -98,16 +98,44 @@ part that belongs here.
 `check backend` is the quick local gate on SQLite with no database service;
 the full suite runs against PostgreSQL and must pass before merge.
 
-The full PostgreSQL lane takes about 25 minutes on the reference
-machine (2026-09-05, 2785 tests), longer than the 10-minute foreground cap of
-an agent session, so run it in the background with the output redirected to a
-file and never through `tail`, which keeps the last lines and loses every
-failure summary but one. Where the time goes: 78 s is the test database (254
-migrations), an ordinary API test costs about 0.08 s, and the largest share is
-the demo seed tests, which rebuild the whole demo world 61 times at 18 to 48 s
-each (QA-36). `tests/conftest.py` hashes passwords with MD5 in both lanes: a
-PBKDF2 hash costs 0.26 s in the container, and that alone took a 258-test
-sample from 220 s to 130 s.
+Both lanes run on six pytest-xdist workers with work stealing: `pytest.ini`
+carries `-n 6 --dist worksteal`, so every entry point gets it, and `-n 0`
+turns it off for a single file. Measured on the reference machine on
+2026-09-06, 2788 tests, PostgreSQL lane: one process 31 min 38 s (the dev
+stack was serving a browser session alongside); six workers with the default
+load scheduling 16 min 57 s, of which the last six minutes were one worker
+finishing its seed tests while the others sat idle; six workers with work
+stealing 9 min 18 s; eight workers with work stealing 8 min 47 s. The SQLite
+lane behind `check backend` takes 5 min 47 s on six workers. Eight buys
+31 s for two more migrated databases and two more processes, and the
+bottleneck is the one PostgreSQL container rather than CPU (the test
+container used 2.3 of its 6 cores), so six is the number. Where the time
+goes inside a run: each worker migrates its own database first (254
+migrations, 78 s in one process), an ordinary API test costs about 0.08 s,
+and the largest share is the demo seed tests, which rebuild the whole demo
+world 61 times at 18 to 64 s each. One process is still longer than the
+10-minute foreground cap of an agent session, and six workers are under it
+with little to spare, so run a full lane in the background with the output
+redirected to a file and never through `tail`, which keeps the last lines and
+loses every failure summary but one. `tests/conftest.py` hashes passwords with
+MD5 in both lanes: a PBKDF2 hash costs 0.26 s in the container, and that alone
+took a 258-test sample from 220 s to 130 s.
+
+Parallel workers share nothing but the PostgreSQL server, and three things
+in `tests/conftest.py` make that true. Caches are in memory per process in
+both lanes, because the base settings name a file cache shared across
+processes and, inside the compose container, the dev stack's Redis for the
+throttle counters; the fixture that clears every cache between tests used to
+reach the running dev stack and, under xdist, the sibling workers. Media roots
+are a fresh temporary directory per process, because the demo seed used to
+write its images into the repository's media directory, and two workers
+resetting the same school cover at once hit `FileNotFoundError` in the
+middle of a save. And a `transaction=True` test, which ends with a flush of
+every table, gets the rows the data migrations wrote loaded back right after
+it, because pytest-django's guarantee that such tests run last holds in one
+process and not under work stealing: the first parallel run found no licence
+categories and no payment catalog on the one worker that had stolen the
+transactional tests early.
 
 Run pytest directly in the container to scope a subset:
 
@@ -146,9 +174,14 @@ podman compose exec backend black --check .
 - Add tests for new permissions and new cross-model synchronization rules.
 - When adding a new school module, create or extend a focused domain test file
   or nested workflow package.
-- Tests that write files (profile avatar, school media) must override
-  `MEDIA_ROOT` to a temporary directory so generated WebP files do not leak
-  into the real media directory.
+- Tests that write files (profile avatar, school media) get a fresh
+  `MEDIA_ROOT` and `PRIVATE_MEDIA_ROOT` per pytest process from
+  `tests/conftest.py`, so generated WebP files neither leak into the real
+  media directory nor collide between parallel workers.
+- A rate-limit test lowers its scope through
+  `tests.helpers.throttling.throttle_rate`, which also stops the throttle
+  clock for the test. Patching `THROTTLE_RATES` by hand reintroduces the race
+  where two requests fall either side of a window boundary.
 
 ## Optional local hooks
 

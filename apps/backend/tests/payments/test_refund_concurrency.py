@@ -15,7 +15,11 @@ from apps.payments.refunds import apply_refund_verdict, create_refund_for_sessio
 from tests.helpers.api import authenticated_client
 from tests.payments.helpers import subscription_checkout_payload
 
-pytestmark = pytest.mark.django_db(transaction=True)
+# serialized_rollback: the flush after a transactional test also empties what the
+# data migrations wrote, and tests/conftest.py loads it back afterwards for
+# whichever test the worker runs next. This flag keeps that restore consistent
+# by stopping the flush from re-creating content types and permissions first.
+pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 
 
 def test_concurrent_refunds_never_exceed_session_amount(user):

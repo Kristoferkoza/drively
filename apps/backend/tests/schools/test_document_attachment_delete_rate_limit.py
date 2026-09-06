@@ -4,29 +4,27 @@ attachment of every student faster than a person would notice.
 
 Same technique as ``test_document_upload_rate_limit.py``: the production rate
 (``DEFAULT_THROTTLE_RATES["document_delete"]``) is generous, so these tests
-patch the resolved throttle-rate table down to 1/min to make the limit
-reachable in two requests.
+lower it to 1/min through ``tests.helpers.throttling.throttle_rate`` to make the
+limit reachable in two requests.
 """
-
-from unittest import mock
 
 import pytest
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
-from rest_framework.throttling import SimpleRateThrottle
 
 from apps.schools.models import CourseDocumentAttachment
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_user
+from tests.helpers.throttling import throttle_rate
 from tests.schools.test_document_uploads import create_document_fixture
 
 pytestmark = pytest.mark.django_db
 
 _PDF = b"%PDF-1.4 scan"
 
-_low_rate = mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"document_delete": "1/min"})
+_low_rate = throttle_rate("document_delete")
 _media_root = override_settings(MEDIA_ROOT="/tmp/drively-test-doc-delete-throttle")
 
 

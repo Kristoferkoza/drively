@@ -1,10 +1,8 @@
 from datetime import date
-from unittest import mock
 
 import pytest
 from django.contrib.auth.models import Permission
 from django.core.cache import cache
-from rest_framework.throttling import SimpleRateThrottle
 
 from apps.schools.models import (
     ContentReport,
@@ -16,6 +14,7 @@ from apps.schools.models import (
 from apps.schools.services.course_chat import send_course_chat_message
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user, get_category
+from tests.helpers.throttling import throttle_rate
 from tests.schools.lessons.test_student_booking import _create_student_booking_fixture
 
 pytestmark = pytest.mark.django_db
@@ -282,7 +281,7 @@ def test_reporting_the_same_review_twice_does_not_duplicate_the_queue_entry():
     assert ContentReport.objects.filter(reporter=reporter).count() == 1
 
 
-@mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"content_report": "1/min"})
+@throttle_rate("content_report")
 def test_report_creation_is_rate_limited_per_account():
     reporter = create_user("throttled-reporter@example.com")
     review = _create_review()

@@ -2,19 +2,17 @@
 compromised or scripted account cannot flood storage with uploads.
 
 The production rate (DEFAULT_THROTTLE_RATES["document_upload"]) is generous; these
-tests patch the resolved throttle-rate table down to 1/min so the limit is
-reachable in two requests. Patching ``SimpleRateThrottle.THROTTLE_RATES`` directly
-is deterministic, DRF resolves that class attribute at import time, so an
+tests lower it to 1/min through ``tests.helpers.throttling.throttle_rate`` so the
+limit is reachable in two requests, on a throttle clock that stands still for the
+test. The helper patches ``SimpleRateThrottle.THROTTLE_RATES`` directly because
+DRF resolves that class attribute at import time, so an
 ``@override_settings(REST_FRAMEWORK=...)`` does not reliably reach it.
 """
-
-from unittest import mock
 
 import pytest
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
-from rest_framework.throttling import SimpleRateThrottle
 
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
@@ -22,13 +20,14 @@ from tests.helpers.schools import (
     create_membership,
     create_user,
 )
+from tests.helpers.throttling import throttle_rate
 from tests.schools.test_document_uploads import create_document_fixture
 
 pytestmark = pytest.mark.django_db
 
 _PDF = b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\ntresc dokumentu"
 
-_low_rate = mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"document_upload": "1/min"})
+_low_rate = throttle_rate("document_upload")
 _media_root = override_settings(MEDIA_ROOT="/tmp/drively-test-doc-throttle")
 
 
