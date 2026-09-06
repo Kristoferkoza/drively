@@ -17,10 +17,13 @@ alive regardless of age; only a finished or suspended course lets them expire.
 
 The window is deliberately the same 24 months the lesson card gets under § 18
 of Dz.U. 2018 poz. 1885 (see ``lesson_documentation.retention``). That regime
-does not govern these scans, no statute names them, so this is a product
-default chosen to match the shortest period already accepted in the product
-rather than to invent a second one. It is a knob, not a legal finding, and the
-legal review tracked in ``docs/backlog/prawo`` may move it.
+does not govern these scans and no statute names them, so the window is a
+product decision by analogy to § 18, not a legal finding: the shortest period
+the product already applies, rather than a second one. The owner settled it on
+2026-09-05. The other candidate, the ten-year clock of the student register
+(§ 18 ust. 1 pkt 1), was rejected because it would hold personal data five
+times as long as anything requires, and GDPR asks for such a period to be
+justified.
 """
 
 from django.utils import timezone
@@ -30,6 +33,8 @@ from apps.common.retention import months_before
 from apps.schools.models import CourseDocumentAttachment
 from apps.schools.models.choices import CourseEnrollmentStatus
 
+# A product decision by analogy to § 18 (the lesson card's 24 months), not a
+# statutory period: no regulation names these scans. See the module docstring.
 ATTACHMENT_RETENTION_MONTHS = 24
 
 

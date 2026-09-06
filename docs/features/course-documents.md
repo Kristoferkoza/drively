@@ -132,15 +132,17 @@ aktywny. Trwajacy kurs trzyma swoje dokumenty przy zyciu niezaleznie od tego,
 jak dlugo trwa - kursowi, ktory przeciagnal sie ponad dwa lata, papiery nie
 znikna w trakcie.
 
-Okres 24 miesiecy to **decyzja produktowa, nie wymog prawny**: zaden przepis nie
-mowi wprost o tych skanach, wiec przyjeto najkrotszy okres juz stosowany w
-produkcie - ten sam, ktory obowiazuje karte przeprowadzonych zajec. Przeglad
-prawny moze go zmienic.
+Okres 24 miesięcy to **decyzja produktowa przez analogię do § 18
+rozporządzenia, nie wymóg prawny**: żaden przepis nie mówi o tych skanach, więc
+przyjęto ten sam okres, który obowiązuje kartę przeprowadzonych zajęć, zamiast
+wymyślać drugi. Dziesięcioletni zegar książki ewidencji odrzucono, bo trzymałby
+dane osobowe pięć razy dłużej, niż cokolwiek tego wymaga, a RODO każe taki okres
+uzasadnić (decyzja właściciela, 2026-09-05).
 
 Kasowanie uruchamia komenda `purge_expired_document_attachments` (z `--dry-run`
-do podgladu, ile zalacznikow jest wymagalnych). Komenda jest idempotentna, ale -
-tak jak niszczenie kart zajec - nie ma jeszcze harmonogramu i uruchamia sie ja
-recznie.
+do podgladu, ile zalacznikow jest wymagalnych). Komenda jest idempotentna i
+biegnie raz na dobę z harmonogramu `run_scheduled_tasks`, tak jak niszczenie
+kart zajęć; można ją też uruchomić ręcznie.
 
 
 ## Kto moze wgrywac i weryfikowac dokumenty
