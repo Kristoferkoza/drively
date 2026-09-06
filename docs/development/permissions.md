@@ -91,6 +91,32 @@ silence notifications a school-wide member rightly receives. Memberships
 written before the rule are listed, never rewritten, by
 `manage.py find_scope_contradictions`, which exits with 1 when any exist.
 
+### The attendance sheet is a named exception to `OWN` (QA-27)
+
+`selectors/theory.py::get_attendance_candidates` lists every active
+enrolment of the school, narrowed by the class's branch and by nothing else:
+never by the `data_scope` of the member filling the sheet. So an `OWN`
+instructor who cannot see a colleague's students on the student list does see
+their names as candidates on the class they hold. This is deliberate (owner's
+ruling of 2026-09-05), not a hole the scope engine missed: a theory class is
+not assigned per student, so an `OWN` lecturer has no own students on it,
+and candidates narrowed by the filler's scope would be an empty sheet and no
+way to mark the class they held. The 2026-07-16 decision that "everyone
+active is a candidate" predates the data scope and is what the selector still
+implements.
+
+The exception is exactly that wide and no wider. Who reaches the class at all
+is still `apply_theory_session_scope`: an `OWN` lecturer reaches the classes
+they hold, a `SCHOOL` member every class, and a `BRANCHES` member only the
+classes of their branches, so a class outside them is not found even when
+they are named on it (QA-42). And the exception describes the read side: the
+write path of the sheet resolves the submitted enrolment uuids by school
+alone, which is wider than the candidate rule (QA-43).
+`tests/schools/test_theory_sessions.py::
+test_the_attendance_sheet_lists_every_active_student_to_an_own_scoped_lecturer`
+pins both halves of the exception, the narrowed student list and the full
+sheet, and goes red for whoever narrows the candidates by the filler's scope.
+
 ### Lists and direct lookups narrow with the same engine
 
 A route that takes a uuid resolves its row through the engine of the list the

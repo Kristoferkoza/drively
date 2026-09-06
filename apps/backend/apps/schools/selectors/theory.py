@@ -118,7 +118,11 @@ def get_attendance_candidates(session, membership):
 
     Everyone active is a candidate rather than a pre-built group roster: the
     owner's 2026-07-16 decision keeps this at plain attendance, without groups,
-    capacity or enrolment-into-a-group.
+    capacity or enrolment-into-a-group. Deliberately not narrowed by the
+    filler's ``data_scope`` either (QA-27, owner's ruling of 2026-09-05): a
+    class is not assigned per student, so an OWN lecturer would get an empty
+    sheet. The branch of the class is the only narrowing; see
+    ``docs/development/permissions.md``.
     """
     queryset = CourseEnrollment.objects.filter(
         school=membership.school,

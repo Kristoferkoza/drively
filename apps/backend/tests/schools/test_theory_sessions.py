@@ -17,6 +17,7 @@ from apps.schools.models import (
     TheoryAttendanceStatus,
     TheorySession,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
@@ -33,6 +34,7 @@ pytestmark = pytest.mark.django_db
 SESSIONS_URL = "/api/v1/schools/memberships/{uuid}/theory-sessions/"
 SESSION_URL = "/api/v1/schools/memberships/{uuid}/theory-sessions/{session}/"
 INSTRUCTOR_OPTIONS_URL = "/api/v1/schools/memberships/{uuid}/theory-sessions/instructors/"
+STUDENTS_URL = "/api/v1/schools/memberships/{uuid}/students/"
 
 
 def _staff(school, slug, permissions, **extra_fields):
@@ -45,7 +47,7 @@ def _staff(school, slug, permissions, **extra_fields):
     )
 
 
-def _enrollment(school, slug, last_name="Kursant"):
+def _enrollment(school, slug, last_name="Kursant", *, instructor=None):
     return CourseEnrollment.objects.create(
         user=create_user(f"theory-student-{slug}@example.com", last_name=last_name),
         school=school,
@@ -53,6 +55,7 @@ def _enrollment(school, slug, last_name="Kursant"):
         course_label="Standardowy",
         status="ACTIVE",
         started_at=date(2026, 1, 10),
+        assigned_instructor=instructor,
     )
 
 
@@ -433,3 +436,34 @@ def test_a_course_without_recorded_classes_reports_no_data_not_not_required():
         entry for entry in response.data["items"] if entry["key"] == "guardian_consent"
     )
     assert guardian_consent["status"] == "NOT_REQUIRED"
+
+
+def test_the_attendance_sheet_lists_every_active_student_to_an_own_scoped_lecturer():
+    """QA-27: the sheet is a named exception to the data scope, see
+    ``docs/development/permissions.md``. The student list of the same
+    person stays narrowed, which is the contrast this test pins: whoever
+    narrows the candidates by the filler's scope turns the second half red.
+    """
+    school = create_school("OSK Wyjatek Zakresu")
+    lecturer = _staff(
+        school, "wykladowca", INSTRUCTOR_WORK_PERMISSIONS, data_scope=SchoolStaffDataScope.OWN
+    )
+    colleague = _staff(school, "kolega", INSTRUCTOR_WORK_PERMISSIONS)
+    colleagues_student = _enrollment(school, "cudzy", "Cudzy", instructor=colleague)
+    unassigned_student = _enrollment(school, "wolny", "Nieprzypisany")
+    session = _session(school, instructor=lecturer)
+    client = _client(lecturer)
+
+    students = client.get(STUDENTS_URL.format(uuid=school.uuid))
+
+    assert students.status_code == 200
+    assert str(colleagues_student.uuid) not in {item["uuid"] for item in students.data["items"]}
+
+    detail = client.get(SESSION_URL.format(uuid=school.uuid, session=session.uuid))
+
+    assert detail.status_code == 200
+    assert detail.data["canManage"] is True
+    assert {candidate["enrollmentUuid"] for candidate in detail.data["candidates"]} == {
+        str(colleagues_student.uuid),
+        str(unassigned_student.uuid),
+    }

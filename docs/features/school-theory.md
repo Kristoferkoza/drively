@@ -38,7 +38,15 @@ listy przy kolejnym zapisie, znika też z ewidencji.
   zapisuje obecność. Zajęcia kolegi nie są dla niego widoczne.
 - Wskazanie prowadzącego to więcej niż etykieta: ta osoba dostaje prawo zapisu
   obecności na tych zajęciach, a więc widzi tam listę wszystkich aktywnych
-  kursantów szkoły wraz z imionami i nazwiskami, nie tylko frekwencję.
+  kursantów szkoły (oddziału zajęć i bez oddziału) wraz z imionami i
+  nazwiskami, także wtedy, gdy jej zakres danych to „tylko własne" i na liście
+  kursantów nie widzi cudzych osób. To **świadomy wyjątek od zakresu danych**
+  (decyzja właściciela z 2026-09-05): zajęcia teoretyczne nie są przypisywane
+  per kursant, więc taki instruktor nie ma na teorii żadnych „własnych"
+  kursantów, a lista zawężona po jego zakresie byłaby pusta i odebrałaby mu
+  odhaczanie obecności na zajęciach, które sam prowadzi. Wyjątek dotyczy listy
+  kandydatów; jego granice od strony kodu opisuje
+  `docs/development/permissions.md`.
 - Instruktor bez przypisanych zajęć widzi inny pusty stan niż biuro: „Nie
   prowadzisz żadnych zajęć teoretycznych", bez zaproszenia do zaplanowania
   pierwszych zajęć, bo ta czynność jest zarezerwowana dla biura. Lista
