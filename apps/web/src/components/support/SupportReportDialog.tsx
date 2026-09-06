@@ -1,30 +1,24 @@
 'use client';
 
 import { useState } from 'react';
-import { usePathname } from 'next/navigation';
+import dynamic from 'next/dynamic';
 
-import { InputFormField, TextareaFormField } from '@/components/form-fields';
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Form } from '@/components/ui/form';
+import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 
-import { useFormStateToast } from '@/hooks/useFormStateToast';
-import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import { cn } from '@/lib/cn';
-import { submitSupportReportAction } from '@/lib/support/actions';
-import {
-    createPublicSupportReportSchema,
-    createSupportReportSchema,
-    type SupportSurface,
-} from '@/lib/support/schemas';
+import type { SupportSurface } from '@/lib/support/schemas';
+
+const loadContent = () => import('./SupportReportDialogContent');
+
+// Loaded on the first click, never with the page: the content carries the form
+// stack (react-hook-form, zod, the field adapters), which was the largest
+// client graph every public page shipped, for a control that almost no visit
+// opens (QA-03). Nothing renders on the server for it either, so the footer's
+// HTML is the same trigger it always was.
+const SupportReportDialogContent = dynamic(
+    () => loadContent().then((mod) => mod.SupportReportDialogContent),
+    { ssr: false },
+);
 
 interface SupportReportDialogProps {
     surface: SupportSurface;
@@ -32,36 +26,19 @@ interface SupportReportDialogProps {
 }
 
 /**
- * The one report channel every surface shares (L26-OPER-05). WEB_APP only
- * ever renders inside the authenticated dashboard, where the account is the
- * contact channel; WEB_PUBLIC cannot assume the visitor is signed in, so it
- * also asks for an e-mail.
+ * The one report channel every surface shares (L26-OPER-05). The Radix root
+ * and trigger stay here: the same primitive already ships with every page
+ * through the mobile navigation sheet, so the trigger keeps its ARIA wiring
+ * and the focus return for free. Only the content mounts on the first click,
+ * and it stays mounted afterwards, so a half-written report survives closing
+ * and reopening the way it did when the form lived here.
  */
 export const SupportReportDialog = ({
     surface,
     triggerClassName,
 }: SupportReportDialogProps) => {
     const [open, setOpen] = useState(false);
-    const pathname = usePathname();
-    const isPublic = surface === 'WEB_PUBLIC';
-    const schema = isPublic
-        ? createPublicSupportReportSchema
-        : createSupportReportSchema;
-
-    const { form, formRef, handleSubmit, state, pending } =
-        useHookFormActionState({
-            action: (prev, formData) =>
-                submitSupportReportAction(surface, pathname, prev, formData),
-            schema,
-            defaultFormValues: { subject: '', message: '', contactEmail: '' },
-        });
-
-    useFormStateToast(state, {
-        onSuccess: () => {
-            form.reset();
-            setOpen(false);
-        },
-    });
+    const [mounted, setMounted] = useState(false);
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -69,71 +46,22 @@ export const SupportReportDialog = ({
                 <button
                     type="button"
                     className={cn('cursor-pointer', triggerClassName)}
+                    // Warm the chunk before the click, so a pointer opens the
+                    // dialog at once; a first tap on a touch screen still pays
+                    // the download.
+                    onPointerEnter={() => void loadContent()}
+                    onFocus={() => void loadContent()}
+                    onClick={() => setMounted(true)}
                 >
                     Zgłoś problem
                 </button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Zgłoś problem</DialogTitle>
-                    <DialogDescription>
-                        Opisz, co się nie udało. Zespół zobaczy zgłoszenie i
-                        odpowie najszybciej, jak to możliwe.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <Form {...form}>
-                    <form
-                        method="post"
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="space-y-4"
-                        noValidate
-                    >
-                        <InputFormField
-                            control={form.control}
-                            name="subject"
-                            label="Temat"
-                            maxLength={160}
-                            disabled={pending}
-                        />
-
-                        <TextareaFormField
-                            control={form.control}
-                            name="message"
-                            label="Opis problemu"
-                            maxLength={4000}
-                            placeholder="Co się stało, czego się spodziewałeś/aś..."
-                            disabled={pending}
-                        />
-
-                        {isPublic && (
-                            <InputFormField
-                                control={form.control}
-                                name="contactEmail"
-                                type="email"
-                                label="Twój e-mail"
-                                description="Żebyśmy mogli odpowiedzieć."
-                                disabled={pending}
-                            />
-                        )}
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                disabled={pending}
-                                onClick={() => setOpen(false)}
-                            >
-                                Anuluj
-                            </Button>
-                            <Button type="submit" loading={pending}>
-                                Wyślij zgłoszenie
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </Form>
-            </DialogContent>
+            {mounted && (
+                <SupportReportDialogContent
+                    surface={surface}
+                    onClose={() => setOpen(false)}
+                />
+            )}
         </Dialog>
     );
 };

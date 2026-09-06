@@ -189,6 +189,17 @@ diagnosing a specific area.
 - `pnpm exec playwright test e2e/theme-contrast.spec.ts`, axe
   `color-contrast` regressions on `/logowanie` (light + dark) and the school
   owner dashboard (dark). Requires a seeded backend.
+- `pnpm nx perf web` (or `pnpm exec playwright test
+  e2e/public-pages-performance-budget.spec.ts` against a served build), the
+  public pages against the audit budget (QA-03): Largest Contentful Paint
+  within 2.5 s and no task blocking the main thread longer than 200 ms, read
+  from `PerformanceObserver` on the production bundle. Lab numbers on the
+  reference machine, so they are optimistic; the spec exists to catch the
+  pathological cases (a third-party map tile as the largest element, a
+  full-size logo), not to model a slow phone. Run it alone: its tests run one
+  at a time, but other files in a full-suite run still compete for the CPU and
+  inflate the long tasks. Routes the pilot switched off answer 404 and are
+  skipped, and get measured again when their flag returns.
 
 Artifacts (traces, screenshots, HTML report) land in the gitignored
 `.claude/runtime/playwright/`.
