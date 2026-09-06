@@ -51,7 +51,7 @@ class User(AbstractUser):
         validators=[
             RegexValidator(
                 regex=r"^\+?[0-9\s-]{7,}$",
-                message="Enter a valid phone number.",
+                message="Podaj poprawny numer telefonu.",
             )
         ],
     )

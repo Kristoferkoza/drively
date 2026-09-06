@@ -71,7 +71,7 @@ class Command(BaseCommand):
             status=CatalogReleaseStatus.PUBLISHED,
             question_count=question_count,
             published_at=timezone.now(),
-            notes="Adopted from questions imported before catalog versioning existed.",
+            notes="Przejęte z pytań zaimportowanych przed wprowadzeniem wersjonowania katalogu.",
         )
         release.full_clean()
         release.save()

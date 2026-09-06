@@ -198,9 +198,37 @@ most of them were written by the agent that is also expected to follow the rule.
 
 ## Enforcement
 
-The language split itself is not yet enforced by lint/CI (the long-dash rule
-above is). Linting or CI enforcement, where practical, and the sweep of existing
-non-conforming code are tracked in `L26-STD-02`.
+The long-dash rule above is enforced by `scripts/claude/validate-no-em-dash.mjs`.
+The language split is enforced for one shape of mistake, in each app's own
+test lane: copy that is English end to end, sitting in a position a person
+reads it from (QA-23, after the web guard of 2026-09-04).
 
-A detector has to tokenize and skip string literals; a regex over diacritics or
-Polish stems does not work here. `L26-STD-02` measured that and closed on it.
+| App | Gate | What it reads |
+|---|---|---|
+| `apps/web` | `tests/ui-copy-language.test.ts` (`pnpm nx test web`) | `aria-label`, `aria-description`, `alt`, `title`, `placeholder` |
+| `apps/mobile` | `src/uiCopyLanguage.test.ts` (`pnpm --dir apps/mobile test`) | `accessibilityLabel`, `accessibilityHint`, `alt`, `title`, `placeholder` as props under `app/` and `src/`, and `title:` as an object key (`options={{ title }}` of a router screen) |
+| `apps/backend` | `tests/test_copy_language.py` (`pnpm nx check backend`) | keyword arguments and dictionary keys named `detail`, `message`, `title`, `subject`, `label`, `description`, `error`, `help_text`, `verbose_name`, `note`, `notes`; the message of `ValidationError`, `PermissionDenied`, `NotFound`, `ParseError`, `APIException` and the e-mail delivery errors; `default_error_messages` |
+
+All three are a word list, not a language detector, and all three stay quiet
+on a single borrowed word (PDF, SMS, WORD), because one word is not a
+sentence. The two front ends read short names with the same list and the
+same rule: a string with a space in it, an English function word or common
+verb, and no Polish marker (a diacritic or a Polish function word) is
+English; it catches "Go to the Next Month". The backend reads whole sentences,
+so its list is longer by the verbs and adjectives of a typical error message
+("Enter a valid phone number." has no function word) and a Polish function
+word is a vote, not a veto: more English words than Polish ones, and no
+diacritic, is English, which is what lets "You do not have permission" through
+the `do`. On every list `to`, `a`, `on`, `by` and `no` are deliberately absent,
+because each is also a Polish word. The backend reads with `ast`, so an
+implicitly concatenated or f-string message is judged whole and an exception
+imported under an alias is still read; the two front ends read attributes
+with a regular expression, so a value that is a bare identifier or a ternary
+is out of reach, and stays that way. An English word inside a Polish sentence
+is the other shape; on web `ui-copy-jargon.test.ts` catches it, the other two
+apps have nothing for it yet.
+
+Text outside those positions is not read, and the convention wants most of it
+English anyway: log lines, assertions, `ImproperlyConfigured`, a management
+command's argparse `help`, the rationale strings of a selector. The sweep of
+existing non-conforming identifiers and comments stays tracked in `L26-STD-02`.

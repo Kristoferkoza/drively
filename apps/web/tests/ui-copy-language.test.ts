@@ -20,8 +20,11 @@ import { polishCalendarLabels } from '@/components/ui/calendar-labels';
  * class lists, route segments and identifiers, all of them legitimately
  * English.
  *
- * This app only. `apps/mobile` writes its names into `accessibilityLabel` and
- * has no unit-test lane of this shape, so nothing guards it.
+ * This app only. `apps/mobile` writes its names into `accessibilityLabel`,
+ * guarded by `apps/mobile/src/uiCopyLanguage.test.ts`; the copy the backend
+ * produces is guarded by `apps/backend/tests/test_copy_language.py` (QA-23).
+ * The mobile guard uses this word list, kept in step by hand; the backend
+ * reads whole sentences with a longer one.
  */
 /**
  * A braced value counts too, and it has to. Most accessible names in this app

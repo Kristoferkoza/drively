@@ -794,7 +794,7 @@ def create_demo_provider_payouts(*, enrollments, now, scenario_key=""):
                 "payout_reference": f"DEMO-PROVIDER-PAYOUT-PENDING-{seller_account.source_id[:8]}",
                 "scheduled_at": now + timedelta(days=3),
                 "paid_at": None,
-                "notes": "Demo pending settlement batch for school finance presentation.",
+                "notes": "Pokazowa partia rozliczeń oczekujących na potrzeby prezentacji finansów szkoły.",
                 "metadata": {"demoSeed": True, "coursePaymentSeed": True},
             },
         )
