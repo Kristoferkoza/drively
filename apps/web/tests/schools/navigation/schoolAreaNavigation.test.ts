@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     getAccessibleFinanceTabs,
     getAccessibleLessonTabs,
+    getAccessibleOperationTabs,
     getAccessibleSchoolAreas,
     getAccessibleSchoolProfileTabs,
 } from '@/app/(dashboard)/szkoly/[slug]/shared/lib/schoolAreaNavigation';
@@ -186,5 +187,39 @@ describe('school area navigation', () => {
             getAccessibleSchoolAreas(policy).map((area) => area.key),
             ['lessons'],
         );
+    });
+});
+
+describe('the documents that are one per centre (QA-29)', () => {
+    const manager = (dataScope: 'school' | 'branches' | 'own') =>
+        buildSchoolPolicy(
+            ['students:manage', 'students:view'],
+            { canManageStudents: true },
+            ['operations'],
+            dataScope,
+        );
+
+    it('shows the register and the authority reports to a school-wide manager', () => {
+        const tabs = getAccessibleOperationTabs(
+            schoolSlug,
+            manager('school'),
+        ).map((tab) => tab.value);
+
+        assert.ok(tabs.includes('ksiazka-ewidencji'));
+        assert.ok(tabs.includes('zgloszenia'));
+    });
+
+    it('hides both from a manager whose reach is narrower than the school', () => {
+        for (const dataScope of ['branches', 'own'] as const) {
+            const tabs = getAccessibleOperationTabs(
+                schoolSlug,
+                manager(dataScope),
+            ).map((tab) => tab.value);
+
+            assert.ok(!tabs.includes('ksiazka-ewidencji'), dataScope);
+            assert.ok(!tabs.includes('zgloszenia'), dataScope);
+            // The rest of the operations hub stays theirs.
+            assert.ok(tabs.includes('zadania'), dataScope);
+        }
     });
 });

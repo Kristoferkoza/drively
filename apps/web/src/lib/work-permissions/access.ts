@@ -1,6 +1,11 @@
 import { safeGet } from '@/utils/safeGet';
 
-import type { Capabilities, SchoolModule, WorkPermissions } from './schemas';
+import type {
+    Capabilities,
+    DataScope,
+    SchoolModule,
+    WorkPermissions,
+} from './schemas';
 
 // ABAC-04: the backend is the only place that knows WHICH permission keys a
 // module or action requires (apps/backend/apps/schools/capabilities.py). It
@@ -62,6 +67,10 @@ export interface SchoolPolicy {
     permissions: WorkPermissions;
     capabilities: Capabilities;
     modules: SchoolModule[];
+    // Whose rows the membership reaches (QA-29): the one gate the panel reads
+    // off the reach rather than off a capability is the pair of documents
+    // that are one per centre by law.
+    dataScope: DataScope;
 }
 
 // SHELL-01: the backend sends only the modules this membership reaches, so
@@ -77,7 +86,13 @@ export const toSchoolPolicy = ({
     permissions,
     capabilities,
     modules,
-}: SchoolPolicy): SchoolPolicy => ({ permissions, capabilities, modules });
+    dataScope,
+}: SchoolPolicy): SchoolPolicy => ({
+    permissions,
+    capabilities,
+    modules,
+    dataScope,
+});
 
 export const hasCapability = (
     capabilities: Capabilities,

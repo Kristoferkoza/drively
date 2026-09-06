@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/card';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { query } from '@/server';
+import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -22,7 +22,10 @@ import {
     isSchoolAreaDenied,
 } from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
-import { canAccessStudentOperations } from '../../shared/lib/schoolAreaNavigation';
+import {
+    canAccessSchoolWideDocuments,
+    canAccessStudentOperations,
+} from '../../shared/lib/schoolAreaNavigation';
 import { AuthorityReportPrintButton } from './AuthorityReportPrintButton';
 import {
     annualCategoryColumns,
@@ -70,23 +73,42 @@ const SchoolAuthorityReportsPage = async ({
             />
         );
     }
+    // QA-29: both reports go to the authority for the whole centre, so the
+    // backend refuses a reach narrower than the school with the reason named;
+    // the page asks the same question first and keeps that 403 as a denial.
+    if (!canAccessSchoolWideDocuments(access.schoolDetails)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="tab:operations:school-wide"
+            />
+        );
+    }
 
     const [participants, annual] = await Promise.all([
-        query(
+        queryOrForbidden(
             schoolsApiPaths.membershipAuthorityParticipantsReport.format({
                 schoolSlug: slug,
             }),
             rawAuthorityParticipantsReportSchema,
-            { nullableStatuses: [401, 403, 404] },
+            { nullableStatuses: [401, 404] },
         ),
-        query(
+        queryOrForbidden(
             schoolsApiPaths.membershipAuthorityAnnualReport.format({
                 schoolSlug: slug,
             }),
             rawAuthorityAnnualReportSchema,
-            { nullableStatuses: [401, 403, 404] },
+            { nullableStatuses: [401, 404] },
         ),
     ]);
+    if (isForbidden(participants) || isForbidden(annual)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="tab:operations:school-wide"
+            />
+        );
+    }
     if (!participants || !annual) notFound();
 
     return (

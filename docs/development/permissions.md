@@ -129,6 +129,20 @@ staff-card routes, the instructor availability routes, the hourly rate and the
 documentation gates behind `lessons:manage` resolving by school alone, which
 made a uuid sufficient to reach across branches.
 
+### Three views require the reach of the whole school (QA-29)
+
+The training register and the two reports for the authority resolve their
+membership through `get_school_wide_student_management_membership`:
+`students:manage` plus `data_scope == SCHOOL`, and a narrower member gets
+403 with the reason in `detail` rather than a narrowed document. The owner's
+ruling of 2026-09-05, recorded with its reason in
+`docs/features/school-students.md`: the register is one per centre by art. 27
+and kept by its head, so a per-branch version is a wrong document with gaps in
+its numbering, and an extract was refused as a second document somebody would
+file as the register. `tests/schools/test_training_register.py` and
+`tests/schools/test_authority_reports.py` pin the refusal for `BRANCHES` and
+`OWN`.
+
 ### Rows that may have no branch (QA-28)
 
 Office tasks, learner inquiries and service orders carry a `branch` since

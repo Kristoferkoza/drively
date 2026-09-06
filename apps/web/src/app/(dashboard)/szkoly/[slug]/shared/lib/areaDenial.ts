@@ -269,6 +269,14 @@ const DENIALS = new Map<string, AreaDenial>([
         },
     ],
     [
+        'tab:operations:school-wide',
+        {
+            title: 'Książka ewidencji i zgłoszenia wymagają zasięgu całej szkoły',
+            reason: 'Książka ewidencji osób szkolonych jest z mocy ustawy jedna na ośrodek, a zgłoszenia idą do starosty za cały ośrodek, więc widzi je pracownik z zakresem danych całej szkoły. Twój zakres obejmuje tylko oddziały albo własnych kursantów.',
+            ask: [],
+        },
+    ],
+    [
         'school:no-membership',
         {
             title: 'Nie masz dostępu do tej szkoły',
@@ -303,6 +311,7 @@ type SectionName =
     | 'tab:operations:inquiries'
     | 'tab:operations:authority-reports'
     | 'tab:operations:register'
+    | 'tab:operations:school-wide'
     | 'school:no-membership';
 
 export type DeniedRequirement = CapabilityName | PermissionKey | SectionName;

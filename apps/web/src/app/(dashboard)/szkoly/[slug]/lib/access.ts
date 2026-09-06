@@ -29,6 +29,7 @@ export interface SchoolAccess extends WorkPermissions {
     schoolDetails: SchoolDetails;
     permissions: SchoolDetails['permissions'];
     capabilities: SchoolDetails['capabilities'];
+    dataScope: SchoolDetails['dataScope'];
 }
 
 type SchoolAccessRequirement = keyof SchoolAccessFlags;
@@ -60,6 +61,7 @@ const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
         schoolDetails,
         permissions,
         capabilities,
+        dataScope: schoolDetails.dataScope,
         canTeachLessons: hasPermission(permissions, 'canTeachLessons'),
         canViewLessons: can('lessons:view'),
         canManageLessons: can('lessons:manage'),

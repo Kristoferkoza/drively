@@ -50,6 +50,7 @@ import {
     canAccessSchoolPricing,
     canAccessSchoolProfileArea,
     canAccessSchoolSettings,
+    canAccessSchoolWideDocuments,
     canAccessSchoolWorkingHours,
     canAccessStaffArea,
     canAccessStudentDocuments,
@@ -504,7 +505,7 @@ export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
                 schoolSlug,
                 tab: 'zgloszenia',
             }),
-        canAccess: canAccessOperationsHub,
+        canAccess: canAccessSchoolWideDocuments,
     },
     {
         key: 'studentLeads',
@@ -537,7 +538,7 @@ export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
                 schoolSlug,
                 tab: 'ksiazka-ewidencji',
             }),
-        canAccess: canAccessStudentOperations,
+        canAccess: canAccessSchoolWideDocuments,
     },
     {
         key: 'queue',

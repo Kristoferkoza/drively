@@ -18,7 +18,7 @@ import {
 
 import { formatPkkNumber } from '@/lib/pkk';
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { query } from '@/server';
+import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
 import {
@@ -26,7 +26,10 @@ import {
     isSchoolAreaDenied,
 } from '../../lib/access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
-import { canAccessStudentOperations } from '../../shared/lib/schoolAreaNavigation';
+import {
+    canAccessSchoolWideDocuments,
+    canAccessStudentOperations,
+} from '../../shared/lib/schoolAreaNavigation';
 import { AuthorityReportPrintButton } from '../zgloszenia/AuthorityReportPrintButton';
 import { AUTHORITY_REPORT_PRINT_STYLES } from '../zgloszenia/authority-report-print-styles';
 import type { TrainingRegister } from './training-register-schemas';
@@ -164,15 +167,34 @@ const SchoolTrainingRegisterPage = async ({
             />
         );
     }
+    // QA-29: the register is one per centre, so the backend refuses a reach
+    // narrower than the school with the reason named; the page asks the same
+    // question first and keeps the backend's 403 as a denial, not a 404.
+    if (!canAccessSchoolWideDocuments(schoolDetails)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="tab:operations:school-wide"
+            />
+        );
+    }
 
-    const register = await query(
+    const register = await queryOrForbidden(
         schoolsApiPaths.membershipTrainingRegister.format({ schoolSlug: slug }),
         rawTrainingRegisterSchema,
         {
-            nullableStatuses: [401, 403, 404],
+            nullableStatuses: [401, 404],
             params: rok ? { rok } : undefined,
         },
     );
+    if (isForbidden(register)) {
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="tab:operations:school-wide"
+            />
+        );
+    }
     if (!register) notFound();
 
     const basePath = `/szkoly/${slug}/operacje/ksiazka-ewidencji`;

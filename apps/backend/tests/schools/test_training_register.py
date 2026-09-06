@@ -24,6 +24,7 @@ from apps.schools.models import (
     TheoryAttendanceStatus,
     TheorySession,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
@@ -326,3 +327,23 @@ def test_an_entry_whose_profile_is_out_of_rls_scope_prints_a_blank_pkk_column():
         requirement_status = OutOfScopeRequirements()
 
     assert _pkk_number(Enrollment()) == ""
+
+
+@pytest.mark.parametrize("scope", [SchoolStaffDataScope.BRANCHES, SchoolStaffDataScope.OWN])
+def test_the_register_refuses_a_member_whose_reach_is_narrower_than_the_school(scope):
+    """QA-29: the register is one per centre (art. 27), so a per-branch view is
+    a wrong document, not a smaller one; the refusal names that reason."""
+    school = create_school("OSK Ewidencja Zakres")
+    # `_staff` forwards its extras to the user, not to the membership, so the
+    # narrowed reach is set here directly.
+    narrowed = create_membership(
+        create_user(f"register-{scope.lower()}@example.com"),
+        school,
+        MANAGER_WORK_PERMISSIONS,
+        data_scope=scope,
+    )
+
+    response = _client(narrowed).get(REGISTER_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 403
+    assert "całą szkołę" in response.data["detail"]

@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 from ..models import CourseEnrollment
 from ..serializers.training_register import TrainingRegisterSerializer
 from ..services.training_register import build_training_register
-from .memberships import get_school_student_management_membership
+from .memberships import get_school_wide_student_management_membership
 
 
 @extend_schema(responses=TrainingRegisterSerializer)
@@ -14,11 +14,12 @@ class SchoolTrainingRegisterView(APIView):
 
     Kept by the school, not by an instructor: the register covers everyone the
     school trains, so it needs the capability to manage students rather than the
-    scoped view an instructor has over their own group (L26-KUR-01).
+    scoped view an instructor has over their own group (L26-KUR-01), and the
+    reach of the whole school rather than a branch (QA-29, see the gate).
     """
 
     def get(self, request, school_uuid):
-        membership = get_school_student_management_membership(request.user, school_uuid)
+        membership = get_school_wide_student_management_membership(request.user, school_uuid)
 
         raw_year = request.query_params.get("rok")
         year = int(raw_year) if raw_year and raw_year.isdigit() else None

@@ -26,6 +26,7 @@ export {
     canAccessFirstLessonPlanning,
     canAccessLessonSettlements,
     canAccessOperationsHub,
+    canAccessSchoolWideDocuments,
     canAccessStudentOperations,
     getDefaultSchoolProfileAreaHref,
 } from './schoolAreaNavigationAccess';

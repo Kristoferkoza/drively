@@ -13,6 +13,13 @@ export const canAccessStudentOperations = ({
     hasCapability(capabilities, 'students:view') &&
     permissions.canManageStudents;
 
+// The training register and the reports for the authority are one per centre
+// by law (QA-29): a member scoped narrower than the school is refused by the
+// backend with the reason named, so the tabs hide for them the way every other
+// tab hides when the backend would refuse.
+export const canAccessSchoolWideDocuments = (policy: SchoolPolicy) =>
+    canAccessStudentOperations(policy) && policy.dataScope === 'school';
+
 export const canAccessSchoolProfileArea = () => true;
 
 // The operations hub is a union of three unrelated jobs; the backend registry

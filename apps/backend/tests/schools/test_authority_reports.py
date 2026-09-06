@@ -20,6 +20,7 @@ from apps.schools.models import (
     CourseEnrollment,
     TheorySession,
 )
+from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -40,6 +41,17 @@ def _school_with_manager(name):
     create_membership(user, school, MANAGER_WORK_PERMISSIONS)
     client = authenticated_client(user)
     return school, client
+
+
+def _narrowed_manager(school, scope):
+    """A manager whose reach is narrower than the school: refused by the staff
+    API as a contradiction (QA-26), so built directly for the wrong state."""
+    return create_membership(
+        create_user(f"report-{scope.lower()}@example.com"),
+        school,
+        MANAGER_WORK_PERMISSIONS,
+        data_scope=scope,
+    )
 
 
 def _enrollment(school, slug, last_name="Kursant", status="ACTIVE"):
@@ -165,3 +177,17 @@ def test_a_course_running_over_the_new_year_is_started_but_not_finished():
 
     assert response.data["startedTotal"] == 1
     assert response.data["closedTotal"] == 0
+
+
+@pytest.mark.parametrize("scope", [SchoolStaffDataScope.BRANCHES, SchoolStaffDataScope.OWN])
+@pytest.mark.parametrize("url", [PARTICIPANTS_URL, ANNUAL_URL])
+def test_the_reports_refuse_a_member_whose_reach_is_narrower_than_the_school(scope, url):
+    """QA-29: both reports go to the authority for the whole centre, so a
+    member scoped to branches or to own rows is refused with the reason named."""
+    school = create_school("OSK Zgłoszenia Zakres")
+    narrowed = _narrowed_manager(school, scope)
+
+    response = authenticated_client(narrowed.user).get(url.format(uuid=school.uuid))
+
+    assert response.status_code == 403
+    assert "całą szkołę" in response.data["detail"]

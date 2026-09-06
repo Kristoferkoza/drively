@@ -139,6 +139,11 @@ Produkt **generuje dokument, nie wysyla go** - to ta sama decyzja co przy PKK:
 nie udajemy integracji, ktorej nie ma. Obie sekcje mozna wydrukowac albo zapisac
 jako PDF; w wydruku znika nawigacja i przyciski.
 
+Oba zgłoszenia, tak jak książka ewidencji, wymagają zasięgu całej szkoły:
+pracownik z zakresem oddziałów albo własnych kursantów dostaje odmowę z nazwanym
+powodem. Uzasadnienie tej decyzji jest przy opisie zakresu w
+`docs/features/school-students.md`.
+
 Gdy szkola nie ma jeszcze zaplanowanych zajec teoretycznych, dokument mowi o tym
 wprost zamiast podawac wymyslona date.
 

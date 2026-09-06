@@ -1,6 +1,7 @@
 import {
     EMPTY_WORK_PERMISSIONS,
     type CapabilityName,
+    type DataScope,
     type SchoolPolicy,
     type WorkPermissions,
 } from '@/lib/work-permissions';
@@ -14,6 +15,7 @@ export const buildSchoolPolicy = (
     granted: readonly CapabilityName[] = [],
     permissions: Partial<WorkPermissions> = {},
     modules: readonly string[] = [],
+    dataScope: DataScope = 'school',
 ): SchoolPolicy => {
     const moduleCapabilities: SchoolPolicy['capabilities']['modules'] = {};
     const actions: SchoolPolicy['capabilities']['actions'] = {};
@@ -51,5 +53,6 @@ export const buildSchoolPolicy = (
             icon: key,
             platforms: ['web', 'mobile'],
         })),
+        dataScope,
     };
 };

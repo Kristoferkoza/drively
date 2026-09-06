@@ -33,6 +33,17 @@ Zakres obowiazuje wszedzie tam, gdzie modul czyta kursanta: liste, wyszukiwarke
 checkliste gotowosci i przypisywanie instruktora. Karta kursanta spoza zakresu nie
 otwiera sie - strona pokazuje "nie znaleziono", a nie pusta karte.
 
+Trzy widoki działają w drugą stronę: **książka ewidencji osób szkolonych i oba
+zgłoszenia do starosty wymagają zasięgu całej szkoły**. Pracownik z zakresem
+oddziałów albo własnych kursantów dostaje odmowę, która nazywa powód, choćby
+miał uprawnienie do zarządzania kursantami. Decyzja właściciela z 2026-09-05 i
+jej uzasadnienie: książka ewidencji jest z mocy art. 27 jedna na ośrodek i
+prowadzi ją kierownik, więc wersja po oddziale nie jest mniejszą książką, tylko
+złym dokumentem z lukami w numeracji. Wariant z wyciągiem został odrzucony, bo
+tworzy drugi dokument, który ktoś prędzej czy później złoży staroście jako
+książkę. To samo dotyczy listy uczestników i rocznego sprawozdania, bo oba idą
+do starosty za cały ośrodek.
+
 ## Lista kursantow
 
 Lista pokazuje kursy kursantow wraz z najwazniejszymi danymi: kursant i jego
