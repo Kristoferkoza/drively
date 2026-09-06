@@ -33,7 +33,7 @@ def can_start_course_before_existing_license(category: LicenseCategory) -> bool:
 # first aid = 30h of theory", never 30 + 6. The table below is the one in
 # docs/research/2026-08-14-egzamin-teoretyczny-pl.md §4.1:
 #   - AM gets 1h (added by Dz.U. 2016 poz. 1584 lit. e, not the base 5h);
-#   - the rest of the lecture categories (A1/A2/A/B1/B/T/TRAM) get 4h;
+#   - the rest of the lecture categories (A1/A2/A/B1/B/T/PT) get 4h;
 #   - C1/C/D1/D need 0h of their own: § 5 ust. 4 recognises the hours already
 #     completed for category B (redukcja 6 in §4.2 of the same research file);
 #   - the five trailer/combination categories (B+E, C1+E, C+E, D1+E, D+E) have
@@ -49,7 +49,7 @@ FIRST_AID_REQUIRED_HOURS_BY_CATEGORY = {
     "B1": 4,
     "B": 4,
     "T": 4,
-    "TRAM": 4,
+    "PT": 4,
     "C1": 0,
     "C": 0,
     "D1": 0,

@@ -27,7 +27,7 @@ export const CATEGORY_VALUES = [
     'D',
     'D+E',
     'T',
-    'TRAM',
+    'PT',
 ] as const;
 
 export const licenseCategoryCodeSchema = z.enum(CATEGORY_VALUES);

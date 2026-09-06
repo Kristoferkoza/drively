@@ -1,6 +1,8 @@
 from datetime import date
+from importlib import import_module
 
 import pytest
+from django.apps import apps as django_apps
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -10,6 +12,10 @@ from apps.licensing.services import (
     build_eligibility,
     get_first_aid_required_hours,
 )
+from apps.schools.models import CourseEnrollment, SchoolStaffMembership
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.theory.constants import LICENSE_CATEGORY_CODES
+from tests.helpers.schools import create_membership, create_school
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -25,7 +31,7 @@ pytestmark = pytest.mark.django_db
         ("B1", 4),
         ("B", 4),
         ("T", 4),
-        ("TRAM", 4),
+        ("PT", 4),
         ("C1", 0),  # recognised from cat. B, § 5 ust. 4
         ("C", 0),
         ("D1", 0),
@@ -208,3 +214,53 @@ def test_category_ce_can_obtain_license_when_category_c_is_held():
     assert eligibility["canStartCourse"] is True
     assert eligibility["canObtainLicense"] is True
     assert eligibility["status"] == "CAN_OBTAIN_LICENSE"
+
+
+def test_the_tram_permit_has_the_catalog_code_in_both_category_tables():
+    """QA-25, migration 0005: licensing follows the code the question catalog fixes."""
+    from apps.theory.models import LicenseCategory as TheoryLicenseCategory
+
+    assert LicenseCategory.objects.get(code="PT").name == "Tramwaj"
+    assert not LicenseCategory.objects.filter(code="TRAM").exists()
+    assert TheoryLicenseCategory.objects.filter(code="PT").exists()
+
+
+def test_every_theory_category_code_exists_in_the_licensing_table():
+    """The drift QA-25 found is a class, not a case: a code the theory module
+    learns from the next catalog revision has to exist here too."""
+    licensing_codes = set(LicenseCategory.objects.values_list("code", flat=True))
+
+    assert set(LICENSE_CATEGORY_CODES) <= licensing_codes
+
+
+def test_the_tram_rename_moves_every_stored_code_and_back():
+    """Migration 0005 on representative rows: the category table, a column
+    that stores the code as text and the JSON list of an instructor's
+    categories, in both directions."""
+    rename_code = import_module("apps.licensing.migrations.0005_tram_permit_code_pt").rename_code
+    school = create_school("OSK Tramwaj")
+    instructor = create_user("tramwajarz@example.com")
+    membership = create_membership(instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
+    membership.categories = ["B", "PT"]
+    membership.save(update_fields=["categories"])
+    enrollment = CourseEnrollment.objects.create(
+        user=create_user("motorniczy@example.com"),
+        school=school,
+        category="PT",
+        course_label="Pozwolenie",
+        status="ACTIVE",
+        started_at=date(2026, 9, 1),
+    )
+
+    rename_code(django_apps, "PT", "TRAM")
+
+    assert LicenseCategory.objects.filter(code="TRAM").exists()
+    assert not LicenseCategory.objects.filter(code="PT").exists()
+    assert CourseEnrollment.objects.get(pk=enrollment.pk).category == "TRAM"
+    assert SchoolStaffMembership.objects.get(pk=membership.pk).categories == ["B", "TRAM"]
+
+    rename_code(django_apps, "TRAM", "PT")
+
+    assert LicenseCategory.objects.get(code="PT").name == "Tramwaj"
+    assert CourseEnrollment.objects.get(pk=enrollment.pk).category == "PT"
+    assert SchoolStaffMembership.objects.get(pk=membership.pk).categories == ["B", "PT"]

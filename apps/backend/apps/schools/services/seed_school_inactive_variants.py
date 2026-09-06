@@ -33,7 +33,7 @@ def create_inactive_offer_variant(
         inactive_category = next(
             (
                 categories[category_code]
-                for category_code in ("D+E", "TRAM", "T")
+                for category_code in ("D+E", "PT", "T")
                 if category_code in categories and category_code not in existing_category_codes
             ),
             None,

@@ -87,7 +87,7 @@ export default function VehicleDetailScreen() {
                                 // seed sets `name` to the code itself for every
                                 // driving category, so it is the same string
                                 // with one extra way to go wrong (the
-                                // non-driving "TRAM" row is named "Tramwaj", a
+                                // non-driving "PT" row is named "Tramwaj", a
                                 // word on a plate meant for a category).
                                 plate={data.licenseCategory || undefined}
                                 eyebrow={data.registrationNumber || undefined}
