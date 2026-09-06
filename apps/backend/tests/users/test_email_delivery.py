@@ -56,12 +56,20 @@ class _RecordingAdapter(EmailAdapter):
         return self.outcome
 
 
-def _pending_delivery(email="student@example.com", title="Przypomnienie"):
+def _pending_delivery(
+    email="student@example.com",
+    title="Przypomnienie",
+    *,
+    action_url="",
+    action_label="",
+):
     user = create_user(email)
     notification = UserNotification.objects.create(
         user=user,
         title=title,
         message="Jutro masz jazdę o 16:00.",
+        action_url=action_url,
+        action_label=action_label,
     )
     return UserNotificationDelivery.objects.create(
         notification=notification,
@@ -264,7 +272,14 @@ def test_a_rate_limited_message_waits_instead_of_failing():
     counts = process_pending_email_deliveries(adapter=adapter)
 
     delivery.refresh_from_db()
-    assert counts == {"delivered": 0, "failed": 0, "skipped": 0, "retrying": 1}
+    assert counts == {
+        "delivered": 0,
+        "failed": 0,
+        "skipped": 0,
+        "retrying": 1,
+        "remaining": 1,
+        "waiting": 1,
+    }
     assert delivery.status == UserNotificationDeliveryStatus.PENDING
     assert delivery_attempts(delivery) == 1
     assert delivery.scheduled_at > timezone.now()
@@ -331,7 +346,14 @@ def test_a_waiting_message_is_left_alone_until_its_time():
     counts = process_pending_email_deliveries(adapter=adapter)
 
     assert adapter.calls == 1
-    assert counts == {"delivered": 0, "failed": 0, "skipped": 0, "retrying": 0}
+    assert counts == {
+        "delivered": 0,
+        "failed": 0,
+        "skipped": 0,
+        "retrying": 0,
+        "remaining": 1,
+        "waiting": 1,
+    }
 
 
 def test_the_message_goes_out_on_the_next_pass_after_the_wait():
@@ -363,7 +385,14 @@ def test_a_lasting_outage_ends_in_a_final_state_with_the_reason():
 
     delivery.refresh_from_db()
     assert adapter.calls == MAX_DELIVERY_ATTEMPTS
-    assert counts == {"delivered": 0, "failed": 1, "skipped": 0, "retrying": 0}
+    assert counts == {
+        "delivered": 0,
+        "failed": 1,
+        "skipped": 0,
+        "retrying": 0,
+        "remaining": 0,
+        "waiting": 0,
+    }
     assert delivery.status == UserNotificationDeliveryStatus.FAILED
     assert delivery_attempts(delivery) == MAX_DELIVERY_ATTEMPTS
     assert f"po {MAX_DELIVERY_ATTEMPTS} próbach" in delivery.error_message
@@ -435,7 +464,14 @@ def test_a_suppressed_recipient_is_skipped_without_calling_the_adapter():
 
     delivery.refresh_from_db()
     assert adapter.sent == []
-    assert counts == {"delivered": 0, "failed": 0, "skipped": 1, "retrying": 0}
+    assert counts == {
+        "delivered": 0,
+        "failed": 0,
+        "skipped": 1,
+        "retrying": 0,
+        "remaining": 0,
+        "waiting": 0,
+    }
     assert delivery.status == UserNotificationDeliveryStatus.SKIPPED
     assert "tłumień" in delivery.error_message
 
@@ -535,3 +571,134 @@ def test_an_smtp_sender_refusal_does_not_suppress_the_recipient(monkeypatch):
 
     assert outcome.delivered is False
     assert not EmailSuppression.objects.filter(email="niewinny@example.com").exists()
+
+
+# ---------------------------------------------------------------------------
+# QA-10: what the notification e-mail carries, and what the drain reports.
+# ---------------------------------------------------------------------------
+
+
+def test_the_notification_e_mail_carries_its_link_and_a_way_out(settings):
+    """The inbox row has a link; the e-mail used to drop it (QA-10).
+
+    A trailing slash on the app address must not double up in the link, and
+    both bodies must name the screen that switches this channel off.
+    """
+    settings.FRONTEND_APP_URL = "https://app.drively.pl/"
+    _pending_delivery(action_url="/kursy/abc", action_label="Zobacz kurs")
+    adapter = _RecordingAdapter(DeliveryOutcome(delivered=True, message_id="msg_link"))
+
+    process_pending_email_deliveries(adapter=adapter)
+
+    sent = adapter.sent[0]
+    assert sent["subject"] == "Przypomnienie"
+    assert sent["body"].startswith("Drively\n\nPrzypomnienie\n\nJutro masz jazdę o 16:00.")
+    assert "\n\nhttps://app.drively.pl/kursy/abc\n\n" in sent["body"]
+    assert sent["body"].endswith("Profil > Preferencje: https://app.drively.pl/profil/preferencje")
+    assert 'href="https://app.drively.pl/kursy/abc"' in sent["html"]
+    assert ">Zobacz kurs</a>" in sent["html"]
+    assert "https://app.drively.pl/profil/preferencje" in sent["html"]
+    assert "app.drively.pl//" not in sent["body"] + sent["html"]
+
+
+def test_a_notification_without_a_link_gets_the_footer_and_no_button():
+    """A message that only informs has nowhere to send the reader."""
+    _pending_delivery()
+    adapter = _RecordingAdapter(DeliveryOutcome(delivered=True, message_id="msg_plain"))
+
+    process_pending_email_deliveries(adapter=adapter)
+
+    sent = adapter.sent[0]
+    assert sent["body"].count("http://localhost:3001") == 1
+    assert "profil/preferencje" in sent["body"]
+    assert "<a href=" not in sent["html"]
+    assert "Otwórz w Drively" not in sent["html"]
+
+
+def test_the_smtp_message_id_is_minted_on_the_sender_s_domain(mailoutbox):
+    """Left to Django the id carries the container's hostname (QA-10)."""
+    outcome = SmtpEmailAdapter("Drively <no-reply@drively.pl>").send(
+        to="student@example.com", subject="Przypomnienie", body="tresc"
+    )
+
+    message_id = mailoutbox[0].extra_headers["Message-ID"]
+    assert message_id.endswith("@drively.pl>")
+    assert outcome.message_id == message_id
+
+
+def test_the_resend_message_id_is_minted_on_the_sender_s_domain(monkeypatch):
+    import json
+    from contextlib import nullcontext
+    from io import BytesIO
+
+    requests = []
+
+    def _accept(request, timeout):
+        requests.append(request)
+        return nullcontext(BytesIO(b'{"id": "re_1"}'))
+
+    monkeypatch.setattr("apps.users.services.email_delivery.urllib.request.urlopen", _accept)
+
+    outcome = ResendEmailAdapter("re_test_key", "Drively <no-reply@drively.pl>").send(
+        to="student@example.com", subject="Przypomnienie", body="tresc", html="<p>tresc</p>"
+    )
+
+    payload = json.loads(requests[0].data)
+    assert outcome.message_id == "re_1"
+    assert payload["headers"]["Message-ID"].endswith("@drively.pl>")
+    assert payload["html"] == "<p>tresc</p>"
+
+
+def test_a_sender_without_an_address_falls_back_to_the_host_name():
+    from django.core.mail.utils import DNS_NAME
+
+    from apps.users.services.email_delivery import message_id_domain
+
+    assert message_id_domain("Drively <no-reply@drively.pl>") == "drively.pl"
+    assert message_id_domain("Drively") == str(DNS_NAME)
+
+
+def test_the_report_counts_what_the_batch_cap_left_for_the_next_pass():
+    """A backlog beyond the batch is not waiting on anything, yet it is not done."""
+    from apps.users.services.email_delivery import DELIVERY_BATCH_SIZE
+
+    user = create_user("backlog@example.com")
+    notifications = UserNotification.objects.bulk_create(
+        UserNotification(user=user, title=f"Wiadomość {index}", message="Treść.")
+        for index in range(DELIVERY_BATCH_SIZE + 1)
+    )
+    UserNotificationDelivery.objects.bulk_create(
+        UserNotificationDelivery(
+            notification=notification,
+            channel=UserNotificationDeliveryChannel.EMAIL,
+            status=UserNotificationDeliveryStatus.PENDING,
+        )
+        for notification in notifications
+    )
+    adapter = _RecordingAdapter(DeliveryOutcome(delivered=True, message_id="msg_batch"))
+
+    counts = process_pending_email_deliveries(adapter=adapter)
+
+    assert counts["delivered"] == DELIVERY_BATCH_SIZE
+    assert counts["remaining"] == 1
+    assert counts["waiting"] == 0
+
+
+def test_the_command_reports_the_queue_in_words(monkeypatch):
+    from io import StringIO
+
+    from django.core.management import call_command
+
+    _pending_delivery("busy@example.com")
+    monkeypatch.setattr(
+        "apps.users.services.email_delivery.get_email_adapter",
+        lambda: _ScriptedAdapter(_rate_limited()),
+    )
+    out = StringIO()
+
+    call_command("deliver_notification_emails", stdout=out)
+
+    report = out.getvalue()
+    assert "odłożone do ponowienia: 1" in report
+    assert "W kolejce zostaje: 1" in report
+    assert "z tego czeka na kolejną próbę: 1" in report

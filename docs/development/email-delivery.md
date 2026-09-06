@@ -82,7 +82,11 @@ that part is the same whichever road the message takes.
    podman compose run --rm backend python manage.py deliver_notification_emails
    ```
 
-   The output reports how many messages were delivered, skipped and failed.
+   The output reports how many messages were delivered, skipped and failed,
+   how many this pass put back for a retry, how many rows the whole queue
+   still holds for a later pass (the batch cap leaves due rows behind) and how
+   many of those are waiting out a retry (`scheduled_at` in the future), so a
+   pass with nothing failed and something left does not read as all clear.
 7. **Do not schedule it.** The `scheduler` service already runs this command
    every five minutes through `run_scheduled_tasks`, so a second timer is not
    redundancy, it is double delivery: draining does not lock the row
@@ -214,9 +218,26 @@ means real messages go to addresses nobody reads.
 | Status | Meaning |
 |---|---|
 | `pending` | Waiting for the next run of the command. If `scheduled_at` is in the future it is waiting out a retry, and `error_message` says which attempt failed and why. |
-| `delivered` | The provider accepted the message; its id is in `provider_message_id`. |
+| `delivered` | The provider accepted the message; `provider_message_id` holds Resend's id, or the `Message-ID` the message went out with over SMTP (Django's backend reports no provider id). |
 | `skipped` | Nothing was attempted, and `error_message` says why (no key, no sender, recipient without an address). Not an error. |
 | `failed` | Final. Either the provider rejected the message outright, or four attempts (over about an hour for a broken provider, over up to four days for a spent daily quota) all found it unreachable. `error_message` says which. |
+
+## What the message carries
+
+`build_notification_email` in `apps/users/services/email_content.py` builds
+the text and HTML bodies with the same builders the account mail uses: the
+brand line, the notification's title and message, the link it was created for
+as a button (absolute address on `FRONTEND_APP_URL`, `action_label` as its
+label, omitted when the row has no link) and a footer naming the preferences
+screen that switches the channel off. That module imports nothing from the
+transport, which is what lets the queue drain import it at module level while
+`apps/users/emails.py` builds the account mail on top of the same adapters.
+Both adapters mint the `Message-ID` themselves (`make_msgid` on
+`message_id_domain`, the domain of the configured From address, computed once
+per adapter): left to Django, the id would carry the container's hostname.
+Resend receives it as a custom header; whether the provider keeps it or
+rewrites it is the provider's business, and its own id is what the webhook
+correlates on.
 
 ## Retrying a transient failure (L26-KOM-05)
 

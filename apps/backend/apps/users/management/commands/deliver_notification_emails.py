@@ -14,8 +14,13 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         counts = process_pending_email_deliveries()
+        # A message between attempts is neither delivered nor failed, and a
+        # backlog beyond the batch is neither as well; a summary that skipped
+        # both read as "all clear" while the queue still held work (QA-10).
         self.stdout.write(
             self.style.SUCCESS(
-                "Dostarczone: {delivered}, pominięte: {skipped}, błędy: {failed}.".format(**counts)
+                "Dostarczone: {delivered}, pominięte: {skipped}, błędy: {failed}, "
+                "odłożone do ponowienia: {retrying}. W kolejce zostaje: {remaining}, "
+                "z tego czeka na kolejną próbę: {waiting}.".format(**counts)
             )
         )

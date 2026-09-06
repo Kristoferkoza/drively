@@ -51,9 +51,20 @@ mowi o tym wprost**: kazdy wpis dostaje status "pominiete" z powodem. Nic nie
 jest zepsute i nic nie ginie po cichu - na pytanie "dlaczego kursant tego nie
 dostal" zawsze jest odpowiedz.
 
+Wiadomość e-mail niesie to samo, co wpis w skrzynce: tytuł, treść i odnośnik,
+dla którego powiadomienie powstało (na przykład do kursu albo do płatności),
+jako przycisk i pełny adres strony, w tym samym układzie co wiadomości o
+koncie (potwierdzenie adresu, reset hasła). Na końcu jest stopka z odnośnikiem
+do Profil > Preferencje, gdzie kanał e-mail można wyłączyć. Każda wiadomość ma
+identyfikator (`Message-ID`) na domenie nadawcy, więc serwer odbiorcy nie
+dostaje nazwy przypadkowego kontenera.
+
 Statusy dostarczenia:
 
-- **oczekuje** - czeka na najblizsze uruchomienie wysylki,
+- **oczekuje** - czeka na najblizsze uruchomienie wysylki albo, po chwilowym
+  błędzie dostawcy, odczekuje przerwę przed kolejną próbą; raport z każdego
+  opróżnienia kolejki podaje, ile wiadomości odłożył do ponowienia, ile zostaje
+  w kolejce na następny przebieg i ile z nich czeka na kolejną próbę,
 - **dostarczono** - dostawca przyjal wiadomosc,
 - **pominiete** - nic nie probowano wyslac i wpis mowi dlaczego (brak klucza,
   brak nadawcy, odbiorca bez adresu); to nie jest blad,

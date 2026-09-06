@@ -43,11 +43,13 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from datetime import timedelta
+from email.utils import make_msgid, parseaddr
 from smtplib import SMTPException, SMTPRecipientsRefused, SMTPSenderRefused
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.core.mail import EmailMultiAlternatives
+from django.core.mail.utils import DNS_NAME
 from django.db.models import Q
 from django.utils import timezone
 
@@ -56,6 +58,7 @@ from ..models.notifications import (
     UserNotificationDeliveryChannel,
     UserNotificationDeliveryStatus,
 )
+from .email_content import build_notification_email
 from .email_suppression import is_suppressed, record_smtp_recipient_refused
 
 logger = logging.getLogger(__name__)
@@ -133,6 +136,21 @@ class DeliveryOutcome:
     rate_limited: bool = False
 
 
+def message_id_domain(sender: str) -> str:
+    """The domain a Message-ID is minted on: the sender's own (QA-10).
+
+    Left to Django, the id is minted on the host's DNS name, which inside a
+    container is a random hostname nobody owns; a receiving server that checks
+    the id against the sender is right to distrust it. The domain comes from
+    the configured From address, so it is the verified sending domain by
+    construction. A sender without an address part (a bare display name) falls
+    back to Django's cached host name rather than to the stdlib default, which
+    would resolve the host again for every message.
+    """
+    _, at, domain = parseaddr(sender)[1].rpartition("@")
+    return domain if at else str(DNS_NAME)
+
+
 class EmailAdapter:
     """Anything that can take one message and report what happened to it."""
 
@@ -161,13 +179,16 @@ class SmtpEmailAdapter(EmailAdapter):
 
     def __init__(self, sender: str):
         self._sender = sender
+        self._message_id_domain = message_id_domain(sender)
 
     def send(self, *, to: str, subject: str, body: str, html: str = "") -> DeliveryOutcome:
+        message_id = make_msgid(domain=self._message_id_domain)
         message = EmailMultiAlternatives(
             subject=subject,
             body=body,
             from_email=self._sender,
             to=[to],
+            headers={"Message-ID": message_id},
         )
         if html:
             message.attach_alternative(html, "text/html")
@@ -218,7 +239,9 @@ class SmtpEmailAdapter(EmailAdapter):
                 delivered=False,
                 error="Serwer poczty nie przyjął wiadomości.",
             )
-        return DeliveryOutcome(delivered=True)
+        # The relay gives no id back; the Message-ID the message went out
+        # with is what a bounce or a support thread will quote.
+        return DeliveryOutcome(delivered=True, message_id=message_id)
 
 
 def _is_permanent_smtp_rejection(error: SMTPRecipientsRefused) -> bool:
@@ -241,6 +264,7 @@ class ResendEmailAdapter(EmailAdapter):
     def __init__(self, api_key: str, sender: str):
         self._api_key = api_key
         self._sender = sender
+        self._message_id_domain = message_id_domain(sender)
 
     def send(self, *, to: str, subject: str, body: str, html: str = "") -> DeliveryOutcome:
         message = {
@@ -248,6 +272,7 @@ class ResendEmailAdapter(EmailAdapter):
             "to": [to],
             "subject": subject,
             "text": body,
+            "headers": {"Message-ID": make_msgid(domain=self._message_id_domain)},
         }
         if html:
             message["html"] = html
@@ -443,11 +468,8 @@ def process_pending_email_deliveries(*, adapter: EmailAdapter | None = None) -> 
             counts["skipped"] += 1
             continue
 
-        outcome = adapter.send(
-            to=recipient,
-            subject=notification.title,
-            body=notification.message,
-        )
+        text, html = build_notification_email(notification)
+        outcome = adapter.send(to=recipient, subject=notification.title, body=text, html=html)
         if outcome.delivered:
             _record(
                 delivery,
@@ -467,6 +489,17 @@ def process_pending_email_deliveries(*, adapter: EmailAdapter | None = None) -> 
         else:
             counts["failed"] += 1
 
+    # What the queue still holds after this pass: rows the batch cap left for
+    # the next run, and rows waiting out a retry (the ones rescheduled just now
+    # included). A report that only counted this pass's outcomes read "nothing
+    # failed" while a message sat in its third wait, or while a backlog beyond
+    # the batch waited unsent.
+    remaining = UserNotificationDelivery.objects.filter(
+        channel=UserNotificationDeliveryChannel.EMAIL,
+        status=UserNotificationDeliveryStatus.PENDING,
+    )
+    counts["remaining"] = remaining.count()
+    counts["waiting"] = remaining.filter(scheduled_at__gt=timezone.now()).count()
     return counts
 
 
