@@ -36,6 +36,10 @@ class CourseExamSerializer(serializers.ModelSerializer):
     studentEmail = serializers.EmailField(source="enrollment.user.email")
     category = serializers.CharField(source="enrollment.category")
     courseLabel = serializers.CharField(source="enrollment.course_label", allow_blank=True)
+    # QA-11: the exam dialog tells apart one student's enrolments by the course
+    # start date, and the exam's own row must carry it even when that enrolment
+    # has left the active roster the dialog lists.
+    startedAt = serializers.DateField(source="enrollment.started_at")
     label = serializers.SerializerMethodField()
     examinerUuid = serializers.SerializerMethodField()
     # QA-WEB-062 review: the edit dialog's examiner picker only offers staff
@@ -55,6 +59,7 @@ class CourseExamSerializer(serializers.ModelSerializer):
             "studentEmail",
             "category",
             "courseLabel",
+            "startedAt",
             "examKind",
             "examType",
             "label",

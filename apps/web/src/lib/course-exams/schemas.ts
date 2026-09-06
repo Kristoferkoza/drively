@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
     createRawSchema,
+    dateSchema,
     dateTimeSchema,
     schoolSlugSchema,
 } from '@/lib/schemas/transforms';
@@ -41,6 +42,7 @@ export const courseExamSchema = z.object({
     studentEmail: z.email(),
     category: z.string(),
     courseLabel: z.string(),
+    startedAt: dateSchema,
     examKind: courseExamKindSchema,
     examType: courseExamTypeSchema,
     label: z.string(),

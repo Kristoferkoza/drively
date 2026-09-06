@@ -76,6 +76,8 @@ def test_school_course_exams_can_be_managed_and_sync_readiness():
     assert list_response.data["totalCount"] == 1
     assert list_response.data["passedCount"] == 1
     assert list_response.data["items"][0]["studentName"] == "Jan Egzamin"
+    # QA-11: the exam dialog labels its own row with the course start date.
+    assert list_response.data["items"][0]["startedAt"] == "2026-01-10"
 
 
 def test_a_student_who_turned_off_exam_reminders_gets_no_exam_notification():

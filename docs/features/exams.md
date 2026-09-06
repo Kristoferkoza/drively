@@ -41,6 +41,15 @@ sposób przepisać na innego kursanta: podpis potwierdza tożsamość konkretnej
 osoby, więc poprawka po podpisie idzie przez nowe podejście, nie przez zmianę
 właściciela.
 
+Lista kursantów w oknie dodawania i edycji egzaminu pokazuje przy każdym
+zapisie datę rozpoczęcia kursu („Natalia Kowal · Kat. B · od 03.11.2025"), bo
+ta sama osoba bywa zapisana kilka razy na tę samą kategorię i bez tej daty jej
+wiersze wyglądają identycznie. Data rozpoczęcia jest jedynym polem zawsze
+wypełnionym i zawsze różnym między zapisami tej samej osoby: instruktor bywa
+nieprzypisany, a nazwa kursu się powtarza. Granica tego rozróżnienia: dwa
+zapisy tej samej osoby założone tego samego dnia (data rozpoczęcia domyślnie
+to dzień zapisu) dostają ten sam wiersz, bo nic więcej ich nie różni.
+
 ## Terminy i statusy
 
 Egzamin ma zaplanowana date i godzine oraz status:

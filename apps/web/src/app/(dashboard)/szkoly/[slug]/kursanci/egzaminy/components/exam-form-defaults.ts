@@ -3,6 +3,7 @@ import type {
     CourseExam,
     CourseExamExaminerOption,
 } from '@/lib/course-exams/schemas';
+import { formatDate } from '@/lib/formatters/date';
 
 import type { SchoolStudent } from '../../lib/schemas';
 
@@ -19,16 +20,38 @@ interface ExamSelectOption {
 
 type ExamStudentOptionSource = Pick<
     SchoolStudent,
-    'uuid' | 'fullName' | 'category'
+    'uuid' | 'fullName' | 'category' | 'startedAt'
 >;
 type ExamOptionSource = Pick<
     CourseExam,
-    'enrollmentUuid' | 'studentName' | 'category'
+    'enrollmentUuid' | 'studentName' | 'category' | 'startedAt'
 >;
 type ExamExaminerOptionSource = Pick<
     CourseExam,
     'examinerUuid' | 'examinerName'
 >;
+
+interface StudentOptionLabelSource {
+    fullName: string;
+    category: string;
+    startedAt: Date;
+}
+
+/**
+ * One row of the "Kursant" select. The course start date is what tells
+ * apart a student enrolled several times in the same category: five rows
+ * reading "Natalia Kowal · Kat. B" used to look identical (QA-11). The
+ * owner picked the start date over the instructor (often unassigned at
+ * enrolment or after an import) and the course name (usually the same
+ * across those enrolments), because it is always filled and always differs
+ * between one person's enrolments.
+ */
+const studentOptionLabel = ({
+    fullName,
+    category,
+    startedAt,
+}: StudentOptionLabelSource): string =>
+    `${fullName} · Kat. ${category} · od ${formatDate(startedAt)}`;
 
 /**
  * Options for the "Kursant" select, listing the currently assigned student
@@ -37,7 +60,8 @@ type ExamExaminerOptionSource = Pick<
  * `students` is the active roster, so a correction onto an exam whose
  * student has since left it would otherwise drop that student from the
  * list entirely. Their option is always added explicitly instead of relying
- * on them still being in `students`.
+ * on them still being in `students`, and the exam carries its own start
+ * date so that row reads like every other one.
  */
 export const getExamStudentOptions = (
     students: ExamStudentOptionSource[],
@@ -47,7 +71,7 @@ export const getExamStudentOptions = (
         .filter((student) => student.uuid !== exam?.enrollmentUuid)
         .map((student) => ({
             value: student.uuid,
-            label: `${student.fullName} · Kat. ${student.category}`,
+            label: studentOptionLabel(student),
         }));
 
     if (!exam) return otherStudentOptions;
@@ -55,7 +79,11 @@ export const getExamStudentOptions = (
     return [
         {
             value: exam.enrollmentUuid,
-            label: `${exam.studentName} · Kat. ${exam.category}`,
+            label: studentOptionLabel({
+                fullName: exam.studentName,
+                category: exam.category,
+                startedAt: exam.startedAt,
+            }),
         },
         ...otherStudentOptions,
     ];

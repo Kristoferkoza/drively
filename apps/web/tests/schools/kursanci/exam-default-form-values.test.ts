@@ -11,6 +11,7 @@ const exam: CourseExam = {
     studentEmail: 'marek@example.com',
     category: 'B',
     courseLabel: 'Standardowy',
+    startedAt: new Date('2026-03-02'),
     examKind: 'INTERNAL',
     examType: 'THEORY',
     label: 'Egzamin wewnętrzny teoretyczny',
