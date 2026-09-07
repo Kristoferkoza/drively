@@ -2,7 +2,9 @@ import logging
 
 from django.apps import AppConfig
 
-logger = logging.getLogger("drively.events")
+from apps.common.brand import EVENTS_LOGGER
+
+logger = logging.getLogger(EVENTS_LOGGER)
 
 
 class CommonConfig(AppConfig):

@@ -7,6 +7,7 @@ from uuid import uuid4
 from django.db import transaction
 from django.utils import timezone
 
+from apps.common.brand import EVENTS_LOGGER
 from apps.common.observability import log_event
 
 from ..billing_documents import issue_demo_billing_document_for_session
@@ -52,7 +53,7 @@ from .validation import (
     normalize_payment_scenario,
 )
 
-logger = logging.getLogger("drively.events")
+logger = logging.getLogger(EVENTS_LOGGER)
 
 
 def create_checkout_session_for_price(

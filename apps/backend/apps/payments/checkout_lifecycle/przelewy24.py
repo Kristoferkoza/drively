@@ -11,6 +11,7 @@ import logging
 from django.db import transaction
 from django.utils import timezone
 
+from apps.common.brand import EVENTS_LOGGER
 from apps.common.observability import log_event
 
 from ..choices import (
@@ -25,7 +26,7 @@ from ..models import PaymentCheckoutSession, PaymentProviderEvent
 from ..providers.przelewy24 import Przelewy24Adapter
 from .settlement import settle_checkout_event
 
-logger = logging.getLogger("drively.events")
+logger = logging.getLogger(EVENTS_LOGGER)
 
 CONFIRMED_STATUS = {
     "checkout_status": CheckoutSessionStatus.SUCCEEDED,

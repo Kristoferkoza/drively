@@ -16,6 +16,7 @@ import pytest
 from django.apps import apps
 from django.test import override_settings
 
+from apps.common.brand import EVENTS_LOGGER
 from apps.common.observability import CorrelationIdFilter, JsonFormatter
 
 pytestmark = pytest.mark.django_db
@@ -29,7 +30,7 @@ def captured_event_lines():
     handler = logging.StreamHandler(stream)
     handler.setFormatter(JsonFormatter())
     handler.addFilter(CorrelationIdFilter())
-    logger = logging.getLogger("drively.events")
+    logger = logging.getLogger(EVENTS_LOGGER)
     logger.addHandler(handler)
     lines = []
     try:

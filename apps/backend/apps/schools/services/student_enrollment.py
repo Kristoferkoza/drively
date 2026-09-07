@@ -17,6 +17,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.common.brand import BRAND_NAME
 from apps.licensing.services import get_first_aid_required_hours
 
 from ..models import (
@@ -60,7 +61,7 @@ def resolve_panel_learner_account(membership, *, email, first_name, last_name, p
             {
                 "email": (
                     "Tego adresu nie można dodać z panelu. Jeśli kursant ma już konto "
-                    "w Drively, poproś go, żeby dołączył do szkoły kodem dostępu."
+                    f"w {BRAND_NAME}, poproś go, żeby dołączył do szkoły kodem dostępu."
                 )
             }
         )

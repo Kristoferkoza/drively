@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
 
+from apps.common.brand import BRAND_NAME
 from apps.schools.selectors.services import user_has_school_course
 
 from ..choices import PaymentScenario
@@ -171,7 +172,7 @@ def resolve_school_service_checkout_bundle_details(
         total_amount = unit_price * item_quantity
         if total_amount <= 0:
             raise PaymentCheckoutError(
-                f"Usługa {service.name} nie ma ceny płatności przez Drively."
+                f"Usługa {service.name} nie ma ceny płatności przez {BRAND_NAME}."
             )
 
         checkout_items.append(

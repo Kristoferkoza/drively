@@ -4,6 +4,7 @@ import uuid
 from django.db import models, transaction
 from django.utils import timezone
 
+from apps.common.brand import EVENTS_LOGGER
 from apps.common.observability import log_event
 
 from .choices import (
@@ -31,7 +32,7 @@ from .orders import get_order_status_for_checkout_status
 from .providers import RefundIntent, UnknownPaymentProvider, get_provider_adapter
 from .signals import payment_refund_succeeded
 
-logger = logging.getLogger("drively.events")
+logger = logging.getLogger(EVENTS_LOGGER)
 
 REFUND_MANUAL_RESOLUTION_TARGET_STATUSES = (
     PaymentRefundStatus.SUCCEEDED,

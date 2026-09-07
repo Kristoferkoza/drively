@@ -6,11 +6,13 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.brand import EVENTS_LOGGER
+
 from .models import SupportReport, SupportSurface
 from .observability import log_event
 from .throttling import AtomicScopedRateThrottle, SupportReportEmailRateThrottle
 
-logger = logging.getLogger("drively.events")
+logger = logging.getLogger(EVENTS_LOGGER)
 
 
 class SupportReportCreateSerializer(serializers.Serializer):

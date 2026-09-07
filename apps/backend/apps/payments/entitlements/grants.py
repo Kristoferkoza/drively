@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from apps.common.brand import BRAND_NAME
 from apps.payments.choices import (
     PaymentEntitlementGrantSource,
     PaymentEntitlementStatus,
@@ -128,7 +129,7 @@ def grant_entitlements_for_session(session: PaymentCheckoutSession) -> list[Paym
             create_entitlement(
                 session=session,
                 code=PREMIUM_ACCESS_ENTITLEMENT,
-                label="Drively Premium",
+                label=f"{BRAND_NAME} Premium",
                 expires_at=get_extended_expiry(
                     user=session.user,
                     code=PREMIUM_ACCESS_ENTITLEMENT,

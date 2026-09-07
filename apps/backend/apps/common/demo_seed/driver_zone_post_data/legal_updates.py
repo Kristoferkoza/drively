@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from apps.common.brand import BRAND_NAME
 from apps.driver_zone.choices import (
     DriverZoneContentFreshnessStatus,
     DriverZoneLegalImpactLevel,
@@ -34,8 +35,8 @@ def build_demo_legal_update_posts(
                 "Wpis jest przykładową aktualnością administracyjną w Strefie kierowcy."
             ),
             "author": editorial_author,
-            "author_name": "Redakcja Drively",
-            "organization_name": "Drively",
+            "author_name": f"Redakcja {BRAND_NAME}",
+            "organization_name": BRAND_NAME,
             "source_label": "Komunikat redakcyjny",
             "source_url": "https://www.gov.pl/web/infrastruktura",
             "legal_scope": DriverZoneLegalUpdateScope.LOCAL,
@@ -75,8 +76,8 @@ def build_demo_legal_update_posts(
                 "orzeczeń oraz kategorii prawa jazdy zapisanej w profilu."
             ),
             "author": editorial_author,
-            "author_name": "Redakcja Drively",
-            "organization_name": "Drively",
+            "author_name": f"Redakcja {BRAND_NAME}",
+            "organization_name": BRAND_NAME,
             "source_label": "Poradnik redakcyjny",
             "source_url": "https://www.gov.pl/web/gov/uzyskaj-prawo-jazdy",
             "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
@@ -104,8 +105,8 @@ def build_demo_legal_update_posts(
                 "od twórców zewnętrznych."
             ),
             "author": editorial_author,
-            "author_name": "Redakcja Drively",
-            "organization_name": "Drively",
+            "author_name": f"Redakcja {BRAND_NAME}",
+            "organization_name": BRAND_NAME,
             "source_label": "Aktualność redakcyjna",
             "source_url": "https://www.gov.pl/web/infrastruktura/prawo-jazdy",
             "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
@@ -132,8 +133,8 @@ def build_demo_legal_update_posts(
                 "Strefa kierowcy może obsługiwać także etap po zakończeniu kursu."
             ),
             "author": editorial_author,
-            "author_name": "Redakcja Drively",
-            "organization_name": "Drively",
+            "author_name": f"Redakcja {BRAND_NAME}",
+            "organization_name": BRAND_NAME,
             "source_label": "Poradnik redakcyjny",
             "source_url": "https://www.gov.pl/web/gov/uzyskaj-prawo-jazdy",
             "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
@@ -154,7 +155,7 @@ def build_demo_legal_update_posts(
             "content_freshness_note": "Wpis zostaje widoczny jako materiał wyjaśniający zasady redakcyjne, ale nie opisuje bieżącej zmiany prawnej.",
             "content_last_reviewed_at": now - timedelta(days=60),
             "excerpt": (
-                "Wyjaśniamy, dlaczego w Drively aktualności prawne będą publikowane "
+                f"Wyjaśniamy, dlaczego w {BRAND_NAME} aktualności prawne będą publikowane "
                 "wyłącznie przez administrację i będą wskazywać źródła."
             ),
             "content": (
@@ -163,9 +164,9 @@ def build_demo_legal_update_posts(
                 "powinny mieć jasno wskazaną datę publikacji i źródło."
             ),
             "author": editorial_author,
-            "author_name": "Redakcja Drively",
-            "organization_name": "Drively",
-            "source_label": "Zasady publikacji Drively",
+            "author_name": f"Redakcja {BRAND_NAME}",
+            "organization_name": BRAND_NAME,
+            "source_label": f"Zasady publikacji {BRAND_NAME}",
             "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
             "legal_impact_level": DriverZoneLegalImpactLevel.IMPORTANT_FOR_SCHOOLS,
             "effective_from": (now - timedelta(days=8)).date(),
@@ -198,8 +199,8 @@ def build_demo_legal_update_posts(
                 "ofertą konkretnej szkoły jazdy."
             ),
             "author": editorial_author,
-            "author_name": "Redakcja Drively",
-            "organization_name": "Drively",
+            "author_name": f"Redakcja {BRAND_NAME}",
+            "organization_name": BRAND_NAME,
             "source_label": "Poradnik redakcyjny",
             "source_url": "https://www.gov.pl/web/gov/uzyskaj-prawo-jazdy",
             "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
@@ -234,8 +235,8 @@ def build_demo_legal_update_posts(
                 "od samego przygotowania merytorycznego do egzaminu."
             ),
             "author": editorial_author,
-            "author_name": "Redakcja Drively",
-            "organization_name": "Drively",
+            "author_name": f"Redakcja {BRAND_NAME}",
+            "organization_name": BRAND_NAME,
             "source_label": "Poradnik redakcyjny",
             "source_url": "https://www.gov.pl/web/infrastruktura/prawo-jazdy",
             "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,
@@ -271,8 +272,8 @@ def build_demo_legal_update_posts(
                 "kolejność działań i zachęca do pracy na konkretnych błędach."
             ),
             "author": editorial_author,
-            "author_name": "Redakcja Drively",
-            "organization_name": "Drively",
+            "author_name": f"Redakcja {BRAND_NAME}",
+            "organization_name": BRAND_NAME,
             "source_label": "Poradnik redakcyjny",
             "source_url": "https://www.gov.pl/web/infrastruktura/prawo-jazdy",
             "legal_scope": DriverZoneLegalUpdateScope.NATIONAL,

@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.common.brand import BRAND_NAME
 from apps.schools.models import SchoolCourseOffer
 
 from ..checkouts import (
@@ -82,8 +83,8 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
     default_error_messages = {
         "missing_source": "Podaj produkt albo samodzielny kod do sprawdzenia.",
         "invalid_source_type": "Nieobsługiwany typ źródła płatności.",
-        "invalid_course": "Kurs nie jest dostępny do zakupu przez Drively.",
-        "invalid_school_service": "Usługa szkoły nie jest dostępna do zakupu przez Drively.",
+        "invalid_course": f"Kurs nie jest dostępny do zakupu przez {BRAND_NAME}.",
+        "invalid_school_service": f"Usługa szkoły nie jest dostępna do zakupu przez {BRAND_NAME}.",
         "missing_amount": "Podaj kwotę kursu do sprawdzenia kodu promocyjnego.",
     }
 

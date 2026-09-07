@@ -14,6 +14,7 @@ from contextlib import contextmanager
 import pytest
 from django.test import Client
 
+from apps.common.brand import REQUEST_LOGGER
 from apps.common.observability import (
     MAX_REQUEST_ID_LENGTH,
     REQUEST_ID_HEADER,
@@ -135,7 +136,7 @@ def captured_request_lines():
     handler = logging.StreamHandler(stream)
     handler.setFormatter(JsonFormatter())
     handler.addFilter(CorrelationIdFilter())
-    logger = logging.getLogger("drively.request")
+    logger = logging.getLogger(REQUEST_LOGGER)
     logger.addHandler(handler)
     lines = []
     try:
@@ -187,7 +188,7 @@ def test_the_formatter_drops_anything_outside_the_whitelist():
     """A careless call site cannot widen the log by attaching a field."""
 
     with captured_request_lines() as lines:
-        logging.getLogger("drively.request").info(
+        logging.getLogger(REQUEST_LOGGER).info(
             "request", extra={"method": "GET", "student_email": "leak@example.com"}
         )
 

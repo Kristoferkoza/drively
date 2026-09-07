@@ -27,6 +27,7 @@ from django.apps import apps
 from django.db.models import QuerySet
 from django.utils import timezone
 
+from apps.common.brand import BRAND_NAME, BRAND_SLUG
 from apps.common.db_scope import set_current_user
 from apps.users.models import User
 
@@ -174,7 +175,7 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
     ExportSection(
         key="zamowienia",
-        description="Zamówienia złożone w Drively.",
+        description=f"Zamówienia złożone w {BRAND_NAME}.",
         model="payments.PaymentOrder",
     ),
     ExportSection(
@@ -245,7 +246,7 @@ def build_user_data_export(user: User) -> dict:
     return {
         "wygenerowano": timezone.now(),
         "opis": (
-            "Twoje dane z Drively. Nazwy pól odpowiadają nazwom w bazie, żeby "
+            f"Twoje dane z {BRAND_NAME}. Nazwy pól odpowiadają nazwom w bazie, żeby "
             "plik dał się wczytać maszynowo. Pusta sekcja znaczy, że nie masz "
             "w niej żadnych danych."
         ),
@@ -265,4 +266,4 @@ def build_user_data_export(user: User) -> dict:
 
 def export_file_name(user: User) -> str:
     """A name that says whose data it is and when it was taken."""
-    return f"drively-dane-{user.uuid}-{timezone.now():%Y-%m-%d}.json"
+    return f"{BRAND_SLUG}-dane-{user.uuid}-{timezone.now():%Y-%m-%d}.json"

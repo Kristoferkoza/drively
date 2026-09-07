@@ -12,9 +12,10 @@ from html import escape
 
 from django.conf import settings
 
-BRAND_NAME = "Drively"
-APP_LINK_LABEL = "Masz aplikację Drively? Otwórz ten link w telefonie:"
-OPEN_IN_APP_LABEL = "Otwórz w Drively"
+from apps.common.brand import BRAND_NAME
+
+APP_LINK_LABEL = f"Masz aplikację {BRAND_NAME}? Otwórz ten link w telefonie:"
+OPEN_IN_APP_LABEL = f"Otwórz w {BRAND_NAME}"
 NOTIFICATION_FOOTER_NOTE = (
     "Ta wiadomość powstała, bo masz włączone powiadomienia e-mail. "
     "Zmienisz to w Profil > Preferencje:"

@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any
 
+from apps.common.brand import BRAND_NAME
 from apps.common.demo_seed.reviews import (
     NEGATIVE_REVIEW_COMMENTS,
     NEUTRAL_REVIEW_COMMENTS,
@@ -70,7 +71,7 @@ def build_review_seed_data(
     author_number = index + 1
     rating = get_generated_review_rating(index, school_rating)
     return {
-        "author_name": f"Kursant Drively {author_number:03d}",
+        "author_name": f"Kursant {BRAND_NAME} {author_number:03d}",
         "category": offer_categories[index % len(offer_categories)],
         "rating": rating,
         "date": date(2026, 1, 29) - timedelta(days=index - len(REVIEW_TEMPLATES)),

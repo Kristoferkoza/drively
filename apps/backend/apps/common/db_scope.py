@@ -47,14 +47,20 @@ from contextvars import ContextVar
 
 from django.db import connection, models
 
+# The role name is spelled out rather than derived from the brand: every row
+# level security policy in the database names it, so a rename here without a
+# migration would drop the request path back to a role the policies do not know.
+# The role name is spelled out rather than derived from the brand: every row
+# level security policy in the database names it, so a rename here without a
+# migration would drop the request path back to a role the policies do not know.
 RESTRICTED_ROLE = "drively_app"
 SCHOOL_SETTING = "app.current_school"
 USER_SETTING = "app.current_user"
 
 # ContextVar rather than threading.local: it is the one that survives async
 # views and does not bleed between tasks sharing a thread.
-_scope_declared: ContextVar[bool] = ContextVar("drively_scope_declared", default=False)
-_in_restricted_role: ContextVar[bool] = ContextVar("drively_in_restricted_role", default=False)
+_scope_declared: ContextVar[bool] = ContextVar("scope_declared", default=False)
+_in_restricted_role: ContextVar[bool] = ContextVar("in_restricted_role", default=False)
 
 
 def _row_level_security_available() -> bool:

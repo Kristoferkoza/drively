@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from apps.common.brand import BRAND_NAME
 from apps.driver_zone.choices import (
     DriverZoneCourseStage,
     DriverZoneLearningCategory,
@@ -36,7 +37,7 @@ def build_demo_moderation_example_posts(
             ),
             "author": None,
             "author_name": EDITORIAL_AGENT_AUTHOR_NAME,
-            "organization_name": "Drively",
+            "organization_name": BRAND_NAME,
             "source_label": "Monitoring źródeł prawnych",
             "tags": ["word", "formalnosci"],
             "published_at": None,
@@ -123,8 +124,8 @@ def build_demo_moderation_example_posts(
                 "powinien pojawiać się w publicznym API opublikowanych postów."
             ),
             "author": editorial_author,
-            "author_name": "Redakcja Drively",
-            "organization_name": "Drively",
+            "author_name": f"Redakcja {BRAND_NAME}",
+            "organization_name": BRAND_NAME,
             "source_label": "Archiwum redakcji",
             "tags": ["word", "formalnosci"],
             "published_at": now - timedelta(days=30),

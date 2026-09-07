@@ -4,6 +4,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import APIException
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.common.brand import BRAND_NAME
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.models import SocialAccount, SocialAuthTokenKind
 from apps.users.services.social_auth import (
@@ -168,7 +169,7 @@ class SocialAuthOnboardingCompleteSerializer(SocialAuthTokenInputSerializer):
             provider_user_id=token.provider_user_id,
         ).exists():
             raise serializers.ValidationError(
-                {"token": "To konto społecznościowe jest już połączone z Drively."}
+                {"token": f"To konto społecznościowe jest już połączone z {BRAND_NAME}."}
             )
 
         attrs["social_auth_token"] = token

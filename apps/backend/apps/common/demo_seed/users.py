@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.utils import timezone
 
+from apps.common.brand import BRAND_NAME
 from apps.payments.permissions import PAYMENT_ADMIN_GROUP
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.models import SocialAccount, SocialAuthProvider
@@ -295,7 +296,7 @@ def create_demo_admin_user(*, now):
         email=ADMIN_USER_EMAIL,
         password=DEMO_PASSWORD,
         first_name="Admin",
-        last_name="Drively",
+        last_name=BRAND_NAME,
         birth_date=date(1990, 1, 1),
         phone="+48 500 700 800",
         data_confirmed_at=now,
@@ -308,7 +309,7 @@ def create_demo_admin_user(*, now):
     user.avatar_url = save_demo_avatar(
         user_key="admin",
         first_name="Admin",
-        last_name="Drively",
+        last_name=BRAND_NAME,
     )
     user.save(update_fields=["avatar_url"])
     return user

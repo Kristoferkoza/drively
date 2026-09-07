@@ -15,13 +15,14 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.brand import EVENTS_LOGGER
 from apps.common.observability import log_event
 from apps.users.models.email_events import EmailProvider
 from apps.users.providers.resend import verify_resend_webhook_signature
 from apps.users.serializers.email_events import ResendWebhookEventSerializer
 from apps.users.services.email_suppression import record_email_provider_event
 
-logger = logging.getLogger("drively.events")
+logger = logging.getLogger(EVENTS_LOGGER)
 
 
 @extend_schema(request=ResendWebhookEventSerializer, responses={204: None})

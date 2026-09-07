@@ -172,11 +172,11 @@ def write_demo_seed_summary(
             "complaints and provider-managed payouts."
         )
         stdout.write(
-            "\nAUTOWERA also includes a pending lesson proposal for student@drively.com "
+            f"\nAUTOWERA also includes a pending lesson proposal for {DEMO_USER_EMAIL} "
             "and a guaranteed self-service booking slot for the assigned instructor."
         )
         stdout.write(
-            "\nstudent@drively.com has a two-message thread with the assigned instructor "
+            f"\n{DEMO_USER_EMAIL} has a two-message thread with the assigned instructor "
             "on the running category B course."
         )
         stdout.write(

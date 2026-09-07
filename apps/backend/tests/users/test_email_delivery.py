@@ -13,6 +13,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.mail import EmailMultiAlternatives
 from django.utils import timezone
 
+from apps.common.brand import BRAND_NAME
 from apps.users.models.email_events import (
     EmailSuppression,
     EmailSuppressionReason,
@@ -24,6 +25,7 @@ from apps.users.models.notifications import (
     UserNotificationDeliveryChannel,
     UserNotificationDeliveryStatus,
 )
+from apps.users.services.email_content import OPEN_IN_APP_LABEL
 from apps.users.services.email_delivery import (
     MAX_DELIVERY_ATTEMPTS,
     RATE_LIMIT_RETRY_DELAY_MINUTES,
@@ -592,7 +594,7 @@ def test_the_notification_e_mail_carries_its_link_and_a_way_out(settings):
 
     sent = adapter.sent[0]
     assert sent["subject"] == "Przypomnienie"
-    assert sent["body"].startswith("Drively\n\nPrzypomnienie\n\nJutro masz jazdę o 16:00.")
+    assert sent["body"].startswith(f"{BRAND_NAME}\n\nPrzypomnienie\n\nJutro masz jazdę o 16:00.")
     assert "\n\nhttps://app.drively.pl/kursy/abc\n\n" in sent["body"]
     assert sent["body"].endswith("Profil > Preferencje: https://app.drively.pl/profil/preferencje")
     assert 'href="https://app.drively.pl/kursy/abc"' in sent["html"]
@@ -612,7 +614,7 @@ def test_a_notification_without_a_link_gets_the_footer_and_no_button():
     assert sent["body"].count("http://localhost:3001") == 1
     assert "profil/preferencje" in sent["body"]
     assert "<a href=" not in sent["html"]
-    assert "Otwórz w Drively" not in sent["html"]
+    assert OPEN_IN_APP_LABEL not in sent["html"]
 
 
 def test_the_smtp_message_id_is_minted_on_the_sender_s_domain(mailoutbox):

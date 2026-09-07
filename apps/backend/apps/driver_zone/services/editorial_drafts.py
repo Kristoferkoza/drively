@@ -11,6 +11,7 @@ a published article; the only path to `PUBLISHED` remains the moderation queue,
 which needs a signed-in moderator.
 """
 
+from apps.common.brand import BRAND_NAME
 from apps.driver_zone.choices import DriverZonePostKind, DriverZonePostStatus
 from apps.driver_zone.models import DriverZonePost
 
@@ -19,7 +20,7 @@ from .status_history import create_post_status_history_entry
 # Whose byline a draft carries before a human touches it. Named rather than
 # blank: a reader of the moderation queue has to be able to tell an entry
 # written by the source watcher from one a person typed.
-EDITORIAL_AGENT_AUTHOR_NAME = "Redakcja Drively (szkic automatyczny)"
+EDITORIAL_AGENT_AUTHOR_NAME = f"Redakcja {BRAND_NAME} (szkic automatyczny)"
 
 
 def create_driver_zone_editorial_draft(*, data: dict) -> DriverZonePost:

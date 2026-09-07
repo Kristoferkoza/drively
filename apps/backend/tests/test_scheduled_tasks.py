@@ -16,6 +16,7 @@ from unittest.mock import patch
 import pytest
 from django.core.management import call_command
 
+from apps.common.brand import EVENTS_LOGGER
 from apps.common.management.commands.run_scheduled_tasks import SCHEDULED_TASKS
 from apps.common.observability import CorrelationIdFilter, JsonFormatter
 
@@ -39,7 +40,7 @@ def captured_event_lines():
     handler = logging.StreamHandler(stream)
     handler.setFormatter(JsonFormatter())
     handler.addFilter(CorrelationIdFilter())
-    logger = logging.getLogger("drively.events")
+    logger = logging.getLogger(EVENTS_LOGGER)
     logger.addHandler(handler)
     lines = []
     try:

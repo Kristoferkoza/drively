@@ -1,5 +1,7 @@
 import ipaddress
 
+from apps.common.brand import BRAND_NAME
+
 from .choices import (
     PaymentAccessMode,
     PaymentCheckoutConsentType,
@@ -14,7 +16,7 @@ CHECKOUT_CONSENT_VERSION = "2026-08"
 CHECKOUT_CONSENT_DEFINITIONS = {
     PaymentCheckoutConsentType.TERMS_AND_CONDITIONS: {
         "label": "Regulamin i polityka prywatności",
-        "statement": "Akceptuję regulamin Drively oraz politykę prywatności.",
+        "statement": f"Akceptuję regulamin {BRAND_NAME} oraz politykę prywatności.",
     },
     PaymentCheckoutConsentType.DIGITAL_CONTENT_ACCESS: {
         "label": "Rozpoczęcie dostępu cyfrowego",

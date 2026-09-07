@@ -1,11 +1,13 @@
 from django.db import models
 
+from apps.common.brand import BRAND_NAME
+
 
 class PaymentProductType(models.TextChoices):
     COURSE_ENROLLMENT = "COURSE_ENROLLMENT", "Zapis na kurs"
     SCHOOL_SERVICE = "SCHOOL_SERVICE", "Usługa szkoły"
     THEORY_ACCESS = "THEORY_ACCESS", "Dostęp do teorii"
-    PREMIUM_ACCESS = "PREMIUM_ACCESS", "Premium Drively"
+    PREMIUM_ACCESS = "PREMIUM_ACCESS", f"Premium {BRAND_NAME}"
 
 
 class PaymentAccessMode(models.TextChoices):
@@ -125,7 +127,7 @@ class PaymentSubscriptionStatus(models.TextChoices):
 
 
 class PaymentSellerAccountType(models.TextChoices):
-    PLATFORM = "PLATFORM", "Drively"
+    PLATFORM = "PLATFORM", BRAND_NAME
     SCHOOL = "SCHOOL", "Szkoła jazdy"
 
 
@@ -144,7 +146,7 @@ class PaymentSellerOnboardingStatus(models.TextChoices):
 
 class PaymentSettlementModel(models.TextChoices):
     PROVIDER_SPLIT = "PROVIDER_SPLIT", "Split payment u operatora"
-    PLATFORM_DIRECT = "PLATFORM_DIRECT", "Sprzedaż własna Drively"
+    PLATFORM_DIRECT = "PLATFORM_DIRECT", f"Sprzedaż własna {BRAND_NAME}"
 
 
 class PaymentPayoutStatus(models.TextChoices):

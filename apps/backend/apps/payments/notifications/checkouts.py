@@ -1,3 +1,4 @@
+from apps.common.brand import BRAND_NAME
 from apps.payments.choices import CheckoutSessionStatus
 from apps.payments.models import PaymentCheckoutSession
 from apps.payments.statuses import is_terminal_checkout_status
@@ -21,7 +22,7 @@ def get_checkout_status_notification_payload(session: PaymentCheckoutSession) ->
         return {
             "title": "Płatność została przyjęta",
             "message": (
-                "Płatność w Drively została potwierdzona, a dostęp lub zamówienie "
+                f"Płatność w {BRAND_NAME} została potwierdzona, a dostęp lub zamówienie "
                 "zostały zaktualizowane."
             ),
             "status": UserNotificationStatus.SUCCESS,

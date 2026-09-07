@@ -1,5 +1,6 @@
 from django.utils import timezone
 
+from apps.common.brand import BRAND_NAME
 from apps.driver_zone.choices import DriverZonePostKind, DriverZonePostStatus
 from apps.driver_zone.models import DriverZonePost
 
@@ -15,7 +16,7 @@ class DriverZonePostAuthorMixinBase:
             full_name = post.author.get_full_name().strip()
             return full_name or post.author.email
 
-        return "Zespół Drively"
+        return f"Zespół {BRAND_NAME}"
 
     def get_authorEmail(self, post):
         if post.author_id:

@@ -3,6 +3,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
+from apps.common.brand import BRAND_NAME
 from apps.users.services.email_content import (
     build_frontend_url,
     build_html_email,
@@ -59,11 +60,11 @@ def send_email_verification_message(user):
     verification_url = build_frontend_url(f"/potwierdz-email/{uid}/{token}")
     app_url = build_mobile_app_url(f"potwierdz-email/{uid}/{token}")
     send_transactional_email(
-        subject="Potwierdź adres e-mail w Drively",
+        subject=f"Potwierdź adres e-mail w {BRAND_NAME}",
         recipient_email=user.email,
         title="Potwierdź adres e-mail",
         intro=(
-            "Dziękujemy za rejestrację w Drively. Kliknij przycisk poniżej, "
+            f"Dziękujemy za rejestrację w {BRAND_NAME}. Kliknij przycisk poniżej, "
             "aby potwierdzić adres e-mail i odblokować logowanie do aplikacji."
         ),
         button_label="Potwierdź e-mail",
@@ -84,11 +85,11 @@ def send_password_reset_message(user):
     reset_url = build_frontend_url(f"/reset-hasla/{uid}/{token}")
     app_url = build_mobile_app_url(f"reset-hasla/{uid}/{token}")
     send_transactional_email(
-        subject="Reset hasła w Drively",
+        subject=f"Reset hasła w {BRAND_NAME}",
         recipient_email=user.email,
         title="Reset hasła",
         intro=(
-            "Otrzymaliśmy prośbę o reset hasła w Drively. Kliknij przycisk "
+            f"Otrzymaliśmy prośbę o reset hasła w {BRAND_NAME}. Kliknij przycisk "
             "poniżej, aby ustawić nowe hasło."
         ),
         button_label="Ustaw nowe hasło",
@@ -113,11 +114,11 @@ def send_school_invitation_message(user, *, school_name):
     uid, token = build_credentials(user)
     invitation_url = build_frontend_url(f"/zaproszenie/{uid}/{token}")
     send_transactional_email(
-        subject=f"{school_name} założyła Ci konto w Drively",
+        subject=f"{school_name} założyła Ci konto w {BRAND_NAME}",
         recipient_email=user.email,
-        title="Twoje konto w Drively",
+        title=f"Twoje konto w {BRAND_NAME}",
         intro=(
-            f"{school_name} zapisała Cię na kurs i założyła Ci konto w Drively. "
+            f"{school_name} zapisała Cię na kurs i założyła Ci konto w {BRAND_NAME}. "
             "Ustaw hasło, żeby zobaczyć swój harmonogram jazd, dokumenty i "
             "uzgodnione wpłaty."
         ),
@@ -137,11 +138,11 @@ def send_existing_account_notice(user):
     login_url = build_frontend_url("/logowanie")
     app_url = build_mobile_app_url("logowanie")
     send_transactional_email(
-        subject="Konto Drively na tym adresie już istnieje",
+        subject=f"Konto {BRAND_NAME} na tym adresie już istnieje",
         recipient_email=user.email,
-        title="Masz już konto w Drively",
+        title=f"Masz już konto w {BRAND_NAME}",
         intro=(
-            "Ktoś (być może Ty) próbował założyć konto Drively na ten adres "
+            f"Ktoś (być może Ty) próbował założyć konto {BRAND_NAME} na ten adres "
             "e-mail. Konto już istnieje, więc nie utworzyliśmy nowego. Jeśli to "
             "byłeś Ty, po prostu zaloguj się. Nie pamiętasz hasła? Skorzystaj z "
             "opcji przypomnienia hasła na stronie logowania."

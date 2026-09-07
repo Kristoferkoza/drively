@@ -14,6 +14,9 @@ from django.conf import settings
 from django.utils.crypto import constant_time_compare
 from rest_framework.permissions import BasePermission
 
+# A wire name the editorial agent is configured with, so it stays spelled out
+# through a rename: changing it here alone closes the intake for a caller that
+# still sends the old header.
 EDITORIAL_INGEST_HEADER = "X-Drively-Editorial-Key"
 
 

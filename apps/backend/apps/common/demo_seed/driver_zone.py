@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from apps.common.brand import BRAND_NAME
 from apps.driver_zone.choices import (
     DriverZoneAuthorVerificationStatus,
     DriverZoneContentFreshnessStatus,
@@ -65,7 +66,7 @@ def get_demo_legal_update_metadata(item, now):
             "Jeśli zmiana dotyczy pracy zawodowej, sprawdź dodatkowe wymagania dokumentowe i terminy w źródle pierwotnym.",
         ),
         "last_verified_at": item.get("last_verified_at", now),
-        "checked_by_name": item.get("checked_by_name", "Redakcja Drively"),
+        "checked_by_name": item.get("checked_by_name", f"Redakcja {BRAND_NAME}"),
         "checked_by_role": item.get("checked_by_role", "Zespół redakcyjny"),
         "is_legal_alert": item.get("is_legal_alert", False),
         "legal_alert_title": item.get("legal_alert_title", ""),

@@ -6,6 +6,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.brand import EVENTS_LOGGER
 from apps.common.observability import log_event
 
 from ..checkout_lifecycle import process_przelewy24_notification
@@ -18,7 +19,7 @@ from ..serializers import (
     Przelewy24NotificationSerializer,
 )
 
-logger = logging.getLogger("drively.events")
+logger = logging.getLogger(EVENTS_LOGGER)
 
 
 @extend_schema(
@@ -32,6 +33,10 @@ class PaymentDemoWebhookView(APIView):
         # The raw body is read before `request.data`, because a signature over a
         # re-serialised payload signs our own formatting, not what was sent - and
         # Django refuses to hand over the body once the stream has been parsed.
+        #
+        # The header keeps the brand spelled out rather than reading it from
+        # `apps.common.brand`: it is a wire name the demo operator is configured
+        # with, so a rename changes it on both sides at once or not at all.
         signature = request.META.get("HTTP_X_DRIVELY_DEMO_SIGNATURE", "")
         body = request.body
         # This route is the demo operator's own, so it names its adapter rather

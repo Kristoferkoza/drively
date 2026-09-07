@@ -1,5 +1,7 @@
+from apps.common.brand import DEMO_EMAIL_DOMAIN
+
 DEMO_PASSWORD = "StrongPass123!"
-DEMO_DOMAIN = "drively.com"
+DEMO_DOMAIN = DEMO_EMAIL_DOMAIN
 
 NEW_USER_EMAIL = f"new@{DEMO_DOMAIN}"
 DEMO_USER_EMAIL = f"student@{DEMO_DOMAIN}"
@@ -27,6 +29,8 @@ IDLE_INSTRUCTOR_USER_EMAIL = f"instructor-new@{DEMO_DOMAIN}"
 FRESH_OWNER_USER_EMAIL = f"owner-new@{DEMO_DOMAIN}"
 ADMIN_USER_EMAIL = f"admin@{DEMO_DOMAIN}"
 
+# Addresses an older seed created, kept spelled out because they exist in
+# databases seeded back then and this tuple is how they get cleaned up.
 DEPRECATED_DEMO_EMAILS = (
     "student@drively.local",
     "fresh@drively.local",

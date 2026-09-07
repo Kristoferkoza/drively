@@ -28,6 +28,8 @@ from urllib.request import Request, urlopen
 
 from django.conf import settings
 
+from apps.common.brand import BRAND_NAME
+
 from ..choices import CheckoutSessionStatus, PaymentProvider, PaymentTransactionStatus
 from ..exceptions import PaymentCheckoutError
 from .base import CheckoutIntent, CheckoutRegistration, RefundIntent, RefundStatusResult
@@ -43,6 +45,9 @@ REDIRECT_PATH = "/trnRequest"
 # A stable namespace so the same refund reference always yields the same
 # refundsUuid: Przelewy24 treats it as the request's idempotency key, so a retry
 # of the same refund must carry the same value rather than a fresh random one.
+# That is also why the brand stays spelled out here instead of reading from
+# `apps.common.brand`: a rename would silently re-derive every refund uuid and
+# turn a retry into a second refund.
 REFUND_UUID_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "drively.przelewy24.refund")
 
 DEFAULT_COUNTRY = "PL"
@@ -161,7 +166,7 @@ class Przelewy24Adapter:
             "sessionId": intent.provider_reference,
             "amount": intent.amount,
             "currency": intent.currency,
-            "description": intent.source_label or "Płatność Drively",
+            "description": intent.source_label or f"Płatność {BRAND_NAME}",
             "email": intent.payer_email,
             "country": DEFAULT_COUNTRY,
             "language": DEFAULT_LANGUAGE,

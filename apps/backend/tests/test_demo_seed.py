@@ -10,6 +10,7 @@ from django.db.models import F
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.common.brand import DEMO_EMAIL_DOMAIN
 from apps.common.demo_seed.availability import (
     get_demo_slot_generator_showcase_start_date,
     get_demo_student_booking_slot_date,
@@ -292,7 +293,7 @@ def test_create_demo_users_builds_named_personas_on_drively_domain():
         if key != "reconsent"
     )
     assert users["support"].is_staff is False
-    assert all(user.email.endswith("@drively.com") for user in users.values())
+    assert all(user.email.endswith(f"@{DEMO_EMAIL_DOMAIN}") for user in users.values())
 
     assert get_user_model().objects.filter(pk=legacy_user.pk).exists()
 

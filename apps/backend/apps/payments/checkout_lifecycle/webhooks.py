@@ -2,6 +2,7 @@ import logging
 
 from django.db import transaction
 
+from apps.common.brand import EVENTS_LOGGER
 from apps.common.observability import log_event
 
 from ..choices import (
@@ -16,7 +17,7 @@ from ..models import PaymentCheckoutSession, PaymentProviderEvent
 from ..statuses import is_terminal_checkout_status
 from .settlement import settle_checkout_event
 
-logger = logging.getLogger("drively.events")
+logger = logging.getLogger(EVENTS_LOGGER)
 
 
 @transaction.atomic

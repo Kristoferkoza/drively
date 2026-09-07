@@ -1,5 +1,7 @@
 from django.db import models
 
+from apps.common.brand import BRAND_NAME
+
 
 class CourseEnrollmentStatus(models.TextChoices):
     ACTIVE = "ACTIVE", "Aktywny"
@@ -33,7 +35,7 @@ class CourseEnrollmentSource(models.TextChoices):
     measured party can edit measures nothing.
     """
 
-    MARKETPLACE = "MARKETPLACE", "Marketplace Drively"
+    MARKETPLACE = "MARKETPLACE", f"Marketplace {BRAND_NAME}"
     SCHOOL_DIRECT = "SCHOOL_DIRECT", "Kanał własny szkoły"
     IMPORT = "IMPORT", "Import"
 

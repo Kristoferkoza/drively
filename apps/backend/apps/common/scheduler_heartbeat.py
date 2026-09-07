@@ -22,7 +22,9 @@ from pathlib import Path
 
 from django.conf import settings
 
-DEFAULT_HEARTBEAT_PATH = "/tmp/drively-scheduler-heartbeat"
+from apps.common.brand import BRAND_SLUG
+
+DEFAULT_HEARTBEAT_PATH = f"/tmp/{BRAND_SLUG}-scheduler-heartbeat"
 
 
 def heartbeat_path() -> Path:

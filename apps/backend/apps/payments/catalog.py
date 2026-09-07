@@ -1,3 +1,5 @@
+from apps.common.brand import BRAND_NAME
+
 from .choices import PaymentAccessMode, PaymentBillingPeriod, PaymentProductType
 from .constants import (
     COURSE_ENROLLMENT_COMMISSION_RATE,
@@ -9,7 +11,7 @@ from .constants import (
 DEFAULT_COMMISSION_POLICIES = [
     {
         "code": "course-enrollment-default",
-        "name": "Domyślna prowizja Drively od kursu",
+        "name": f"Domyślna prowizja {BRAND_NAME} od kursu",
         "product_type": PaymentProductType.COURSE_ENROLLMENT,
         "rate": COURSE_ENROLLMENT_COMMISSION_RATE,
         "priority": 100,
@@ -19,7 +21,7 @@ DEFAULT_COMMISSION_POLICIES = [
     },
     {
         "code": "school-service-default",
-        "name": "Domyślna prowizja Drively od usługi szkoły",
+        "name": f"Domyślna prowizja {BRAND_NAME} od usługi szkoły",
         "product_type": PaymentProductType.SCHOOL_SERVICE,
         "rate": SCHOOL_SERVICE_COMMISSION_RATE,
         "priority": 100,
@@ -29,22 +31,22 @@ DEFAULT_COMMISSION_POLICIES = [
     },
     {
         "code": "theory-access-platform",
-        "name": "Sprzedaż własna Drively - teoria",
+        "name": f"Sprzedaż własna {BRAND_NAME} - teoria",
         "product_type": PaymentProductType.THEORY_ACCESS,
         "rate": PLATFORM_COMMISSION_RATE,
         "priority": 100,
         "metadata": {
-            "description": "Plan teorii jest sprzedażą własną Drively, bez zewnętrznego sprzedającego.",
+            "description": f"Plan teorii jest sprzedażą własną {BRAND_NAME}, bez zewnętrznego sprzedającego.",
         },
     },
     {
         "code": "premium-access-platform",
-        "name": "Sprzedaż własna Drively - premium",
+        "name": f"Sprzedaż własna {BRAND_NAME} - premium",
         "product_type": PaymentProductType.PREMIUM_ACCESS,
         "rate": PLATFORM_COMMISSION_RATE,
         "priority": 100,
         "metadata": {
-            "description": "Premium jest sprzedażą własną Drively, bez zewnętrznego sprzedającego.",
+            "description": f"Premium jest sprzedażą własną {BRAND_NAME}, bez zewnętrznego sprzedającego.",
         },
     },
 ]
@@ -72,7 +74,7 @@ DEFAULT_PROVIDER_FEE_POLICIES = [
         "priority": 100,
         "metadata": {
             "description": (
-                "Techniczny snapshot opłaty operatora. Nie jest prowizją Drively "
+                f"Techniczny snapshot opłaty operatora. Nie jest prowizją {BRAND_NAME} "
                 "i nie zmienia kwoty brutto płaconej przez użytkownika."
             ),
         },
@@ -127,8 +129,12 @@ DEFAULT_PAYMENT_CATALOG = [
         ],
     },
     {
+        # The code is a stored key that orders, entitlements and promotions
+        # already point at, so it keeps the old spelling through a rename. The
+        # previous rebrand froze it for the same reason; only the name a buyer
+        # reads follows the brand.
         "code": "drively-premium",
-        "name": "Drively Premium",
+        "name": f"{BRAND_NAME} Premium",
         "description": "Pełny dostęp do teorii.",
         "product_type": PaymentProductType.PREMIUM_ACCESS,
         "access_mode": PaymentAccessMode.SUBSCRIPTION,

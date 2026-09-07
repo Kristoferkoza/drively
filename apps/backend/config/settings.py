@@ -5,6 +5,13 @@ from pathlib import Path
 import environ
 from django.core.exceptions import ImproperlyConfigured
 
+from apps.common.brand import (
+    BRAND_NAME,
+    BRAND_SLUG,
+    DEMO_EMAIL_DOMAIN,
+    EVENTS_LOGGER,
+    REQUEST_LOGGER,
+)
 from config.throttle_scaling import scale_throttle_rates
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -18,11 +25,11 @@ env = environ.Env(
     ACCESS_TOKEN_LIFETIME_MINUTES=(int, 15),
     REFRESH_TOKEN_LIFETIME_DAYS=(int, 7),
     FRONTEND_APP_URL=(str, "http://localhost:3001"),
-    DEFAULT_FROM_EMAIL=(str, "no-reply@drively.local"),
+    DEFAULT_FROM_EMAIL=(str, f"no-reply@{BRAND_SLUG}.local"),
     RESEND_API_KEY=(str, ""),
     RESEND_WEBHOOK_SECRET=(str, ""),
     NOTIFICATION_EMAIL_FROM=(str, ""),
-    NOTIFICATION_EMAIL_BLOCKED_DOMAINS=(list, ["drively.com"]),
+    NOTIFICATION_EMAIL_BLOCKED_DOMAINS=(list, [DEMO_EMAIL_DOMAIN]),
     EMAIL_DEBUG_LINKS=(bool, False),
     EMAIL_PROVIDER=(str, "smtp"),
     EMAIL_HOST=(str, ""),
@@ -32,6 +39,9 @@ env = environ.Env(
     EMAIL_USE_TLS=(bool, True),
     EMAIL_USE_SSL=(bool, False),
     EMAIL_TIMEOUT=(int, 10),
+    # The environment variable names keep the brand spelled out: they are set
+    # in deployment configuration this repository does not own, so they change
+    # in a rename sweep of their own rather than from `apps.common.brand`.
     DRIVELY_BUILD_ID=(str, ""),
     DJANGO_LOG_LEVEL=(str, "INFO"),
     SCHEDULER_HEARTBEAT_PATH=(str, ""),
@@ -57,7 +67,7 @@ env = environ.Env(
     THEORY_MEDIA_BASE_URL=(str, ""),
     THEORY_MEDIA_STORAGE_BACKEND=(str, "local"),
     THEORY_MEDIA_STORAGE_PREFIX=(str, "theory/questions"),
-    THEORY_GUEST_EXAM_COOKIE_NAME=(str, "drively_guest_exam"),
+    THEORY_GUEST_EXAM_COOKIE_NAME=(str, f"{BRAND_SLUG}_guest_exam"),
     AWS_ACCESS_KEY_ID=(str, ""),
     AWS_SECRET_ACCESS_KEY=(str, ""),
     AWS_STORAGE_BUCKET_NAME=(str, ""),
@@ -70,7 +80,7 @@ env = environ.Env(
     # everyone - a blank shared secret must never be a valid one.
     DRIVER_ZONE_EDITORIAL_INGEST_KEY=(str, ""),
     # L26-MOB-A01: the app scheme the verification message can point at.
-    MOBILE_APP_SCHEME=(str, "drively"),
+    MOBILE_APP_SCHEME=(str, BRAND_SLUG),
 )
 
 env_file = BASE_DIR / ".env"
@@ -160,6 +170,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+# The database, its user and the named volume behind it keep the old
+# spelling through a rename: changing a default here orphans the local volume
+# holding the development database.
 POSTGRES_DB = env("POSTGRES_DB", default="drively")
 POSTGRES_USER = env("POSTGRES_USER", default="drively")
 POSTGRES_PASSWORD = env("POSTGRES_PASSWORD", default="drively")
@@ -189,7 +202,7 @@ DATABASES = {
 # ponytail: one host, no atomic counters. A multi-host deployment needs
 # DJANGO_CACHE_URL=redis://... before the second host is added, not after.
 CACHES = {
-    "default": env.cache_url("DJANGO_CACHE_URL", default="filecache:///var/tmp/drively-cache")
+    "default": env.cache_url("DJANGO_CACHE_URL", default=f"filecache:///var/tmp/{BRAND_SLUG}-cache")
 }
 # A throttle key per address per scope adds up fast, and the default ceiling of
 # 300 entries culls a third of them at random - which silently forgives whoever
@@ -421,7 +434,7 @@ if PAYMENTS_PROVIDER.strip().upper() == "PRZELEWY24" and PRZELEWY24_SANDBOX and 
     )
 
 OAUTH_HTTP_TIMEOUT_SECONDS = env("OAUTH_HTTP_TIMEOUT_SECONDS")
-OAUTH_STATE_COOKIE_NAME = "drively_oauth_state"
+OAUTH_STATE_COOKIE_NAME = f"{BRAND_SLUG}_oauth_state"
 OAUTH_STATE_MAX_AGE_SECONDS = env("OAUTH_STATE_MAX_AGE_SECONDS")
 SOCIAL_AUTH_TOKEN_LIFETIME_MINUTES = env("SOCIAL_AUTH_TOKEN_LIFETIME_MINUTES")
 GOOGLE_OAUTH_CLIENT_ID = env("GOOGLE_OAUTH_CLIENT_ID")
@@ -452,7 +465,7 @@ LOGGING = {
     "formatters": {
         # One line of JSON per record (L26-OBS-02). A log a machine can read is
         # the difference between grepping a support report and finding it.
-        "drively": {
+        "structured": {
             "()": "apps.common.observability.JsonFormatter",
         },
     },
@@ -460,7 +473,7 @@ LOGGING = {
         "console": {
             "class": "logging.StreamHandler",
             "filters": ["correlation_id"],
-            "formatter": "drively",
+            "formatter": "structured",
         },
     },
     "root": {
@@ -479,13 +492,13 @@ LOGGING = {
         # One line per request: method, matched route, status, duration and the
         # correlation id. The route is the URL pattern, never the path, so the
         # line cannot carry what the caller typed.
-        "drively.request": {
+        REQUEST_LOGGER: {
             "handlers": ["console"],
             "level": "INFO",
             "propagate": False,
         },
         # The domain events this row is about: checkout and provider webhooks.
-        "drively.events": {
+        EVENTS_LOGGER: {
             "handlers": ["console"],
             "level": "INFO",
             "propagate": False,
@@ -680,7 +693,7 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Drively API",
-    "DESCRIPTION": "Backend API for Drively.",
+    "TITLE": f"{BRAND_NAME} API",
+    "DESCRIPTION": f"Backend API for {BRAND_NAME}.",
     "VERSION": "0.1.0",
 }

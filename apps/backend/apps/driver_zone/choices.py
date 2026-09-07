@@ -1,5 +1,7 @@
 from django.db import models
 
+from apps.common.brand import BRAND_NAME
+
 
 class DriverZonePostKind(models.TextChoices):
     EDUCATIONAL_MATERIAL = "EDUCATIONAL_MATERIAL", "Materiał edukacyjny"
@@ -77,7 +79,9 @@ class DriverZoneCommercialLabel(models.TextChoices):
 class DriverZoneAuthorVerificationStatus(models.TextChoices):
     VERIFIED_INSTRUCTOR = "VERIFIED_INSTRUCTOR", "Zweryfikowany instruktor"
     VERIFIED_SCHOOL = "VERIFIED_SCHOOL", "Zweryfikowana szkoła"
-    DRIVELY_PARTNER = "DRIVELY_PARTNER", "Partner Drively"
+    # The stored value keeps the old spelling through a rename, because rows
+    # already hold it; only the label a reader sees follows the brand.
+    DRIVELY_PARTNER = "DRIVELY_PARTNER", f"Partner {BRAND_NAME}"
 
 
 class DriverZoneLegalUpdateScope(models.TextChoices):

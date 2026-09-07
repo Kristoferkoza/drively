@@ -6,6 +6,7 @@ from apps.common.demo_seed.background.constants import (
     BACKGROUND_INSTRUCTOR_COUNT_ENV,
     BACKGROUND_STUDENT_COUNT_ENV,
 )
+from apps.common.demo_seed.constants import ADMIN_USER_EMAIL
 from apps.common.demo_seed.reset import reset_demo_school_data, write_demo_school_reset_summary
 from apps.common.demo_seed.runner import print_demo_seed_summary, seed_demo_data
 from apps.common.demo_seed.schools import DEMO_MANAGED_SCHOOL_SLUG
@@ -25,7 +26,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--with-admin",
             action="store_true",
-            help=("Create a local demo admin user: admin@drively.com / StrongPass123!."),
+            help=(f"Create a local demo admin user: {ADMIN_USER_EMAIL} / StrongPass123!."),
         )
         parser.add_argument(
             "--skip-offers",

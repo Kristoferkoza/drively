@@ -1,6 +1,7 @@
 import os
 from datetime import date
 
+from apps.common.brand import DEMO_EMAIL_DOMAIN
 from apps.schools.models import VehicleTransmission
 
 # Deterministic seeds. The people/week-plan draws use one stream; the per-lesson
@@ -144,7 +145,7 @@ BACKGROUND_INSTRUCTOR_CATEGORIES = [
 BACKGROUND_LEAVE_WEEK_OFFSET = 4
 BACKGROUND_LEAVE_DAYS = 5
 
-BACKGROUND_DOMAIN = "drively.com"
+BACKGROUND_DOMAIN = DEMO_EMAIL_DOMAIN
 
 # Weekly availability per background instructor (index -> weekday -> ranges).
 # Weekday: 0=Mon .. 6=Sun. All ranges start/end on :00 or :30 within 08:00-18:00

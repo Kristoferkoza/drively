@@ -12,6 +12,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.brand import BRAND_SLUG
 from apps.common.throttling import AtomicScopedRateThrottle
 from apps.users.models import SocialAccount, SocialAuthTokenKind
 from apps.users.serializers.api_responses import (
@@ -36,7 +37,7 @@ from apps.users.services.social_auth import (
     update_social_account_login,
 )
 
-SOCIAL_OAUTH_STATE_SALT = "drively.social-oauth-state"
+SOCIAL_OAUTH_STATE_SALT = f"{BRAND_SLUG}.social-oauth-state"
 
 
 class SocialOAuthMixin:

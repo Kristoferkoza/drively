@@ -8,6 +8,7 @@ from django.core.management.base import CommandError
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 
+from apps.common.brand import BRAND_NAME, BRAND_SLUG
 from apps.common.db_scope import global_scope
 from apps.common.demo_seed.media import save_demo_school_cover, save_demo_school_logo
 from apps.common.demo_seed.school_profiles import SCHOOLS
@@ -44,7 +45,7 @@ from apps.schools.services.seed_school_reviews import (
     upsert_reviews,
 )
 
-SEED_REGISTRY_PREFIX = "DRIVELY-SEED"
+SEED_REGISTRY_PREFIX = f"{BRAND_SLUG.upper()}-SEED"
 
 
 def get_seed_registry_number(school_key: str) -> str:
@@ -359,7 +360,7 @@ def upsert_vehicles(
                     "inspection_valid_until": date(2027, 12, 31) - timedelta(days=fleet_index * 7),
                     "insurance_valid_until": date(2027, 11, 30) - timedelta(days=fleet_index * 5),
                     "autocasco_valid_until": date(2027, 10, 31) - timedelta(days=fleet_index * 6),
-                    "service_notes": "Pojazd testowy z publicznego seedu Drively.",
+                    "service_notes": f"Pojazd testowy z publicznego seedu {BRAND_NAME}.",
                 },
             )
             vehicle_number += 1

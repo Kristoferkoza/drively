@@ -1,3 +1,4 @@
+from apps.common.brand import BRAND_NAME
 from apps.payments.models import PaymentRefund
 from apps.users.models import (
     UserNotificationPriority,
@@ -48,7 +49,7 @@ def notify_payment_refund_failed(refund: PaymentRefund) -> None:
         title="Zwrot płatności się nie powiódł",
         message=(
             "Operator płatności nie potwierdził zwrotu środków powiązanego z "
-            "Twoją płatnością. Skontaktuj się z obsługą Drively, aby wyjaśnić "
+            f"Twoją płatnością. Skontaktuj się z obsługą {BRAND_NAME}, aby wyjaśnić "
             "sprawę."
         ),
         status=UserNotificationStatus.ERROR,

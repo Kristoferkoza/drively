@@ -5,6 +5,7 @@ import logging
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from apps.common.brand import EVENTS_LOGGER
 from apps.common.db_scope import global_scope
 from apps.common.observability import log_event
 from apps.common.panel_urls import school_outstanding_documentation_url
@@ -23,7 +24,7 @@ from apps.users.models import (
 )
 from apps.users.services.notifications import create_user_notification
 
-logger = logging.getLogger("drively.events")
+logger = logging.getLogger(EVENTS_LOGGER)
 
 INSTRUCTOR_LEVELS = (
     LessonDocumentationReminderLevel.INSTRUCTOR_NUDGE,

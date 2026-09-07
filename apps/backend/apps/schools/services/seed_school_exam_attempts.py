@@ -5,6 +5,7 @@ from typing import Any
 
 from django.utils import timezone
 
+from apps.common.brand import BRAND_NAME, BRAND_SLUG
 from apps.licensing.services import get_first_aid_required_hours
 from apps.schools.models import (
     CourseEnrollment,
@@ -22,7 +23,7 @@ def delete_generated_practical_exam_attempts(school: DrivingSchool) -> None:
     CourseEnrollment.objects.filter(
         school=school,
         user__email__startswith=f"seed-{school.slug}-word-",
-        user__email__endswith="@drively.test",
+        user__email__endswith=f"@{BRAND_SLUG}.test",
     ).delete()
 
 
@@ -73,7 +74,7 @@ def upsert_practical_exam_attempts(
                     if status in {CourseExamStatus.PASSED, CourseExamStatus.FAILED}
                     else CourseEnrollmentStatus.ACTIVE
                 ),
-                "instructor_name": "Instruktor Drively",
+                "instructor_name": f"Instruktor {BRAND_NAME}",
                 "instructor_phone": school.phone,
                 "selected_service_addons": [],
                 "total_price": offer.base_price,
@@ -117,7 +118,7 @@ def upsert_practical_exam_attempts(
 
 
 def upsert_seed_exam_user(school_data: dict[str, Any], index: int):
-    email = f"seed-{school_data['key']}-word-{index:03d}@drively.test"
+    email = f"seed-{school_data['key']}-word-{index:03d}@{BRAND_SLUG}.test"
     user, created = User.objects.update_or_create(
         email=email,
         defaults={

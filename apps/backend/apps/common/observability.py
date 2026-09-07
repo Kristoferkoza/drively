@@ -28,11 +28,13 @@ import time
 import uuid
 from contextvars import ContextVar
 
+from apps.common.brand import REQUEST_LOGGER
+
 REQUEST_ID_HEADER = "X-Request-Id"
 REQUEST_ID_META_KEY = "HTTP_X_REQUEST_ID"
 MAX_REQUEST_ID_LENGTH = 64
 
-_correlation_id: ContextVar[str] = ContextVar("drively_correlation_id", default="")
+_correlation_id: ContextVar[str] = ContextVar("correlation_id", default="")
 
 # Values a structured event may carry. Everything here is an identifier, a count,
 # a status or a flag; none of it can name a person.
@@ -106,7 +108,7 @@ REQUEST_LOG_FIELDS = ("method", "route", "status", "duration_ms")
 
 UNRESOLVED_ROUTE = "<unresolved>"
 
-request_logger = logging.getLogger("drively.request")
+request_logger = logging.getLogger(REQUEST_LOGGER)
 
 
 def request_route(request) -> str:

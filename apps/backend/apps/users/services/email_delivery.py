@@ -53,6 +53,8 @@ from django.core.mail.utils import DNS_NAME
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.common.brand import DEMO_EMAIL_DOMAIN
+
 from ..models.notifications import (
     UserNotificationDelivery,
     UserNotificationDeliveryChannel,
@@ -95,7 +97,7 @@ ATTEMPTS_KEY = "deliveryAttempts"
 # Addresses that exist only in seeded demo data. Configurable because a
 # deployment may seed something else, but never empty by default: the cost of
 # forgetting is measured in sender reputation, not in a failed test.
-DEFAULT_BLOCKED_DOMAINS = ("drively.com",)
+DEFAULT_BLOCKED_DOMAINS = (DEMO_EMAIL_DOMAIN,)
 
 
 class EmailDeliveryError(Exception):

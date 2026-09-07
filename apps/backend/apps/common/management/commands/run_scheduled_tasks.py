@@ -28,12 +28,13 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from apps.common.brand import EVENTS_LOGGER
 from apps.common.observability import log_event
 from apps.common.scheduler_heartbeat import write_heartbeat
 
 DEFAULT_INTERVAL_SECONDS = 300
 
-logger = logging.getLogger("drively.events")
+logger = logging.getLogger(EVENTS_LOGGER)
 
 
 @dataclass(frozen=True)
