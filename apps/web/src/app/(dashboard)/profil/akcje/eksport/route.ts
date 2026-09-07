@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { BRAND_SLUG } from '@/lib/brand';
 import { api } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
@@ -18,7 +19,7 @@ export async function GET() {
             'Content-Type': 'application/json; charset=utf-8',
             'Content-Disposition':
                 response.headers.get('Content-Disposition') ??
-                'attachment; filename="drively-dane.json"',
+                `attachment; filename="${BRAND_SLUG}-dane.json"`,
         },
     });
 }

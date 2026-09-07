@@ -26,7 +26,7 @@ const faqs: Faq[] = [
     },
     {
         question: 'Czy pytania są aktualne?',
-        answer: 'Tak. Baza pytań jest na bieżąco aktualizowana zgodnie z oficjalnymi materiałami WORD. Egzamin teoretyczny ma ten sam format dla wszystkich kategorii prawa jazdy - różni się tylko treść pytań specjalistycznych. Testy próbne w Drively korzystają z bazy pytań dla kategorii B.',
+        answer: `Tak. Baza pytań jest na bieżąco aktualizowana zgodnie z oficjalnymi materiałami WORD. Egzamin teoretyczny ma ten sam format dla wszystkich kategorii prawa jazdy - różni się tylko treść pytań specjalistycznych. Testy próbne w ${BRAND_NAME} korzystają z bazy pytań dla kategorii B.`,
     },
     {
         question: 'Jak działają symulacje egzaminu?',

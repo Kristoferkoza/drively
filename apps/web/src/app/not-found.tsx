@@ -7,10 +7,11 @@ import { Footer } from '@/components/Footer';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
+import { BRAND_NAME } from '@/lib/brand';
+
 export const metadata: Metadata = {
     title: 'Nie znaleziono strony',
-    description:
-        'Nie znaleźliśmy tej strony. Wróć na stronę główną Drively i spróbuj ponownie.',
+    description: `Nie znaleźliśmy tej strony. Wróć na stronę główną ${BRAND_NAME} i spróbuj ponownie.`,
     robots: {
         index: false,
         follow: false,

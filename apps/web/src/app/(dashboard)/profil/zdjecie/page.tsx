@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { getUserProfileAction } from '../dane/lib/actions';
@@ -8,7 +9,7 @@ import { deleteUserAvatarAction, uploadUserAvatarAction } from './lib/actions';
 
 export const metadata = privatePageMetadata(
     'Zdjęcie profilowe',
-    'Zaktualizuj zdjęcie profilowe widoczne w Twoim koncie Drively.',
+    `Zaktualizuj zdjęcie profilowe widoczne w Twoim koncie ${BRAND_NAME}.`,
 );
 const ProfileAvatarPage = async () => {
     const profile = await getUserProfileAction();

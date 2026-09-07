@@ -34,6 +34,7 @@ import {
     Wrench,
 } from 'lucide-react';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { schoolRoutes } from '@/lib/routes';
 
 import {
@@ -404,7 +405,7 @@ export const schoolFinanceTabDefinitions: SchoolFinanceTabDefinition[] = [
         value: 'rozliczenia',
         // L26-FIN-04: three different things were called "rozliczenia". This one
         // is money moving from Drively to the school; the label says so.
-        label: 'Wypłaty z Drively',
+        label: `Wypłaty z ${BRAND_NAME}`,
         icon: Landmark,
         href: (schoolSlug) =>
             schoolRoutes.financesTab.format({

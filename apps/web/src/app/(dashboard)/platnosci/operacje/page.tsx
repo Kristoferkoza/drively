@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { getPaymentOperationsSummary } from '@/lib/payments/api';
 import { paymentRoutes } from '@/lib/routes';
 
@@ -12,7 +13,7 @@ import { PaymentOperationsThresholdsCard } from './components/payment-operations
 
 export const metadata: Metadata = {
     title: 'Operacje płatności',
-    description: 'Monitoring operacyjny centralnego systemu płatności Drively',
+    description: `Monitoring operacyjny centralnego systemu płatności ${BRAND_NAME}`,
 };
 
 const PaymentOperationsPage = async () => {

@@ -3,13 +3,14 @@ import Link from 'next/link';
 import { LogoLink } from '@/components/LogoLink';
 
 import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
+import { BRAND_NAME } from '@/lib/brand';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { RegisterWizard } from './components/RegisterWizard';
 
 export const metadata = authPageMetadata(
     'Rejestracja',
-    'Załóż konto w Drively i rozpocznij naukę teorii oraz wygodne prowadzenie kursu prawa jazdy.',
+    `Załóż konto w ${BRAND_NAME} i rozpocznij naukę teorii oraz wygodne prowadzenie kursu prawa jazdy.`,
 );
 interface RegistrationPageProps {
     searchParams: Promise<{ next?: string }>;

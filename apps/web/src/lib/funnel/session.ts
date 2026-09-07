@@ -1,3 +1,5 @@
+import { BRAND_SLUG } from '@/lib/brand';
+
 /**
  * The opaque token that groups one visit's funnel steps (L26-FUNNEL-01).
  *
@@ -10,7 +12,7 @@
  * say "these six steps were one journey" without saying whose.
  */
 
-const STORAGE_KEY = 'drively.funnel.session';
+const STORAGE_KEY = `${BRAND_SLUG}.funnel.session`;
 
 function newToken(): string {
     // crypto.randomUUID is available in every browser this app supports; the

@@ -8,6 +8,7 @@ import type { SelectOption } from '@/components/select';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { getLicenseCategoryShortOptions } from '@/lib/category';
 import { getLicenseCategories } from '@/lib/category/api';
 import { driverZoneRoutes } from '@/lib/routes';
@@ -139,7 +140,7 @@ const DriverZoneLegalUpdateSubscriptionsPage = async () => {
             <DashboardHeader
                 title="Powiadomienia o zmianach prawnych"
                 description={
-                    'Zapisz kryteria, a Drively przypomni Ci o nowych aktualnościach ' +
+                    `Zapisz kryteria, a ${BRAND_NAME} przypomni Ci o nowych aktualnościach ` +
                     'prawnych dotyczących wybranej kategorii, miasta albo grupy kierowców.'
                 }
                 backLinkHref={driverZoneRoutes.legalUpdates.format()}

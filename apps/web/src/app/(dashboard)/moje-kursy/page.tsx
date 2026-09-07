@@ -5,6 +5,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { myCourseRoutes } from '@/lib/routes';
 
 import { CourseList } from './components/CourseList';
@@ -18,7 +19,7 @@ import {
 
 export const metadata: Metadata = {
     title: 'Moje kursy',
-    description: 'Zobacz listę swoich kursów w aplikacji Drively.',
+    description: `Zobacz listę swoich kursów w aplikacji ${BRAND_NAME}.`,
 };
 
 const MyCoursesPage = async () => {

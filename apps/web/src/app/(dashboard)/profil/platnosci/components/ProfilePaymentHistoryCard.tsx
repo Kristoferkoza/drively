@@ -10,6 +10,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import {
@@ -66,7 +67,7 @@ export const ProfilePaymentHistoryCard = ({
                             <p className="text-muted-foreground text-sm">
                                 {session.sourceLabel ||
                                     session.priceLabel ||
-                                    'Płatność Drively'}
+                                    `Płatność ${BRAND_NAME}`}
                             </p>
                             <p className="text-muted-foreground text-xs">
                                 Utworzono: {formatDateTime(session.createdAt)}

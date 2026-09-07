@@ -9,6 +9,7 @@ import {
     getTheoryPrices,
 } from '@/components/payments/subscription-plans/planHelpers';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { getPaymentAccessSummary, getPaymentProducts } from '@/lib/payments';
 import { paymentPricingSectionIds } from '@/lib/routes';
@@ -17,7 +18,7 @@ import { PricingSection } from './components/PricingSection';
 
 export const metadata: Metadata = {
     title: 'Cennik',
-    description: 'Wybierz wygodny dostęp do nauki w Drively',
+    description: `Wybierz wygodny dostęp do nauki w ${BRAND_NAME}`,
 };
 
 const PaymentPricingPage = async () => {
@@ -32,10 +33,10 @@ const PaymentPricingPage = async () => {
     return (
         <div className="space-y-6">
             <DashboardHeader
-                title="Cennik Drively"
+                title={`Cennik ${BRAND_NAME}`}
                 description={
                     premiumEnabled
-                        ? 'Wybierz plan, który najlepiej pasuje do Twojej nauki. Możesz skupić się tylko na teorii albo wybrać Premium z dodatkowymi materiałami Drively.'
+                        ? `Wybierz plan, który najlepiej pasuje do Twojej nauki. Możesz skupić się tylko na teorii albo wybrać Premium z dodatkowymi materiałami ${BRAND_NAME}.`
                         : 'Wybierz plan pełnego dostępu do teorii, który najlepiej pasuje do Twojej nauki.'
                 }
             />
@@ -58,15 +59,15 @@ const PaymentPricingPage = async () => {
             {premiumEnabled && (
                 <PricingSection
                     id={paymentPricingSectionIds.premium}
-                    title="Drively Premium"
-                    description="Wybierz Premium, jeśli chcesz mieć teorię oraz materiały edukacyjne Drively w jednym pakiecie."
+                    title={`${BRAND_NAME} Premium`}
+                    description={`Wybierz Premium, jeśli chcesz mieć teorię oraz materiały edukacyjne ${BRAND_NAME} w jednym pakiecie.`}
                     icon={Sparkles}
                     isActive={access.theory.hasPremiumAccess}
                     activeUntil={access.theory.premiumAccessExpiresAt}
                 >
                     <PlanCheckoutSelector
                         prices={premiumPrices}
-                        buttonLabel="Kup Drively Premium"
+                        buttonLabel={`Kup ${BRAND_NAME} Premium`}
                         emptyMessage="Nie udało się teraz wyświetlić planów Premium. Spróbuj odświeżyć stronę za chwilę."
                     />
                 </PricingSection>

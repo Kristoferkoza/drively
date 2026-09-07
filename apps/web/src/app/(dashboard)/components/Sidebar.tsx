@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
-import { DrivelyLogo, LogoLink } from '@/components/LogoLink';
+import { BrandLogo, LogoLink } from '@/components/LogoLink';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 import { BRAND_NAME } from '@/lib/brand';
@@ -98,7 +98,7 @@ export const Sidebar = ({
                             className="focus-visible:focus-ring absolute inset-0 rounded-md transition-opacity group-focus-within:opacity-0 group-hover:opacity-0"
                             aria-label={`${BRAND_NAME}, strona główna`}
                         >
-                            <DrivelyLogo size={34} />
+                            <BrandLogo size={34} />
                         </Link>
 
                         {/* Opacity, not conditional rendering: the button stays

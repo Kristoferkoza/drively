@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { getPaymentAdminComplaints } from '@/lib/payments/api';
 import { paymentRoutes } from '@/lib/routes';
 
@@ -18,7 +19,7 @@ import {
 
 export const metadata: Metadata = {
     title: 'Reklamacje płatności',
-    description: 'Kolejka obsługi reklamacji i zgłoszeń płatniczych w Drively',
+    description: `Kolejka obsługi reklamacji i zgłoszeń płatniczych w ${BRAND_NAME}`,
 };
 
 interface PaymentComplaintAdminPageProps {

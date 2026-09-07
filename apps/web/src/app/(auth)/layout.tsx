@@ -3,12 +3,13 @@ import type { Metadata } from 'next';
 import { Footer } from '@/components/Footer';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
+import { BRAND_NAME } from '@/lib/brand';
+
 import { AuthVisualGradient } from './components/AuthVisualGradient';
 
 export const metadata: Metadata = {
     title: 'Konto użytkownika',
-    description:
-        'Zaloguj się lub załóż konto, aby kontynuować naukę i korzystać z platformy Drively.',
+    description: `Zaloguj się lub załóż konto, aby kontynuować naukę i korzystać z platformy ${BRAND_NAME}.`,
     robots: {
         index: false,
         follow: false,

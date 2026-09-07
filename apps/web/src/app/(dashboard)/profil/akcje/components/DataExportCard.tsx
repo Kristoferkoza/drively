@@ -9,12 +9,14 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { BRAND_NAME } from '@/lib/brand';
+
 export const DataExportCard = () => (
     <Card className="border-border">
         <CardHeader>
             <CardTitle>Twoje dane</CardTitle>
             <CardDescription>
-                Pobierz wszystko, co Drively o Tobie wie, w jednym pliku
+                Pobierz wszystko, co {BRAND_NAME} o Tobie wie, w jednym pliku
             </CardDescription>
         </CardHeader>
 

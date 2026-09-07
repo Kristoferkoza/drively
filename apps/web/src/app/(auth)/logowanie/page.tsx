@@ -6,6 +6,7 @@ import { SeparatorWithText } from '@/components/SeparatorWithText';
 
 import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
 import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
+import { BRAND_NAME } from '@/lib/brand';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { FacebookButton } from './components/FacebookButton';
@@ -14,7 +15,7 @@ import { LoginForm } from './components/LoginForm';
 
 export const metadata = authPageMetadata(
     'Logowanie',
-    'Zaloguj się do Drively, aby wrócić do nauki teorii, kursów i komunikacji ze szkołą jazdy.',
+    `Zaloguj się do ${BRAND_NAME}, aby wrócić do nauki teorii, kursów i komunikacji ze szkołą jazdy.`,
 );
 const SOCIAL_AUTH_ERROR_MESSAGES = new Map([
     [

@@ -1,5 +1,6 @@
 import { JsonLd } from '@/components/JsonLd';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
@@ -12,8 +13,7 @@ import { breadcrumbJsonLd, faqJsonLd } from './lib/content';
 
 export const metadata = publicPageMetadata({
     title: 'Egzamin teoretyczny na prawo jazdy - test próbny online',
-    description:
-        'Sprawdź, jak wygląda egzamin teoretyczny na prawo jazdy. Poznaj zasady testu, typy pytań i przygotuj się do nauki teorii w Drively.',
+    description: `Sprawdź, jak wygląda egzamin teoretyczny na prawo jazdy. Poznaj zasady testu, typy pytań i przygotuj się do nauki teorii w ${BRAND_NAME}.`,
     canonical: publicRoutes.theoryExam.format(),
 });
 

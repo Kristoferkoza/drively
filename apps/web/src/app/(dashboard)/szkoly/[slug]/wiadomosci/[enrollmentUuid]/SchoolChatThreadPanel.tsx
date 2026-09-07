@@ -12,6 +12,7 @@ import { ReportContentDialog } from '@/components/moderation/ReportContentDialog
 import { Card, CardContent } from '@/components/ui/card';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { BRAND_NAME } from '@/lib/brand';
 import { reportSchoolChatMessageAction } from '@/lib/moderation/actions';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
@@ -29,7 +30,7 @@ const DISABLED_CHAT_NOTE =
 
 const REPORT_MESSAGE_DESCRIPTION = [
     'Opisz, dlaczego ta wiadomość narusza zasady.',
-    'Zgłoszenie trafi do zespołu moderacji Drively.',
+    `Zgłoszenie trafi do zespołu moderacji ${BRAND_NAME}.`,
 ].join(' ');
 
 interface SchoolChatThreadPanelProps {

@@ -6,6 +6,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import {
     getPaymentProviderLabel,
@@ -24,7 +25,7 @@ import { SettlementTransactionsList } from '../components/settlements/Settlement
 import { getSchoolFinanceSettlement, getSchoolSellerAccount } from '../lib/api';
 
 export const metadata = privatePageMetadata(
-    'Wypłaty z Drively',
+    `Wypłaty z ${BRAND_NAME}`,
     'Analizuj rozliczenia, salda i finansowe podsumowania pracy szkoły jazdy.',
 );
 const FinanceSettlementsPage = async ({
@@ -67,13 +68,14 @@ const FinanceSettlementsPage = async ({
                 <CardHeader>
                     <CardTitle>Model rozliczeń</CardTitle>
                     <CardDescription>
-                        Płatności są rozdzielane między szkołę jazdy i Drively
+                        Płatności są rozdzielane między szkołę jazdy i{' '}
+                        {BRAND_NAME}
                         zgodnie z modelem marketplace.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="text-muted-foreground space-y-3 text-sm">
                     <p>
-                        Drively nie przyjmuje pieniędzy szkoły na własny
+                        {BRAND_NAME} nie przyjmuje pieniędzy szkoły na własny
                         rachunek i nie udostępnia wniosków o wypłatę. Panel
                         pokazuje statusy, kwoty i wypłaty przypisane do konta
                         rozliczeniowego szkoły.

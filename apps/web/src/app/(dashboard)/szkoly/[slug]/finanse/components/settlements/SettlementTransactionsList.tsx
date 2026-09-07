@@ -1,6 +1,7 @@
 import { StaticTable, createColumn } from '@/components/static-table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 
@@ -59,7 +60,7 @@ const transactionColumns = [
         (transaction) => transaction.providerFeeAmount,
     ),
     amountColumn(
-        'Po prowizji Drively',
+        `Po prowizji ${BRAND_NAME}`,
         (transaction) => transaction.sellerAmount,
     ),
     amountColumn(

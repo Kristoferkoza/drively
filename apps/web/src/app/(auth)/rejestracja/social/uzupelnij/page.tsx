@@ -11,7 +11,7 @@ import { getSocialOnboardingTokenCookie } from './lib/cookies';
 
 export const metadata = authPageMetadata(
     'Dokończ rejestrację',
-    'Uzupełnij brakujące dane, aby aktywować konto Drively po logowaniu społecznościowym.',
+    `Uzupełnij brakujące dane, aby aktywować konto ${BRAND_NAME} po logowaniu społecznościowym.`,
 );
 const SocialOnboardingPage = async () => {
     const token = await getSocialOnboardingTokenCookie();

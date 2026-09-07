@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 
@@ -27,8 +28,8 @@ export const SettlementAccountDetails = ({
                     <p className="font-bold">{settlement.sellerName}</p>
                     <p className="text-muted-foreground text-sm">
                         Konto rozliczeniowe szkoły. Płatności trafiają na konto
-                        szkoły zgodnie z harmonogramem rozliczeń; Drively nie
-                        przechowuje środków szkoły na własnym rachunku.
+                        szkoły zgodnie z harmonogramem rozliczeń; {BRAND_NAME}{' '}
+                        nie przechowuje środków szkoły na własnym rachunku.
                     </p>
                 </div>
                 <Badge className="w-fit" showIcon={false}>
@@ -37,7 +38,7 @@ export const SettlementAccountDetails = ({
             </div>
             <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-6">
                 <SettlementInfoItem
-                    label="Prowizja Drively"
+                    label={`Prowizja ${BRAND_NAME}`}
                     value={formatMoney(settlement.platformFeeAmount, {
                         currency: settlement.currency,
                     })}
@@ -49,7 +50,7 @@ export const SettlementAccountDetails = ({
                     })}
                 />
                 <SettlementInfoItem
-                    label="Po prowizji Drively"
+                    label={`Po prowizji ${BRAND_NAME}`}
                     value={formatMoney(settlement.sellerAmount, {
                         currency: settlement.currency,
                     })}

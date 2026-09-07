@@ -35,6 +35,7 @@ import { Form } from '@/components/ui/form';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 import { reportSchoolReviewAction } from '@/lib/moderation/actions';
 import type { FormState } from '@/types/formState';
@@ -77,7 +78,7 @@ const ReviewPreview = ({ review }: { review: CourseReview }) => (
                             review.uuid,
                         )}
                         title="Zgłoś opinię"
-                        description="Zgłoszenie trafi do zespołu Drively, który je rozpatrzy."
+                        description={`Zgłoszenie trafi do zespołu ${BRAND_NAME}, który je rozpatrzy.`}
                     />
                 )}
             </div>

@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+import { BRAND_SLUG } from '@/lib/brand';
+
 import type { RegisterFormValues } from './schemas';
 
-export const REGISTER_DRAFT_KEY = 'drively:rejestracja';
+export const REGISTER_DRAFT_KEY = `${BRAND_SLUG}:rejestracja`;
 
 /**
  * What survives leaving the registration wizard.

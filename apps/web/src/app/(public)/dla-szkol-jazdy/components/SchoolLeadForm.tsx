@@ -14,6 +14,7 @@ import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { BRAND_NAME } from '@/lib/brand';
 
 import { submitSchoolLead } from '../lib/actions';
 import {
@@ -180,7 +181,7 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
                     <CheckboxFormField
                         control={form.control}
                         name="contactConsent"
-                        label="Zgadzam się na kontakt telefoniczny i e-mailowy w sprawie współpracy z Drively."
+                        label={`Zgadzam się na kontakt telefoniczny i e-mailowy w sprawie współpracy z ${BRAND_NAME}.`}
                         labelClassName="cursor-pointer text-sm leading-relaxed"
                     />
                     <CheckboxFormField

@@ -1,5 +1,7 @@
-export const ACCESS_TOKEN_COOKIE = 'drively_access';
-export const REFRESH_TOKEN_COOKIE = 'drively_refresh';
+import { BRAND_SLUG } from '@/lib/brand';
+
+export const ACCESS_TOKEN_COOKIE = `${BRAND_SLUG}_access`;
+export const REFRESH_TOKEN_COOKIE = `${BRAND_SLUG}_refresh`;
 
 /**
  * Says that somebody is signed in, and nothing else.
@@ -10,7 +12,7 @@ export const REFRESH_TOKEN_COOKIE = 'drively_refresh';
  * and no personal data: it only lets the header offer a way back to the panel
  * instead of inviting a signed-in learner to create the account they have.
  */
-export const SESSION_FLAG_COOKIE = 'drively_signed_in';
+export const SESSION_FLAG_COOKIE = `${BRAND_SLUG}_signed_in`;
 
 export const sessionFlagCookieOptions = {
     // Not httpOnly on purpose: this one exists to be read by the client.

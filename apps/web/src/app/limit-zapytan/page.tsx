@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer';
 import { LogoLink } from '@/components/LogoLink';
 import { Button } from '@/components/ui/button';
 
+import { BRAND_NAME } from '@/lib/brand';
 import {
     describeWait,
     isSafeReturnPath,
@@ -15,8 +16,7 @@ import {
 
 export const metadata: Metadata = {
     title: 'Za dużo zapytań',
-    description:
-        'Osiągnąłeś chwilowy limit zapytań do Drively. Odczekaj moment i wróć do pracy.',
+    description: `Osiągnąłeś chwilowy limit zapytań do ${BRAND_NAME}. Odczekaj moment i wróć do pracy.`,
     robots: {
         index: false,
         follow: false,

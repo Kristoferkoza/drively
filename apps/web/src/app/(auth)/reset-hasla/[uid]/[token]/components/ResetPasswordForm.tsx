@@ -13,6 +13,8 @@ import { PasswordInput } from '@/components/inputs/PasswordInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
+import { BRAND_NAME } from '@/lib/brand';
+
 import { AuthResult } from '../../../../components/AuthResult';
 import { acceptSchoolInvitation, resetPassword } from '../../../lib/actions';
 import {
@@ -46,7 +48,7 @@ const COPY = {
     },
     invitation: {
         heading: 'Ustaw hasło do swojego konta',
-        intro: 'Twoja szkoła jazdy założyła Ci konto w Drively. Ustaw hasło, żeby zobaczyć swój harmonogram jazd, dokumenty i uzgodnione wpłaty. Hasło musi mieć co najmniej 10 znaków.',
+        intro: `Twoja szkoła jazdy założyła Ci konto w ${BRAND_NAME}. Ustaw hasło, żeby zobaczyć swój harmonogram jazd, dokumenty i uzgodnione wpłaty. Hasło musi mieć co najmniej 10 znaków.`,
         submit: acceptSchoolInvitation,
         failure: 'Nie udało się ustawić hasła.',
         successTitle: 'Konto jest gotowe',

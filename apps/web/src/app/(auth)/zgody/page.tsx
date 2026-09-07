@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 
 import { LogoLink } from '@/components/LogoLink';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { authPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUser } from '@/server';
 
@@ -13,7 +14,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = authPageMetadata(
     'Zgody',
-    'Zaakceptuj aktualny regulamin i politykę prywatności Drively.',
+    `Zaakceptuj aktualny regulamin i politykę prywatności ${BRAND_NAME}.`,
 );
 
 const LegalReconsentPage = async () => {

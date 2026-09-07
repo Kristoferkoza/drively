@@ -8,6 +8,7 @@ import {
 
 import { EntitySummaryCards } from '@/components/entity';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { formatMoney } from '@/lib/formatters/money';
 
 import type { FinanceOverview } from '../lib/schemas';
@@ -42,7 +43,7 @@ export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
                 icon: Landmark,
                 label: 'Należne szkołom',
                 value: formatMoney(summary.totalSellerAmount),
-                helper: `Z opłaconych kursów: ${formatMoney(summary.totalPlatformFeeAmount)} prowizji Drively, ${formatMoney(summary.totalProviderFeeAmount)} kosztów płatności`,
+                helper: `Z opłaconych kursów: ${formatMoney(summary.totalPlatformFeeAmount)} prowizji ${BRAND_NAME}, ${formatMoney(summary.totalProviderFeeAmount)} kosztów płatności`,
             },
             {
                 icon: AlertTriangle,

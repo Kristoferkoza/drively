@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@/lib/brand';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { AuthScreen } from '../../../components/AuthScreen';
@@ -13,7 +14,7 @@ interface ResetPasswordPageProps {
 
 export const metadata = authPageMetadata(
     'Ustaw nowe hasło',
-    'Ustaw nowe hasło i odzyskaj dostęp do swojego konta Drively.',
+    `Ustaw nowe hasło i odzyskaj dostęp do swojego konta ${BRAND_NAME}.`,
 );
 const ResetPasswordPage = async ({ params }: ResetPasswordPageProps) => {
     const { uid, token } = await params;

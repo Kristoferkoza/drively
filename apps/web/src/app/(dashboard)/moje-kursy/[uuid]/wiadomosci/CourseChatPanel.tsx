@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/card';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
+import { BRAND_NAME } from '@/lib/brand';
 import { reportMyCourseChatMessageAction } from '@/lib/moderation/actions';
 import type { FormState } from '@/types/formState';
 
@@ -37,7 +38,7 @@ const DISABLED_CHAT_NOTE =
 
 const REPORT_MESSAGE_DESCRIPTION = [
     'Opisz, dlaczego ta wiadomość narusza zasady.',
-    'Zgłoszenie trafi do zespołu moderacji Drively, nie do tej szkoły.',
+    `Zgłoszenie trafi do zespołu moderacji ${BRAND_NAME}, nie do tej szkoły.`,
 ].join(' ');
 
 interface CourseChatPanelProps {

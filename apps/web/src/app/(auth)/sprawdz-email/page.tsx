@@ -1,5 +1,6 @@
 import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
 import { getRememberedNextPath } from '@/lib/auth/remembered-next-path';
+import { BRAND_NAME } from '@/lib/brand';
 import { FunnelStep } from '@/lib/funnel/FunnelStep';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
@@ -16,7 +17,7 @@ interface CheckEmailPageProps {
 
 export const metadata = authPageMetadata(
     'Sprawdź e-mail',
-    'Potwierdź adres e-mail, aby bezpiecznie korzystać ze swojego konta Drively.',
+    `Potwierdź adres e-mail, aby bezpiecznie korzystać ze swojego konta ${BRAND_NAME}.`,
 );
 const CheckEmailPage = async ({ searchParams }: CheckEmailPageProps) => {
     const { email, next } = await searchParams;

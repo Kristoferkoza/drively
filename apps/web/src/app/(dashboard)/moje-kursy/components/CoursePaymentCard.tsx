@@ -3,6 +3,7 @@ import { CreditCard } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import {
@@ -60,7 +61,9 @@ export const CoursePaymentCard = ({
                         <CourseInfoStat
                             icon={CreditCard}
                             label={
-                                hasSchedule ? 'Zapłacono w Drively' : 'Kwota'
+                                hasSchedule
+                                    ? `Zapłacono w ${BRAND_NAME}`
+                                    : 'Kwota'
                             }
                             value={payment ? formatMoney(payment.amount) : '-'}
                         />

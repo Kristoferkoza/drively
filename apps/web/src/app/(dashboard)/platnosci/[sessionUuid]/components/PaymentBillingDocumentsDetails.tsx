@@ -1,5 +1,6 @@
 import { ReceiptText } from 'lucide-react';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import {
@@ -66,8 +67,8 @@ export const PaymentBillingDocumentsDetails = ({
                     </p>
                     {document.demoDocument && (
                         <p className="text-muted-foreground sm:col-span-2 lg:col-span-4">
-                            Dokument roboczy: Drively wystawia go jako operator
-                            płatności
+                            Dokument roboczy: {BRAND_NAME} wystawia go jako
+                            operator płatności
                             {document.sellerName
                                 ? ` w imieniu szkoły ${document.sellerName}`
                                 : ''}

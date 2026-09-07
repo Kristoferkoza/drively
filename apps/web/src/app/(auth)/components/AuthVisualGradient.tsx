@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 
-import { DrivelyLogo } from '@/components/LogoLink';
+import { BrandLogo } from '@/components/LogoLink';
 
 const benefits = [
     'Wszystkie pytania egzaminacyjne WORD',
@@ -51,7 +51,7 @@ export const AuthVisualGradient = () => (
 
         {/* Centered brand message */}
         <div className="relative z-10 flex w-full flex-col items-center justify-center gap-8 px-12 py-16 text-center">
-            <DrivelyLogo size={60} />
+            <BrandLogo size={60} />
 
             <div className="space-y-3">
                 <h2 className="font-heading text-3xl font-bold text-balance text-white">

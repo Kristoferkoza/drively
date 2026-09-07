@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { z } from 'zod';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { buildGeocodingQuery } from '@/lib/geocoding/address-query';
 import { getCurrentUser } from '@/server/auth/user';
 
@@ -15,7 +16,7 @@ export const dynamic = 'force-dynamic';
 //
 // Production note: the policy asks for a contact address in the agent string.
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
-const USER_AGENT = 'Drively/1.0 (panel szkoly jazdy)';
+const USER_AGENT = `${BRAND_NAME}/1.0 (panel szkoly jazdy)`;
 
 // Only the fields we use, validated at the boundary like any other external
 // response: a geocoder that changes its shape must fail loudly here, not paint

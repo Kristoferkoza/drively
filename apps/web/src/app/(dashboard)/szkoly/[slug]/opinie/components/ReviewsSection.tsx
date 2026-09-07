@@ -8,6 +8,7 @@ import { Pagination } from '@/components/pagination';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
 import { ReviewStatusBadge } from '@/components/status';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { reportSchoolReviewAction } from '@/lib/moderation/actions';
 
 import type { SchoolReview, SchoolReviewsSummary } from '../lib/schemas';
@@ -16,7 +17,7 @@ import { ReviewsRatingChart } from './ReviewsRatingChart';
 
 const REPORT_REVIEW_DESCRIPTION = [
     'Opisz, dlaczego ta opinia narusza zasady.',
-    'Zgłoszenie trafi do zespołu moderacji Drively, nie do tej szkoły.',
+    `Zgłoszenie trafi do zespołu moderacji ${BRAND_NAME}, nie do tej szkoły.`,
 ].join(' ');
 
 interface ReviewsSectionProps {

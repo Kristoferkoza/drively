@@ -2,6 +2,7 @@ import { Banknote, Clock3, Landmark, ReceiptText } from 'lucide-react';
 
 import { EntitySummaryCards } from '@/components/entity';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { formatMoney } from '@/lib/formatters/money';
 
 import type { FinanceSettlement } from '../../lib/schemas';
@@ -45,15 +46,15 @@ export const SettlementSummaryCards = ({
                 value: formatMoney(settlement.providerFeeAmount, {
                     currency: settlement.currency,
                 }),
-                helper: 'Koszt obsługi płatności oddzielony od prowizji Drively.',
+                helper: `Koszt obsługi płatności oddzielony od prowizji ${BRAND_NAME}.`,
             },
             {
                 icon: ReceiptText,
-                label: 'Prowizja Drively',
+                label: `Prowizja ${BRAND_NAME}`,
                 value: formatMoney(settlement.platformFeeAmount, {
                     currency: settlement.currency,
                 }),
-                helper: 'Suma prowizji z transakcji rozliczonych przez operatora płatności. Kursy opłacone poza Drively tu nie wchodzą.',
+                helper: `Suma prowizji z transakcji rozliczonych przez operatora płatności. Kursy opłacone poza ${BRAND_NAME} tu nie wchodzą.`,
             },
         ]}
     />

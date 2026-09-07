@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { formatDate } from '@/lib/formatters/date';
 import type { PaymentAccessSummary } from '@/lib/payments/schemas';
@@ -75,7 +76,7 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                                 W module teorii zostawiamy naukę, postępy i
                                 darmowy limit egzaminu próbnego. Wybór planu
                                 oraz płatność przenieśliśmy do dedykowanego
-                                cennika Drively.
+                                cennika {BRAND_NAME}.
                             </p>
                         </div>
 
@@ -99,7 +100,7 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                                     <Link
                                         href={getPaymentPricingPath('premium')}
                                     >
-                                        Zobacz Drively Premium
+                                        Zobacz {BRAND_NAME} Premium
                                     </Link>
                                 </Button>
                             )}

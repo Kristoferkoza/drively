@@ -6,6 +6,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { getPaymentCheckoutSession } from '@/lib/payments';
 import { driverZoneRoutes, theoryRoutes } from '@/lib/routes';
@@ -20,7 +21,7 @@ import { PaymentStatusOverview } from './components/PaymentStatusOverview';
 
 export const metadata: Metadata = {
     title: 'Płatność',
-    description: 'Status płatności w Drively',
+    description: `Status płatności w ${BRAND_NAME}`,
 };
 
 interface PaymentResultPageProps {

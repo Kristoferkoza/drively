@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { BRAND_DOMAIN } from '@/lib/brand';
 import { resolveMediaUrl } from '@/lib/media-url';
 
 describe('resolveMediaUrl', () => {
@@ -13,7 +14,7 @@ describe('resolveMediaUrl', () => {
             '/media/covers/a.webp',
         );
         assert.equal(
-            resolveMediaUrl('https://api.drively.pl/media/covers/a.webp'),
+            resolveMediaUrl(`https://api.${BRAND_DOMAIN}/media/covers/a.webp`),
             '/media/covers/a.webp',
         );
     });
@@ -27,7 +28,7 @@ describe('resolveMediaUrl', () => {
 
     it('keeps a query string, which signed media needs', () => {
         assert.equal(
-            resolveMediaUrl('https://api.drively.pl/media/x.webp?v=2'),
+            resolveMediaUrl(`https://api.${BRAND_DOMAIN}/media/x.webp?v=2`),
             '/media/x.webp?v=2',
         );
     });

@@ -28,7 +28,7 @@ describe('session flag', () => {
     });
 
     it('does not match a cookie whose name merely ends the same way', () => {
-        assert.equal(hasSessionFlag('not_drively_signed_in=1'), false);
+        assert.equal(hasSessionFlag(`not_${SESSION_FLAG_COOKIE}=1`), false);
     });
 
     it('does not match a cleared flag', () => {

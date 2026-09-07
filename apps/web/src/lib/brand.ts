@@ -1,11 +1,24 @@
 /**
  * Centralized brand identity.
  *
- * The product name is provisional - it will change. Keep all user-facing brand
- * references pointing here so a future rename is a single edit.
+ * The product name is provisional - it will change. Every user-facing brand
+ * reference and every brand-derived technical key reads from here, so a rename
+ * is one edit in this file. `scripts/claude/validate-brand.mjs` fails on a
+ * brand literal that reintroduces the name anywhere else.
  */
 export const BRAND_NAME = 'Drively';
-export const BRAND_EMAIL = 'kontakt@drively.example';
+
+/**
+ * Lowercase, ASCII-only form of the name, used wherever the brand appears in a
+ * technical identifier rather than in copy: cookie names, storage keys, the
+ * mobile deep-link scheme, the mail domain. Keeping these derived means a
+ * rename leaves no technical residue of the old name behind.
+ */
+export const BRAND_SLUG = 'drively';
+
+export const BRAND_DOMAIN = `${BRAND_SLUG}.pl`;
+export const BRAND_EMAIL = `kontakt@${BRAND_DOMAIN}`;
+export const BRAND_ORIGIN = `https://${BRAND_DOMAIN}`;
 
 /**
  * Who operates the platform and answers for the personal data on it (LEGAL-01).

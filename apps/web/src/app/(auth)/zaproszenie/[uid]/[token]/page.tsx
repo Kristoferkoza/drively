@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@/lib/brand';
 import { authPageMetadata } from '@/lib/seo/metadata';
 
 import { AuthScreen } from '../../../components/AuthScreen';
@@ -13,7 +14,7 @@ interface SchoolInvitationPageProps {
 
 export const metadata = authPageMetadata(
     'Ustaw hasło do swojego konta',
-    'Twoja szkoła jazdy założyła Ci konto w Drively. Ustaw hasło, żeby z niego korzystać.',
+    `Twoja szkoła jazdy założyła Ci konto w ${BRAND_NAME}. Ustaw hasło, żeby z niego korzystać.`,
 );
 
 /**

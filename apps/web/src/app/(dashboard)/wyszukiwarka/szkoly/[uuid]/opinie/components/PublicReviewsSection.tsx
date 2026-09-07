@@ -11,6 +11,7 @@ import type {
     Review,
 } from '@/components/school-profile/schemas';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { reportSchoolReviewAction } from '@/lib/moderation/actions';
 
 import { PublicReviewsFilters } from './PublicReviewsFilters';
@@ -18,7 +19,7 @@ import { PublicReviewsRatingChart } from './PublicReviewsRatingChart';
 
 const REPORT_REVIEW_DESCRIPTION = [
     'Opisz, dlaczego ta opinia narusza zasady.',
-    'Zgłoszenie trafi do zespołu moderacji Drively, nie do tej szkoły.',
+    `Zgłoszenie trafi do zespołu moderacji ${BRAND_NAME}, nie do tej szkoły.`,
 ].join(' ');
 
 interface PublicReviewsSectionProps {

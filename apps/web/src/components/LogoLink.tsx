@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 
-interface DrivelyLogoProps {
+interface BrandLogoProps {
     size?: number;
     className?: string;
 }
@@ -12,7 +12,7 @@ interface DrivelyLogoProps {
  * Brand mark - a steering wheel in the blue road-sign square. The wheel is the
  * Drively symbol; the same wheel forms the "o" in the full wordmark.
  */
-export const DrivelyLogo = ({ size = 36, className }: DrivelyLogoProps) => (
+export const BrandLogo = ({ size = 36, className }: BrandLogoProps) => (
     <svg
         width={size}
         height={size}
@@ -78,7 +78,7 @@ export const LogoLink = ({
             className,
         )}
     >
-        <DrivelyLogo size={34} />
+        <BrandLogo size={34} />
         <span
             className={cn(
                 'font-heading text-xl font-bold tracking-tight sm:text-2xl',

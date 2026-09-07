@@ -2,6 +2,7 @@ import { SearchIcon } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
 
@@ -16,7 +17,7 @@ export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
         return (
             <EmptyState
                 title="Brak kursów"
-                description="Nie masz jeszcze aktywnego kursu w aplikacji Drively."
+                description={`Nie masz jeszcze aktywnego kursu w aplikacji ${BRAND_NAME}.`}
                 action={
                     isModuleEnabled('marketplace') ? (
                         <EmptyStateAction

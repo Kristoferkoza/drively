@@ -16,6 +16,7 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 
 import type { ResolvedNavItem } from '../lib/constants';
@@ -62,7 +63,7 @@ export const BottomNavOverflowSheet = ({
                     <SheetHeader className="px-0 pr-12 text-left">
                         <SheetTitle>Więcej</SheetTitle>
                         <SheetDescription>
-                            Pozostałe widoki dostępne w panelu Drively.
+                            Pozostałe widoki dostępne w panelu {BRAND_NAME}.
                         </SheetDescription>
                     </SheetHeader>
 

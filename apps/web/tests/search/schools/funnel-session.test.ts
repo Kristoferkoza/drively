@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
+import { BRAND_SLUG } from '@/lib/brand';
 import { getFunnelSessionKey } from '@/lib/funnel/session';
 
 /**
@@ -32,7 +33,9 @@ describe('getFunnelSessionKey', () => {
     });
 
     it('reuses the token already stored for this visit', () => {
-        const store = new Map([['drively.funnel.session', 'istniejacy-token']]);
+        const store = new Map([
+            [`${BRAND_SLUG}.funnel.session`, 'istniejacy-token'],
+        ]);
         withWindow({
             getItem: (key) => store.get(key) ?? null,
             setItem: (key, value) => void store.set(key, value),

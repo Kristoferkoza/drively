@@ -10,6 +10,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import { paymentSubscriptionStatusLabels } from '@/lib/payments/labels';
@@ -28,8 +29,8 @@ export const ProfileSubscriptionsCard = ({
         <CardHeader>
             <CardTitle>Subskrypcje</CardTitle>
             <CardDescription>
-                Subskrypcje teorii i Drively Premium z możliwością anulowania
-                odnowienia.
+                Subskrypcje teorii i {BRAND_NAME} Premium z możliwością
+                anulowania odnowienia.
             </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">

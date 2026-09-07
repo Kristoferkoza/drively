@@ -2,12 +2,13 @@ import { LayoutDashboard, UserCheck, Workflow } from 'lucide-react';
 
 import { FeatureCard, PageHero, SectionIntro } from '@/components/marketing';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { SchoolLeadForm } from './components/SchoolLeadForm';
 
 export const metadata = publicPageMetadata({
-    title: 'Drively dla szkół jazdy, pozyskuj kursantów bez abonamentu',
+    title: `${BRAND_NAME} dla szkół jazdy, pozyskuj kursantów bez abonamentu`,
     description:
         'Bezpłatny system do prowadzenia szkoły jazdy i dostęp do kursantów szukających kursu. Bez opłaty abonamentowej. Zostaw kontakt i porozmawiajmy.',
     canonical: '/dla-szkol-jazdy',
@@ -47,14 +48,14 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
                 bleedTop
                 eyebrow="Dla szkół jazdy"
                 title="Pozyskuj kursantów bez abonamentu"
-                lede="Drively łączy marketplace kursów prawa jazdy z bezpłatnym systemem do prowadzenia szkoły. Startujemy w Warszawie i Toruniu, szukamy szkół, które wejdą w to z nami od początku."
+                lede={`${BRAND_NAME} łączy marketplace kursów prawa jazdy z bezpłatnym systemem do prowadzenia szkoły. Startujemy w Warszawie i Toruniu, szukamy szkół, które wejdą w to z nami od początku.`}
             />
 
             <section aria-labelledby="promises-heading" className="space-y-8">
                 <SectionIntro
                     align="left"
                     titleId="promises-heading"
-                    title="Co daje Drively szkole"
+                    title={`Co daje ${BRAND_NAME} szkole`}
                 />
                 <div className="grid gap-6 sm:grid-cols-3">
                     {PROMISES.map((promise) => (
@@ -77,7 +78,7 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
                         Zostawcie kontakt, a oddzwonimy w ciągu jednego dnia
                         roboczego. Nie zakładamy konta, nie prosimy o NIP ani o
                         cennik, chcemy najpierw posłuchać, jak działa Wasza
-                        szkoła i czy Drively ma Wam co zaoferować.
+                        szkoła i czy {BRAND_NAME} ma Wam co zaoferować.
                     </p>
                     <p className="text-muted-foreground text-sm">
                         Jesteście spoza Warszawy i Torunia? Zostawcie kontakt

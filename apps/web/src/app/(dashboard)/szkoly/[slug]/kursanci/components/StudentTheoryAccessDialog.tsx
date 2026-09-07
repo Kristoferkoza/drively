@@ -9,6 +9,7 @@ import { useCloseDialogOnSuccess } from '@/hooks/useCloseDialogOnSuccess';
 import { useDialogFormReset } from '@/hooks/useDialogFormReset';
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { BRAND_NAME } from '@/lib/brand';
 
 import { grantStudentTheoryAccess } from '../lib/actions';
 import { studentTheoryAccessFormSchema } from '../lib/enrollmentSchemas';
@@ -43,7 +44,7 @@ export const StudentTheoryAccessDialog = ({
             isEditing={false}
             createTriggerLabel="Otwórz dostęp do teorii"
             title="Otwórz kursantowi dostęp do teorii"
-            description="Dla kursanta, który zapłacił szkole poza Drively. Dostęp trwa do wskazanego dnia, a kursant widzi tę datę u siebie."
+            description={`Dla kursanta, który zapłacił szkole poza ${BRAND_NAME}. Dostęp trwa do wskazanego dnia, a kursant widzi tę datę u siebie.`}
             submitLabel="Otwórz dostęp"
             open={open}
             setOpen={setOpen}

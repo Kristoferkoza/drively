@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { Button } from '@/components/ui/button';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { myCourseRoutes } from '@/lib/routes';
 
 import { getMyDrivingHourBalances } from '../lib/api';
@@ -11,7 +12,7 @@ import { DrivingHourBalanceList } from './components/DrivingHourBalanceList';
 
 export const metadata: Metadata = {
     title: 'Jazdy doszkalające',
-    description: 'Zobacz swoje salda godzin jazd doszkalających w Drively.',
+    description: `Zobacz swoje salda godzin jazd doszkalających w ${BRAND_NAME}.`,
 };
 
 const MyDrivingHourBalancesPage = async () => {

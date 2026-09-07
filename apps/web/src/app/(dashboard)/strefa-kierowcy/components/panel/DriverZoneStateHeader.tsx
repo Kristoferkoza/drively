@@ -4,6 +4,7 @@ import { SignTile } from '@/components/brand';
 import { Card, CardContent } from '@/components/ui/card';
 
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
+import { BRAND_NAME } from '@/lib/brand';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { formatCountPl, type PluralForms } from '@/utils/pluralizePl';
 
@@ -33,7 +34,7 @@ const getHeadline = (
     failed: boolean,
 ): string => {
     if (failed) return 'Nie udało się odczytać Twojego kursu';
-    if (!course) return 'Nie masz jeszcze kursu w Drively';
+    if (!course) return `Nie masz jeszcze kursu w ${BRAND_NAME}`;
     if (moves.length > 0) return 'Ruch po Twojej stronie';
     if (waiting.length > 0) return `Czekasz na: ${waiting[0]?.ownerLabel}`;
 

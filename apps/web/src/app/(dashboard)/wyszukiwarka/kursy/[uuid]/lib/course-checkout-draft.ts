@@ -1,3 +1,4 @@
+import { BRAND_SLUG } from '@/lib/brand';
 import type { CourseTheoryMode } from '@/lib/course-theory-options';
 
 import type { SelectedCourseServiceAddon } from './course-service-addon-selection';
@@ -17,7 +18,7 @@ export const emptyCourseCheckoutDraft: CourseCheckoutDraft = {
 };
 
 const getStorageKey = (courseUuid: string) =>
-    `drively.courseCheckout.${courseUuid}.draft`;
+    `${BRAND_SLUG}.courseCheckout.${courseUuid}.draft`;
 
 const parseOptionalUuid = (value: unknown): string | null =>
     typeof value === 'string' && value.trim() ? value : null;

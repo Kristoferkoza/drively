@@ -1,5 +1,6 @@
 import { FileText, GraduationCap } from 'lucide-react';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { driverZoneRoutes } from '@/lib/routes';
 
 import type { DriverZonePostKind } from '../schemas';
@@ -26,15 +27,13 @@ const DRIVER_ZONE_LEGAL_UPDATES_SECTION: DriverZoneSectionDefinition = {
     title: 'Aktualności prawne',
     description:
         'Redakcyjne komunikaty o zmianach w przepisach, egzaminach i formalnościach dla kandydatów na kierowców.',
-    detailsDescription:
-        'Komunikaty administracji Drively o zmianach w przepisach, egzaminach, formalnościach i wymaganiach dla kierowców.',
+    detailsDescription: `Komunikaty administracji ${BRAND_NAME} o zmianach w przepisach, egzaminach, formalnościach i wymaganiach dla kierowców.`,
     icon: FileText,
     color: 'blue',
     href: driverZoneRoutes.legalUpdates.format(),
     actionLabel: 'Przejdź do aktualności',
     emptyTitle: 'Brak aktualności prawnych',
-    emptyDescription:
-        'Nowe komunikaty pojawią się tutaj po publikacji przez administrację Drively.',
+    emptyDescription: `Nowe komunikaty pojawią się tutaj po publikacji przez administrację ${BRAND_NAME}.`,
 };
 
 export const getDriverZoneSectionByKind = (
