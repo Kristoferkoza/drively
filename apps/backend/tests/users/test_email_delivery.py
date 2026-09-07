@@ -13,7 +13,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.mail import EmailMultiAlternatives
 from django.utils import timezone
 
-from apps.common.brand import BRAND_NAME
+from apps.common.brand import BRAND_NAME, DEMO_EMAIL_DOMAIN
 from apps.users.models.email_events import (
     EmailSuppression,
     EmailSuppressionReason,
@@ -152,7 +152,7 @@ def test_a_recipient_without_an_address_is_skipped_not_failed():
 
 def test_demo_addresses_are_never_actually_e_mailed():
     """A burst of bounces from seeded accounts would ruin a new sending domain."""
-    delivery = _pending_delivery("student@drively.com")
+    delivery = _pending_delivery(f"student@{DEMO_EMAIL_DOMAIN}")
     adapter = _RecordingAdapter(DeliveryOutcome(delivered=True, message_id="msg_3"))
 
     counts = process_pending_email_deliveries(adapter=adapter)
@@ -176,7 +176,7 @@ def test_account_mail_is_blocked_for_demo_addresses_too(monkeypatch):
     )
 
     with pytest.raises(EmailDeliveryError, match="demonstracyjnych"):
-        send_account_email(to="student@drively.com", subject="Reset hasła", body="tresc")
+        send_account_email(to=f"student@{DEMO_EMAIL_DOMAIN}", subject="Reset hasła", body="tresc")
 
 
 def test_a_rejected_message_explains_what_to_check():

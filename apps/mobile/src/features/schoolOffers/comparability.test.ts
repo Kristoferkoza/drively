@@ -1,3 +1,5 @@
+import { BRAND_NAME } from '@/lib/brand';
+
 import { type SchoolOffer } from './api';
 import { missingForComparison, offerAvailability } from './comparability';
 
@@ -49,7 +51,7 @@ describe('missingForComparison', () => {
         ).toEqual([
             'skąd pochodzi cena',
             'co obejmuje cena',
-            'weryfikacja Drively',
+            `weryfikacja ${BRAND_NAME}`,
         ]);
     });
 
@@ -58,7 +60,7 @@ describe('missingForComparison', () => {
             missingForComparison(
                 offer({ isComparable: false, isVerified: false }),
             ),
-        ).toEqual(['weryfikacja Drively']);
+        ).toEqual([`weryfikacja ${BRAND_NAME}`]);
     });
 
     it('trusts the backend decision over the local fields', () => {

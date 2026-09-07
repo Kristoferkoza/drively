@@ -46,7 +46,9 @@ const GATES = {
     "node scripts/claude/validate-agent-file-language.mjs",
     "node scripts/claude/validate-commission-rate.mjs",
     "node scripts/claude/validate-dependency-audit.mjs",
+    "node scripts/claude/validate-brand.mjs",
   ],
+  brand: ["node scripts/claude/validate-brand.mjs"],
   backendFast: ["scripts/claude/backend-worktree-check.ps1 test-fast <dotknięte testy>", "scripts/claude/backend-worktree-check.ps1 check"],
   backendFull: ["pnpm nx test backend (pełna linia PostgreSQL)"],
   migrations: ["makemigrations --check --dry-run (w kontenerze przez wrapper)", "scripts/claude/backend-worktree-check.ps1 test-fast <testy dotkniętego obszaru>"],
@@ -124,6 +126,11 @@ export function requiredChecksForFiles(files) {
       add("automation");
       continue;
     }
+    // The product name is provisional and lives in one file per app, so the
+    // literal that undoes that can be typed into any screen, model or setting.
+    // The guard is a fraction of a second, which is why it hangs off every app
+    // path rather than off the three files that declare the name.
+    if (/^apps\/(web|backend|mobile)\//.test(file)) add("brand");
     if (/^apps\/backend\//.test(file)) {
       areas.add("backend");
       capabilities.add("podman");
