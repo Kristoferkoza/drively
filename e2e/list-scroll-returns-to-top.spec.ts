@@ -16,6 +16,15 @@ import { signInAs } from "./auth-state";
  *
  * The panel has no anonymous route with a long list, so this signs in as the
  * demo owner and uses the school's student list (seeded, more than one page).
+ *
+ * Only the panel half is measured here, on the owner's ruling of 2026-09-07.
+ * Both long lists of the public shell, the driver zone materials and the
+ * school search, sit behind flags switched off for the pilot, so a case for
+ * that shell would guard a screen nobody can reach and would be carried for
+ * the whole pilot. An `overflow-y` regression in `PublicSiteShell.tsx` would
+ * therefore pass this suite today. That is accepted, and the second case
+ * belongs in the change that switches those flags back on, when somebody is
+ * looking at those screens anyway.
  */
 const STUDENTS = "/szkoly/warszawa-autowera/kursanci";
 

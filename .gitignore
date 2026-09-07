@@ -89,3 +89,7 @@ motion-audits/
 # evidence for one review, never part of the product, and the checkpoint hook
 # would otherwise sweep them into a commit.
 /*.png
+
+# Materiał badawczy sesji: pobrane akty prawne i ich ekstrakcje. Odtwarzalny
+# skryptem, który leży w środku, i za duży, żeby go wozić w historii.
+.tmp-pdfx/
