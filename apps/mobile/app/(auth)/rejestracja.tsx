@@ -19,6 +19,7 @@ import {
 import { ApiError } from '@/lib/api/client';
 import { register, requestEmailVerification } from '@/lib/auth/api';
 import { registerSchema, type RegisterValues } from '@/lib/auth/schemas';
+import { BRAND_NAME } from '@/lib/brand';
 import { WEB_URL } from '@/lib/env';
 
 const EMPTY_FORM: RegisterValues = {
@@ -107,7 +108,7 @@ function RegisterHeader({ control }: { control: Control<RegisterValues> }) {
             // The trade's own letter, the same mark the login screen carries as
             // its logo, inverted for the blue surface. Never an initial.
             plate="L"
-            eyebrow="Drively"
+            eyebrow={BRAND_NAME}
             title="Załóż konto"
             stats={[
                 {

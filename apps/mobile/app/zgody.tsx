@@ -20,6 +20,7 @@ import {
     type PendingLegalDocument,
 } from '@/features/account/legal';
 import { ApiError } from '@/lib/api/client';
+import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 
 // `legal.ts` stores the titles in lower case, for the middle of a sentence.
@@ -115,7 +116,7 @@ export default function LegalConsentScreen() {
                 <EmptyState
                     icon={CircleArrowUp}
                     title="Zaktualizuj aplikację"
-                    description="Zmieniliśmy dokument, którego ta wersja aplikacji nie potrafi jeszcze wyświetlić. Zaktualizuj Drively, żeby przeczytać go i zaakceptować."
+                    description={`Zmieniliśmy dokument, którego ta wersja aplikacji nie potrafi jeszcze wyświetlić. Zaktualizuj ${BRAND_NAME}, żeby przeczytać go i zaakceptować.`}
                     action={
                         <Button
                             variant="secondary"

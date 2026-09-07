@@ -18,6 +18,7 @@ import { ApiError } from '@/lib/api/client';
 import { requestEmailVerification } from '@/lib/auth/api';
 import { loginSchema, type LoginValues } from '@/lib/auth/schemas';
 import { useSession } from '@/lib/auth/session';
+import { BRAND_NAME } from '@/lib/brand';
 
 export default function LoginScreen() {
     const { signIn } = useSession();
@@ -73,7 +74,7 @@ export default function LoginScreen() {
                         (DESIGN.md §5). */}
                     <View className="gap-3">
                         <Plate sign="L" tone="brand" size="lg" />
-                        <Heading className="text-display">Drively</Heading>
+                        <Heading className="text-display">{BRAND_NAME}</Heading>
                         <Text className="text-muted-foreground">
                             Zaloguj się do swojego konta
                         </Text>

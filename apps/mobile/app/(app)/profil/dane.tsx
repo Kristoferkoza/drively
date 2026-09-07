@@ -24,6 +24,7 @@ import {
     type PersonalDataValues,
 } from '@/features/account/schemas';
 import { ApiError } from '@/lib/api/client';
+import { BRAND_EMAIL } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
@@ -37,7 +38,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
  */
 const EMAIL_NOTICE =
     'Adresu e-mail nie zmienisz samodzielnie. Napisz na ' +
-    'kontakt@drively.example, a pomożemy go zmienić.';
+    `${BRAND_EMAIL}, a pomożemy go zmienić.`;
 
 /**
  * The account, as the person who owns it corrects it.

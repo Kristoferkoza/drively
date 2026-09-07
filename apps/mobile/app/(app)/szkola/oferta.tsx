@@ -14,6 +14,7 @@ import {
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { OfferCard } from '@/features/schoolOffers/OfferCard';
 import { fetchSchoolOffers } from '@/features/schoolOffers/api';
+import { BRAND_NAME } from '@/lib/brand';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /**
@@ -104,8 +105,8 @@ export default function SchoolOffersScreen() {
 
                             <Text className="pt-2 text-caption text-muted-foreground">
                                 Ceny, warianty i zakres zmienia się w panelu na
-                                komputerze, każda zmiana zdejmuje weryfikację
-                                Drively.
+                                komputerze, każda zmiana zdejmuje weryfikację{' '}
+                                {BRAND_NAME}.
                             </Text>
                         </View>
                     ) : (

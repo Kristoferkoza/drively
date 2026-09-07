@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { createSupportReport } from '@/features/support/api';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
+import { BRAND_NAME } from '@/lib/brand';
 import { SHEET_PRESENTATION } from '@/theme/sheetPresentation';
 
 const MIN_SUBJECT_LENGTH = 5;
@@ -123,8 +124,8 @@ export default function SupportReportScreen() {
             </KeyboardAvoiding>
 
             <Text className="px-5 pt-4 text-dense text-muted-foreground">
-                Zgłoszenie trafia do zespołu Drively. Odezwiemy się najszybciej,
-                jak to możliwe.
+                Zgłoszenie trafia do zespołu {BRAND_NAME}. Odezwiemy się
+                najszybciej, jak to możliwe.
             </Text>
         </Screen>
     );

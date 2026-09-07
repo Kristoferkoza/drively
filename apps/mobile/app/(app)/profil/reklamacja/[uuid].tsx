@@ -28,6 +28,7 @@ import {
     getComplaintStatusLabel,
 } from '@/features/payments/presentation';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
+import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { formatDate, toWarsawISODate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
@@ -368,7 +369,7 @@ export default function PaymentComplaintScreen() {
                     </KeyboardAvoiding>
 
                     <Text className="px-5 pt-4 text-dense text-muted-foreground">
-                        Zgłoszenie trafia do obsługi Drively. Odpowiedź
+                        Zgłoszenie trafia do obsługi {BRAND_NAME}. Odpowiedź
                         zobaczysz przy tej płatności.
                     </Text>
                 </>

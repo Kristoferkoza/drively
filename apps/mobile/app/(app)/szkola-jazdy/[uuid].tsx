@@ -20,6 +20,7 @@ import {
 } from '@/components/ui';
 import { fetchSchoolDetail, type SchoolDetail } from '@/features/discovery/api';
 import { trackFunnelEvent } from '@/features/discovery/funnel';
+import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { WEB_URL } from '@/lib/env';
@@ -265,8 +266,8 @@ export default function PublicSchoolScreen() {
                                             {`Zapisz się na kategorię ${course.category}`}
                                         </Button>
                                         <Text className="text-center text-caption text-muted-foreground">
-                                            Zapisy prowadzimy na stronie
-                                            Drively.
+                                            Zapisy prowadzimy na stronie{' '}
+                                            {BRAND_NAME}.
                                         </Text>
                                     </View>
                                 </>

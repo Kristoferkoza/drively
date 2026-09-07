@@ -1,3 +1,5 @@
+import { BRAND_NAME } from '@/lib/brand';
+
 import { type SchoolOffer } from './api';
 
 /**
@@ -14,7 +16,7 @@ export function missingForComparison(offer: SchoolOffer): string[] {
     const missing: string[] = [];
     if (!offer.priceSource) missing.push('skąd pochodzi cena');
     if (offer.scopeItems.length === 0) missing.push('co obejmuje cena');
-    if (!offer.isVerified) missing.push('weryfikacja Drively');
+    if (!offer.isVerified) missing.push(`weryfikacja ${BRAND_NAME}`);
     return missing;
 }
 

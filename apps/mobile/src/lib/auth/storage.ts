@@ -1,8 +1,10 @@
 import * as SecureStore from 'expo-secure-store';
 
+import { BRAND_SLUG } from '@/lib/brand';
+
 // Tokens live in the OS keystore (iOS Keychain / Android Keystore), not AsyncStorage.
-const ACCESS_KEY = 'drively_access';
-const REFRESH_KEY = 'drively_refresh';
+const ACCESS_KEY = `${BRAND_SLUG}_access`;
+const REFRESH_KEY = `${BRAND_SLUG}_refresh`;
 
 export async function getTokens(): Promise<{
     access: string | null;

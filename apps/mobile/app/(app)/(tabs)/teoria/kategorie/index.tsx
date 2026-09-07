@@ -24,6 +24,7 @@ import {
     fetchTheoryAccess,
     fetchTheoryCategories,
 } from '@/features/theory/api';
+import { BRAND_NAME } from '@/lib/brand';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useMotion } from '@/theme/motion';
 
@@ -150,7 +151,7 @@ export default function CategoriesScreen() {
                     <EmptyState
                         icon={Lock}
                         title="Funkcja subskrypcyjna"
-                        description="Nauka z kategorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym Drively."
+                        description={`Nauka z kategorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym ${BRAND_NAME}.`}
                     />
                 </View>
             ) : (

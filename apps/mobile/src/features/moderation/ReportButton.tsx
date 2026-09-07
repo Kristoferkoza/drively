@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Flag } from 'lucide-react-native';
 
 import { Text } from '@/components/ui';
+import { BRAND_NAME } from '@/lib/brand';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 import {
@@ -29,7 +30,7 @@ export function ReportButton({ onReport }: ReportButtonProps) {
         onSuccess: () =>
             Alert.alert(
                 'Zgłoszenie wysłane',
-                'Dziękujemy, zespół Drively je rozpatrzy.',
+                `Dziękujemy, zespół ${BRAND_NAME} je rozpatrzy.`,
             ),
         onError: () =>
             Alert.alert(

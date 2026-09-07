@@ -25,6 +25,7 @@ import {
     Text,
 } from '@/components/ui';
 import { NetworkError } from '@/lib/api/client';
+import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { feedback } from '@/theme/haptics';
@@ -358,7 +359,7 @@ export function PracticeScreen({
                 <EmptyState
                     icon={Lock}
                     title="Funkcja subskrypcyjna"
-                    description="Nielimitowana nauka teorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym Drively."
+                    description={`Nielimitowana nauka teorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym ${BRAND_NAME}.`}
                     action={
                         <Button
                             variant="outline"

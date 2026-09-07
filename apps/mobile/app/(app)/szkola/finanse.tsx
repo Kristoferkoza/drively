@@ -17,6 +17,7 @@ import {
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { fetchSchoolFinances } from '@/features/schoolFinances/api';
+import { BRAND_NAME } from '@/lib/brand';
 import { formatPlnAmount } from '@/lib/money';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
@@ -153,7 +154,7 @@ export default function SchoolFinancesScreen() {
                                     )}
                                 />
                                 <Row
-                                    label="Prowizja Drively"
+                                    label={`Prowizja ${BRAND_NAME}`}
                                     value={formatPlnAmount(
                                         summary.monthlyPlatformFeeAmount,
                                         'PLN',
@@ -210,7 +211,8 @@ export default function SchoolFinancesScreen() {
 
                             <Text className="px-5 pt-5 text-caption text-muted-foreground">
                                 Wykresy, zestawienie po kategoriach i
-                                rozliczenia z Drively są w panelu na komputerze.
+                                rozliczenia z {BRAND_NAME} są w panelu na
+                                komputerze.
                             </Text>
                         </View>
                     )}

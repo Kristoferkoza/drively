@@ -1,4 +1,4 @@
-import appConfig from '../../app.json';
+import appConfig from '../../app.config';
 import packageJson from '../../package.json';
 
 // L26-HYG-12. Following the system theme on Android needs two things that live
@@ -17,7 +17,7 @@ import packageJson from '../../package.json';
 
 describe('system theme configuration', () => {
     it('asks Expo to follow the system theme', () => {
-        expect(appConfig.expo.userInterfaceStyle).toBe('automatic');
+        expect(appConfig.userInterfaceStyle).toBe('automatic');
     });
 
     it('keeps expo-system-ui, without which Android ignores that setting', () => {

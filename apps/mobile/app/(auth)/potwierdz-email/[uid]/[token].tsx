@@ -13,6 +13,7 @@ import {
 } from '@/components/ui';
 import { ApiError, NetworkError } from '@/lib/api/client';
 import { confirmEmailVerification } from '@/lib/auth/api';
+import { BRAND_NAME } from '@/lib/brand';
 
 type Outcome = 'pending' | 'confirmed' | 'rejected' | 'unreachable';
 
@@ -99,7 +100,7 @@ function Confirmed() {
         <Screen>
             <ScreenHeader
                 plate="L"
-                eyebrow="Drively"
+                eyebrow={BRAND_NAME}
                 title="Adres potwierdzony"
             />
 
@@ -238,7 +239,7 @@ function Column({
             <View className="flex-1 px-5 pb-6 pt-6">
                 <View className="flex-row items-center gap-3">
                     <Plate sign="L" tone="brand" />
-                    <Heading className="text-section">Drively</Heading>
+                    <Heading className="text-section">{BRAND_NAME}</Heading>
                 </View>
 
                 <View className="mt-8 flex-1 gap-4">{children}</View>

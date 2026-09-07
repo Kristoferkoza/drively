@@ -1,9 +1,11 @@
 import * as SecureStore from 'expo-secure-store';
 
+import { BRAND_SLUG } from '@/lib/brand';
+
 // Which school the user last worked in. Persisted so a multi-school user returns
 // to the same school across launches. Not sensitive, but it lives next to the
 // tokens in SecureStore for one storage surface.
-const ACTIVE_SCHOOL_KEY = 'drively_active_school';
+const ACTIVE_SCHOOL_KEY = `${BRAND_SLUG}_active_school`;
 
 export async function getActiveSchoolUuid(): Promise<string | null> {
     return SecureStore.getItemAsync(ACTIVE_SCHOOL_KEY);

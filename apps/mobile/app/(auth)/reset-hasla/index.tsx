@@ -22,6 +22,7 @@ import {
     passwordResetRequestSchema,
     type PasswordResetRequestValues,
 } from '@/lib/auth/schemas';
+import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 
 /** One step of the itinerary, numbered because the order is the point. */
@@ -79,7 +80,11 @@ function ResetLinkSent({
 }) {
     return (
         <Screen scroll className="pb-10">
-            <ScreenHeader plate="L" eyebrow="Drively" title="Sprawdź pocztę" />
+            <ScreenHeader
+                plate="L"
+                eyebrow={BRAND_NAME}
+                title="Sprawdź pocztę"
+            />
 
             <View className="px-5 pt-6">
                 <Card weight="hero" marker className="gap-1.5">
@@ -200,7 +205,7 @@ export default function PasswordResetRequestScreen() {
                         // The trade's own letter, the mark the login screen
                         // carries as its logo. Never an initial.
                         plate="L"
-                        eyebrow="Drively"
+                        eyebrow={BRAND_NAME}
                         title="Odzyskaj dostęp"
                     />
 

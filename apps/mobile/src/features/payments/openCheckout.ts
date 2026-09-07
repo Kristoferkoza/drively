@@ -1,5 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 
+import { BRAND_SLUG } from '@/lib/brand';
 import { WEB_URL } from '@/lib/env';
 
 /**
@@ -19,6 +20,6 @@ import { WEB_URL } from '@/lib/env';
 export async function openCheckout(checkoutPath: string): Promise<void> {
     await WebBrowser.openAuthSessionAsync(
         `${WEB_URL}${checkoutPath}`,
-        'drively://platnosc',
+        `${BRAND_SLUG}://platnosc`,
     );
 }

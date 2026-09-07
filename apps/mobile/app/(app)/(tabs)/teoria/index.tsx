@@ -41,6 +41,7 @@ import { flushOutbox } from '@/features/theory/offline/outbox';
 import { applyManifest } from '@/features/theory/offline/sync';
 import { useOfflineStudy } from '@/features/theory/offline/useOfflineStudy';
 import { NetworkError } from '@/lib/api/client';
+import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
@@ -436,8 +437,8 @@ export default function TheoryHubScreen() {
                                                     (powtórki, kategorie, tryb
                                                     błędów) wymaga aktywnej
                                                     subskrypcji. Subskrypcję
-                                                    aktywujesz w panelu webowym
-                                                    Drively.
+                                                    aktywujesz w panelu webowym{' '}
+                                                    {BRAND_NAME}.
                                                 </Text>
                                             </View>
                                         </>

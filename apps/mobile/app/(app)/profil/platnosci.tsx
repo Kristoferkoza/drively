@@ -36,6 +36,7 @@ import {
     getSubscriptionDetail,
     getSubscriptionStatus,
 } from '@/features/payments/presentation';
+import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime, toWarsawISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
@@ -222,7 +223,7 @@ export default function PaymentsScreen() {
                         <EmptyState
                             icon={Receipt}
                             title="Brak płatności"
-                            description="Nie masz jeszcze żadnej płatności w Drively. Kurs, pakiet godzin albo dostęp do teorii pojawi się tutaj razem z dokumentem sprzedaży, a stąd zgłosisz reklamację i zatrzymasz subskrypcję."
+                            description={`Nie masz jeszcze żadnej płatności w ${BRAND_NAME}. Kurs, pakiet godzin albo dostęp do teorii pojawi się tutaj razem z dokumentem sprzedaży, a stąd zgłosisz reklamację i zatrzymasz subskrypcję.`}
                         />
                     ) : (
                         <>
