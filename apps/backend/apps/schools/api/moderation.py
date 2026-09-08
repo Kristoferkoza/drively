@@ -10,11 +10,11 @@ resolve reports about themselves.
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
-from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param
+from apps.common.permissions import HasStaffPermission
 from apps.common.throttling import AtomicScopedRateThrottle
 
 from ..models import ContentReport, SchoolReview, SchoolReviewStatus
@@ -37,18 +37,13 @@ CONTENT_REPORT_THROTTLE_SCOPE = "content_report"
 CONTENT_MODERATION_PERMISSION = "schools.manage_content_moderation"
 
 
-class IsContentModerator(IsAdminUser):
+class IsContentModerator(HasStaffPermission):
     """Staff who may read and resolve the content-moderation queue.
 
-    Narrows the blanket ``is_staff`` gate the same way ``IsPaymentAdmin`` does:
-    a request must also hold ``manage_content_moderation``, so a school's own
-    staff (however senior) can never reach reports filed about their school.
+    A school's own staff, however senior, never reach reports filed about it.
     """
 
-    def has_permission(self, request, view):
-        return super().has_permission(request, view) and request.user.has_perm(
-            CONTENT_MODERATION_PERMISSION
-        )
+    required_permission = CONTENT_MODERATION_PERMISSION
 
 
 def _get_student_course_enrollment(request, course_uuid):

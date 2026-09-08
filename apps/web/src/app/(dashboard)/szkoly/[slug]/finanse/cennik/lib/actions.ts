@@ -11,6 +11,7 @@ import {
     getStringValue,
 } from '@/lib/forms/formData';
 import { schoolRoutes, searchRoutes } from '@/lib/routes';
+import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -26,7 +27,6 @@ import {
 import type { CourseOfferMutationResult } from './types';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane oferty kursu.';
-const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
 
 const getCourseOfferVariantsInput = (
     formData: FormData,
@@ -129,7 +129,7 @@ export const createCourseOffer = createMutationAction<
     revalidate: ({ input }) => getPricingPaths(input.schoolSlug),
     success: () => ({ success: true, message: 'Oferta kursu została dodana.' }),
     invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'createCourseOffer',
 });
 
@@ -147,7 +147,7 @@ export const updateCourseOffer = createMutationAction<
         message: 'Oferta kursu została zaktualizowana.',
     }),
     invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'updateCourseOffer',
 });
 
@@ -163,7 +163,7 @@ export const deactivateCourseOffer = async (
             success: true,
             message: 'Oferta kursu została dezaktywowana.',
         }),
-        errorMessage: UNEXPECTED_ERROR_MESSAGE,
+        errorMessage: UNEXPECTED_SERVER_ERROR,
         logLabel: 'deactivateCourseOffer',
     });
 };

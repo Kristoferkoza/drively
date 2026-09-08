@@ -1,16 +1,10 @@
 """Transition service for ``SchoolStaffMembership``.
 
-This module is the only place in the codebase allowed to write to
-``SchoolStaffMembership.status`` or ``SchoolStaffMembership.permissions``.
-Every status transition is validated against an explicit matrix and, when it
-actually changes the status, recorded in ``SchoolStaffMembershipAudit``.
-Permissions changes go through ``set_membership_permissions``, which records a
-``PERMISSIONS_CHANGED`` audit entry with the before/after attributes. Call
-sites that used to assign ``status`` or ``permissions`` directly (for example
-the join-request approval flow) must call these services instead, so that an
-invalid or unsafe status transition - most importantly reactivating a revoked
-membership - is rejected rather than silently applied, and every permissions
-change leaves an accountability trail.
+The only place allowed to write ``status`` or ``permissions``. Every transition
+is checked against an explicit matrix and, when it changes anything, recorded in
+``SchoolStaffMembershipAudit``. Assigning either field directly would let an
+unsafe transition through, reactivating a revoked membership above all, and
+would leave the change with no accountability trail.
 """
 
 from django.utils import timezone
@@ -110,12 +104,8 @@ def set_membership_permissions(
 ) -> SchoolStaffMembership:
     """Replace ``membership.permissions`` and record the change.
 
-    This is the only place allowed to mutate a membership's permission
-    attributes. When the new permissions are equal to the current ones it is an
-    idempotent no-op (no save, no audit entry), so re-applying the same preset -
-    for example when re-approving a join request - does not create noise. Any
-    real change writes a ``PERMISSIONS_CHANGED`` audit entry capturing the
-    before and after attributes.
+    An unchanged set is a no-op, so re-applying the same preset writes no audit
+    noise. Any real change records the before and after attributes.
     """
     old_permissions = membership.permissions or {}
     new_permissions = permissions or {}
@@ -141,13 +131,11 @@ def set_membership_permissions(
 def reject_permission_escalation(actor_membership, granted):
     """Nobody hands out access they do not hold themselves.
 
-        Both doors into a permission set are gated on managing staff, which a
-        membership can hold without holding finances or settings. Without this check
-        the holder could register a second account, join with the school code,
-        approve it as the owner preset, and walk in through the door it just built
-    , or simply edit an existing colleague up and use their account. The owner
-        exception from the ABAC decisions needs no special case: an owner already
-        holds everything, so nothing is ever above them.
+    Both doors into a permission set are gated on managing staff, which a
+    membership can hold without holding finances or settings. Without this the
+    holder could approve a second account as the owner preset and walk in
+    through the door it just built. An owner needs no exception: they already
+    hold everything.
     """
     actor_permissions = actor_membership.permissions or {}
     exceeded = [key for key, value in granted.items() if value and not actor_permissions.get(key)]
@@ -296,20 +284,14 @@ def reject_last_full_access_removal(membership, new_permissions):
 
 
 def reject_last_full_access_status_change(membership, to_status):
-    """Suspending or revoking is a second door to the same room (QA-WEB-039
-    follow-up): it takes away the same full access as zeroing every
-    permission, without touching a single permission key, so the guard on
-    ``set_membership_permissions`` alone left it wide open. Revoking through
-    this door is worse than zeroing permissions through the other one - it is
-    a terminal state (``_ALLOWED_TRANSITIONS`` above), so even the
-    self-service ``join_code`` path back in cannot undo it (QA-WEB-038).
+    """Suspending or revoking is a second door to the same room.
 
-    A no-op unless the transition actually takes an active membership with
-    full access out of ``active``, and even then only blocks when no other
-    active membership in the school would still hold full access afterwards.
-    Mirrors ``reject_last_full_access_removal`` exactly; kept as a separate
-    function because the two doors take different arguments (a status versus
-    a permissions dict) and read clearer apart than behind a shared branch.
+    It removes the same full access as zeroing every permission without
+    touching a key, and revoking is terminal, so not even the self-service
+    ``join_code`` path undoes it. A no-op unless the transition takes the last
+    active membership with full access out of ``active``. Mirrors
+    ``reject_last_full_access_removal``, kept apart because one takes a status
+    and the other a permissions dict.
     """
     if to_status not in (
         SchoolStaffMembershipStatus.SUSPENDED,

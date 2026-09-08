@@ -1,29 +1,15 @@
 """Rate limiting that survives a burst.
 
-DRF's `SimpleRateThrottle` keeps a list of timestamps and rewrites the whole
-list on every request: `cache.get`, then `cache.set`. Concurrent requests read
-the same list and overwrite each other, so the counter loses most of a burst,
-which is the one moment a limit is for. Measured on 2026-08-07: 360 parallel
-requests against a 300/min limit produced zero rejections and left 26
-timestamps behind, a 93 percent undercount.
+DRF's `SimpleRateThrottle` reads a list of timestamps and writes the whole list
+back, so concurrent requests overwrite each other and the counter loses most of
+a burst, which is the one moment a limit is for. This counts a fixed window in
+one atomic step instead: `add` is a `SET NX EX` that creates the window, `incr`
+a native `INCRBY`, and nothing reads a value in order to write it back.
 
-The counter here is a fixed window incremented in one atomic step. Django's
-Redis backend stores integers unpickled precisely so `incr` can be a native
-`INCRBY`, and `add` is a `SET NX EX`, so first-writer-wins creates the window
-and everyone else increments it. Nothing reads a value in order to write it
-back.
-
-Two consequences worth stating rather than discovering later:
-
-- A fixed window is not a sliding one. Up to `2 * rate` requests can pass
-  across a window boundary, which is the standard trade for an atomic counter.
-  The limits here are burst ceilings well above human pace, so a factor of two
-  at the seam costs nothing that the sliding log was buying.
-- Atomicity comes from the store, not from this file. Under the file cache used
-  in tests and in a bare local run, `incr` is not atomic across processes; under
-  Redis, which `docker-compose.yml` provides through `DJANGO_THROTTLE_REDIS_URL`,
-  it is. The counting logic is identical either way, so tests exercise the real
-  path.
+Two consequences: a fixed window is not a sliding one, so up to `2 * rate` can
+pass across a boundary, which these burst ceilings can afford. And atomicity
+comes from the store, so it holds under Redis and not under the file cache a
+bare local run uses. The counting logic is the same either way.
 """
 
 import math

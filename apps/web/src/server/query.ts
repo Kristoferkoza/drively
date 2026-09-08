@@ -13,11 +13,8 @@ import type { QueryParams } from './url';
 
 const UNAUTHORIZED_STATUS = 401;
 
-/**
- * A throttled read, carried out of the fetch so the redirect happens outside
- * the catch that logs read failures. Hitting a rate limit is a known answer
- * with a known remedy, not a failure worth a log line and an error page.
- */
+// Carried out of the fetch so the redirect happens outside the catch that logs
+// read failures: a rate limit is a known answer, not a failure.
 class ThrottledRead extends Error {
     constructor(readonly retryAfterSeconds: number | null) {
         super('THROTTLED_READ');
@@ -28,20 +25,12 @@ class ThrottledRead extends Error {
 interface BaseOptions<TFallback = never> {
     params?: QueryParams;
     next?: NextFetchRequestConfig;
-    /**
-     * HTTP statuses that represent an expected missing/forbidden resource and
-     * should return `null` instead of reaching the route error boundary.
-     *
-     * Defaults to `[]`: 401 is deliberately NOT treated as "missing" - an
-     * expired/invalid session should surface (error boundary / re-auth), not be
-     * silently rendered as empty data. Opt in to nullable 403/404 explicitly.
-     */
+    // Statuses that mean "expected missing" and return `null` rather than
+    // reaching the error boundary. 401 is never one of them: an expired
+    // session has to surface instead of rendering as empty data.
     nullableStatuses?: readonly number[];
     fallbackStatuses?: readonly number[];
-    /**
-     * Explicit value used for expected empty states, for example `[]` or an
-     * empty paginated response object.
-     */
+    // The value an expected empty state returns, such as `[]`.
     fallback?: TFallback;
 }
 
@@ -152,37 +141,13 @@ async function queryImpl<S extends z.ZodTypeAny, O>(
     }
 }
 
-/**
- * Fetch and validate a read-only backend endpoint with a Zod schema.
- *
- * Read strategy:
- * - use `queryRequired` for required page data that should reach the route
- *   error boundary on any failed response;
- * - use `query` with `nullableStatuses` for optional detail pages where 403 or
- *   404 means "resource is unavailable";
- * - use `query` with `fallback` and `fallbackStatuses` for intentional empty
- *   states such as optional lists or dashboard widgets;
- * - validation, unexpected HTTP and network errors are logged with the endpoint
- *   path and then rethrown instead of being silently converted to empty data.
- *
- * @example
- * // Required data: throws on 401/403/404/5xx and validation errors.
- * queryRequired(authApiPaths.me.format(), rawProfileSchema);
- *
- * @example
- * // Optional detail: returns `School | null` on expected missing access/data.
- * query(schoolsApiPaths.membership.format({ schoolSlug }), schoolSchema, {
- *     nullableStatuses: [401, 403, 404],
- * });
- *
- * @example
- * // Optional list: returns an empty response on expected missing access/data.
- * query(schoolsApiPaths.membershipLessons.format({ schoolSlug }), lessonsSchema, {
- *     params: { limit: 20, offset: 0 },
- *     fallback: { items: [], totalCount: 0 },
- *     fallbackStatuses: [401, 403, 404],
- * });
- */
+// Which of the three reads to reach for:
+// - `queryRequired` for page data whose absence belongs in the error boundary;
+// - `query` with `nullableStatuses` for a detail whose 403 or 404 means gone;
+// - `query` with `fallback` for a list or widget that may legitimately be empty.
+//
+// Validation, unexpected HTTP and network errors are logged with the path and
+// rethrown, never turned into empty data.
 
 // Overload 1: No `select` and no fallback.
 export async function query<S extends z.ZodTypeAny>(
@@ -223,13 +188,9 @@ export async function query<S extends z.ZodTypeAny, O>(
     return queryImpl(path, schema, options) as Promise<z.output<S> | O | null>;
 }
 
-/**
- * Like `query`, but a 403 comes back as the FORBIDDEN sentinel instead of
- * dissolving into null/empty; the screen then renders ForbiddenState (a
- * missing permission is not an empty state, DESIGN.md §6). 404 remains
- * available to `nullableStatuses`/`fallbackStatuses`; a 401 is deliberately
- * still left to throw.
- */
+// A 403 comes back as the FORBIDDEN sentinel rather than dissolving into null,
+// so the screen can render a refusal instead of an empty state. 404 stays with
+// `nullableStatuses`, and 401 still throws.
 export async function queryOrForbidden<S extends z.ZodTypeAny>(
     path: string,
     schema: S,

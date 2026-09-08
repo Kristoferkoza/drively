@@ -2,10 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-// L26-DS-05: język ruchu. Strażnik pilnuje, że reduced-motion oznacza pełne
-// wyłączenie ruchu globalnie (także tw-animate-css), a animacje wejścia
-// landingu pozostają za bramką no-preference. Ścieżka literalna względem
-// cwd runnera (`apps/web`).
+// Reduced motion means motion off everywhere, tw-animate-css included, while
+// the landing's entrance animations stay behind the no-preference gate.
 const globalsCss = readFileSync('src/app/globals.css', 'utf8');
 
 describe('reduced motion switches motion off entirely', () => {

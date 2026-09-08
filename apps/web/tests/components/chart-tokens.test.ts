@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-// L26-DS-06: wykresy, paleta z tokenów w OBU motywach, tekstowy odpowiednik
-// danych i rozdzielenie zmierzonego zera od braku danych. Ścieżki literalne
-// względem cwd runnera (`apps/web`).
+// Charts take their palette from tokens in both themes, carry a text
+// equivalent, and tell a measured zero from missing data. Paths are literal
+// against the runner's cwd (`apps/web`).
 const globalsCss = readFileSync('src/app/globals.css', 'utf8');
 const financesChartSource = readFileSync(
     'src/app/(dashboard)/szkoly/[slug]/finanse/components/FinancesChart.tsx',
@@ -16,7 +16,7 @@ describe('chart palette', () => {
         const darkBlock = globalsCss.slice(globalsCss.indexOf('.dark {'));
         for (const index of [1, 2, 3, 4, 5]) {
             assert.ok(
-                // eslint-disable-next-line security/detect-non-literal-regexp -- indeks z zamkniętej listy literałów, nie dane zewnętrzne
+                // eslint-disable-next-line security/detect-non-literal-regexp -- an index into a closed list of literals, not external input
                 new RegExp(`--chart-${index}:\\s*(?:oklch\\(|var\\()`).test(
                     darkBlock,
                 ),

@@ -12,6 +12,7 @@ import {
     getStringValue,
 } from '@/lib/forms/formData';
 import { schoolRoutes, searchRoutes } from '@/lib/routes';
+import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -27,7 +28,6 @@ import {
 import type { SchoolServiceMutationResult } from './types';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane usługi.';
-const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
 
 const getServiceDiscountRulesInput = (
     formData: FormData,
@@ -122,7 +122,7 @@ export const createSchoolService = createMutationAction<
     revalidate: ({ input }) => getServicePaths(input.schoolSlug),
     success: () => ({ success: true, message: 'Usługa została dodana.' }),
     invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'createSchoolService',
 });
 
@@ -140,7 +140,7 @@ export const updateSchoolService = createMutationAction<
         message: 'Usługa została zaktualizowana.',
     }),
     invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'updateSchoolService',
 });
 
@@ -156,7 +156,7 @@ export const deactivateSchoolService = async (
             success: true,
             message: 'Usługa została dezaktywowana.',
         }),
-        errorMessage: UNEXPECTED_ERROR_MESSAGE,
+        errorMessage: UNEXPECTED_SERVER_ERROR,
         logLabel: 'deactivateSchoolService',
     });
 };

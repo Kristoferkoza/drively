@@ -1,21 +1,9 @@
 import { cn } from '@/lib/cn';
 
-/**
- * A placeholder in the shape of the thing that is coming.
- *
- * The panel had one loading screen for every route, a full-page illustration that
- * resembled no page, so each navigation showed it and then replaced it with a
- * different layout. `DESIGN.md` already asks for the opposite ("loading bez
- * skakania layoutu"); this is the piece that was missing.
- *
- * Deliberately `aria-hidden`. A pulse is not information, and a screen reader
- * hearing "loading, loading, loading" once per grey block is worse than silence.
- * The text belongs on the wrapper, which is what `PanelLoading` is for, so the
- * rule that a loading state is named by text and not by movement still holds
- * (`DESIGN.md` §5). Under `prefers-reduced-motion` the global rule in
- * `globals.css` stops the pulse and the block simply sits there, which is why the
- * text is not optional.
- */
+// A placeholder in the shape of what is coming, and `aria-hidden` on purpose:
+// a screen reader hearing "loading" once per grey block is worse than silence.
+// The sentence belongs on `PanelLoading`, and it is not optional, because
+// reduced motion stops the pulse and leaves a block that just sits there.
 export const Skeleton = ({
     className,
     ...props
@@ -28,18 +16,13 @@ export const Skeleton = ({
     />
 );
 
-/**
- * The wrapper every loading screen uses: the shape, plus the sentence.
- *
- * `role="status"` with `aria-live="polite"` announces the wait once, and the
- * visually hidden label is what a screen reader reads instead of the blocks.
- */
+// The wrapper every loading screen uses: `role="status"` announces the wait
+// once, and the hidden label is what is read instead of the blocks.
 export const PanelLoading = ({
     label,
     className,
     children,
 }: {
-    /** Named after what is coming, e.g. "Wczytuję listę kursantów". */
     label: string;
     className?: string;
     children: React.ReactNode;
@@ -55,13 +38,8 @@ export const PanelLoading = ({
     </div>
 );
 
-/**
- * The module chrome: a title, a line of description and a strip of tabs.
- *
- * Eight of the ten panel modules draw that chrome inside the page rather than in
- * a layout, so it disappears while the page loads. Reserving its height here is
- * most of what stops the jump.
- */
+// Eight of the ten panel modules draw their title and tabs inside the page
+// rather than in a layout, so reserving that height is what stops the jump.
 export const SkeletonModuleHeader = ({ tabs = 5 }: { tabs?: number }) => (
     <div className="space-y-4">
         <div className="space-y-2">
@@ -77,7 +55,7 @@ export const SkeletonModuleHeader = ({ tabs = 5 }: { tabs?: number }) => (
     </div>
 );
 
-/** Rows of a table or a list, at the height the real rows occupy. */
+// At the height the real rows occupy.
 export const SkeletonRows = ({ rows = 8 }: { rows?: number }) => (
     <div className="space-y-3">
         <Skeleton className="h-10 w-full" />
@@ -87,7 +65,6 @@ export const SkeletonRows = ({ rows = 8 }: { rows?: number }) => (
     </div>
 );
 
-/** A grid of cards, for the modules that show tiles rather than a table. */
 export const SkeletonCards = ({
     cards = 4,
     className,

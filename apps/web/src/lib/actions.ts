@@ -2,10 +2,11 @@ import 'server-only';
 
 import { revalidatePath } from 'next/cache';
 
+import {
+    INVALID_FORM_DATA_MESSAGE,
+    UNEXPECTED_SERVER_ERROR,
+} from '@/lib/errors';
 import type { FormState } from '@/types/formState';
-
-const INVALID_FORM_DATA_MESSAGE = 'Nieprawidłowe dane formularza.';
-const UNEXPECTED_SERVER_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
 
 export type ValidationResult<TInput> =
     | { success: true; data: TInput }
@@ -96,7 +97,7 @@ export const createMutationAction = <
     failure,
     catchError,
     invalidMessage = INVALID_FORM_DATA_MESSAGE,
-    errorMessage = UNEXPECTED_SERVER_ERROR_MESSAGE,
+    errorMessage = UNEXPECTED_SERVER_ERROR,
     logLabel = 'createMutationAction',
 }: MutationActionConfig<TInput, TResult, TState>) => {
     return async (_prev: TState, formData: FormData): Promise<TState> => {
@@ -144,7 +145,7 @@ export const runMutationAction = async <
     success,
     failure,
     catchError,
-    errorMessage = UNEXPECTED_SERVER_ERROR_MESSAGE,
+    errorMessage = UNEXPECTED_SERVER_ERROR,
     logLabel = 'runMutationAction',
 }: RunMutationConfig<TResult, TState>): Promise<TState> => {
     try {

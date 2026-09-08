@@ -1,6 +1,7 @@
 'use server';
 
 import { createMutationAction, runMutationAction } from '@/lib/actions';
+import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -8,7 +9,6 @@ import {
     ANNOUNCEMENT_DELETED_MESSAGE,
     CHANGES_SAVED_DESCRIPTION,
     INVALID_ANNOUNCEMENT_MESSAGE,
-    UNEXPECTED_SERVER_ERROR,
 } from './announcement-actions/constants';
 import {
     getAnnouncementUpdateInput,

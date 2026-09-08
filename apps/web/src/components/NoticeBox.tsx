@@ -174,6 +174,9 @@ export const NoticeBox = ({
 }: NoticeBoxProps) => {
     return (
         <div
+            // The alert variant says something went wrong, which a screen
+            // reader has to hear when it appears, exactly as `ErrorBox` does.
+            role={variant === 'alert' ? 'alert' : undefined}
             className={cn(noticeBoxVariants({ variant, size }), className)}
             {...props}
         >

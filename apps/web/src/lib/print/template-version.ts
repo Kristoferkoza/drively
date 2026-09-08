@@ -1,37 +1,18 @@
-/**
- * The one sentence every printed regulated document owes its reader.
- *
- * Drively renders documents that mirror annexes to the driving-instruction
- * regulation, and none of those layouts has been through review by driving school
- * (OSK) practitioners yet. Until that gate closes the product must not let a sheet
- * pass for an approved form, so each one states its template and says the layout
- * is a draft. The word "zgodny" ("compliant") deliberately appears nowhere
- * (L26-DOC-03, DESIGN.md §8).
- *
- * It lives here because the review of 2026-08-08 found the line on six documents
- * and missing from two, and the one missing it called itself "Oficjalna
- * dokumentacja lekcji jazdy" - the strongest title of the eight on the sheet least
- * willing to admit what it is. Six copies of a sentence are six chances to forget
- * the seventh.
- *
- * The backend owns the same sentence for the documents it composes
- * (`apps/backend/apps/schools/services/print_templates.py`);
- * `scripts/claude/validate-print-template-parity.mjs` fails when the two drift.
- */
-/**
- * The long dash stays in this one sentence, against the house rule that replaces
- * it everywhere else (owner's decision, 2026-08-09).
- *
- * The backend hashes this label into `PUBLISHED_FINGERPRINTS`, whose test says to
- * append the next version rather than edit a published one. Repunctuating v1 is
- * that edit; calling it v2 would tell a school the layout changed when it did not.
- * The sentence has to read identically in both runtimes, so the exception reaches
- * here too.
- */
+// Every printed document that mirrors a regulated annex says which template it
+// uses and that the layout is a draft, because none has been through review by
+// driving-school practitioners. The word "zgodny" appears nowhere.
+//
+// One sentence, in one place, because a review found it on six documents and
+// missing from two. The backend owns the same sentence for what it composes,
+// and `scripts/claude/validate-print-template-parity.mjs` fails on drift.
+//
+// The long dash stays here against the house rule: the backend hashes this
+// label into `PUBLISHED_FINGERPRINTS` and repunctuating it would edit a
+// published template, while calling it v2 would claim a change that never
+// happened. `validate-no-em-dash.mjs` allows this path for that reason.
 export const PRINT_WORKING_LAYOUT_NOTICE =
     'układ roboczy v1 (2026-07) — oczekuje na potwierdzenie praktyków OSK';
 
-/** What each web-rendered document calls its own template. */
 export type PrintTemplateKey =
     'enrollmentDocumentationCard' | 'lessonDocumentation' | 'internalExamSheet';
 

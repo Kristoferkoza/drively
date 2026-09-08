@@ -1,38 +1,18 @@
-"""The one road out of the product for e-mail (L26-KOM-02, L26-KOM-06).
+"""The one road out of the product for e-mail.
 
-Notifications and account mail (address verification, password reset) used to
-leave by two unrelated roads: this module for the first, ``django.core.mail``
-for the second. Only the first one had a provider, so registration could report
-success while the message it promised was never sent anywhere.
+Notifications and account mail both leave through one ``EmailAdapter``, chosen
+by ``EMAIL_PROVIDER``. SMTP is the default, because every provider on the
+shortlist relays it, which makes switching five environment variables rather
+than a diff. Resend keeps a REST adapter written against ``urllib``: one POST
+does not justify an SDK, and the seam is what keeps the choice reversible.
 
-Everything now goes through one ``EmailAdapter``, and which adapter that is
-comes from ``EMAIL_PROVIDER``. Four decisions worth stating, because each one
-had a tempting alternative:
+An unconfigured provider skips a notification, recording why, and fails account
+mail with ``EmailDeliveryError``, because a registration that promises a message
+and sends none is broken. The key is read from the environment at send time and
+only its absence is ever logged.
 
-* **SMTP is the default road.** Every provider on the shortlist offers an SMTP
-  relay, so ``SmtpEmailAdapter`` over ``django.core.mail`` makes the choice of
-  provider five environment variables rather than a diff. The comparison behind
-  that is in ``docs/backlog/komunikacja/kom-06-wybor-dostawcy-poczty.md``.
-* **The provider still sits behind an adapter.** Resend was the owner's choice
-  for the notification queue (2026-07-26, question 11) and keeps its REST
-  adapter, because the seam is what keeps the decision reversible.
-* **No new dependency.** Resend is a plain REST endpoint, so this uses
-  ``urllib`` from the standard library. An SDK would install third-party code
-  for what is one POST, and would tie the module to one vendor more tightly
-  than the adapter it lives behind.
-* **Not configured means skipped for a notification and failed for account
-  mail.** A school with no provider has nothing broken, and the row records
-  *why* it was skipped. A registration in the same state is broken, so
-  ``EmailDeliveryError`` reaches the caller and the user hears about it.
-
-The key never reaches the code, the logs or a test: it is read from the
-environment at send time and only its absence is ever reported.
-
-One guard exists for a mistake that is easy to make and expensive to undo: the
-demo seed creates dozens of accounts on a domain nobody reads. Sending to them
-would produce a burst of bounces, and a new sending domain that starts with
-bounces gets its reputation ruined before it sends its first real message. Those
-addresses are therefore skipped, not attempted.
+Seeded demo addresses are skipped rather than attempted: a burst of bounces from
+a new sending domain ruins its reputation before the first real message.
 """
 
 from __future__ import annotations
@@ -198,17 +178,11 @@ class SmtpEmailAdapter(EmailAdapter):
         try:
             accepted = message.send(fail_silently=False)
         except SMTPRecipientsRefused as error:
-            # The relay answered and said "not this address": the same "not
-            # now" vs. "not ever" split the REST road already makes with
-            # ``is_retryable_status``. Waiting does not fix a rejected address,
-            # and QA-MAIL-011 folds a *permanent* rejection into the same
-            # suppression table the Resend webhook writes to, so a later
-            # switch to SMTP still remembers a dead address discovered here.
-            # ``SMTPRecipientsRefused`` also fires for a transient 4xx (a
-            # greylist, a momentarily full mailbox), and an unauthenticated
-            # caller can trigger one against any address through registration
-            # or password reset: suppressing on that would let one greylisted
-            # attempt block a real address forever.
+            # "Not this address", which splits into "not now" and "not ever"
+            # exactly as the REST road does. Only a permanent rejection joins
+            # the suppression table: this also fires for a greylist or a full
+            # mailbox, and an unauthenticated caller can provoke one against
+            # any address through registration or password reset.
             logger.warning("SMTP delivery refused the address: %s", type(error).__name__)
             if _is_permanent_smtp_rejection(error):
                 record_smtp_recipient_refused(to)
@@ -401,13 +375,10 @@ def send_account_email(*, to: str, subject: str, body: str, html: str = "") -> N
     if is_blocked_recipient(to):
         raise EmailDeliveryError("Adres należy do danych demonstracyjnych, nie wysyłamy.")
     if is_suppressed(to):
-        # QA-MAIL-011: an address that already bounced hard, was reported as
-        # spam, or never confirmed delivery after repeated attempts does not
-        # become deliverable by trying again with the same identical address.
-        # A distinct exception class (not the plain outage below), so a caller
-        # with an enumeration-safe response (password reset, e-mail
-        # verification) can keep answering the same neutral message it
-        # already gives for an address with no account at all.
+        # An address that bounced hard or was reported as spam does not become
+        # deliverable on a retry. Its own exception class, so an
+        # enumeration-safe caller can keep giving the same neutral answer it
+        # gives for an address with no account.
         raise EmailSuppressedError(
             "Ten adres e-mail nie odbiera poczty (wcześniejsze odbicie lub zgłoszenie spamu)."
         )

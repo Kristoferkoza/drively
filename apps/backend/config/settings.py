@@ -190,41 +190,27 @@ DATABASES = {
     }
 }
 
-# SEC-10: rate limits are counted in the cache, so a per-process cache makes them
-# per-process too - with four workers a "10 per minute" login limit is forty, and
-# which worker answers decides whether an attempt counts. Django's default is
-# exactly that per-process cache, so the limit has to name a shared backend.
-#
-# The default is a file cache because it is shared between the workers of a host
-# without adding a service to run: choosing Redis is a hosting decision that has
-# not been made yet (decision C3, 2026-08-01), and this way making it is a change
-# of DJANGO_CACHE_URL rather than a change of code.
-# ponytail: one host, no atomic counters. A multi-host deployment needs
-# DJANGO_CACHE_URL=redis://... before the second host is added, not after.
+# Rate limits are counted in the cache, so Django's per-process default would
+# make a "10 per minute" login limit forty across four workers. A file cache is
+# shared between the workers of one host without running a service.
+# ponytail: one host, no atomic counters. A second host needs
+# DJANGO_CACHE_URL=redis://... before it is added, not after.
 CACHES = {
     "default": env.cache_url("DJANGO_CACHE_URL", default=f"filecache:///var/tmp/{BRAND_SLUG}-cache")
 }
 # A throttle key per address per scope adds up fast, and the default ceiling of
-# 300 entries culls a third of them at random - which silently forgives whoever
-# happens to be culled.
+# 300 culls a third at random, forgiving whoever it evicts.
 CACHES["default"].setdefault("OPTIONS", {}).setdefault("MAX_ENTRIES", 20_000)
 
-# Rate-limit counters live apart from everything else that is cached.
+# Throttle counters live apart from everything else cached, for two reasons: a
+# limit is only a limit when the counter increments atomically, which needs
+# Redis, and evicting a throttle key forgives whoever it belonged to, so these
+# must not compete with page fragments that may disappear. Without the URL the
+# alias falls back to the default cache and the guarantee drops to one process.
 #
-# Two reasons, and the first one is correctness: the limit is only a limit when
-# the counter increments atomically, which needs Redis. `docker-compose.yml`
-# points this at the redis service; without it the alias falls back to the
-# default cache, the counting logic is unchanged, and the guarantee drops to
-# "correct within one process", which is what tests and a bare local run get.
-#
-# The second reason is that eviction is not neutral here. Culling a throttle key
-# forgives whoever it belonged to, so these counters must not compete for space
-# with page fragments that are free to disappear.
-#
-# Configured directly rather than through `env.cache_url`, which maps `redis://`
-# onto `django_redis.cache.RedisCache` and would pull in a package we do not
-# need: Django ships a Redis backend, and it is the one that keeps integers
-# unpickled so `incr` can be a native `INCRBY`.
+# Configured directly rather than through `env.cache_url`, which would map
+# `redis://` onto a package we do not need. Django's own Redis backend keeps
+# integers unpickled, so `incr` is a native `INCRBY`.
 DJANGO_THROTTLE_REDIS_URL = env("DJANGO_THROTTLE_REDIS_URL", default="")
 CACHES["throttle"] = (
     {
@@ -445,15 +431,10 @@ FACEBOOK_OAUTH_CLIENT_SECRET = env("FACEBOOK_OAUTH_CLIENT_SECRET")
 FACEBOOK_OAUTH_REDIRECT_URI = env("FACEBOOK_OAUTH_REDIRECT_URI")
 FACEBOOK_GRAPH_API_VERSION = env("FACEBOOK_GRAPH_API_VERSION").strip().lstrip("v")
 
-# L26-OBS-01: there was no LOGGING block at all, so Django's default wrote
-# unformatted lines nobody could group. Every record now carries the correlation
-# id of the request that produced it, which is what makes a log searchable by
-# "what happened to this one user's click" rather than by timestamp.
-#
-# Plain text to stdout, because a container's log is stdout and the collector in
-# front of it is a hosting decision that has not been made (C3). The format is
-# stable and machine-splittable, so a collector that arrives later can parse it
-# without this file changing.
+# Every record carries the correlation id of its request, so a log is
+# searchable by one user's click rather than by timestamp. Plain text to stdout,
+# because that is a container's log and no collector has been chosen; the format
+# is machine-splittable, so one can arrive without this file changing.
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -557,52 +538,23 @@ REST_FRAMEWORK = {
     "NUM_PROXIES": env("DJANGO_NUM_PROXIES"),
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/day",
-        # A burst ceiling, not a daily quota. The daily version (1000/day) was the
-        # one rate here nobody had costed, and the audit of 2026-08-07 measured
-        # what it actually bought: a panel view spends 6 to 15 requests (median 9),
-        # so the budget ran out after roughly 110 page views and then answered 429
-        # to every route for the rest of the day. A secretary reaches that before
-        # lunch, and the screen said "unexpected error", so the product looked
-        # broken rather than limited.
-        #
-        # A quota is also the wrong shape for the thing this rate defends against.
-        # Credential stuffing, scraping and storage exhaustion are already covered
-        # by the tight per-action scopes below; what is left for the global bucket
-        # is a runaway client - a loop, a stuck retry, a held-down refresh - and
-        # that is a question about pace, not about a daily sum. A loop exhausts
-        # 1000 in seconds either way.
-        #
-        # 300/min is out of human reach: a panel view is 5 to 8 requests, so this is
-        # about 40 page views a minute.
-        #
-        # This rate does stop a burst, which it did not until 2026-08-10. The old
-        # throttle read a list of timestamps and wrote the whole list back, so
-        # parallel requests overwrote each other's entries: 360 of them left 26
-        # entries in the counter and were refused zero times. Counting is a single
-        # atomic increment now (apps/common/throttling.py), measured at 60 concurrent
-        # logins against a 5/min scope: 5 through, 55 refused, counter exactly 60.
+        # A burst ceiling, not a daily quota: what this bucket defends against is
+        # a runaway client, which is a question about pace. Credential stuffing
+        # and scraping are covered by the per-action scopes below. A panel view
+        # spends 5 to 15 requests, so 300/min is roughly 40 page views a minute
+        # and out of human reach, while a daily quota ran out before lunch.
         # See docs/development/rate-limiting.md.
         "user": "300/min",
-        # SEC-10: public catalogue reads carry their own budget. Under the shared
-        # `anon` bucket, 100 requests a day covered roughly two visits and then
-        # answered 429 to everyone for the rest of the day - a public site the
-        # public could not read. The rate is aggregate per source address, and
-        # server-side rendering makes every visitor share the web server's
-        # address, so it has to fit a whole site's reading, not one person's.
+        # Public catalogue reads carry their own budget. The rate is aggregate
+        # per source address, and server-side rendering makes every visitor
+        # share the web server's, so it has to fit a whole site's reading.
         "public_discovery": "1200/hour",
         # Funnel beacons write, reads do not, and a beacon storm must not be able
         # to close the catalogue - which is exactly what one shared bucket did.
         "funnel_beacon": "600/hour",
-        # L26-OPER-05: problem reports from any surface, including the public
-        # web where SSR means every anonymous visitor shares one address (see
-        # the public_discovery comment above) - the aggregate rate has to fit
-        # a whole site's worth of reports, not one person's, the same reason
-        # public_discovery and funnel_beacon are sized in the hundreds rather
-        # than the tens. The per-address bucket is a volume backstop;
-        # support_report_email (keyed on the reporter's contact address in
-        # apps/common/throttling.py, rotatable and therefore not a real bound
-        # on its own) is what actually stops one address from flooding the
-        # inbox.
+        # Shares the SSR problem above, so the per-address bucket is a volume
+        # backstop only. What stops one person flooding the inbox is
+        # support_report_email, keyed on the reporter's contact address.
         "support_report": "300/hour",
         "support_report_email": "3/hour",
         # L26-DZ-06: drafts filed by the source watcher. Generous for an agent
@@ -668,17 +620,10 @@ REST_FRAMEWORK = {
     },
 }
 
-# QA-16: the rates above are production's, and a development stack that runs the
-# browser suite several times a day spends the tight ones (`guest_exam_create`
-# 5/day, `school_student_invitation` 10/hour) by lunch, after which every run
-# fails on 429 for a reason that is not the product's. The multiplier scales only
-# the counts, so every scope keeps its window and a limit stays a limit;
-# `docker-compose.yml` sets it for the local stack and nothing else does.
-#
-# Both pytest lanes run inside that same compose service and would inherit the
-# scaled rates, while the throttle tests measure the production ones; pytest is
-# already imported when it loads these settings, so it is the one caller that
-# always gets the multiplier of 1 (pinned in tests/common/test_throttle_rate_multiplier.py).
+# The rates above are production's, and a local stack running the browser suite
+# spends the tight ones by lunch. The multiplier scales only the counts, so every
+# scope keeps its window, and `docker-compose.yml` is the only thing that sets
+# it. Pytest always gets 1, because the throttle tests measure the real rates.
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = scale_throttle_rates(
     REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"],
     1 if "pytest" in sys.modules else env("DJANGO_THROTTLE_RATE_MULTIPLIER"),

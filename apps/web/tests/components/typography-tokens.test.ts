@@ -7,10 +7,9 @@ import {
     getMetricTileValueClassName,
 } from '@/components/metrics/metric-tile-styles';
 
-// L26-DS-02: skala typograficzna z jawnymi rolami. Strażnik pilnuje, że rola
-// `label` istnieje jako token (nie klasa ad hoc) i że web i mobile mówią tą
-// samą skalą, walidator parytetu (DS-08) pokrywa wyłącznie kolory.
-// Ścieżki literalne względem cwd runnera (`apps/web`).
+// The `label` role has to exist as a token rather than an ad-hoc class, and
+// web and mobile have to speak the same scale: the parity validator covers
+// colours only. Paths are literal against the runner's cwd (`apps/web`).
 const globalsCss = readFileSync('src/app/globals.css', 'utf8');
 const layoutTsx = readFileSync('src/app/layout.tsx', 'utf8');
 const mobileTokens = JSON.parse(

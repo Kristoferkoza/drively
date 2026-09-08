@@ -1,45 +1,26 @@
-"""Database-level tenant scope for the request path (L26-SEC-07).
+"""Database-level tenant scope for the request path.
 
-Filtering by school in the ORM is opt-in once per query, so a single forgotten
-``.filter(school=...)`` leaks every school. Row level security turns that around:
-the request path runs as ``drively_app``, a role with no way past the policies,
-and Postgres drops rows outside the scope the request already proved.
+An ORM filter is opt-in once per query, so one forgotten ``.filter(school=...)``
+leaks every school. Row level security inverts that: the request path runs as
+``drively_app``, which cannot get past the policies, and Postgres drops
+everything outside the scope the request already proved. That scope travels in
+two session settings, written where the request proves what it may reach:
+``app.current_school`` in ``resolve_active_membership``, ``app.current_user`` in
+``get_user_course_enrollments``. Unset means no rows, never all of them.
 
-Two session settings carry that scope, each written at the point where the
-request proves what it is allowed to reach: ``app.current_school`` in
-``resolve_active_membership``, ``app.current_user`` in
-``get_user_course_enrollments``. Neither set means no rows - unscoped is empty,
-not everything.
+Session-local rather than transaction-local, because the project runs in
+autocommit and a transaction-scoped setting would be gone before the statement
+that needs it. Connections are per-request and the middleware clears both.
 
-One read cannot work that way, because it is the read that proves the school:
-the caller's own staff memberships. It runs outside the policies through
-``scope_bootstrap`` below.
-
-A second, different kind of read joins it: data the school publishes on purpose,
-where a policy does not protect anything and only makes the answer wrong. That
-one is ``public_scope``. Two named ways out, both narrow, both pinned by a
-test, rather than an exception added wherever a policy first hurts.
-
-Session-local rather than transaction-local on purpose: the project runs in
-autocommit, so a ``set_config(..., true)`` would be gone before the statement
-that needs it. Connections are per-request (``CONN_MAX_AGE`` unset), and the
-middleware clears both settings anyway.
-
-Only HTTP requests enter the role. Migrations, management commands and the demo
-seed stay the owner and keep reading every school, because retention has to
-delete across all of them - a silent zero there would keep licence scans
-forever, the exact opposite of the point.
-
-That exemption is the hole this module's second half closes. Outside a request
-there is no floor, so the models raise instead: code that reads a tenant-scoped
-table from a command, a task or a script has to say ``global_scope()`` out loud.
-Forgetting still fails - it just fails loudly, at the first query, rather than
-quietly returning every school.
+Only HTTP requests enter the role. Migrations, commands and the seed stay the
+owner, since retention has to delete across every school. Outside a request the
+models raise instead, so such code has to say ``global_scope()`` out loud and a
+mistake fails at the first query rather than returning everything.
 
 ponytail: SET ROLE is undone by RESET ROLE, so this stops a forgotten filter,
-not an attacker who can already run arbitrary SQL. The backend has no ``raw()``,
-``cursor()`` or ``.extra()`` at all, so that vector does not currently exist. If
-one ever appears, connect as a dedicated login role instead of entering it.
+not somebody who can already run arbitrary SQL. The backend has no ``raw()``,
+``cursor()`` or ``.extra()``; if one appears, connect as a dedicated login role
+instead of entering this one.
 """
 
 from contextlib import contextmanager
@@ -47,12 +28,9 @@ from contextvars import ContextVar
 
 from django.db import connection, models
 
-# The role name is spelled out rather than derived from the brand: every row
-# level security policy in the database names it, so a rename here without a
-# migration would drop the request path back to a role the policies do not know.
-# The role name is spelled out rather than derived from the brand: every row
-# level security policy in the database names it, so a rename here without a
-# migration would drop the request path back to a role the policies do not know.
+# Spelled out rather than derived from the brand: every row level security
+# policy in the database names it, so renaming it here without a migration would
+# drop the request path back to a role the policies do not know.
 RESTRICTED_ROLE = "drively_app"
 SCHOOL_SETTING = "app.current_school"
 USER_SETTING = "app.current_user"

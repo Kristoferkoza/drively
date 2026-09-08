@@ -7,6 +7,7 @@ import {
 } from '@/lib/actions';
 import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
 import { schoolRoutes } from '@/lib/routes';
+import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
 import {
@@ -20,7 +21,6 @@ import {
 } from './schemas';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane dokumentu.';
-const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
 
 const getDocumentUpdateInput = (formData: FormData) =>
     schoolCourseDocumentUpdateSchema.safeParse({
@@ -58,7 +58,7 @@ export const updateSchoolCourseDocument = createMutationAction<
     isSuccess: (result) => result.success && Boolean(result.data),
     failure: ({ result }) => ({
         success: false,
-        message: result.error?.message ?? UNEXPECTED_ERROR_MESSAGE,
+        message: result.error?.message ?? UNEXPECTED_SERVER_ERROR,
     }),
     revalidate: ({ input, result }) =>
         getDocumentPaths(input.schoolSlug, result.data?.enrollmentUuid),
@@ -67,7 +67,7 @@ export const updateSchoolCourseDocument = createMutationAction<
         message: 'Status dokumentu został zaktualizowany.',
     }),
     invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'updateSchoolCourseDocument',
 });
 

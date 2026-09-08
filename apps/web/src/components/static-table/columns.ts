@@ -10,34 +10,15 @@ interface ColumnDefBase {
     header?: string;
     headerClassName?: string;
     cellClassName?: string;
-    /**
-     * Specify column width
-     * `'auto'` - natural table column width
-     * `'fit'`  - minimum width to fit content
-     * `'full'` - takes all available width
-     *
-     * @default 'auto'
-     * */
+    // 'auto' natural width, 'fit' the minimum that holds the content, 'full'
+    // everything left over.
     width?: ColumnWidth;
-    /**
-     * Make column sticky during horizontal scroll
-     * `'left'`  - stick to left side
-     * `'right'` - stick to right side
-     * */
+    // Sticks the column to one edge during horizontal scroll.
     sticky?: StickyPosition;
-    /**
-     * Role of the column in the responsive card layout (rendered below `md`).
-     * `'title'`  - the card heading / identity block.
-     * `'meta'`   - a badge shown in the header next to the title (no label).
-     * `'action'` - a full-width button in the card footer.
-     * `'hidden'` - omitted from the card (deferred to the details view); still
-     *              rendered in the desktop table.
-     * Columns without a role render as `header` -> value rows in the card body.
-     * The `role` is ignored entirely in the desktop table view.
-     *
-     * If no column is marked `'title'`, the first `width: 'full'` column (or the
-     * first column) is used as the card heading.
-     * */
+    // Where the column lands in the card layout below `md`: heading, badge
+    // beside it, footer button, or dropped from the card while staying in the
+    // desktop table. A column with no role becomes a labelled row in the card
+    // body, and with no 'title' anywhere the first full-width column heads it.
     role?: ColumnRole;
 }
 
@@ -68,10 +49,6 @@ export type ColumnDef<TData, TValue = unknown> =
     | ColumnDefAccessorFn<TData, TValue>
     | ColumnDefStatic<TData>;
 
-/**
- * Column definition type accepted by StaticTable after column value types
- * are erased.
- */
 export type StaticTableColumnDef<TData> = ColumnDef<TData, unknown>;
 
 export const isAccessorKeyColumn = <TData, TValue>(
@@ -89,29 +66,8 @@ export const isStaticColumn = <TData, TValue>(
 ): column is ColumnDefStatic<TData> =>
     !isAccessorKeyColumn(column) && !isAccessorFnColumn(column);
 
-/**
- * Identity at runtime; it exists so the overloads below pin `TValue` from the
- * accessor instead of widening it to `unknown` at the call site.
- *
- * @example
- * // Accessor key column
- * createColumn<User, string>({
- *     accessorKey: 'name',
- *     header: 'Imię',
- * });
- *
- * // Accessor function column
- * createColumn<User, string>({
- *     accessorFn: (user) => [user.firstName, user.lastName].join(" "),
- *     header: 'Imię i nazwisko',
- * });
- *
- * // Static column
- * createColumn<User>({
- *     cell: (user) => <Button>Edytuj {user.name}</Button>,
- * });
- */
-
+// Identity at runtime: the overloads below pin `TValue` from the accessor
+// instead of widening it to `unknown` at the call site.
 export function createColumn<TData, TValue>(
     col: ColumnDefAccessorKey<TData, TValue>,
 ): ColumnDefAccessorKey<TData, TValue>;

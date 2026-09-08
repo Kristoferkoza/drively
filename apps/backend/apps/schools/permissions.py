@@ -210,14 +210,10 @@ LESSON_TEACHING_NOTE_EDIT_PERMISSION_KEYS = (
 STUDENT_VIEW_PERMISSION_KEYS = ("canViewStudents", "canManageStudents")
 STUDENT_MANAGE_PERMISSION_KEYS = ("canManageStudents",)
 CHAT_PERMISSION_KEYS = ("canManageStudents", "canTeachLessons")
-# L26-ABAC-07 removed `canViewStudents` from here, for the reason it still
-# gives: a permission meant to show who the students are should not open their
-# PKK scans and medical certificates. `canManageStudents` stayed, and has now
-# gone the same way, together with its equivalents in the exam groups. The
-# argument that kept it ("editing a student without their formalities is not a
-# role anyone composes") assumed the composer could see what they were granting.
-# On a screen that names one group "Kursanci" and another "Dokumenty", ticking
-# the first and leaving the second is exactly a choice someone makes.
+# Neither student key opens this group: a permission that shows who the students
+# are must not also open their PKK scans and medical certificates. On a screen
+# naming one group "Kursanci" and another "Dokumenty", ticking one and leaving
+# the other is a choice somebody makes on purpose.
 DOCUMENT_VIEW_PERMISSION_KEYS = ("canViewDocuments", "canManageDocuments")
 DOCUMENT_MANAGE_PERMISSION_KEYS = ("canManageDocuments",)
 EXAM_VIEW_PERMISSION_KEYS = ("canViewExams", "canManageExams")
@@ -254,30 +250,17 @@ SCHOOL_AVAILABILITY_MANAGE_PERMISSION_KEYS = (
 )
 
 
-# Keys whose gate answers by school, never by the stored reach. Not a gate
-# group (the frozen snapshot in test_permission_groups.py reads every
-# ``*_PERMISSION_KEYS`` name), a rule about the pair a key forms with the
-# stored scope. Each one names
-# the place that makes it so; a key belongs here when at least one route it
-# opens resolves its rows without consulting ``data_scope``:
+# Keys whose gate answers by school and never by the stored reach, because at
+# least one route they open resolves its rows without consulting ``data_scope``:
+# lesson documentation and the free-slot list, the training register and the
+# authority reports, the join-request queue, the access card, and the weekly
+# school report.
 #
-# - ``canManageLessons``: every helper in ``services/lesson_documentation/
-#   access.py`` answers ``True`` on ``lessons:manage`` before object scope, and
-#   the free-slot list opens every instructor's week.
-# - ``canManageStudents``: the training register (``api/training_register.py``),
-#   the authority reports (``services/authority_report.py``), the attendance
-#   candidates of a theory class and the inquiry queue read the whole school.
-# - ``canManageStaff``: the join-request queue is the school's, not anyone's.
-# - ``canManageStaffPermissions``: the access card reaches whom the roster lists,
-#   and a roster scoped to own rows lists one person, whose own card the editor
-#   refuses.
-# - ``canManageSchoolOperations``: the weekly report describes the whole school.
-#
-# Paired with the ``OWN`` scope such a key contradicts itself: the lists show one
-# person's rows while the gate hands over everyone's. The pair is refused where
-# a membership is written (``services/membership.py::reject_scope_contradiction``)
-# rather than narrowed in the selectors, which would silence notifications a
-# school-wide member rightly receives (owner's decision, 2026-09-04, QA-26).
+# Paired with the ``OWN`` scope such a key contradicts itself, so the pair is
+# refused where a membership is written
+# (``services/membership.py::reject_scope_contradiction``) rather than narrowed
+# in the selectors, which would silence notifications a school-wide member
+# rightly receives.
 SCHOOL_REACH_KEYS = (
     "canManageLessons",
     "canManageStudents",
@@ -406,16 +389,10 @@ WORK_PERMISSION_GROUPS = (
     },
 )
 
-# Access a membership holds without the owner ticking it in that group, because
-# a key from another group opens it. These are deliberate and stay; what changes
-# is that the panel says so instead of leaving the control looking like the
-# whole truth. ``group`` names the group the access belongs to, ``when`` the key
-# that grants it.
-#
-# Every entry here must correspond to a real gate group, and every real
-# cross-group implication must be listed or waived: without that test in both
-# directions this becomes a third copy of the policy, which is the thing this
-# refactor removes.
+# Access a membership holds without the owner ticking it, because a key from
+# another group opens it. ``group`` names where the access belongs, ``when`` the
+# key that grants it. Both directions are tested, so this cannot drift into a
+# third copy of the policy.
 WORK_PERMISSION_IMPLICATIONS = (
     {
         "when": "canTeachLessons",

@@ -365,14 +365,20 @@ def test_school_dashboard_scopes_lessons_to_the_instructor_own_schedule():
     tomorrow_at_9 = timezone.make_aware(
         datetime.combine(timezone.localdate() + timedelta(days=1), time(hour=9)),
     )
+    # Anchored to a named day rather than to "an hour from now", which lands on
+    # tomorrow whenever the suite runs late in the evening and puts a second
+    # lesson into the window the last assertion is about.
+    day_after_at_9 = timezone.make_aware(
+        datetime.combine(timezone.localdate() + timedelta(days=2), time(hour=9)),
+    )
     own_upcoming = DrivingLesson.objects.create(
         enrollment=own_enrollment,
         school=school,
         instructor=membership,
         category=category,
         status=DrivingLessonStatus.SCHEDULED,
-        starts_at=timezone.now() + timedelta(hours=1),
-        ends_at=timezone.now() + timedelta(hours=2, minutes=30),
+        starts_at=day_after_at_9,
+        ends_at=day_after_at_9 + timedelta(minutes=90),
     )
     own_tomorrow = DrivingLesson.objects.create(
         enrollment=own_enrollment,
@@ -389,8 +395,8 @@ def test_school_dashboard_scopes_lessons_to_the_instructor_own_schedule():
         instructor=colleague_membership,
         category=category,
         status=DrivingLessonStatus.SCHEDULED,
-        starts_at=timezone.now() + timedelta(hours=1),
-        ends_at=timezone.now() + timedelta(hours=2, minutes=30),
+        starts_at=day_after_at_9,
+        ends_at=day_after_at_9 + timedelta(minutes=90),
     )
     DrivingLesson.objects.create(
         enrollment=colleague_enrollment,

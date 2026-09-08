@@ -1,39 +1,13 @@
-"""Read model for the school operational inbox (OPS-001, OPS-002).
+"""Read model for the school operational inbox.
 
-This module implements the reusable framework -- one item shape, a
-permission-gated provider registry and a date-bucket engine -- plus
-providers for the implemented event types: ``STUDENT_WAITING_FOR_INSTRUCTOR``,
-``STUDENT_WITHOUT_FIRST_LESSON``,
-``LESSON_DOCUMENTATION_MISSING``,
-``LESSON_SIGNATURE_MISSING``, ``INSTRUCTOR_PROPOSAL_PENDING``,
-``LESSON_REQUIRES_SETTLEMENT``, ``EXAM_UPCOMING``,
-``VEHICLE_DOCUMENT_EXPIRING``, ``STAFF_CERTIFICATE_EXPIRING`` and
-``STUDENT_MEDICAL_CERTIFICATE_EXPIRING``. The remaining backlog event types are
-deliberately left for later slices to keep each one within budget; see
-``PROVIDERS`` below for the registry later slices extend without
-changing this shape.
+One item shape, a permission-gated provider registry in ``PROVIDERS`` below, and
+one date-bucket engine every dated provider reuses: ``overdue``, ``today``,
+``this_week`` to the end of the ISO week, otherwise ``later``, with an
+orthogonal ``urgent`` flag for anything due inside 24 hours. No provider
+invents its own window, and nothing here prioritises an undated cause.
 
-All ``dueAt``-based providers reuse ``bucket_for_due_at`` unmodified and
-show every qualifying item regardless of how far in the future ``dueAt``
-falls -- the bucket engine already sorts near-term items into
-``today``/``this_week``/``urgent`` and lets far-future items fall
-into ``later``. No provider invents a per-type "actionability window".
-
-Bucket engine (OPS-002): for any ``dueAt``-based item, ``overdue``
-if overdue, ``today`` if due today (local date), ``this_week`` if due
-by the end of the current ISO week (Monday-Sunday), otherwise ``later``.
-Additionally, an orthogonal ``urgent`` flag is set when the item is overdue
-or due within the next 24h. This is a mechanical, reversible engineering
-default for date-based prioritization -- it is reused by every future
-dated event type, not invented per type. It intentionally does not cover
-undated-priority logic (the backlog's "causes without a due date" case), which
-is out of scope for this slice. ``bucket_for_due_at`` is reused as-is by
-``INSTRUCTOR_PROPOSAL_PENDING`` below and is exposed generically for the
-next dated event type a future slice adds.
-
-Every provider re-queries live source state (``outstanding_official_entries``)
-on every call, so a resolved cause -- documentation signed -- vanishes
-automatically with no separate "resolved" flag to maintain.
+Every provider re-queries live state on each call, so a cause that has been
+dealt with disappears on its own and there is no "resolved" flag to maintain.
 """
 
 from __future__ import annotations

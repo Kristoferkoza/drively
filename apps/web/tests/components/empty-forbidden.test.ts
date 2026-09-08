@@ -7,9 +7,9 @@ import {
     guardBranch,
 } from '../helpers/sourceBranches';
 
-// L26-DS-04: pusty stan mówi „Tablicą" i prowadzi do akcji, a brak
-// uprawnienia jest osobnym wzorcem. Strażnik czyta źródła prymitywów
-// (ścieżki literalne względem cwd runnera `apps/web`).
+// An empty state leads to an action; a missing permission is a separate
+// pattern. This guard reads the primitives' sources, with paths literal
+// against the runner's cwd (`apps/web`).
 const emptyStateSource = readFileSync('src/components/EmptyState.tsx', 'utf8');
 const forbiddenStateSource = readFileSync(
     'src/components/ForbiddenState.tsx',

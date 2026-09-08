@@ -12,7 +12,7 @@ import {
     paymentStatusValues,
 } from '@/lib/status/payments';
 
-// L26-FIN-01: statusy zwrotów są pełnoprawną częścią domeny płatności kursowej.
+// Refund statuses are part of the course payment domain, not an afterthought.
 describe('course payment refund statuses', () => {
     it('refunds have labels and a warning variant', () => {
         assert.equal(getPaymentStatusLabel('REFUNDED'), 'Zwrócona');

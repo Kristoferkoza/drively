@@ -136,10 +136,8 @@ describe('schedule calendar collision layout', () => {
     });
 
     it('describes an ordinary two-column collision, not only a crowded one', () => {
-        // Podwójna rezerwacja tego samego instruktora lub pojazdu to najczęstszy
-        // realny konflikt w grafiku. Wcześniej sygnał pojawiał się dopiero przy
-        // trzech nakładających się wpisach, więc dla czytnika ekranu klasyczny
-        // konflikt dwóch jazd nie istniał (WCAG 2.2 SC 1.4.1).
+        // Two lessons on one instructor or vehicle is the common conflict, and
+        // it has to reach a screen reader (WCAG 2.2 SC 1.4.1).
         const layout = getLayoutByUuid(
             getScheduleCalendarEventCollisionLayouts([
                 makeEvent('first', '08:00', '10:00'),

@@ -37,13 +37,9 @@ type SchoolAccessRequirement = keyof SchoolAccessFlags;
 interface SchoolAccessOptions {
     requireAny?: readonly SchoolAccessRequirement[];
     requireCapabilitiesAny?: readonly CapabilityName[];
-    /**
-     * What to call the section when no single capability names it.
-     *
-     * Analytics is the case this exists for: three unrelated capabilities open
-     * it, so reporting the first would tell someone standing on `/analityka`
-     * that "Opinie i zdawalność" are outside their scope.
-     */
+    // What to call the section when no single capability names it. Analytics
+    // is opened by three unrelated ones, so reporting the first would misname
+    // what the reader is being refused.
     denyAs?: DeniedRequirement;
 }
 
@@ -121,17 +117,9 @@ const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
     };
 };
 
-/**
- * Says "no such school" and leaves a trace that it happened.
- *
- * `notFound()` here runs after streaming has started, so Next cannot change the
- * status and the response is a 200 carrying a "not found" page. Owner's
- * decision, 2026-08-09: the status stays. Nobody reading the page can tell, and
- * moving the check ahead of the render would touch the gate every school page
- * goes through. What was actually missing is the signal: monitoring counts by
- * response code, so today nothing records that somebody reached for a school
- * that is not there. This line is that record.
- */
+// `notFound()` runs after streaming has started, so the response is a 200
+// carrying a not-found page. Monitoring counts by status code and would see
+// nothing, which is what the log line is for.
 // A function declaration, not the arrow the rest of this file uses: TypeScript
 // narrows on a `never` return only when the declaration says so explicitly, and
 // the callers below rely on that to know the school is non-null afterwards.
@@ -149,16 +137,9 @@ const hasSchoolAccessRequirement = (
     requirement: SchoolAccessRequirement,
 ): boolean => hasPermission(access, requirement);
 
-/**
- * The requirement a membership failed, so the screen can name it.
- *
- * Reported as the first entry of whichever list went unmet: these lists are
- * any-of, and in every gate in the panel the first entry is the one the section
- * is really about. Carrying it here rather than letting the page repeat the
- * capability is what stops the message and the gate from drifting apart - the
- * five hand-written denials that existed before had already described the same
- * missing permission three different ways.
- */
+// The first entry of whichever any-of list went unmet, which in every panel
+// gate is the one the section is really about. Carried here so the message and
+// the gate cannot drift apart.
 export interface SchoolAreaDenied {
     readonly kind: 'school-area-denied';
     readonly requirement: DeniedRequirement;
@@ -194,27 +175,10 @@ const deniedRequirement = (
     return null;
 };
 
-/**
- * The school this route is about, or the reason this role may not open it.
- *
- * Replaces `getSchoolAccessOrNotFound` wherever a permission is required. The
- * `notFound()` in that function is what the review of 2026-08-07 measured as 42
- * false "Nie znaleziono strony" answers against 6 proper denials: a section that
- * exists and is visible to the owner was telling everybody else the address was
- * wrong. `notFound()` stays only for the uuid spelling of an address and for a
- * slug that names no school at all.
- *
- * A slug with no membership is not automatically one of those: the same school
- * is already public under `/szkoly-jazdy/<miasto>/<slug>` (QA-DESIGN-015), so
- * "the account is not a member here" is a real answer, not a cover story for a
- * missing page. `getSchoolBySlug` (the public, unauthenticated lookup the
- * marketing pages already use) tells the two cases apart without a new
- * endpoint: found there, the account is denied by name; not found there
- * either, the slug never was a school and `notFound()` is the truth.
- *
- * The page renders `SchoolAreaForbidden`, which keeps the module tabs, so the
- * person can still reach the parts of the module they do have.
- */
+// A missing permission is a refusal, not a missing page: the same school is
+// public under `/szkoly-jazdy/<miasto>/<slug>`, so the public lookup tells the
+// two cases apart without a new endpoint. Found there, the account is denied by
+// name; not found either, the slug never was a school and `notFound()` holds.
 export const getSchoolAccessOrForbidden = async (
     slug: string,
     options: SchoolAccessOptions = {},
@@ -241,23 +205,10 @@ export const getSchoolAccessOrForbidden = async (
     return access;
 };
 
-/**
- * The panel addresses a school by slug, and only by slug.
- *
- * The API deliberately accepts either spelling (`build_school_lookup`,
- * L26-STD-03: mobile sends the uuid it already stores), so a uuid in a web
- * address used to load the page - just badly. It rendered with "Wybierz szkołę"
- * where the school name belongs, because the breadcrumb has a slug to work with
- * and nothing else. Two spellings of one address also mean two entries in
- * history, two things to compare in a bug report, and one of them wrong.
- *
- * Owner's decision, 2026-08-08: the uuid spelling is not an address here.
- * Checked before the fetch so it costs nothing, and safe to make strict now
- * because nothing in the product still emits such a link - `panel_urls.py` on
- * the backend builds every one of them from the slug, and mobile never opens the
- * web panel (its `Linking.openURL` calls are mailto, tel, checkout and external
- * driver-zone links only).
- */
+// The panel addresses a school by slug only. The API accepts either spelling,
+// because mobile sends the uuid it stores, but a uuid here renders a breadcrumb
+// with no school name. Checked before the fetch, and nothing in the product
+// still emits such a link.
 export const getSchoolAccessOrNotFound = async (
     slug: string,
 ): Promise<SchoolAccess> => {

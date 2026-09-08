@@ -4,17 +4,13 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/cn';
 
-// The "Tablica" identity (DESIGN.md §5): meaning is carried by edge and
-// shape, not fill and shadow. A section surface takes the base radius token
-// (--radius-lg, 16px) exactly as the approved mockups draw it; the 4px
-// corner made the cards read as square boxes and the owner rejected it in
-// the phase 7 audit (note 2). A card nested inside a card stops being a
-// card: it loses the box, leaving only a line and breathing room (selector
-// [[data-slot=card]_&]).
-// `min-w-0` because a card is a container, not a ruler: as a grid or flex item
-// it defaults to `min-width: auto`, so one wide table inside it pushed its whole
-// column past the viewport and the page grew a horizontal scrollbar. The table
-// has its own scroller; the card must let it do the scrolling.
+// Meaning is carried by edge and shape rather than fill and shadow
+// (DESIGN.md §5), and a card nested in a card stops being one: it keeps the
+// line and the breathing room, loses the box.
+//
+// `min-w-0` because a grid or flex item defaults to `min-width: auto`, so one
+// wide table inside pushed its whole column past the viewport. The table has
+// its own scroller.
 const cardVariants = cva(
     'bg-card text-card-foreground relative flex min-w-0 flex-col rounded-lg border transition-all [[data-slot=card]_&]:rounded-none [[data-slot=card]_&]:border-x-0 [[data-slot=card]_&]:border-b-0 [[data-slot=card]_&]:bg-transparent',
     {
@@ -22,25 +18,17 @@ const cardVariants = cva(
             variant: {
                 default: '',
                 interactive: 'hover:border-primary/60',
-                // Edge, not fill (DESIGN.md §5). A 5% blue wash over a page
-                // that is already a cool near-white left the one card that
-                // matters looking paler than the plain white cards around it:
-                // the accent read as a stain rather than a mark. The surface is
-                // now the normal card surface and the accent lives on the
-                // border, where it stays legible in both themes.
+                // Edge, not fill: a wash over a page that is already a cool
+                // near-white read as a stain rather than a mark.
                 summary: 'border-primary/40',
                 compact: '',
                 flat: 'border-transparent bg-transparent',
             },
-            // Section marker: a vertical bar on the left edge of the card
-            // that names the screen's subject, one per view, like a sign on
-            // a roof. Colour comes from the --marker token, which brightens
-            // in dark. No glow: a blurred halo read as decoration and the
-            // owner dropped it on 2026-07-27.
+            // The bar that names the screen's subject, one per view. Its
+            // colour is the --marker token, which brightens in dark.
             marker: {
-                // `overflow-hidden` clips the bar to the card's own corner:
-                // a straight 3px strip against a 16px radius stuck out at the
-                // top and bottom of the card.
+                // `overflow-hidden` clips the bar to the card's radius, which
+                // a straight strip otherwise sticks out of.
                 true: 'overflow-hidden before:bg-marker before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:content-[""]',
                 false: '',
             },

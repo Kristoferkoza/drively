@@ -27,14 +27,10 @@ const EMPTY_MESSAGE = 'Brak wyników.';
 export interface StaticTableProps<TData> {
     /** Array of data to render in table rows */
     data: TData[];
-    /** Column definitions */
     columns: StaticTableColumnDef<TData>[];
-    /**
-     * Accessible name of the table (a visually hidden caption) and of the
-     * card list it becomes on a phone (the group label).
-     * Without it a screen reader announces an unnamed table, which is useless
-     * on a screen that carries more than one.
-     */
+    // The visually hidden caption, and the group label of the card list this
+    // becomes on a phone. Without it a screen reader announces an unnamed
+    // table, which is useless on a screen carrying more than one.
     caption?: string;
     /** Replaces the default "no results" copy in both layouts. */
     emptyMessage?: React.ReactNode;
@@ -147,15 +143,8 @@ const StaticTableBody = <TData,>({
     });
 };
 
-/**
- * Mobile card layout, used below `md`. Each row becomes a card built from the
- * same column definitions:
- * - `role: 'title'` (or the first `width: 'full'` column) is the heading;
- * - `role: 'meta'` columns render as badges in the header, next to the title;
- * - `role: 'action'` columns are full-width buttons in the footer;
- * - `role: 'hidden'` columns are dropped from the card (kept in the table);
- * - the rest render as `header` -> value rows in the card body.
- */
+// The card layout below `md`, built from the same column definitions. Which
+// column lands where is decided by `role`, described on `ColumnDefBase`.
 const StaticTableCards = <TData,>({
     data,
     columns,
@@ -255,26 +244,8 @@ const StaticTableCards = <TData,>({
     );
 };
 
-/**
- * A static table component designed for React Server Components.
- * Rendered entirely on the server.
- *
- * Supports:
- * - Accessor key columns (direct property access)
- * - Accessor function columns (computed values)
- * - Static columns (custom rendering)
- *
- * @example
- * <StaticTable
- *   data={users}
- *   columns={[
- *     createColumn({ accessorKey: 'name', header: 'Imię', cellClassName: 'font-bold' }),
- *     createColumn({ accessorFn: (user) => user.email, header: 'E-mail' }),
- *     createColumn({ cell: (user) => <Button>Edytuj</Button>, width: 'fit' })
- *   ]}
- *   getRowKey={(user) => user.id}
- * />
- */
+// Rendered entirely on the server: a read-only list has no state to hold, and
+// the columns arrive as data rather than as markup.
 export const StaticTable = <TData,>({
     data,
     columns,

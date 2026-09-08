@@ -6,6 +6,7 @@ import {
     type ValidationResult,
 } from '@/lib/actions';
 import { schoolRoutes } from '@/lib/routes';
+import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
 import { getSchoolLessons } from '../../lib/api';
@@ -25,7 +26,6 @@ import type {
 import { getVehicleErrorState } from './vehicle-action-errors';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane pojazdu.';
-const UNEXPECTED_ERROR_MESSAGE = 'Wystąpił nieoczekiwany błąd serwera.';
 
 const toNullableDate = (value: FormDataEntryValue | null): string | null => {
     if (typeof value !== 'string') return null;
@@ -96,7 +96,7 @@ export const createSchoolVehicle = createMutationAction<
     failure: ({ result }) =>
         getVehicleErrorState(result.error, INVALID_DATA_MESSAGE),
     invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'createSchoolVehicle',
 });
 
@@ -116,7 +116,7 @@ export const updateSchoolVehicle = createMutationAction<
     failure: ({ result }) =>
         getVehicleErrorState(result.error, INVALID_DATA_MESSAGE),
     invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_ERROR_MESSAGE,
+    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'updateSchoolVehicle',
 });
 
@@ -132,7 +132,7 @@ export const deactivateSchoolVehicle = async (
             success: true,
             message: 'Pojazd został wycofany z floty.',
         }),
-        errorMessage: UNEXPECTED_ERROR_MESSAGE,
+        errorMessage: UNEXPECTED_SERVER_ERROR,
         logLabel: 'deactivateSchoolVehicle',
     });
 };

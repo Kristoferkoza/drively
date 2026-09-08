@@ -25,9 +25,8 @@ const lessonItem = {
     vehicle: null,
 };
 
-// Backend celowo zwraca state_since=None dla dokumentów pojazdu
-// (selectors/operations_inbox.py) - schemat musi to akceptować, inaczej cała
-// skrzynka operacyjna pada na walidacji (regresja z audytu 2026-07-15).
+// The backend sends state_since=None for a vehicle document, so the schema has
+// to accept it or the whole operations inbox fails validation.
 const vehicleDocumentItem = {
     ...lessonItem,
     id: 'VEHICLE_DOCUMENT_EXPIRING:a930a748-3e7b-476e-bae5-eed5b9621010:inspection',

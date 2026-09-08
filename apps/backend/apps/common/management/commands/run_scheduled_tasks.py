@@ -1,22 +1,12 @@
-"""RT-01: the ticker that makes the expiry commands actually run.
+"""The ticker that makes the expiry and retention commands actually run.
 
-Fifteen management commands existed and nothing called them, so a checkout
-session sat ``PENDING`` forever despite its 30-minute TTL, attachments outlived
-their retention window, and lesson proposals never expired. The commands were
-correct; there was simply no clock.
+A ticker, not a task queue: due commands run in one process on a fixed interval,
+in the order listed. That suits work which is idempotent, has no fan-out and
+does not care whether it starts at 12:00 or 12:04, and it costs no broker.
 
-This is a ticker, not a task queue. It runs the due commands in one process on a
-fixed interval, in the order listed. That is enough for expiry and retention
-work, which is idempotent, has no fan-out and does not care whether it runs at
-12:00:00 or 12:04:00. It deliberately does not add a broker, a result backend or
-a dependency, reaching for Celery to delete stale rows would cost a Redis in
-every environment to solve a problem a loop solves.
-
-The ceiling is real and worth naming before someone leans on it: one process, no
-per-task retry, no distributed lock, and a slow task delays the ones behind it.
-When work appears that needs any of those, a delivery worker with retries and
-backoff (``L26-KOM-02``) is the obvious candidate, that is the moment to bring
-in a real queue, not now.
+ponytail: one process, no per-task retry, no distributed lock, and a slow task
+delays the ones behind it. Work that needs any of those, a delivery worker with
+backoff being the likely first, is when a real queue earns its keep.
 """
 
 import logging
@@ -58,11 +48,8 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     ScheduledTask("reconcile_pending_refunds", 15 * 60),
     ScheduledTask("expire_lesson_proposals", 15 * 60),
     ScheduledTask("expire_payment_subscriptions", 60 * 60),
-    # Lesson reminders (L26-KOM-01/KOM-02). Both commands existed and nothing
-    # called them, so the reminder e-mail the panel promises was never written
-    # and never sent: the same gap RT-01 was built to close, reopened by a later
-    # feature. Generating first, then draining, so a reminder created on this
-    # tick goes out on this tick rather than waiting for the next one.
+    # Generating first, then draining, so a reminder created on this tick goes
+    # out on this tick rather than waiting for the next one.
     ScheduledTask("generate_lesson_reminders", 15 * 60),
     ScheduledTask("deliver_notification_emails", 5 * 60),
     # Retention and destruction: legally bounded, not time-critical to the
@@ -80,14 +67,10 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
     # A declined or unresponsive school gave contact details for a
     # conversation that is now over (L26-SUPPLY-08).
     ScheduledTask("anonymize_expired_school_leads", 24 * 60 * 60),
-    # Notifications the product promises in its own UI and never delivered,
-    # because seven `notify_*` commands existed and not one of them was on this
-    # list (L26-RUN-03). Every one of them is day-granular by its own
-    # vocabulary - "za 7 dni", a seven-day expiry warning, a days-left counter -
-    # so a daily pass is what makes the promise true and anything faster is
-    # noise. All are idempotent by a `last_notified_at` watermark, a uniqueness
-    # constraint or a period guard, so a repeated pass costs a query, not a
-    # duplicate notification.
+    # Day-granular by their own vocabulary ("za 7 dni", a days-left counter),
+    # so a daily pass is enough and anything faster is noise. Each is idempotent
+    # by a watermark, a uniqueness constraint or a period guard, so a repeated
+    # pass costs a query rather than a duplicate notification.
     ScheduledTask("notify_driver_zone_reminders", 24 * 60 * 60),
     ScheduledTask("notify_lesson_documentation_reminders", 24 * 60 * 60),
     ScheduledTask("notify_payment_subscriptions", 24 * 60 * 60),
@@ -101,10 +84,9 @@ SCHEDULED_TASKS: tuple[ScheduledTask, ...] = (
 )
 
 
-# Commands that are deliberately not on a clock, each for a reason that has to
-# survive being read aloud. The test in tests/test_scheduled_commands.py refuses
-# any command that is on neither list, so a new command cannot quietly become a
-# promise nobody keeps - which is precisely how the seven above happened.
+# Deliberately not on a clock. `tests/test_scheduled_commands.py` refuses any
+# command on neither list, so a new one cannot quietly become a promise nobody
+# keeps.
 MANUAL_COMMANDS: frozenset[str] = frozenset(
     {
         # The ticker itself.

@@ -2,9 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-// L26-UX-04 (P0 z audytu): strona powrotu z bramki płatności mówi prawdziwy
-// stan z serwera, redirect nigdy nie potwierdza płatności. Ścieżka literalna
-// względem cwd runnera (`apps/web`).
+// The return page from the payment gateway states the server's own status:
+// a redirect never confirms a payment.
 const pageSource = readFileSync(
     'src/app/(dashboard)/wyszukiwarka/kursy/[uuid]/platnosc/sukces/page.tsx',
     'utf8',
