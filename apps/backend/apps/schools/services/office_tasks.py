@@ -6,7 +6,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 from ..models import CourseEnrollment, OfficeTask, OfficeTaskStatus, SchoolStaffMembership
 from ..presenters.users import get_user_display_name
 from ..selectors.branch_scope import apply_branch_scope_or_unfiled
-from .branches import resolve_membership_home_branch
+from .branches import resolve_creation_branch
 
 
 def get_office_tasks(membership):
@@ -55,7 +55,14 @@ def build_office_task_list(membership, *, include_done=False) -> dict:
 
 
 def create_office_task(
-    membership, *, title, note="", due_on=None, assignee_uuid=None, course_uuid=None
+    membership,
+    *,
+    title,
+    note="",
+    due_on=None,
+    assignee_uuid=None,
+    course_uuid=None,
+    branch_uuid=None,
 ):
     if not title.strip():
         raise DRFValidationError({"title": "Zadanie musi mieć tytuł."})
@@ -80,8 +87,13 @@ def create_office_task(
 
     return OfficeTask.objects.create(
         school=membership.school,
-        # Filed where the creator works, the rule every created record follows.
-        branch=resolve_membership_home_branch(membership),
+        # QA-44: filed where the creator says, not where they nominally sit.
+        # `resolve_membership_home_branch` answers the school default once a
+        # member has more than one branch, which for a branch-scoped office is
+        # a branch outside their own reach: they could not then see the task
+        # they had just created, and closing it answered 404. Same resolver as
+        # the learner enrolment and the theory class (QA-30).
+        branch=resolve_creation_branch(membership, branch_uuid),
         title=title.strip(),
         note=note or "",
         due_on=due_on,

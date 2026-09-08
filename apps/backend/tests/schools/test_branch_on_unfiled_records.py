@@ -92,6 +92,59 @@ def test_office_tasks_are_filed_where_the_creator_works_and_read_by_branch():
     }
 
 
+def test_an_office_of_two_branches_files_its_task_where_it_says():
+    """QA-44: filing by the creator's home branch answers the school default
+    once a member has more than one, which for a branch-scoped office is a
+    branch outside their own reach. They could not see the task they had just
+    created, and closing it answered 404."""
+    school, _default_branch, other_branch = _school()
+    # Neither branch is the school default, which is what makes the old filing
+    # visible: it answered the default, a branch this office cannot reach, so
+    # the task vanished from their own list and closing it answered 404.
+    second_branch = Branch.objects.create(school=school, name="Nowa Huta")
+    both = _member(school, "both-branches", [other_branch, second_branch])
+    client = authenticated_client(both.user)
+
+    created = client.post(
+        TASKS_URL.format(uuid=school.uuid),
+        {"title": "Zamówić tablice", "branchUuid": str(other_branch.uuid)},
+        format="json",
+    )
+
+    assert created.status_code == 201
+    filed = OfficeTask.objects.get(title="Zamówić tablice")
+    assert filed.branch == other_branch
+    assert str(filed.uuid) in {row["uuid"] for row in created.data["tasks"]}
+
+    closed = client.patch(
+        TASK_URL.format(uuid=school.uuid, task=filed.uuid), {"done": True}, format="json"
+    )
+    assert closed.status_code == 200
+
+
+def test_an_office_of_two_branches_is_asked_which_branch():
+    """The field is required exactly when there is a choice to make, and a
+    branch outside the office's reach is refused rather than filed."""
+    school, default_branch, other_branch = _school()
+    both = _member(school, "both-asked", [default_branch, other_branch])
+    outsider_branch = Branch.objects.create(school=school, name="Krowodrza")
+    client = authenticated_client(both.user)
+
+    unanswered = client.post(
+        TASKS_URL.format(uuid=school.uuid), {"title": "Bez oddziału"}, format="json"
+    )
+    assert unanswered.status_code == 400
+    assert "branchUuid" in unanswered.data
+
+    out_of_reach = client.post(
+        TASKS_URL.format(uuid=school.uuid),
+        {"title": "Cudzy oddział", "branchUuid": str(outsider_branch.uuid)},
+        format="json",
+    )
+    assert out_of_reach.status_code == 400
+    assert not OfficeTask.objects.filter(title__in=["Bez oddziału", "Cudzy oddział"]).exists()
+
+
 def test_an_inquiry_from_the_public_form_reaches_every_branch_and_a_filed_one_its_own():
     school, default_branch, other_branch = _school()
     reader = _member(school, "reader", [default_branch])

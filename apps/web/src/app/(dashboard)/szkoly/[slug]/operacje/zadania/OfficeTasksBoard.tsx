@@ -1,13 +1,17 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { CircleAlert, ClipboardList, Plus } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
-import { DatePickerFormField, InputFormField } from '@/components/form-fields';
+import {
+    DatePickerFormField,
+    InputFormField,
+    SingleSelectFormField,
+} from '@/components/form-fields';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,9 +19,11 @@ import { Form } from '@/components/ui/form';
 
 import { useFormStateToast } from '@/hooks/useFormStateToast';
 import { useHookFormActionState } from '@/hooks/useHookFormActionState';
+import { cn } from '@/lib/cn';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
+import type { SchoolDetails } from '../../lib/schemas';
 import { createOfficeTask, toggleOfficeTask } from './actions';
 import {
     officeTaskFormSchema,
@@ -37,22 +43,44 @@ export const OfficeTasksBoard = ({
     tasks,
     schoolSlug,
     showDone,
+    branchChoices,
 }: {
     tasks: OfficeTaskList;
     schoolSlug: string;
     showDone: boolean;
+    // QA-44: the branches this office has to choose between; empty means the
+    // backend files the task where the office works, without asking.
+    branchChoices: SchoolDetails['branchChoices'];
 }) => {
     const router = useRouter();
+    const schema = useMemo(
+        () =>
+            branchChoices.length > 0
+                ? officeTaskFormSchema.refine(
+                      (value) => Boolean(value.branchUuid),
+                      {
+                          path: ['branchUuid'],
+                          message: 'Wybierz oddział, do którego trafi zadanie.',
+                      },
+                  )
+                : officeTaskFormSchema,
+        [branchChoices.length],
+    );
+    const defaultFormValues = useMemo(
+        () => ({
+            schoolSlug,
+            title: '',
+            note: '',
+            dueOn: '',
+            branchUuid: '',
+        }),
+        [schoolSlug],
+    );
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: createOfficeTask,
-            schema: officeTaskFormSchema,
-            defaultFormValues: {
-                schoolSlug,
-                title: '',
-                note: '',
-                dueOn: '',
-            },
+            schema,
+            defaultFormValues,
         });
     const [toggleState, toggleAction, toggling] = useActionState(
         toggleOfficeTask,
@@ -61,7 +89,7 @@ export const OfficeTasksBoard = ({
 
     useFormStateToast(state, {
         onSuccess: () => {
-            form.reset({ schoolSlug, title: '', note: '', dueOn: '' });
+            form.reset(defaultFormValues);
             router.refresh();
         },
     });
@@ -127,7 +155,16 @@ export const OfficeTasksBoard = ({
                     ref={formRef}
                     onSubmit={handleSubmit}
                     noValidate
-                    className="bg-card grid gap-3 rounded-lg border p-4 sm:grid-cols-[2fr_1fr_10rem_auto] sm:items-end"
+                    className={cn(
+                        'bg-card grid gap-3 rounded-lg border p-4 sm:items-end',
+                        // QA-44: the branch select is a fifth cell and only a
+                        // multi-branch office sees it, so the track widens with
+                        // it rather than pushing the submit button onto a
+                        // second row for those offices alone.
+                        branchChoices.length > 0
+                            ? 'sm:grid-cols-[2fr_1fr_10rem_10rem_auto]'
+                            : 'sm:grid-cols-[2fr_1fr_10rem_auto]',
+                    )}
                 >
                     <input type="hidden" name="schoolSlug" value={schoolSlug} />
                     <InputFormField
@@ -148,6 +185,20 @@ export const OfficeTasksBoard = ({
                         label="Termin (opcjonalnie)"
                         placeholder="Bez terminu"
                     />
+                    {branchChoices.length > 0 && (
+                        <SingleSelectFormField
+                            control={form.control}
+                            name="branchUuid"
+                            label="Oddział"
+                            description="Pracujesz w kilku oddziałach, więc wskaż, do którego trafi zadanie."
+                            options={branchChoices.map((branch) => ({
+                                value: branch.uuid,
+                                label: branch.name,
+                            }))}
+                            placeholder="Wybierz oddział"
+                            showClearOption={false}
+                        />
+                    )}
                     <Button
                         type="submit"
                         size="sm"

@@ -60,7 +60,12 @@ const SchoolOfficeTasksPage = async ({
     if (!tasks) notFound();
 
     return (
-        <OfficeTasksBoard tasks={tasks} schoolSlug={slug} showDone={showDone} />
+        <OfficeTasksBoard
+            tasks={tasks}
+            schoolSlug={slug}
+            showDone={showDone}
+            branchChoices={schoolDetails.branchChoices}
+        />
     );
 };
 

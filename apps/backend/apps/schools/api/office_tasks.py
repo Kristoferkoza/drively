@@ -47,6 +47,7 @@ class SchoolOfficeTaskListView(APIView):
             due_on=serializer.validated_data.get("dueOn"),
             assignee_uuid=serializer.validated_data.get("assigneeUuid"),
             course_uuid=serializer.validated_data.get("courseUuid"),
+            branch_uuid=serializer.validated_data.get("branchUuid"),
         )
         payload = build_office_task_list(membership)
         return Response(OfficeTaskListSerializer(payload).data, status=201)

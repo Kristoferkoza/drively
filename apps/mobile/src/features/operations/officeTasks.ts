@@ -57,7 +57,12 @@ export function fetchOfficeTasks(
  */
 export function createOfficeTask(
     schoolUuid: string,
-    input: { title: string; note?: string; dueOn?: string | null },
+    input: {
+        title: string;
+        note?: string;
+        dueOn?: string | null;
+        branchUuid?: string | null;
+    },
 ): Promise<OfficeTaskList> {
     return apiFetch(tasksPath(schoolUuid), {
         method: 'POST',
@@ -65,6 +70,9 @@ export function createOfficeTask(
             title: input.title,
             note: input.note ?? '',
             dueOn: input.dueOn ?? null,
+            // QA-44: null when the office has one branch, in which case the
+            // backend files the task itself; a uuid when it had to choose.
+            branchUuid: input.branchUuid ?? null,
         },
     }).then((payload) => officeTaskListSchema.parse(payload));
 }

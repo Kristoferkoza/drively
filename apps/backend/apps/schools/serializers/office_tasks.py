@@ -26,6 +26,10 @@ class OfficeTaskCreateSerializer(serializers.Serializer):
     dueOn = serializers.DateField(required=False, allow_null=True)
     assigneeUuid = serializers.UUIDField(required=False, allow_null=True)
     courseUuid = serializers.UUIDField(required=False, allow_null=True)
+    # QA-44: which branch the task is filed in, on the QA-30 rule. Optional
+    # here and required by the resolver only when the creator has a choice to
+    # make, so a one-branch office never sees a field with one option.
+    branchUuid = serializers.UUIDField(required=False, allow_null=True)
 
 
 class OfficeTaskUpdateSerializer(serializers.Serializer):

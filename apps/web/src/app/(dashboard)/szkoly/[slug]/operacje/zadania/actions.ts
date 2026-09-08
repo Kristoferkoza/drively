@@ -29,6 +29,7 @@ export const createOfficeTask = async (
             title: string;
             note?: string;
             dueOn?: string;
+            branchUuid?: string;
         }> => {
             const getField = createFieldGetter(data);
             const parsed = officeTaskFormSchema.safeParse({
@@ -36,14 +37,20 @@ export const createOfficeTask = async (
                 title: getField('title'),
                 note: getField('note') ?? '',
                 dueOn: getField('dueOn') ?? '',
+                branchUuid: getField('branchUuid') ?? '',
             });
             if (!parsed.success) return { success: false };
             return { success: true, data: parsed.data };
         },
-        mutate: async ({ schoolSlug, title, note, dueOn }) => {
+        mutate: async ({ schoolSlug, title, note, dueOn, branchUuid }) => {
             const response = await api.post(
                 schoolsApiPaths.membershipOfficeTasks.format({ schoolSlug }),
-                { title, note, dueOn: dueOn || null },
+                {
+                    title,
+                    note,
+                    dueOn: dueOn || null,
+                    branchUuid: branchUuid || null,
+                },
             );
             return response.ok;
         },

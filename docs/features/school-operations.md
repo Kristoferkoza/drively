@@ -110,9 +110,12 @@ ktorego nie wolno mu ogladac, nie pojawia sie wcale, a instruktor widzi
 dokumentacje wlasnych jazd, nie calej szkoly.
 
 Zadania biura i zapytania kandydatów mają oddział. Zadanie trafia do oddziału
-pracownika, który je założył, więc pracownik z zakresem oddziałów widzi zadania
-swoich oddziałów, a nie całej szkoły. Zapytanie z publicznego formularza nie ma
-oddziału, bo formularz o oddziałach nie wie, i taki pusty oddział znaczy
+wskazanego przez pracownika, który je założył: formularz pyta o oddział tylko
+wtedy, gdy pracownik ma więcej niż jeden, a oddział spoza jego zasięgu jest
+odrzucany. Pracownik jednego oddziału nie widzi tego pola, bo nie ma z czego
+wybierać. Dzięki temu pracownik z zakresem oddziałów widzi zadania swoich
+oddziałów, a nie całej szkoły, i nie gubi zadania, które sam założył.
+Zapytanie z publicznego formularza nie ma oddziału, bo formularz o oddziałach nie wie, i taki pusty oddział znaczy
 „widzi cała szkoła", nie „oddział domyślny"; to samo dotyczy zadania bez
 oddziału. Pracownik z zakresem całej szkoły widzi wszystko jak dotąd.
 

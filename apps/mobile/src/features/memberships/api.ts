@@ -75,6 +75,12 @@ export const schoolMembershipDetailSchema = z.object({
     registryVerifiedAt: z.string().nullable(),
     isRegistryVerified: z.boolean(),
     joinCode: z.string(),
+    // QA-44: the branches this membership has to choose between when it files
+    // a record. Empty means the backend files it without asking, so a form
+    // reading this shows the field only when there is a choice to make.
+    branchChoices: z
+        .array(z.object({ uuid: z.string(), name: z.string() }))
+        .default([]),
     permissions: workPermissionsSchema,
     dataScope: dataScopeSchema,
     capabilities: capabilitiesSchema,

@@ -15,6 +15,7 @@ import {
     Text,
 } from '@/components/ui';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
+import { fetchSchoolMembershipDetail } from '@/features/memberships/api';
 import { OfficeTaskForm } from '@/features/operations/OfficeTaskForm';
 import {
     fetchOfficeTasks,
@@ -45,6 +46,15 @@ export default function SchoolOfficeTasksScreen() {
     const [includeDone, setIncludeDone] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    // QA-44: an office assigned to several branches has to say which one a new
+    // task belongs to, and only the membership detail carries that list.
+    // Failure is silent on purpose: the form then behaves as it did before,
+    // and the backend still refuses a task that needs a branch and has none.
+    const membership = useQuery({
+        queryKey: ['school-membership-detail', schoolUuid],
+        queryFn: () => fetchSchoolMembershipDetail(schoolUuid as string),
+        enabled: !!schoolUuid,
+    });
     const queryKey = ['office-tasks', schoolUuid, includeDone];
     const tasks = useQuery({
         queryKey,
@@ -129,7 +139,10 @@ export default function SchoolOfficeTasksScreen() {
 
                 {schoolUuid && (
                     <View className="px-5 pt-4">
-                        <OfficeTaskForm schoolUuid={schoolUuid} />
+                        <OfficeTaskForm
+                            schoolUuid={schoolUuid}
+                            branchChoices={membership.data?.branchChoices}
+                        />
                     </View>
                 )}
 

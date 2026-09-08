@@ -8,13 +8,14 @@ import {
     DateTimeField,
     Field,
     Input,
+    SegmentedControl,
     Text,
 } from '@/components/ui';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 
 import { createOfficeTask } from './officeTasks';
 
-const EMPTY_DRAFT = { title: '', note: '', dueOn: '' };
+const EMPTY_DRAFT = { title: '', note: '', dueOn: '', branchUuid: '' };
 
 /**
  * Write a new office task from the phone (QA-MOBILE-017).
@@ -24,7 +25,17 @@ const EMPTY_DRAFT = { title: '', note: '', dueOn: '' };
  * those rows without a way to add one meant the phone could only ever be the
  * second device, never the one used at the moment the task was agreed on.
  */
-export function OfficeTaskForm({ schoolUuid }: { schoolUuid: string }) {
+export function OfficeTaskForm({
+    schoolUuid,
+    branchChoices = [],
+}: {
+    schoolUuid: string;
+    // QA-44: the branches this office has to choose between. Empty means the
+    // backend files the task by itself, so the phone shows no field at all;
+    // with several, the backend refuses a task that does not name one, and
+    // without this the form could not answer it.
+    branchChoices?: readonly { uuid: string; name: string }[];
+}) {
     const queryClient = useQueryClient();
     const [draft, setDraft] = useState(EMPTY_DRAFT);
     const [titleError, setTitleError] = useState<string | null>(null);
@@ -36,6 +47,7 @@ export function OfficeTaskForm({ schoolUuid }: { schoolUuid: string }) {
                 title: draft.title.trim(),
                 note: draft.note.trim(),
                 dueOn: draft.dueOn || null,
+                branchUuid: draft.branchUuid || null,
             }),
         onSuccess: () => {
             setError(null);
@@ -59,6 +71,11 @@ export function OfficeTaskForm({ schoolUuid }: { schoolUuid: string }) {
         const title = draft.title.trim();
         if (!title) {
             setTitleError('Zadanie musi mieć tytuł.');
+            return;
+        }
+        if (branchChoices.length > 0 && !draft.branchUuid) {
+            setTitleError(null);
+            setError('Wybierz oddział, do którego trafi zadanie.');
             return;
         }
         setTitleError(null);
@@ -92,6 +109,21 @@ export function OfficeTaskForm({ schoolUuid }: { schoolUuid: string }) {
                     editable={!create.isPending}
                 />
             </Field>
+
+            {branchChoices.length > 0 && (
+                <Field label="Oddział">
+                    <SegmentedControl
+                        options={branchChoices.map((branch) => ({
+                            value: branch.uuid,
+                            label: branch.name,
+                        }))}
+                        value={draft.branchUuid}
+                        onChange={(branchUuid) =>
+                            setDraft((current) => ({ ...current, branchUuid }))
+                        }
+                    />
+                </Field>
+            )}
 
             <DateTimeField
                 label="Termin (opcjonalnie)"

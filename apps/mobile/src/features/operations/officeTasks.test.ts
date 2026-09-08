@@ -101,6 +101,7 @@ describe('createOfficeTask', () => {
             title: 'Zamówić duplikat zaświadczenia',
             note: 'Kursantka czeka na telefon',
             dueOn: '2026-08-30',
+            branchUuid: null,
         });
         expect(list.openCount).toBe(2);
     });
@@ -114,6 +115,25 @@ describe('createOfficeTask', () => {
             title: 'Zadzwonić do kursanta',
             note: '',
             dueOn: null,
+            // QA-44: null means "I had no branch to choose", and the backend
+            // then files the task where the office works, as it always did.
+            branchUuid: null,
+        });
+    });
+
+    it('names the branch an office of several had to pick', async () => {
+        mockFetchJson(LIVE_LIST);
+
+        await createOfficeTask('s-1', {
+            title: 'Zamówić tablice',
+            branchUuid: 'b-2',
+        });
+
+        expect(JSON.parse(lastRequest().init.body as string)).toEqual({
+            title: 'Zamówić tablice',
+            note: '',
+            dueOn: null,
+            branchUuid: 'b-2',
         });
     });
 });
