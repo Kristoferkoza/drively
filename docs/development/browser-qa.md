@@ -174,6 +174,12 @@ builds and serves the production bundle itself rather than expecting a server to
 be up. Use it as the gate; the suites below are what you reach for when
 diagnosing a specific area.
 
+Each of its routes is also asserted for a sound heading outline, exactly one h1
+and no skipped level, before axe runs (QA-39). Axe files `heading-order` under
+best-practice rather than WCAG, so the tag filter drops it, and an h1 that
+regresses to an h3 would otherwise stop nothing. The collector lives in
+`e2e/heading-outline.ts` and is shared with the spec below.
+
 ## Smoke suites
 
 - `pnpm exec playwright test e2e/public-smoke.spec.ts`, landing and school
@@ -221,10 +227,10 @@ diagnosing a specific area.
   scroller with the same predicate the app uses (the app additionally falls
   back to the document). The public shell is not measured: both of its long
   lists sit behind flags switched off for the pilot. Requires a seeded backend.
-- `pnpm exec playwright test e2e/heading-outline.spec.ts`, the heading
-  outline (QA-09): exactly one h1 and no skipped level on the students table at
-  phone and desktop width (the outlines must match), the relations tab of the
-  profile and the consent gate. The gate signs in as the seed's
+- `pnpm exec playwright test e2e/heading-outline.spec.ts`, the three screens
+  from the QA-09 audit that the accessibility gate does not reach: the students
+  table at phone and desktop width (the outlines must match), the relations tab
+  of the profile and the consent gate. The gate signs in as the seed's
   `reconsent@drively.com`, the one account that still owes an acceptance.
   Accepting the gate once makes that account current, so a QA click on
   "Akceptuję" consumes the fixture: reseed before rerunning. Requires a seeded

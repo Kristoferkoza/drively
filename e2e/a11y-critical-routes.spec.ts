@@ -3,6 +3,7 @@ import { expect, test, type Cookie, type Page } from "@playwright/test";
 
 import { KNOWN_A11Y_VIOLATIONS, violationKey } from "./a11y-baseline";
 import { signInAs } from "./auth-state";
+import { settledOutline } from "./heading-outline";
 import { firstSchoolSlug } from "./helpers";
 
 /**
@@ -127,6 +128,16 @@ test.describe("skan dostępności tras krytycznych", () => {
           400,
         );
         await page.waitForLoadState("networkidle");
+
+        // QA-39: axe files `heading-order` under best-practice rather than
+        // WCAG, so the tag filter below drops it and an h1 regressing to an h3
+        // passed every gate. The outline is asserted here, on the routes this
+        // scan already walks, through the same helper `heading-outline.spec.ts`
+        // uses: it waits for the h1 first, so a heading that arrives with
+        // hydration is a slow page rather than a reported regression. The
+        // assertion is soft, so the scan below still runs and the route's whole
+        // picture comes out of one run.
+        await settledOutline(page, `${route.id} (${theme})`);
 
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

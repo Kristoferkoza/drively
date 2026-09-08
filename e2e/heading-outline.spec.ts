@@ -1,56 +1,21 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
+import {
+  collectOutline,
+  expectSoundOutline,
+  renderOutline,
+  settledOutline,
+} from "./heading-outline";
 import { demoStudent, signInWithCredentials } from "./helpers";
 
-// QA-09: the heading outline does not skip levels and every screen has exactly
-// one h1. Three screens from the audit: a table caption at phone width (the
-// card layout used to promote it to an h2 the desktop table never had), the
-// relations tab of the profile (h3 cards straight under the page h1) and the
-// consent gate (a card title with no h1 above it).
-
-type Heading = { level: number; text: string };
-
-// Every heading that takes part in the outline: visually hidden ones included
-// (a screen reader announces them), `display: none` ones excluded (it does not).
-const collectOutline = (page: Page): Promise<Heading[]> =>
-  page.evaluate(() =>
-    Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]'))
-      .filter((element) => element.getClientRects().length > 0)
-      .map((element) => ({
-        // An element with role="heading" and no aria-level is level 2 per ARIA.
-        level: element.hasAttribute("aria-level")
-          ? Number(element.getAttribute("aria-level"))
-          : /^H[1-6]$/.test(element.tagName)
-            ? Number(element.tagName.slice(1))
-            : 2,
-        text: (element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 60),
-      })),
-  );
-
-const renderOutline = (outline: Heading[]) =>
-  outline.map((heading) => `${"  ".repeat(heading.level - 1)}h${heading.level} ${heading.text}`).join("\n");
-
-const expectSoundOutline = (outline: Heading[], label: string) => {
-  const rendered = renderOutline(outline);
-  expect(outline.filter((heading) => heading.level === 1), `${label}: exactly one h1\n${rendered}`).toHaveLength(1);
-  outline.forEach((heading, index) => {
-    if (index === 0) return;
-    const previous = outline[index - 1];
-    expect(
-      heading.level,
-      `${label}: "${heading.text}" jumps from h${previous.level} to h${heading.level}\n${rendered}`,
-    ).toBeLessThanOrEqual(previous.level + 1);
-  });
-};
-
-const settledOutline = async (page: Page, label: string) => {
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.waitForLoadState("networkidle");
-  const outline = await collectOutline(page);
-  expectSoundOutline(outline, label);
-  return outline;
-};
+// QA-09: three screens from the audit that each broke the outline in their own
+// way: a table caption at phone width (the card layout used to promote it to an
+// h2 the desktop table never had), the relations tab of the profile (h3 cards
+// straight under the page h1) and the consent gate (a card title with no h1
+// above it). The outline of every other reviewed route is asserted by
+// `a11y-critical-routes.spec.ts`, which shares the collector in
+// `./heading-outline`.
 
 test("a table keeps the same outline on a phone as on a desktop", async ({ page }) => {
   await signInAs(page, "owner");
