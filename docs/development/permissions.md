@@ -116,9 +116,10 @@ a branch they do not reach, and used to meet a 404 on its attendance sheet
 (QA-42). A branch-scoped planner names only their own branches' staff (QA-28),
 so this arises from the school-wide side. Reaching a class one is not named on
 still needs the branch, and reading the ladder as branches only put `BRANCHES`
-below `OWN`, which no cascade should do. And the exception describes the read side: the
-write path of the sheet resolves the submitted enrolment uuids by school
-alone, which is wider than the candidate rule (QA-43).
+below `OWN`, which no cascade should do. The write side matches: the sheet
+resolves the submitted enrolment uuids through the candidate list itself, so it
+saves exactly what it offered, and an id outside that list is refused rather
+than dropped (QA-43).
 `tests/schools/test_theory_sessions.py::
 test_the_attendance_sheet_lists_every_active_student_to_an_own_scoped_lecturer`
 pins both halves of the exception, the narrowed student list and the full

@@ -144,6 +144,124 @@ def test_marking_attendance_records_present_and_absent():
     assert TheoryAttendance.objects.get(enrollment=absent).note == "Choroba"
 
 
+def test_the_sheet_refuses_a_learner_of_another_branch():
+    """QA-43: the write resolved the submitted ids by school alone, so a
+    lecturer could mark a learner the candidate list never offered them. The
+    sheet saves what the sheet offered."""
+    school = create_school("OSK Obecnosci Oddzialy")
+    home = Branch.objects.create(school=school, name="Wschód")
+    other = Branch.objects.create(school=school, name="Zachód")
+    manager = _staff(school, "manager-oddzial", MANAGER_WORK_PERMISSIONS)
+    session = _session(school)
+    session.branch = home
+    session.save(update_fields=["branch"])
+    outsider = _enrollment(school, "obcy-oddzial")
+    outsider.branch = other
+    outsider.save(update_fields=["branch"])
+
+    response = _client(manager).put(
+        SESSION_URL.format(uuid=school.uuid, session=session.uuid),
+        {"entries": [{"enrollmentUuid": str(outsider.uuid), "status": "PRESENT", "note": ""}]},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "liście obecności" in str(response.data["entries"])
+    assert not TheoryAttendance.objects.filter(enrollment=outsider).exists()
+
+
+def test_the_sheet_refuses_a_learner_whose_course_is_closed():
+    school = create_school("OSK Obecnosci Wycofany")
+    manager = _staff(school, "manager-wycofany", MANAGER_WORK_PERMISSIONS)
+    session = _session(school)
+    withdrawn = _enrollment(school, "wycofany")
+    withdrawn.status = "INACTIVE"
+    withdrawn.save(update_fields=["status"])
+
+    response = _client(manager).put(
+        SESSION_URL.format(uuid=school.uuid, session=session.uuid),
+        {"entries": [{"enrollmentUuid": str(withdrawn.uuid), "status": "PRESENT", "note": ""}]},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert not TheoryAttendance.objects.filter(enrollment=withdrawn).exists()
+
+
+def test_an_unknown_enrollment_is_refused_rather_than_dropped():
+    """It used to be skipped: the call answered 200 and the sheet came back
+    without the name the caller believed they had saved."""
+    school = create_school("OSK Obecnosci Nieznany")
+    manager = _staff(school, "manager-nieznany", MANAGER_WORK_PERMISSIONS)
+    session = _session(school)
+    present = _enrollment(school, "obecny-znany")
+
+    saved = _client(manager).put(
+        SESSION_URL.format(uuid=school.uuid, session=session.uuid),
+        {"entries": [{"enrollmentUuid": str(present.uuid), "status": "PRESENT", "note": "Byla"}]},
+        format="json",
+    )
+    assert saved.status_code == 200
+
+    response = _client(manager).put(
+        SESSION_URL.format(uuid=school.uuid, session=session.uuid),
+        {
+            "entries": [
+                {"enrollmentUuid": str(present.uuid), "status": "ABSENT", "note": "Zmiana"},
+                {
+                    "enrollmentUuid": "00000000-0000-4000-8000-000000000999",
+                    "status": "PRESENT",
+                    "note": "",
+                },
+            ]
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    # None of the payload lands, not even its valid half: a sheet half saved is
+    # worse than one refused, because the lecturer cannot see which half took.
+    record = TheoryAttendance.objects.get(session=session, enrollment=present)
+    assert record.status == TheoryAttendanceStatus.PRESENT
+    assert record.note == "Byla"
+    assert TheoryAttendance.objects.filter(session=session).count() == 1
+
+
+def test_saving_keeps_a_record_of_a_learner_the_sheet_never_offered():
+    """The removal half of the save is bounded to the same list as the write
+    half. A record of an active learner filed in another branch is not on the
+    sheet, so the panel shows it read-only and promises the save leaves it
+    alone; before QA-43 the next save deleted it."""
+    school = create_school("OSK Obecnosci Zachowane")
+    home = Branch.objects.create(school=school, name="Wschód")
+    other = Branch.objects.create(school=school, name="Zachód")
+    manager = _staff(school, "manager-zachowane", MANAGER_WORK_PERMISSIONS)
+    session = _session(school)
+    session.branch = home
+    session.save(update_fields=["branch"])
+    on_sheet = _enrollment(school, "na-liscie")
+    on_sheet.branch = home
+    on_sheet.save(update_fields=["branch"])
+    off_sheet = _enrollment(school, "poza-lista")
+    off_sheet.branch = other
+    off_sheet.save(update_fields=["branch"])
+    kept = TheoryAttendance.objects.create(
+        session=session,
+        enrollment=off_sheet,
+        status=TheoryAttendanceStatus.PRESENT,
+        marked_by=manager.user,
+    )
+
+    response = _client(manager).put(
+        SESSION_URL.format(uuid=school.uuid, session=session.uuid),
+        {"entries": [{"enrollmentUuid": str(on_sheet.uuid), "status": "PRESENT", "note": ""}]},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert TheoryAttendance.objects.filter(pk=kept.pk).exists()
+
+
 def test_saving_the_sheet_again_replaces_it():
     """The saved list is the list the school sees: an enrollment dropped from
     the payload loses its record instead of lingering."""

@@ -1,12 +1,13 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.pagination import get_limit_query_param, get_offset_query_param
 
 from ..capabilities import has_capability
-from ..models import CourseEnrollment, TheorySession
+from ..models import TheorySession
 from ..selectors.theory import (
     get_attendance_candidates,
     get_school_theory_sessions,
@@ -169,13 +170,29 @@ class SchoolTheorySessionDetailView(APIView):
         payload.is_valid(raise_exception=True)
 
         wanted = payload.validated_data["entries"]
+        # QA-43: the sheet saves what the sheet offered. Resolving through
+        # `get_attendance_candidates` rather than by school alone applies the
+        # candidate rule (school, active, the class's branch or none) to the
+        # write as well, so a lecturer cannot mark a learner of another branch
+        # or one whose course has closed, neither of whom the sheet ever
+        # showed them. An id outside that list is refused rather than dropped:
+        # skipping it quietly returned 200 and a sheet missing a name the
+        # caller believed they had saved.
         enrollments = {
             enrollment.uuid: enrollment
-            for enrollment in CourseEnrollment.objects.filter(
-                school=membership.school,
-                uuid__in=[entry["enrollmentUuid"] for entry in wanted],
+            for enrollment in get_attendance_candidates(session, membership).filter(
+                uuid__in=[entry["enrollmentUuid"] for entry in wanted]
             )
         }
+        if len(enrollments) != len({entry["enrollmentUuid"] for entry in wanted}):
+            raise ValidationError(
+                {
+                    "entries": (
+                        "Nie wszyscy wskazani kursanci są na liście obecności tych "
+                        "zajęć. Odśwież listę i zapisz ponownie."
+                    )
+                }
+            )
         entries = [
             (
                 enrollments[entry["enrollmentUuid"]],
@@ -183,7 +200,6 @@ class SchoolTheorySessionDetailView(APIView):
                 entry.get("note", ""),
             )
             for entry in wanted
-            if entry["enrollmentUuid"] in enrollments
         ]
         set_session_attendance(session, entries=entries, marked_by=request.user)
 

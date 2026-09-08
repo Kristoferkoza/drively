@@ -85,7 +85,15 @@ export const TheoryAttendanceSheet = ({
         INITIAL_STATE,
     );
 
-    useFormStateToast(state, { onSuccess: () => router.refresh() });
+    // Refreshed on failure too (QA-43): the sheet is refused when it names
+    // someone the candidate list no longer holds, and the message asks the
+    // lecturer to refresh. Without this the stale list stays on screen and
+    // saving again reproduces the same refusal, so the only way out would be a
+    // manual reload, which throws away every mark made so far.
+    useFormStateToast(state, {
+        onSuccess: () => router.refresh(),
+        onError: () => router.refresh(),
+    });
 
     // Attendance stays on the record after a course closes, but a closed course
     // is no longer a candidate. Showing those entries read-only keeps the sheet
