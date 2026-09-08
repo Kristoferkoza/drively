@@ -67,6 +67,25 @@ def background_instructor_count() -> int:
     )
 
 
+def assert_background_roster_fits_names() -> None:
+    """Refuse a roster larger than the name pools before any of it is written.
+
+    `background_person_name` raises on the first index it cannot name, but by
+    then the seed is minutes in and inside its own transaction, so the whole
+    run rolls back and the operator gets an exception instead of a school.
+    Called once the roster size is known, this says the same thing in the first
+    second (QA-41 review).
+    """
+    people = background_instructor_count() + background_student_count()
+    if people > BACKGROUND_NAME_CAPACITY:
+        raise ValueError(
+            f"a roster of {people} people (instructors plus students) is past the "
+            f"{BACKGROUND_NAME_CAPACITY} distinct names the demo pools hold. Two demo "
+            "people would carry the same name, which is the defect QA-41 fixed, so "
+            "add first names or surnames in this module before seeding this many."
+        )
+
+
 # Rolling window: 12 weeks back and 12 weeks forward around "now".
 BACKGROUND_WINDOW_WEEKS = 12
 BACKGROUND_TOTAL_WEEKS = BACKGROUND_WINDOW_WEEKS * 2
@@ -194,6 +213,9 @@ BACKGROUND_FLEET = [
     },
 ]
 
+# QA-41: every pair of these two lists has to be reachable, because the panel
+# tells one learner from another by name. Both lists carry surnames that read
+# the same for a woman and a man, so the seed never produces "Anna Kowalski".
 _FIRST_NAMES = [
     "Piotr",
     "Anna",
@@ -211,6 +233,22 @@ _FIRST_NAMES = [
     "Iwona",
     "Sebastian",
     "Klaudia",
+    "Michał",
+    "Agnieszka",
+    "Paweł",
+    "Joanna",
+    "Krzysztof",
+    "Ewa",
+    "Adam",
+    "Monika",
+    "Jakub",
+    "Alicja",
+    "Filip",
+    "Karolina",
+    "Wojciech",
+    "Patrycja",
+    "Mateusz",
+    "Justyna",
 ]
 _LAST_NAMES = [
     "Nowak",
@@ -229,7 +267,28 @@ _LAST_NAMES = [
     "Sowa",
     "Lis",
     "Szewczyk",
+    "Sobczak",
+    "Wieczorek",
+    "Kubiak",
+    "Kołodziej",
+    "Bąk",
+    "Dudek",
+    "Gajda",
+    "Jarosz",
+    "Kot",
+    "Marciniak",
+    "Pawlak",
+    "Stępień",
+    "Szymczak",
+    "Urban",
+    "Walczak",
+    "Wilk",
 ]
+
+# How many different people the pools can name. Instructors and students share
+# one index space (students are offset past the instructors), so this is the
+# ceiling on both together.
+BACKGROUND_NAME_CAPACITY = len(_FIRST_NAMES) * len(_LAST_NAMES)
 
 
 BACKGROUND_INSTRUCTOR_EMAIL_PREFIX = "bg-instr-"
@@ -250,8 +309,29 @@ def background_student_email(index: int) -> str:
 
 
 def background_person_name(index: int) -> tuple[str, str]:
+    """A name that no other index in the roster also gets (QA-41).
+
+    Both halves used to be read modulo the same list length, and `index * 5 + 2`
+    is still a function of `index % 16`, so the two lists advanced in lockstep
+    and produced sixteen distinct people no matter how many the seed asked for.
+    A roster of ninety therefore held five or six "Natalia Kowal", which no
+    panel can tell apart: five identical rows in the exam dialog were what
+    QA-11 was originally reported against.
+
+    Dividing instead of multiplying walks the surname once per full pass of the
+    first names, so every pair is reached before any repeats. Past the last
+    pair this raises rather than wrapping: a silently duplicated demo learner is
+    the defect this function exists to prevent.
+    """
+    if index >= BACKGROUND_NAME_CAPACITY:
+        raise ValueError(
+            f"background_person_name({index}) is past the {BACKGROUND_NAME_CAPACITY} "
+            "distinct names the demo pools hold (instructors and students share the "
+            "index space). Add first names or surnames before seeding a roster this "
+            "large, or two demo people would carry the same name."
+        )
     first = _FIRST_NAMES[index % len(_FIRST_NAMES)]
-    last = _LAST_NAMES[(index * 5 + 2) % len(_LAST_NAMES)]
+    last = _LAST_NAMES[(index // len(_FIRST_NAMES)) % len(_LAST_NAMES)]
     return first, last
 
 

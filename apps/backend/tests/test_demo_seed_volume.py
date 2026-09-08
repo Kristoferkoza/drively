@@ -14,12 +14,29 @@ import pytest
 from apps.common.demo_seed.background.constants import (
     BACKGROUND_INSTRUCTOR_COUNT,
     BACKGROUND_INSTRUCTOR_COUNT_ENV,
+    BACKGROUND_NAME_CAPACITY,
     BACKGROUND_STUDENT_COUNT,
     BACKGROUND_STUDENT_COUNT_ENV,
     MIN_BACKGROUND_STUDENTS,
+    assert_background_roster_fits_names,
     background_instructor_count,
     background_student_count,
 )
+
+
+def test_a_roster_larger_than_the_name_pools_is_refused_up_front(monkeypatch):
+    """QA-41 review: `background_person_name` refuses to hand out a second copy
+    of a name, but it runs minutes into a transaction that then rolls back the
+    whole seed. The roster size is known before anything is written, so the
+    same refusal belongs there."""
+    monkeypatch.setenv(BACKGROUND_STUDENT_COUNT_ENV, str(BACKGROUND_NAME_CAPACITY))
+
+    with pytest.raises(ValueError, match="distinct names"):
+        assert_background_roster_fits_names()
+
+
+def test_the_default_roster_fits_the_name_pools():
+    assert_background_roster_fits_names()
 
 
 def test_without_the_variable_the_seeded_default_is_unchanged(monkeypatch):

@@ -1,4 +1,4 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import pytest
 from django.core.management import call_command
@@ -9,9 +9,12 @@ from apps.common.demo_seed.background.constants import (
     BACKGROUND_FLEET,
     BACKGROUND_INSTRUCTOR_CATEGORIES,
     BACKGROUND_INSTRUCTOR_COUNT,
+    BACKGROUND_INSTRUCTOR_EMAIL_PREFIX,
     BACKGROUND_LESSON_MINIMUM,
+    BACKGROUND_NAME_CAPACITY,
     BACKGROUND_STUDENT_COUNT,
     BACKGROUND_UNASSIGNED_INSTRUCTOR_STUDENT_INDICES,
+    background_person_name,
 )
 from apps.common.demo_seed.background.fleet import create_background_fleet
 from apps.common.demo_seed.background.lessons import create_background_lessons
@@ -119,6 +122,48 @@ def test_create_background_people_builds_instructors_and_students():
             assert student.enrollment.assigned_instructor == instr.membership
             assert student.enrollment.category == "B"
             assert not student.enrollment.user.has_usable_password()
+
+
+def test_background_people_never_share_a_name():
+    """QA-41: the panel tells one learner from another by name, so two of them
+    carrying the same one is a defect of the demo data, not of the dialogs
+    reading it. Before this, the surname advanced with the same modulus as the
+    first name, so a roster of ninety held sixteen distinct people and five or
+    six "Natalia Kowal" among them."""
+    call_command("seed_school_course_offers", reset=True)
+    school = _managed_school()
+
+    create_background_people(school=school, offer=_b_offer(school), now=timezone.now())
+
+    # Every enrolment, not only the active ones: the students list shows the
+    # suspended and the finished too, and a duplicate name is just as
+    # unreadable there.
+    names = [
+        (enrollment.user.first_name, enrollment.user.last_name)
+        for enrollment in CourseEnrollment.objects.filter(school=school).select_related("user")
+    ]
+    duplicates = {name for name, count in Counter(names).items() if count > 1}
+    assert not duplicates, f"two demo people share a name in one school: {sorted(duplicates)}"
+    # Instructors share the index space with the students, so a name colliding
+    # across the two roles would be just as unreadable in the panel.
+    staff_names = {
+        (membership.user.first_name, membership.user.last_name)
+        for membership in SchoolStaffMembership.objects.filter(
+            school=school,
+            user__email__startswith=BACKGROUND_INSTRUCTOR_EMAIL_PREFIX,
+        ).select_related("user")
+    }
+    assert not staff_names & set(names)
+
+
+def test_background_person_name_refuses_to_repeat_itself():
+    """The pools are finite, and `--students` raises the roster. Past the last
+    pair the generator says so instead of handing out a second Natalia Kowal."""
+    seen = {background_person_name(index) for index in range(BACKGROUND_NAME_CAPACITY)}
+    assert len(seen) == BACKGROUND_NAME_CAPACITY
+
+    with pytest.raises(ValueError, match="distinct names"):
+        background_person_name(BACKGROUND_NAME_CAPACITY)
 
 
 def test_create_background_people_is_idempotent():

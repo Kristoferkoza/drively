@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand
 from apps.common.demo_seed.background.constants import (
     BACKGROUND_INSTRUCTOR_COUNT_ENV,
     BACKGROUND_STUDENT_COUNT_ENV,
+    assert_background_roster_fits_names,
 )
 from apps.common.demo_seed.constants import ADMIN_USER_EMAIL
 from apps.common.demo_seed.reset import reset_demo_school_data, write_demo_school_reset_summary
@@ -113,6 +114,10 @@ class Command(BaseCommand):
         ):
             if options[option] is not None:
                 os.environ[variable] = str(options[option])
+        # QA-41: a roster larger than the demo name pools would give two people
+        # one name, and the generator that refuses it runs minutes later, inside
+        # the transaction. Ask now, while nothing is written yet.
+        assert_background_roster_fits_names()
 
         if options["reset_demo_school_data"]:
             deleted_count = reset_demo_school_data(demo_school_slug=options["demo_school"])
