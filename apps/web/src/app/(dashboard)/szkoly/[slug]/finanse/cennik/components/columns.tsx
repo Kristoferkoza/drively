@@ -7,6 +7,7 @@ import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 
 import { deactivateCourseOffer } from '../lib/actions';
+import { formatOfferHoursLabel } from '../lib/offer-hours-label';
 import type { CourseOffer } from '../lib/schemas';
 import { CourseOfferDialog } from './CourseOfferDialog';
 
@@ -48,8 +49,7 @@ export const getCourseOfferColumns = ({
     }),
     createColumn<CourseOffer>({
         header: 'Godziny',
-        cell: (offer) =>
-            `${offer.theoryHours} godz. teorii · ${offer.practiceHours} godz. praktyki`,
+        cell: (offer) => formatOfferHoursLabel(offer),
     }),
     createColumn<CourseOffer>({
         header: 'Warianty',
