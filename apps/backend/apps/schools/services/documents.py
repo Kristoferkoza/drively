@@ -21,14 +21,20 @@ def _existing_requirement_status(enrollment):
 
 
 def ensure_school_course_documents(school):
-    """Backfill the placeholder rows every enrollment of the school should have.
+    """Create the placeholder rows every enrollment of the school should have.
 
     Two reads (three when a course carries no offer), at most two writes
     whatever the size of the school, and no write at all when nothing is
-    missing (QA-35). This used to call `sync_required_course_documents` per
-    enrollment, a `get_or_create` per required type each, which put four
-    hundred queries in front of every page of the documents list and made it
-    answer seven times slower than the roster.
+    missing (QA-35). The per-enrollment shape, a `get_or_create` per required
+    type, is `sync_required_course_documents`; use that when one course was
+    created and this when many were.
+
+    Called by the two paths that create courses in bulk: the roster import and
+    the demo seed. Until QA-49 the documents list called it instead, on every
+    request, which is how a read came to write and to walk a whole school to do
+    it. There is no backfill command beside those callers, because there is no
+    data predating them: the pilot has not launched, and the demo database is
+    rebuilt by `seed_demo_data`, which now calls this itself.
     """
     enrollments = list(
         CourseEnrollment.objects.filter(school=school).select_related(

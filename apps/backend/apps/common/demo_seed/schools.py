@@ -17,6 +17,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from apps.schools.services.documents import ensure_school_course_documents
 from apps.schools.services.instructor_proposals import create_instructor_assignment_proposal
 from apps.schools.services.student_instructors import assign_course_instructor
 
@@ -246,6 +247,13 @@ def create_demo_school_data(
         now=now,
         scenario_key=scenario_key,
     )
+    # QA-49: the seed writes documents itself only for the named scenarios
+    # above, and it creates courses through `update_or_create` rather than
+    # through either service. The documents list used to cover that gap by
+    # backfilling on every read; it no longer writes, so the background
+    # learners get their placeholders here, once, after every course of the
+    # school exists.
+    ensure_school_course_documents(school)
     # Branch layout last: every branch-scoped resource already exists, so the
     # post-pass can place staff, vehicles, enrollments and lessons in one go.
     assign_demo_branch_scope(school=school, branches=create_demo_branches(school=school))

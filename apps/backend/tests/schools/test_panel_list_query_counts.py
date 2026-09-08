@@ -33,6 +33,7 @@ from apps.schools.models import (
     SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
+from apps.schools.services.documents import ensure_school_course_documents
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -176,36 +177,44 @@ def test_students_list_does_not_query_per_student(panel):
     )
 
 
+def _add_students_with_documents(school, count, offset=0, category="B"):
+    """Courses plus the placeholder rows their creating path would have left.
+
+    QA-49 moved that creation off the read path, so the list no longer fills a
+    school it is asked about. Seeding the rows here is what keeps this test
+    measuring anything: over courses with no documents at all the list has
+    nothing to serialize and any N+1 in the serializer stays invisible.
+    """
+    _add_students(school, count, offset=offset, category=category)
+    ensure_school_course_documents(school)
+
+
 def test_documents_list_does_not_query_per_course(panel):
-    """QA-35: the list backfills the placeholder rows of every course before it
-    answers, so this measures the cold path on purpose. The enrollments are
-    bare (no document rows, no requirement status), the first request creates
-    the rows for three of them and the second for three more; a backfill that
-    works per course shows up as the count growing with the rows."""
+    """Three courses with their placeholders, then six; serializing twice the
+    rows must not cost more queries."""
     school = panel["school"]
-    _add_students(school, BASE_ROWS)
+    _add_students_with_documents(school, BASE_ROWS)
 
     _assert_no_growth(
         panel["client"],
         f"/api/v1/schools/memberships/{school.uuid}/documents/",
-        lambda: _add_students(school, BASE_ROWS, offset=BASE_ROWS),
+        lambda: _add_students_with_documents(school, BASE_ROWS, offset=BASE_ROWS),
         "documents list",
     )
 
 
 def test_documents_list_does_not_query_per_course_outside_the_catalog(panel):
     """A roster import accepts any category code, and a course whose code is
-    not in the catalog used to cost the catalog lookup per course, in the
-    backfill and again on the page: "not in the catalog" has to count as
-    resolved, or the N+1 the bulk helper removes comes back for exactly the
+    not in the catalog used to cost the catalog lookup per course: "not in the
+    catalog" has to count as resolved, or the N+1 comes back for exactly the
     courses an import brings in."""
     school = panel["school"]
-    _add_students(school, BASE_ROWS, category="B96")
+    _add_students_with_documents(school, BASE_ROWS, category="B96")
 
     _assert_no_growth(
         panel["client"],
         f"/api/v1/schools/memberships/{school.uuid}/documents/",
-        lambda: _add_students(school, BASE_ROWS, offset=BASE_ROWS, category="B96"),
+        lambda: _add_students_with_documents(school, BASE_ROWS, offset=BASE_ROWS, category="B96"),
         "documents list, code outside the catalog",
     )
 

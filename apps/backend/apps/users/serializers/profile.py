@@ -90,6 +90,22 @@ class UserSerializer(serializers.ModelSerializer):
     def validate_birthDate(self, value):
         return validate_birth_date(value)
 
+    def update(self, instance, validated_data):
+        previous_birth_date = instance.birth_date
+        user = super().update(instance, validated_data)
+        if user.birth_date != previous_birth_date:
+            # Imported here, not at module level: apps.schools imports this app,
+            # so the dependency only runs the other way when it is actually
+            # needed. Same shape as apps.users.services.anonymization.
+            from apps.schools.services.readiness import (
+                sync_documents_after_birth_date_change,
+            )
+
+            # QA-49: guardian consent depends on this date and no enrolment path
+            # collects it, so the profile is where the answer first exists.
+            sync_documents_after_birth_date_change(user)
+        return user
+
 
 class UserLoginEventSerializer(serializers.ModelSerializer):
     date = serializers.DateTimeField(source="logged_at")

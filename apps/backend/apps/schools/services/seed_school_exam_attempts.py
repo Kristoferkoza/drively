@@ -16,6 +16,7 @@ from apps.schools.models import (
     CourseExamType,
     DrivingSchool,
 )
+from apps.schools.services.documents import ensure_school_course_documents
 from apps.users.models import User
 
 
@@ -115,6 +116,12 @@ def upsert_practical_exam_attempts(
                 "result_note": get_practical_attempt_seed_note(index, status),
             },
         )
+
+    # QA-49: this is the fifth path that creates a course, and like the demo
+    # seed it writes the row itself instead of going through either enrollment
+    # service. The documents list used to fill the placeholders in on the first
+    # read; it no longer writes, so they are created here, once, after the loop.
+    ensure_school_course_documents(school)
 
 
 def upsert_seed_exam_user(school_data: dict[str, Any], index: int):

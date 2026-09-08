@@ -829,7 +829,14 @@ def test_demo_school_data_covers_course_lifecycle_personas():
     assert passed.next_lesson_at is None
     assert passed.requirement_status.theory_passed_in_word is True
 
-    assert CourseRequirementStatus.objects.filter(enrollment__school=school).count() == 7
+    # QA-49: the seed creates the requirement status and the placeholder
+    # documents of every course it writes, because the documents list stopped
+    # filling them in on the first read. One per course, so this also catches a
+    # duplicate and a course the seed left out.
+    assert CourseRequirementStatus.objects.filter(enrollment__school=school).count() == (
+        CourseEnrollment.objects.filter(school=school).count()
+    )
+    assert CourseRequirementStatus.objects.filter(enrollment__school=school).count() >= 7
 
 
 def test_demo_school_data_seeds_course_payment_scenarios():

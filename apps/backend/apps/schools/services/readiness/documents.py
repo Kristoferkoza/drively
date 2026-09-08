@@ -1,7 +1,10 @@
+from apps.common.db_scope import set_current_user
 from apps.schools.models import (
     CourseDocument,
     CourseDocumentStatus,
     CourseDocumentType,
+    CourseEnrollment,
+    CourseEnrollmentStatus,
 )
 from apps.schools.services.candidate_profile import (
     assign_number,
@@ -89,6 +92,33 @@ def sync_required_course_documents(enrollment):
         )
 
     return get_course_documents_for_enrollment(enrollment)
+
+
+def sync_documents_after_birth_date_change(user):
+    """Fill in the placeholders a learner's courses need once their date of
+    birth is known.
+
+    Guardian consent follows the learner's age on the day training started, and
+    nothing on the two paths that enroll somebody asks for a date of birth: the
+    panel form has no such field and the roster file has no such column. So a
+    course is routinely created before the answer exists, and the answer
+    arrives later, when the learner fills in their own profile.
+
+    Until QA-49 the documents list papered over this by backfilling on every
+    read. It no longer writes, so the write that changes the answer is what
+    creates the row. Active courses only: a finished course collects nothing
+    more, and a document nobody will ever hand in is noise on the list.
+    """
+    # The learner is not staff, so no membership set the school floor. Their own
+    # courses are readable under the user policy, which this declares; without
+    # it the query answers with nothing at all and the repair silently does
+    # none.
+    set_current_user(user.pk)
+    for enrollment in CourseEnrollment.objects.filter(
+        user=user,
+        status=CourseEnrollmentStatus.ACTIVE,
+    ).select_related("user", "course_offer", "course_offer__category"):
+        sync_required_course_documents(enrollment)
 
 
 def get_course_documents_for_enrollment(enrollment):

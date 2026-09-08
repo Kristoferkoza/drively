@@ -22,6 +22,7 @@ from apps.schools.models import (
     CourseInstallment,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
+from apps.schools.services.documents import ensure_school_course_documents
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -128,12 +129,16 @@ def test_instructor_document_list_covers_only_own_students():
     instructor = _membership(school, "instruktor", INSTRUCTOR_WORK_PERMISSIONS)
     _enrollment(school, "wlasny", "Kowalski", instructor=instructor)
     _enrollment(school, "obcy", "Nowak")
+    # Both courses get their placeholder rows, which is what the creating path
+    # does (QA-49). Without them the list is empty for everybody and the
+    # subset assertion below holds however badly the scope is resolved.
+    ensure_school_course_documents(school)
 
     response = _client(instructor.user).get(DOCUMENTS_URL.format(uuid=school.uuid))
 
     assert response.status_code == 200
     names = {item["studentName"] for item in response.data["items"]}
-    assert names <= {"Kursant Kowalski"}
+    assert names == {"Kursant Kowalski"}
 
 
 def test_instructor_exam_list_covers_only_own_students():

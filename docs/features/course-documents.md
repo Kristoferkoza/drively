@@ -14,6 +14,16 @@ Dla kazdego aktywnego zapisu na kurs system tworzy liste wymaganych dokumentow:
   rozpoczecia szkolenia byly ponizej 18 lat,
 - **Orzeczenie psychologiczne** - wymagane dla kategorii zawodowych.
 
+Wiersze powstają w chwili zapisu kursanta na kurs, niezależnie od tego, którą
+drogą zapis nastąpił: przez panel szkoły, przez import listy kursantów, przez
+checkout czy przez dane demonstracyjne. Zakładka Dokumenty pokazuje, co jest,
+i sama niczego nie dopisuje.
+
+Zgoda opiekuna jest wyjątkiem, bo zależy od daty urodzenia, o którą nie pyta ani
+formularz zapisu, ani plik importu. Kursant podaje ją sam w swoim profilu i
+dopiero wtedy wiadomo, czy zgoda jest potrzebna, więc to zapis daty zakłada
+brakujący wiersz w jego trwających kursach.
+
 Lista dokumentow zalezy od kategorii prawa jazdy i wieku kursanta - osoby niepelnoletnie
 dostaja zgode opiekuna, a kategorie zawodowe dodatkowo orzeczenie psychologiczne. Wiek
 liczy sie raz, w dniu rozpoczecia szkolenia: kursant, ktory konczy 18 lat w trakcie

@@ -228,10 +228,9 @@ class SchoolCourseDocumentAttachmentDetailView(APIView):
         # QA-SEC-001: this download must resolve access exactly like the list
         # this link comes from, not just the school's RLS floor, or a staff
         # member reaches a document their membership cannot see on any screen.
-        # The bare scope predicate, not get_school_course_document_queryset:
-        # that helper also calls ensure_school_course_documents, which walks
-        # every enrollment of the school to backfill missing placeholder rows
-        # and is wasted work on a single-document download.
+        # The bare scope predicate rather than
+        # get_school_course_document_queryset: a download needs one row, not
+        # the list's joins, prefetches and ordering.
         membership = get_school_document_membership(request.user, school_uuid)
         document = get_object_or_404(
             CourseDocument.objects.filter(enrollment__in=get_scoped_enrollment_ids(membership)),

@@ -49,6 +49,7 @@ from ..models import (
 from ..models.choices import SchoolStaffDataScope, VehicleTransmission
 from ..permissions import INSTRUCTOR_WORK_PERMISSIONS
 from .branches import ensure_default_branch
+from .documents import ensure_school_course_documents
 from .student_enrollment import ensure_learner_account
 
 STUDENT_COLUMNS = (
@@ -289,6 +290,18 @@ def apply_student_import(school, plan: ImportPlan) -> int:
                 prepaid_before_import=entry["prepaid"],
             )
             created += 1
+        if created:
+            # QA-49: the placeholder documents these courses have to collect
+            # are created here, with the courses. Inside the declaration block
+            # because it reads tenant-scoped tables and this runs from a
+            # management command, where no request has declared a scope and
+            # `TenantScopedManager` refuses to build the queryset at all.
+            #
+            # School-wide rather than only the rows just written: an import is
+            # the one moment an administrator is present for a whole roster, so
+            # a school carrying a gap from before this change is filled by the
+            # run that would have to scan it anyway.
+            ensure_school_course_documents(school)
     return created
 
 

@@ -1,5 +1,6 @@
 from .documents import (
     get_course_document_meta,
+    sync_documents_after_birth_date_change,
     sync_readiness_from_document,
     sync_required_course_documents,
 )
@@ -20,6 +21,7 @@ __all__ = (
     "sync_readiness_from_document",
     "sync_readiness_from_exam",
     "sync_readiness_from_exams",
+    "sync_documents_after_birth_date_change",
     "sync_required_course_documents",
     "update_manual_readiness",
 )

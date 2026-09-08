@@ -1,7 +1,6 @@
 from django.db.models import Count, Prefetch, Q
 
 from ..models import CourseDocument, CourseDocumentAttachment, CourseDocumentStatus
-from ..services.documents import ensure_school_course_documents
 from .students import get_scoped_enrollment_ids
 
 
@@ -12,8 +11,12 @@ def get_school_course_document_queryset(membership):
     roster: ``documents:view`` sits in the instructor preset, so the school-only
     signature let an instructor page through every student's name, document
     number and status, the same data the roster had just stopped serving them.
+
+    Reads only. Until QA-49 this backfilled the placeholder rows first, so
+    every request walked every course of the school to write what the creating
+    path should have written; the four paths that create a course now create
+    them (``services/documents.py``).
     """
-    ensure_school_course_documents(membership.school)
     return (
         CourseDocument.objects.filter(enrollment__in=get_scoped_enrollment_ids(membership))
         .select_related(
