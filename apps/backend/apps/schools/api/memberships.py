@@ -160,6 +160,37 @@ def get_school_finance_membership(user, school_uuid):
     )
 
 
+def get_school_wide_finance_membership(user, school_uuid):
+    """The gate of the managerial finance report (QA-45).
+
+    ``finances:view`` plus the reach of the whole school. The report is a
+    school-level statement and half of it cannot be narrowed at all: refunds,
+    complaints and payouts hang off the payment operator's seller account,
+    which knows the school and nothing about its branches. Handing a
+    branch-scoped member a report whose revenue was narrowed and whose payouts
+    were not would be worse than refusing it, because nothing on the page says
+    which half is which. Their own branch's payments stay readable on the
+    finance list, which does narrow (``selectors/finances.py``).
+
+    This closes one surface, not the class. The settlement summary and the
+    analytics endpoints still read the whole school for any ``finances:view``
+    holder, which is QA-57 and QA-58 in the queue; the rule below is what the
+    product settles on, and those rows carry it to the rest.
+
+    Same shape as the training register's gate (QA-29): the reason is named
+    rather than the document quietly reduced. The rule is in
+    ``docs/features/finances.md``.
+    """
+    membership = get_school_finance_membership(user, school_uuid)
+    if membership.data_scope != SchoolStaffDataScope.SCHOOL:
+        raise PermissionDenied(
+            "Raport zarządczy obejmuje finanse całej szkoły, w tym wypłaty i "
+            "reklamacje, których nie da się przypisać do oddziału, więc wymaga "
+            "zakresu danych całej szkoły. Twój zakres jest węższy."
+        )
+    return membership
+
+
 def get_school_finance_management_membership(user, school_uuid):
     return get_staff_membership_with_capabilities(
         user,

@@ -38,7 +38,12 @@ from apps.schools.models import (
     SchoolServiceOrderStatus,
     SchoolServiceType,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
+from apps.schools.models.choices import SchoolStaffDataScope
+from apps.schools.permissions import (
+    EMPTY_WORK_PERMISSIONS,
+    INSTRUCTOR_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
+)
 from apps.schools.selectors.managerial_finance import build_managerial_finance
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -382,6 +387,39 @@ def test_a_reader_without_the_finance_permission_is_refused(school):
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/managerial/")
 
     assert response.status_code == 403
+
+
+@pytest.mark.parametrize(
+    "scope",
+    [SchoolStaffDataScope.BRANCHES, SchoolStaffDataScope.OWN],
+)
+def test_a_narrower_scope_is_refused_with_the_reason_named(school, scope):
+    """QA-45: `finances:view` says nothing about reach, and this report used to
+    read the whole school for anyone holding it. Half of it cannot be narrowed
+    at all, because payouts and complaints hang off the payment operator's
+    account, so the answer is a refusal that says why rather than a report whose
+    halves disagree (the QA-29 shape)."""
+    reader = create_user(f"mf-narrow-{scope.lower()}@example.com")
+    # An office-shaped set, not the owner's: the owner's permissions include
+    # four keys that mean "the whole school", and pairing those with a narrower
+    # scope is a contradiction the product refuses to create
+    # (`reject_scope_contradiction`). Only a permission set without them can
+    # legitimately hold `finances:view` at OWN or BRANCHES, which is exactly
+    # the membership this gate is about.
+    create_membership(
+        reader,
+        school,
+        {**EMPTY_WORK_PERMISSIONS, "canViewFinances": True},
+        categories=["B"],
+        data_scope=scope,
+    )
+    _pay(_enroll(school), amount=2500)
+    client = authenticated_client(reader)
+
+    response = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/managerial/")
+
+    assert response.status_code == 403
+    assert "zakresu danych całej szkoły" in str(response.data["detail"])
 
 
 def test_the_endpoint_is_closed_to_somebody_from_another_school(school):

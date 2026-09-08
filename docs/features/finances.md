@@ -104,6 +104,29 @@ dostepem do finansow. Cennik i uslugi szkoly widza pracownicy z dostepem do
 oferty. Pracownik z dostepem tylko do oferty trafia od razu do cennika, bez
 podgladu przychodow. Nikt nie widzi zakladek, ktorych nie moze otworzyc.
 
+Sam dostęp do finansów nie mówi jednak nic o **zasięgu danych**. Pracownik z
+zasięgiem oddziałów albo własnych kursantów widzi na liście płatności to, co
+mieści się w jego zasięgu, tak jak na innych listach. **Raport zarządczy jest
+wyjątkiem: wymaga zasięgu całej szkoły**, a pracownik o węższym dostaje odmowę
+z nazwanym powodem, nie okrojony raport.
+
+Powodem jest to, że raportu nie da się zawęzić w połowie. Przychód, średnia
+wartość zapisu i przychód per oferta idą z zapisów kursantów, więc oddział da
+się z nich odczytać. Wypłaty i reklamacje idą z konta rozliczeniowego u
+operatora płatności, które zna szkołę i nie zna jej oddziałów. Raport, w którym
+przychód dotyczy jednego oddziału, a wypłaty całej szkoły, mówiłby dwie rzeczy
+naraz i nic na stronie nie rozróżniałoby jednej od drugiej. To ta sama zasada,
+którą książka ewidencji i zgłoszenia do starosty przyjęły wcześniej: dokument
+obejmujący całą szkołę wymaga zasięgu całej szkoły.
+
+Reguła obowiązuje na razie **tylko raport zarządczy**. Podsumowanie wypłat na
+przeglądzie finansów oraz ekrany analityki nadal pokazują liczby całej szkoły
+każdemu z dostępem do finansów, niezależnie od zasięgu; to osobne pozycje
+kolejki (QA-57 i QA-58). Do czasu ich zamknięcia strona finansów pokazuje
+pracownikowi o węższym zasięgu płatności jego zasięgu obok podsumowania wypłat
+całej szkoły, i właśnie dlatego reguła jest zapisana tutaj, a nie tylko w
+jednej bramie.
+
 ## Trzy rozne "rozliczenia"
 
 Slowo "rozliczenie" znaczylo w panelu trzy rozne rzeczy naraz. Kazde ma teraz
