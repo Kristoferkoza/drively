@@ -45,78 +45,32 @@ import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-// Clock times and counters are scanned down a column rather than read
-// (DESIGN.md §5 point 4).
+// Times and counters are scanned down a column, so the digits must not shift.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * Lesson statuses that count as a drive of this week.
- *
- * `build_school_calendar_range` filters lessons by overlap alone, with no
- * status filter at all (apps/backend/apps/schools/services/calendar.py), so a
- * cancelled, expired or no-show lesson arrives in the payload as
- * `type: 'lesson'` exactly like a confirmed one. Counting those would put
- * drives that never happened into the two numbers at the top of the screen,
- * and could hand the marker to a lesson somebody already called off.
- *
- * It is an allow-list on purpose. A status this build has not heard of is left
- * out of the counters rather than added to them: the header is the most
- * authoritative thing on the screen, so it may state less than the truth but
- * never more, and the row itself is in the list either way.
- */
+// The backend filters the range by overlap alone, so a cancelled, expired or
+// no-show lesson arrives here too. An unknown status stays out of the counters.
 const COUNTED_LESSON_STATUSES = new Set(['proposed', 'scheduled', 'completed']);
 
-/**
- * Lesson statuses that can still be underway or ahead.
- *
- * `completed` counts towards the week's totals, because it happened, but never
- * towards "Najbliższa": a lesson the instructor already closed is over,
- * whatever its hours say.
- */
+// `completed` counts towards the week's totals, never towards "Najbliższa".
 const OPEN_LESSON_STATUSES = new Set(['proposed', 'scheduled']);
 
-/** How often the two clock-derived claims are read again. */
 const CLOCK_TICK_MS = 60_000;
 
-/**
- * The instructor's week, as an agenda.
- *
- * The backend returns the caller's own calendar (a pure instructor) or a
- * default instructor's (a manager who can view all); the instructor picker is
- * a later PR. A deep link still guards on the lessons section, since hiding the
- * nav entry is not authorization.
- *
- * The week is the object of the screen, so the header names it and states the
- * numbers an instructor actually asks a week for: how many drives, how many
- * hours, and which one is next. Every event the backend sent stays in the list,
- * cancellations included, because "why is Tuesday empty" is answered by the row
- * that says "Odwołana". Only the counters and the marker are choosy, and what
- * they leave out is written down where they decide it.
- */
+// The backend answers with the caller's own calendar, or a default instructor's
+// for a manager who may view all.
 export default function SchoolLessonsCalendarScreen() {
     const colors = useThemeColors();
     const access = useSchoolAccess('lessons:view');
-    /*
-     * Weeks away from the current one, rather than a stored Monday.
-     *
-     * It turns "this is the current week" into a comparison with zero instead
-     * of a date match, which is the invariant the marker depends on, and it
-     * keeps the answer right across midnight and the turn of the year.
-     */
+    // Weeks away from the current one, so "current week" is a comparison with
+    // zero rather than a date match that midnight or new year could break.
     const [offset, setOffset] = useState(0);
     const now = useMinuteClock();
 
     const schoolUuid = access.schoolUuid;
 
-    /*
-     * The week is the school's week, not the device's.
-     *
-     * Every time in the payload is Warsaw wall clock (L26-MOB-B01), so the day
-     * this screen calls "dziś" is read there too. `warsawParts` gives the
-     * Warsaw calendar fields, and the local `Date` built from them is what
-     * `startOfWeek` and `toISODate` (device-calendar by design) then work on,
-     * so both halves of the screen agree about which day it is.
-     */
+    // Every time in the payload is Warsaw wall clock, so the day this screen
+    // calls "dziś" is read there too, not from the device calendar.
     const { year, month, day } = warsawParts(now);
     const today = new Date(year, month - 1, day);
     const todayISO = toISODate(today);
@@ -135,9 +89,8 @@ export default function SchoolLessonsCalendarScreen() {
     });
     useAuthErrorSignOut(calendar.error);
 
-    // No useMemo: the React Compiler refuses to optimise a component whose
-    // manual memoization it cannot prove safe, and summarising one week of
-    // events is cheaper than the hook that would wrap it.
+    // No useMemo: summarising one week costs less than the hook would, and the
+    // React Compiler skips a component whose manual memoization it cannot prove.
     const week = summarise(calendar.data?.events ?? [], {
         todayISO,
         nowClock,
@@ -152,14 +105,11 @@ export default function SchoolLessonsCalendarScreen() {
         [calendar.data],
     );
 
-    // Nothing is claimed before the answer arrives. An empty header over a
-    // skeleton is honest; "0 jazd" while the request is still in flight is not,
-    // and it is the first thing the reader would believe.
+    // No counters before the answer arrives: "0 jazd" over a skeleton reads as
+    // a fact rather than as a pending request.
     const stats = calendar.data
         ? [
-              // Stated only where it is true. `week.marked` is null on every
-              // week but the current one, so paging forward drops the claim
-              // instead of repeating it about a week that is not next.
+              // `week.marked` is null on every week but the current one.
               ...(week.marked
                   ? [
                         {
@@ -185,10 +135,8 @@ export default function SchoolLessonsCalendarScreen() {
         <Screen edges={['bottom']}>
             <Stack.Screen options={{ title: 'Zajęcia' }} />
 
-            {/* The screen is full bleed, and SchoolGate's error answer carries
-                no inset of its own, so the inset is given back in exactly that
-                state. Its two EmptyState answers (no school, no permission)
-                already pad themselves, and its spinner is centred. */}
+            {/* The screen is full bleed and SchoolGate's error answer brings no
+                inset of its own, unlike its empty states. */}
             <View
                 className={cn(
                     'flex-1',
@@ -200,26 +148,23 @@ export default function SchoolLessonsCalendarScreen() {
                     deniedDescription="Nie masz uprawnień do kalendarza zajęć."
                 >
                     <ScreenHeader
-                        // No tile beside the title: the object here is a week,
-                        // and a week has no short fact to carry. That tile
-                        // takes a licence category or nothing at all.
+                        // No tile beside the title: it takes a licence category
+                        // or nothing, and a week has neither.
                         eyebrow={weekEyebrow(offset)}
                         title={formatWeekRange(weekStart)}
                         stats={stats}
                     />
 
-                    {/* 44 dp written in pixels, because NativeWind resolves
-                        `rem` against 14 on native and `h-11` lands at 38.5 dp
-                        (measured in components/ui/touchTargets.test.ts). */}
+                    {/* 44 dp in pixels: NativeWind resolves `rem` against 14 on
+                        native, so `h-11` would land at 38.5 dp. */}
                     <View className="flex-row items-center justify-between gap-3 border-b border-border px-5 py-2">
                         <WeekButton
                             label="Poprzedni tydzień"
                             icon={ChevronLeft}
                             onPress={() => setOffset((current) => current - 1)}
                         />
-                        {/* The way back, in every list state rather than only
-                            in the empty one: five taps forward is easy to do by
-                            accident and tedious to undo. */}
+                        {/* Present in every list state: five taps forward are
+                            easy to do by accident and tedious to undo. */}
                         {offset !== 0 && (
                             <Button
                                 variant="ghost"
@@ -259,10 +204,8 @@ export default function SchoolLessonsCalendarScreen() {
                                         tomorrowISO={tomorrowISO}
                                     />
                                 )}
-                                // Android leaves this off by default, and a
-                                // full week scrolls far enough that the reader
-                                // stops knowing which day the rows under the
-                                // thumb belong to.
+                                // Android leaves this off by default, and a full
+                                // week scrolls far enough to lose the day.
                                 stickySectionHeadersEnabled
                                 renderItem={({ item }) => (
                                     <AgendaRow
@@ -292,11 +235,8 @@ export default function SchoolLessonsCalendarScreen() {
                         </QueryState>
                     </View>
 
-                    {/* Outside the list, in every state. "Moja dostępność" has
-                        exactly one entry point in the whole app and it is this
-                        one, so putting it in the list's footer would hide it
-                        behind four screens of scrolling on an ordinary week,
-                        and behind nothing at all when the fetch fails. */}
+                    {/* Outside the list, in every state: this is the only entry
+                        point to "Moja dostępność" in the app. */}
                     <RelatedLinks />
                 </SchoolGate>
             </View>
@@ -304,15 +244,8 @@ export default function SchoolLessonsCalendarScreen() {
     );
 }
 
-/**
- * A `Date` that keeps up with the wall clock, to the minute.
- *
- * Both clock-derived claims on this screen, which drive is next and which row
- * carries the marker, were otherwise frozen at fetch time: a screen left open
- * across 14:00 went on calling a lesson already underway the next one. A minute
- * is the resolution the claims are printed at, so it is the resolution they are
- * refreshed at.
- */
+// Which drive is next and which row is marked would otherwise freeze at fetch
+// time, and a screen left open across 14:00 kept calling a running lesson next.
 function useMinuteClock(): Date {
     const [now, setNow] = useState(() => new Date());
 
@@ -324,7 +257,6 @@ function useMinuteClock(): Date {
     return now;
 }
 
-/** One step through the weeks, at the 44 dp floor DESIGN.md §4 asks for. */
 function WeekButton({
     label,
     icon: Icon,
@@ -341,8 +273,7 @@ function WeekButton({
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={onPress}
-            // `md`, not `lg`: the radius follows the nesting, and a control
-            // standing on a surface is not itself a surface (DESIGN.md §5).
+            // `md`, not `lg`: a control standing on a surface is not a surface.
             className="h-[44px] w-[44px] items-center justify-center rounded-md border border-border active:bg-muted"
         >
             <Icon size={20} color={colors.foreground} />
@@ -350,15 +281,8 @@ function WeekButton({
     );
 }
 
-/**
- * The day, named the way somebody standing in it would name it, and how much
- * driving it holds.
- *
- * The count is drives, not rows: a day can be three availability blocks and one
- * cancellation, and "4" beside "wtorek" would read as four jobs. A day with no
- * drive in it says nothing rather than "0 jazd", because a zero printed every
- * day teaches the eye to skip the line.
- */
+// The count is drives, not rows, because a day also holds availability blocks
+// and cancellations. A day with no drive says nothing rather than "0 jazd".
 function DayHeading({
     iso,
     events,
@@ -386,15 +310,8 @@ function DayHeading({
     );
 }
 
-/**
- * One entry of the day, as a row rather than a card.
- *
- * A week of identical cards, each with its own border, radius and padding, is
- * not a week of objects: it is a list, and the chrome repeats once per item.
- * What differs between rows is when, what, and whether anything is wrong with
- * it, so those are the three lines, each clamped to one so the times stay a
- * column. The full text is still spoken to a screen reader.
- */
+// Three lines, each clamped to one so the times stay a column. The full text
+// still reaches a screen reader through `spoken` below.
 function AgendaRow({
     event,
     marker,
@@ -405,16 +322,12 @@ function AgendaRow({
     marker: string;
     chevronColor: string;
 }) {
-    // Only a lesson has a detail screen. Free slots, availability blocks and
-    // unavailability are calendar background: making them look tappable would
-    // promise a screen that does not exist.
+    // Only a lesson has a detail screen; slots and availability are background.
     const lessonUuid =
         event.type === 'lesson' && event.uuid ? event.uuid : null;
 
-    // The whole row said once, for a reader who cannot see the columns. It
-    // opens on the phrase the previous version of this screen announced, and
-    // the marker word is in here too, because a mark that exists only as a blue
-    // bar does not exist for a screen reader.
+    // The whole row said once, marker word included: a blue bar alone does not
+    // exist for a screen reader.
     const spoken = [
         lessonUuid
             ? `Jazda ${event.startTime}, ${event.title}`
@@ -429,9 +342,8 @@ function AgendaRow({
 
     const row = (
         <View
-            // The stripe sits inside the gutter rather than pushing the text
-            // across, so the marked row keeps the same time column as its
-            // neighbours.
+            // The stripe sits inside the gutter, so a marked row keeps the same
+            // time column as its neighbours.
             className="relative min-h-[56px] flex-row items-center gap-3 border-b border-border px-5 py-3"
             accessible={lessonUuid === null}
             accessibilityLabel={lessonUuid === null ? spoken : undefined}
@@ -440,11 +352,8 @@ function AgendaRow({
                 <View
                     testID="school-agenda-marker"
                     aria-hidden
-                    // `--primary`, not `--marker`: DESIGN.md §5 point 2 gives
-                    // the marker token to the `Card` primitive, one card per
-                    // view, and this is a row. The colour still means what §5
-                    // says it means, and the word beside it says the same thing
-                    // in Polish, so the bar is never the only signal.
+                    // `--primary`, not `--marker`: the marker token belongs to
+                    // the `Card` primitive, and this is a row.
                     className="absolute bottom-0 left-0 top-0 w-1 bg-primary"
                 />
             )}
@@ -507,26 +416,19 @@ function AgendaRow({
     );
 }
 
-/**
- * The two screens this one hands off to.
- *
- * They are the list's footer when there is a list, and are rendered beside the
- * skeleton and the error when there is not, so neither door is ever missing.
- */
 function RelatedLinks() {
     return (
         <Group title="Powiązane">
-            {/* The agenda answers "what is my Thursday"; the list answers
-                "what still needs me". Different questions, so the queue keeps
-                its own screen rather than becoming a filter here. */}
+            {/* The agenda answers "what is my Thursday", the list answers "what
+                still needs me", so the queue keeps its own screen. */}
             <NavRow
                 icon={ClipboardList}
                 label="Lista jazd i rozliczenia"
                 description="Jazdy do zamknięcia i rozliczenia"
                 onPress={() => router.push('/szkola/jazdy')}
             />
-            {/* The weekly plan is set in the panel; what moves is a single
-                Tuesday, and that is entered here. */}
+            {/* The standing plan is set in the panel; a single moved Tuesday is
+                entered here. */}
             <NavRow
                 icon={CalendarClock}
                 label="Moja dostępność"
@@ -538,26 +440,9 @@ function RelatedLinks() {
     );
 }
 
-/**
- * What the header may state about the week on screen, and nothing more.
- *
- * Two rules keep it honest.
- *
- * A drive is a lesson whose status says it happened or is still going to. The
- * payload carries all six lesson statuses, so without that check the counters
- * would include lessons that were called off, and the marker could land on one
- * (see COUNTED_LESSON_STATUSES).
- *
- * "Najbliższa" is stated only for the current week, because the query only ever
- * returns the week on screen. On week +3 the earliest drive of that week is not
- * the next drive at all: the real one may be this afternoon, in a week no
- * longer displayed. Rather than weaken the word until it is true of any week,
- * the screen makes the claim where it holds and says nothing elsewhere.
- *
- * "Now" is read on the Warsaw clock, because the times in the payload are the
- * school's wall clock (L26-MOB-B01): on a phone set to another zone a local
- * `now` would either bury a lesson still ahead or promise one already over.
- */
+// "Najbliższa" only for the current week: the query returns one week, so on
+// week +3 its earliest drive is not the next drive. "Now" is the Warsaw clock,
+// because the payload times are the school's wall clock, not the device's.
 function summarise(
     events: readonly CalendarEvent[],
     {
@@ -599,20 +484,17 @@ function summarise(
             (total, event) => total + durationMinutes(event),
             0,
         ),
-        // Null on every week but the current one, and null on the current week
-        // once nothing is left in it: the screen never claims an absence it
-        // cannot see, it simply stops stating the fact.
+        // Null on any week but the current one, and on a current week with
+        // nothing left in it.
         marked: running ?? next,
         running: running !== null,
     };
 }
 
-/** A lesson that counts towards this week's totals. */
 function isDrive(event: CalendarEvent): boolean {
     return event.type === 'lesson' && COUNTED_LESSON_STATUSES.has(event.status);
 }
 
-/** A lesson that can still be underway or ahead of the clock. */
 function isOpenDrive(event: CalendarEvent): boolean {
     return event.type === 'lesson' && OPEN_LESSON_STATUSES.has(event.status);
 }
@@ -627,32 +509,16 @@ function durationMinutes(event: CalendarEvent): number {
     return Number.isFinite(span) ? Math.max(0, span) : 0;
 }
 
-/**
- * A week's driving time in hours, because "390" is a number nobody converts in
- * their head. A practical hour really is 60 minutes here, so this is not a
- * conversion between two senses of the word. One decimal, Polish separator, no
- * trailing zero.
- */
+// One decimal, Polish separator. A practical hour is 60 minutes here, so this
+// is arithmetic rather than a conversion between two senses of the word.
 function formatHours(minutes: number): string {
     return `${String(Math.round(minutes / 6) / 10).replace('.', ',')} h`;
 }
 
-/**
- * The colour of the status line, when the status has earned one.
- *
- * `destructive` has two producers on this endpoint and they do not mean the
- * same thing (apps/backend/apps/schools/services/calendar.py):
- * `_availability_tone()` ships it for time an instructor booked off, which is
- * neither an error nor a risk, while `CALENDAR_LESSON_STATUS_TONES['NO_SHOW']`
- * ships it for "Nieobecność", which is exactly the failure DESIGN.md §5
- * reserves red for. The tone alone cannot tell the two apart, so the row asks
- * what kind of event sent it.
- *
- * Everything else stays muted deliberately. `primary` is SCHEDULED, the normal
- * state of nearly every row, and `secondary` is somebody's weekly schedule:
- * colouring the rule leaves nothing to colour the exception with. The word is
- * printed either way, so no status depends on its colour to be read.
- */
+// The backend sends `destructive` both for booked-off time and for a no-show,
+// so the tone alone cannot tell them apart and the row asks for the event type.
+// Every other tone stays muted: colouring the rule leaves nothing for the
+// exception, and the status word is printed either way.
 function statusColour(event: CalendarEvent): string {
     if (event.tone === 'destructive') {
         return event.type === 'lesson'
@@ -674,13 +540,8 @@ function weekEyebrow(offset: number): string {
     return weeks === 1 ? 'Tydzień temu' : `${weeks} ${noun} temu`;
 }
 
-/**
- * The day, named the way somebody standing in it would.
- *
- * "wtorek, 01.09.2026" is correct and useless at the top of a list: the reader
- * has to work out whether that is today. Two days get their own word, the rest
- * keep the full date, which is what tells them apart.
- */
+// Today and tomorrow get their own word, so the reader does not have to work
+// out whether "wtorek, 01.09.2026" is today.
 function dayHeading(iso: string, today: string, tomorrow: string): string {
     if (iso === today) return `Dziś, ${formatDate(iso)}`;
     if (iso === tomorrow) return `Jutro, ${formatDate(iso)}`;

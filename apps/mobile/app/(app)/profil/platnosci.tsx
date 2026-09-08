@@ -47,18 +47,10 @@ import { useThemeColors } from '@/theme/useThemeColors';
 // point 4). React Native takes this as a style, never as a class.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * The learner's money: what is still being taken, and what already was.
- *
- * Two questions bring somebody here, in that order: "is anything going to
- * charge me again" and "did that payment go through". So a standing charge and
- * an unfinished checkout stay at the top as cards, each being an object with a
- * decision attached, and everything already settled becomes a ledger of rows
- * underneath. A receipt is one line: what, when, how much. Its sale documents
- * and its complaint live one tap deeper, because a button on every row
- * multiplies chrome by the length of the history and drowns the one row that
- * actually needs attention.
- */
+// Two questions bring somebody here, in this order: is anything going to charge
+// me again, and did that payment go through. So standing charges and unfinished
+// checkouts stay at the top as cards, each carrying a decision, and everything
+// settled becomes a ledger of rows with its documents one tap deeper.
 export default function PaymentsScreen() {
     // One receipt open at a time. The reader is looking at a single payment,
     // not comparing panels, and the ledger stays scannable while they do.
@@ -295,14 +287,9 @@ function chargeRank(subscription: PaymentSubscription): number {
     return 3;
 }
 
-/**
- * What is still going to be taken, in the backend's own numbers.
- *
- * One charge is named with its price and its period; several are only counted.
- * Adding them up would print a number nobody sent: a monthly plan and a yearly
- * one share no denominator, and this client names amounts rather than deriving
- * them.
- */
+// One charge is named with its price and period, several are only counted:
+// a monthly plan and a yearly one share no denominator, so a sum would print a
+// number nobody sent.
 function recurringSummary(renewing: PaymentSubscription[]): string {
     if (renewing.length === 0) return 'brak';
     if (renewing.length > 1) {
@@ -330,13 +317,8 @@ function hasDetails(payment: Payment): boolean {
     );
 }
 
-/**
- * A checkout the provider has not finished with.
- *
- * It gets a card because it is a decision rather than a record: the learner is
- * here to find out whether the money went through, only the server can say
- * (`checkoutState.ts`), and the card's one action is to go and ask it.
- */
+// A decision rather than a record: only the server can say whether the money
+// went through (`checkoutState.ts`), so the card's one action is to go and ask.
 function UnsettledPayment({
     payment,
     marker,
@@ -382,15 +364,9 @@ function UnsettledPayment({
     );
 }
 
-/**
- * One settled payment as a line of a ledger.
- *
- * Nothing is repeated on every row: the badge marks the exceptions, and the
- * settled majority carries only its name, its moment and its amount, so the
- * charge that failed is visible from across the list instead of being one grey
- * box among twelve. The sale document and the complaint open on tap, which is
- * the only way a history of any length keeps them without a wall of buttons.
- */
+// The badge marks the exceptions only, so a failed charge is visible from
+// across the list. Documents and complaints open on tap rather than adding a
+// button to every row.
 function PaymentRow({
     payment,
     expanded,
@@ -523,21 +499,10 @@ function PaymentRow({
     );
 }
 
-/**
- * What a payment carries besides its own number: the sale documents, the
- * complaints already filed, and filing another one.
- *
- * Both arrays are the full history the backend keeps, newest first. A session
- * can legally carry more than one sale document (a receipt and an invoice) and
- * more than one complaint, a second ticket being a supported path once the
- * first is no longer open (`canComplain`). Reading only the first element used
- * to erase an earlier complaint's resolution note and granted refund the
- * moment a second one was filed.
- *
- * The sale document is a link out rather than an in-app viewer: it is a PDF
- * issued by the provider, and the phone's own reader handles it better than
- * anything worth building here.
- */
+// Both arrays are the full history, newest first. A session can carry several
+// sale documents (a receipt and an invoice) and several complaints, so reading
+// only the first element erases an earlier resolution note and its refund.
+// A document is a link out: it is the provider's PDF and the phone reads it.
 function PaymentDetails({ payment }: { payment: Payment }) {
     const documents = payment.billingDocuments.filter(
         (billingDocument) => billingDocument.downloadUrl,
@@ -586,19 +551,9 @@ function PaymentDetails({ payment }: { payment: Payment }) {
     );
 }
 
-/**
- * A recurring charge, with the one thing the learner comes here for: stopping
- * it.
- *
- * Cancelling ends the subscription at the end of the period they already paid
- * for, not on the spot, so the confirmation says which date access actually
- * runs to. Getting that wrong in either direction is a support ticket: "you
- * took my money" or "you cut me off early".
- *
- * The weight of the card is the state. The plan that still charges is raised
- * and wears its price as a headline; one that has ended sinks into the muted
- * surface and only names what happened.
- */
+// Cancelling ends the subscription at the end of the paid period rather than on
+// the spot, so the confirmation names the date access actually runs to. Wrong
+// in either direction is a support ticket.
 function SubscriptionItem({
     subscription,
     marker,

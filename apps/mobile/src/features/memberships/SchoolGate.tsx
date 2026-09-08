@@ -1,9 +1,9 @@
 import { type ReactNode } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ShieldOff } from 'lucide-react-native';
 
-import { Button, EmptyState, Text } from '@/components/ui';
+import { Button, EmptyState, Spinner, Text } from '@/components/ui';
 import {
     hasCapability,
     type CapabilityName,
@@ -65,11 +65,7 @@ export function SchoolGate({
     children: ReactNode;
 }) {
     if (access.status === 'loading') {
-        return (
-            <View className="items-center py-10">
-                <ActivityIndicator />
-            </View>
-        );
+        return <Spinner label="Wczytuję dane szkoły" />;
     }
 
     if (access.status === 'error') {

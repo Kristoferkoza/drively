@@ -1,10 +1,7 @@
 import { registerSchema } from './schemas';
 
-/**
- * L26-MOB-A01: the rules a new account has to satisfy before a request is worth
- * sending. The backend validates all of this again; this is about telling
- * somebody on a phone what is wrong before they wait for a round trip.
- */
+// The backend validates all of this again. These rules exist to tell somebody
+// on a phone what is wrong before they wait for a round trip.
 
 const VALID = {
     firstName: 'Jan',
@@ -56,12 +53,17 @@ describe('registerSchema', () => {
         ).toBe('Data urodzenia nie może być z przyszłości');
     });
 
-    it('refuses somebody far too young for any category', () => {
-        const soonYear = new Date().getFullYear() - 5;
+    // No lower age bound, matching the web form: the cycling card and category
+    // AM put real learners well under the age of a car licence.
+    it('accepts a learner too young for a car licence', () => {
+        const recentYear = new Date().getFullYear() - 12;
 
         expect(
-            errorFor('birthDate', { ...VALID, birthDate: `${soonYear}-01-01` }),
-        ).toBe('Na kurs jest jeszcze za wcześnie');
+            errorFor('birthDate', {
+                ...VALID,
+                birthDate: `${recentYear}-01-01`,
+            }),
+        ).toBeNull();
     });
 
     it('puts the mismatch on the second password, where it is fixed', () => {

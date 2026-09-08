@@ -60,8 +60,8 @@ describe('SchoolFinancesScreen', () => {
 
         renderWithProviders(<SchoolFinancesScreen />);
 
-        expect(await screen.findByText('71 860,00 zł')).toBeTruthy();
-        expect(screen.getByText('417 460,00 zł')).toBeTruthy();
-        expect(screen.getByText('49 000,00 zł')).toBeTruthy();
+        expect(await screen.findByText('71 860 zł')).toBeTruthy();
+        expect(screen.getByText('417 460 zł')).toBeTruthy();
+        expect(screen.getByText('49 000 zł')).toBeTruthy();
     });
 });

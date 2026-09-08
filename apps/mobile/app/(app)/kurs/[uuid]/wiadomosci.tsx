@@ -35,18 +35,9 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * Where the unread run begins, as the uuid of its oldest message.
- *
- * The count is the server's: `_unread_filter` takes the messages created after
- * this learner's `last_read_at` that the learner did not send, so the newest
- * `unreadCount` received messages are exactly the unread ones.
- *
- * It is turned into a uuid immediately, and that is the whole point. A count has
- * to be re-applied to a list that keeps growing, so the school answering while
- * the screen is open would slide the landmark forward over messages the reader
- * had already been told were new. A uuid names one message for good.
- */
+// The server's count names the newest received messages, and it is turned into
+// a uuid at once: a count re-applied to a growing list would slide the landmark
+// forward when the school answers while the screen is open.
 function firstUnreadUuid(chat: CourseChat): string | null {
     if (chat.unreadCount <= 0) return null;
 
@@ -59,17 +50,9 @@ function firstUnreadUuid(chat: CourseChat): string | null {
     return received[from]?.uuid ?? null;
 }
 
-/**
- * The learner's thread with their school.
- *
- * The header names the school rather than repeating the navigator's title, and
- * states no number at all. "Nowe wiadomości: 3" would be false by the time the
- * reader reached the bottom of the screen, and a number at the top of a screen
- * is read as the current state, not as a souvenir of the moment it opened. The
- * count has one honest use here and it is positional: the "Nowe" line inside the
- * transcript, which says where reading stopped and stays true because it marks a
- * place rather than a quantity.
- */
+// The header states no unread number: it would be false by the time the reader
+// reached the bottom. The count's one honest use is positional, as the "Nowe"
+// line inside the transcript, which marks a place rather than a quantity.
 export default function CourseChatScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const queryClient = useQueryClient();
@@ -89,38 +72,21 @@ export default function CourseChatScreen() {
 
     useAuthErrorSignOut(error);
 
-    // The same key and fetcher the course screen already uses, so arriving from
-    // there costs no request. The chat payload names neither the course nor its
-    // licence category, and without a category the plate has nothing true to
-    // carry. It enriches the header rather than gating the thread: if it fails,
-    // the messages still render, exactly as `egzaminy.tsx` and `jazdy.tsx` treat
-    // the same query.
+    // The chat payload carries no licence category, which the header plate
+    // needs. Same key as the course screen, so arriving from there is free, and
+    // a failure leaves the thread rendered rather than gating it.
     const { data: course } = useQuery({
         queryKey: ['my-course', uuid],
         queryFn: () => fetchMyCourse(uuid),
         enabled: Boolean(uuid),
     });
 
-    /**
-     * Opening the thread: read where the unread run starts, then clear it.
-     *
-     * The two steps contradict each other, so the order is the feature.
-     * `markCourseChatRead` moves `last_read_at` to now and every payload after
-     * it reports zero, which is why the boundary is read off a payload fetched
-     * before the POST goes out (L26-MOB-C03).
-     *
-     * `queryClient.fetchQuery` rather than the query above, because the payload
-     * that query holds is not necessarily one this visit fetched. A push
-     * notification brings the learner back well inside the five-minute
-     * `gcTime`, the previous visit already wrote zero into that entry, and a
-     * boundary read off it would be missing in exactly the flow this exists
-     * for.
-     *
-     * Holding the answer in the mutation rather than in state is what keeps it
-     * still: nothing invalidates a mutation result, so the learner's own reply
-     * refetching the thread cannot move the landmark, and no effect calls a
-     * setter.
-     */
+    // Read the unread boundary, then clear it: `markCourseChatRead` moves
+    // `last_read_at` to now, so every later payload reports zero. `fetchQuery`
+    // rather than the query above, whose cached payload may be the previous
+    // visit's zero when a push notification brings the learner back inside
+    // `gcTime`. The answer lives in the mutation because nothing invalidates a
+    // mutation result, so a reply refetching the thread cannot move the mark.
     const opening = useMutation({
         mutationFn: async () => {
             const opened = await queryClient.fetchQuery({
@@ -129,12 +95,8 @@ export default function CourseChatScreen() {
                 staleTime: 0,
             });
 
-            // Clearing the badge is best-effort and not awaited: the landmark
-            // is already decided, so the reader sees it without waiting for a
-            // second round trip. The badge is drawn from the course list and
-            // the course card, so both are stale the moment the server accepts
-            // this, and a counter that survives reading the message is worse
-            // than no counter at all.
+            // Not awaited: the landmark is already decided, so the reader does
+            // not wait a second round trip for the badge to clear.
             void markCourseChatRead(uuid).then(() => {
                 void queryClient.invalidateQueries({
                     queryKey: ['my-courses'],
@@ -200,12 +162,9 @@ export default function CourseChatScreen() {
                             loadingLabel="Wczytuję wiadomości"
                             isLoading={isLoading}
                             isError={Boolean(error)}
-                            // Re-opens the thread, not just the query. Opening
-                            // is what decides the unread landmark and what
-                            // clears the badge, and it runs once on mount: a
-                            // retry that only refetched left the reader with a
-                            // thread they had just read and a counter still
-                            // saying it was unread.
+                            // Re-opens the thread, not just the query: opening
+                            // runs once on mount and is what decides the
+                            // landmark and clears the badge.
                             onRetry={() => {
                                 openThread();
                                 void refetch();
@@ -241,15 +200,9 @@ export default function CourseChatScreen() {
     );
 }
 
-/**
- * The thread itself.
- *
- * The list is inverted so it opens on the newest message; `buildTranscript`
- * already reversed the rows for that, which also makes the list footer the top
- * of the screen. That is where the note about the truncated history belongs:
- * somebody who scrolled back to the beginning is exactly the person deciding
- * whether an older message is missing or was never sent.
- */
+// The list is inverted to open on the newest message, and `buildTranscript`
+// already reversed the rows, which makes the footer the top of the screen and
+// the right place for the truncation note.
 function Transcript({
     rows,
     truncation,
@@ -316,12 +269,8 @@ function DaySeparator({ label }: { label: string }) {
     );
 }
 
-/**
- * The one landmark on this screen: where reading stopped last time.
- *
- * Drawn in the accent colour and also saying "Nowe", because colour is never
- * the only signal (DESIGN.md §5).
- */
+// Says "Nowe" as well as carrying the accent colour, because colour is never
+// the only signal.
 function UnreadMarker() {
     return (
         <View className="flex-row items-center gap-3 pb-1 pt-4">
@@ -331,21 +280,11 @@ function UnreadMarker() {
     );
 }
 
-/**
- * One turn: who spoke, at what time, and what they said.
- *
- * The landmark is drawn inside the cell of the first unread message rather than
- * spliced into the row array. An inverted FlatList flips every cell back the
- * right way up, so a child above the turn is drawn above it and no index has to
- * be reasoned about backwards.
- *
- * "Zgłoś" is rendered under every received message rather than behind a tap on
- * the message, and that is not a style choice. It is the store-compliance
- * mechanism QA-STORE-005/D1 exists for (Apple 1.2), the school side renders it
- * the same way, and an affordance whose only announcement is an accessibility
- * hint is invisible to the sighted majority. `isOwn` is the backend's own
- * (`sender_id == user.pk`); nothing here re-derives who sent what.
- */
+// The landmark is drawn inside the first unread cell rather than spliced into
+// the row array: an inverted FlatList flips each cell back the right way up, so
+// no index has to be reasoned about backwards. "Zgłoś" is visible under every
+// received message because store policy requires reporting to be reachable
+// without a hidden gesture. `isOwn` is the backend's, never re-derived here.
 function MessageTurn({
     message,
     time,
@@ -392,13 +331,8 @@ function MessageTurn({
     );
 }
 
-/**
- * The message box, pinned under the transcript.
- *
- * Its divider runs the full width (`-mx-5` against the screen's own padding),
- * so the composer reads as a separate surface instead of as the last turn of the
- * conversation.
- */
+// The divider runs full width against the screen's own padding, so the composer
+// reads as a separate surface rather than as the last turn.
 function Composer({
     value,
     onChange,

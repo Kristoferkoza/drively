@@ -39,21 +39,9 @@ import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-/**
- * "Formalności", what the course still needs from the learner.
- *
- * The panel shows the same material as a checklist an employee ticks; here it
- * is ordered by whose move it is. What the learner has to do comes first, the
- * rest is history they can scroll to.
- *
- * That order used to exist only in the source. Every document was a card of the
- * same weight carrying its own pair of upload buttons, so seven documents meant
- * seven identical rectangles and fourteen buttons, and a certificate nobody has
- * sent yet ranked no higher than one accepted in March. Now the header answers
- * the question the screen is opened with, and the documents are rows: the ones
- * waiting on the learner come first with one action each, the rest are a line
- * apiece.
- */
+// The panel shows this material as a checklist an employee ticks. Here it is
+// ordered by whose move it is: what the learner still owes comes first with one
+// action each, the rest is history they can scroll to.
 export default function CourseFormalitiesScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const {
@@ -200,14 +188,8 @@ export default function CourseFormalitiesScreen() {
     );
 }
 
-/**
- * The one question this screen is opened with, put where a screen names its
- * object.
- *
- * The count is `outstandingDocuments`, never "documents that are not accepted
- * yet": a document sitting in review is not the learner's move, and calling it
- * missing is the mistake `readinessBadgeLabel` exists to correct.
- */
+// The count is `outstandingDocuments`, never "not accepted yet": a document in
+// review is not the learner's move, so calling it missing would be wrong.
 function headline(outstandingCount: number): string {
     if (outstandingCount === 0) return 'Nic na Ciebie nie czeka';
 
@@ -220,15 +202,9 @@ function headline(outstandingCount: number): string {
     return `${outstandingCount} ${noun} do wysłania`;
 }
 
-/**
- * The facts that belong beside the answer.
- *
- * "Dostarczone" counts required documents only, the way the staff-facing card
- * already counts them: an optional attachment nobody asked for must not make a
- * complete file look incomplete. The PKK number used to be the last line of the
- * first card, and it is the one string on this screen a learner gets asked to
- * read out at the exam centre, so it goes where the numbers are.
- */
+// "Dostarczone" counts required documents only, as the staff card does, so an
+// optional attachment cannot make a complete file look incomplete. The PKK
+// number sits with the numbers: it is the string read out at the exam centre.
 function headerStats(
     readiness: CourseReadiness,
     outstandingCount: number,
@@ -267,29 +243,16 @@ const STATUS_TEXT: Record<
     pending: 'text-muted-foreground',
 };
 
-/**
- * The number the school filed, prefixed so it cannot be read as a date.
- *
- * A Polish document number looks like "123/2026", which is exactly what a date
- * looks like in the same right-aligned tabular slot. Both document rows spell
- * the prefix, so neither leaves the reader guessing which of the two arrived.
- */
+// A Polish document number reads as "123/2026", which is also what a date looks
+// like in the same tabular slot, so the prefix stays.
 const documentNumberLabel = (document: CourseDocument): string =>
     document.documentNumber ? `nr ${document.documentNumber}` : '';
 
-/**
- * One document the learner still owes, with the single action that settles it.
- *
- * The row itself is the action: tapping it asks camera or gallery in a native
- * sheet, so the choice costs no space until it is being made. A pair of buttons
- * per document meant the chrome grew with the list, and the list is what the
- * learner came to read.
- *
- * The camera comes first because that is the whole point of doing this on a
- * phone: the certificate is on the table, not in a folder. The size check runs
- * before the request, since a rejected upload still spends one of the learner's
- * throttled attempts.
- */
+// The row is the action: tapping it asks camera or gallery in a native sheet,
+// so the choice costs no space until it is made, and the camera comes first
+// because the certificate is on the table rather than in a folder. The size
+// check runs before the request, since a rejected upload still spends one of
+// the learner's throttled attempts.
 function DocumentTaskRow({
     document,
     courseUuid,
@@ -443,22 +406,10 @@ function DocumentTaskRow({
     );
 }
 
-/**
- * A document that is not the learner's move, as one line.
- *
- * The value is the most specific thing the school recorded: the number it
- * filed, else the day somebody looked at it, else nothing but the state. The
- * state word rides along as the hint, so "zaakceptowany" and "do weryfikacji"
- * are told apart by reading them and not by their colour.
- *
- * The school's note gets a second line under the row. This group is not only
- * finished business: `outstandingDocuments` keeps every optional document out
- * of "Twoja kolej" whatever its state, so an optional attachment the school
- * rejected lands here, and without that line the learner would read
- * "odrzucony" and nowhere the reason for it. There is no document detail
- * screen to tap through to, and this screen is the only place a learner ever
- * sees `note` at all.
- */
+// The value is the most specific thing the school recorded: its filed number,
+// else the day it was looked at, else the state alone. The note gets its own
+// line because an optional document the school rejected lands in this group,
+// and this screen is the only place a learner ever sees `note`.
 function SettledDocumentRow({
     document,
     last = false,
@@ -496,12 +447,8 @@ function SettledDocumentRow({
     );
 }
 
-/**
- * One line of the readiness checklist.
- *
- * The tick keeps the shape the old list had, and the state is spelled out
- * beside it: a checklist read in greyscale still has to say which line is done.
- */
+// The state is spelled out beside the tick: a checklist read in greyscale still
+// has to say which line is done.
 function ChecklistRow({
     item,
     last = false,

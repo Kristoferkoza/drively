@@ -65,25 +65,11 @@ const AMENDMENT_TONE: Record<
     rejected: 'destructive',
 };
 
-/**
- * The lesson card, filled in and signed where the lesson happened.
- *
- * This is the scenario the module exists for: the instructor closes the lesson
- * at the kerb, signs, hands the phone to the learner, who signs the same card.
- * The regulation asks for both signatures after every lesson (§ 8 ust. 1) and
- * accepts an identifier and password issued by this system as the signature
- * (§ 6 ust. 7), so there is nothing to draw here, only somebody logged in
- * confirming.
- *
- * So the screen answers one question and answers it first: what has to happen
- * now for this card to be finished. That answer is the only card on the screen
- * and it holds the only button. Everything under it is the record, and a record
- * is rows. This used to be five containers of equal weight, which put the
- * signing button below an eight-row table and off the first screenful of a
- * 390 dp phone, in the one moment two people are standing beside a car.
- *
- * Scope is the backend's: a member who only teaches reaches their own lessons.
- */
+// The instructor closes the lesson at the kerb, signs, then hands the phone to
+// the learner. The regulation accepts an identifier and password issued by this
+// system as the signature, so nothing is drawn here. The screen answers what
+// has to happen now, in one card holding the only button, because the two
+// people are standing beside a car. Scope is enforced by the backend.
 export default function LessonDocumentationScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const access = useSchoolAccess('action:view_lesson_documentation');
@@ -266,23 +252,10 @@ export default function LessonDocumentationScreen() {
     );
 }
 
-/**
- * What has to happen now, as the only card and the only button on the screen.
- *
- * One button at a time, in the order the regulation sets: the instructor signs
- * their own record, then the learner signs the same card on the same phone,
- * then it is locked. Showing all three at once would invite signing on behalf
- * of somebody who is standing right there, the exact thing a two-party
- * signature exists to prevent.
- *
- * The learner's confirmation is deliberately blunt about whose signature it is.
- * The phone belongs to the instructor, so the sentence has to make clear that
- * the person holding it right now is the learner.
- *
- * A failed signature is reported inside this card, directly above the button
- * that failed. It used to sit loose in the gap between two containers, which is
- * the one place on a screen nobody reads.
- */
+// One button at a time, in the order the regulation sets: instructor, learner,
+// lock. Showing all three would invite signing for somebody standing right
+// there, which is what a two-party signature prevents. The learner's wording is
+// blunt about whose signature it is, because the phone is the instructor's.
 function NextStepCard({
     documentation,
     step,
@@ -392,13 +365,8 @@ function NextStepCard({
     );
 }
 
-/**
- * When each party signed, and whether the card is closed.
- *
- * Rows rather than the three loose sentences this was, because a missing
- * signature has to be visible as a blank in a column of three. A line that is
- * simply absent says nothing at all to somebody scanning for what is left.
- */
+// Rows, not sentences: a missing signature has to read as a blank in a column
+// of three, and an absent line says nothing to somebody scanning.
 function SignatureGroup({ entry }: { entry: LessonOfficialEntry }) {
     return (
         <Group title="Podpisy">
@@ -437,19 +405,10 @@ function SignatureGroup({ entry }: { entry: LessonOfficialEntry }) {
     );
 }
 
-/**
- * The official entry as it will be printed (załącznik nr 5).
- *
- * Everything here is a snapshot the backend took when the lesson closed, and
- * none of it is editable on the phone: that is the point of a snapshot. A
- * vehicle sold next month must not silently rewrite what a card from July says
- * was driven, which is also why the learner and the category stay here instead
- * of being replaced by the header, whose values are the lesson's live ones.
- *
- * A field the entry does not carry says so, and says so in red only while it is
- * the reason the card cannot be signed. `getMissingFields` is that same list,
- * so the screen never invents its own idea of what a signature requires.
- */
+// The entry as it will be printed (załącznik nr 5). Every value is a snapshot
+// taken when the lesson closed, so a vehicle sold next month cannot rewrite
+// what a card from July says was driven. Missing fields turn red only while
+// they block the signature, and the list comes from `getMissingFields`.
 function EntryGroup({
     entry,
     step,
@@ -477,13 +436,8 @@ function EntryGroup({
     );
 }
 
-/**
- * Corrections filed against this locked entry, the open ones first.
- *
- * A pending request is the only kind anybody can still do something about
- * (namely wait, and not file a duplicate), so it sorts above the settled ones
- * rather than arriving in whatever order the list came back in.
- */
+// Pending requests sort first: they are the only ones anybody can still act on,
+// by waiting rather than filing a duplicate.
 function CorrectionsGroup({
     amendments,
 }: {
@@ -559,24 +513,10 @@ function CorrectionsGroup({
     );
 }
 
-/**
- * Asking the school to change one field of a locked entry.
- *
- * Nothing here writes the record. A locked entry is append-only, so this files
- * a request that somebody at the school approves or rejects, which is why the
- * form asks for a reason rather than just a value: the reason is the half a
- * reviewer actually decides on.
- *
- * Which field is one question with one answer, so it is a list of rows with a
- * check on the chosen one. It was a row of pills, which reads as several
- * independent switches, and the backend's own labels ("Numer rejestracyjny
- * pojazdu", among ten of them) never fitted a pill anyway. A field whose
- * correction is already pending now says so in words instead of being dimmed
- * for a reason the reader had to guess.
- *
- * The list of correctable fields comes from the same map the write validates
- * against, so the form cannot offer a field the POST would refuse.
- */
+// Nothing here writes the record: a locked entry is append-only, so this files
+// a request somebody at the school decides on, which is why the reason matters
+// as much as the value. The correctable fields come from the same map the write
+// validates against, so the form cannot offer a field the POST would refuse.
 function CorrectionRequest({
     schoolUuid,
     lessonUuid,
@@ -725,22 +665,10 @@ function CorrectionRequest({
     );
 }
 
-/**
- * Who touched this card, and when.
- *
- * Read-only by construction: an audit log a client could write would not be
- * one. It exists because the entry is destroyed after its retention period
- * while the trail survives, so this is what remains as dated proof that a
- * signature or a correction happened at all.
- *
- * The timestamps run in their own right-hand column with tabular figures. That
- * column is the whole difference between a log and a paragraph, and this screen
- * is the one place in the app that renders a legal record.
- *
- * The list is capped at thirty and says so when there is more. A trail that
- * silently shows the last thirty of two hundred is worse than one that admits
- * it, because it reads as the whole history.
- */
+// The entry is destroyed after its retention period while this trail survives,
+// so it is the dated proof a signature happened at all. Timestamps keep their
+// own tabular column, and the list says so when it is capped at thirty: a
+// silent cap reads as the whole history.
 function AuditGroup({
     entries,
     totalCount,
@@ -798,13 +726,8 @@ function AuditGroup({
     );
 }
 
-/**
- * The lesson this card belongs to, as one line: the date, then the hours.
- *
- * The backend sends HH:MM:SS, and no lesson is scheduled to the second, so the
- * seconds go through the house helper rather than onto the first line of the
- * screen.
- */
+// The backend sends HH:MM:SS and no lesson is scheduled to the second, so the
+// seconds are dropped by the shared helper.
 function lessonWhen(lesson: LessonDocumentation['lesson']): string {
     const hours = `${formatLessonTime(lesson.startTime)}-${formatLessonTime(
         lesson.endTime,
@@ -812,14 +735,8 @@ function lessonWhen(lesson: LessonDocumentation['lesson']): string {
     return `${formatDate(lesson.date)}, ${hours}`;
 }
 
-/**
- * The two facts the header carries beside the plate.
- *
- * "Podpisy 1 / 2" is the number this screen exists for: it says how far the
- * card is from being finished before anything else is read. There is nothing to
- * count until the backend has created the entry, so an unfinished lesson gets
- * no counters rather than a row of zeroes.
- */
+// Nothing to count until the backend has created the entry, so an unfinished
+// lesson gets no counters rather than a row of zeroes.
 function headerStats(entry: LessonOfficialEntry | null) {
     if (!entry) return [];
 

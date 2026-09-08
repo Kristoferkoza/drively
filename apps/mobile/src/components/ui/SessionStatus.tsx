@@ -3,17 +3,15 @@ import { ActivityIndicator, View } from 'react-native';
 import { Button } from './Button';
 import { Text } from './Text';
 
-/**
- * What the app shows before it knows who is looking at it (L26-MOB-B03).
- *
- * Both auth layouts used to `return null` here. On the happy path that is a
- * flash of white nobody notices; when the keystore refuses to answer it is the
- * whole app, permanently, with no text and no button. A spinner costs nothing
- * and turns the same moment into something that visibly ends.
- */
+// Shown before the app knows who is looking at it. Rendering nothing here is a
+// flash of white on the happy path, and the whole app permanently when the
+// keystore refuses to answer.
 export function SessionLoading() {
     return (
-        <View className="flex-1 items-center justify-center gap-3 bg-background p-6">
+        <View
+            accessibilityRole="progressbar"
+            className="flex-1 items-center justify-center gap-3 bg-background p-6"
+        >
             <ActivityIndicator />
             <Text className="text-dense text-muted-foreground">
                 Sprawdzamy, czy jesteś zalogowany…
@@ -22,14 +20,8 @@ export function SessionLoading() {
     );
 }
 
-/**
- * The keystore refused, so the app continues as a guest and says so.
- *
- * Not a blocking screen: signing in again is a real way out, and the write may
- * well succeed even when the read did not. The notice exists so the person does
- * not have to guess why they were signed out, and the button is for the case
- * where the failure was transient.
- */
+// Not blocking: the write may succeed where the read did not, so signing in
+// again is a real way out and the person is told why they were signed out.
 export function SessionStorageNotice({ onRetry }: { onRetry: () => void }) {
     return (
         <View className="gap-2 border-b border-border bg-muted p-4">

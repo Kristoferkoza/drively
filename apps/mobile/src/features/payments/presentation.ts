@@ -3,40 +3,26 @@ import { formatPlnAmount } from '@/lib/money';
 
 import { type Payment, type PaymentSubscription } from './api';
 
-/**
- * Minor units to a Polish amount: 30000 -> "300,00 zł".
- *
- * This function's long-standing assumption was "money is grosze all the way
- * through the payment module", but QA-MOBILE-024 disproved that for
- * `course_enrollment` (`formatPaymentAmount` below routes around it for that
- * source) and turned up early evidence it may be wrong for every other
- * source too - the demo payment catalog's prices
- * (`apps/backend/apps/payments/catalog.py`) read as whole zloty, and web
- * renders this same field without dividing. That wider question was not
- * settled and is out of this fix's scope (see the PR description); until it
- * is, every source other than `course_enrollment` keeps going through this
- * function unchanged. Fields outside the payment module entirely (a course
- * offer's price, for example) were already confirmed whole zloty and use
- * `formatPlnAmount` directly, never this function.
- */
+// Minor units to a Polish amount: 30000 -> "300,00 zł". The grosze stay even
+// when they are zero, because this is what a person was charged.
+//
+// The assumption that money is grosze all the way through the payment module
+// does not hold for `course_enrollment`, which `formatPaymentAmount` below
+// routes around, and the demo catalog's prices read as whole zloty too. That
+// wider question is unsettled, so every other source still comes through here.
+// A field outside the payment module, such as an offer price, is whole zloty
+// and calls `formatPlnAmount` directly.
 export function formatAmount(minorUnits: number, currency: string): string {
-    return formatPlnAmount(minorUnits / 100, currency);
+    return formatPlnAmount(minorUnits / 100, currency, { grosze: 'always' });
 }
 
-/**
- * A payment's amount, in its real scale.
- *
- * A `course_enrollment` payment carries `CheckoutSession.amount` copied
- * straight from `SchoolCourseOffer.base_price`
- * (`apps/backend/apps/schools/serializers/enrollments/create.py`): whole
- * zloty, not the minor units `formatAmount` assumes (QA-MOBILE-024). Every
- * other source keeps going through `formatAmount` unchanged, not because
- * that has been confirmed correct, but because re-deriving the unit for the
- * rest of the payment module is out of this fix's scope.
- */
+// A `course_enrollment` payment carries `CheckoutSession.amount` copied straight
+// from `SchoolCourseOffer.base_price`, so it is whole zloty rather than the
+// minor units `formatAmount` assumes. It is still a payment, so it keeps its
+// grosze on screen.
 export function formatPaymentAmount(payment: Payment, amount: number): string {
     if (payment.sourceType === 'course_enrollment') {
-        return formatPlnAmount(amount, payment.currency);
+        return formatPlnAmount(amount, payment.currency, { grosze: 'always' });
     }
     return formatAmount(amount, payment.currency);
 }

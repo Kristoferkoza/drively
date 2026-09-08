@@ -40,19 +40,10 @@ type Document = Student['documents'][number];
 type HoursPart = { done: number; required: number } | null | undefined;
 type Tone = 'success' | 'warning' | 'destructive' | 'pending' | 'secondary';
 
-/**
- * One learner, opened from the roster.
- *
- * The backend scopes the lookup through the caller's membership, so an
- * enrollment of another school resolves to 404 rather than to somebody else's
- * phone number.
- *
- * The reading order is the one staff uses on the shop floor: what is wrong with
- * this learner, how to reach them, who teaches them, how far along they are,
- * what is still missing on paper, and what it costs. This used to be six cards
- * of equal weight, which gave a line about booked hours the same frame as the
- * risk somebody opened the card for.
- */
+// The backend scopes the lookup through the caller's membership, so another
+// school's enrollment resolves to 404 rather than to somebody's phone number.
+// The reading order is the one staff uses: what is wrong, how to reach them,
+// who teaches them, how far along they are, what is missing, what it costs.
 export default function SchoolStudentDetailScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const access = useSchoolAccess('students:view');
@@ -118,14 +109,8 @@ export default function SchoolStudentDetailScreen() {
     );
 }
 
-/**
- * Who this is, and the three facts that decide whether the course is on track.
- *
- * The plate carries the licence category, the one short fact this object
- * actually has. Every stat is a number the backend sent: nothing here is added
- * up from rows that include cancellations or failures, because a header reads
- * as authoritative precisely because it sits at the top.
- */
+// Every stat is a number the backend sent, never one added up here from rows
+// that include cancellations or failures.
 function StudentHeader({ student }: { student: Student }) {
     // The learner statuses, not the course ones: a suspended learner is
     // "Wstrzymany" while a suspended course is "Zawieszony", and staff read
@@ -152,13 +137,8 @@ function StudentHeader({ student }: { student: Student }) {
     );
 }
 
-/**
- * What is wrong with this learner.
- *
- * The one card and the one marker on this screen, and only when there is
- * something to mark (DESIGN.md section 5, one marker per view): a learner with
- * nothing outstanding is the ordinary case and gets a plain line instead.
- */
+// The only card and the only marker on this screen, and only when there is
+// something to mark. A learner with nothing outstanding gets a plain line.
 function RiskCard({ risks }: { risks: Risk[] }) {
     if (risks.length === 0) {
         return (
@@ -184,17 +164,8 @@ function RiskCard({ risks }: { risks: Risk[] }) {
     );
 }
 
-/**
- * One risk: what it is, and how loudly it reads.
- *
- * Every risk carries its severity, and that is not a chip repeated for
- * decoration. `build_school_student_risks` appends by category (instructor,
- * document, payment, lesson, exam) and not by severity, and inside the lesson
- * block the LOW "Wiele odwołanych jazd" is appended before the MEDIUM
- * "Nieobecność na jeździe", so position says nothing about weight. Without the
- * badge two adjacent risks of different severity render in identical type and
- * the order actively misleads.
- */
+// The backend appends risks by category, not by severity, so position says
+// nothing about weight and the badge is the only thing that ranks them.
 function RiskItem({ risk, first }: { risk: Risk; first: boolean }) {
     const severity = riskSeverity(risk.severity);
 
@@ -215,13 +186,8 @@ function RiskItem({ risk, first }: { risk: Risk; first: boolean }) {
     );
 }
 
-/**
- * How to reach the learner, as a band a thumb can aim at.
- *
- * The number is the label rather than the description, so it is what a screen
- * reader announces and what the eye lands on (the same grammar as
- * szkola/jazda/[uuid].tsx, where an instructor reaches the same person).
- */
+// The number is the label rather than the description, so it is what a screen
+// reader announces first, as in `szkola/jazda/[uuid].tsx`.
 function ContactGroup({ student }: { student: Student }) {
     const hasContact = !!student.phoneNumber || !!student.email;
 
@@ -297,17 +263,10 @@ function CourseGroup({ student }: { student: Student }) {
     );
 }
 
-/**
- * The hours, in one column.
- *
- * Every figure goes through `formatUnits`, so the whole column reads in Polish.
- * A lesson unit is half an hour, so `theory_done` and `practice_done` arrive as
- * decimals, and interpolating one raw would print "12.5 z 30 h" two rows above
- * "17,5 h" from the balance: two decimal separators in the same column.
- *
- * The practice pair is deliberately not repeated here. It is the header's
- * headline number, and what stays below is what the header does not say.
- */
+// A lesson unit is half an hour, so these arrive as decimals and every figure
+// goes through `formatUnits`: interpolating one raw would put two decimal
+// separators in the same column. The practice pair is the header's headline
+// number and is not repeated here.
 function HoursGroup({ student }: { student: Student }) {
     const balance = student.practiceBalance;
     const rows: { label: string; value: string }[] = [];
@@ -360,20 +319,10 @@ function HoursGroup({ student }: { student: Student }) {
     );
 }
 
-/**
- * The paperwork, ordered by what needs doing rather than by document type.
- *
- * The count is required documents only, so a complete file does not look
- * incomplete because an optional attachment is absent. A row is red exactly
- * when it belongs to that count: required, and neither accepted (`success`)
- * nor waiting for somebody's decision (`pending`). Both readings come from the
- * same set on purpose, because a required document "Do poprawy" used to be
- * counted in the header while its own row stayed black, so the screen said
- * something was outstanding without saying which.
- *
- * Who checked a document and when is not here. It is an audit question, and it
- * is answered where the acceptance happens, in the panel.
- */
+// The count covers required documents only, so an absent optional attachment
+// does not read as an incomplete file. A row turns red exactly when it belongs
+// to that count, from the same set, so the header cannot report something
+// outstanding that no row shows. Who checked what is an audit question.
 function FormalitiesGroup({ documents }: { documents: Document[] }) {
     if (documents.length === 0) {
         return (
@@ -432,14 +381,8 @@ function FormalitiesGroup({ documents }: { documents: Document[] }) {
     );
 }
 
-/**
- * What the course costs, and whether it has been settled.
- *
- * A reader without the finance capability gets the status and the dates with
- * the amounts withheld (ABAC-03), and the group says they are withheld rather
- * than printing a blank, which reads as a broken screen, or a zero, which would
- * be a lie about the school's books.
- */
+// Without the finance capability the amounts are withheld, and the group says
+// so: a blank reads as a broken screen and a zero would misstate the books.
 function PaymentGroup({ payment }: { payment: Student['payment'] }) {
     if (!payment) {
         return (
@@ -465,13 +408,17 @@ function PaymentGroup({ payment }: { payment: Student['payment'] }) {
         // `formatAmount` (QA-MOBILE-024).
         rows.push({
             label: 'Kwota',
-            value: formatPlnAmount(payment.amount ?? 0, 'PLN'),
+            value: formatPlnAmount(payment.amount ?? 0, 'PLN', {
+                grosze: 'always',
+            }),
         });
 
         if (payment.refundedAmount) {
             rows.push({
                 label: 'Zwrócone',
-                value: formatPlnAmount(payment.refundedAmount, 'PLN'),
+                value: formatPlnAmount(payment.refundedAmount, 'PLN', {
+                    grosze: 'always',
+                }),
             });
         }
     }
@@ -512,14 +459,8 @@ function PaymentGroup({ payment }: { payment: Student['payment'] }) {
     );
 }
 
-/**
- * A row whose value is a status rather than a number.
- *
- * `Row` takes a string, and a status is not one: the label, the tone and the
- * glyph travel together and have to match the panel (L26-DS-07), so this is the
- * one shape on this screen a `Badge` sits in. It always separates, because in
- * both groups something follows it.
- */
+// `Row` takes a string, and a status is not one: its label, tone and glyph
+// travel together and have to match the panel, so a `Badge` sits here instead.
 function StatusRow({
     label,
     tone,
@@ -543,15 +484,8 @@ const URGENT = { tone: 'destructive', label: 'Pilne' } as const;
 const IMPORTANT = { tone: 'warning', label: 'Ważne' } as const;
 const MINOR = { tone: 'pending', label: 'Drobne' } as const;
 
-/**
- * How loudly one risk reads.
- *
- * The backend scores and words the risks; the client only names the score it
- * was given, because re-scoring here would be a second opinion that drifts the
- * first time a school's rules change. Colour never carries it alone (DESIGN.md
- * section 5): the badge says the severity in words, and each tone brings its
- * own glyph.
- */
+// The backend scores the risks and the client only names the score: re-scoring
+// here would be a second opinion that drifts when a school's rules change.
 function riskSeverity(severity: string) {
     const normalized = severity.toUpperCase();
     if (normalized === 'HIGH' || normalized === 'CRITICAL') return URGENT;
@@ -561,14 +495,8 @@ function riskSeverity(severity: string) {
     return MINOR;
 }
 
-/**
- * A progress part as "12,5 z 30 h", or null when this course does not
- * require it.
- *
- * A part with `required: 0` is not zero progress, it is a part this course does
- * not have. Rendering it would tell staff the learner is behind on something
- * nobody asked them to do.
- */
+// `required: 0` is not zero progress, it is a part this course does not have,
+// so rendering it would report the learner behind on nothing.
 function formatHoursPart(part: HoursPart): string | null {
     if (!part || part.required <= 0) return null;
     return `${formatUnits(part.done)} z ${formatUnits(part.required)} h`;

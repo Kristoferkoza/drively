@@ -40,12 +40,8 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useMotion } from '@/theme/motion';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
-/**
- * A row leaves the open segment the moment it is closed, mid-list rather
- * than at the end. Reduced motion holds it at its resting value instead of
- * scaling the transition down (DESIGN.md), same rule the scroll-driven
- * header already applies.
- */
+// A row leaves the open segment mid-list, not at the end. Reduced motion holds
+// it at its resting value rather than scaling the transition down.
 const LIST_TRANSITION_MS = 200;
 
 type LeadView = 'open' | 'closed';
@@ -57,11 +53,8 @@ const VIEWS: readonly { value: LeadView; label: string }[] = [
 
 const DAY_MS = 86_400_000;
 
-/**
- * Two days is the line the desk draws itself: somebody who wrote on Monday and
- * heard nothing by Thursday has already signed up wherever they were called
- * back from.
- */
+// Somebody who wrote on Monday and heard nothing by Thursday has signed up
+// wherever they were called back from.
 const STALE_AFTER_DAYS = 2;
 
 /**
@@ -76,23 +69,10 @@ const TONE: Record<StudentLeadStatus, keyof ThemeColors> = {
 
 type LeadSection = { key: string; title: string; data: StudentLead[] };
 
-/**
- * Inquiries waiting for an answer (L26-MOB-C02 slice 2/3).
- *
- * Every other operations queue is about somebody the school already has. This
- * one is about somebody it does not: an unanswered inquiry is a person asking
- * three other schools the same question, and the cost of leaving it until
- * tomorrow is a customer rather than a complaint.
- *
- * Which is why the phone gets the thing a desk does not need: every channel the
- * person left is one tap away, and the status moves in one tap beside them.
- *
- * The screen answers one question, "who has been waiting longest", so the order
- * is the answer: unanswered first, oldest at the top, with the days counting
- * down beside the names. The hero carries the size of the queue and the worst
- * wait in it. The version before this one opened on a stack of identical cards,
- * every one of them carrying the same four buttons, with no number anywhere.
- */
+// The screen answers "who has been waiting longest", so the order is the
+// answer: unanswered first, oldest at the top. Every channel the person left is
+// one tap away, because an unanswered inquiry is a person asking three other
+// schools the same question.
 export default function SchoolStudentLeadsScreen() {
     const access = useSchoolAccess('students:manage');
     const schoolUuid = access.schoolUuid;
@@ -139,12 +119,9 @@ export default function SchoolStudentLeadsScreen() {
     const open = all.filter((lead) => lead.status !== 'CLOSED');
 
     const sections = buildSections(all, view);
-    // `placeholderData` hands the previous segment's answer to the new key, so
-    // the query reports success while this segment's fetch is still out and the
-    // payload on screen belongs to the other one. For the reader that is the
-    // same wait as the first load, and "nothing was ever closed" said for the
-    // length of a round trip is a false statement rather than a stale one. An
-    // error is not a wait, so it wins over the skeleton.
+    // `placeholderData` reports success while this segment's fetch is still
+    // out, holding the other segment's payload, so treat that as a wait. An
+    // error is not a wait and wins over the skeleton.
     const waiting =
         !leads.error &&
         sections.length === 0 &&
@@ -265,17 +242,10 @@ export default function SchoolStudentLeadsScreen() {
     );
 }
 
-/**
- * Fold the answer to a status change into the segment being read.
- *
- * The PATCH carries no `zamkniete` flag, so the list it answers with never
- * holds a closed inquiry. Written straight into the closed segment's key, that
- * answer deletes every other closed row from the cache and the screen then
- * states that nothing was ever closed. The answer is authoritative about the
- * open rows and about both counters, so those are taken from it; the closed
- * rows it does not mention are the ones already on screen, and they stay there
- * until the next fetch replaces them.
- */
+// The PATCH carries no `zamkniete` flag, so its answer never holds a closed
+// inquiry. Written straight into the closed segment's key it would wipe every
+// closed row, so the open rows and counters come from the answer and the closed
+// rows stay until the next fetch.
 function mergeStatusChange(
     cached: StudentLeadList | undefined,
     answer: StudentLeadList,
@@ -291,16 +261,9 @@ function mergeStatusChange(
     return { ...answer, leads: [...answer.leads, ...stillClosed] };
 }
 
-/**
- * The three numbers beside the headline, and none at all until the school's own
- * answer arrives: a zero drawn over the skeleton reads as an empty queue rather
- * than as one nobody has counted yet.
- *
- * The longest wait is measured over the unanswered inquiries alone, which is the
- * rule a row marks "pilne" by. Reducing over the contacted ones as well would
- * let the hero name a forty-day wait with no urgent row anywhere under it,
- * because the clock stops the moment somebody calls back.
- */
+// No numbers until the answer arrives: a zero over the skeleton reads as an
+// empty queue. The longest wait counts unanswered inquiries only, the same rule
+// a row marks "pilne" by, so the hero cannot name a wait no row shows.
 function headerStats(
     list: StudentLeadList | undefined,
     today: Date,
@@ -323,12 +286,8 @@ function headerStats(
     ];
 }
 
-/**
- * The hero says how much work is on the desk rather than what the route is
- * called: the native header above it already says "Zapytania". Before the first
- * answer arrives it asks the question instead of stating a number the screen
- * does not have yet.
- */
+// The native header already says "Zapytania", so the hero says how much work is
+// waiting, and asks the question until the first answer arrives.
 function headline(loaded: boolean, openCount: number): string {
     if (!loaded) return 'Kto czeka';
     if (openCount === 0) return 'Nikt nie czeka';
@@ -340,16 +299,9 @@ function headline(loaded: boolean, openCount: number): string {
     )}`;
 }
 
-/**
- * One section per status, in the order the desk works them.
- *
- * The order array is also the filter: the open segment never builds a closed
- * section, so a closed inquiry arriving in the payload (the PATCH answers with
- * the whole list) cannot appear under "Otwarte".
- *
- * Section titles come from the backend's own `statusLabel`, so the school reads
- * the same word here as in the web panel instead of one this screen invented.
- */
+// The order array is also the filter, so a closed inquiry arriving in the PATCH
+// answer cannot show up under "Otwarte". Titles are the backend's own
+// `statusLabel`, the same word the web panel prints.
 function buildSections(leads: StudentLead[], view: LeadView): LeadSection[] {
     const order: StudentLeadStatus[] =
         view === 'closed' ? ['CLOSED'] : ['NEW', 'CONTACTED'];
@@ -365,12 +317,8 @@ function buildSections(leads: StudentLead[], view: LeadView): LeadSection[] {
         }));
 }
 
-/**
- * Oldest first while somebody is still waiting, so the top row is the person
- * who has waited longest and the day column under it counts down: the order is
- * legible rather than merely claimed. Closed inquiries turn around, because
- * that list is looked things up in instead of worked from the top.
- */
+// Oldest first while somebody is waiting, so the day column counts down. Closed
+// inquiries turn around: that list is looked things up in, not worked through.
 function compareLeads(a: StudentLead, b: StudentLead): number {
     if (a.status === 'CLOSED') return decidedAt(b) - decidedAt(a);
     return Date.parse(a.createdAt) - Date.parse(b.createdAt);
@@ -391,25 +339,16 @@ function warsawDayNumber(date: Date): number {
     return Math.floor(Date.UTC(year, month - 1, day) / DAY_MS);
 }
 
-/**
- * The wait in the words a desk uses. Days rather than a timestamp: nobody at
- * the counter converts "02.08, 04:01" into "twelve days ago" while a phone is
- * ringing, and the number is what the whole list is ordered by.
- */
+// Days rather than a timestamp: nobody converts "02.08, 04:01" into "twelve
+// days ago" with a phone ringing, and the day count orders the whole list.
 function describeWait(days: number): string {
     if (days === 0) return 'dziś';
     if (days === 1) return 'wczoraj';
     return `${days} ${plural(days, 'dzień', 'dni', 'dni')}`;
 }
 
-/**
- * Which inquiry this is, as opposed to how urgent it is.
- *
- * The relative wait beside the name ranks the row; the licence category and the
- * exact minute the inquiry arrived are what tell two of them from the same day
- * apart, and what a school quotes back to the person on the phone. Both are in
- * the payload and neither has anywhere else on the screen to be read.
- */
+// The category and the exact minute are what tell two inquiries from the same
+// day apart, and what a school quotes back on the phone.
 function describeArrival(lead: StudentLead): string {
     const arrived = formatDateTime(lead.createdAt);
     return lead.category ? `kat. ${lead.category} · ${arrived}` : arrived;
@@ -423,15 +362,8 @@ type LeadChannel = {
     url: string;
 };
 
-/**
- * Every way this person left to be reached, in the order a desk tries them.
- *
- * The rule the intake enforces is "at least one", not "exactly one": the public
- * form offers the phone and the e-mail together, and the database constraint
- * accepts both. Which one to use is the front desk's decision, so both are
- * shown and both open; hiding the e-mail behind a filled phone field loses an
- * address the school was given on purpose, and the web panel shows both.
- */
+// Intake enforces "at least one", not "exactly one", so a lead can carry both a
+// phone and an e-mail and both are offered, as in the web panel.
 function contactChannels(lead: StudentLead): LeadChannel[] {
     const channels: LeadChannel[] = [];
 
@@ -456,13 +388,8 @@ function contactChannels(lead: StudentLead): LeadChannel[] {
     return channels;
 }
 
-/**
- * One channel, as the thing you press to open it.
- *
- * The target is this line and nothing else. With the whole row body pressable,
- * reading the quoted message meant ringing the person who wrote it, and nothing
- * stands between a tap and the dialler.
- */
+// The target is this line and nothing else: with the row body pressable,
+// reading the quoted message meant ringing the person who wrote it.
 function ContactLink({
     channel,
     name,
@@ -494,15 +421,8 @@ function ContactLink({
     );
 }
 
-/**
- * One inquiry, as a row ranked by how long it has been waiting.
- *
- * It used to be a card carrying four buttons: two for contact, two for status,
- * the same four under every inquiry, which made the tenth one look exactly as
- * urgent as the first. The contact is still one tap, but on the channel itself
- * rather than on the row, which leaves the decisions as the only buttons and
- * lets the list be read as a ranking.
- */
+// Contact is one tap on the channel itself, which leaves the status decisions
+// as the only buttons and lets the list be read as a ranking.
 function LeadRow({
     lead,
     today,

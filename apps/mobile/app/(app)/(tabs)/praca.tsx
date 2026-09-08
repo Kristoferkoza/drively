@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { useQuery } from '@tanstack/react-query';
@@ -13,6 +13,7 @@ import {
     Row,
     Screen,
     ScreenHeader,
+    Spinner,
     Text,
 } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
@@ -40,29 +41,13 @@ import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-/**
- * The school-work hub, as an instructor opens it: what today holds, and what
- * is waiting for somebody.
- *
- * It used to open with four KPI tiles and continue with three cards of equal
- * weight. Tiles are exactly the pattern the learner feed dropped: a scoreboard
- * answers "how are we doing", and nobody opens this screen to ask that. Cards
- * of equal weight then made the school's identity, the manager's numbers and
- * the instructor's own day look like three interchangeable boxes.
- *
- * The school is the object of the screen, so it names the header together with
- * today's date and the few numbers that decide the day. There is no plate: a
- * school's initial is not a licence category, and a letter that stands for
- * nothing is worse than no letter (owner's note, rejected twice).
- *
- * Everything under the header is rows, ordered by what expires first: lessons
- * whose day has passed and are still open, then today's, then what needs a
- * decision from somebody, then the sections, then the school's own facts.
- *
- * The revoked-access notice sits above all of it, outside the state branch on
- * purpose: losing the last school leaves this screen with no header to hang the
- * notice under and no school to name, and that is the very case it exists for.
- */
+// The school names the header, with today's date and the numbers that decide
+// the day. Everything under it is rows ordered by what expires first: overdue
+// lessons, then today's, then what needs a decision, then the sections.
+//
+// The revoked-access notice sits outside the state branch on purpose: losing
+// the last school leaves no header to hang it under and no school to name,
+// which is the case it exists for.
 export default function SchoolWorkHubScreen() {
     const { status, activeSchool, memberships, revokedSchool, refetch } =
         useActiveSchool();
@@ -141,9 +126,7 @@ export default function SchoolWorkHubScreen() {
             )}
 
             {status === 'loading' ? (
-                <View className="items-center py-10">
-                    <ActivityIndicator />
-                </View>
+                <Spinner label="Wczytuję dane szkoły" />
             ) : status === 'error' ? (
                 <View className="gap-3 px-5 pt-6">
                     <Text className="text-destructive">
@@ -345,41 +328,17 @@ export default function SchoolWorkHubScreen() {
     );
 }
 
-/**
- * The inset a QueryState needs while it is showing its own markup.
- *
- * QueryState's spinner and its error line carry no horizontal padding of their
- * own, and what they wrap on this screen is full-bleed groups that must not
- * gain any. So the padding belongs to the chrome, and only for as long as the
- * chrome is up: otherwise either the retry button sits flush against the screen
- * edge (it did) or every group loses its hairline to an inset (it would).
- */
+// QueryState's own markup carries no horizontal padding while the groups it
+// wraps here are full bleed, so the inset lasts only as long as the chrome.
 function chromeInset(query: { isLoading: boolean; error: unknown }) {
     return query.isLoading || query.error ? 'px-5 pt-5' : undefined;
 }
 
-/**
- * The school numbers on the header, each gated by the same section-view
- * permission the backend uses to populate (vs. zero) that summary, so a zeroed
- * section never reaches somebody who simply cannot view that area and reads as
- * a real "0".
- *
- * The instructor's own lessons are deliberately not counted here. The backend
- * caps `myTodayLessons` and `myPendingLessons` at six each
- * (selectors/dashboard/lessons.py) and the payload carries no uncapped total,
- * so a stat taken from their length tells an instructor with nine lessons that
- * they have six. The groups below list what arrived and the "Wszystkie jazdy i
- * rozliczenia" row admits there may be more; neither of them claims to be a
- * total.
- *
- * Every label names its own numerator, because "Kadra 8 z 10" leaves the reader
- * to work out which of the two numbers they are looking at. `presentCount`
- * counts memberships in the ACTIVE state, not who turned up today, so "obecni"
- * would name something the payload does not carry.
- *
- * Three at most, which is what the header holds without turning into a
- * paragraph, so nothing here is ever dropped for want of room.
- */
+// Each stat is gated by the same section-view permission the backend uses to
+// populate the summary, so a zero from a hidden section never reads as a real
+// one. The instructor's own lessons are not counted: the backend caps those
+// lists at six each and sends no uncapped total. `presentCount` counts ACTIVE
+// memberships rather than attendance, so no label may say "obecni".
 function buildHeaderStats(
     capabilities: Capabilities,
     data: SchoolDashboard,
@@ -416,18 +375,9 @@ type AttentionItem = {
     meta: string;
 };
 
-/**
- * What is waiting for a decision, as opposed to what is on the calendar.
- *
- * Every number here already arrived in the payload and none of it was ever
- * shown: learners nobody teaches, staff waiting at the door, cars in the
- * workshop and opinions nobody has read were folded into a tile's helper line
- * or dropped entirely. For a manager they are the reason to open this screen.
- *
- * A row exists only when the membership can both view the section (the same
- * capability that gates its summary) and reach its module, so an attention row
- * never advertises a screen the section list withholds.
- */
+// A row exists only when the membership can both view the section, by the same
+// capability that gates its summary, and reach its module, so an attention row
+// never advertises a screen the section list withholds.
 function buildAttentionItems(
     capabilities: Capabilities,
     data: SchoolDashboard,
@@ -498,14 +448,8 @@ function buildAttentionItems(
     return items;
 }
 
-/**
- * One lesson as a row.
- *
- * The whole row is the target, not the time: on a phone the thumb aims at a
- * band, and the student's phone number lives one screen away. This was a card
- * per lesson, which turned six lessons into six identical rounded rectangles
- * and pushed the last of them off the screen.
- */
+// The whole row is the target rather than the time: a thumb aims at a band, and
+// the student's phone number lives one screen away.
 function LessonRow({
     lesson,
     showDate = false,
@@ -573,14 +517,8 @@ function LessonRow({
     );
 }
 
-/**
- * One thing waiting for somebody, as a row that opens the module it belongs to.
- *
- * The count leads the sentence rather than sitting in a corner as a badge: it
- * is the part that decides whether the row is worth a tap, and starting every
- * row with it gives the group a column to scan. No colour carries the state,
- * the sentence does.
- */
+// The count leads the sentence rather than sitting in a badge: it decides
+// whether the row is worth a tap, and it gives the group a column to scan.
 function AttentionRow({ item, last }: { item: AttentionItem; last: boolean }) {
     const colors = useThemeColors();
 
@@ -613,20 +551,10 @@ function AttentionRow({ item, last }: { item: AttentionItem; last: boolean }) {
     );
 }
 
-/**
- * What the school is, as opposed to what is happening in it today.
- *
- * This was a card at the top carrying the name, the registry badge, the rating
- * and the categories. The name is on the header now, and what is left is
- * reference: true every day, needed rarely, so it goes last and as rows. The
- * registry number arrives in the same payload and was never shown; here it
- * costs one line.
- *
- * `passRate` is deliberately absent. The payload carries the percentage but not
- * the sample it was computed from, and a school with no state-exam results yet
- * gets a 0 that reads as a verdict rather than as "no data" (the rule
- * `calculate_pass_rate` states for the same number elsewhere).
- */
+// Reference facts: true every day, needed rarely, so they go last and as rows.
+// `passRate` is absent on purpose, because the payload carries the percentage
+// but not its sample, and a school with no results yet gets a 0 that reads as a
+// verdict rather than as "no data".
 function SchoolFacts({ school }: { school: SchoolMembershipDetail }) {
     // city is always present; street/postalCode may be blank.
     const address = [

@@ -93,6 +93,28 @@ not keep.
 - **Un-exporting is the cheap half of the job.** Once a symbol is local, ESLint
   reports it if nothing uses it at all, that is the list worth deleting.
 
+## A comment says why, in one line
+
+A comment earns its place by holding what the code cannot: a platform trap, an
+answer the backend gives that the call site would not expect, a constant whose
+value came from somewhere. Everything else is prose the next reader pays for.
+
+- **One line, two when the reason genuinely needs them.** A file that opens on
+  a paragraph is a file nobody reads the first line of.
+- **The argument is not the reason.** Write what holds now. Why the rejected
+  alternative was rejected, what the screen looked like before, and who decided
+  it, all live in `git log` and the pull request, which is where the reader who
+  wants them is already looking.
+- **No dates, no ticket identifiers, no owner's notes in source.** A row can be
+  closed and deleted from the queue while the comment quoting its id stays for
+  years, and by then it points at nothing.
+- **No docstring that restates the signature.** `/** Returns the user. */` over
+  `getUser()` costs a line and says less than the name.
+- **Some comments are read by machines.** The reason above an `eslint-disable`
+  is required by the rule that allows the exception, a `@knipignore` is a
+  directive, and a few files are parsed by `scripts/claude/validate-*.mjs`.
+  Condense around those, never through them.
+
 ## Language split (PL/EN), check before every commit
 
 Full rules: `docs/development/language-convention.md`. The table is here so the

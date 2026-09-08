@@ -31,37 +31,19 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const DEFAULT_CATEGORY: SearchCategory = 'B';
 
-// Seven codes, one strip. The category is a single choice that swaps the whole
-// list under it, which is what `Tabs` is for; as a chip row it read as seven
-// independent buttons and wrapped onto a second row that pushed the city field
-// off the first screenful. `SegmentedControl` is the other single-choice shape
-// and it is the wrong one here: it sizes every segment to its label inside one
-// bordered box, and seven of them do not fit across 390 dp.
+// Seven codes as one strip. `SegmentedControl` is the other single-choice
+// shape and the wrong one here: it sizes every segment to its label inside one
+// box, and seven of them do not fit across 390 dp.
 const CATEGORY_OPTIONS = SEARCH_CATEGORIES.map((code) => ({
     value: code,
     label: code,
     spokenLabel: `Kategoria ${code}`,
 }));
 
-/**
- * Finding a driving school from a phone (L26-DISC-04).
- *
- * The reader has one question: which school should I call, for the licence I
- * came for. So the screen is a price table, not a feed of cards. The header
- * states what is being asked (the category on the plate, the city as the title)
- * and the one number the answer has (how many schools match); every row states
- * the school and what it costs on one line, and is quieter below that.
- *
- * City-first, as the backlog row's name says: a learner picks a school near
- * where they live, so the city is the query and everything else refines it. The
- * filters that belong at a desk (price ranges, radius sliders, verification
- * toggles) stay on the web.
- *
- * Nothing here is a card and nothing carries the marker. The object of this
- * screen is the search itself, the header names it, and forty-two schools
- * ranked by the backend are a list of equals until the reader decides
- * otherwise.
- */
+// One question, which school to call for the licence the reader came for, so
+// the screen is a price table rather than a feed of cards. City first, because
+// a learner picks a school near where they live; the desk filters (price
+// ranges, radius, verification) stay on the web.
 export default function SearchScreen() {
     const [category, setCategory] = useState<SearchCategory>(DEFAULT_CATEGORY);
     const [city, setCity] = useState('');
@@ -104,13 +86,9 @@ export default function SearchScreen() {
         ? debouncedCity.charAt(0).toUpperCase() + debouncedCity.slice(1)
         : 'Cała Polska';
 
-    // "0" is an answer, and the screen does not have one until the request
-    // lands. The ellipsis says so instead of claiming an empty market.
-    //
-    // Keyed on the data, not on `isLoading`: in TanStack Query v5 a first fetch
-    // that FAILED leaves `isLoading` false with no data, so an `isLoading` gate
-    // put "Szkoły 0" in the header directly above "Nie udało się wczytać
-    // wyników". DESIGN.md §6: brak danych nie jest wartością zero.
+    // Keyed on the data, not on `isLoading`: a first fetch that failed leaves
+    // `isLoading` false with no data, which put "Szkoły 0" directly above the
+    // error line. No answer is not the answer zero.
     const schoolCount = search.data ? String(totalCount) : '…';
 
     // The request sends no `limit`, so the backend applies its default of ten
@@ -252,18 +230,9 @@ export default function SearchScreen() {
     );
 }
 
-/**
- * One school as a line in a price table, not as a card.
- *
- * The reader is comparing, so the two facts that decide sit on the first line
- * where a column can be scanned: the name on the left, the money on the right.
- * Everything under that pair is quieter than it, which is the ranking the old
- * card did not have when it bolded the name and the price at the same size.
- *
- * No chevron. Every row here opens a profile, so an arrow on each one marks
- * nothing and takes the right edge away from the price, which is the one column
- * worth aligning.
- */
+// The reader is comparing, so the name and the money share the first line and
+// everything below is quieter. No chevron: every row opens a profile, so an
+// arrow marks nothing and takes the right edge from the price column.
 function SchoolRow({
     school,
     category,
@@ -275,14 +244,9 @@ function SchoolRow({
     /** The first row closes the group under its label with a top hairline. */
     first: boolean;
 }) {
-    // The search endpoint already filters offers to the searched category
-    // (selectors/public_search/schools.py filters `offers_queryset` by
-    // `category__code` and serializes only that prefetch), so `courses` holds
-    // this category and nothing else. The prefetch is ordered by base price,
-    // which makes the first entry the cheapest, the same one the old minimum
-    // picked. A school may still sell several offers in one category, so the
-    // number keeps its "od": presenting the cheapest as the price would be a
-    // quote the school never gave.
+    // The endpoint filters offers to the searched category and orders them by
+    // price, so the first entry is the cheapest. A school may sell several in
+    // one category, which is why the number keeps its "od".
     const course = school.courses.find((item) => item.category === category);
     const price = course
         ? `od ${formatPlnAmount(course.basePrice, 'PLN')}`

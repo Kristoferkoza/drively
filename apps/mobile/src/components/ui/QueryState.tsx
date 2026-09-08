@@ -1,8 +1,9 @@
 import { type ReactNode } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from './Button';
 import { SkeletonDetail, SkeletonList } from './Skeleton';
+import { Spinner } from './Spinner';
 import { Text } from './Text';
 
 // The loading -> error(+retry) -> content gate every data screen repeats. Renders
@@ -61,15 +62,7 @@ export function QueryState({
             );
         }
 
-        return (
-            <View
-                className="items-center py-10"
-                accessibilityRole="progressbar"
-                accessibilityLabel={loadingLabel}
-            >
-                <ActivityIndicator />
-            </View>
-        );
+        return <Spinner label={loadingLabel} />;
     }
 
     if (isError) {

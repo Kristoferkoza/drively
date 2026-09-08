@@ -341,7 +341,9 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                         // course payment is whole zloty (QA-MOBILE-024) and the
                         // payload carries no currency, so PLN is named here the
                         // way `OfferCard` names it.
-                        value={formatPlnAmount(course.payment.amount, 'PLN')}
+                        value={formatPlnAmount(course.payment.amount, 'PLN', {
+                            grosze: 'always',
+                        })}
                         last={course.payment.refundedAmount === 0}
                     />
                 )}
@@ -354,6 +356,7 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                         value={formatPlnAmount(
                             course.payment.refundedAmount,
                             'PLN',
+                            { grosze: 'always' },
                         )}
                         last
                     />

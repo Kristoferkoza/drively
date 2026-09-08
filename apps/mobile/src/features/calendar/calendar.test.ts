@@ -1,11 +1,8 @@
+import { groupByDay } from '@/lib/groupByDay';
 import { mockFetchJson } from '@/test';
 
 import { buildCalendarRangePath, fetchCalendarRange } from './api';
-import {
-    defaultVisibleTypes,
-    getEventCourseUuid,
-    groupByDay,
-} from './groupByDay';
+import { defaultVisibleTypes, getEventCourseUuid } from './events';
 
 /**
  * L26-MOB-D01: one calendar across every school this person belongs to.

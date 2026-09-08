@@ -35,15 +35,9 @@ import { cn } from '@/lib/cn';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-/**
- * The exam the state actually sets: 32 questions, 25 minutes, 68 points out of
- * 74 to pass (`apps/theory/constants.py`).
- *
- * Online there is nothing to ask before a session exists, so these stand in
- * until one does. Offline the downloaded package carries the ministry's own
- * rules and they are read from it instead. Whatever the attempt is finally
- * scored against arrives on the result and is never recomputed here.
- */
+// The exam the state sets (`apps/theory/constants.py`). These stand in until a
+// session exists; offline the downloaded package carries its own rules. What an
+// attempt is scored against arrives on the result and is never recomputed here.
 const WORD_EXAM = {
     questions: 32,
     minutes: 25,
@@ -51,22 +45,10 @@ const WORD_EXAM = {
     maxScore: 74,
 };
 
-/**
- * The mock state exam: the screen a learner opens to decide whether to spend
- * the next twenty-five minutes on it, and then to sit it.
- *
- * The question it has to answer first is "what am I in for, and may I start
- * now". The blueprint is three numbers, so it goes on the plate where three
- * numbers can be scanned instead of being read out of a muted paragraph, and
- * the one thing that can stop the exam (today's free attempt) is a row with a
- * count in it. Everything under the plate is quieter than the button.
- *
- * The screen has four faces and only one of them is the start screen: a
- * restore in flight, an exam under way, a finished attempt, and the invitation
- * to begin. The exam and the result get the screen to themselves, without the
- * blue header: in those two the object is the question in hand and the score,
- * and both already name themselves.
- */
+// Four faces, only one of which is the start screen: a restore in flight, an
+// exam under way, a finished attempt, and the invitation to begin. The exam and
+// the result drop the blue header, because there the object is the question in
+// hand and the score, and both name themselves.
 export default function ExamScreen() {
     const params = useLocalSearchParams<{ licenseCategory?: string }>();
     const code = params.licenseCategory || DEFAULT_LICENSE_CATEGORY;
@@ -334,14 +316,8 @@ export default function ExamScreen() {
         );
     }
 
-    /**
-     * No server and nothing usable on the phone.
-     *
-     * It used to name the screen that fixes this and leave the learner to go
-     * and find it, which on a phone with no network is the least helpful
-     * moment to be sent looking. Both ways out are buttons now: ask the
-     * network again, or go and download the questions.
-     */
+    // No server and nothing usable on the phone, so both ways out are buttons:
+    // ask the network again, or go and download the questions.
     function renderDisconnected() {
         return (
             <EmptyState
@@ -380,13 +356,8 @@ export default function ExamScreen() {
     }
 }
 
-/**
- * The three numbers that decide whether somebody starts an exam now.
- *
- * The downloaded package carries the ministry's own rules, so offline they are
- * read from it rather than repeated here: a package drawn against a different
- * blueprint would otherwise be described by numbers that are not its own.
- */
+// Offline the rules come from the downloaded package: one drawn against a
+// different blueprint would otherwise be described by numbers that are not its.
 function examBlueprint(catalog: OfflineCatalog | null) {
     const rules = catalog?.exam;
     if (!rules) {
@@ -406,19 +377,10 @@ function examBlueprint(catalog: OfflineCatalog | null) {
     };
 }
 
-/**
- * A short message with a shape of its own.
- *
- * This screen has three different things to say (a start that failed, an exam
- * running off the downloaded package, a result computed on the phone) and all
- * three used to be plain sentences in the flow, so nothing told them apart.
- * The glyph and the tone do that; the words still carry the meaning on their
- * own, because colour never carries a state here (DESIGN.md section 5).
- *
- * Local on purpose: `teoria/offline.tsx` grew the same shape, and lifting one
- * component out of two is a change to `components/ui` that this screen does
- * not own.
- */
+// The glyph and the tone tell three different messages apart while the words
+// still carry the meaning alone. Local on purpose: `teoria/offline.tsx` grew
+// the same shape, and lifting one component out of two is a change to
+// `components/ui` this screen does not own.
 function Note({
     icon: Icon,
     tone = 'muted',

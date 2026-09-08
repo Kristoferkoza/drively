@@ -1,13 +1,6 @@
 import { z } from 'zod';
 
-// The backend runs Django's full password validators and is the authority; the
-// client only catches what it can catch without a round trip, so the user is
-// not told "too short" by a server that also had to hash it.
-//
-// The number is the one the backend enforces (`MinimumLengthValidator`,
-// `min_length: 10`) and the one the web form uses. A lower client-side floor
-// would send a password the server is bound to reject.
-const MIN_PASSWORD_LENGTH = 10;
+import { MIN_PASSWORD_LENGTH } from '@/lib/auth/schemas';
 
 export const changePasswordSchema = z
     .object({

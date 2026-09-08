@@ -54,15 +54,8 @@ const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
 const DAY_MS = 86_400_000;
 
-/**
- * The status word, identical to the one the web panel prints.
- *
- * Web owns the domain labels (`apps/web/src/lib/status/exams.ts`) and mobile
- * does not invent its own (DESIGN.md section 5). The card this screen absorbed
- * kept a second copy of this map and had drifted from it: it called a cancelled
- * exam "Anulowany" while every other surface in the product says "Odwołany".
- * One copy, in the one file that renders it, is how that stops recurring.
- */
+// The same words the web panel prints, see `apps/web/src/lib/status/exams.ts`.
+// A second copy in this app had already drifted to "Anulowany".
 const STATUS_LABEL: Record<CourseExamStatus, string> = {
     SCHEDULED: 'Zaplanowany',
     PASSED: 'Zdany',
@@ -75,31 +68,15 @@ const TYPE_OPTIONS = [
     { value: 'PRACTICAL', label: 'Praktyka' },
 ] as const;
 
-/**
- * Only a scheduled state exam is the learner's to move. An internal exam is the
- * school's assessment, and a finished one has a result attached to the date it
- * happened on.
- */
+// An internal exam is the school's assessment, and a finished one has a result
+// tied to its date, so neither is the learner's to move.
 const canEdit = (exam: CourseExam) =>
     exam.examKind === 'STATE' && exam.status === 'SCHEDULED';
 
-/**
- * The learner's exams: what is still ahead, and what the record already says.
- *
- * The screen used to be a stack of identical cards under a ~400 dp form, so the
- * one date that actually matters, the next one, sat below the fold behind a
- * form nobody had asked for yet. It is ranked now: the nearest date is the
- * object of the screen and takes the only marker on it, the remaining booked
- * dates are rows, and everything closed recedes into the page.
- *
- * The ranking is the point. The endpoint answers in a flat `scheduledAt` order,
- * which puts a two-year-old internal exam above the WORD date next Thursday.
- *
- * Nothing here re-derives a status from a clock: `SCHEDULED` stays `SCHEDULED`
- * until the school records a result (DESIGN.md section 5). The only thing read
- * off the calendar is how many days away a date is, which is arithmetic on the
- * date rather than a verdict on the exam.
- */
+// The endpoint answers in a flat `scheduledAt` order, which would put a
+// two-year-old internal exam above next Thursday's state exam, so the screen
+// ranks them itself. No status is ever re-derived from the clock: `SCHEDULED`
+// stays until the school records a result, and only the day count is computed.
 export default function CourseExamsScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     // One form in two moods. "Przenieśli mnie na 20." is the same sentence as
@@ -119,13 +96,9 @@ export default function CourseExamsScreen() {
 
     useAuthErrorSignOut(error);
 
-    // The same key and fetcher the course screen already uses, so arriving from
-    // there costs no request. The exams payload names neither the course nor its
-    // licence category, and without a category the header has nothing true to
-    // put on the plate.
-    //
-    // It enriches the header rather than gating the screen: if it fails, the
-    // exams still render, exactly as `jazdy.tsx` treats the same query.
+    // The exams payload carries no licence category, which the header plate
+    // needs. Same key as the course screen, so arriving from there is free, and
+    // a failure leaves the exams rendered rather than gating the screen.
     const { data: course } = useQuery({
         queryKey: ['my-course', uuid],
         queryFn: () => fetchMyCourse(uuid),
@@ -143,27 +116,21 @@ export default function CourseExamsScreen() {
             finished: all
                 .filter((exam) => exam.status !== 'SCHEDULED')
                 .sort(byScheduledAt(-1)),
-            // The server's own PASSED, counted. Deliberately not "N z M": a
-            // denominator built from rows that also hold failures and
-            // cancellations would state a pass rate the server never sent.
+            // Not "N of M": a denominator drawn from rows that also hold
+            // failures and cancellations would state a pass rate nobody sent.
             passedCount: all.filter((exam) => exam.status === 'PASSED').length,
         };
     }, [exams]);
 
-    // The hero needs a date to count down to, and a date nobody has set yet
-    // sorts last, so `scheduled[0]` either is the nearest exam or has no date at
-    // all, in which case there is no nearest exam and every row goes to the
-    // group below.
+    // An exam with no date sorts last, so a dateless `scheduled[0]` means there
+    // is no nearest exam and every row belongs to the group below.
     const next = scheduled[0]?.scheduledAt ? scheduled[0] : undefined;
     const rest = next ? scheduled.slice(1) : scheduled;
 
     const editingUuid = editing?.uuid ?? null;
-    // The form follows whatever opened it instead of sitting in one fixed slot.
-    // It opens under the hero for a new date and for the hero's own button, and
-    // under the group when the tapped row is in the group, so the answer to a
-    // tap is never a screenful away from the tap. There is no scroll-to:
-    // `Screen` owns the scroller and hands out no ref, and the tapped row also
-    // answers where it stands (see `ScheduledExamRow`).
+    // The form opens next to whatever opened it, so the answer to a tap is never
+    // a screenful away. There is no scroll-to: `Screen` owns the scroller and
+    // hands out no ref.
     const formBelowGroup = rest.some((exam) => exam.uuid === editingUuid);
 
     const form = (
@@ -203,11 +170,8 @@ export default function CourseExamsScreen() {
                         course?.courseLabel?.trim() ||
                         (course ? `Kategoria ${course.category}` : 'Twój kurs')
                     }
-                    // Two counts of the rows below, and nothing derived from
-                    // them: "Zaplanowane" is the group of booked dates and
-                    // "Zdane" is the server's own PASSED. Neither states a
-                    // readiness, a pass rate or an attendance the payload does
-                    // not carry.
+                    // Two counts of the rows below and nothing derived from
+                    // them, so neither claims a readiness the payload lacks.
                     stats={
                         exams && exams.length > 0
                             ? [
@@ -288,11 +252,8 @@ export default function CourseExamsScreen() {
                         {formBelowGroup && form}
 
                         {finished.length > 0 && (
-                            // Not "Za nami": a cancelled exam keeps whatever
-                            // date it was booked for, so one of these rows can
-                            // still be in the future, and a title claiming it
-                            // is behind the reader would be wrong about exactly
-                            // that row.
+                            // Not "Za nami": a cancelled exam keeps its booked
+                            // date, so a row here can still be in the future.
                             <Group title="Zakończone">
                                 {finished.map((exam, index) => (
                                     <FinishedExamRow
@@ -310,19 +271,10 @@ export default function CourseExamsScreen() {
     );
 }
 
-/**
- * The nearest booked date, as the one object of the screen.
- *
- * It carries the marker and the elevation, and it is the only card in the list
- * that does (DESIGN.md section 5 point 2). The countdown answers the question
- * the learner opened the screen with, and the date stays underneath it, because
- * "za 10 dni" is not something anyone can write on a calendar.
- *
- * A date already behind keeps its SCHEDULED status until the school records a
- * result, so the label says the term has passed rather than calling a date in
- * the past the nearest upcoming exam. The headline falls back to the date
- * itself, because a countdown running backwards would be a fake one.
- */
+// The only marked card on the screen. The date stays under the countdown,
+// because "za 10 dni" cannot be written on a calendar. A date already behind
+// keeps its SCHEDULED status, so the headline falls back to the date rather
+// than running the countdown backwards.
 function NextExamCard({
     exam,
     onEdit,
@@ -336,10 +288,8 @@ function NextExamCard({
     const when = slot
         ? `${formatDayHeader(slot.day)}, ${slot.time}`
         : 'Termin nieustalony';
-    // The learner types this themselves in the form below, where the field is
-    // labelled "Notatka" and the placeholder is "Np. WORD Kraków", so it is
-    // normally the centre. Dropping it would leave a note readable only by
-    // reopening the form that wrote it.
+    // The learner writes this in the form below, so dropping it would leave the
+    // note readable only by reopening the form that wrote it.
     const note = exam.resultNote.trim();
 
     let eyebrow = 'Najbliższy egzamin';
@@ -406,22 +356,9 @@ function NextExamCard({
     );
 }
 
-/**
- * A booked date that is not the nearest one, as a row rather than a card.
- *
- * Every row in this group has the same status, so a badge on each would carry
- * nothing: what differs is the day, the hour and the note, and that is what the
- * row shows. The note is the exam centre the learner typed into the form on
- * this very screen, so it belongs on the row and inside its label. Without it a
- * learner with a theory date at WORD Kraków and a practical one at WORD
- * Wieliczka reads the centre on the hero and nothing at all on the second date.
- *
- * The whole row is the target instead of a button on its end, because a
- * trailing action per row multiplies the chrome by the number of rows. The row
- * takes the selected surface the moment it is tapped, so opening the form
- * always answers at the point of the tap, even when the form itself sits a
- * couple of rows further down.
- */
+// Every row here shares one status, so what differs is the day, the hour and
+// the note naming the exam centre. The whole row is the target, and it takes
+// the selected surface on tap, because the form can open several rows below.
 function ScheduledExamRow({
     exam,
     selected,
@@ -499,17 +436,8 @@ function ScheduledExamRow({
     );
 }
 
-/**
- * An exam that is over, as the record it is.
- *
- * A theory exam carries a 0-74 point score that exists nowhere else in the app,
- * so it rides on the row. The practical pass flag does not: `practicePassed`
- * says exactly what the status word beside it already says, and printing both
- * only invites the reader to look for a difference between them.
- *
- * The outcome is a word before it is a colour, so it survives a bad screen, a
- * colour-blind reader and a screen reader (DESIGN.md section 5).
- */
+// A theory score exists nowhere else in the app, so it rides on the row.
+// `practicePassed` does not: it repeats the status word beside it.
 function FinishedExamRow({ exam, last }: { exam: CourseExam; last: boolean }) {
     const when = exam.scheduledAt
         ? formatDateTime(exam.scheduledAt)
@@ -565,20 +493,9 @@ function FinishedExamRow({ exam, last }: { exam: CourseExam; last: boolean }) {
     );
 }
 
-/**
- * The learner books or moves their own WORD date (L26-EGZ-01).
- *
- * The register hands out the slot; the school only needs to be told about it,
- * and until this existed the learner had to phone the office to pass it on.
- * This is the whole self-service: type, date, hour, and an optional note for
- * which centre it is.
- *
- * Editing an existing date reuses the same form rather than adding a second
- * one, because "przenieśli mnie na 20." is the same sentence as "mam termin".
- * It lives on the screen instead of in a component of its own: it is the single
- * decision this screen offers, and the screen is what places it next to
- * whatever opened it.
- */
+// The register hands out the slot and the school only needs to be told, so this
+// form is the whole self-service: type, date, hour, and a note for the centre.
+// Editing reuses it rather than adding a second form.
 function StateExamDateForm({
     courseUuid,
     exam,
@@ -730,13 +647,8 @@ function StateExamDateForm({
     );
 }
 
-/**
- * Chronological order: `1` puts the nearest date first, `-1` the most recent.
- *
- * A date nobody has set yet sorts last whichever way the list runs. It is
- * neither the next exam nor the last one, and letting it lead would open the
- * screen on the single row that answers nothing.
- */
+// `1` puts the nearest date first, `-1` the most recent. An exam with no date
+// sorts last either way: it is neither the next one nor the last one.
 function byScheduledAt(direction: 1 | -1) {
     return (a: CourseExam, b: CourseExam): number => {
         const left = instantOf(a);
@@ -754,13 +666,8 @@ function instantOf(exam: CourseExam): number | null {
     return Number.isNaN(at) ? null : at;
 }
 
-/**
- * The exam's day and hour on the school's clock, whatever the phone is set to.
- *
- * A WORD slot is a Warsaw wall-clock time read off a printout, so a learner
- * checking it from a phone set to London must not be shown a different hour
- * (L26-MOB-B01).
- */
+// A WORD slot is a Warsaw wall-clock time read off a printout, so a phone set
+// to London must not show a different hour.
 function warsawSlot(iso: string | null): { day: string; time: string } | null {
     if (!iso) return null;
     const at = new Date(iso);
@@ -768,14 +675,8 @@ function warsawSlot(iso: string | null): { day: string; time: string } | null {
     return { day: toWarsawISODate(at), time: toWarsawClockTime(at) };
 }
 
-/**
- * Whole calendar days from today to `day`, both read on the school's clock.
- *
- * Both sides are anchored at `T00:00:00Z`, so this counts days on a calendar
- * rather than 24-hour blocks: an exam tomorrow morning is "jutro" whether it is
- * twenty hours away or thirty, and the count does not slip by one when the
- * clocks change between today and the exam.
- */
+// Both sides anchored at midnight UTC, so this counts calendar days rather than
+// 24-hour blocks and does not slip when the clocks change in between.
 function daysUntil(day: string): number {
     const target = Date.parse(`${day}T00:00:00Z`);
     const today = Date.parse(`${toWarsawISODate(new Date())}T00:00:00Z`);

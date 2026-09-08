@@ -1,8 +1,4 @@
-import { groupByDay } from '@/lib/groupByDay';
-
 import { type CalendarEvent, type CalendarLegendItem } from './api';
-
-export { groupByDay };
 
 /**
  * The types the calendar shows unless somebody asks for more (L26-MOB-D01).

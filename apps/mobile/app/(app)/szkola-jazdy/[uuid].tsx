@@ -29,35 +29,17 @@ import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-/**
- * A school's public profile on a phone (L26-DISC-04).
- *
- * The reader has no account here and is deciding one thing: whether this is the
- * school. So the screen answers in that order - who they are and the facts that
- * decide, what they say in their own words, what the course costs, and only
- * then what other learners thought of it.
- *
- * Ends at the offer, deliberately. Signing up is a checkout with payment, its
- * own row (`L26-PAY-04`) and its own open question about store commission, so
- * the button here hands over to the web rather than pretending the flow
- * continues natively.
- *
- * One button, not one per offer. Three categories used to put three identical
- * primary buttons on one viewport, and a screen with three primaries has none:
- * the category is a choice (`SegmentedControl`) and the action after it is
- * single.
- *
- * The photo and the logo arrive in the payload and are deliberately not drawn.
- * On the old screen they were the only thing identifying anything, which is the
- * problem rather than the feature: the header carries the identity now, and a
- * hero image most schools never uploaded is decoration with a loading state.
- *
- * Reachable as a deep link (ad, saved link, notification), which makes it the
- * root of the navigation stack with no back arrow. When the school genuinely
- * does not exist, `onRetry` never succeeds, so the error state also offers a
- * way back into the app instead of leaving the system back button as the only
- * exit (QA-MOBILE-029).
- */
+// The reader has no account and is deciding whether this is the school, so the
+// screen ends at the offer: signing up is a checkout with payment and an open
+// question about store commission, and the button hands over to the web.
+//
+// The photo and the logo arrive in the payload and are not drawn: the header
+// carries the identity, and an image most schools never uploaded is decoration
+// with a loading state.
+//
+// Reachable as a deep link, so it can be the stack root with no back arrow.
+// When the school does not exist `onRetry` never succeeds, which is why the
+// error state offers a second way out.
 export default function PublicSchoolScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
 
@@ -132,12 +114,8 @@ export default function PublicSchoolScreen() {
                     {data && (
                         <View>
                             <ScreenHeader
-                                // No plate. A school's name has no letter that
-                                // means anything, and an initial on the plate
-                                // is decoration the owner has already turned
-                                // down twice: the plate carries a licence
-                                // category or the trade's own "L", nothing
-                                // else.
+                                // No plate: it carries a licence category or
+                                // the trade's "L", and a name has neither.
                                 eyebrow={data.city}
                                 title={data.name}
                                 stats={schoolStats(data)}
@@ -179,13 +157,9 @@ export default function PublicSchoolScreen() {
                                                 course.basePrice,
                                                 'PLN',
                                             )}
-                                            // Where the number came from, in
-                                            // the school's own words. The price
-                                            // itself is never withheld for a
-                                            // missing source: that gate belongs
-                                            // to the three-school comparator,
-                                            // not to this profile
-                                            // (QA-MOBILE-022).
+                                            // The price is never withheld for
+                                            // a missing source: that gate
+                                            // belongs to the comparator.
                                             hint={
                                                 course.priceSourceLabel ||
                                                 undefined
@@ -362,14 +336,8 @@ export default function PublicSchoolScreen() {
     );
 }
 
-/**
- * One review as a row, not as a card.
- *
- * The author and the date come down with every review and were being thrown
- * away, which left a lone star over a number. A rating nobody signed and nobody
- * dated is worth less than one somebody did, and it is exactly what a reader
- * checks before trusting an average.
- */
+// The author and the date come down with every review: a rating nobody signed
+// and nobody dated is what a reader discounts before trusting an average.
 function ReviewRow({
     review,
     last,
@@ -417,22 +385,10 @@ function ReviewRow({
     );
 }
 
-/**
- * The facts a prospect weighs first, on the header instead of scattered through
- * cards: what the school teaches, what other learners think of it, and whether
- * they pass.
- *
- * "Kategorie" is here rather than beside the offer because it answers the
- * qualifying question, whether this school teaches the licence the reader came
- * for, and that question is at its sharpest for a school with no published
- * price list: the empty state tells the reader to phone the school, and it is
- * this line that says what to phone about.
- *
- * The price is deliberately absent. It belongs to one category, the category is
- * a choice the reader makes further down, and a "Cena od" beside the name
- * therefore either repeats the "Cena" row three lines below it or contradicts
- * it, depending on which offer happens to be selected.
- */
+// "Kategorie" belongs here because it answers the qualifying question, which
+// matters most for a school with no published price list. The price does not:
+// it belongs to one category, chosen further down, so a "Cena od" beside the
+// name would either repeat or contradict the row three lines below it.
 function schoolStats(school: SchoolDetail): { label: string; value: string }[] {
     return [
         {
@@ -471,13 +427,8 @@ function formatRating(value: number): string {
     return value.toFixed(1).replace('.', ',');
 }
 
-/**
- * Hours as a phrase rather than an "h", agreed with the number.
- *
- * Zero is a real answer and not a missing one: an offer can require no theory
- * hours at all, so an absent field ("nie podano") and a stated zero must not
- * render the same.
- */
+// Zero is a real answer: an offer can require no theory hours, so an absent
+// field and a stated zero must not render the same.
 function formatHours(hours: number | undefined): string {
     if (hours === undefined) return 'nie podano';
     return `${hours} ${plural(hours, 'godzina', 'godziny', 'godzin')}`;

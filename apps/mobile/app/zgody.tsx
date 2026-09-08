@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,6 +12,7 @@ import {
     Group,
     Screen,
     ScreenHeader,
+    Spinner,
     Text,
 } from '@/components/ui';
 import { acceptLegalDocuments, fetchMe } from '@/features/account/api';
@@ -79,19 +80,13 @@ export default function LegalConsentScreen() {
             ),
     });
 
-    // The answer is awaited before anything is decided, so a slow request
-    // neither bounces somebody straight back out nor puts the headline above an
-    // empty list, which reads as "nothing to accept" on the one screen that
-    // exists because something is owed.
+    // Awaited before anything is decided: a slow request must not bounce
+    // somebody out, nor show an empty list on the screen that exists because
+    // something is owed.
     if (meQuery.isPending) {
         return (
             <Screen className="items-center justify-center">
-                <View
-                    accessibilityRole="progressbar"
-                    accessibilityLabel="Wczytuję dokumenty"
-                >
-                    <ActivityIndicator />
-                </View>
+                <Spinner label="Wczytuję dokumenty" />
             </Screen>
         );
     }

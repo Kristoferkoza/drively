@@ -10,22 +10,22 @@ export const loginSchema = z.object({
 
 export type LoginValues = z.infer<typeof loginSchema>;
 
-/**
- * Signing up from the phone (L26-MOB-A01).
- *
- * The same fields and the same rules as the web form, because they describe one
- * account and the backend validates them once. Two places where the phone is
- * deliberately different: the date arrives as `RRRR-MM-DD` typed by hand, since
- * a native picker is a separate decision, and the wording of every message is
- * short enough to fit under a field on a small screen.
- */
+// The same rules the web form applies (`apps/web/src/lib/birth-date.ts`),
+// because they describe one account the backend validates once. The phone
+// differs in two places: the date is typed as `RRRR-MM-DD` for want of a native
+// picker, and the messages are short enough to fit under a field.
 const BIRTH_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-// Old enough to start a course on the earliest category, minus the three months
-// the law lets a learner begin before their birthday. Anything below this is a
-// typo, not a candidate.
-const MIN_AGE_YEARS = 13;
+// Only an upper bound, as a guard against a mistyped year. There is no lower
+// one on purpose: the youngest learners are real, from the cycling card to
+// category AM at 14, and the web form accepts them.
 const MAX_AGE_YEARS = 120;
+
+// The floor the backend enforces (Django's `MinimumLengthValidator`) and the one
+// the web form uses. A lower client-side floor would send a password the server
+// is bound to reject.
+export const MIN_PASSWORD_LENGTH = 10;
+const PASSWORD_TOO_SHORT = `Hasło musi mieć minimum ${MIN_PASSWORD_LENGTH} znaków`;
 
 export const registerSchema = z
     .object({
@@ -60,13 +60,6 @@ export const registerSchema = z
                     });
                     return;
                 }
-                if (years < MIN_AGE_YEARS) {
-                    ctx.addIssue({
-                        code: 'custom',
-                        message: 'Na kurs jest jeszcze za wcześnie',
-                    });
-                    return;
-                }
                 if (years > MAX_AGE_YEARS) {
                     ctx.addIssue({
                         code: 'custom',
@@ -84,10 +77,10 @@ export const registerSchema = z
             .trim()
             .min(1, 'Podaj numer telefonu')
             .regex(/^\+?[0-9\s-]{7,}$/, 'Podaj poprawny numer telefonu'),
-        password: z.string().min(10, 'Hasło musi mieć minimum 10 znaków'),
+        password: z.string().min(MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT),
         confirmPassword: z
             .string()
-            .min(10, 'Hasło musi mieć minimum 10 znaków'),
+            .min(MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT),
         confirmData: z
             .boolean()
             .refine((value) => value, 'Potwierdź poprawność danych'),
@@ -126,10 +119,10 @@ export type PasswordResetRequestValues = z.infer<
  */
 export const passwordResetConfirmSchema = z
     .object({
-        newPassword: z.string().min(10, 'Hasło musi mieć minimum 10 znaków'),
+        newPassword: z.string().min(MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT),
         confirmPassword: z
             .string()
-            .min(10, 'Hasło musi mieć minimum 10 znaków'),
+            .min(MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT),
     })
     .refine((values) => values.newPassword === values.confirmPassword, {
         path: ['confirmPassword'],

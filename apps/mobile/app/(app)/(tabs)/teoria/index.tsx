@@ -62,27 +62,10 @@ const SUBSCRIPTION_HINT = 'Dostępne po aktywacji subskrypcji';
 // figure this screen draws itself has to ask for it.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * The theory hub: where a learner drills and finds out whether they would pass
- * the state exam today.
- *
- * The licence category is what every number below is scoped to, so it goes on
- * the plate, with the two figures people open this screen for: how accurate am
- * I, and what is the best I have scored. The share of the question bank already
- * answered rides on the plate underneath, because it belongs to the same
- * object.
- *
- * The title is the screen's own name and the category goes in the eyebrow. The
- * API's `name` is literally "Kategoria B" for eleven of the twelve rows, so as
- * a title it only repeated the plate and left the screen unnamed; in the
- * eyebrow it earns its place, because the plate is hidden from screen readers
- * and this is then the one spoken thing that says which category is on.
- *
- * What stood here before was a progress card and an access card of equal
- * weight, so the four things a learner actually taps started below them, under
- * headings that competed with the screen's own title. Everything that is data
- * now reads as rows, and the only weight left is the header.
- */
+// Every number here is scoped to the licence category, which is why it sits on
+// the plate. The category is also spoken in the eyebrow, because the plate is
+// hidden from screen readers and the API's `name` is "Kategoria B" for eleven
+// of the twelve rows, so as a title it left the screen unnamed.
 export default function TheoryHubScreen() {
     const router = useRouter();
     const [selected, setSelected] = useState<string | null>(null);
@@ -453,14 +436,8 @@ export default function TheoryHubScreen() {
     );
 }
 
-/**
- * How much of the question bank is behind the learner.
- *
- * On the plate rather than under it, because it belongs to the category the
- * plate names. Drawn here instead of with `ProgressBar`, whose track and fill
- * are theme colours that vanish on the blue; the learner's feed carries the
- * same bar for the same reason.
- */
+// Drawn here rather than with `ProgressBar`, whose track and fill are theme
+// colours that vanish against the plate's blue.
 function QuestionBankProgress({ summary }: { summary: TheorySummary }) {
     const { answeredQuestions, totalQuestions } = summary;
     const percent =
@@ -506,17 +483,10 @@ function QuestionBankProgress({ summary }: { summary: TheorySummary }) {
     );
 }
 
-/**
- * One way into practice.
- *
- * Unlocked it is the same `NavRow` every other screen uses to go somewhere.
- * Locked it keeps the row's shape and swaps the chevron for a padlock, so what
- * stops it is a glyph and a sentence rather than a lighter grey: colour never
- * carries a state on its own (DESIGN.md §5).
- *
- * The locked shape lives here rather than in `NavRow`, because nothing else in
- * the app navigates to a place the learner may be refused.
- */
+// Locked, the row keeps its shape and swaps the chevron for a padlock, so what
+// stops it is a glyph and a sentence rather than a lighter grey. The locked
+// shape lives here because nothing else in the app navigates somewhere the
+// learner may be refused.
 function EntryRow({
     icon: Icon,
     label,
@@ -582,20 +552,10 @@ function EntryRow({
     );
 }
 
-/**
- * One mock exam in the preview.
- *
- * The three most recent used to be three cards, which gave a finished attempt
- * the same weight as the screen's own subject. As rows they read as what they
- * are: the score, the verdict, and when it was taken. "czas minął" replaces the
- * verdict when the clock ran out, because that is a different answer to "why is
- * the score this low".
- *
- * Laid out here rather than with `Row`, which lines up the figures in one slot
- * and this row has two columns to line up: three stacked dates only read as a
- * column when their digits are the same width, and so do the scores beside
- * them. `Row`'s metrics and hairline are kept, so the group reads as one list.
- */
+// "czas minął" replaces the verdict when the clock ran out, because that is a
+// different answer to "why is the score this low". Laid out here rather than
+// with `Row`, which aligns one figure slot while this row has two columns of
+// digits to line up; its metrics and hairline are kept.
 function AttemptRow({ attempt }: { attempt: ExamAttempt }) {
     const verdict =
         attempt.status === 'expired'

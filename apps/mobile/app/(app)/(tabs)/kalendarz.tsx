@@ -24,8 +24,7 @@ import {
 import {
     defaultVisibleTypes,
     getEventCourseUuid,
-    groupByDay,
-} from '@/features/calendar/groupByDay';
+} from '@/features/calendar/events';
 import { cn } from '@/lib/cn';
 import {
     formatDate,
@@ -34,6 +33,7 @@ import {
     toWarsawClockTime,
     toWarsawISODate,
 } from '@/lib/date';
+import { groupByDay } from '@/lib/groupByDay';
 import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
@@ -42,14 +42,8 @@ import { useThemeColors } from '@/theme/useThemeColors';
 // (DESIGN.md §5 point 4).
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * The types that are an appointment somebody has to turn up for.
- *
- * The legend's visible half also carries `availability_segment`, which records
- * when an instructor declared themselves free rather than something they have
- * to attend. Calling that "your next commitment" would answer a question nobody
- * asked, so only the header skips it; the list still shows it.
- */
+// Only the header skips `availability_segment`: declared free time is not a
+// commitment. The list still shows it.
 const APPOINTMENT_TYPES = new Set([
     'student_lesson',
     'instructor_lesson',
@@ -58,25 +52,10 @@ const APPOINTMENT_TYPES = new Set([
 
 type CalendarView = 'plan' | 'all';
 
-/**
- * Everything this person has coming, across every school (L26-MOB-D01).
- *
- * Two weeks forward, starting today: the backend caps the window at 31 days and
- * a phone is a list, not a wall calendar. "What is next" is the question, so
- * the answer is stated on the plate before the list starts, and the list is
- * what supports it. A month to scroll would be a different, worse answer.
- *
- * The screen used to open on a naked filter pill above a stack of identical
- * cards. The tab bar hides the header, so `Stack.Screen`'s title reached only
- * the tab label, overriding the short one the layout picked; and a confirmed
- * lesson next Friday looked exactly like a proposal that expires tomorrow.
- * Ranking now rides on the row, not on a badge that every row carries.
- *
- * A lesson of the learner's own course opens that course, where cancelling and
- * answering a proposal already live. The calendar deliberately does not grow
- * its own copies of those buttons: two places to cancel one lesson is two
- * places to get the confirmation wording wrong.
- */
+// Everything this person has coming, across every school. Two weeks forward:
+// the backend caps the window at 31 days and a phone is a list, not a wall
+// calendar. A lesson opens its course rather than growing a second place to
+// cancel, which would be a second place to word the confirmation wrong.
 export default function LearnerCalendarScreen() {
     const colors = useThemeColors();
     const [showAll, setShowAll] = useState(false);
@@ -109,14 +88,8 @@ export default function LearnerCalendarScreen() {
         }));
     }, [calendar.data, showAll]);
 
-    /*
-     * Whether the school is worth naming on every row.
-     *
-     * This timeline spans every school the person belongs to, and with two of
-     * them "which school is this Tuesday" is the question the screen exists to
-     * answer. With one, the same name under every entry is a line that never
-     * varies, which is the definition of noise.
-     */
+    // With two schools, "which school is this Tuesday" is the question. With
+    // one, the same name under every row never varies.
     const manySchools = useMemo(() => {
         const names = new Set(
             (calendar.data?.events ?? [])
@@ -126,13 +99,9 @@ export default function LearnerCalendarScreen() {
         return names.size > 1;
     }, [calendar.data]);
 
-    /*
-     * The backend marks free slots and school availability as hidden by
-     * default. On a laptop they are a background the eye skips; here they would
-     * be four fifths of the list. The count names how many rows the filter is
-     * holding back, so "puste dwa tygodnie" and "schowane czterdzieści wolnych
-     * godzin" cannot look the same.
-     */
+    // The backend marks free slots and availability as hidden by default; here
+    // they would be four fifths of the list. The count keeps an empty fortnight
+    // and forty hidden rows from looking the same.
     const hiddenCount = useMemo(() => {
         const data = calendar.data;
         if (!data) return 0;
@@ -171,10 +140,8 @@ export default function LearnerCalendarScreen() {
           ]
         : [];
 
-    // An empty list means two different things and the old screen told the
-    // first-run story in both. With the filter on and everything behind it,
-    // "nic w najbliższych dwóch tygodniach" contradicts the control right above
-    // it, which is busy counting the rows it hides.
+    // An empty list means two different things: nothing scheduled, or nothing
+    // past the filter, which the control above is busy counting.
     const emptyByFilter = !showAll && hiddenCount > 0;
 
     return (
@@ -270,11 +237,8 @@ export default function LearnerCalendarScreen() {
                                 <EmptyState
                                     icon={ListFilter}
                                     title="Nic w Twoim planie"
-                                    // Phrased without a verb: Polish agrees the
-                                    // verb with the count as well as the noun
-                                    // ("zostaje 1 pozycja" but "zostają 3
-                                    // pozycje"), and a colon is correct for
-                                    // every number.
+                                    // No verb: Polish agrees it with the count
+                                    // too, and a colon is right for any number.
                                     description={`Poza listą: ${hiddenCount} ${plural(
                                         hiddenCount,
                                         'pozycja',
@@ -305,19 +269,9 @@ export default function LearnerCalendarScreen() {
     );
 }
 
-/**
- * One entry of the day, as a row rather than a card.
- *
- * Forty cards carrying the same three fields are not forty objects, they are a
- * list, and giving each one a border, a radius and its own padding spends the
- * screen on chrome that repeats. What differs between rows is when, what, and
- * whether anything is wrong with it, so those are the three lines.
- *
- * Every line is capped at one, which is what keeps the times on the left
- * aligned down the fortnight: a status that wrapped for some items and not for
- * others made the rows different heights in a list meant to be sampled rather
- * than parsed. The full text is still spoken to a screen reader.
- */
+// Three lines, each capped at one, so the times stay aligned down the whole
+// fortnight and the rows keep one height. The full text still reaches a screen
+// reader through `spoken` below.
 function AgendaRow({
     event,
     showSchool,
@@ -333,12 +287,8 @@ function AgendaRow({
     const meta = metaLine(event);
     const school = showSchool ? (event.schoolName ?? '') : '';
 
-    // The whole row said once, for a reader who cannot see the columns. It
-    // opens on the title and the start time, the pair the old pressable
-    // announced on its own, and then says what the eye gets from the rest.
     // The school is spoken even when the rows do not print it: a screen reader
-    // hears one entry at a time and cannot see that the whole list is one
-    // school, which is what makes the printed line redundant for the eye.
+    // hears one entry at a time and cannot see that the list is all one school.
     const spoken = [
         `${event.title}, ${event.startTime}`,
         `do ${event.endTime}`,
@@ -441,14 +391,8 @@ function AgendaRow({
     );
 }
 
-/**
- * The two facts the plate states, and the two dates the day headings need.
- *
- * "Next" is read on the Warsaw clock rather than the device's, because the
- * times in the payload are the school's wall clock (L26-MOB-B01): on a phone
- * set to another zone, comparing them against a local `now` would either bury a
- * lesson that is still ahead or promise one that is already over.
- */
+// "Next" is read on the Warsaw clock: the payload times are the school's wall
+// clock, so a device in another zone would bury or promise the wrong lesson.
 function summarise(data: CalendarRange | undefined) {
     const now = new Date();
     const todayISO = toWarsawISODate(now);
@@ -476,53 +420,26 @@ function summarise(data: CalendarRange | undefined) {
     };
 }
 
-/**
- * A lesson of this person's own course that is waiting for their answer.
- *
- * `proposed` is the backend's own status for a lesson nobody has confirmed yet,
- * and the course check is what makes it *this* person's answer: the same
- * timeline carries lessons they teach, and one of those proposals is waiting
- * for somebody else. Counting it here would send them looking for a button
- * that is not theirs to press.
- */
+// The course check is what makes the answer *this* person's: the same timeline
+// carries lessons they teach, whose proposals are waiting for somebody else.
 function isAwaitingAnswer(event: CalendarEvent): boolean {
     return event.status === 'proposed' && getEventCourseUuid(event) !== null;
 }
 
-/**
- * The status is a word first and a colour second, so it survives a bad screen
- * and a colour-blind reader (DESIGN.md §5).
- *
- * The tone comes from the backend, which is the only place that knows what a
- * given entry means: `awaiting_school_confirmation` ships `warning` and is not
- * `status === 'proposed'`, a bookable slot ships `success`, and an instructor's
- * own booked time off ships `destructive` while being neither an error nor a
- * risk. Re-deriving any of that on the client got all three wrong, and put a
- * planned holiday on the list in alarm red.
- *
- * `destructive` is deliberately not mapped to red here. On this screen the tone
- * marks unavailability, not failure, and DESIGN.md §5 reserves red for error,
- * risk and destruction. It reads as muted, which is what an entry nobody has to
- * act on should look like.
- */
+// The tone comes from the backend, the only place that knows what an entry
+// means. `destructive` is not mapped to red here: on this screen it marks
+// unavailability rather than failure, and a planned holiday is not an alarm.
 function statusColour(tone: string): string {
     if (tone === 'warning') return 'text-warning';
     if (tone === 'success') return 'text-success';
     return 'text-muted-foreground';
 }
 
-/**
- * The row's one supporting line, with nothing said twice.
- *
- * A lesson's subtitle already carries the instructor ("Jan Kowalski · Toyota
- * Yaris"), so appending `instructorName` printed the same person twice on every
- * lesson row. A theory class carries its topic there instead, and then the
- * teacher is worth naming.
- */
+// A lesson's subtitle already names the instructor, while a theory class puts
+// its topic there, so the dedupe below decides whether to add the teacher.
 function metaLine(event: CalendarEvent): string {
     const parts: string[] = [];
-    // The school is not here: it gets its own line in the row, because on a
-    // timeline that spans several schools it is the fact most worth keeping.
+    // The school is not here: it gets its own line in the row.
     for (const part of [event.subtitle, event.instructorName]) {
         if (part && !parts.some((seen) => seen.includes(part))) {
             parts.push(part);
@@ -531,13 +448,8 @@ function metaLine(event: CalendarEvent): string {
     return parts.join(' · ');
 }
 
-/**
- * The day, named the way somebody standing in it would name it.
- *
- * "poniedziałek, 01.09.2026" is correct and useless at the top of a list: the
- * reader has to work out whether that is today. Two days get their own word,
- * and the rest keep the full date, which is what tells them apart.
- */
+// Today and tomorrow get their own word, so the reader does not have to work
+// out whether "poniedziałek, 01.09.2026" is today.
 function dayHeading(iso: string, today: string, tomorrow: string): string {
     if (iso === today) return `Dziś, ${formatDate(iso)}`;
     if (iso === tomorrow) return `Jutro, ${formatDate(iso)}`;
