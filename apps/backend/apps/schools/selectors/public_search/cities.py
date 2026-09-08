@@ -24,8 +24,18 @@ def _get_featured_schools_by_city() -> dict[str, list[dict]]:
     # `.only()` is gone with the stored columns: `rating` and `review_count` are
     # annotations now, and deferring the rest of the row to save two columns was
     # never what made this query cheap.
-    schools = annotate_public_review_stats(DrivingSchool.objects.filter(is_active=True)).order_by(
-        "city", "-rating", "name"
+    schools = (
+        annotate_public_review_stats(
+            DrivingSchool.objects.filter(
+                is_active=True,
+                # QA-48: the same filter the search and `_get_school_counts_by_city`
+                # apply. Without it a city could feature a school its own list
+                # does not show and its own counter does not count.
+                course_offers__in=active_course_offers(),
+            )
+        )
+        .distinct()
+        .order_by("city", "-rating", "name")
     )
 
     for school in schools:

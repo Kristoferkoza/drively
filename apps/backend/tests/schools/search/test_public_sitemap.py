@@ -54,16 +54,80 @@ def test_sitemap_excludes_inactive_schools_and_offers():
         base_price=3500,
         is_active=False,
     )
+    # QA-48 put the sitemap on the same population as the search, so the active
+    # school needs a live offer to be listed at all. It keeps the inactive one
+    # as well, which is what this test is about: the school is listed, that
+    # offer is not.
+    live_offer = SchoolCourseOffer.objects.create(
+        school=active_school,
+        category=LicenseCategory.objects.get(code="A"),
+        base_price=3500,
+    )
 
     response = APIClient().get("/api/v1/schools/public/sitemap/")
 
     assert [entry["slug"] for entry in response.data["schools"]] == [active_school.slug]
-    assert response.data["courseOffers"] == []
+    assert [entry["uuid"] for entry in response.data["courseOffers"]] == [str(live_offer.uuid)]
     assert response.data["cities"] == [{"citySlug": "warszawa"}]
 
 
+def test_an_active_school_without_an_offer_is_in_neither_sitemap_nor_featured():
+    """QA-48: the search and the city counter both read schools that have an
+    active offer, while the sitemap and the featured list read every active
+    school. The seed has such a school on purpose since QA-34, so a crawler was
+    invited to a page whose own list says nobody takes enrolments, and a city
+    could feature a school its list does not show."""
+    selling = create_school("Sprzedaje")
+    SchoolCourseOffer.objects.create(
+        school=selling,
+        category=LicenseCategory.objects.get(code="B"),
+        base_price=3900,
+    )
+    silent = create_school("Bez oferty")
+
+    client = APIClient()
+    sitemap = client.get("/api/v1/schools/public/sitemap/")
+    cities = client.get("/api/v1/schools/public/cities/")
+
+    assert sitemap.status_code == 200
+    listed = {entry["slug"] for entry in sitemap.data["schools"]}
+    assert selling.slug in listed
+    assert silent.slug not in listed
+
+    assert cities.status_code == 200
+    city = next(entry for entry in cities.data if entry["citySlug"] == "lodz")
+    featured = {entry["slug"] for entry in city["featuredSchools"]}
+    assert selling.slug in featured
+    assert silent.slug not in featured
+    # The counter already read this population; the three now agree.
+    assert city["schoolCount"] == 1
+
+
+def test_the_sitemap_lists_a_school_once_however_many_offers_it_sells():
+    """The offer filter joins, and a school with three offers must not appear
+    three times in a list of URLs."""
+    school = create_school("Trzy oferty")
+    for code in ("B", "A", "C"):
+        SchoolCourseOffer.objects.create(
+            school=school,
+            category=LicenseCategory.objects.get(code=code),
+            base_price=3900,
+        )
+
+    response = APIClient().get("/api/v1/schools/public/sitemap/")
+
+    assert response.status_code == 200
+    assert [entry["slug"] for entry in response.data["schools"]] == [school.slug]
+
+
 def test_sitemap_updated_at_is_timezone_aware_iso():
-    create_school("Auto Szkoła")
+    school = create_school("Auto Szkoła")
+    # Listed only with a live offer since QA-48.
+    SchoolCourseOffer.objects.create(
+        school=school,
+        category=LicenseCategory.objects.get(code="B"),
+        base_price=3900,
+    )
 
     response = APIClient().get("/api/v1/schools/public/sitemap/")
 

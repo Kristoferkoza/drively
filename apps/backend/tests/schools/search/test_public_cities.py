@@ -92,6 +92,10 @@ def test_cities_endpoint_limits_featured_schools():
     # order the endpoint has to produce: 5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0.
     for index in range(7):
         school = create_school(f"OSK {index}", "Warszawa")
+        # Featured since QA-48 means "on the list this city shows", so each of
+        # the seven needs a live offer. The cap at five is what this test is
+        # about, and without the offers there would be nothing to cap.
+        give_active_course_offer(school)
         give_public_reviews(school, 2 + index // 2, 2 + (index + 1) // 2)
 
     response = APIClient().get("/api/v1/schools/public/cities/")

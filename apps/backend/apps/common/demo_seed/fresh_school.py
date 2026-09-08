@@ -11,9 +11,10 @@ The school is synthetic and registered under the school scenario, so
 plain ``seed_demo_data`` removes it too (``reset_demo_fresh_school``), the way
 the AUTOWERA workflow goes through the seed registry number. It has no course
 offers on purpose: the public search and the city counts list only schools
-with an active offer, so the fresh school stays out of the Warsaw results. The
-sitemap and the featured schools of a city do not filter on offers (QA-48);
-both sit behind the marketplace flag, which is off for the pilot.
+with an active offer, so the fresh school stays out of the Warsaw results.
+Since QA-48 the sitemap and a city’s featured schools read that same
+population, so the fresh school is out of those too, which is what makes it
+a fresh school rather than an empty one the product still advertises.
 """
 
 from datetime import date
