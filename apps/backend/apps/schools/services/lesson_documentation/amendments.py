@@ -21,6 +21,7 @@ from ...models import (
     LessonOfficialEntry,
 )
 from ..course_closure import assert_enrollment_open
+from ..lesson_daily_limit import describe_documented_daily_practice_excess
 from ..lessons import build_lesson_time_label, create_lesson_notification
 from .access import can_correct_lesson_official_entry, can_view_lesson_documentation
 from .audit import record_lesson_documentation_audit_event
@@ -50,6 +51,14 @@ LESSON_ENTRY_AMENDMENT_FIELDS = {
     # generic `setattr(official_entry, model_field, ...)` path (QA-WEB-019).
     "status": (None, "Status lekcji"),
 }
+
+# Corrections that can change how many practical hours a calendar day holds:
+# the hours themselves, and the start that decides which day they land on.
+# `endedAt` and `durationMinutes` are not among them, because both only feed
+# `duration_minutes`, and the cap counts practice units on the day the drive
+# began. Including them would stamp a breach on a correction that could not
+# have caused one.
+DAILY_LIMIT_SENSITIVE_FIELDS = frozenset({"practiceUnits", "startedAt"})
 
 # QA-WEB-019: which terminal status corrections are offered from a given
 # current status. Deliberately does not include SCHEDULED/PROPOSED/EXPIRED as
@@ -465,17 +474,29 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
         resolved_by=resolved_by,
         resolution_note=data.get("resolutionNote", ""),
     )
+    metadata = {
+        "amendmentUuid": str(amendment.uuid),
+        "fieldName": amendment.field_name,
+        "source": "documentation_amendment",
+    }
+    # QA-38: § 11 caps a learner's practical hours per day, and planning
+    # refuses a lesson that would break it. A correction is not planning: it
+    # documents a drive that already happened, so refusing it would leave the
+    # school either with a record book it knows to be wrong or with one it
+    # knowingly falsified. The owner's ruling (2026-09-07) is that the
+    # correction goes through and leaves a trace, so that raising the hours
+    # here cannot quietly become the way around the planning limit.
+    if amendment.field_name in DAILY_LIMIT_SENSITIVE_FIELDS:
+        excess = describe_documented_daily_practice_excess(official_entry)
+        if excess is not None:
+            metadata.update(excess)
     record_lesson_documentation_audit_event(
         action=LessonDocumentationAuditAction.AMENDMENT_APPROVED,
         membership=membership,
         lesson=lesson,
         actor=resolved_by,
         official_entry=official_entry,
-        metadata={
-            "amendmentUuid": str(amendment.uuid),
-            "fieldName": amendment.field_name,
-            "source": "documentation_amendment",
-        },
+        metadata=metadata,
     )
     return amendment
 

@@ -18,7 +18,12 @@ from django.db.models import Q, Sum
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from ..models import DrivingLesson, DrivingLessonStatus, find_active_enrollment_for_balance
+from ..models import (
+    DrivingLesson,
+    DrivingLessonStatus,
+    LessonOfficialEntry,
+    find_active_enrollment_for_balance,
+)
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .readiness.payload import format_hours_pl
 
@@ -88,6 +93,37 @@ def build_daily_practice_limit_message(*, category_code, limit, same_day_units, 
     )
 
 
+def resolve_training_hours_before_day(
+    *, enrollment, hours_since_day, hours_before_day, scheduled_before_day
+):
+    """Practical training the learner had behind them before a given day.
+
+    The course counter is the record of it: it also carries hours imported from
+    paper and hours credited from a package, neither of which has a lesson of
+    its own. It is read as of that day by taking off what is already counted
+    from that day on: nothing for a future day, the later drives for a
+    backdated one. Without a course, what was driven before that day is all
+    there is.
+
+    Adding what is already on the calendar before that day matters for the
+    phase: two hours booked on each of the next four days end the introductory
+    phase, and the fifth day may carry three. Cancelling one of them later does
+    not revisit the fifth.
+
+    Both callers pass their own totals because they count different things (the
+    validator counts lessons under a row lock, the record-book check counts
+    cards), but the shape of the answer is one and lives here. Getting it wrong
+    is not symmetric: too low a phase yields the *smaller* introductory cap, so
+    it does not hide a breach, it invents one.
+    """
+    hours_done = (
+        max(enrollment.practice_done - hours_since_day, ZERO_HOURS)
+        if enrollment is not None
+        else hours_before_day
+    )
+    return hours_done + scheduled_before_day
+
+
 def get_local_day_bounds(starts_at):
     """The calendar day of `starts_at` in the project time zone as an aware
     [start, end) range: a range predicate on `starts_at` is served by the
@@ -139,21 +175,12 @@ def validate_daily_practice_limit(
         # category (QA-DATA-007), so its phase is read off that course too.
         enrollment = find_active_enrollment_for_balance(driving_hour_balance, at=day_start.date())
 
-    # Training done before that day. The course counter is the record of it
-    # (it also carries hours imported from paper and hours credited from a
-    # package, neither of which has a lesson row here), read as of the lesson's
-    # day by taking off what was completed from that day on: nothing for a
-    # future day, the later lessons for a backdated entry. Without a course
-    # the completed package lessons before that day are all there is.
-    if enrollment is not None:
-        completed_since_day = totals["completed_since_day"] or ZERO_HOURS
-        hours_done = max(enrollment.practice_done - completed_since_day, ZERO_HOURS)
-    else:
-        hours_done = totals["completed_before_day"] or ZERO_HOURS
-    # Plus what is already on the calendar before that day: two hours booked on
-    # each of the next four days end the introductory phase, and the fifth day
-    # may carry three. Cancelling one of them later does not revisit the fifth.
-    training_hours_before_day = hours_done + (totals["scheduled_before_day"] or ZERO_HOURS)
+    training_hours_before_day = resolve_training_hours_before_day(
+        enrollment=enrollment,
+        hours_since_day=totals["completed_since_day"] or ZERO_HOURS,
+        hours_before_day=totals["completed_before_day"] or ZERO_HOURS,
+        scheduled_before_day=totals["scheduled_before_day"] or ZERO_HOURS,
+    )
 
     limit = get_daily_practice_limit(category.code, training_hours_before_day)
     if same_day_units + practice_units <= limit:
@@ -168,3 +195,102 @@ def validate_daily_practice_limit(
             )
         }
     )
+
+
+def describe_documented_daily_practice_excess(official_entry):
+    """The § 11 daily cap measured against the record book, or None when kept.
+
+    The validator above governs planning and refuses the lesson. This one only
+    describes what the record book now says, because a record-book correction
+    documents a drive that already happened (QA-38, owner decision 2026-09-07):
+    it is approved either way, and the school is told when the day it lands on
+    went over the cap.
+
+    The day itself is measured off the cards, because that is what a correction
+    changes: approving one moves the entry and the course counter and leaves
+    `DrivingLesson.practice_units` and `starts_at` at their pre-correction
+    values, so counting lessons would measure the day as it was before.
+
+    The phase that decides which cap applies is read the way planning reads it,
+    from the course counter, and not from the cards. A school that imported
+    twenty paper hours into the counter has no cards for them, so reading the
+    phase off the cards would put a learner long past the introductory phase
+    back under the two-hour cap and stamp a breach on a day that kept the
+    three-hour one. An audit trail asserting a breach that did not happen is
+    worse than one that misses a real one, and the counter is the same source
+    planning trusted when it accepted the day.
+
+    The day is the local date of `started_at`, not `lesson_date`: a correction
+    may move the times without moving `lesson_date`, and the times are the
+    record of when the learner actually drove.
+    """
+    lesson = official_entry.lesson
+    if lesson.enrollment_id is not None:
+        student_user_id = lesson.enrollment.user_id
+    elif lesson.driving_hour_balance_id is not None:
+        student_user_id = lesson.driving_hour_balance.user_id
+    else:  # pragma: no cover - `driving_lesson_single_source` rules this out
+        return None
+
+    day_start, day_end = get_local_day_bounds(official_entry.started_at)
+    entries = LessonOfficialEntry.objects.filter(
+        school_id=official_entry.school_id,
+        lesson__category_id=lesson.category_id,
+        # A status correction turns a completed lesson into a cancellation or a
+        # no-show and leaves its card standing, because the card is the record
+        # that the entry was made at all. Those hours were not driven, and § 11
+        # counts driving, so they are out here exactly as they are out of the
+        # planning validator's `COUNTED_LESSON_STATUSES`.
+        lesson__status=DrivingLessonStatus.COMPLETED,
+    ).filter(
+        Q(lesson__enrollment__user_id=student_user_id)
+        | Q(lesson__driving_hour_balance__user_id=student_user_id)
+    )
+    totals = entries.aggregate(
+        same_day=Sum(
+            "practice_units",
+            filter=Q(started_at__gte=day_start, started_at__lt=day_end),
+        ),
+        before_day=Sum("practice_units", filter=Q(started_at__lt=day_start)),
+        since_day=Sum("practice_units", filter=Q(started_at__gte=day_start)),
+    )
+    documented_units = totals["same_day"] or ZERO_HOURS
+
+    enrollment = official_entry.enrollment
+    if enrollment is None and lesson.driving_hour_balance_id is not None:
+        enrollment = find_active_enrollment_for_balance(
+            lesson.driving_hour_balance, at=day_start.date()
+        )
+    # `since_day` comes off the cards rather than the lessons on purpose: the
+    # course counter it is subtracted from has already taken this correction,
+    # and only the cards moved with it.
+    scheduled_before_day = (
+        DrivingLesson.objects.filter(
+            school_id=official_entry.school_id,
+            category_id=lesson.category_id,
+            starts_at__lt=day_start,
+            status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
+        )
+        .filter(
+            Q(enrollment__user_id=student_user_id)
+            | Q(driving_hour_balance__user_id=student_user_id)
+        )
+        .aggregate(total=Sum("practice_units"))["total"]
+        or ZERO_HOURS
+    )
+    training_hours_before_day = resolve_training_hours_before_day(
+        enrollment=enrollment,
+        hours_since_day=totals["since_day"] or ZERO_HOURS,
+        hours_before_day=totals["before_day"] or ZERO_HOURS,
+        scheduled_before_day=scheduled_before_day,
+    )
+
+    limit = get_daily_practice_limit(lesson.category.code, training_hours_before_day)
+    if documented_units <= limit:
+        return None
+    return {
+        "dailyLimitExceeded": True,
+        "dailyLimitDate": timezone.localdate(official_entry.started_at).isoformat(),
+        "dailyLimitHours": format_hours_with_unit_pl(limit),
+        "dailyDocumentedHours": format_hours_with_unit_pl(documented_units),
+    }

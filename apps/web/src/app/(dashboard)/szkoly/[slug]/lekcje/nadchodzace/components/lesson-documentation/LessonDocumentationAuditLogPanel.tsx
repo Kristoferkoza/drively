@@ -65,6 +65,17 @@ const formatAuditMetadataKey = (key: string): string => {
             return 'Zawiera notatki prywatne';
         case 'amendmentCount':
             return 'Liczba korekt';
+        // An approved correction may push the day over the § 11 cap. It is
+        // approved anyway, because the card documents a drive that happened,
+        // so these four keys are the trace it leaves instead (QA-38).
+        case 'dailyLimitExceeded':
+            return 'Przekroczony dzienny limit jazd';
+        case 'dailyLimitDate':
+            return 'Dzień przekroczenia';
+        case 'dailyLimitHours':
+            return 'Dzienny limit';
+        case 'dailyDocumentedHours':
+            return 'Udokumentowane tego dnia';
         default:
             return key;
     }

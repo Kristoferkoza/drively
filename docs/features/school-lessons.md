@@ -341,6 +341,24 @@ już wydanego zaświadczenia ani nie zgłasza z automatu, że kurs stał się
 gotowy do jego wydania, to osobna decyzja szkoły, nie coś, co dzieje się
 przy okazji.
 
+Korekta, po której dzień przekracza **dobowy limit z § 11**, jest mimo to
+zatwierdzana, ale **zostawia ślad**. Limit rządzi planowaniem, a karta
+dokumentuje jazdę, która już się odbyła, więc odrzucanie korekty tak jak
+planowania zostawiałoby szkołę z kartą albo niepoprawioną, albo świadomie
+nieprawdziwą. Żeby podniesienie godzin korektą nie stało się cichą drogą
+obejścia limitu, zatwierdzenie zapisuje w dzienniku dostępów dzień
+przekroczenia, obowiązujący tego dnia limit i sumę udokumentowanych godzin.
+Sumę dnia liczą wyłącznie karty zajęć, bo tylko one zmieniają się przy
+korekcie, a dniem jest data rozpoczęcia jazdy. O tym, który limit obowiązuje,
+decyduje faza szkolenia czytana tak samo jak przy planowaniu, czyli z licznika
+kursu, a nie z kart. Szkoła, która przejęła kurs w trakcie i wpisała godziny z
+papieru, nie ma na nie kart, więc liczenie fazy z kart cofnęłoby takiego
+kursanta pod limit dwóch godzin i oznaczyłoby jako przekroczony dzień, który
+mieścił się w limicie trzech. Sprawdzane są dwa pola korekty: jednostki
+praktyczne i godzina rozpoczęcia. Godzina zakończenia i czas trwania nie
+zmieniają ani liczby jednostek, ani dnia, więc ich korekta nie może
+przekroczenia wywołać i nie jest nim znaczona.
+
 Pod korektami stoi **dziennik dostępów**: kto czytał, edytował, podpisał i
 zamknął kartę. Jest wyłącznie do odczytu, dziennik, do którego klient mógłby
 pisać, nie byłby dziennikiem. Ma znaczenie także dlatego, że **przeżywa
