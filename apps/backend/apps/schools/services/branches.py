@@ -44,8 +44,11 @@ def resolve_membership_home_branch(membership) -> Branch:
     creator can see their own record); anyone with none or several creates in
     the school's default branch. For several that is a record outside the
     creator's own reach, which is why enrolling a learner and planning a class
-    ask for the branch instead (``resolve_creation_branch``, QA-30), and so
-    does an office task (QA-44). Vehicles still fall back here (QA-46).
+    ask for the branch instead (``resolve_creation_branch``, QA-30), and so do
+    an office task (QA-44) and a vehicle (QA-46). What still reads this is a
+    different question: a lesson and a paid enrolment take the branch of the
+    **instructor** who will run them, not of whoever typed them in, because
+    that is where the work happens. There is nobody to ask on those paths.
 
     The assignment list is the whole question here, not the data scope: an
     instructor who only ever sees their own lessons still works out of one

@@ -41,6 +41,10 @@ export const schoolVehicleFormSchema = z.object({
     insuranceValidUntil: z.string().trim().optional().nullable(),
     autocascoValidUntil: z.string().trim().optional().nullable(),
     serviceNotes: z.string().trim().max(2000).default(''),
+    // QA-46: optional here, required by the dialog only when the office has
+    // more than one branch to choose between, the same rule the learner
+    // enrolment, the theory class and the office task follow (QA-30).
+    branchUuid: z.string().optional(),
 });
 
 export type SchoolVehicle = z.infer<typeof schoolVehicleSchema>;

@@ -42,6 +42,7 @@ const getVehicleFormInput = (formData: FormData) =>
         year: formData.get('year'),
         registrationNumber: String(formData.get('registrationNumber') ?? ''),
         licenseCategory: formData.get('licenseCategory'),
+        branchUuid: String(formData.get('branchUuid') ?? ''),
         transmission: formData.get('transmission'),
         status: formData.get('status'),
         inspectionValidUntil: toNullableDate(

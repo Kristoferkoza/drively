@@ -43,6 +43,7 @@ const VehicleAvailabilityPage = async ({
             schoolSlug={slug}
             policy={toSchoolPolicy(access.schoolDetails)}
             categories={categories}
+            branchChoices={access.schoolDetails.branchChoices}
             canManageVehicles={access.canManageVehicles}
         >
             <VehicleAvailabilityPanel vehicles={vehicles} />

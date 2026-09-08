@@ -2,6 +2,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -9,7 +10,7 @@ from ..models import SchoolVehicle
 from ..selectors.branch_scope import apply_branch_scope
 from ..selectors.vehicles import apply_school_vehicle_filters, get_school_vehicle_queryset
 from ..serializers.vehicles import SchoolVehicleSerializer, SchoolVehicleWriteSerializer
-from ..services.branches import resolve_membership_home_branch
+from ..services.branches import resolve_creation_branch
 from ..services.vehicles import deactivate_school_vehicle
 from .memberships import get_school_vehicle_management_membership, get_school_vehicle_membership
 
@@ -47,7 +48,14 @@ class SchoolVehicleListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         vehicle = serializer.save(
             school=membership.school,
-            branch=resolve_membership_home_branch(membership),
+            # QA-46: filed where the creator says, not where they nominally
+            # sit. `resolve_membership_home_branch` answers the school default
+            # once a member has more than one branch, and for a branch-scoped
+            # office that is a branch outside their own reach: the vehicle they
+            # had just added was missing from their own list. Same resolver as
+            # the learner enrolment, the theory class and the office task
+            # (QA-30, QA-44).
+            branch=resolve_creation_branch(membership, serializer.validated_data.get("branchUuid")),
         )
         response_serializer = SchoolVehicleSerializer(
             get_school_vehicle_queryset(membership.school).get(pk=vehicle.pk)
@@ -87,6 +95,20 @@ class SchoolVehicleDetailView(APIView):
             ),
             uuid=vehicle_uuid,
         )
+        # QA-46 review: the write serializer is shared with the create, so it
+        # accepts `branchUuid`. Moving a vehicle between branches is a separate
+        # decision and this endpoint does not make it, so the key is refused
+        # rather than accepted and dropped: a 200 that silently ignores a field
+        # the schema advertises is the worse answer.
+        if "branchUuid" in request.data:
+            raise ValidationError(
+                {
+                    "branchUuid": (
+                        "Edycja pojazdu nie przenosi go między oddziałami. "
+                        "Oddział wybiera się przy dodawaniu pojazdu."
+                    )
+                }
+            )
         serializer = SchoolVehicleWriteSerializer(
             data=request.data,
             context={"school": membership.school, "instance": vehicle},

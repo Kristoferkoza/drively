@@ -11,6 +11,7 @@ import { useHookFormActionState } from '@/hooks/useHookFormActionState';
 import type { LicenseCategory } from '@/lib/category';
 import { applyFieldErrors } from '@/lib/forms/applyFieldErrors';
 
+import type { SchoolDetails } from '../../lib/schemas';
 import { createSchoolVehicle, updateSchoolVehicle } from '../lib/actions';
 import { schoolVehicleFormSchema, type SchoolVehicle } from '../lib/schemas';
 import { VehicleFormFields } from './vehicle-dialog/VehicleFormFields';
@@ -21,6 +22,10 @@ interface VehicleDialogProps {
     vehicle?: SchoolVehicle;
     triggerLabel?: string;
     categories: LicenseCategory[];
+    // QA-46: the branches this office has to choose between when adding a
+    // vehicle. Empty means the backend files it without asking. Editing never
+    // moves a vehicle between branches, so the field is offered on create only.
+    branchChoices: SchoolDetails['branchChoices'];
 }
 
 export const VehicleDialog = ({
@@ -28,16 +33,31 @@ export const VehicleDialog = ({
     vehicle,
     triggerLabel,
     categories,
+    branchChoices,
 }: VehicleDialogProps) => {
     const [open, setOpen] = useState(false);
     const defaultFormValues = useMemo(
         () => getVehicleFormDefaultValues(schoolSlug, vehicle),
         [schoolSlug, vehicle],
     );
+    const asksForBranch = !vehicle && branchChoices.length > 0;
+    const schema = useMemo(
+        () =>
+            asksForBranch
+                ? schoolVehicleFormSchema.refine(
+                      (value) => Boolean(value.branchUuid),
+                      {
+                          path: ['branchUuid'],
+                          message: 'Wybierz oddział, do którego trafi pojazd.',
+                      },
+                  )
+                : schoolVehicleFormSchema,
+        [asksForBranch],
+    );
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: vehicle ? updateSchoolVehicle : createSchoolVehicle,
-            schema: schoolVehicleFormSchema,
+            schema,
             defaultFormValues,
         });
 
@@ -58,6 +78,7 @@ export const VehicleDialog = ({
             insuranceValidUntil: 'insuranceValidUntil',
             autocascoValidUntil: 'autocascoValidUntil',
             serviceNotes: 'serviceNotes',
+            branchUuid: 'branchUuid',
         });
     }, [form, state.fieldErrors]);
 
@@ -94,7 +115,11 @@ export const VehicleDialog = ({
                 />
             )}
 
-            <VehicleFormFields categories={categories} control={form.control} />
+            <VehicleFormFields
+                categories={categories}
+                control={form.control}
+                branchChoices={asksForBranch ? branchChoices : []}
+            />
         </EntityFormDialog>
     );
 };

@@ -5,11 +5,15 @@ import { StaticTable } from '@/components/static-table';
 
 import type { LicenseCategory } from '@/lib/category';
 
+import type { SchoolDetails } from '../../lib/schemas';
 import type { SchoolVehicle } from '../lib/schemas';
 import { VehicleDialog } from './VehicleDialog';
 import { getVehicleColumns } from './columns';
 
 interface VehiclesListProps {
+    // QA-46: passed through to the create dialog in the empty state, which is
+    // the other way an office adds its first vehicle.
+    branchChoices: SchoolDetails['branchChoices'];
     schoolSlug: string;
     vehicles: SchoolVehicle[];
     canManageVehicles: boolean;
@@ -21,6 +25,7 @@ export const VehiclesList = ({
     vehicles,
     canManageVehicles,
     categories,
+    branchChoices,
 }: VehiclesListProps) => {
     if (vehicles.length === 0) {
         return (
@@ -35,6 +40,7 @@ export const VehiclesList = ({
                             schoolSlug={schoolSlug}
                             triggerLabel="Dodaj pierwszy pojazd"
                             categories={categories}
+                            branchChoices={branchChoices}
                         />
                     ) : null
                 }

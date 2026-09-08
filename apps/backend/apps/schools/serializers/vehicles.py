@@ -68,6 +68,11 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
         trim_whitespace=True,
     )
     licenseCategory = serializers.CharField(max_length=16, trim_whitespace=True)
+    # QA-46: which branch the vehicle is filed in, on the QA-30 rule.
+    # Read by the create view only: moving a vehicle between branches is a
+    # different decision from adding one, and this serializer is shared with
+    # the edit, which leaves the branch where it was.
+    branchUuid = serializers.UUIDField(required=False, allow_null=True)
     transmission = serializers.ChoiceField(
         choices=VehicleTransmission.values,
         default=VehicleTransmission.MANUAL,
@@ -151,6 +156,9 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
         insurance_valid_until = data.pop("insuranceValidUntil", None)
         autocasco_valid_until = data.pop("autocascoValidUntil", None)
         service_notes = data.pop("serviceNotes", "")
+        # Read by the view before this call, never written on the model: the
+        # branch arrives as the `branch` argument once resolved (QA-46).
+        data.pop("branchUuid", None)
         status = data.get("status", SchoolVehicleStatus.ACTIVE)
 
         payload = {

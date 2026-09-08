@@ -95,6 +95,9 @@ export const getVehicleColumns = ({
                               schoolSlug={schoolSlug}
                               vehicle={vehicle}
                               categories={categories}
+                              // Editing never moves a vehicle between
+                              // branches, so there is nothing to ask (QA-46).
+                              branchChoices={[]}
                           />
                           <DeactivateVehicleButton
                               schoolSlug={schoolSlug}

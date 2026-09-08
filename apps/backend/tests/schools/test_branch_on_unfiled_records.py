@@ -12,7 +12,13 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.common.db_scope import global_scope
-from apps.schools.models import Branch, OfficeTask, SchoolServiceOrder, StudentLead
+from apps.schools.models import (
+    Branch,
+    OfficeTask,
+    SchoolServiceOrder,
+    SchoolVehicle,
+    StudentLead,
+)
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
@@ -143,6 +149,115 @@ def test_an_office_of_two_branches_is_asked_which_branch():
     )
     assert out_of_reach.status_code == 400
     assert not OfficeTask.objects.filter(title__in=["Bez oddziału", "Cudzy oddział"]).exists()
+
+
+def test_an_office_of_two_branches_files_its_vehicle_where_it_says():
+    """QA-46: the fourth caller of the class QA-30 settled. Filing by the
+    creator's home branch answers the school default once a member has more
+    than one, so a branch-scoped office did not see on its own fleet list the
+    vehicle it had just added."""
+    school, _default_branch, other_branch = _school()
+    second_branch = Branch.objects.create(school=school, name="Nowa Huta")
+    both = _member(school, "vehicles-both", [other_branch, second_branch])
+    client = authenticated_client(both.user)
+    url = f"/api/v1/schools/memberships/{school.uuid}/vehicles/"
+
+    created = client.post(
+        url,
+        {
+            "brand": "Toyota",
+            "model": "Yaris",
+            "year": 2025,
+            "registrationNumber": "WA QA46 1",
+            "licenseCategory": "B",
+            "branchUuid": str(other_branch.uuid),
+        },
+        format="json",
+    )
+
+    assert created.status_code == 201
+    vehicle = SchoolVehicle.objects.get(registration_number="WA QA46 1")
+    assert vehicle.branch == other_branch
+
+    listed = client.get(url)
+    assert listed.status_code == 200
+    assert "WA QA46 1" in {item["registrationNumber"] for item in listed.data}
+
+
+def test_an_office_of_two_branches_is_asked_which_branch_for_a_vehicle():
+    school, _default_branch, other_branch = _school()
+    second_branch = Branch.objects.create(school=school, name="Podgórze Wschód")
+    both = _member(school, "vehicles-asked", [other_branch, second_branch])
+    outsider_branch = Branch.objects.create(school=school, name="Krowodrza")
+    client = authenticated_client(both.user)
+    url = f"/api/v1/schools/memberships/{school.uuid}/vehicles/"
+    payload = {
+        "brand": "Kia",
+        "model": "Rio",
+        "year": 2024,
+        "licenseCategory": "B",
+    }
+
+    unanswered = client.post(url, {**payload, "registrationNumber": "WA QA46 2"}, format="json")
+    assert unanswered.status_code == 400
+    assert "branchUuid" in unanswered.data
+
+    out_of_reach = client.post(
+        url,
+        {
+            **payload,
+            "registrationNumber": "WA QA46 3",
+            "branchUuid": str(outsider_branch.uuid),
+        },
+        format="json",
+    )
+    assert out_of_reach.status_code == 400
+    assert not SchoolVehicle.objects.filter(
+        registration_number__in=["WA QA46 2", "WA QA46 3"]
+    ).exists()
+
+
+def test_editing_a_vehicle_refuses_to_move_it_between_branches():
+    """The write serializer is shared with the create, so it accepts the key.
+    Accepting it here and dropping it would answer 200 to a request that did
+    not happen (QA-46 review)."""
+    school, _default_branch, other_branch = _school()
+    second_branch = Branch.objects.create(school=school, name="Bronowice")
+    both = _member(school, "vehicles-move", [other_branch, second_branch])
+    client = authenticated_client(both.user)
+    url = f"/api/v1/schools/memberships/{school.uuid}/vehicles/"
+    created = client.post(
+        url,
+        {
+            "brand": "Skoda",
+            "model": "Fabia",
+            "year": 2024,
+            "registrationNumber": "WA QA46 4",
+            "licenseCategory": "B",
+            "branchUuid": str(other_branch.uuid),
+        },
+        format="json",
+    )
+    assert created.status_code == 201
+    vehicle = SchoolVehicle.objects.get(registration_number="WA QA46 4")
+
+    moved = client.patch(
+        f"{url}{vehicle.uuid}/",
+        {
+            "brand": "Skoda",
+            "model": "Fabia",
+            "year": 2024,
+            "registrationNumber": "WA QA46 4",
+            "licenseCategory": "B",
+            "branchUuid": str(second_branch.uuid),
+        },
+        format="json",
+    )
+
+    assert moved.status_code == 400
+    assert "branchUuid" in moved.data
+    vehicle.refresh_from_db()
+    assert vehicle.branch == other_branch
 
 
 def test_an_inquiry_from_the_public_form_reaches_every_branch_and_a_filed_one_its_own():

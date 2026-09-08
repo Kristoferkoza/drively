@@ -15,6 +15,25 @@ const makeError = (
 });
 
 describe('getVehicleErrorState', () => {
+    // QA-46: the backend answers under this key both when it asks for a branch
+    // and when it refuses one outside the office's reach. Without the mapping
+    // the message is dropped and the select shows nothing.
+    it('maps the branch error to the branch field', () => {
+        const state = getVehicleErrorState(
+            makeError({
+                fields: {
+                    branchUuid: ['Ten oddział jest poza Twoim zasięgiem.'],
+                },
+            }),
+            'fallback',
+        );
+
+        assert.equal(
+            state.fieldErrors?.branchUuid,
+            'Ten oddział jest poza Twoim zasięgiem.',
+        );
+    });
+
     it('maps backend field errors to the registration field', () => {
         const state = getVehicleErrorState(
             makeError({

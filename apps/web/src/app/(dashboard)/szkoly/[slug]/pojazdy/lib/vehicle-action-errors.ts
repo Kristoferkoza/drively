@@ -27,6 +27,8 @@ const VEHICLE_FIELD_MAP: Record<string, VehicleFieldName> = {
     autocascoValidUntil: 'autocascoValidUntil',
     autocasco_valid_until: 'autocascoValidUntil',
     serviceNotes: 'serviceNotes',
+    branchUuid: 'branchUuid',
+    branch_uuid: 'branchUuid',
     service_notes: 'serviceNotes',
 };
 

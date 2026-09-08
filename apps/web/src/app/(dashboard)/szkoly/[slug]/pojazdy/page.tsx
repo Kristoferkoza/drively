@@ -40,6 +40,7 @@ const VehiclesPage = async ({
             schoolSlug={slug}
             policy={toSchoolPolicy(access.schoolDetails)}
             categories={categories}
+            branchChoices={access.schoolDetails.branchChoices}
             canManageVehicles={access.canManageVehicles}
         >
             <VehiclesList
@@ -47,6 +48,7 @@ const VehiclesPage = async ({
                 vehicles={vehicles}
                 canManageVehicles={access.canManageVehicles}
                 categories={categories}
+                branchChoices={access.schoolDetails.branchChoices}
             />
         </VehiclesAreaShell>
     );

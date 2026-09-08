@@ -10,6 +10,7 @@ import {
 
 import type { LicenseCategory } from '@/lib/category';
 
+import type { SchoolDetails } from '../../../lib/schemas';
 import type {
     SchoolVehicleFormInput,
     schoolVehicleFormSchema,
@@ -25,11 +26,15 @@ type SchoolVehicleFormValues = z.input<typeof schoolVehicleFormSchema>;
 interface VehicleFormFieldsProps {
     categories: LicenseCategory[];
     control: Control<SchoolVehicleFormValues, unknown, SchoolVehicleFormInput>;
+    // QA-46: the branches this office has to choose between, empty when there
+    // is nothing to ask (one branch, or an edit, which never moves a vehicle).
+    branchChoices: SchoolDetails['branchChoices'];
 }
 
 export const VehicleFormFields = ({
     categories,
     control,
+    branchChoices,
 }: VehicleFormFieldsProps) => (
     <>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -65,6 +70,21 @@ export const VehicleFormFields = ({
                 label="Numer rejestracyjny"
                 placeholder="np. KR 123AB"
             />
+
+            {branchChoices.length > 0 && (
+                <SingleSelectFormField
+                    control={control}
+                    name="branchUuid"
+                    label="Oddział"
+                    description="Pracujesz w kilku oddziałach, więc wskaż, do którego trafi pojazd."
+                    options={branchChoices.map((branch) => ({
+                        value: branch.uuid,
+                        label: branch.name,
+                    }))}
+                    placeholder="Wybierz oddział"
+                    showClearOption={false}
+                />
+            )}
 
             <SingleSelectFormField
                 control={control}

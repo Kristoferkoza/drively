@@ -11,6 +11,7 @@ import {
     type SchoolVehicleFormInput,
 } from './schemas';
 import type { SchoolVehicleMutationResult } from './types';
+import { buildVehiclePayload } from './vehiclePayload';
 
 const SAVE_ERROR_FALLBACK = 'Nie udało się zapisać pojazdu.';
 
@@ -31,20 +32,6 @@ const toVehicleMutationResult = async (
         vehicle: schoolVehicleSchema.parse(await response.json()),
     };
 };
-
-const toPayload = (input: SchoolVehicleFormInput) => ({
-    brand: input.brand,
-    model: input.model,
-    year: input.year,
-    registrationNumber: input.registrationNumber,
-    licenseCategory: input.licenseCategory,
-    transmission: input.transmission,
-    status: input.status,
-    inspectionValidUntil: input.inspectionValidUntil || null,
-    insuranceValidUntil: input.insuranceValidUntil || null,
-    autocascoValidUntil: input.autocascoValidUntil || null,
-    serviceNotes: input.serviceNotes,
-});
 
 export const getSchoolVehicles = async (
     schoolSlug: string,
@@ -68,7 +55,7 @@ export const createSchoolVehicleService = async (
         schoolsApiPaths.membershipVehicles.format({
             schoolSlug: input.schoolSlug,
         }),
-        toPayload(input),
+        buildVehiclePayload(input),
     );
 
     return toVehicleMutationResult(response);
@@ -82,7 +69,7 @@ export const updateSchoolVehicleService = async (
             schoolSlug: input.schoolSlug,
             vehicleUuid: input.vehicleUuid,
         }),
-        toPayload(input),
+        buildVehiclePayload(input),
     );
 
     return toVehicleMutationResult(response);
