@@ -12,7 +12,7 @@ from ..models import (
     TheorySession,
 )
 from ..models.choices import SchoolStaffDataScope
-from .branch_scope import apply_branch_scope
+from .branch_scope import apply_branch_scope_or_own
 from .staff import apply_staff_scope
 
 
@@ -31,19 +31,37 @@ def is_theory_session_scope_narrowed_to_instructor(membership) -> bool:
 def apply_theory_session_scope(queryset, membership):
     """Narrow school-scoped theory classes to what ``membership`` may see.
 
-    ``SCHOOL`` sees the school, ``BRANCHES`` sees its branches' classes, ``OWN``
-    sees the classes they teach.
+    Callers must have filtered by the membership's school already, the same
+    contract ``apply_branch_scope`` states. It matters more here than it reads:
+    `TheorySession` is deliberately outside the row-level security floor (the
+    class itself carries no personal data), so that filter is the only tenant
+    boundary, and the ``instructor`` half below narrows by membership rather
+    than by school.
+
+    ``SCHOOL`` sees the school, ``BRANCHES`` sees its branches' classes **or the
+    ones they teach**, ``OWN`` sees the classes they teach.
 
     The ``return queryset`` this replaces was a fail-open, and a wider one than
     it looked: a membership the role vocabulary did not describe skipped even
     the branch filter, so it saw more theory classes than the branch office
     whose scope was explicit.
+
+    QA-42: `BRANCHES` also reaches a class this membership is named on, which
+    is what the scope ladder in `docs/development/permissions.md` promises,
+    "these branches or my own rows". A class takes its branch from the office
+    that plans it, and a school-wide planner may name any instructor of the
+    school (a branch-scoped planner names only their own branches' staff,
+    QA-28), so a lecturer is routinely named on a class filed elsewhere.
+    Without the second half of that ladder they met a 404 on the attendance
+    sheet of a class they were standing in front of, and the office had no way
+    to fix it short of moving the class. The branch half alone also put
+    `BRANCHES` below `OWN`, which is not what a cascade means.
     """
     scope = membership.data_scope
     if scope == SchoolStaffDataScope.SCHOOL:
         return queryset
     if scope == SchoolStaffDataScope.BRANCHES:
-        return apply_branch_scope(queryset, membership)
+        return apply_branch_scope_or_own(queryset, membership, owner_field="instructor")
     return queryset.filter(instructor=membership)
 
 

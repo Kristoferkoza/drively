@@ -107,9 +107,16 @@ implements.
 
 The exception is exactly that wide and no wider. Who reaches the class at all
 is still `apply_theory_session_scope`: an `OWN` lecturer reaches the classes
-they hold, a `SCHOOL` member every class, and a `BRANCHES` member only the
-classes of their branches, so a class outside them is not found even when
-they are named on it (QA-42). And the exception describes the read side: the
+they hold, a `SCHOOL` member every class, and a `BRANCHES` member the classes
+of their branches **or the ones they are named on**, which is the ladder above
+read literally. That second half is not a courtesy: a class takes its branch
+from the office that plans it, and a school-wide planner may name any
+instructor of the school, so a lecturer is routinely named on a class filed in
+a branch they do not reach, and used to meet a 404 on its attendance sheet
+(QA-42). A branch-scoped planner names only their own branches' staff (QA-28),
+so this arises from the school-wide side. Reaching a class one is not named on
+still needs the branch, and reading the ladder as branches only put `BRANCHES`
+below `OWN`, which no cascade should do. And the exception describes the read side: the
 write path of the sheet resolves the submitted enrolment uuids by school
 alone, which is wider than the candidate rule (QA-43).
 `tests/schools/test_theory_sessions.py::

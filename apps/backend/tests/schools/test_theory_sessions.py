@@ -11,6 +11,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
+    Branch,
     CourseEnrollment,
     SchoolStaffMembershipStatus,
     TheoryAttendance,
@@ -189,6 +190,67 @@ def test_the_instructor_who_holds_the_class_marks_it():
 
     assert response.status_code == 200
     assert TheoryAttendance.objects.filter(session=session).count() == 1
+
+
+def test_a_branch_scoped_instructor_marks_the_class_they_teach_elsewhere():
+    """QA-42: a class takes its branch from the office that plans it, and a
+    school-wide planner may name any instructor of the school, so a lecturer is
+    routinely named on a class filed in a branch they do not reach. The scope
+    ladder says BRANCHES reaches its branches' rows *or* its own, and before
+    this only the first half was implemented: the lecturer met a 404 on the
+    sheet of the class they were about to hold."""
+    school = create_school("OSK Teoria Oddzialy")
+    home = Branch.objects.create(school=school, name="Wschód")
+    other = Branch.objects.create(school=school, name="Zachód")
+    lecturer = _staff(
+        school,
+        "wykladowca-oddzial",
+        INSTRUCTOR_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    lecturer.branches.set([home])
+    session = _session(school, instructor=lecturer)
+    session.branch = other
+    session.save(update_fields=["branch"])
+    enrollment = _enrollment(school, "oddzial-b")
+    enrollment.branch = other
+    enrollment.save(update_fields=["branch"])
+
+    detail = _client(lecturer).get(SESSION_URL.format(uuid=school.uuid, session=session.uuid))
+    assert detail.status_code == 200
+
+    marked = _client(lecturer).put(
+        SESSION_URL.format(uuid=school.uuid, session=session.uuid),
+        {"entries": [{"enrollmentUuid": str(enrollment.uuid), "status": "PRESENT", "note": ""}]},
+        format="json",
+    )
+    assert marked.status_code == 200
+    assert TheoryAttendance.objects.filter(
+        session=session, enrollment=enrollment, status=TheoryAttendanceStatus.PRESENT
+    ).exists()
+
+
+def test_a_branch_scoped_member_still_misses_a_class_of_another_branch():
+    """The other half of the ladder is untouched: reaching a class one is not
+    named on still needs the branch."""
+    school = create_school("OSK Teoria Cudzy Oddzial")
+    home = Branch.objects.create(school=school, name="Wschód")
+    other = Branch.objects.create(school=school, name="Zachód")
+    office = _staff(
+        school,
+        "biuro-oddzial",
+        MANAGER_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    office.branches.set([home])
+    colleague = _staff(school, "wykladowca-cudzy", INSTRUCTOR_WORK_PERMISSIONS)
+    session = _session(school, instructor=colleague)
+    session.branch = other
+    session.save(update_fields=["branch"])
+
+    response = _client(office).get(SESSION_URL.format(uuid=school.uuid, session=session.uuid))
+
+    assert response.status_code == 404
 
 
 def test_an_instructor_does_not_mark_someone_elses_class():

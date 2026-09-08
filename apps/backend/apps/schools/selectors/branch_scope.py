@@ -19,9 +19,11 @@ def apply_branch_scope(queryset, membership):
 
     Only ``data_scope == BRANCHES`` narrows. That is the one scope that means
     "these branches"; ``SCHOOL`` reaches everything and ``OWN`` is about rows
-    that have an owner, which the resources this primitive guards (vehicles,
-    theory classes) do not have, so narrowing them by it would take away access
-    without protecting anything.
+    that have an owner, which the resources this primitive guards (vehicles)
+    do not have, so narrowing them by it would take away access without
+    protecting anything. A resource that does have an owner takes
+    ``apply_branch_scope_or_own`` instead, so that its scope reads the ladder
+    in full rather than only its branch half (QA-42).
 
     A membership scoped to branches with no branches assigned therefore matches
     nothing: an empty branch set is "none", never "all". School-wide access is
@@ -31,6 +33,29 @@ def apply_branch_scope(queryset, membership):
         return queryset
     branch_ids = list(membership.branches.values_list("id", flat=True))
     return queryset.filter(branch_id__in=branch_ids)
+
+
+def apply_branch_scope_or_own(queryset, membership, *, owner_field):
+    """``apply_branch_scope`` for rows that also have an owner (QA-42).
+
+    The scope ladder says a ``BRANCHES`` membership reaches its branches' rows
+    **or** its own, and a resource with an owner has to honour both halves.
+    Theory classes are the case that named this: a class takes its branch from
+    the office planning it, so a school-wide planner routinely names a lecturer
+    from another branch, and the branch half alone left that lecturer with a
+    404 on the attendance sheet of their own class. Narrowing by branch only
+    would also put ``BRANCHES`` *below* ``OWN``, which inverts the cascade.
+
+    Shares ``apply_branch_scope``'s reading of an empty branch set: it adds
+    nothing, so such a membership is left with its own rows and no others.
+    """
+    if membership.data_scope != SchoolStaffDataScope.BRANCHES:
+        return queryset
+    branch_ids = list(membership.branches.values_list("id", flat=True))
+    # One filter with an OR rather than the union of two querysets: a union
+    # over a joined queryset can repeat a row, and callers count what they
+    # return. Both sides read local columns, so this adds no join either.
+    return queryset.filter(Q(branch_id__in=branch_ids) | Q(**{owner_field: membership}))
 
 
 def apply_branch_scope_or_unfiled(queryset, membership):
@@ -59,6 +84,10 @@ def within_branch_scope(membership, record) -> bool:
     empty branch assignment matches nothing above: these callers decide who
     reads a learner's name, so a row nobody filed in a branch reaches only the
     people who can see the whole school.
+
+    Branch only, deliberately: this answers "is this record in my branches",
+    and a caller guarding a record that also has an owner asks the second half
+    itself, the way ``apply_branch_scope_or_own`` does for querysets.
     """
     if membership.data_scope != SchoolStaffDataScope.BRANCHES:
         return True
