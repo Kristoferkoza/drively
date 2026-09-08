@@ -21,13 +21,9 @@ const ACCENT: Record<string, keyof ThemeColors> = {
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * One theory topic and how far through it the learner is.
- *
- * A row rather than a bordered box: a dozen topics as a dozen boxes is a dozen
- * borders and a screenful of padding, and the thing being compared down the
- * column is the count on the right, which only lines up when the rows do.
- */
+// A row rather than a bordered box: a dozen topics as a dozen boxes is a dozen
+// borders and a screenful of padding, and the thing compared down the column is
+// the count on the right, which only lines up when the rows do.
 export function CategoryRow({
     category,
     onPress,

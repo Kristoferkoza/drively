@@ -1,13 +1,8 @@
 import { buildStudentListPath } from './api';
 
-/**
- * L26-MOB-C01: narrowing the roster is a question for the backend, not for the
- * page that happens to be loaded.
- *
- * The list is capped at a hundred rows, so filtering locally would search the
- * first hundred learners and quietly miss everybody after them. These tests are
- * about the request that goes out, which is where that decision lives.
- */
+// The list is capped at a hundred rows, so filtering locally would search the
+// first hundred learners and quietly miss everybody after them. These tests are
+// about the request that goes out, which is where that decision lives.
 
 const SCHOOL = 'ee4a1f10-0000-4000-8000-000000000001';
 

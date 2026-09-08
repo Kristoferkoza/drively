@@ -2,14 +2,9 @@ import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 
-/**
- * One dated exception to the instructor's weekly plan.
- *
- * `isAvailable` carries both meanings the screen needs: false is time off, true
- * is extra time offered outside the usual week. The backend keeps them in one
- * list because they are the same override with opposite sign - splitting them
- * on the client would invent a distinction the data does not have.
- */
+// `isAvailable` carries both meanings: false is time off, true is extra time
+// offered outside the usual week. The backend keeps them in one list because
+// they are the same override with opposite sign.
 const dateExceptionSchema = z.object({
     uuid: z.string(),
     date: z.string(), // 'YYYY-MM-DD'

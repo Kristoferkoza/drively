@@ -4,13 +4,8 @@ import { describeListTruncation } from '@/lib/listPage';
 
 import { Text } from './Text';
 
-/**
- * What a school list says when it is not showing everything (L26-MOB-B02).
- *
- * Rendered as a list footer, so it sits after the last row where someone who
- * scrolled to the end will read it - which is exactly the moment they are
- * deciding whether the person they are looking for is missing or absent.
- */
+// Rendered as a list footer, so it sits after the last row, where somebody who
+// scrolled to the end is deciding whether a person is missing or absent.
 export function ListTruncationNotice({
     shown,
     total,

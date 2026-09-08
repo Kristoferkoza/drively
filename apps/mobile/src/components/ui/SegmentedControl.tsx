@@ -4,23 +4,10 @@ import { cn } from '@/lib/cn';
 
 import { Text } from './Text';
 
-/**
- * One choice out of a few, as a single control rather than a row of pills.
- *
- * Three chips side by side read as three buttons: nothing says they are one
- * question, and nothing says picking one drops the others (owner's note,
- * 2026-08-29). A segmented control is one bordered container with dividers, so
- * the group is visibly a group.
- *
- * It also fixes what the chip row did to type. A chip shrank a long label to
- * keep it on one line, so "Zarządzanie" rendered visibly smaller than "Brak"
- * next to it. Here every segment is the same width and every label the same
- * size; a long one wraps onto a second line and all the segments grow together.
- *
- * There is no primitive for a multi-select filter row, because no screen asks
- * for one. If one ever does it is a new component, not a revival of `Chip`:
- * that one is deleted, along with the six touch targets it sized at 38.5 dp.
- */
+// One choice out of a few, as a single bordered container rather than a row of
+// chips: three chips side by side read as three buttons, and nothing said that
+// picking one drops the others. Every segment also gets the same label size,
+// where a chip shrank a long label to keep it on one line.
 export function SegmentedControl<T extends string>({
     options,
     value,
@@ -60,11 +47,9 @@ export function SegmentedControl<T extends string>({
                         }}
                         className={cn(
                             // Each segment takes the width its label needs.
-                            // Equal thirds (the iOS convention) forced "Brak" to
-                            // occupy as much room as "Zarządzanie", which pushed
-                            // the longer labels onto a second line for no reason
-                            // (owner's note, 2026-08-29). `shrink` keeps the
-                            // control inside the screen when the labels are long.
+                            // Equal thirds forced the shortest label to occupy
+                            // as much room as the longest and wrapped the rest
+                            // onto a second line for no reason.
                             'min-h-[44px] shrink items-center justify-center px-4 py-2',
                             index > 0 && 'border-l border-border',
                             selected ? 'bg-primary' : 'active:bg-muted',

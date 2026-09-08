@@ -5,13 +5,9 @@ import {
     waitingStudentSchema,
 } from './api';
 
-/**
- * L26-MOB-C01 slice 2/3: the queue of learners nobody drives with yet.
- *
- * The shape below is the one the backend really answers, taken from a live
- * response of `SchoolStudentWaitingInstructorItemSerializer` rather than from
- * reading the serializer and hoping.
- */
+// The shape below is the one the backend really answers, taken from a live
+// response of `SchoolStudentWaitingInstructorItemSerializer` rather than from
+// reading the serializer and hoping.
 const LIVE_ITEM = {
     uuid: 'cc05ee05-e68c-42fd-b664-200632d7e3ab',
     fullName: 'Klaudia Sowa',

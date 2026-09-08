@@ -2,13 +2,9 @@ import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 
-/**
- * Inquiries from people who are not learners yet (L26-MOB-C02 slice 2/3).
- *
- * The one queue in the school where waiting costs a customer rather than a
- * complaint: somebody asked a question, and until the school answers it they
- * are asking three other schools the same thing.
- */
+// The one queue in the school where waiting costs a customer rather than a
+// complaint: somebody asked a question, and until the school answers it they
+// are asking three other schools the same thing.
 const studentLeadStatusSchema = z.enum(['NEW', 'CONTACTED', 'CLOSED']);
 
 export type StudentLeadStatus = z.infer<typeof studentLeadStatusSchema>;
@@ -56,12 +52,8 @@ export function fetchStudentLeads(
     );
 }
 
-/**
- * Move one inquiry along.
- *
- * Answers with the whole list and both counters, like the office tasks do, so
- * the screen never keeps a number the server does not have.
- */
+// Answers with the whole list and both counters, like the office tasks do, so
+// the screen never keeps a number the server does not have.
 export function setStudentLeadStatus(
     schoolUuid: string,
     leadUuid: string,

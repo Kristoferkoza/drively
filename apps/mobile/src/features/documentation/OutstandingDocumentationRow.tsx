@@ -9,13 +9,9 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 import type { OutstandingDocumentation } from './api';
 
-/**
- * One lesson whose paperwork is still open (L26-MOB-C01 slice 3/3).
- *
- * The badge appears only once a threshold has actually passed. An entry from an
- * hour ago is not late, and marking it would teach the instructor to ignore the
- * colour by the end of the first week.
- */
+// The badge appears only once a threshold has actually passed. An entry from an
+// hour ago is not late, and marking it would teach the instructor to ignore the
+// colour by the end of the first week.
 const DUE_BADGE = {
     INSTRUCTOR_OVERDUE: { variant: 'warning' as const, label: 'Po terminie' },
     MANAGER_ESCALATION: { variant: 'destructive' as const, label: 'Eskalacja' },

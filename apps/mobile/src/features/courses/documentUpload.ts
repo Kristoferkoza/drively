@@ -3,24 +3,15 @@ import * as ImagePicker from 'expo-image-picker';
 import { ApiError, apiUpload } from '@/lib/api/client';
 import { firstApiMessage } from '@/lib/api/errorMessage';
 
-/**
- * The backend caps a document at 10 MB and accepts PDF, JPG, PNG and WEBP
- * (`CourseDocumentUploadSerializer`). The picker only produces images, so the
- * extension is never in question here; the size is, because a modern phone
- * camera clears 10 MB without trying.
- */
+// The backend caps a document at 10 MB and accepts PDF, JPG, PNG and WEBP. The
+// picker only produces images, so the extension is never in question; the size
+// is, because a modern phone camera clears 10 MB without trying.
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
-/**
- * Quality the picker re-encodes a photo at.
- *
- * The spec left compression open. 0.7 is the answer: a document photographed at
- * full quality is routinely 6-9 MB, which is one bad angle away from the cap,
- * while the text on a PKK or a medical certificate stays perfectly legible.
- * Choosing it here rather than at the cap keeps the learner from discovering
- * the limit through a rejection, and every rejection also costs one of their
- * throttled upload attempts.
- */
+// A document photographed at full quality is routinely 6-9 MB, one bad angle
+// from the cap, while the text on a PKK or a medical certificate stays legible
+// at 0.7. Re-encoding here rather than rejecting at the cap keeps the learner
+// from spending a throttled upload attempt to discover the limit.
 const IMAGE_QUALITY = 0.7;
 
 export interface PickedDocument {
@@ -84,14 +75,9 @@ export class PermissionDeniedError extends Error {
     }
 }
 
-/**
- * Reads the first field error out of a DRF validation response.
- *
- * The upload serializer answers with `{"file": ["Plik dokumentu może mieć
- * maksymalnie 10 MB."]}`, not with `detail`, so the generic client message
- * would swallow the one sentence that tells the learner what went wrong.
- * Which shapes count as an error body is `firstApiMessage`'s business.
- */
+// The upload serializer answers with a field error rather than `detail`, so the
+// generic client message would swallow the one sentence that tells the learner
+// what went wrong.
 export function uploadErrorMessage(error: unknown): string {
     if (error instanceof PermissionDeniedError) return error.message;
 

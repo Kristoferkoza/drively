@@ -1,17 +1,10 @@
 import { type Vehicle } from './api';
 import { getVehicleNotice } from './status';
 
-/**
- * The vehicle detail screen answers one question first: can this car be driven
- * today. `getVehicleNotice` is that answer, and it has four outcomes, so it is
- * tested here rather than through the screen.
- *
- * The fixture states `licenseCategoryName` as the code itself, because that is
- * what the backend sends: the serializer maps the field to
- * `license_category.name`, and the licensing seed sets `name` equal to `code`
- * for every driving category. The older fixtures in this folder say "Prawo
- * jazdy kat. B", a string no deployment has ever produced.
- */
+// The fixture states `licenseCategoryName` as the code itself, because that is
+// what the backend sends: the serializer maps the field to
+// `license_category.name` and the licensing seed sets `name` equal to `code`.
+// Older fixtures in this folder spell it out, a string no deployment produces.
 const TODAY = new Date(2026, 0, 10); // 2026-01-10
 
 const vehicle = (overrides: Partial<Vehicle> = {}): Vehicle => ({

@@ -37,15 +37,11 @@ export function rescheduleLesson(
     );
 }
 
-/**
- * Hours until a lesson starts, or null when the time cannot be read.
- *
- * Built from the parts the calendar sends (`YYYY-MM-DD` plus `HH:MM`, already
- * localised by the backend to Europe/Warsaw) rather than from a timestamp,
- * because those are the fields the payload actually carries. The parts are
- * anchored to Warsaw, not to the device clock: on a phone set to another zone
- * `new Date(y, m, d, h, min)` would mis-time the window by the whole offset.
- */
+// Built from the parts the calendar sends (`YYYY-MM-DD` plus `HH:MM`, already
+// localised by the backend to Europe/Warsaw) rather than from a timestamp the
+// payload does not carry. Anchored to Warsaw, not to the device clock: on a
+// phone in another zone `new Date(y, m, d, h, min)` would mis-time the window
+// by the whole offset.
 export function hoursUntil(
     lesson: Pick<CourseLesson, 'date' | 'startTime'>,
     now: Date,
@@ -62,15 +58,10 @@ export function hoursUntil(
     return (startsAtMs - now.getTime()) / 3_600_000;
 }
 
-/**
- * What cancelling this lesson costs the learner right now.
- *
- * Inside the school's policy window the practice hours are forfeited, counted
- * like a no-show. That is the whole reason the confirmation exists, so the
- * answer has to be computed before asking, not discovered afterwards. When the
- * start time cannot be read we assume the costly branch: warning about a loss
- * that does not happen is a smaller harm than staying silent about one that does.
- */
+// Inside the school's policy window the practice hours are forfeited, counted
+// like a no-show, which is the whole reason the confirmation exists. When the
+// start time cannot be read we assume the costly branch: warning about a loss
+// that does not happen is smaller harm than silence about one that does.
 export function cancellationCost(
     lesson: Pick<CourseLesson, 'date' | 'startTime'>,
     policyHours: number,

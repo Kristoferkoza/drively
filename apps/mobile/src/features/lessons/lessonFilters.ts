@@ -11,20 +11,11 @@ export type LessonFilterOption = {
     emptyDescription: string;
 };
 
-/**
- * The four questions an instructor asks their lesson list, in the order they
- * matter.
- *
- * "Do rozliczenia" comes first and is the reason the screen exists: a lesson
- * that already happened but is still marked as scheduled is unfinished work,
- * and nothing else on the phone says so. The backend answers it with
- * `status=SCHEDULED&scope=past` - the same pair the panel's settlements tab
- * uses, so the two cannot drift into different definitions of "outstanding".
- *
- * "Zamknięte inaczej" groups cancellations, no-shows and expired proposals:
- * three ways a lesson did not happen, none of which is a result worth its own
- * tab, but all of which the instructor occasionally has to look up.
- */
+// "Do rozliczenia" comes first and is the reason the screen exists: a lesson
+// that already happened but is still marked as scheduled is unfinished work.
+// The backend answers it with `status=SCHEDULED&scope=past`, the same pair the
+// panel's settlements tab uses, so the two cannot drift apart. The last filter
+// groups the three ways a lesson did not happen, none worth a tab of its own.
 export const LESSON_FILTERS: LessonFilterOption[] = [
     {
         key: 'settlement',

@@ -9,13 +9,9 @@ import { useThemeColors } from '@/theme/useThemeColors';
 import { describeOfflineAccess, type OfflineAccess } from './access';
 import type { OfflineState } from './storage';
 
-/**
- * What this phone holds and until when it may use it.
- *
- * Shown wherever the downloaded catalog is in play, because the version and the
- * download date are the only way a learner can tell whether they are studying
- * from questions the ministry still asks.
- */
+// Shown wherever the downloaded catalog is in play, because the version and the
+// download date are the only way a learner can tell whether they are studying
+// from questions the ministry still asks.
 export function OfflineStatusCard({
     state,
     access,

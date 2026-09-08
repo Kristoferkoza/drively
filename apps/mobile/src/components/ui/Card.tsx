@@ -5,16 +5,9 @@ import { useElevation } from '@/theme/elevation';
 
 export type CardWeight = 'hero' | 'plain' | 'quiet';
 
-// Three weights, because a screen where every container looks identical has no
-// hierarchy at all: if each card carries the same border, none of them is more
-// important (DESIGN.md §5 point 1). `plain` is the default and renders exactly
-// what every existing screen already shows.
-//
-// The old comment here claimed the missing shadow was purely a design decision.
-// It was also a limitation nobody had measured: `shadow-*` classes never worked
-// on this stack, because react-native-css-interop discards multi-layer shadows
-// and maps `spread` onto `shadowRadius`. Elevation now travels through `style`
-// via useElevation, so the decision is finally a real one.
+// Three weights so a screen has hierarchy; `plain` is the default. Elevation
+// travels through `style` via useElevation because react-native-css-interop
+// discards multi-layer `shadow-*` and maps `spread` onto `shadowRadius`.
 const SURFACE: Record<CardWeight, string> = {
     hero: 'bg-card',
     plain: 'border border-border bg-card',

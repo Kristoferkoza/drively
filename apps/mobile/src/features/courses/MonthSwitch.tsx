@@ -5,12 +5,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { Text } from '@/components/ui';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-/**
- * Month header with previous/next arrows.
- *
- * The arrows are 44x44 even though the glyph is 20: on a phone the thumb aims
- * at a target, not at an icon.
- */
+// The arrows are 44x44 even though the glyph is 20: on a phone the thumb aims
+// at a target, not at an icon.
 export function MonthSwitch({
     label,
     onPrevious,

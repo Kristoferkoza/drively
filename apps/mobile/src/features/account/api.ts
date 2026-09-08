@@ -30,13 +30,8 @@ export function fetchMe(): Promise<User> {
     return fetchValidated(userSchema, '/api/v1/auth/me/');
 }
 
-/**
- * Fields `PATCH /api/v1/auth/me/` accepts.
- *
- * E-mail is deliberately absent: the serializer marks it read-only because
- * changing it would orphan the verification state, and the web profile treats
- * it the same way.
- */
+// E-mail is deliberately absent: the serializer marks it read-only because
+// changing it would orphan the verification state.
 export interface UpdateMeInput {
     firstName: string;
     lastName: string;
@@ -92,14 +87,9 @@ export async function updateNotificationPreferences(
     );
 }
 
-/**
- * Records the acceptance of documents read in the browser.
- *
- * `versions` carries what the backend said was current when the screen was
- * built, and the server refuses the call when that no longer matches. The app
- * never invents the number: it does not render the documents, so it has no way
- * to know it (L26-MOB-A04).
- */
+// `versions` carries what the backend said was current when the screen was
+// built, and the server refuses the call when that no longer matches. The app
+// never invents the number, because it does not render the documents.
 export async function acceptLegalDocuments(
     documents: readonly string[],
     versions: Readonly<Record<string, string>>,

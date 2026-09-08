@@ -7,12 +7,8 @@ import {
     setOfficeTaskDone,
 } from './officeTasks';
 
-/**
- * L26-MOB-C02 slice 1/3: the list the office writes by hand.
- *
- * The fixture is a real response, taken from the running backend rather than
- * from reading the serializer.
- */
+// The fixture is a real response, taken from the running backend rather than
+// from reading the serializer.
 const LIVE_TASK = {
     uuid: 'b64b91a0-2a0f-4722-9311-7036872c1016',
     title: 'Zadanie e2e 1785526877677',

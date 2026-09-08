@@ -21,17 +21,10 @@ export type SchoolAccess = {
     refetch: () => void;
 };
 
-/**
- * Whether this membership may open a school screen, in a shape a query can use.
- *
- * It has to be a hook rather than only a wrapper component: `useQuery` needs
- * `enabled` before anything renders, and a component cannot hand a value to a
- * hook above it. `<SchoolGate>` then renders the four states from the same
- * answer, so the check and what the user sees can never disagree.
- *
- * Hiding a screen is not authorization - the backend re-guards every read.
- * This decides what to show, not what is permitted.
- */
+// A hook rather than only a wrapper component, because `useQuery` needs
+// `enabled` before anything renders and a component cannot hand a value to a
+// hook above it. Hiding a screen is not authorization: the backend re-guards
+// every read, and this only decides what to show.
 export function useSchoolAccess(capability: CapabilityName): SchoolAccess {
     const { status, activeSchool, refetch } = useActiveSchool();
     const allowed =
@@ -46,14 +39,9 @@ export function useSchoolAccess(capability: CapabilityName): SchoolAccess {
     };
 }
 
-/**
- * The four answers that come before a school screen has any data of its own:
- * the memberships are still loading, they failed, this user works nowhere, or
- * they work somewhere but not on this.
- *
- * "No permission" is deliberately not an empty state - an empty list says the
- * school has nothing, which is a different sentence from "this is not yours".
- */
+// The four answers that come before a school screen has data of its own. "No
+// permission" is deliberately not an empty state: an empty list says the school
+// has nothing, which is a different sentence from "this is not yours".
 export function SchoolGate({
     access,
     deniedDescription,

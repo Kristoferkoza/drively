@@ -8,15 +8,9 @@ export type AmendmentDraft = {
     reason: string;
 };
 
-/**
- * Whether this correction can be sent, and what to say when it cannot.
- *
- * The reason floor is this client's own, not the backend's: the server accepts
- * any non-blank string. But a correction to a locked legal record is read later
- * by somebody deciding whether it was legitimate, and "poprawka" tells them
- * nothing. Asking for a sentence costs one moment now and saves the whole point
- * of the trail later.
- */
+// The reason floor is this client's own: the server accepts any non-blank
+// string. A correction to a locked legal record is read later by somebody
+// deciding whether it was legitimate, and a one-word reason tells them nothing.
 export function validateAmendment(draft: AmendmentDraft): string | null {
     if (!draft.fieldName) return 'Wybierz pole, które ma być poprawione.';
     if (!draft.newValue.trim()) return 'Podaj nową wartość.';
@@ -31,13 +25,8 @@ export type AmendmentGroups = {
     settled: LessonAmendment[];
 };
 
-/**
- * Corrections split by whether the school still owes an answer.
- *
- * A pending request is the only kind the instructor can do anything about
- * (namely wait, or stop filing duplicates); settled ones are history and read
- * newest first.
- */
+// A pending request is the only kind the instructor can act on, namely by
+// waiting rather than filing duplicates; settled ones are history, newest first.
 export function groupAmendments(
     amendments: readonly LessonAmendment[],
 ): AmendmentGroups {
@@ -54,13 +43,9 @@ export function groupAmendments(
     };
 }
 
-/**
- * Whether filing another correction makes sense right now.
- *
- * One open request per field at a time: two pending corrections to the same
- * field leave the school choosing which one to approve, and whichever loses
- * still sits in the record as a rejected change nobody meant to make.
- */
+// One open request per field: two pending corrections to the same field leave
+// the school choosing which one to approve, and whichever loses still sits in
+// the record as a rejected change nobody meant to make.
 export function canRequestFor(
     fieldName: string,
     amendments: readonly LessonAmendment[],

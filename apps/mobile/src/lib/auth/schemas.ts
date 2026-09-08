@@ -110,13 +110,9 @@ export type PasswordResetRequestValues = z.infer<
     typeof passwordResetRequestSchema
 >;
 
-/**
- * Setting the new password from a link (L26-MOB-A02).
- *
- * The length rule is repeated from the register form on purpose: it is the same
- * rule about the same account, and a person who reads "minimum 10 znaków" while
- * signing up should not discover a different number while recovering.
- */
+// The length rule is repeated from the register form on purpose: it is the same
+// rule about the same account, and a person who read a minimum while signing up
+// should not discover a different number while recovering.
 export const passwordResetConfirmSchema = z
     .object({
         newPassword: z.string().min(MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT),

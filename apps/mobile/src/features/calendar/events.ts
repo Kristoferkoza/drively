@@ -1,13 +1,8 @@
 import { type CalendarEvent, type CalendarLegendItem } from './api';
 
-/**
- * The types the calendar shows unless somebody asks for more (L26-MOB-D01).
- *
- * The backend marks the noisy layers `defaultHidden`: free slots, the school's
- * own availability and its blocked hours. On a laptop they are a background the
- * eye skips; on a phone they would be four fifths of the list, and the two
- * lessons somebody opened the screen for would be buried in it.
- */
+// The backend marks the noisy layers `defaultHidden`: free slots, the school's
+// own availability and its blocked hours. On a phone they would be four fifths
+// of the list, burying the two lessons somebody opened the screen for.
 export function defaultVisibleTypes(
     legend: readonly CalendarLegendItem[],
 ): string[] {
@@ -16,17 +11,10 @@ export function defaultVisibleTypes(
         .map((item) => item.type);
 }
 
-/**
- * Which course a row belongs to, or null when it belongs to none.
- *
- * The context kind is `course` and its uuid is the enrollment's, which is what
- * `/my-courses/{uuid}/` is addressed by. Checked against a live response rather
- * than guessed: an instructor's own schedule and the school's spare hours carry
- * `school` there, and following one of those would open somebody else's course.
- *
- * A row with no course stays a plain row. Only a lesson of the learner's own
- * course can be cancelled or answered, so only it gets a way in.
- */
+// The context kind is `course` and its uuid is the enrollment's, which is what
+// `/my-courses/{uuid}/` is addressed by. Checked against a live response: an
+// instructor's own schedule and the school's spare hours carry `school` there,
+// and following one of those would open somebody else's course.
 export function getEventCourseUuid(event: CalendarEvent): string | null {
     if (event.sourceContextKind !== 'course') return null;
     return event.sourceContextUuid || null;

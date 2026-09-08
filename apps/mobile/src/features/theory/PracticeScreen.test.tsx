@@ -16,24 +16,11 @@ import { feedback } from '@/theme/haptics';
 
 import { PracticeScreen } from './PracticeScreen';
 
-/**
- * What the practice shell owes the learner, asserted against the screen itself.
- *
- * This file arrives with the quiz: `PracticeQuiz` was folded into
- * `PracticeScreen` and deleted, and it had no tests of its own, so the two
- * behaviours a reader cannot check by looking are pinned here for the first
- * time. Both are about the queue: the count in the header is derived from the
- * answers actually given, and `shouldDrop` takes a cleared question out of the
- * queue without skipping the one behind it.
- *
- * The rest is the gate. The paywall, the unreachable server and the failed
- * fetch each have to say what happened and offer the way out that matches, and
- * the unreachable branch must not offer a screen that cannot work without a
- * server.
- *
- * The network, the disk and the haptic motor are mocked at the module boundary.
- * Everything the screen decides for itself runs for real.
- */
+// Two behaviours a reader cannot check by looking are pinned here: the count in
+// the header is derived from the answers actually given, and `shouldDrop` takes
+// a cleared question out of the queue without skipping the one behind it. The
+// rest is the gate, where the unreachable-server branch must not offer a screen
+// that cannot work without one. Network, disk and haptics are mocked.
 let mockParams: { licenseCategory?: string } = { licenseCategory: 'B' };
 
 jest.mock('expo-router', () => ({

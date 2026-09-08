@@ -23,22 +23,12 @@ export function Screen({
     scroll?: boolean;
     className?: string;
     edges?: Edge[];
-    /**
-     * Pull to refresh. Pass a query's `refetch`; the spinner is shown until it
-     * settles, so a failed refresh stops spinning instead of hanging.
-     *
-     * Only meaningful with `scroll`. This is the gesture people try first on a
-     * list that looks stale, and until now nothing happened when they did.
-     */
+    // Pull to refresh. Pass a query's `refetch`; the spinner runs until it
+    // settles, so a failed refresh stops instead of hanging. Needs `scroll`.
     onRefresh?: () => Promise<unknown>;
-    /**
-     * For a screen driving its own header off scroll position
-     * (L26-MDS-07's "duży tytuł reagujący na przewijanie"): pass the handler
-     * from Reanimated's `useAnimatedScrollHandler`. The underlying scroller is
-     * already `Animated.ScrollView`, which behaves identically to a plain
-     * `ScrollView` when this is left unset, so every other screen is
-     * unaffected.
-     */
+    // For a screen driving its own header off scroll position: the handler from
+    // Reanimated's `useAnimatedScrollHandler`. The scroller is already an
+    // `Animated.ScrollView` and behaves like a plain one when this is unset.
     onScroll?: ComponentProps<typeof Animated.ScrollView>['onScroll'];
     scrollEventThrottle?: number;
 }) {
@@ -57,11 +47,10 @@ export function Screen({
                         scrollEventThrottle={scrollEventThrottle}
                         refreshControl={
                             // A real RefreshControl element, never a component
-                            // that renders one. On Android ScrollView clones
-                            // what it is given here and passes the scrolled
-                            // content as that element's children, so a wrapper
-                            // which ignores `children` drops the whole screen:
-                            // no error, no warning, nothing on screen.
+                            // that renders one: Android's ScrollView clones
+                            // what it gets here and passes the content as that
+                            // element's children, so a wrapper ignoring
+                            // `children` blanks the screen with no warning.
                             onRefresh ? (
                                 <RefreshControl
                                     refreshing={refreshing}

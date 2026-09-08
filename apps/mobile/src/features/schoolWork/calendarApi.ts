@@ -2,16 +2,10 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-// One entry of the unified school calendar (GET .../calendar/range/). The backend
-// (SchoolCalendarEventSerializer / build_school_calendar_range) already merges
-// lessons, bookable slots and availability blocks into display-ready events with
-// title/subtitle/statusLabel/tone, so the agenda renders them directly. We keep
-// the compact subset the agenda shows; picker (instructors[]) and legend[] are
-// stripped until a screen needs them (instructor picker + slot management = later).
-//
-// `tone` is one of primary/secondary/success/warning/destructive/muted (kept as
-// a plain string so a new backend tone degrades to the neutral fallback, never a
-// crash).
+// The backend already merges lessons, bookable slots and availability blocks
+// into display-ready events, so the agenda renders them directly and keeps only
+// the compact subset it shows. `tone` stays a plain string, so a new backend
+// tone degrades to the neutral fallback rather than crashing.
 export const calendarEventSchema = z.object({
     type: z.string(),
     uuid: z.string(), // may be '' for non-persisted blocks
@@ -20,17 +14,11 @@ export const calendarEventSchema = z.object({
     endTime: z.string(),
     title: z.string(),
     subtitle: z.string(),
-    // The backend's own state, lowercased: for a lesson one of proposed /
-    // scheduled / completed / cancelled / expired / no_show, and for the other
-    // types the slot or availability state.
-    //
-    // It is not decoration next to `statusLabel`. `build_school_calendar_range`
-    // filters lessons by overlap alone and applies no status filter, so a
-    // cancelled or expired lesson is in the payload as `type: 'lesson'` exactly
-    // like a confirmed one. This is the only field that separates a drive that
-    // will happen from one that was called off, and the week agenda's counters
-    // and its "next drive" marker both read it. The learner-side schema
-    // (src/features/calendar/api.ts) kept it for the same reason.
+    // Not decoration next to `statusLabel`: `build_school_calendar_range`
+    // filters lessons by overlap alone, so a cancelled or expired lesson is in
+    // the payload as `type: 'lesson'` exactly like a confirmed one. This is the
+    // only field separating a drive that will happen from one called off, and
+    // the week agenda's counters and its "next drive" marker both read it.
     status: z.string().default(''),
     statusLabel: z.string(),
     tone: z.string(),

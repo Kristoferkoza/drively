@@ -121,14 +121,10 @@ export function fetchPermissionCatalog(
     );
 }
 
-/**
- * Writes a member's whole access: what they may do and whose records.
- *
- * The phone used to send a preset name and let the backend resolve a role,
- * because a 35-checkbox grid is a desk job. The grid is gone on both platforms,
- * replaced by grouped controls the backend describes, so the phone can send the
- * same map the panel does without carrying a copy of the policy.
- */
+// The phone used to send a preset name and let the backend resolve a role,
+// because a 35-checkbox grid is a desk job. The grid is gone on both platforms,
+// replaced by grouped controls the backend describes, so the phone sends the
+// same map the panel does without carrying a copy of the policy.
 export function saveStaffAccess(
     schoolUuid: string,
     staffUuid: string,

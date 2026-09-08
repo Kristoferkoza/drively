@@ -86,12 +86,10 @@ describe('documentReviewedLabel', () => {
     it.each(['NEEDS_CORRECTION', 'REJECTED', 'ACCEPTED', 'PENDING'] as const)(
         'reads as a neutral check, not an approval, for status %s',
         (status) => {
-            // "Zweryfikowany" reads as a positive confirmation, and `write.py`
-            // sets `verified_at` identically for accepted, corrected and
-            // rejected documents. Printing it right under a rejection reason
-            // told the learner the opposite of what happened, so the wording
-            // has to stay neutral regardless of status, matching the
-            // staff-facing FormalitiesCard's "Sprawdzony".
+            // `write.py` sets `verified_at` identically for accepted, corrected
+            // and rejected documents, so a word that reads as confirmation,
+            // printed under a rejection reason, tells the learner the opposite
+            // of what happened. The wording stays neutral for every status.
             const label = documentReviewedLabel(
                 document({ status, verifiedAt: '2026-08-17T10:00:00Z' }),
             );

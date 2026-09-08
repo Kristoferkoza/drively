@@ -173,17 +173,11 @@ function isGateStatus(error: unknown): boolean {
 // was a type written the long way and shipped an object to the bundle for it.
 export type AnswerKey = 'YES' | 'NO' | 'A' | 'B' | 'C';
 
-/**
- * Turn the backend's root-relative media path into something a device can load.
- *
- * The backend answers `/media/theory/questions/<file>` because the web app
- * proxies that exact path to it, which keeps the file same-origin there. A
- * React Native `Image` has no origin to resolve against, so the same string is
- * simply not a location and the question renders without its picture. Joining
- * it to the API host happens here, at the boundary, so every practice mode gets
- * it from one place. An absolute URL (a CDN base is configurable on the
- * backend) is passed through untouched.
- */
+// The backend answers `/media/theory/questions/<file>` because the web app
+// proxies that exact path to it. A React Native `Image` has no origin to
+// resolve against, so the same string is not a location and the question
+// renders without its picture. Joined to the API host here, at the boundary; an
+// absolute URL, which a configurable CDN base produces, passes through.
 export const toAbsoluteMediaUrl = (
     url: string | null | undefined,
 ): string | null => {
@@ -242,14 +236,10 @@ export function fetchQuickReviewQuestions(
     ).then(parseQuestions);
 }
 
-/**
- * Sent only for an answer given with no network and queued for later.
- *
- * The identifier makes the send repeatable, because the backend records one
- * answer per identifier. The timestamp keeps the answer in its place among the
- * others, so a replay arriving hours late does not bury a better answer given
- * since and put a resolved question back on the mistakes list.
- */
+// The identifier makes the send repeatable, because the backend records one
+// answer per identifier. The timestamp keeps the answer in its place among the
+// others, so a replay arriving hours late does not bury a better answer given
+// since and put a resolved question back on the mistakes list.
 export type AnswerReplay = { clientAnswerId: string; answeredAt: string };
 
 export function submitQuickReviewAnswer(
@@ -345,12 +335,11 @@ export function submitCategoryAnswer(
     ).then(parseAnswerResult);
 }
 
-// --- Mock exam (Egzamin próbny) --------------------------------------------
-// The exam clock is server-authoritative: every payload carries ISO timestamps
-// (startedAt/serverNow/globalDeadlineAt and per-question deadlineAt). The client
-// renders a countdown off them and force-submits an empty answer on timeout so
-// the session never stalls. Creation is quota-gated (1 free/day) rather than
-// subscription-gated. Timestamps stay ISO here; useExamSession parses to ms.
+// --- Mock exam -------------------------------------------------------------
+// The exam clock is server-authoritative: every payload carries ISO timestamps,
+// the client renders a countdown off them and force-submits an empty answer on
+// timeout so the session never stalls. Creation is quota-gated (1 free per day)
+// rather than subscription-gated; `useExamSession` parses the timestamps to ms.
 
 const examQuestionSchema = z.object({
     id: z.string(), // ExamSessionQuestion UUID, the questionId when submitting

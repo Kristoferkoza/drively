@@ -6,18 +6,11 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 import { VehicleEditForm } from './VehicleEditForm';
 import { updateSchoolVehicle, type Vehicle } from './api';
 
-/**
- * QA-MOBILE-020: the phone could read a vehicle, never correct it. These tests
- * cover the edit path this card adds: status, the three validity dates and
- * service notes, always resent alongside the fields the form does not expose
- * (brand/model/year/registration/category/transmission), because the backend
- * write serializer replaces any field it does not receive with that field's
- * own default rather than leaving it untouched.
- *
- * The last three pin what the redesign of this card got wrong once: the plate
- * printed twice on one screen, an effect line that outlived the save it was
- * warning about, and three clear buttons that all answered to the same name.
- */
+// The edit path covers status, the three validity dates and service notes,
+// always resent alongside the fields the form does not expose, because the
+// backend write serializer replaces any field it does not receive with that
+// field's own default. The last three tests pin what the redesign of this card
+// got wrong once: a doubled plate, a stale effect line, three same-named buttons.
 jest.mock('./api', () => ({
     ...jest.requireActual('./api'),
     updateSchoolVehicle: jest.fn(),

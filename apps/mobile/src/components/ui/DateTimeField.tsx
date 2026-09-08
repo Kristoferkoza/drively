@@ -10,18 +10,9 @@ import { Text } from './Text';
 
 type Mode = 'date' | 'time';
 
-/**
- * A date or time chosen from the platform picker.
- *
- * The value stays the string shape the API speaks (`YYYY-MM-DD` / `HH:MM`), so
- * nothing downstream has to know a picker was involved - and a value typed by
- * an older screen still round-trips.
- *
- * The two platforms disagree about dismissal: Android fires once and closes
- * itself, iOS keeps the spinner mounted until it is taken away. Closing on the
- * Android event and on iOS's `set` is what keeps it from either sticking open
- * or vanishing mid-scroll.
- */
+// The value keeps the string shape the API speaks (`YYYY-MM-DD` / `HH:MM`), so
+// nothing downstream has to know a picker was involved. Android fires the event
+// once and closes itself, iOS keeps the spinner mounted until it is taken away.
 export function DateTimeField({
     label,
     mode,

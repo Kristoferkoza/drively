@@ -28,13 +28,10 @@ export class AuthError extends ApiError {
     }
 }
 
-/**
- * Raised when the request never reached the server: wrong API address, backend
- * down, device off the network. `fetch` rejects with a TypeError there, which is
- * not an ApiError, so every screen collapsed it into its generic fallback and
- * the one fact worth knowing was lost. Status 0 means "no HTTP response at all"
- * and deliberately matches none of the code checks callers make.
- */
+// Raised when the request never reached the server: wrong API address, backend
+// down, device off the network. `fetch` rejects with a TypeError there, which
+// is not an ApiError, so every screen collapsed it into its generic fallback.
+// Status 0 deliberately matches none of the code checks callers make.
 export class NetworkError extends ApiError {
     constructor() {
         super(
@@ -108,15 +105,10 @@ type ApiOptions = {
     auth?: boolean;
 };
 
-/**
- * Everything a request to this API does apart from building itself: attach the
- * token, refresh once on 401, map a failure to an error the screens understand,
- * decode the body.
- *
- * `apiFetch` and `apiUpload` used to carry a copy of this each (L26-HYG-09).
- * The copies were identical except for the fallback error message, which meant
- * a change to the refresh rule had two homes and only ever got one.
- */
+// Everything a request to this API does apart from building itself: attach the
+// token, refresh once on 401, map a failure to an error the screens understand,
+// decode the body. `apiFetch` and `apiUpload` used to carry a copy each, so a
+// change to the refresh rule had two homes and only ever got one.
 async function sendWithAuth<T>(
     build: (accessToken: string | null) => Promise<Response>,
     { auth, errorMessage }: { auth: boolean; errorMessage: string },
@@ -170,20 +162,11 @@ export async function apiFetch<T = unknown>(
     );
 }
 
-/**
- * Multipart POST, for endpoints that take a file rather than JSON.
- *
- * It cannot go through `apiFetch`: that one JSON-stringifies the body and sets
- * `Content-Type: application/json`. Here the header is deliberately left unset
- * so React Native fills in `multipart/form-data` together with the boundary it
- * generated - naming the type by hand drops the boundary and the server sees an
- * empty form. Building the request is the whole difference; everything after it
- * is `sendWithAuth`.
- *
- * The FormData is sent twice at most. A retried upload is a new request to the
- * server, which is safe here because attaching a document is additive and the
- * screen sends one file.
- */
+// Multipart POST. It cannot go through `apiFetch`, which JSON-stringifies the
+// body and sets a JSON content type; here the header is deliberately unset so
+// React Native fills in `multipart/form-data` with its own boundary, because
+// naming the type by hand drops the boundary and the server sees an empty form.
+// A retry re-sends the FormData, which is safe: attaching a document is additive.
 export async function apiUpload<T = unknown>(
     path: string,
     form: FormData,

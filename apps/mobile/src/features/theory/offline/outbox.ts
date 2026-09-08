@@ -11,13 +11,9 @@ import {
 
 const OUTBOX_FILE = 'outbox.json';
 
-/**
- * How much unsent work one category may hold.
- *
- * Reached only by someone studying for weeks with no network at all, and the
- * oldest answers are the ones worth least by then. A queue with no ceiling is a
- * disk that fills up quietly.
- */
+// Reached only by someone studying for weeks with no network at all, and the
+// oldest answers are worth least by then. A queue with no ceiling is a disk
+// that fills up quietly.
 const MAX_ITEMS = 200;
 
 export type OutboxItem =
@@ -80,13 +76,8 @@ export function enqueue(licenseCategory: string, item: OutboxItem): void {
     );
 }
 
-/**
- * Answer a practice question with no network: grade it here, and remember to
- * tell the server.
- *
- * Grading and queueing belong together. Splitting them is how a screen ends up
- * showing a result it never recorded.
- */
+// Grading and queueing belong together. Splitting them is how a screen ends up
+// showing a result it never recorded.
 export function recordOfflineAnswer(
     licenseCategory: string,
     question: OfflineQuestion,
@@ -104,13 +95,9 @@ export function recordOfflineAnswer(
     return result;
 }
 
-/**
- * Send what the phone owes the server, oldest first.
- *
- * Every item carries an identifier the device generated, so sending one twice
- * records it once. That is what makes it safe to keep an item whose response
- * never arrived, which is the failure this queue exists for.
- */
+// Every item carries an identifier the device generated, so sending one twice
+// records it once. That is what makes it safe to keep an item whose response
+// never arrived, which is the failure this queue exists for.
 export async function flushOutbox(
     licenseCategory: string,
 ): Promise<FlushResult> {
@@ -174,14 +161,10 @@ function send(licenseCategory: string, item: OutboxItem): Promise<unknown> {
     );
 }
 
-/**
- * Whether an item deserves another try later.
- *
- * A lapsed subscription (403) is deliberately retryable: the work is the
- * learner's, and renewing next week should still land it. So is a rate limit
- * (429), which is the server saying "later", not "never". What is dropped is a
- * request whose shape the server rejected, because time will not change that.
- */
+// A lapsed subscription (403) is deliberately retryable: the work is the
+// learner's, and renewing next week should still land it. So is a rate limit
+// (429), which is the server saying "later", not "never". What is dropped is a
+// request whose shape the server rejected, because time will not change that.
 function isWorthRetrying(error: unknown): boolean {
     if (error instanceof NetworkError) {
         return true;

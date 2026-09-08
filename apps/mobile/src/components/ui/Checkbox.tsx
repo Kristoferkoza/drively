@@ -4,18 +4,9 @@ import { Check, ExternalLink } from 'lucide-react-native';
 
 import { Text } from './Text';
 
-/**
- * A consent a person gives by tapping, not a form control borrowed from the web.
- *
- * The whole row is the target rather than the box: on a phone a 20 px square is
- * a miss waiting to happen, and the label is the part somebody actually reads.
- * The error sits under the row for the same reason a field error does.
- *
- * `document` exists because a consent to a document nobody can open is not a
- * consent. It renders as its own pressable under the label: nested inside the
- * row it would fight the toggle for the same touch, and a link small enough to
- * sit inline is a link too small to hit.
- */
+// The whole row is the target, not the 20 px box. `document` renders its link
+// as a sibling pressable: nested in the row it would fight the toggle for the
+// same touch.
 export function Checkbox({
     label,
     checked,

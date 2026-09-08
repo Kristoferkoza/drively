@@ -52,14 +52,11 @@ export function fetchSchoolVehicle(
     );
 }
 
-// The backend write serializer (SchoolVehicleWriteSerializer) is a plain
-// Serializer, not a partial ModelSerializer update: every field it declares is
-// applied to the instance on save, and an omitted optional field (transmission,
-// status, the three dates, serviceNotes) is replaced by that field's own
-// default rather than left untouched. A caller MUST resend every field, not
-// only the one it means to change, or the PATCH silently resets the rest
-// (QA-MOBILE-020). VehicleEditForm builds this from the already-fetched
-// Vehicle plus the edited subset for exactly that reason.
+// SchoolVehicleWriteSerializer is a plain Serializer, not a partial
+// ModelSerializer update: every declared field is applied on save, and an
+// omitted optional field is replaced by that field's own default rather than
+// left untouched. A caller MUST resend every field, not only the one it means
+// to change, or the PATCH silently resets the rest.
 export type VehicleEditPayload = {
     brand: string;
     model: string;

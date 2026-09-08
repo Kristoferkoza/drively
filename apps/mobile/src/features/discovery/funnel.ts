@@ -1,17 +1,9 @@
 import { API_URL } from '@/lib/env';
 
-/**
- * The same funnel steps the web records (L26-FUNNEL-01, spec: "jeśli powstanie
- * mobilny marketplace, te same zdarzenia").
- *
- * Without this the funnel report would see half the traffic and we would draw
- * conclusions about learners from whichever half happens to use a laptop.
- *
- * Unlike web, the phone talks to the backend directly: there is no same-origin
- * problem to solve and the endpoint is public. Authentication rides along with
- * the usual Bearer header when the learner is signed in, so the backend still
- * decides `is_authenticated` from the request.
- */
+// The same funnel steps the web records; without them the report would see half
+// the traffic. Unlike web the phone talks to the backend directly, because the
+// endpoint is public and there is no same-origin problem to solve. The Bearer
+// header rides along, so the backend still decides `is_authenticated` itself.
 
 export type FunnelEventType =
     'SEARCH_RESULTS' | 'SEARCH_NO_RESULTS' | 'SCHOOL_OPENED' | 'OFFER_OPENED';

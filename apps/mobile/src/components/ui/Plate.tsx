@@ -4,19 +4,10 @@ import { cn } from '@/lib/cn';
 
 import { Heading } from './Text';
 
-/**
- * The app's one identity mark: the sign a training car carries on its roof,
- * with whatever short fact the screen is about written on it (DESIGN.md §5).
- *
- * Two tones, because the plate has to work on both surfaces it appears on:
- * `onBrand` for the blue header gradient (a white plate with a blue sign), and
- * `brand` for an ordinary background (a blue plate with a white sign), which is
- * the login screen's logo.
- *
- * Never an initial. A letter that stands for nothing invites the reader to work
- * out what it means, and the owner rejected that three times: it carries a
- * licence category, or the trade's own "L", or it is not there.
- */
+// The app's one identity mark: the sign a training car carries on its roof
+// (DESIGN.md section 5). Two tones because it appears both on the blue header
+// gradient and on an ordinary background. Never an initial: it carries a
+// licence category or the trade's own "L", or it is not there at all.
 export function Plate({
     sign,
     tone = 'onBrand',

@@ -4,13 +4,10 @@ import { apiFetch } from '@/lib/api/client';
 
 import { toAbsoluteMediaUrl } from '../api';
 
-/**
- * The backend answers a root-relative path because the web app proxies it.
- * React Native has no origin to resolve against, so the raw string is not a
- * location and a download of it fails. An empty address stays empty: it means
- * the mobile variant has not been built yet, not that the file lives at the API
- * root.
- */
+// The backend answers a root-relative path because the web app proxies it.
+// React Native has no origin to resolve against, so the raw string is not a
+// location and a download of it fails. An empty address stays empty: it means
+// the mobile variant has not been built yet, not that the file is at the root.
 const mediaUrlSchema = z
     .string()
     .transform((url) => (url ? (toAbsoluteMediaUrl(url) ?? '') : ''));
@@ -75,13 +72,9 @@ export const catalogManifestSchema = z.object({
 
 export type CatalogManifest = z.infer<typeof catalogManifestSchema>;
 export type ManifestQuestion = z.infer<typeof manifestQuestionSchema>;
-/**
- * How an exam is drawn and timed, as data rather than a second copy of the rule.
- *
- * The blueprint and the clocks live in `apps/theory/constants.py`. The phone
- * draws by them offline, but does not own them, so changing the exam does not
- * need a new app release.
- */
+// The blueprint and the clocks live in `apps/theory/constants.py`. The phone
+// draws by them offline but does not own them, so changing the exam does not
+// need a new app release.
 export type ExamRules = z.infer<typeof examRulesSchema>;
 
 // GET /api/v1/theory/catalog/bundle/ (backend TheoryCatalogBundleSerializer).
@@ -137,13 +130,9 @@ export function fetchCatalogBundle(
 /** Layers the user picks from on the download screen. */
 export type MediaLayer = 'images' | 'videos';
 
-/**
- * Questions a layer makes available offline, and what they weigh.
- *
- * A question whose media the user did not download is not offered offline at
- * all: answering a road-situation question without seeing the situation is
- * guessing, and a study product must not teach guessing.
- */
+// A question whose media the user did not download is not offered offline at
+// all: answering a road-situation question without seeing the situation is
+// guessing, and a study product must not teach guessing.
 export function questionsForLayer(
     manifest: CatalogManifest,
     layer: MediaLayer,

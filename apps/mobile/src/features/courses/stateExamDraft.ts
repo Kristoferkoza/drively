@@ -1,10 +1,6 @@
-/**
- * The learner's own WORD exam date, as a payload the API accepts.
- *
- * Only the state exam is theirs to enter: an internal exam is the school's
- * assessment, and the practical WORD result is set from the register, never by
- * the person who took it (the backend refuses both, so this never sends them).
- */
+// Only the state exam is the learner's to enter: an internal exam is the
+// school's assessment, and the practical WORD result is set from the register.
+// The backend refuses both, so this never sends them.
 import { toWarsawClockTime, toWarsawISODate } from '@/lib/date';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -31,20 +27,11 @@ export type StateExamPayload = {
     resultNote?: string;
 };
 
-/**
- * The date and the time as the school's wall clock, which is what the API wants.
- *
- * The hour comes off a WORD printout, so it belongs to the school's clock and to
- * nobody else's: a learner entering their Warsaw exam from a phone set to London
- * means 09:00 in Warsaw, not 09:00 in London. This used to build a `Date` from
- * the *device* calendar and send `toISOString()`, which is only correct while the
- * phone happens to sit in `Europe/Warsaw`; an hour away, the school panel showed
- * an exam an hour off (L26-HYG-14).
- *
- * The fix is to send exactly what web sends: a naive `YYYY-MM-DDTHH:mm`. Django
- * runs with `TIME_ZONE = "Europe/Warsaw"` and `USE_TZ = True`, so it reads a
- * naive value as school time. No arithmetic here means no DST edge case either.
- */
+// The hour comes off a WORD printout, so it belongs to the school's clock and
+// to nobody else's: an exam typed as 09:00 from a phone set to London is 09:00
+// in Warsaw. Sending the naive `YYYY-MM-DDTHH:mm` web sends is enough, because
+// Django runs with `TIME_ZONE = "Europe/Warsaw"` and reads a naive value as
+// school time. No arithmetic here means no DST edge case either.
 export function toScheduledAt(date: string, time: string): string | null {
     if (!DATE_PATTERN.test(date) || !TIME_PATTERN.test(time)) return null;
 
@@ -62,15 +49,10 @@ export function toScheduledAt(date: string, time: string): string | null {
     return `${date}T${time}`;
 }
 
-/**
- * Splits a stored instant back into the two fields the form edits.
- *
- * Editing has to start from what is stored: a blank date that saves would move
- * an exam nobody meant to touch. Read in the school's zone for the same reason
- * the write uses it, and this half matters just as much: fixing the write alone
- * would leave the form opening on the device's hour and saving the school's, so
- * merely opening an exam and pressing save would shift it.
- */
+// Editing has to start from what is stored: a blank date that saves would move
+// an exam nobody meant to touch. Read in the school's zone for the same reason
+// the write uses it, or the form would open on the device's hour and save the
+// school's, so merely opening an exam and pressing save would shift it.
 export function fromScheduledAt(iso: string | null): {
     date: string;
     time: string;
@@ -94,13 +76,9 @@ export function fromScheduledAt(iso: string | null): {
 
 export type DraftError = { field: 'date' | 'time'; message: string };
 
-/**
- * What is missing before this can be sent.
- *
- * The time is required together with the date rather than defaulted to midnight:
- * a WORD slot always has an hour, and a silent 00:00 would put a reminder in the
- * middle of the night for an exam at noon.
- */
+// The time is required together with the date rather than defaulted to
+// midnight: a WORD slot always has an hour, and a silent 00:00 would put a
+// reminder in the middle of the night for an exam at noon.
 export function validateStateExamDraft(
     draft: StateExamDraft,
 ): DraftError | null {

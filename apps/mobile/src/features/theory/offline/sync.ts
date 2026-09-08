@@ -16,15 +16,10 @@ export type ManifestSync = {
     withdrawn: number;
 };
 
-/**
- * Everything contact with the server owes the downloaded package.
- *
- * One function because these things must happen together and at the same moment:
- * the manifest is the only thing that knows which questions still exist, when
- * paid access ends, and what the exam blueprint is. Whoever fetches a manifest
- * calls this, so "at the first contact with the network" is true wherever that
- * contact happens rather than only on the screen that used to own it.
- */
+// One function because these things must happen together and at the same
+// moment: the manifest is the only thing that knows which questions still
+// exist, when paid access ends, and what the exam blueprint is. Whoever fetches
+// a manifest calls this, so it holds wherever that contact happens.
 export function applyManifest(
     licenseCategory: string,
     manifest: CatalogManifest,

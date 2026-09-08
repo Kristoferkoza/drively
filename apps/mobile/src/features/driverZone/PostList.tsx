@@ -17,20 +17,11 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { PostColumnHeader, PostLead, PostRow } from './PostEntry';
 import { fetchDriverZonePosts, type DriverZonePostKind } from './api';
 
-/**
- * A reading list of one kind (L26-MOB-E01).
- *
- * Shared by the materials screen and the legal updates screen: the two differ
- * in what they hold, not in how somebody reads them, and two copies of this
- * would drift apart at the first change to the empty state.
- *
- * It reads as a table rather than as a stack of identical cards. The request is
- * `sort=NEWEST`, so the first entry is the one somebody opened the screen for
- * and it keeps the card; everything older becomes a row, with the single fact
- * that tells the entries apart (a date, a duration) lined up in a column of its
- * own. A search answers with results only: the newest match is not "the
- * newest", so nothing is promoted while a phrase sits in the box.
- */
+// Shared by the materials screen and the legal updates screen: the two differ
+// in what they hold, not in how somebody reads them. The request is
+// `sort=NEWEST`, so the first entry keeps the card and everything older becomes
+// a row with its one distinguishing fact in a column. A search answers with
+// results only, so nothing is promoted while a phrase sits in the box.
 export function PostList({
     kind,
     emptyTitle,
@@ -109,13 +100,10 @@ export function PostList({
                     )}
 
                     {/*
-                     * Beside the list, not inside its ListHeaderComponent. The
-                     * header is the only thing that says which date
-                     * '07.08.2026' is, and the bare values keep going for up to
-                     * a hundred rows: one that scrolls off with the first
-                     * screenful stops answering exactly where the reader needs
-                     * it. It sits under the lead card rather than above it,
-                     * because "Wcześniejsze" names the rows, not that card.
+                     * Beside the list, not inside its ListHeaderComponent: a
+                     * header that scrolls off with the first screenful stops
+                     * naming the bare values under it, while the rows keep
+                     * going for up to a hundred entries.
                      */}
                     {rows.length > 0 && (
                         <PostColumnHeader

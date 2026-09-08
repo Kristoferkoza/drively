@@ -2,13 +2,10 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-// One school lesson read through GET .../lessons/{uuid}/ (backend
-// DrivingLessonSerializer). The serializer carries 40+ fields; this schema
-// keeps what the instructor's lesson screen shows. Unknown keys are dropped by
-// Zod, so the payload can grow without touching mobile.
-//
-// Scoping is the backend's: a member who only teaches reads their own lessons
-// and gets 404 for a colleague's, because this payload carries student PII.
+// The DrivingLessonSerializer carries 40+ fields; this schema keeps what the
+// instructor's lesson screen shows, and Zod drops the rest so the payload can
+// grow without touching mobile. Scoping is the backend's: a member who only
+// teaches gets 404 for a colleague's lesson, because this payload carries PII.
 const schoolLessonSchema = z.object({
     uuid: z.string(),
     status: z.string(),

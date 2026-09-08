@@ -32,13 +32,10 @@ const paymentSchema = z.object({
     // `./presentation` is the only place that should branch on this field.
     sourceType: z.string().default(''),
     status: z.string(),
-    // Confirmed whole zloty for `course_enrollment` (see `sourceType`
-    // above). Every other source still goes through the historical
-    // minor-units (grosze) reading below; QA-MOBILE-024 did not re-verify
-    // that for the rest of the module, and there is early evidence (the
-    // demo payment catalog's whole-zloty seed prices, and web rendering this
-    // same field without dividing) that it may be wrong there too. Chasing
-    // that is out of this fix's scope; see the PR description.
+    // Confirmed whole zloty for `course_enrollment`. Every other source still
+    // goes through the historical minor-units reading below, unverified: the
+    // demo catalog's seed prices and web rendering this field without dividing
+    // both suggest it may be wrong there too.
     amount: z.number().int(),
     currency: z.string(),
     // The order's own state, separate from the session's. A refund never
@@ -112,14 +109,9 @@ export function createComplaint(
     );
 }
 
-/**
- * One payment, re-read from the server.
- *
- * This is the only thing that may decide whether a checkout worked: the return
- * from the provider proves nothing, only the webhook does. The handoff screen
- * calls this after coming back, and keeps calling it while the answer is still
- * "pending".
- */
+// The only thing that may decide whether a checkout worked: the return from the
+// provider proves nothing, only the webhook does. The handoff screen calls this
+// after coming back and keeps calling it while the answer is still "pending".
 export function fetchPayment(uuid: string): Promise<Payment> {
     return fetchValidated(
         paymentSchema,

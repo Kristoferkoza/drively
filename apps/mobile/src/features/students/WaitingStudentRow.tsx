@@ -9,20 +9,11 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 import type { WaitingStudent } from './api';
 
-/**
- * A learner nobody is driving with yet (L26-MOB-C01).
- *
- * The number of days is the whole point of this row, so it stays a badge rather
- * than a line of small print: somebody scanning the queue at a petrol station is
- * deciding which of these to fix today, and the answer is almost always the one
- * that has been waiting longest. This is the badge marking an exception, which
- * is what a badge is for; every row in this list is one.
- *
- * The sentence under it comes from the backend, which already knows whether a
- * proposal is pending, whether a preferred instructor was named, or neither.
- * Rebuilding that on the phone would mean two copies of one rule drifting apart
- * the first time either side changes.
- */
+// The number of days is the whole point of this row, so it stays a badge:
+// somebody scanning the queue is deciding which of these to fix today, and the
+// answer is almost always the one that has been waiting longest. The sentence
+// under it comes from the backend, which already knows whether a proposal is
+// pending or a preferred instructor was named.
 export function WaitingStudentRow({
     student,
     onPress,

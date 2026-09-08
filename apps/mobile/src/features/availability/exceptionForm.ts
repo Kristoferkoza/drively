@@ -8,14 +8,8 @@ export type ExceptionDraft = {
     note: string;
 };
 
-/**
- * Whether this draft can be sent, and what to say when it cannot.
- *
- * The backend rejects the same three things (a malformed date, a malformed
- * time, an end at or before the start), but finding out here costs no round
- * trip and no throttled attempt. It is a mirror of the server rule, never a
- * replacement for it.
- */
+// A mirror of the server rule, never a replacement for it: the backend rejects
+// the same three things, but finding out here costs no round trip.
 export function validateDraft(draft: ExceptionDraft): string | null {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) {
         return 'Podaj datę w formacie RRRR-MM-DD.';
@@ -49,13 +43,8 @@ export function toPayload(draft: ExceptionDraft): NewException {
     };
 }
 
-/**
- * Exceptions grouped the way the instructor thinks about them: what is coming,
- * and what already passed.
- *
- * Past ones are kept rather than hidden - an instructor checking why a Tuesday
- * had no lessons needs to see the day off they booked, not an empty list.
- */
+// Past exceptions are kept rather than hidden: an instructor checking why a
+// Tuesday had no lessons needs to see the day off they booked.
 export function splitByDate(
     exceptions: readonly AvailabilityException[],
     today: string,

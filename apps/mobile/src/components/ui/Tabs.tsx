@@ -5,19 +5,10 @@ import { cn } from '@/lib/cn';
 import { HScroll } from './HScroll';
 import { Text } from './Text';
 
-/**
- * Section navigation inside a screen.
- *
- * This was a row of chips, and it read as a filter rather than as navigation:
- * nothing said that picking one swaps the whole panel below, and a pill sitting
- * above a card looks like a tag on it (owner's note, 2026-08-29). Tabs use the
- * shape both platforms already use for this: a label with a rule under the
- * active one, on a baseline that runs the width of the screen.
- *
- * Horizontal, because the group names are long and there can be six of them.
- * The baseline continues past the last tab, which is what tells the reader the
- * strip is a strip and not a stack of buttons.
- */
+// Section navigation inside a screen: a label with a rule under the active one,
+// the shape both platforms already use for this. A row of chips read as a
+// filter, and a pill above a card looks like a tag on it. Horizontal, because
+// the group names are long and there can be six of them.
 export function Tabs<T extends string>({
     options,
     value,

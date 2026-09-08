@@ -32,14 +32,10 @@ const studentsResponseSchema = z.object({
 
 export type StudentsResponse = z.infer<typeof studentsResponseSchema>;
 
-/**
- * A learner who is active but has nobody to drive with (L26-MOB-C01).
- *
- * The desk payload carries formalities, a wait estimate, an active proposal and
- * the assignment history. The phone keeps the four facts that decide whether
- * this is today's problem: who is waiting, since when, what they are waiting
- * for, and what the office should do about it.
- */
+// The desk payload carries formalities, a wait estimate, an active proposal and
+// the assignment history. The phone keeps the four facts that decide whether
+// this is today's problem: who is waiting, since when, what for, and what the
+// office should do about it.
 export const waitingStudentSchema = studentSchema.extend({
     waitingSince: z.string(),
     waitingDays: z.coerce.number().int(),
@@ -135,15 +131,11 @@ const studentDocumentSchema = z.object({
     verifiedByName: z.string().default(''),
 });
 
-/**
- * What the course costs and whether it has been settled.
- *
- * `amount` and `refundedAmount` are null for a reader without the finance
- * capability, while the status stays: whether a course is paid for is
- * operational and the office schedules around it, but how much it costs is
- * financial (ABAC-03). Nullable rather than absent, so a screen cannot mistake
- * withheld for zero.
- */
+// `amount` and `refundedAmount` are null for a reader without the finance
+// capability while the status stays: whether a course is paid for is
+// operational and the office schedules around it, but how much it costs is
+// financial. Nullable rather than absent, so a screen cannot mistake withheld
+// for zero.
 const studentPaymentSchema = z.object({
     status: z.string(),
     amount: z.number().nullable(),

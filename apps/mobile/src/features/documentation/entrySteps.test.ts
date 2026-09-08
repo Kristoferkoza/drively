@@ -124,12 +124,10 @@ describe('getDocumentationStep', () => {
 });
 
 describe('getStepCopy', () => {
-    // QA-MOBILE-004: the locked state used to end at "a correction approved
-    // by the school", without naming who that is. A staff member without
-    // `canCorrectLessonDocumentation` (instructor, office) had no way to find
-    // out from the screen itself. The neighbouring `missing-data` copy
-    // already names an addressee ("Skontaktuj się z biurem"); `locked` now
-    // does the same.
+    // The locked state used to end at "a correction approved by the school",
+    // without naming who that is, so a staff member without
+    // `canCorrectLessonDocumentation` had no way to find out from the screen.
+    // The neighbouring `missing-data` copy already names an addressee.
     it('names who to contact for a correction on a locked entry', () => {
         expect(getStepCopy('locked').description).toContain(
             'Skontaktuj się z właścicielem szkoły lub biurem',

@@ -8,13 +8,8 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 import { Text } from './Text';
 
-/**
- * A tappable row that opens another screen.
- *
- * The whole row is the target, not just the label: on a phone the thumb aims at
- * a band, not at a word. `min-h-[56px]` keeps it comfortably past the 44 px
- * floor even when the description is missing.
- */
+// The whole row is the target, not the label; `min-h-[56px]` stays past the
+// 44 px floor even when the description is missing.
 export function NavRow({
     icon: Icon,
     label,
@@ -30,13 +25,8 @@ export function NavRow({
     /** Sits before the chevron: an unread count, a status, a short value. */
     trailing?: ReactNode;
     onPress: () => void;
-    /**
-     * The hairline under the row, on unless this is a Group's last.
-     *
-     * Same contract as `Row`, and for the same reason: without it every call
-     * site invents the rule, and this one had ended up spelled four ways,
-     * including a Group of four nav rows with no rule between them at all.
-     */
+    // The hairline under the row, on unless this is a Group's last. Same
+    // contract as `Row`, so no call site has to invent the rule again.
     last?: boolean;
     className?: string;
 }) {

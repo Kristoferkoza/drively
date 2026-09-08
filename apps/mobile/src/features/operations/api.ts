@@ -3,14 +3,9 @@ import { z } from 'zod';
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 import { LIST_PAGE_LIMIT } from '@/lib/listPage';
 
-/**
- * One thing the school still owes somebody.
- *
- * The backend decides what belongs here, which bucket it falls in and whether
- * it is urgent (`apps.schools.selectors.operations_inbox`). The client shows
- * that answer: re-deriving urgency from a due date would be a second opinion,
- * and the two would disagree the day the school changed its reminder hours.
- */
+// The backend decides what belongs here, which bucket it falls in and whether
+// it is urgent. Re-deriving urgency from a due date would be a second opinion,
+// and the two would disagree the day the school changed its reminder hours.
 const inboxItemSchema = z.object({
     id: z.string(),
     eventType: z.string(),
@@ -79,17 +74,10 @@ export function fetchOperationsInbox(
     );
 }
 
-/**
- * Withdraws a pending instructor proposal.
- *
- * The one quick action the inbox offers, and the only one that qualifies: the
- * row already says everything the decision needs (whose proposal, how long it
- * has sat there), and withdrawing is reversible - the school proposes again.
- *
- * Accepting a document or assigning an instructor are deliberately NOT here.
- * The first is a judgement about a file nobody looked at from this screen; the
- * second needs a picker. Both belong where the context is.
- */
+// The one quick action the inbox offers, and the only one that qualifies: the
+// row already carries the whole decision and withdrawing is reversible.
+// Accepting a document is a judgement about a file nobody opened from here, and
+// assigning an instructor needs a picker; both belong where the context is.
 export function cancelInstructorProposal(
     schoolUuid: string,
     enrollmentUuid: string,

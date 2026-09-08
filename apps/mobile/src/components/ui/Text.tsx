@@ -6,20 +6,10 @@ import tokens from '@/theme/tokens.json';
 type TextWeight = 'regular' | 'bold';
 
 // NativeWind breaks a same-property tie by the order of the rules in the
-// generated stylesheet, NOT by the order of the classes in `className`.
-// Tailwind emits colour utilities alphabetically by token name, so a default
-// colour baked into a primitive silently beats any override whose token sorts
-// earlier: `text-foreground` (emitted at line 1484 of the generated CSS) wins
-// over `text-destructive` (1479) no matter which is written last.
-//
-// Measured on a device, not assumed: with both classes present the rendered
-// pixel is #1F2A37 (foreground) for border, card and destructive, and the
-// override's own colour for muted-foreground and success. Reversing the class
-// order changes nothing.
-//
-// So the default has to be withheld when the caller already names a colour.
-// The token list comes from tokens.json rather than a regex guess, so
-// `text-body` and `text-caption` are never mistaken for colours.
+// generated stylesheet, not by the order of the classes in `className`, and
+// Tailwind emits colour utilities alphabetically by token name. So a default
+// colour baked into a primitive silently beats an override whose token sorts
+// earlier, and the default has to be withheld when the caller names a colour.
 const COLOR_CLASSES = Object.keys(tokens.colors).map((name) => `text-${name}`);
 
 function hasColour(className?: string): boolean {

@@ -1,11 +1,7 @@
-/**
- * Polish plural form for a count: 1 dokument, 2 dokumenty, 5 dokumentów.
- *
- * Polish has three forms and the rule is not "one or many": the plural form
- * depends on the last two digits, so 22 takes the same form as 2 while 12 does
- * not. Intl.PluralRules would answer this, but Hermes ships a limited ICU on
- * React Native, so the rule is spelled out here.
- */
+// Polish has three plural forms and the rule is not "one or many": the form
+// depends on the last two digits, so 22 takes the same one as 2 while 12 does
+// not. `Intl.PluralRules` would answer this, but Hermes ships a limited ICU on
+// React Native, so the rule is spelled out here.
 export function plural(
     count: number,
     one: string,

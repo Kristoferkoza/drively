@@ -35,12 +35,10 @@ const readinessItemSchema = z.object({
     key: z.string(),
     label: z.string(),
     description: z.string().default(''),
-    // QA-DESIGN-042: NO_DATA is a backend automatic item with nothing
-    // recorded yet (for example an empty theory-attendance register), kept
-    // distinct from NOT_REQUIRED so the web checklist can label it as "brak
-    // danych" instead of the misleading "niewymagane". This screen treats the
-    // two the same (see `visibleReadinessItems`), the enum only needs to
-    // accept the value so a fresh course does not fail validation.
+    // NO_DATA is a backend automatic item with nothing recorded yet, kept
+    // distinct from NOT_REQUIRED so the web checklist can say which it is. This
+    // screen treats the two the same (`visibleReadinessItems`); the enum only
+    // has to accept the value so a fresh course does not fail validation.
     status: z.enum(['COMPLETED', 'MISSING', 'NOT_REQUIRED', 'NO_DATA']),
     required: z.boolean(),
     automatic: z.boolean(),
@@ -67,13 +65,9 @@ export function fetchCourseReadiness(uuid: string): Promise<CourseReadiness> {
     );
 }
 
-/**
- * How a document status reads to the learner, and whether it is their move.
- *
- * `actionable` is the difference between "the school is looking at it" and "the
- * school is waiting for you". A screen that paints both the same colour turns
- * the list into homework the learner has already done.
- */
+// `actionable` is the difference between "the school is looking at it" and "the
+// school is waiting for you". A screen that paints both the same colour turns
+// the list into homework the learner has already done.
 export const DOCUMENT_STATUS: Record<
     CourseDocumentStatus,
     {
@@ -94,15 +88,10 @@ export const DOCUMENT_STATUS: Record<
     REJECTED: { label: 'Odrzucony', variant: 'destructive', actionable: true },
 };
 
-/**
- * The "someone looked at this" line under a document, worded the same
- * neutral way the staff-facing `FormalitiesCard` already words it
- * ("Sprawdzony", not "Zweryfikowany"). `verifiedAt` means the school reviewed
- * the document, not that it approved it (`write.py` sets it identically for
- * `ACCEPTED`, `NEEDS_CORRECTION` and `REJECTED`), so the same confirmation-
- * sounding word directly under a rejection reason told the learner the
- * opposite of what happened.
- */
+// `verifiedAt` means the school reviewed the document, not that it approved it:
+// `write.py` sets it identically for ACCEPTED, NEEDS_CORRECTION and REJECTED.
+// So the label stays as neutral as the staff-facing FormalitiesCard, because a
+// confirmation-sounding word under a rejection reason says the opposite.
 export function documentReviewedLabel(document: CourseDocument): string | null {
     if (!document.verifiedAt) return null;
     return `Sprawdzony: ${formatDate(document.verifiedAt)}`;
@@ -118,16 +107,10 @@ export function outstandingDocuments(
     );
 }
 
-/**
- * Items worth a row on "Lista gotowości".
- *
- * NOT_REQUIRED and NO_DATA (QA-DESIGN-042) both mean the item blocks nothing
- * for the learner right now, they only disagree on *why*: NOT_REQUIRED is a
- * rule that does not apply to this course, NO_DATA is the school not having
- * recorded anything yet. The web checklist, read by school staff who can act
- * on "nothing recorded yet", spells out that difference; this learner-facing
- * list has no action to offer for either case, so both stay off it.
- */
+// NOT_REQUIRED and NO_DATA both mean the item blocks nothing for the learner
+// right now and disagree only on why: a rule that does not apply to this
+// course, against the school not having recorded anything yet. The web
+// checklist is read by staff who can act on that; this list cannot.
 export function visibleReadinessItems(
     items: readonly CourseReadinessItem[],
 ): CourseReadinessItem[] {
@@ -136,20 +119,11 @@ export function visibleReadinessItems(
     );
 }
 
-/**
- * The exam-readiness badge text, corrected for the one state where the raw
- * backend label reads like homework the learner has not done.
- *
- * `status` reaches `MISSING_DOCUMENTS` whenever a required document is not
- * yet `ACCEPTED`, which is also true while every document sits in `PENDING`
- * review with nothing left for the learner to send: the same screen's own
- * caption ("nic Cię nie blokuje") reads `actionable` instead, and disagrees
- * with the badge for exactly that state. This keeps the backend's compound
- * exam-readiness status untouched (it also covers lesson hours and internal
- * exams, and the office still filters courses by it) and only renames the
- * one document sub-case where "brakuje" ("missing") is the wrong word for
- * "submitted, awaiting review".
- */
+// `status` reaches MISSING_DOCUMENTS whenever a required document is not yet
+// ACCEPTED, which includes every document sitting in review with nothing left
+// for the learner to send, and there the badge contradicts the same screen's
+// caption. Only that sub-case is renamed: the backend's compound status also
+// covers lesson hours and internal exams, and the office filters courses by it.
 export function readinessBadgeLabel(readiness: CourseReadiness): string {
     if (readiness.status !== 'MISSING_DOCUMENTS') return readiness.badgeLabel;
 

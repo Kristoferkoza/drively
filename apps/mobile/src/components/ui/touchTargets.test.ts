@@ -1,19 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-/**
- * The 44 px touch floor, pinned as source shape.
- *
- * A rendered assertion cannot carry it: NativeWind resolves the utility class
- * into a style at runtime, so a test that reads back a height would be checking
- * the mock rather than the rule. What regresses is somebody hand-writing a pill
- * that is comfortable to look at and too small to hit, and that is visible in
- * the source and nowhere else.
- *
- * This used to live beside `Chip`. The redesign replaced every chip with tabs
- * or a segmented control, so the component went; the rule it existed to protect
- * did not, and it was never about that one component anyway.
- */
+// The 44 px touch floor, pinned as source shape. A rendered assertion cannot
+// carry it: NativeWind resolves the utility class at runtime, so a test reading
+// back a height would check the mock. What regresses is a hand-written pill
+// that is comfortable to look at and too small to hit, visible only in source.
 const mobileRoot = join(__dirname, '..', '..', '..');
 const PILL = 'rounded-full border';
 const FLOOR = 'min-h-[44px]';
@@ -33,14 +24,9 @@ const sourceFiles = ['app', 'src'].flatMap((dir) =>
 );
 
 describe('the 44 px touch floor', () => {
-    /**
-     * `min-h-11` reads as 44 and measures 38.5.
-     *
-     * NativeWind resolves `rem` against a root size of 14 on native, so the
-     * spacing-scale class (2.75rem) lands five and a half points under the
-     * floor. Six touch targets used it and every review passed them, because
-     * the name says forty-four. An arbitrary value carries the pixels through.
-     */
+    // `min-h-11` reads as 44 and measures 38.5, because NativeWind resolves
+    // `rem` against a root size of 14 on native. Six touch targets used it and
+    // every review passed them, because the name says forty-four.
     it('is never spelled with the rem-based spacing scale', () => {
         // Comments are stripped first: the files that explain this trap name the
         // class on purpose, and a guard that fails on its own documentation

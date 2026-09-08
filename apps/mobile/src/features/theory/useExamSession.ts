@@ -29,14 +29,10 @@ export function useExamSession(engine: ExamEngine) {
     const [error, setError] = useState<string | null>(null);
     const [now, setNow] = useState(() => Date.now());
 
-    // Server/client clock skew: deadlines are server time, so we render against
-    // Date.now() + offset. Recomputed on every fresh payload.
-    //
-    // State rather than a ref, because the clock below is rendered from it. A
-    // ref changing does not re-render, so a payload that corrected the skew
-    // would have left the countdown showing the old one until something else
-    // happened to re-render. It moves only when a server payload arrives, and
-    // that already re-renders.
+    // Deadlines are server time, so the countdown renders against
+    // Date.now() + offset. State rather than a ref, because the clock is
+    // rendered from it: a ref changing does not re-render, so a payload that
+    // corrected the skew would leave the countdown showing the old one.
     const [offset, setOffset] = useState(0);
     const submitLock = useRef(false);
 
@@ -111,11 +107,10 @@ export function useExamSession(engine: ExamEngine) {
         const questionOver =
             serverNow >= ms(session.currentQuestion.deadlineAt);
         const examOver = serverNow >= ms(session.globalDeadlineAt);
-        // Reacting to time passing, not deriving state from props: the deadline
-        // arrives from the outside and the answer this sends is an action, the
-        // same one a tap would send. Moving it into the tick callback would tie
-        // the interval to the session and restart the countdown on every
-        // answer, which is worse than the exception.
+        // The deadline arrives from the outside and the answer this sends is an
+        // action, the same one a tap would send. Moving it into the tick
+        // callback would tie the interval to the session and restart the
+        // countdown on every answer.
         // eslint-disable-next-line react-hooks/set-state-in-effect
         if (questionOver || examOver) void submitAnswer(null);
     }, [now, offset, state, session, submitAnswer]);

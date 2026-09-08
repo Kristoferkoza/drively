@@ -17,14 +17,9 @@ import {
     writeCategoryJson,
 } from './storage';
 
-/**
- * Rescue an exam that was interrupted by something other than the learner.
- *
- * Access ending mid-exam, or a package about to be deleted, leaves answers on
- * the device with no screen able to reach them. Finishing the attempt here and
- * handing it to the outbox means the work counts once the subscription is back,
- * instead of quietly disappearing. Returns whether there was anything to rescue.
- */
+// Access ending mid-exam, or a package about to be deleted, leaves answers on
+// the device with no screen able to reach them. Finishing the attempt here and
+// handing it to the outbox means the work counts once the subscription is back.
 export function salvageOfflineExam(
     licenseCategory: string,
     now: Date = new Date(),
@@ -43,13 +38,9 @@ export function salvageOfflineExam(
     return true;
 }
 
-/**
- * Run a mock exam from the downloaded package.
- *
- * The attempt lives in a file rather than in memory because it lasts
- * twenty-five minutes: a phone that gets backgrounded, or an app that reloads,
- * must not lose answers already given.
- */
+// The attempt lives in a file rather than in memory because it lasts
+// twenty-five minutes: a phone that gets backgrounded, or an app that reloads,
+// must not lose answers already given.
 export function offlineExamEngine(
     catalog: OfflineCatalog,
     now: () => Date = () => new Date(),

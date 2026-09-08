@@ -6,12 +6,10 @@ import { SkeletonDetail, SkeletonList } from './Skeleton';
 import { Spinner } from './Spinner';
 import { Text } from './Text';
 
-// The loading -> error(+retry) -> content gate every data screen repeats. Renders
-// a spinner while loading, a destructive message + retry on error, otherwise the
-// children (which own the empty/data rendering, e.g. a FlatList with its own
-// ListEmptyComponent). ponytail: one shared shape for the three shared states;
-// screens with extra states (no-school, calendar-unavailable) still branch
-// themselves inside children.
+// The loading -> error(+retry) -> content gate every data screen repeats. The
+// children own the empty and data rendering.
+// ponytail: one shared shape for the three shared states; a screen with extra
+// states (no-school, calendar-unavailable) still branches inside children.
 export function QueryState({
     isLoading,
     isError,
@@ -26,14 +24,10 @@ export function QueryState({
     isError: boolean;
     onRetry?: () => void;
     errorText?: string;
-    /**
-     * A way out of the error state that does not depend on `onRetry`
-     * succeeding. A screen reached by a deep link or notification can be the
-     * root of the navigation stack, so it has no back arrow; if the resource
-     * genuinely does not exist, retrying never succeeds and the only way out
-     * left the whole app (QA-MOBILE-029). Pass this only from a screen that
-     * can be a stack root.
-     */
+    // A way out of the error state that does not depend on `onRetry` succeeding:
+    // a screen opened from a deep link can be the stack root with no back arrow,
+    // so a resource that genuinely does not exist would trap the reader. Pass it
+    // only from a screen that can be a stack root.
     secondaryAction?: { label: string; onPress: () => void };
     /**
      * What to show while waiting. `'list'` and `'detail'` are the two shapes most

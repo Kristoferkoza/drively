@@ -13,14 +13,10 @@ import {
     type OfflineState,
 } from './storage';
 
-/**
- * A downloaded question: everything the quiz renders, plus what grading needs.
- *
- * The correct answer sits on the device on purpose. Online the exam endpoints
- * withhold it until a session ends; that property cannot hold for a catalog the
- * user carries, and without it there is no feedback without a network. It is a
- * practice exam, not a state one.
- */
+// The correct answer sits on the device on purpose. Online the exam endpoints
+// withhold it until a session ends; that property cannot hold for a catalog the
+// user carries, and without it there is no feedback without a network. It is a
+// practice exam, not a state one.
 export type OfflineQuestion = PracticeQuestion & {
     correctAnswer: string;
     explanation: string;
@@ -35,15 +31,10 @@ export type OfflineCatalog = {
     exam: ExamRules;
 };
 
-/**
- * Shape the downloaded package into questions the study screens can render.
- *
- * `localMedia` answers where a file sits on this device, or null when the user
- * chose not to download that layer. A question whose material is missing is left
- * out rather than shown as bare text: answering a road-situation question
- * without seeing the situation is guessing, and a study product must not teach
- * guessing (spec D1b).
- */
+// `localMedia` answers where a file sits on this device, or null when the user
+// chose not to download that layer. A question whose material is missing is
+// left out rather than shown as bare text: answering a road-situation question
+// without seeing the situation is guessing.
 export function buildOfflineCatalog(
     bundle: CatalogBundle,
     state: OfflineState,
@@ -126,14 +117,10 @@ export type CatalogChanges = {
     total: number;
 };
 
-/**
- * How far the downloaded package has drifted from what the server now publishes.
- *
- * Counted from the content hashes rather than from the release version, because
- * a version tells the learner nothing about whether it is worth spending
- * hundreds of megabytes. "Nothing changed" is a real and useful answer, and only
- * this comparison can give it.
- */
+// Counted from the content hashes rather than from the release version, because
+// a version tells the learner nothing about whether it is worth spending
+// hundreds of megabytes. "Nothing changed" is a real and useful answer, and
+// only this comparison can give it.
 export function countCatalogChanges(
     bundle: CatalogBundle,
     manifest: CatalogManifest,

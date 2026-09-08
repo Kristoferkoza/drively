@@ -3,20 +3,11 @@ import { z } from 'zod';
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 import { withListLimit } from '@/lib/listPage';
 
-/**
- * The driver zone, to read (L26-MOB-E01).
- *
- * The serializer answers with 102 fields per entry: submission metadata,
- * employer verification, moderation counters, four audience-specific summaries.
- * Almost none of it is a phone's business. What is kept below is what somebody
- * reading on a bus needs, and Zod drops the rest.
- *
- * The reading endpoints are public since L26-DZ-04, but the app sits behind the
- * auth gate, so the token travels anyway and the per-user fields are answered
- * for the real reader. `isSaved` is one of them and is read since slice 2/3.
- * `isCompleted` still is not: marking a material as done has no screen here, and
- * a schema that parses a field nothing renders is a promise it does not keep.
- */
+// The serializer answers with 102 fields per entry and almost none of it is a
+// phone's business, so Zod keeps what somebody reading on a bus needs. The
+// reading endpoints are public but the app sits behind the auth gate, so the
+// token travels anyway and the per-user fields answer for the real reader.
+// `isCompleted` is left out, because no screen marks a material as done.
 const driverZonePostKindSchema = z.enum([
     'EDUCATIONAL_MATERIAL',
     'LEGAL_UPDATE',
@@ -94,13 +85,9 @@ export function fetchDriverZonePost(
     );
 }
 
-/**
- * The reading list somebody built themselves.
- *
- * Its own endpoint rather than a `saved=1` filter on the post list, because the
- * backend has no such filter: saved entries are only reachable through this
- * route (`driver_zone/urls.py`, `driver-zone-saved-material-list`).
- */
+// Its own endpoint rather than a `saved=1` filter on the post list, because the
+// backend has no such filter: saved entries are only reachable through
+// `driver-zone-saved-material-list`.
 export function fetchSavedMaterials(): Promise<DriverZonePostsResponse> {
     return fetchValidated(
         driverZonePostsResponseSchema,

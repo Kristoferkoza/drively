@@ -7,12 +7,8 @@ import { type TheorySummary } from '@/features/theory/api';
 import { formatDate } from '@/lib/date';
 import { plural } from '@/lib/plural';
 
-/**
- * Semantic weight of a feed entry.
- *
- * The same four tones the design system uses elsewhere, so a card here means
- * the same thing as a badge on a course screen.
- */
+// The same four tones the design system uses elsewhere, so a row here means the
+// same thing as a badge on a course screen.
 export type FeedTaskTone = 'primary' | 'warning' | 'info' | 'success';
 
 interface FeedTaskAction {
@@ -37,14 +33,10 @@ export interface FeedInput {
     readiness: CourseReadiness | null;
 }
 
-/**
- * "24.07, 15:30-17:00" from the parts the lesson payload carries.
- *
- * The backend already localises the lesson (`date` and `HH:MM:SS` in the
- * school's timezone), so the strings are reformatted rather than re-parsed
- * through `Date` - that is what keeps a late-evening lesson from sliding a day
- * on a phone set to another zone.
- */
+// The backend already localises the lesson (`date` and `HH:MM:SS` in the
+// school's timezone), so the strings are reformatted rather than re-parsed
+// through `Date`, which is what keeps a late-evening lesson from sliding a day
+// on a phone set to another zone.
 const formatLessonWhen = (lesson: {
     date: string;
     startTime: string;
@@ -58,15 +50,10 @@ const formatLessonWhen = (lesson: {
         .join(', ');
 };
 
-/**
- * Turns the course the learner is actually in into an ordered "what now?" list.
- *
- * Everything here is derived from responses the app already fetches - there is
- * no feed endpoint, and inventing one would put a second opinion about
- * priority on the server. The order is the answer: a proposal expires, a lesson
- * happens tomorrow, a payment has a deadline, theory waits. Rules that cannot
- * be answered from the data at hand are absent rather than guessed.
- */
+// Everything here is derived from responses the app already fetches: there is
+// no feed endpoint, and inventing one would put a second opinion about priority
+// on the server. The order is the answer, and a rule that cannot be answered
+// from the data at hand is absent rather than guessed.
 export function buildFeedTasks({
     course,
     theory,
@@ -218,15 +205,10 @@ export function buildFeedTasks({
     return tasks;
 }
 
-/**
- * Whether the "Co teraz" feed section has anything true left to say.
- *
- * Composed from what this person has, not from what they are called: the
- * section's own empty state ("Nie masz jeszcze kursu") is a prompt for a
- * prospective learner, and it stops being true the moment somebody is active
- * staff at a school with no course of their own, that person's "what now" lives
- * on the Praca tab instead (mirrors the web home screen's block composition).
- */
+// Composed from what this person has, not from what they are called: the
+// section's empty state is a prompt for a prospective learner and stops being
+// true the moment somebody is active staff at a school with no course of their
+// own. That person's "what now" lives on the work tab instead.
 export function showsCourseFeed({
     isStaff,
     hasCourse,
@@ -237,13 +219,9 @@ export function showsCourseFeed({
     return hasCourse || !isStaff;
 }
 
-/**
- * The course the feed talks about.
- *
- * A learner can hold more than one enrollment; the feed is a single answer, so
- * it picks the active course with the nearest lesson, then any active course,
- * then whatever exists. Same rule the home screen used before the feed.
- */
+// A learner can hold more than one enrollment and the feed is a single answer,
+// so it picks the active course with the nearest lesson, then any active
+// course, then whatever exists.
 export function primaryCourse(courses: MyCourse[]): MyCourse | null {
     const active = courses.filter((course) => course.status === 'ACTIVE');
     const soonest = [...active]

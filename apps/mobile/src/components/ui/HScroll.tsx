@@ -10,18 +10,9 @@ import {
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-/**
- * A horizontal list that admits it continues.
- *
- * A row of chips cut off mid-word at the screen edge reads as a rendering bug
- * rather than as something scrollable; that is exactly how the staff screen
- * looked ("Eg…"). The fade is drawn with RN 0.81's
- * `experimental_backgroundImage`, so no native gradient module is needed.
- *
- * The fade appears only once layout proves the content overflows, and the
- * leading one only once the user has scrolled away from the start: a permanent
- * fade would lie about a list that fits.
- */
+// The edge fade is drawn with RN 0.81's `experimental_backgroundImage`, so no
+// native gradient module is needed. It appears only once layout proves the
+// content overflows, because a permanent fade would lie about a list that fits.
 export function HScroll({
     children,
     className,

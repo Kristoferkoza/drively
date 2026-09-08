@@ -17,14 +17,9 @@ import { createOfficeTask } from './officeTasks';
 
 const EMPTY_DRAFT = { title: '', note: '', dueOn: '', branchUuid: '' };
 
-/**
- * Write a new office task from the phone (QA-MOBILE-017).
- *
- * The whole reason this list exists is that a task cannot be reconstructed
- * from anything else: somebody said they would do it. Reading and ticking
- * those rows without a way to add one meant the phone could only ever be the
- * second device, never the one used at the moment the task was agreed on.
- */
+// A task cannot be reconstructed from anything else: somebody said they would
+// do it. Reading and ticking those rows without a way to add one made the phone
+// the second device, never the one used when the task was agreed on.
 export function OfficeTaskForm({
     schoolUuid,
     branchChoices = [],

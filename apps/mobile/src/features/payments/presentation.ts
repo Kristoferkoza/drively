@@ -3,15 +3,11 @@ import { formatPlnAmount } from '@/lib/money';
 
 import { type Payment, type PaymentSubscription } from './api';
 
-// Minor units to a Polish amount: 30000 -> "300,00 zł". The grosze stay even
-// when they are zero, because this is what a person was charged.
-//
-// The assumption that money is grosze all the way through the payment module
-// does not hold for `course_enrollment`, which `formatPaymentAmount` below
-// routes around, and the demo catalog's prices read as whole zloty too. That
-// wider question is unsettled, so every other source still comes through here.
-// A field outside the payment module, such as an offer price, is whole zloty
-// and calls `formatPlnAmount` directly.
+// Minor units to a Polish amount. The grosze stay even when they are zero,
+// because this is what a person was charged. The assumption that money is
+// grosze all the way through the module does not hold for `course_enrollment`,
+// which `formatPaymentAmount` routes around, and the demo catalog reads as
+// whole zloty too, so that wider question is unsettled.
 export function formatAmount(minorUnits: number, currency: string): string {
     return formatPlnAmount(minorUnits / 100, currency, { grosze: 'always' });
 }
@@ -80,12 +76,10 @@ export function getBillingPeriodLabel(billingPeriod: string): string {
     return BILLING_PERIOD[billingPeriod] ?? billingPeriod;
 }
 
-// Mirrors PaymentSubscriptionStatus (apps/backend/apps/payments/choices.py)
-// and the web labels (apps/web/src/lib/payments/labels/subscriptions.ts):
-// same four states, same wording, so a learner reads the same status on both
-// platforms. `ACTIVE` never reaches the badge today - a renewing plan shows the
-// renewal line instead - but it is listed here so the map still degrades safely
-// if that ever changes.
+// Mirrors PaymentSubscriptionStatus and the web labels, so a learner reads the
+// same status on both platforms. `ACTIVE` never reaches the badge today, since
+// a renewing plan shows the renewal line instead, but it is listed so the map
+// still degrades safely if that ever changes.
 const SUBSCRIPTION_STATUS: Record<string, PaymentPresentation> = {
     ACTIVE: { label: 'Aktywna', variant: 'success' },
     CANCELLED: { label: 'Anulowana', variant: 'secondary' },
@@ -99,17 +93,10 @@ export function getSubscriptionStatus(status: string): PaymentPresentation {
     );
 }
 
-/**
- * The one line under a subscription that has stopped renewing.
- *
- * `EXPIRED` may quote `currentPeriodEnd` as the day access ended: the expiry
- * job only sets that status once the period is actually over, so the field is
- * in the past by construction. A full-refund `CANCELLED` revokes access the
- * moment the refund lands instead (`revoke_access_after_full_refund`) without
- * touching `currentPeriodEnd` at all, so that same field is usually still in
- * the future - quoting it here would print a future date in the past tense,
- * the same class of mismatch QA-MOBILE-011 reported, just inverted.
- */
+// `EXPIRED` may quote `currentPeriodEnd` as the day access ended, because the
+// expiry job only sets that status once the period is over. A full-refund
+// `CANCELLED` revokes access when the refund lands without touching that field,
+// so quoting it there would print a future date in the past tense.
 export function getSubscriptionDetail(
     subscription: PaymentSubscription,
 ): string {
@@ -122,14 +109,10 @@ export function getSubscriptionDetail(
     return `Dostęp zakończył się ${formatDate(subscription.currentPeriodEnd)}.`;
 }
 
-/**
- * Whether a complaint about this payment still makes sense.
- *
- * Only a payment that actually took money can be complained about, and only
- * once at a time: a second open ticket on the same charge splits the school's
- * answer across two threads. A settled one may be raised again, because a
- * refund can go wrong after the first ticket closed.
- */
+// Only a payment that took money can be complained about, and only once at a
+// time: a second open ticket on the same charge splits the school's answer
+// across two threads. A settled one may be raised again, because a refund can
+// go wrong after the first ticket closed.
 export function canComplain(payment: Payment): boolean {
     const paid =
         payment.status === 'SUCCEEDED' ||
@@ -142,14 +125,10 @@ export function canComplain(payment: Payment): boolean {
     return paid && !openTicket;
 }
 
-/**
- * The one line under the product name.
- *
- * A failed payment says why - the learner who tried and got nothing is certain
- * they paid, and "Nieudane" alone does not tell them what to change. A refund
- * says how much came back, because the original amount above it no longer
- * describes what happened.
- */
+// A failed payment says why: the learner who tried and got nothing is certain
+// they paid, and the status word alone does not tell them what to change. A
+// refund says how much came back, because the amount above it no longer
+// describes what happened.
 export function getPaymentDetail(payment: Payment): string {
     if (payment.status === 'FAILED' && payment.failureReason) {
         return payment.failureReason;

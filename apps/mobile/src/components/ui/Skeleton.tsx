@@ -11,19 +11,10 @@ import Animated, {
 
 import { cn } from '@/lib/cn';
 
-/**
- * A placeholder in the shape of what is coming.
- *
- * Every data screen here shows a bare centred spinner while it waits, so the list
- * that arrives has no relation to what stood in its place. The web side had the
- * same gap and got the same answer (`components/ui/skeleton.tsx`); there is no
- * layout-shift metric in React Native, so this is purely about the wait feeling
- * shorter and the screen not rearranging itself under the reader's eyes.
- *
- * The pulse stops under reduced motion, as everything else does
- * (`.claude/rules/mobile-expo.md`), and the block carries no meaning on its own:
- * `QueryState` names the wait in text, which is what a screen reader gets.
- */
+// A placeholder in the shape of what is coming, so the list that arrives has
+// some relation to what stood in its place. The pulse stops under reduced
+// motion, and the block carries no meaning on its own: `QueryState` names the
+// wait in text, which is what a screen reader gets.
 export function Skeleton({ className, style, ...rest }: ViewProps) {
     const opacity = useSharedValue(0.55);
     const reduceMotion = useReducedMotion();

@@ -44,14 +44,11 @@ type ActiveSchoolValue = {
 
 const ActiveSchoolContext = createContext<ActiveSchoolValue | null>(null);
 
-// A revoked or suspended membership drops out of the memberships list (the
-// backend returns active ones only), but nothing asks for that list again on
-// its own, a long-lived mobile token would keep rendering the old school until
-// the app restarts. Any school-scoped 403/404 is the signal that the client may
-// be acting on a policy that no longer holds, so it re-reads the memberships
-// and lets the list decide. It is not treated as proof of a revoke: a genuinely
-// missing resource answers 404 too, and then the refetch simply confirms the
-// membership is still there.
+// A revoked membership drops out of the list the backend returns, but nothing
+// asks for that list again on its own, so a long-lived token would keep
+// rendering the old school until restart. Any school-scoped 403/404 triggers a
+// re-read, not a revoke: a genuinely missing resource answers 404 too, and then
+// the refetch simply confirms the membership is still there.
 const looksLikeLostAccess = (error: unknown): boolean =>
     error instanceof ApiError && (error.status === 403 || error.status === 404);
 
@@ -114,22 +111,11 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
         });
     }, [queryClient, isFetchingMemberships]);
 
-    // Being pushed out of a school is a change of context, not a sign-out: the
-    // user stays logged in and keeps their other schools. What must not survive
-    // is the old school's cached data sitting under a screen that now belongs
-    // to a different one.
-    //
-    // QA-MOBILE-031: the revoke is frequently detected while the user is still
-    // on a pushed school subscreen (`szkola/[section]`, `szkola/kadra`, ...),
-    // so `router.replace('/praca')` only swapped the top of the outer Stack,
-    // leaving the earlier `(tabs)` entry (still internally focused on the
-    // "praca" tab) sitting underneath. A manual "Navigate up" from that point
-    // popped back into that stale, orphaned entry, whose tab had since been
-    // hidden from the bar (no active school left), and nothing rendered.
-    // `router.dismissTo` issues React Navigation's POP_TO action instead: it
-    // pops back to the existing `/praca` entry when there is one (discarding
-    // whatever was pushed on top of it) and falls back to a normal navigation
-    // when there is not, so no orphaned entry is ever left behind to return to.
+    // Being pushed out of a school is a change of context, not a sign-out, so
+    // what must not survive is the old school's cached data under a screen that
+    // now belongs to another one. `router.dismissTo` rather than `replace`: the
+    // revoke is usually detected on a pushed subscreen, and replacing only the
+    // outer stack's top left an orphaned tabs entry with a hidden tab behind it.
     const lastActive = useRef<SchoolMembership | null>(null);
     useEffect(() => {
         const previous = lastActive.current;
@@ -145,13 +131,9 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
         router.dismissTo('/praca');
     }, [activeSchool, memberships, queryClient]);
 
-    // Keep the persisted value in step with the resolved school (covers both the
-    // first pick and stale-membership recovery). Only writes when they diverge.
-    //
-    // The state is adjusted during render and only the write to storage stays
-    // in an effect. Doing both in the effect committed one render where the
-    // provider still named the old school, and everything reading this context
-    // fetched for it before the correction landed.
+    // The state is adjusted during render and only the write to storage stays in
+    // an effect. Doing both in the effect committed one render where the
+    // provider still named the old school, and every reader fetched for it.
     const diverged =
         storageLoaded && activeSchool && activeSchool.uuid !== selectedUuid;
     if (diverged) {

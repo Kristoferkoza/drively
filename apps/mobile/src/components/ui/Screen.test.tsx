@@ -36,12 +36,10 @@ describe('Screen', () => {
         expect(screen.UNSAFE_getByProps({ refreshing: false })).toBeTruthy();
     });
 
-    // Regression: `refreshControl` held a small component that rendered a
-    // RefreshControl. On Android, ScrollView clones this element and passes the
-    // scrolled content as its children, so a wrapper that ignores `children`
-    // rendered every pull-to-refresh screen empty: no error, no warning, an
-    // app-wide blank. Jest renders the content either way, which is exactly why
-    // the invariant is asserted on the element type rather than on the output.
+    // Regression: on Android ScrollView clones the `refreshControl` element and
+    // passes the scrolled content as its children, so a wrapper component that
+    // ignores `children` rendered every pull-to-refresh screen empty. Jest
+    // renders the content either way, hence the assertion on the element type.
     it('passes a RefreshControl element, not a component that renders one', () => {
         render(
             <Screen scroll onRefresh={() => Promise.resolve()}>

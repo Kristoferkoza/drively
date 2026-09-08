@@ -21,19 +21,10 @@ const STATUS_TEXT: Record<string, string> = {
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * One lesson in the list.
- *
- * The date is always shown, unlike on the home screen where the group header
- * already says "today": this list spans weeks, and a bare "09:00" would be
- * unreadable across them.
- *
- * It used to be a card with a status chip on every row. A filtered list is
- * filtered by that very status, so the chip repeated the tab above it on every
- * line: four cards filled the screen and none stood out. The row is a row now,
- * and the status is a quiet line that only takes a colour when it is not the
- * ordinary "scheduled".
- */
+// The date is always shown, unlike on the home screen where the group header
+// already says "today": this list spans weeks. The status is a quiet line
+// rather than a chip on every row, because a filtered list is filtered by that
+// very status and the chip repeated the tab above it on every line.
 export function LessonListRow({
     lesson,
     last = false,

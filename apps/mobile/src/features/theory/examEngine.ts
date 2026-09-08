@@ -14,15 +14,11 @@ import {
     storeExamSessionId,
 } from './examStorage';
 
-/**
- * Where an exam is run: on the server, or on the device from a downloaded catalog.
- *
- * The clock, the read/answer phases and the force-submit on a missed deadline are
- * the same either way, so the hook keeps them and asks an engine for the four
- * things that actually differ. `ExamSession` is the server's payload shape and
- * stays the contract between them; the offline engine builds the same object out
- * of the package (see `offline/exam.ts`).
- */
+// The clock, the read and answer phases and the force-submit on a missed
+// deadline are the same whether an exam runs on the server or on the device, so
+// the hook keeps them and asks an engine for the four things that differ.
+// `ExamSession` is the server's payload shape and stays the contract between
+// them; the offline engine builds the same object out of the package.
 export type ExamEngine = {
     /** A session already under way on this device, or null if there is none. */
     restore: () => Promise<ExamSession | null>;

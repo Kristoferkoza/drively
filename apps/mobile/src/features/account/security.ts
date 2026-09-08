@@ -31,16 +31,10 @@ export interface ChangePasswordInput {
     confirmPassword: string;
 }
 
-/**
- * Changes the password and, on the backend, revokes every refresh token the
- * account has.
- *
- * That revocation is the point of the feature (whoever else held a session
- * loses it), but it also kills this device's own refresh token: the app would
- * keep working until the access token expires and then drop the user at the
- * login screen for no visible reason. The caller therefore re-authenticates
- * with the new password right away - see the security screen.
- */
+// The backend revokes every refresh token, which is the point of the feature
+// and also kills this device's own: the app would keep working until the access
+// token expired and then drop the user at the login screen for no visible
+// reason. The caller re-authenticates with the new password right away.
 export async function changePassword(
     input: ChangePasswordInput,
 ): Promise<void> {

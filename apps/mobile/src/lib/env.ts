@@ -1,14 +1,10 @@
 import Constants from 'expo-constants';
 
 // In development the device downloads the bundle from Metro, so the machine
-// running the backend is by definition reachable at the host it just fetched
-// from. Deriving the address from there instead of hardcoding one is what lets
-// the app work from a different network without editing any file: a new Wi-Fi
-// means a new Metro host, and the API host follows it.
-//
-// `hostUri` is "<host>:<port>" of the dev server (for example
-// "192.168.0.106:8081"). It is absent in a production build, where the explicit
-// EXPO_PUBLIC_* values are the only source.
+// running the backend is reachable at the host it just fetched from. Deriving
+// the address from there is what lets the app work from a different network
+// without editing a file. `hostUri` is absent in a production build, where the
+// explicit EXPO_PUBLIC_ values are the only source.
 function devHost(): string | null {
     const host = Constants.expoConfig?.hostUri?.split(':')[0];
     if (!host) return null;

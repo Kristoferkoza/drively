@@ -56,17 +56,11 @@ const documentationSchema = z.object({
 export type LessonDocumentation = z.infer<typeof documentationSchema>;
 export type LessonOfficialEntry = z.infer<typeof officialEntrySchema>;
 
-/**
- * Documentation that is still open (L26-MOB-C01 slice 3/3).
- *
- * The one contract in this app answering in **snake_case** and wrapping itself
- * in `{count, results}` rather than `{items, totalCount}`. Mirrored here rather
- * than renamed, because a schema that quietly translates is a schema that stops
- * matching the day somebody reads the endpoint and the screen side by side.
- *
- * `due_level` is null until the school's reminder threshold passes, then names
- * which threshold: the instructor's, or the manager's escalation.
- */
+// The one contract in this app answering in snake_case and wrapping itself in
+// `{count, results}` rather than `{items, totalCount}`. Mirrored rather than
+// renamed, because a schema that quietly translates stops matching the day
+// somebody reads the endpoint and the screen side by side. `due_level` is null
+// until the school's reminder threshold passes, then names which one.
 export const outstandingDocumentationSchema = z.object({
     lesson_uuid: z.string(),
     student_name: z.string(),
@@ -125,12 +119,9 @@ export function fetchLessonDocumentation(
     return fetchValidated(documentationSchema, base(schoolUuid, lessonUuid));
 }
 
-/**
- * Both signatures use the same method the regulation allows: the person is
- * identified by being logged into this system (§ 6 ust. 7), so there is nothing
- * to draw and no certificate to hold. The backend defaults the method when the
- * body omits it, which is why neither call sends one.
- */
+// Both signatures use the method the regulation allows: the person is
+// identified by being logged into this system, so there is nothing to draw. The
+// backend defaults the method when the body omits it, so neither call sends one.
 export function signAsInstructor(
     schoolUuid: string,
     lessonUuid: string,

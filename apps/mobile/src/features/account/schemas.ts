@@ -1,23 +1,16 @@
 import { z } from 'zod';
 
-// The rules mirror the web profile form (`apps/web/src/lib/birth-date.ts` and
-// `profil/dane/lib/schemas.ts`) so the same input is accepted on both clients
-// and the backend never has to arbitrate between two front-end opinions.
-//
-// The upper age bound only guards against a mistyped year; there is
-// deliberately no lower bound, because category AM starts at 14.
+// The rules mirror the web profile form (`apps/web/src/lib/birth-date.ts`), so
+// the backend never arbitrates between two front-end opinions. The upper age
+// bound only guards a mistyped year; there is deliberately no lower bound,
+// because category AM starts at 14.
 const MAX_BIRTH_AGE_YEARS = 120;
 
 const PHONE_PATTERN = /^\+?[0-9][0-9\s-]{6,31}$/;
 
-/**
- * Mobile enters the birth date as text.
- *
- * A native date picker would be nicer, but every option is a new dependency and
- * installing one needs a human. Until then the field takes `DD.MM.RRRR` on a
- * numeric keyboard - the format Polish users write by hand - and converts to
- * ISO for the API.
- */
+// The birth date is typed as text, because a native picker is a new dependency.
+// The field takes `DD.MM.RRRR` on a numeric keyboard, the format Polish users
+// write by hand, and converts to ISO for the API.
 const BIRTH_DATE_PATTERN = /^(\d{2})\.(\d{2})\.(\d{4})$/;
 
 export const toIsoBirthDate = (value: string): string | null => {

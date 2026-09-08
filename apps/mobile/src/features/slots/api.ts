@@ -67,13 +67,9 @@ export type SlotToCommit = {
     durationMinutes: number;
 };
 
-/**
- * Writes the chosen slots.
- *
- * `existingSlotUuidsToDelete` comes straight back from the preview: the client
- * never decides which free slots get replaced, because that answer depends on
- * availability and bookings it does not hold.
- */
+// `existingSlotUuidsToDelete` comes straight back from the preview: the client
+// never decides which free slots get replaced, because that answer depends on
+// availability and bookings it does not hold.
 export function commitSlots(
     schoolUuid: string,
     slots: SlotToCommit[],

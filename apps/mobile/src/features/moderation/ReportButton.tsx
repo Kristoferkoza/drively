@@ -17,12 +17,9 @@ interface ReportButtonProps {
     onReport: (reason: ContentReportReason) => Promise<void>;
 }
 
-/**
- * "Zgłoś" trigger shared by reviews and chat messages (QA-STORE-005/D1).
- * The reason picker is a native action sheet (`Alert.alert`), not a bespoke
- * modal: four short choices need nothing heavier on a phone, and there is no
- * free-text note here (web has one; the backend field is optional).
- */
+// The reason picker is a native action sheet (`Alert.alert`), not a bespoke
+// modal: four short choices need nothing heavier on a phone. There is no
+// free-text note here, unlike web, and the backend field is optional.
 export function ReportButton({ onReport }: ReportButtonProps) {
     const colors = useThemeColors();
     const report = useMutation({

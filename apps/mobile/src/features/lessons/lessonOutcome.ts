@@ -10,13 +10,9 @@ export type LessonOutcome = {
     note: string;
 };
 
-/**
- * What happened to a lesson that is no longer open, or null while it still is.
- *
- * Three closed states leave three different traces in the payload (completion,
- * no-show, cancellation), and each is a separate reason a lesson is not going to
- * happen. Reading them here keeps the screen from branching on status twice.
- */
+// Three closed states leave three different traces in the payload (completion,
+// no-show, cancellation), and each is a separate reason a lesson is not going
+// to happen. Reading them here keeps the screen from branching on status twice.
 export function getLessonOutcome(lesson: SchoolLesson): LessonOutcome | null {
     if (lesson.status === 'completed') {
         return {

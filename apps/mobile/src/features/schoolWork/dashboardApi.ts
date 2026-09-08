@@ -2,16 +2,11 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-// School-work dashboard summary. The backend SchoolDashboardSerializer
-// (GET /schools/memberships/{uuid}/dashboard/) returns a large payload, lesson
-// lists, staff/student/vehicle/review/pricing/finance summaries, availability.
-// D02 renders only the manager KPI summaries; every other key is stripped by
-// Zod (unknown keys are dropped), so the detailed lists land in their own D/E/F
-// screens without changing this contract.
-//
-// Each summary is permission-gated on the backend: a user lacking a section's
-// view permission gets that section ZEROED (not omitted), so the shape is stable
-// and the UI gates each card by the same permission (a zeroed card would mislead).
+// The backend SchoolDashboardSerializer returns a large payload; this contract
+// keeps the manager KPI summaries and Zod strips every other key, so the
+// detailed lists land in their own screens. Each summary is permission-gated on
+// the backend and comes back ZEROED rather than omitted, so the UI gates each
+// card by the same permission: a zeroed card would mislead.
 const dashboardStudentsSchema = z.object({
     activeStudents: z.number().int(),
     newStudentsThisMonth: z.number().int(),

@@ -84,12 +84,10 @@ describe('getOverflowTabs', () => {
 });
 
 describe('every destination has a screen', () => {
-    // What the `planned` flag used to buy, without the bookkeeping. Until
-    // L26-MOB-E01 an entry with no screen was marked planned and routed to a
-    // placeholder; the driver zone was the last one, so the flag went away and
-    // this took over the job it was really doing: catching a menu entry that
-    // leads nowhere. The registry declares every one of these as a <Tabs.Screen>,
-    // and a name with no route file registers a screen that does not exist.
+    // Catches a menu entry that leads nowhere, which is the job the `planned`
+    // flag was really doing before every entry had a screen. The registry
+    // declares each one as a <Tabs.Screen>, and a name with no route file
+    // registers a screen that does not exist.
     const tabsDir = join(__dirname, '..', '..', '..', 'app', '(app)', '(tabs)');
 
     it.each(ALL_TABS.map((item) => [item.key, item.name]))(

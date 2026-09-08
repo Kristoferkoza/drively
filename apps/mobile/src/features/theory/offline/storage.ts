@@ -12,35 +12,22 @@ const MEDIA_DIRECTORY = 'media';
 /** An exam being taken offline, kept here so a reload cannot lose its answers. */
 export const EXAM_FILE = 'exam.json';
 
-/**
- * What "the downloaded catalog" means when it is deleted or measured.
- *
- * Everything else in the category directory belongs to the learner, not to the
- * catalog: the outbox holds answers already given and not yet sent.
- */
+// Everything else in the category directory belongs to the learner, not to the
+// catalog: the outbox holds answers already given and not yet sent.
 const PACKAGE_FILES = [BUNDLE_FILE, STATE_FILE, EXAM_FILE];
 
-/**
- * What the device holds, and until when it may use it.
- *
- * `accessExpiresAt` is copied out of the manifest so the expiry survives with
- * the download: offline is exactly when the server cannot be asked. `highestSeenAt`
- * is the guard against a clock turned back, and it is one number rather than a
- * signing scheme on purpose, because what it protects is a practice exam.
- *
- * `exam` travels with the download for the same reason: an exam drawn without a
- * network still has to follow the ministry's blueprint, and the blueprint only
- * ever arrives with a manifest.
- */
+// `accessExpiresAt` is copied out of the manifest so the expiry survives with
+// the download, because offline is exactly when the server cannot be asked.
+// `highestSeenAt` guards against a clock turned back and is one number rather
+// than a signing scheme, because what it protects is a practice exam. `exam`
+// travels along for the same reason: a blueprint only arrives with a manifest.
 export type OfflineState = {
     releaseVersion: string;
     downloadedAt: string;
-    /**
-     * When the server was last reached. Separate from `downloadedAt` because the
-     * download date is what the learner is shown, while this is what the
-     * no-contact gate counts from; sharing one field made offline study expire
-     * thirty days after the download however often the phone had checked in.
-     */
+    // Separate from `downloadedAt` because the download date is what the
+    // learner is shown, while this is what the no-contact gate counts from.
+    // Sharing one field made offline study expire thirty days after the
+    // download however often the phone had checked in.
     lastContactAt: string;
     layers: MediaLayer[];
     /** False while a paused download has not fetched everything it promised. */
@@ -83,12 +70,8 @@ export function mediaFileUri(
     return mediaFile(licenseCategory, mediaUrl).uri;
 }
 
-/**
- * Every media file present locally, from one directory listing.
- *
- * Asking the filesystem once per question would be two thousand calls to answer
- * a single question about the whole catalog.
- */
+// Asking the filesystem once per question would be two thousand calls to answer
+// a single question about the whole catalog.
 export function downloadedMediaNames(licenseCategory: string): Set<string> {
     const directory = mediaDirectory(licenseCategory);
     if (!directory.exists) {
@@ -168,15 +151,11 @@ export function readState(licenseCategory: string): OfflineState | null {
     return state?.exam ? state : null;
 }
 
-/**
- * Delete the downloaded catalog for one category, and report the bytes freed.
- *
- * Named files rather than the whole directory, on purpose. Anything else living
- * here is the learner's own work waiting to reach the server, and "delete the
- * downloaded questions" must not mean "throw away the exam you solved on the
- * train". Deleting the directory did exactly that, and the sweep after an expired
- * subscription calls this too, so it would have happened without anyone asking.
- */
+// Named files rather than the whole directory, on purpose. Anything else living
+// here is the learner's own work waiting to reach the server, and deleting the
+// downloaded questions must not throw away the exam solved on the train. The
+// sweep after an expired subscription calls this too, so it would have happened
+// without anyone asking.
 export function deleteDownload(licenseCategory: string): number {
     const freed = downloadedBytes(licenseCategory);
     const media = mediaDirectory(licenseCategory);

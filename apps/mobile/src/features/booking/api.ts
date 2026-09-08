@@ -14,12 +14,9 @@ const slotDaySchema = z.object({
     slots: z.array(slotSchema),
 });
 
-// GET .../my-courses/{uuid}/lessons/available-slots/
-//
-// `days` comes back EMPTY - not an error - when the requested duration exceeds
-// the hours the learner still has. That is why bookablePracticeUnits and
-// durationPracticeUnits are read here: without them the screen would say "no
-// free slots" when the truth is "not enough hours left for a lesson this long".
+// `days` comes back EMPTY, not as an error, when the requested duration exceeds
+// the hours the learner has left. That is why the practice-unit counts are read
+// here: without them the screen says "no free slots" for the wrong reason.
 const slotResponseSchema = z.object({
     durationMinutes: z.number().int(),
     durationPracticeUnits: z.number(),
@@ -47,16 +44,10 @@ export function fetchBookableSlots(
     );
 }
 
-/**
- * Reserve one slot.
- *
- * The slot uuid is the whole request: the server resolves the instructor,
- * vehicle and times from it under a row lock, so two learners racing for the
- * same slot cannot both win. The client never sends a time of its own - that
- * would be a second opinion about when the lesson is.
- *
- * Answers with the created lesson; the caller only needs to know it worked.
- */
+// The slot uuid is the whole request: the server resolves the instructor,
+// vehicle and times from it under a row lock, so two learners racing for the
+// same slot cannot both win. A time sent by the client would be a second
+// opinion about when the lesson is.
 export async function reserveLesson(
     courseUuid: string,
     bookableSlotUuid: string,

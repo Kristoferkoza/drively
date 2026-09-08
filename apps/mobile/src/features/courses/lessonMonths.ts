@@ -15,13 +15,9 @@ const MONTHS_PL = [
     'grudzień',
 ];
 
-/**
- * A calendar month as the range the backend takes.
- *
- * The learner's calendar endpoint caps a request at 31 days, which is exactly
- * one month - so a month is both the natural unit to read and the largest one
- * that fits a single call.
- */
+// The learner's calendar endpoint caps a request at 31 days, which is exactly
+// one month, so a month is both the natural unit to read and the largest one
+// that fits a single call.
 export type LessonMonth = {
     /** First day of the month, local. */
     start: Date;

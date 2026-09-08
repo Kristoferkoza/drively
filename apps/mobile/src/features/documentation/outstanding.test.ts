@@ -6,14 +6,10 @@ import {
     outstandingDocumentationSchema,
 } from './api';
 
-/**
- * L26-MOB-C01 slice 3/3: the paperwork an instructor has not signed yet.
- *
- * This endpoint is the odd one out in the whole app: snake_case keys and a
- * `{count, results}` envelope instead of `{items, totalCount}`. The fixture is
- * a real response, so the day somebody normalises the backend these tests fail
- * instead of the screen going blank.
- */
+// This endpoint is the odd one out in the whole app: snake_case keys and a
+// `{count, results}` envelope instead of `{items, totalCount}`. The fixture is
+// a real response, so the day somebody normalises the backend these tests fail
+// instead of the screen going blank.
 const LIVE_ENTRY = {
     lesson_uuid: 'f3e6e18e-5880-43aa-8b64-6edfa45bda9e',
     enrollment_uuid: '37bd8ab3-c96b-4703-b585-38c47eb833c4',

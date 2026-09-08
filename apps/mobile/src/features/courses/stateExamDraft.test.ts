@@ -15,13 +15,10 @@ const draft = (overrides: Partial<StateExamDraft> = {}): StateExamDraft => ({
 });
 
 describe('toScheduledAt', () => {
-    // This assertion used to read the result back through the *device* calendar
-    // and require `getHours() === 8`, which encoded the defect L26-HYG-14 names:
-    // it only holds while the phone sits in Europe/Warsaw. The hour comes off a
-    // WORD printout and belongs to the school's clock, so the value sent is the
-    // naive wall-clock string web already sends, and Django reads it as school
-    // time. The conflict is resolved in favour of the row, which is the newer
-    // and explicit product intent.
+    // The hour comes off a WORD printout and belongs to the school's clock, so
+    // the value sent is the naive wall-clock string web already sends and Django
+    // reads as school time. Reading it back through the device calendar only
+    // held while the phone sat in Europe/Warsaw.
     it('sends the school wall-clock, the same shape web sends', () => {
         expect(toScheduledAt('2026-09-14', '08:30')).toBe('2026-09-14T08:30');
     });
@@ -89,12 +86,10 @@ describe('fromScheduledAt', () => {
     });
 });
 
-// L26-HYG-14, the criterion of the row: a phone whose zone is not the school's.
-// Before the fix `toScheduledAt` built a Date from the device calendar and sent
-// `toISOString()`, so an exam typed as 08:30 in London reached the school panel
-// as 09:30. Fixing only the write would have been worse than leaving it: the
-// form would open on the device's hour and save the school's, so opening an exam
-// and pressing save would move it.
+// A phone whose zone is not the school's. Before the fix `toScheduledAt` built
+// a Date from the device calendar and sent `toISOString()`, so an exam typed as
+// 08:30 in London reached the school panel as 09:30. Fixing only the write
+// would have been worse: opening an exam and pressing save would move it.
 describe('a phone outside Europe/Warsaw', () => {
     const originalTimezone = process.env.TZ;
     const foreignZones = ['America/New_York', 'Asia/Tokyo', 'UTC'];

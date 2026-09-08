@@ -8,13 +8,9 @@ export type DocumentationStep =
     | 'ready-to-lock'
     | 'locked';
 
-/**
- * The fields the backend refuses to sign without.
- *
- * Mirrors `_build_signature_readiness_errors`. Checking them here does not
- * replace that check - it decides what the screen says before the instructor
- * hands the phone to the learner, instead of finding out at the signature.
- */
+// Mirrors `_build_signature_readiness_errors`. Checking here does not replace
+// that check: it decides what the screen says before the instructor hands the
+// phone to the learner, rather than at the signature itself.
 const REQUIRED_SNAPSHOTS: (keyof LessonOfficialEntry)[] = [
     'studentNameSnapshot',
     'categorySnapshot',
@@ -35,14 +31,10 @@ export function getMissingFields(entry: LessonOfficialEntry): string[] {
     });
 }
 
-/**
- * Where this entry stands, as one answer.
- *
- * The order is the regulation's: both parties sign after the lesson (§ 8 ust.
- * 1), the instructor first because it is their record, and only a fully signed
- * entry can be locked. Deriving it once keeps the screen from asking the same
- * question three times and answering it differently.
- */
+// The order is the regulation's: both parties sign after the lesson, the
+// instructor first because it is their record, and only a fully signed entry
+// can be locked. Deriving it once keeps the screen from asking the same
+// question three times and answering it differently.
 export function getDocumentationStep(
     documentation: LessonDocumentation,
 ): DocumentationStep {

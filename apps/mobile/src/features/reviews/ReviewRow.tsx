@@ -10,11 +10,9 @@ import { StarRating } from './StarRating';
 import { type Review } from './api';
 
 // One review as a row rather than a card: the comment is a paragraph, and a
-// paragraph inside a rounded box on a phone is mostly padding.
-//
-// Non-public statuses get a badge so staff see moderation state; a public
-// review carries no badge. Parity with web lib/status/reviews.ts (L26-DS-07):
-// PENDING -> pending, HIDDEN -> warning.
+// paragraph inside a rounded box on a phone is mostly padding. A non-public
+// status gets a badge so staff see the moderation state, matching web
+// lib/status/reviews.ts; a public review carries none.
 const STATUS_VARIANT: Record<
     Exclude<Review['status'], 'PUBLIC'>,
     'pending' | 'warning'

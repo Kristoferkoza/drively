@@ -8,16 +8,10 @@ import {
     workPermissionsSchema,
 } from '@/lib/permissions/workPermissions';
 
-// One school the current user works at, as staff. Mirrors the web
-// schoolMembershipSchema (apps/web .../szkoly/lib/schemas.ts) and the backend
-// SchoolMembershipSerializer. `uuid` is the SCHOOL uuid (source="school.uuid")
-//, it keys every downstream /api/v1/schools/memberships/{uuid}/... call.
-//
-// The backend list endpoint returns ACTIVE memberships only
-// (get_active_staff_memberships), so removed/inactive memberships simply drop
-// out of this array and pending memberships never appear here (they live in the
-// join-requests flow). A06/A08 derive the no-school / pending / stale states
-// from that fact.
+// `uuid` is the SCHOOL uuid (source="school.uuid"), which keys every downstream
+// /api/v1/schools/memberships/{uuid}/ call. The list endpoint returns ACTIVE
+// memberships only, so a removed one drops out of this array and a pending one
+// never appears here, which is where the no-school and stale states come from.
 export const schoolMembershipSchema = z.object({
     uuid: z.string(),
     schoolName: z.string(),
@@ -39,12 +33,9 @@ export function fetchMyMemberships(): Promise<SchoolMembership[]> {
     );
 }
 
-// Full school profile for one membership. Mirrors the backend
-// SchoolMembershipDetailSerializer (GET /schools/memberships/{uuid}/). The
-// school-work home renders a subset (identity + registry badge + rating +
-// categories); the whole contract is validated here so later D/G screens reuse
-// it. Blank-able backend fields come through as '' (not omitted); nullable ones
-// as null.
+// The whole SchoolMembershipDetailSerializer contract is validated here even
+// though the school-work home renders a subset, so later screens reuse it.
+// Blank-able backend fields arrive as '', nullable ones as null.
 const membershipLocationSchema = z.object({
     latitude: z.number(),
     longitude: z.number(),

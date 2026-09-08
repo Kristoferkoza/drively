@@ -18,23 +18,11 @@ const MARKER_TOKEN: Record<FeedTaskTone, keyof ThemeColors> = {
     success: 'success',
 };
 
-/**
- * One thing the learner has to deal with, as a row rather than a card.
- *
- * This used to be a Card, which meant the feed was a stack of identical
- * rounded rectangles: four of them filled the screen and none looked more
- * urgent than the next, even though the whole point of the feed is that the
- * top one expires first. A row with a tone stripe keeps the ranking and fits
- * the whole list without scrolling.
- *
- * The action used to be a filled button inside the row. With two tasks that was
- * two blue pills stacked a finger apart, and with six it would have been six:
- * the exact "an action per row multiplies chrome by the item count" failure the
- * rest of this redesign removed. The row itself is the target now, so the feed
- * reads as a list of things rather than a column of buttons. Its label survives
- * as the accessibility hint, because "Do dostarczenia: 2 dokumenty" says what
- * the task is, not where tapping it goes.
- */
+// A row rather than a card: four cards filled the screen and none looked more
+// urgent than the next, though the whole point of the feed is that the top one
+// expires first. The row itself is the target, so an action per row does not
+// multiply chrome by the item count; the old button label survives as the
+// accessibility hint, because it says what the task is, not where it goes.
 export function FeedTaskRow({ task }: { task: FeedTask }) {
     const colors = useThemeColors();
     const { action } = task;

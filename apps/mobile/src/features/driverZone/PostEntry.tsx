@@ -13,34 +13,19 @@ import {
     supportingLine,
 } from './postMeta';
 
-/**
- * One entry of the driver zone, in the two shapes a reading list uses, plus the
- * header that names their columns (L26-MOB-E01).
- *
- * The three live in one file because they have to agree. A row shows a bare
- * value under a header that says which value it is; the lead card shows the
- * same fact as a sentence, because a card has no header over it. All of them
- * read `postMeta`, so none of them decides on its own what a legal update or a
- * material is worth saying.
- *
- * Every entry used to get a card. Fifteen identical cards said "there are
- * fifteen" and nothing about what told them apart, which is the failure mode
- * the row is here to remove.
- */
+// The row, the lead card and the column header live in one file because they
+// have to agree: a row shows a bare value under a header naming it, and the
+// card shows the same fact as a sentence because it has no header over it. All
+// read `postMeta`, so none decides on its own what an entry is worth saying.
 
 // Dates and durations are scanned down a column rather than read (DESIGN.md
 // section 5, point 4). fontVariant is a text style, so on the wrapping View it
 // would reach nothing.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * The newest entry, in full.
- *
- * It is what somebody opened the screen for, so it is the one card and carries
- * the one marker on the view (DESIGN.md section 5, point 2). Its facts are a
- * row's facts written as a sentence: there is no column header above a card to
- * say which date '07.08.2026' is.
- */
+// The newest entry is what somebody opened the screen for, so it is the one
+// card and carries the one marker on the view. Its facts are a row's facts
+// written as a sentence: there is no column header above a card.
 export function PostLead({
     post,
     onPress,
@@ -88,19 +73,11 @@ export function PostLead({
     );
 }
 
-/**
- * The names of the two columns under it.
- *
- * This is what turns the rows into a table: '07.08.2026' on its own does not
- * say which date it is, and '120 min' does not say what the list is sorted by.
- * Its callers render it beside the list rather than inside it, because a header
- * that scrolls off with the first screenful answers for one screenful and
- * leaves the rest of the rows bare.
- *
- * The negative margin gives back the `p-6` the screens put on `Screen`, so the
- * hairline lines up with the row borders below (the same bleed as `-mx-5`
- * against a `px-5` gutter elsewhere in the app).
- */
+// What turns the rows into a table: a bare date does not say which date it is.
+// Callers render it beside the list rather than inside it, because a header
+// that scrolls off with the first screenful leaves the rest of the rows bare.
+// The negative margin gives back the `p-6` the screens put on `Screen`, so the
+// hairline lines up with the row borders below.
 export function PostColumnHeader({
     title,
     kind,
@@ -116,17 +93,11 @@ export function PostColumnHeader({
     );
 }
 
-/**
- * One older entry, as a row.
- *
- * No chevron and no per-row chip: a trailing glyph on every line multiplies
- * chrome by the number of entries, and a chip every row carries marks the rule
- * instead of the exception. The excerpt stays on the lead card, so a hundred
- * rows stay scannable down the value column.
- *
- * The row pads to the screen gutter and leaves the bleed to the list around it,
- * because a negative margin inside a scroll view is clipped by it.
- */
+// No chevron and no per-row chip: a trailing glyph on every line multiplies
+// chrome by the number of entries, and a chip on every row marks the rule
+// instead of the exception. The row pads to the screen gutter and leaves the
+// bleed to the list around it, because a negative margin inside a scroll view
+// is clipped by it.
 export function PostRow({
     post,
     onPress,

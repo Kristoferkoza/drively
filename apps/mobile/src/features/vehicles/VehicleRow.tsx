@@ -10,16 +10,11 @@ import { type Vehicle } from './api';
 import { VEHICLE_STATUS, VEHICLE_TRANSMISSION } from './status';
 import { describeValidity } from './validity';
 
-/**
- * One car in the fleet.
- *
- * It used to be a card printing all three validity dates and an "Aktywny"
- * badge. Most cars in a working fleet are active and most papers are valid, so
- * the row spent five lines saying nothing was wrong. The badge marks a car that
- * is not simply available, and the dates collapse to the one that decides
- * whether the car can be driven: the paper that has expired, or the next one
- * due. The detail screen still lists them all.
- */
+// The badge marks a car that is not simply available, and the dates collapse to
+// the one that decides whether the car can be driven: the paper that has
+// expired, or the next one due. Most cars in a working fleet are fine, so
+// printing all three spent five lines saying nothing was wrong. The detail
+// screen still lists them all.
 export function VehicleRow({
     vehicle,
     onPress,

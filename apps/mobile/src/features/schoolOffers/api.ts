@@ -2,17 +2,10 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-/**
- * The school's own course offers, as its owner reads them on a phone.
- *
- * `basePrice` is whole zloty, the same as the web panel reads from this same
- * field (`SchoolCourseOffer.base_price` has no minor-unit scaling); format it
- * with `formatPlnAmount`, never `payments/presentation`'s `formatAmount`,
- * which divides by 100 for the payment module's grosze amounts (QA-MOBILE-021).
- * Variants are deliberately absent: a variant is a pricing decision made at a
- * desk with the whole table in view, and the phone question is the simpler
- * one - is this offer live, and does it stand a chance in the search.
- */
+// `basePrice` is whole zloty, the same field the web panel reads unscaled, so
+// format it with `formatPlnAmount` and never with the payments module's
+// `formatAmount`, which divides by 100. Variants are deliberately absent: a
+// variant is a pricing decision made at a desk with the whole table in view.
 const scopeItemSchema = z.object({
     uuid: z.string(),
     item: z.string(),

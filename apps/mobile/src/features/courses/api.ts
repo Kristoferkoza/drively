@@ -76,14 +76,11 @@ const progressPartSchema = z.object({
     required: z.number(),
 });
 
-// Overview subset of GET /api/v1/schools/my-courses/{uuid}/ (same
-// CourseEnrollmentSerializer, camelCase). Covers only the "Przegląd" tab the
-// mobile course-detail screen renders; Zod strips lessons/exams/chat/proposals.
-// ponytail: overview-only subset now; widen per tab (lessons/exams/messages)
-// as those PRs land. libs/shared extraction stays deferred - the web schema is
-// entangled with web-only transforms (createRawSchema/dateTimeSchema/exam+lesson
-// sub-schemas) and mobile needs a differently-validated subset, so there is no
-// 1:1 shape to dedup yet.
+// Overview subset of GET /api/v1/schools/my-courses/{uuid}/ (the same
+// CourseEnrollmentSerializer, camelCase); Zod strips lessons, exams, chat and
+// proposals.
+// ponytail: overview-only subset; widen per tab as those screens land. A
+// libs/shared extraction waits until web and mobile share a validated shape.
 const myCourseDetailSchema = z.object({
     uuid: z.string(),
     chatUnreadCount: z.coerce.number().int().default(0),
@@ -163,13 +160,9 @@ export function fetchCourseExams(uuid: string): Promise<CourseExam[]> {
     );
 }
 
-/**
- * Books the learner's own WORD date (L26-EGZ-01).
- *
- * Only the state exam and only the date: an internal exam is the school's
- * assessment, and the practical WORD result comes from the register. The backend
- * refuses both, so the payload builder never offers them.
- */
+// Only the state exam and only the date: an internal exam is the school's
+// assessment and the practical WORD result comes from the register. The backend
+// refuses both, so the payload builder never offers them.
 export function createStateExam(
     courseUuid: string,
     payload: StateExamPayload,
@@ -238,14 +231,11 @@ export type CourseCalendar = {
     lessons: CourseLesson[];
 };
 
-// Lessons in one date range ('YYYY-MM-DD', at most 31 days - the endpoint caps
-// it, which is exactly one calendar month). Bookable slots come back in the same
-// payload and are filtered out here; reserving one is its own screen.
-//
-// Returns null only on a genuine access problem (403/404) or an invalid date
-// range (400). A course without a course-level assigned instructor still
-// returns 200 with the learner's own lessons (QA-WEB-006): only new bookable
-// slots are absent, so this never masks a lesson the learner already has.
+// Lessons in one date range, at most 31 days, which is where the endpoint caps
+// it. Bookable slots arrive in the same payload and are filtered out here.
+// Returns null only on a real access problem (403/404) or an invalid range
+// (400): a course with no assigned instructor still returns 200 with the
+// learner's own lessons, so this never masks a lesson they already have.
 export async function fetchCourseLessons(
     uuid: string,
     dateFrom: string,

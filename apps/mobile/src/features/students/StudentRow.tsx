@@ -7,19 +7,11 @@ import { formatDateTime } from '@/lib/date';
 import { type Student } from './api';
 import { STUDENT_STATUS } from './status';
 
-/**
- * One learner as a line in the roster, not as a card.
- *
- * A school with ninety learners compares all of them on the same two fields, so
- * they are rows: a card each spends the screen on padding and gives everybody
- * the same weight (DESIGN.md section 5). The name goes left and the hours go
- * right, where an eye runs down the column, which is also why those digits are
- * tabular.
- *
- * No chevron. Every row here opens the same kind of screen, so an arrow on each
- * one marks nothing and takes the right edge away from the one column worth
- * aligning.
- */
+// A school with ninety learners compares all of them on the same two fields, so
+// they are rows: a card each spends the screen on padding and gives everybody
+// the same weight. The name goes left and the hours go right, where an eye runs
+// down the column, which is also why those digits are tabular. No chevron,
+// because every row here opens the same kind of screen.
 export function StudentRow({
     student,
     onPress,

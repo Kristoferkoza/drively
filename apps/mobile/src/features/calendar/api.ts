@@ -2,14 +2,9 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-/**
- * One calendar across every school this person belongs to (L26-MOB-D01).
- *
- * The learner's lessons, the free slots they may book, and - when the same
- * person also teaches - their instructor schedule. The backend merges them
- * because only it knows every membership; the phone would otherwise ask each
- * school separately and still not know when to stop.
- */
+// One calendar across every school this person belongs to: their lessons, the
+// slots they may book, and the instructor schedule when the same person also
+// teaches. The backend merges them because only it knows every membership.
 const calendarEventSchema = z.object({
     type: z.string(),
     uuid: z.string().default(''),

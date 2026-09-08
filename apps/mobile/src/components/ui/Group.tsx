@@ -5,18 +5,9 @@ import { cn } from '@/lib/cn';
 
 import { Label, Text } from './Text';
 
-/**
- * A section of data rendered as rows rather than as a card.
- *
- * A card per section gives every section the same weight and spends a
- * screenful of height on padding: the staff screen fit four facts in 2400px
- * that way. A hairline-separated list is what both platforms use natively for
- * this job, and it leaves the one real card on the screen free to mean
- * something.
- *
- * The title is a Label (10px, tracked, uppercase) rather than a Heading, so it
- * stops competing with the name of the object the screen is about.
- */
+// A hairline-separated list rather than a card per section: a card gives every
+// section the same weight and spends a screenful of height on padding. The
+// title is a Label so it does not compete with the name of the screen's object.
 export function Group({
     title,
     children,

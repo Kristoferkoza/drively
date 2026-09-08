@@ -1,12 +1,7 @@
 import { View } from 'react-native';
 
-/**
- * How far along something is, as a filled track.
- *
- * Four screens drew this bar and did the same arithmetic above it, which is
- * four chances for a divide-by-zero or an overflowing bar. The share is capped
- * here, and a total of zero reads as empty rather than as complete.
- */
+// The share is capped here and a total of zero reads as empty, because four
+// screens each repeated this arithmetic and each could divide by zero.
 export function ProgressBar({
     done,
     total,

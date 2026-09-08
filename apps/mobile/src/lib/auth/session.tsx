@@ -31,18 +31,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const [status, setStatus] = useState<Status>('loading');
     const [storageFailed, setStorageFailed] = useState(false);
 
-    // On cold start, trust stored tokens for routing. The first authenticated
-    // request validates them for real and signs out if the refresh is dead.
-    //
-    // A rejected read counts as "no token" rather than as nothing at all
-    // (L26-MOB-B03). This promise had no catch, so a keystore that refuses -
-    // Android after a restore from backup, iOS with Keychain error -34018 -
-    // left `status` on 'loading' forever, and both layouts rendered `null` for
-    // it. The result was a white screen with no text and no button, whose only
-    // exit was uninstalling the app.
-    // Does not set 'loading' itself: that is already the initial state, so the
-    // first read would have committed a render setting it to what it already
-    // is. Only the retry path has something to say, and it says it there.
+    // On cold start, trust stored tokens for routing; the first authenticated
+    // request validates them and signs out if the refresh is dead. A rejected
+    // read counts as "no token": with no catch, a keystore that refuses left
+    // `status` on 'loading' forever and both layouts rendered null, a white
+    // screen whose only exit was uninstalling the app.
     const readTokens = useCallback(() => {
         getTokens()
             .then(({ access, refresh }) => {
@@ -77,14 +70,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
                     await apiLogout();
                 } finally {
                     // The query cache is one process-wide singleton shared by
-                    // every account that signs in on this device. Without
-                    // clearing it here, the next person to log in could
-                    // briefly see the previous account's cached data on any
-                    // screen, until a fresh response overwrites each key
-                    // (QA-MOBILE-016). Runs in `finally` so a keystore failure
-                    // clearing tokens (the same SecureStore failure class as
-                    // L26-MOB-B03) cannot skip it and leave the stale cache
-                    // readable by whoever logs in next.
+                    // every account that signs in on this device, so without
+                    // this the next person could briefly see the previous
+                    // account's data. In `finally`, so a keystore failure
+                    // clearing tokens cannot skip it.
                     queryClient.clear();
                     setStatus('guest');
                 }

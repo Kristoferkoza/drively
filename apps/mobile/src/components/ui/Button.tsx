@@ -40,14 +40,10 @@ const SPINNER: Record<ButtonVariant, keyof ThemeColors> = {
     destructive: 'primary-foreground',
 };
 
-// min-h keeps every size at/above the 44 px touch target `DESIGN.md` requires.
-// `sm` is the small-*looking* button, not the small target: it keeps the same
-// floor as `md` and differs by padding and label size, because the retry button
-// under a failed query is `sm` and missing it is how a user gets stuck.
-//
-// Pixels, not the spacing scale: NativeWind resolves `rem` against 14 on native,
-// so `min-h-11` would land at 38.5 dp, which is what
-// `src/components/ui/touchTargets.test.ts` exists to catch.
+// min-h keeps every size at or above the 44 px touch target. `sm` is the
+// small-looking button, not the small target: the retry button under a failed
+// query is `sm`. Pixels rather than the spacing scale, because NativeWind
+// resolves `rem` against 14 on native, so `min-h-11` would land at 38.5 dp.
 const SIZE: Record<ButtonSize, string> = {
     sm: 'min-h-[44px] px-4 py-2',
     md: 'min-h-[44px] px-5 py-3',

@@ -17,14 +17,8 @@ type FormFieldProps<T extends FieldValues> = {
     error?: string;
 } & Omit<TextInputProps, 'value' | 'onChangeText' | 'onBlur'>;
 
-/**
- * A labelled text input wired to react-hook-form.
- *
- * The three pieces always appear together and always in this order, so the
- * screens name the field and its keyboard behaviour and nothing else. The
- * accessible name comes from the label, because a label the eye can read and a
- * label the screen reader gets should not be two separate decisions.
- */
+// The accessible name comes from the label, so the label the eye reads and the
+// label the screen reader gets cannot drift apart.
 export function FormField<T extends FieldValues>({
     control,
     name,

@@ -4,16 +4,11 @@ import { firstApiMessage } from './firstApiMessage';
 // Re-exported so existing consumers keep importing it from here.
 export { firstApiMessage };
 
-/**
- * A sentence the user can act on when a mutation fails.
- *
- * The backend's own message wins whenever there is one, because it is the only
- * line that says what actually happened - typically that somebody else changed
- * the record while this phone held a stale copy. Everything else is the caller's
- * to name: this helper carries no sentence about any particular screen, which is
- * how the previous version ended up telling ten screens that closing a lesson
- * had failed when none of them closes a lesson (L26-HYG-13).
- */
+// The backend's own message wins whenever there is one, because it is the only
+// line that says what actually happened, typically that somebody else changed
+// the record while this phone held a stale copy. Everything else is the
+// caller's to name: the previous version told ten screens that closing a lesson
+// had failed when none of them closes a lesson.
 export function apiErrorMessage(
     cause: unknown,
     {

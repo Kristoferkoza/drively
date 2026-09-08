@@ -2,14 +2,9 @@ import type { AnswerKey, ExamSession } from '../api';
 import type { ExamRules, OfflineExamUploadBody } from './api';
 import { sample, type OfflineCatalog, type OfflineQuestion } from './catalog';
 
-/**
- * Raised when the downloaded package cannot fill the blueprint.
- *
- * This is the ordinary consequence of downloading text only: the three-point
- * questions are the situational ones, and a situational question without its
- * clip is not offered offline at all. The screen turns it into an invitation to
- * download the pictures and the clips.
- */
+// The ordinary consequence of downloading text only: the three-point questions
+// are the situational ones, and a situational question without its clip is not
+// offered offline. The screen turns this into an invitation to download them.
 export class NotEnoughOfflineQuestionsError extends Error {
     constructor(message: string) {
         super(message);
@@ -26,14 +21,10 @@ type OfflineExamAnswer = {
     answeredAt: string;
 };
 
-/**
- * An exam being taken with no network, snapshot and all.
- *
- * The server guarantees that editing a question does not change an exam already
- * asked, by freezing a snapshot in the database. Offline the same guarantee
- * comes from the phone keeping the questions it drew, which is also exactly what
- * a later upload has to carry.
- */
+// The server guarantees that editing a question does not change an exam already
+// asked, by freezing a snapshot in the database. Offline the same guarantee
+// comes from the phone keeping the questions it drew, which is also exactly
+// what a later upload has to carry.
 export type OfflineExamSession = {
     sessionId: string;
     licenseCategory: string;
@@ -90,13 +81,9 @@ function maxScoreFor(rules: ExamRules): number {
     );
 }
 
-/**
- * Draw an exam from the downloaded package, by the blueprint the manifest gave.
- *
- * Mirrors get_active_questions_for_blueprint: sample each (scope, points) group,
- * then shuffle the basic and specialist halves separately so the basic ones come
- * first, as they do in the state exam.
- */
+// Mirrors get_active_questions_for_blueprint: sample each (scope, points)
+// group, then shuffle the basic and specialist halves separately so the basic
+// ones come first, as they do in the state exam.
 export function drawOfflineExam(
     catalog: OfflineCatalog,
     {
@@ -151,13 +138,9 @@ export function drawOfflineExam(
     };
 }
 
-/**
- * Catch the session up with the clock, the way the server does on every read.
- *
- * A phone that was put in a pocket mid-exam comes back with several deadlines
- * already gone; each one becomes an unanswered question, exactly as it would
- * online.
- */
+// A phone that was put in a pocket mid-exam comes back with several deadlines
+// already gone; each one becomes an unanswered question, exactly as it would
+// online.
 export function syncOfflineExam(
     session: OfflineExamSession,
     now: Date,
@@ -208,13 +191,9 @@ export function syncOfflineExam(
     return current;
 }
 
-/**
- * Record one answer.
- *
- * A question id that no longer matches the current one means the clock moved on
- * while the answer was being tapped; the caught-up session is the answer, which
- * is what the online client does when the server reports a stale question.
- */
+// A question id that no longer matches the current one means the clock moved on
+// while the answer was being tapped; the caught-up session is the answer, which
+// is what the online client does when the server reports a stale question.
 export function answerOfflineExam(
     session: OfflineExamSession,
     questionId: string,
@@ -313,13 +292,9 @@ export function offlineExamResult(session: OfflineExamSession) {
     };
 }
 
-/**
- * Render the local session in the shape the exam screens already read.
- *
- * The runner, the countdown and the result view were written against the
- * server's payload; giving them the same object is what lets an offline exam
- * reuse all three instead of growing a second copy of the exam UI.
- */
+// The runner, the countdown and the result view were written against the
+// server's payload; giving them the same object is what lets an offline exam
+// reuse all three instead of growing a second copy of the exam UI.
 export function toExamSession(
     session: OfflineExamSession,
     now: Date,
@@ -381,12 +356,8 @@ export function toExamSession(
     };
 }
 
-/**
- * The attempt as the server needs to receive it: answers and times, no score.
- *
- * The identifier is the one the draw generated, so a repeated send lands on the
- * same attempt rather than a second one.
- */
+// The identifier is the one the draw generated, so a repeated send lands on the
+// same attempt rather than on a second one.
 export function toUploadBody(
     session: OfflineExamSession,
 ): OfflineExamUploadBody {

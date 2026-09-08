@@ -1,27 +1,11 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-/**
- * Copy a user reads is Polish, including the copy only a screen reader reads.
- *
- * The sibling of `apps/web/tests/ui-copy-language.test.ts`, for the names this
- * app writes into `accessibilityLabel` and `accessibilityHint` (QA-23). The
- * web guard could not reach them: it reads `aria-label`, and this app had no
- * test of the shape that reads source files. The word list and the reading
- * are the web guard's, kept in step by hand; the third sibling, for the copy
- * the backend produces, is `apps/backend/tests/test_copy_language.py`, which
- * reads whole sentences with a longer list.
- *
- * Both source roots are read: `app/`, where the Expo Router screens live and
- * most labels are written, and `src/`. Only positions a person can perceive
- * are read: the accessibility attributes, plus the `title`, `placeholder` and
- * `alt` props that carry visible copy, and `title:` as an object key, which is
- * how a screen header is named in `options={{ title: '...' }}`. A braced
- * value counts too, with `${...}` replaced by a space and the words around it
- * judged; a value that is a bare identifier or a ternary is out of reach, and
- * stays that way. Test files, mocks and declarations are skipped: a fixture
- * is not a screen.
- */
+// Copy a user reads is Polish, including the copy only a screen reader reads.
+// The sibling of `apps/web/tests/ui-copy-language.test.ts`, for the names this
+// app writes into `accessibilityLabel` and `accessibilityHint`, which the web
+// guard cannot reach because it reads `aria-label`. Both source roots are read,
+// and only positions a person can perceive; a bare identifier is out of reach.
 const QUOTED = /"([^"\n]+)"|'([^'\n]+)'|`([^`]+)`/.source;
 const COPY_ATTRIBUTE = new RegExp(
     String.raw`\b(?:accessibilityLabel|accessibilityHint|alt|title|placeholder)(?:=(?:${QUOTED}|\{\s*(?:${QUOTED})\s*\})|\s*:\s*(?:${QUOTED}))`,
@@ -62,12 +46,9 @@ const sourceFiles = (): string[] =>
             .map((entry) => path.join(entry.parentPath, entry.name)),
     );
 
-/**
- * ponytail: a word list, not a language detector. It answers "does this read
- * as an English sentence" well enough for accessible names, which are short
- * and formulaic, and it stays quiet on the single English words the product
- * legitimately uses (PDF, SMS, WORD, PKK), because one word is not a sentence.
- */
+// ponytail: a word list, not a language detector. It answers whether this reads
+// as an English sentence well enough for accessible names, which are short and
+// formulaic, and stays quiet on the single English words the product uses.
 const readsAsEnglish = (text: string): boolean =>
     text.includes(' ') && ENGLISH.test(text) && !LOOKS_POLISH.test(text);
 

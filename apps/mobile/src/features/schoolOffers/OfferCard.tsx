@@ -7,13 +7,9 @@ import { formatPlnAmount } from '@/lib/money';
 import { type SchoolOffer } from './api';
 import { missingForComparison, offerAvailability } from './comparability';
 
-/**
- * One course offer as its own school reads it.
- *
- * The price and the hours are the identity of the offer; the comparability line
- * is the part worth a phone screen, because it is the difference between being
- * listed and being lined up next to the competition.
- */
+// The price and the hours are the identity of the offer; the comparability line
+// is the part worth a phone screen, because it is the difference between being
+// listed and being lined up next to the competition.
 export function OfferCard({ offer }: { offer: SchoolOffer }) {
     const availability = offerAvailability(offer);
     const missing = missingForComparison(offer);

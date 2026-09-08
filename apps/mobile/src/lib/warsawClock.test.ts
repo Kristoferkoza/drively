@@ -1,16 +1,8 @@
-/**
- * L26-MOB-B01: the hour on the phone is the school's hour.
- *
- * The device timezone is forced to something far from Warsaw before the module
- * is imported. Every assertion below is written so that falling back to device
- * local time changes the answer: at UTC-5 a lesson at 08:00+02:00 reads 01:00,
- * and an agenda header lands on the previous evening and names the wrong day.
- *
- * The zone is forced in `jest.globalSetup.js`, before the workers boot. Setting
- * it inside this file was tried first and does nothing: Node has already
- * resolved the zone, so every assertion below passed on a Warsaw machine for the
- * wrong reason. The first test is the guard that caught it.
- */
+// The device timezone is forced far from Warsaw before the module is imported,
+// and every assertion is written so that falling back to device local time
+// changes the answer. The zone is forced in `jest.globalSetup.js`, before the
+// workers boot: setting it inside this file does nothing, because Node has
+// already resolved the zone. The first test is the guard that caught that.
 
 import { formatDateTime, formatDayHeader, warsawParts } from '@/lib/date';
 

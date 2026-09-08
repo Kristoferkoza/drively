@@ -72,24 +72,11 @@ const isFromDownload = (
     question: PracticeQuestion,
 ): question is OfflineQuestion => 'correctAnswer' in question;
 
-/**
- * The shell every practice mode runs in: "Szybka powtórka", "Twoje błędy" and
- * the per-category quiz.
- *
- * It resolves the paywall, fetches a batch of questions and runs the drill. All
- * three endpoints require an active subscription, so the gate is checked before
- * fetching rather than by taking a 403.
- *
- * A mode that can be studied from the downloaded catalog passes `drawOffline`.
- * When the server is unreachable that draw replaces the fetch and the answers
- * are graded on the device, so the questions and the grading always come from
- * the same place.
- *
- * The drill itself used to be `PracticeQuiz`, imported from here and from
- * nowhere else. It is one screen doing one job, so it is one file now: the
- * header has to know how far into the batch the reader is, and the batch has to
- * know which header it sits under.
- */
+// The shell every practice mode runs in. All three endpoints require an active
+// subscription, so the gate is checked before fetching rather than by taking a
+// 403. A mode that can be studied from the downloaded catalog passes
+// `drawOffline`, and then the draw replaces the fetch and the answers are
+// graded on the device, so questions and grading come from the same place.
 export function PracticeScreen({
     title,
     mode,
@@ -135,13 +122,11 @@ export function PracticeScreen({
     });
     const hasAccess = accessQuery.data?.hasTheoryAccess ?? false;
 
-    // The plate carries a licence category or nothing at all: a sign standing
-    // for nothing asks the reader to work out what it means, which the owner
-    // rejected three times. The route param is a string anybody can type, so it
-    // only reaches the sign once the server has named it as a category, and the
-    // words beside it are the server's own name for it. The hub asks for this
-    // list under the same key before it can open any drill, so arriving from it
-    // costs no request.
+    // The plate carries a licence category or nothing: a sign standing for
+    // nothing asks the reader to work out what it means. The route param is a
+    // string anybody can type, so it only reaches the sign once the server has
+    // named it as a category. The hub asks for this list under the same key, so
+    // arriving from it costs no request.
     const categoriesQuery = useQuery({
         queryKey: ['theory', 'categories'],
         queryFn: fetchLicenseCategories,
@@ -246,12 +231,10 @@ export function PracticeScreen({
     return (
         <Screen
             scroll
-            // Neither edge needs guarding: the native header below claims the
-            // top inset, and every route in this stack is still nested inside
-            // the Teoria tab, so the bottom tab bar is on screen and already
-            // reserves the bottom one. Guarding it here added it a second
-            // time, inside the area the tab bar had already excluded, and
-            // pinched the "Dalej"/"Sprawdź" button against it.
+            // Neither edge needs guarding: the native header claims the top
+            // inset and the tab bar reserves the bottom one. Guarding here
+            // added the bottom inset a second time, inside the area the tab
+            // bar had already excluded, and pinched the button against it.
             edges={[]}
             className="pb-8"
             // Off while a drill is on screen: pulling would either interrupt an
@@ -335,12 +318,9 @@ export function PracticeScreen({
                     }
                     // The sentence names the download screen and deliberately
                     // does not link to it: that screen asks the server for the
-                    // catalog manifest before it can offer anything, and this
-                    // branch exists precisely because the server cannot be
-                    // reached, so the tap would land on an error every single
-                    // time. Taking the download is something to do while there
-                    // is a network, and the hub is where it is offered, behind
-                    // the subscription gate this state cannot resolve.
+                    // catalog manifest first, and this branch exists because
+                    // the server cannot be reached, so the tap would land on an
+                    // error every single time.
                     action={
                         <Button
                             variant="outline"
@@ -377,18 +357,11 @@ export function PracticeScreen({
     }
 }
 
-/**
- * One run through a batch of questions (mirrors the web useTheoryPracticeFlow).
- * Two behaviours:
- *  - 'summary'  : answer everything with no feedback, then a review of the
- *                 whole run ("Szybka powtórka").
- *  - 'feedback' : correct/incorrect and the explanation after each answer;
- *                 `shouldDrop` takes the question out of the queue on "next"
- *                 (a mistake cleared once answered correctly).
- *
- * Keyed on the attempt by the screen above, so "Jeszcze raz" gets a new queue
- * and a clean count rather than a reset spread over seven setState calls.
- */
+// One run through a batch of questions, mirroring the web practice flow.
+// 'summary' answers everything with no feedback and reviews the whole run at
+// the end; 'feedback' shows the verdict after each answer, and `shouldDrop`
+// takes a cleared question out of the queue. Keyed on the attempt by the screen
+// above, so a rerun gets a new queue rather than a reset over seven setStates.
 function Drill({
     header,
     questions,
@@ -586,15 +559,10 @@ function Drill({
     );
 }
 
-/**
- * How far into the batch this run is, on the plate.
- *
- * Drawn here rather than with `ProgressBar`, whose track and fill are theme
- * colours that vanish on the blue; the hub's question-bank bar is the same
- * shape for the same reason. Only a fixed-length run gets it: a feedback drill
- * shortens its own queue as questions are cleared, so a denominator drawn here
- * would move while the bar was on screen.
- */
+// Drawn here rather than with `ProgressBar`, whose track and fill are theme
+// colours that vanish on the blue. Only a fixed-length run gets it: a feedback
+// drill shortens its own queue as questions are cleared, so a denominator drawn
+// here would move while the bar was on screen.
 function DrillProgress({ done, total }: { done: number; total: number }) {
     const percent =
         total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
@@ -613,15 +581,10 @@ function DrillProgress({ done, total }: { done: number; total: number }) {
     );
 }
 
-/**
- * One option, as a row.
- *
- * Once a result is in, the row says in words what it is, next to the glyph:
- * "Poprawna" on the answer that was right and "Twoja odpowiedź" on the one that
- * was picked, so nothing here rides on colour alone (DESIGN.md section 5).
- * Before that the trailing glyph is an ordinary radio mark, which is what makes
- * a selection visible without a tint being the only thing that changed.
- */
+// Once a result is in, the row says in words which answer was correct and which
+// one was picked, so nothing here rides on colour alone. Before that the
+// trailing glyph is an ordinary radio mark, which is what makes a selection
+// visible without a tint being the only thing that changed.
 function AnswerRow({
     label,
     optionKey,
@@ -709,17 +672,11 @@ function AnswerGlyph({
     return null;
 }
 
-/**
- * What the run added up to.
- *
- * The score counts the results the grader called correct and states them
- * against the answers actually given: nothing here is worked out from the size
- * of the batch, which a feedback drill does not get through in one pass anyway.
- *
- * Only summary mode lists the run afterwards, because it is the mode that said
- * nothing at the time. A feedback drill has already shown every verdict and
- * every explanation, question by question.
- */
+// The score counts the results the grader called correct and states them
+// against the answers actually given, never against the size of the batch,
+// which a feedback drill does not get through in one pass. Only summary mode
+// lists the run afterwards, because it is the mode that said nothing at the
+// time.
 function Review({
     header,
     mode,
@@ -777,13 +734,9 @@ function Review({
     );
 }
 
-/**
- * One answered question in the closing review.
- *
- * With the question text and both option labels, because "Pytanie 3: Źle" asks
- * the reader to remember what question three was, and which of four answers
- * they picked, ten questions later.
- */
+// With the question text and both option labels, because a bare verdict asks
+// the reader to remember what question three was, and which of four answers
+// they picked, ten questions later.
 function ReviewRow({
     index,
     answer,

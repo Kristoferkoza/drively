@@ -2,14 +2,9 @@ import { API_URL } from '@/lib/env';
 
 import { practiceMediaSchema } from './api';
 
-/**
- * A question's picture has to survive the trip from the backend to an `Image`.
- *
- * The backend answers a root-relative path because the web app proxies that
- * path to it. React Native has no origin to resolve against, so the same string
- * is not a location and the question renders without the material it is asking
- * about.
- */
+// The backend answers a root-relative path because the web app proxies that
+// path to it. React Native has no origin to resolve against, so the same string
+// is not a location and the question renders without the material it asks about.
 describe('practice media url', () => {
     it('resolves a root-relative path against the API host', () => {
         const media = practiceMediaSchema.parse({

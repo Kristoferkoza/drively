@@ -4,13 +4,9 @@ import { mockFetchJson } from '@/test';
 import { buildCalendarRangePath, fetchCalendarRange } from './api';
 import { defaultVisibleTypes, getEventCourseUuid } from './events';
 
-/**
- * L26-MOB-D01: one calendar across every school this person belongs to.
- *
- * The fixtures below are real rows from the running backend, which is how the
- * source-context trap was found: a learner's lesson carries `course`, not
- * `enrollment`, and following the wrong one would open somebody else's course.
- */
+// The fixtures below are real rows from the running backend, which is how the
+// source-context trap was found: a learner's lesson carries `course`, not
+// `enrollment`, and following the wrong one would open somebody else's course.
 const LESSON = {
     type: 'student_lesson',
     uuid: 'lesson-1',

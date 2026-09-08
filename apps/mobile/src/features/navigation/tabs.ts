@@ -11,19 +11,11 @@ import {
     type LucideIcon,
 } from 'lucide-react-native';
 
-// Which tabs the bottom bar shows, mirroring the web BottomNav
-// (apps/web/src/app/(dashboard)/lib/constants.ts). Web solved the same problem
-// first: nine destinations, five thumb-sized slots, and a set of them that
-// depends on who is looking. The answer there is four direct tabs picked from a
-// preference list plus an overflow entry holding the rest, and it is the answer
-// here, a school employee gets a "Praca" tab instead of reaching the panel
-// through a row buried in the profile screen.
-//
-// The destination list is the same as web's, and since L26-MOB-E01 every entry
-// on it has a screen. Until then the ones that did not were marked `planned` and
-// opened a shared "w przygotowaniu" placeholder; the driver zone was the last of
-// them, so that mechanism went with it rather than staying as a branch nothing
-// can take.
+// Which tabs the bottom bar shows, mirroring the web BottomNav. Web solved the
+// same problem first: nine destinations, five thumb-sized slots, and a set that
+// depends on who is looking. Four direct tabs picked from a preference list
+// plus an overflow entry holding the rest, so a school employee gets a work tab
+// instead of a row buried in the profile screen.
 
 export type MobileNavState = {
     /** Active staff at at least one school (ActiveSchoolProvider says so). */

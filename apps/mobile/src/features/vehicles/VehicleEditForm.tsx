@@ -55,33 +55,11 @@ function draftFromVehicle(vehicle: Vehicle): Draft {
     };
 }
 
-/**
- * Quick correction of the fields that actually change day to day (QA-MOBILE-020):
- * status, the three validity dates, and service notes. Brand, model, year,
- * registration and license category stay read-only on the phone; adding a new
- * vehicle is still a computer-only action, named as such on the list screen.
- *
- * The panel never prints the registration number. The screen it renders into
- * carries the plate as the header's eyebrow, and that screen deliberately
- * dropped the card that used to repeat it; naming the car here again would put
- * the repetition straight back.
- *
- * The backend write serializer is not a partial update: every declared field is
- * applied to the instance on save, so the fields this form does not expose are
- * carried through unchanged from the already-fetched `vehicle` rather than
- * omitted, or the PATCH would silently reset them (see api.ts).
- *
- * Status is one segmented control rather than three chips, because the three
- * values are one mutually exclusive question, and a choice that has not been
- * saved yet says underneath what saving it will do.
- *
- * Choosing "Wycofany" here is the phone's equivalent of the web's dedicated
- * deactivate action: the backend derives `is_active` from `status` either way
- * (SchoolVehicle.save / deactivate_school_vehicle both set status to RETIRED).
- * Newly selecting it asks for confirmation before saving, since it is a
- * one-tap-plus-save destructive change; already-retired vehicles skip the
- * prompt when only their other fields change.
- */
+// Quick correction of the fields that change day to day: status, the three
+// validity dates and service notes. The write serializer is not a partial
+// update, so fields this form does not expose are resent unchanged from the
+// fetched `vehicle`, or the PATCH resets them. No plate here, the screen around
+// it already carries one. Newly retiring a vehicle asks before saving.
 export function VehicleEditForm({
     schoolUuid,
     vehicle,
@@ -170,12 +148,9 @@ export function VehicleEditForm({
     };
 
     return (
-        // `plain` (the default), never `quiet`. A quiet card is `bg-muted`, and
-        // both controls in here report a press by turning `bg-muted`: the ghost
-        // clear buttons and the unselected segments. On a muted card that is
-        // the same colour in both themes, so the press would stop showing at
-        // all. The edge is what sets this card apart anyway, which is the rule
-        // the identity states: meaning rides on the border, not on the fill.
+        // `plain`, never `quiet`. A quiet card is `bg-muted`, and both controls
+        // in here report a press by turning `bg-muted`, so on a muted card the
+        // press would stop showing at all in either theme.
         <Card className="gap-4">
             <Text weight="bold">Edytuj pojazd</Text>
 
@@ -279,19 +254,11 @@ export function VehicleEditForm({
     );
 }
 
-/**
- * One expiry date, with the button that empties it.
- *
- * The button sits under the field rather than beside it, and that is a
- * constraint rather than a preference: `DateTimeField` renders the picker
- * inside its own `Field`, so anything narrowing the field's column narrows the
- * picker with it. On iOS the picker is the inline three-wheel spinner and
- * `Card` clips what overflows it, so a fixed button column beside the field
- * would cut the wheels off rather than merely crowd them.
- *
- * Clearing goes through the field's own `onChange`, so an emptied date travels
- * the path a picked one does and the payload keeps turning it into null.
- */
+// The clear button sits under the field rather than beside it: `DateTimeField`
+// renders the picker inside its own `Field`, and on iOS that picker is the
+// inline three-wheel spinner which `Card` clips, so a button column beside it
+// would cut the wheels off. Clearing goes through the field's own `onChange`,
+// so an emptied date travels the same path a picked one does.
 function ValidityField({
     label,
     clearLabel,

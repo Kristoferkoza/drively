@@ -99,25 +99,11 @@ const grantedIn = (permissions: WorkPermissions, group: PermissionGroup) =>
 const sameBranches = (a: string[], b: string[]) =>
     a.length === b.length && a.every((uuid) => b.includes(uuid));
 
-/**
- * A staff member's access, edited on the phone.
- *
- * The question somebody opens this for is "how much can this person do here",
- * so the count of what is actually granted stands at the top in the panel's
- * largest type and everything below it is quieter. The rest is two questions in
- * the order they matter: whose records this person touches, then what they may
- * do with them. Scope leads because it multiplies every permission under it.
- *
- * Full parity with the panel, laid out for a small screen: one tab per group
- * rather than one long scroll, and the same three-state control for a pair of
- * view/manage keys, so "edit without read" is not expressible here either.
- *
- * The grouping comes from the backend, so the phone carries no copy of the
- * policy. Two refusals stay the backend's and are honoured by not offering the
- * action: nobody edits their own access, and nobody grants more than they hold.
- * The second is still enforced server-side, because a hidden control is not
- * authorization.
- */
+// The count of what is actually granted stands at the top, because the question
+// somebody opens this for is how much this person can do here. Scope leads the
+// two questions below it, since it multiplies every permission under it. The
+// grouping comes from the backend, so the phone carries no copy of the policy;
+// the two refusals it does not offer are still enforced server-side.
 export function StaffAccessPanel({
     member,
     canManage,
@@ -369,14 +355,10 @@ export function StaffAccessPanel({
     );
 }
 
-/**
- * One group of the catalog, as a hairline list rather than a stack of blocks.
- *
- * The list opens with what the group amounts to, so the count is read once
- * instead of being tallied off eight controls, and every row closes with its
- * own hairline, which means the last one draws the bottom edge and no index has
- * to know that it is last.
- */
+// A hairline list rather than a stack of blocks. It opens with what the group
+// amounts to, so the count is read once instead of tallied off eight controls,
+// and every row closes with its own hairline, so no index has to know it is
+// the last one.
 function PermissionList({
     group,
     draft,

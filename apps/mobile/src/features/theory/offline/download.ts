@@ -57,13 +57,9 @@ export function createDownloadHandle(): DownloadHandle {
 
 export type DownloadOutcome = 'completed' | 'paused';
 
-/**
- * Download the text bundle, then the media for the chosen layers.
- *
- * The text goes down in one piece because it is a few megabytes and changes
- * twice a year; the media go file by file because they are hundreds of megabytes
- * and mostly unchanged between releases. Delta where it costs something.
- */
+// The text goes down in one piece because it is a few megabytes and changes
+// twice a year; the media go file by file because they are hundreds of
+// megabytes and mostly unchanged between releases.
 export async function downloadCatalog({
     licenseCategory,
     layers,
@@ -188,13 +184,9 @@ function writeDownloadState({
     forgetCachedCatalog();
 }
 
-/**
- * Bytes this download still has to fetch, counting only what is not on disk.
- *
- * The question a free-space check has to answer is "will this fit", and for an
- * update almost every file is already here. Comparing the whole package against
- * free space refused updates on exactly the phones that most needed them.
- */
+// The question a free-space check has to answer is whether this will fit, and
+// for an update almost every file is already here. Comparing the whole package
+// against free space refused updates on exactly the phones that needed them.
 export function missingBytesFor(
     licenseCategory: string,
     manifest: CatalogManifest,
@@ -208,18 +200,11 @@ export function missingBytesFor(
     return manifest.layers.text.bytes + media;
 }
 
-/**
- * Drop questions the manifest no longer declares from the downloaded package.
- *
- * The manifest is a declaration of the complete catalog, so a question missing
- * from it has been withdrawn and must stop being asked. Deleting its media file
- * is not enough: a text-only question has no file to delete, and it would go on
- * being drawn into exams from questions the ministry no longer asks. Rewriting
- * the package here is what makes that happen at the first contact with the
- * network, without waiting for anyone to download hundreds of megabytes again.
- *
- * Returns how many questions were dropped.
- */
+// The manifest declares the complete catalog, so a question missing from it has
+// been withdrawn and must stop being asked. Deleting its media file is not
+// enough: a text-only question has none, and it would go on being drawn into
+// exams. Rewriting the package here makes that happen at the first contact with
+// the network, without waiting for another download of hundreds of megabytes.
 export function removeWithdrawnQuestions(
     licenseCategory: string,
     manifest: CatalogManifest,

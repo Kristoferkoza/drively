@@ -1,15 +1,9 @@
 import { type HourBalance, type ServiceOrder } from './api';
 
-/**
- * A quantity with the unit the school sold it in, in Polish.
- *
- * An abbreviation takes the count directly ("1,5 godz.", "10 h"): it does not
- * decline, so it is correct after every number. A whole word does decline, and
- * the catalog sells "pakiet" and "dzień", which would render as "5 pakiet" and
- * "3 dzień". Those take the multiplication form instead, the same one the order
- * rows already use, which is correct for every count without the app having to
- * know how a school's own noun inflects.
- */
+// An abbreviation takes the count directly, because it does not decline and so
+// is correct after every number. A whole word does decline, and the catalog
+// sells nouns that would render wrong after a numeral, so those take the
+// multiplication form the order rows already use, correct for every count.
 export function formatUnits(units: number, unitLabel: string): string {
     const rounded = String(Math.round(units * 10) / 10).replace('.', ',');
     const label = unitLabel || 'h';
@@ -63,13 +57,9 @@ export function getOrderStatus(order: ServiceOrder): Presentation {
     );
 }
 
-/**
- * The sentence under a balance, spelling out where the hours went.
- *
- * "Available" alone is the number that starts support tickets: a learner with
- * ten hours bought, six driven and two booked sees two free and is certain
- * something was stolen. Naming the booked ones is the whole explanation.
- */
+// "Available" alone is the number that starts support tickets: a learner with
+// ten hours bought, six driven and two booked sees two free and is certain
+// something was stolen. Naming the booked ones is the whole explanation.
 export function describeBalance(balance: HourBalance): string {
     const parts = [
         `${formatUnits(balance.availableUnits, balance.unitLabel)} do umówienia`,
@@ -95,12 +85,8 @@ export function describeBalance(balance: HourBalance): string {
     return parts.join(' · ');
 }
 
-/**
- * Balances worth showing at the top: the ones with hours still to book.
- *
- * A depleted or expired pool is history and reads as such, but it is not
- * hidden - a learner asking "where did my package go" needs to find it.
- */
+// A depleted or expired pool is history and reads as such, but it is not
+// hidden: a learner asking where their package went needs to find it.
 export function splitBalances(balances: readonly HourBalance[]): {
     active: HourBalance[];
     closed: HourBalance[];

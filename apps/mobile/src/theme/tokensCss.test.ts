@@ -3,26 +3,11 @@ import { join } from 'node:path';
 
 import tokens from './tokens.json';
 
-/**
- * The palette is written twice, so something has to hold the two copies equal.
- *
- * `tailwind.config.js` maps every semantic colour to
- * `rgb(var(--color-<key>) / <alpha-value>)`, which means a `text-warning` class
- * renders whatever `global.css` says and never reads `tokens.json`. The hex in
- * `tokens.json` reaches the screen only through the props a React Native
- * primitive cannot take a class for (`tintColor`, `ActivityIndicator`, the
- * chart fills). Two files, two halves of the same palette, and a comment asking
- * politely that they agree.
- *
- * They did not. A contrast fix raised light `warning` and `destructive` in
- * `tokens.json`, the contrast test measured `tokens.json`, the gate went green,
- * and every `text-warning` on every screen kept rendering the failing colour.
- * A test that reads one source cannot see that; this one reads both.
- *
- * Generating the CSS from the JSON would remove the duplication outright, but
- * that is a build step to own and this is a file comparison, so the cheap guard
- * goes in first.
- */
+// The palette is written twice: `tailwind.config.js` maps every semantic colour
+// through `global.css`, so a `text-warning` class never reads `tokens.json`,
+// while the hex in `tokens.json` reaches the screen only through props that
+// take no class. A contrast fix once raised `tokens.json` alone, the gate went
+// green, and every screen kept rendering the failing colour. This reads both.
 const css = readFileSync(join(__dirname, '..', '..', 'global.css'), 'utf8');
 
 /** `#B91C1C` -> `185 28 28`, the space-separated channel triplet CSS wants. */

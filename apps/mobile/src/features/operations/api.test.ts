@@ -2,12 +2,9 @@ import { mockFetchJson } from '@/test';
 
 import { fetchOperationsInbox, inboxSchema } from './api';
 
-/**
- * QA-MOBILE-018: the school's own AUTOWERA seed had 383 items across four
- * buckets, but the phone only ever asked for one unbucketed page of 50 and
- * threw away the counts that would have said so. This fixture mirrors that
- * real distribution rather than a made-up small one.
- */
+// The school's own seed had 383 items across four buckets, but the phone asked
+// for one unbucketed page of 50 and threw away the counts that would have said
+// so. This fixture mirrors that real distribution, not a made-up small one.
 const LIVE_RESPONSE = {
     items: [
         {

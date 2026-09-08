@@ -16,12 +16,8 @@ import { Text } from './Text';
 type BadgeVariant =
     'success' | 'warning' | 'destructive' | 'pending' | 'secondary' | 'default';
 
-// Status system (L26-DS-07): the same tone has the same glyph on web and
-// mobile: success = checkmark in a circle, warning = warning triangle,
-// danger = X in a circle, pending = clock. Web mirrors this map in
-// components/ui/badge.tsx (BADGE_VARIANT_ICON); change the glyph there,
-// change it here too. The icon color is a token key, so it resolves against
-// the active theme.
+// Web mirrors this tone-to-glyph map in components/ui/badge.tsx
+// (BADGE_VARIANT_ICON); change a glyph there and change it here too.
 const VARIANTS: Record<
     BadgeVariant,
     {

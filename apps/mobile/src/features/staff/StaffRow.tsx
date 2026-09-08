@@ -9,16 +9,10 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 import { type StaffMember } from './api';
 
-/**
- * One staff member in the roster: name (falling back to the e-mail), what they
- * can see, and their e-mail. With a handler the row opens the profile, where
- * the papers and the access live.
- *
- * This used to be a card with an "Aktywny" badge. Nearly every member of a
- * working school is active, so the badge marked the rule and the roster read as
- * a column of identical chips (DESIGN.md §5). Only a member who is not active
- * is marked now, which is the one the reader is looking for.
- */
+// Name (falling back to the e-mail), what they can see, and their e-mail. Only
+// a member who is not active is marked: nearly every member of a working school
+// is active, so a badge on each one marked the rule and turned the roster into
+// a column of identical chips.
 export function StaffRow({
     member,
     onPress,

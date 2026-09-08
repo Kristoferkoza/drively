@@ -5,18 +5,10 @@ export type ThreadGroups = {
     answered: ChatThread[];
 };
 
-/**
- * Threads split by whose turn it is.
- *
- * Unread messages mean the school owes a reply; so does a thread whose last
- * word came from the learner, even if somebody already opened it. Both go on
- * top, because a queue sorted purely by time buries the one unanswered question
- * under ten conversations that are finished.
- *
- * Within each group the newest is first: an old unanswered message is still
- * unanswered, but the recent one is the one somebody is waiting by their phone
- * for.
- */
+// Unread messages mean the school owes a reply, and so does a thread whose last
+// word came from the learner even if somebody already opened it. Both go on
+// top, because a queue sorted purely by time buries the one unanswered
+// question. Within each group the newest is first: somebody is waiting for it.
 export function groupThreads(threads: readonly ChatThread[]): ThreadGroups {
     const owesReply = (thread: ChatThread) =>
         thread.unreadCount > 0 || !thread.lastMessageIsOwn;

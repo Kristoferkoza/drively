@@ -2,15 +2,10 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-/**
- * A pool of driving hours bought outside a course.
- *
- * Four numbers describe it and they are not interchangeable: purchased is what
- * was paid for, used is what was driven, scheduled is booked but not yet driven,
- * available is what can still be booked. Collapsing them into "left" would hide
- * exactly the case the learner asks about - hours that look free but are
- * already promised to a lesson next week.
- */
+// Four numbers describe a pool and they are not interchangeable: purchased is
+// what was paid for, used is what was driven, scheduled is booked but not yet
+// driven, available is what can still be booked. Collapsing them into "left"
+// would hide the hours that look free but are promised to a lesson next week.
 const hourBalanceSchema = z.object({
     uuid: z.string(),
     schoolName: z.string(),

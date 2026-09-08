@@ -2,17 +2,10 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-/**
- * Public school search, as a learner uses it on a phone (L26-DISC-04).
- *
- * Mirrors the web schema (apps/web .../wyszukiwarka/szkoly/lib/schemas.ts) and
- * the backend `PublicDrivingSchoolSearchSerializer`. Every field the comparison
- * and availability work added is here too, because the phone answers the same
- * questions: what it costs, whether the school can take me, and whether either
- * number is worth trusting.
- *
- * Defaults everywhere a field arrived later, so an older backend still parses.
- */
+// Mirrors the web schema and the backend `PublicDrivingSchoolSearchSerializer`:
+// the phone answers the same questions about what a school costs, whether it
+// can take the learner, and whether either number is worth trusting. Defaults
+// everywhere a field arrived later, so an older backend still parses.
 
 const courseSchema = z.object({
     uuid: z.string(),

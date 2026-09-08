@@ -1,14 +1,10 @@
 import { type Vehicle } from './api';
 import { isValidityExpired } from './validity';
 
-/**
- * The vehicle status vocabulary, stated once.
- *
- * L26-DS-07 is "one status, one label, one glyph on both platforms", and web
- * states it in apps/web/src/lib/status/vehicles.ts. Mobile used to keep its copy
- * inside VehicleRow, where nothing could import it, so the next screen that
- * needed a label copied the map instead of reusing it.
- */
+// One status, one label, one glyph on both platforms; web states it in
+// apps/web/src/lib/status/vehicles.ts. Mobile used to keep its copy inside
+// VehicleRow where nothing could import it, so the next screen that needed a
+// label copied the map instead of reusing it.
 type VehicleStatusBadge = {
     label: string;
     variant: 'success' | 'warning' | 'destructive';
@@ -56,16 +52,11 @@ type VehicleNotice = {
     description: string;
 };
 
-/**
- * The one thing this car needs said before anything else, or null when there is
- * nothing: a card reporting that everything is in order would appear on every
- * vehicle that is in order, which is most of a working fleet.
- *
- * Paperwork blocks nothing in the app itself (SchoolVehicle.save derives
- * is_active from status alone, apps/backend/apps/schools/models/vehicles.py),
- * so the copy names the fact and leaves the decision with the school rather
- * than implying a block that does not exist.
- */
+// The one thing this car needs said, or null when there is nothing: a card
+// reporting that everything is in order would appear on most of a working
+// fleet. Paperwork blocks nothing in the app itself, because `SchoolVehicle`
+// derives `is_active` from status alone, so the copy names the fact and leaves
+// the decision with the school rather than implying a block that is not there.
 export function getVehicleNotice(
     vehicle: Vehicle,
     today: Date,

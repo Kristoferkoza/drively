@@ -2,14 +2,9 @@ import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 
-/**
- * The school's own settings, as its owner sees them.
- *
- * Three sections because the backend answers in three, and they are genuinely
- * different kinds of thing: contact data the school edits, organisation facts it
- * cannot (registry number, verification), and preferences that change how the
- * product behaves.
- */
+// Three sections because the backend answers in three, and they are genuinely
+// different kinds of thing: contact data the school edits, organisation facts
+// it cannot, and preferences that change how the product behaves.
 const dataSchema = z.object({
     name: z.string(),
     description: z.string().default(''),
@@ -64,13 +59,9 @@ export type SchoolSettingsEdit = Partial<
     >
 >;
 
-/**
- * Writes the contact details a school owner would actually fix from a phone.
- *
- * Name, city and street are deliberately absent. They feed the public listing,
- * the slug and the map pin, and changing them is a decision somebody makes
- * looking at the consequences - not a correction typed at the kerb.
- */
+// Name, city and street are deliberately absent. They feed the public listing,
+// the slug and the map pin, so changing them is a decision made looking at the
+// consequences, not a correction typed at the kerb.
 export function updateSchoolSettings(
     schoolUuid: string,
     edit: SchoolSettingsEdit,
