@@ -35,6 +35,10 @@ const buildStudentSchedulingOptions = (
             name: student.fullName,
             email: student.email,
             category: student.category,
+            // QA-40: this picker offers exactly one course, so the date is not
+            // telling anything apart here. It still has to be this course's
+            // own, because the label prints it either way.
+            startedAt: student.startedAt,
             overdueInstallmentAmount,
         },
     ],

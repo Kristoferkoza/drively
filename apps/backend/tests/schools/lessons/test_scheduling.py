@@ -302,6 +302,7 @@ def test_school_lesson_options_can_be_filtered_by_category():
             "name": student_b.email,
             "email": student_b.email,
             "category": "B",
+            "startedAt": date(2026, 1, 10),
             "overdueInstallmentAmount": 0,
         }
     ]
@@ -317,6 +318,46 @@ def test_school_lesson_options_can_be_filtered_by_category():
             "insuranceExpired": False,
         }
     ]
+
+
+def test_school_lesson_options_tell_two_enrolments_of_one_student_apart():
+    """QA-40: the scheduling dialog labels a course row with its start date, the
+    same answer QA-11 settled for the exam dialog, so the option has to carry
+    that date. Two enrolments of one learner in one category are otherwise
+    indistinguishable in that list: same name, same category, same label."""
+    manager = create_user("lesson-options-twice-manager@example.com")
+    school = create_school("OSK Dwa Zapisy")
+    get_category("B")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    student = create_user("lesson-options-twice-student@example.com")
+    for started_at in (date(2026, 2, 14), date(2025, 3, 4)):
+        CourseEnrollment.objects.create(
+            user=student,
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status="ACTIVE",
+            started_at=started_at,
+        )
+
+    client = authenticated_client(manager)
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/options/",
+        {"category": "B"},
+    )
+
+    assert response.status_code == 200
+    # Read off the rendered body, not `response.data`: this view returns the
+    # service's own dicts and the serializer only describes the schema, so the
+    # ISO date a client actually receives exists only after rendering.
+    students = response.json()["students"]
+    # Newest first, matching `CourseEnrollment.Meta.ordering`: the dialog
+    # preselects the first row, and a restarted course's current enrolment is
+    # the newer one.
+    assert [option["startedAt"] for option in students] == ["2026-02-14", "2025-03-04"]
+    assert len({option["uuid"] for option in students}) == 2
+    # Everything else about the two rows is identical, which is the point.
+    assert {option["name"] for option in students} == {student.email}
 
 
 def test_school_lesson_options_carry_expired_vehicle_documents():

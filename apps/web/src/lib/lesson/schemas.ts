@@ -106,6 +106,9 @@ const lessonSchedulingStudentOptionSchema = z.object({
     name: z.string().min(1),
     email: z.email(),
     category: licenseCategoryCodeSchema,
+    // QA-40: the course start date, which is what tells one learner's several
+    // enrolments in the same category apart in the scheduling dialog.
+    startedAt: dateSchema,
     // 0 means no overdue instalment; amounts are always whole positive zloty.
     overdueInstallmentAmount: z.number().int().min(0),
 });

@@ -39,6 +39,7 @@ const options: LessonSchedulingOptions = {
             name: 'Jan Kursant',
             email: 'jan@example.com',
             category: 'B',
+            startedAt: new Date('2026-01-10'),
             overdueInstallmentAmount: 0,
         },
     ],

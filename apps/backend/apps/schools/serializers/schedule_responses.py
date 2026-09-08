@@ -14,6 +14,10 @@ class LessonStudentOptionSerializer(serializers.Serializer):
     name = serializers.CharField()
     email = serializers.EmailField()
     category = serializers.CharField()
+    # QA-40: the course start date, which is how the scheduling dialog tells
+    # apart one learner enrolled several times in the same category. Same field
+    # and same reasoning as the exam dialog's own option (QA-11).
+    startedAt = serializers.DateField()
     # L26-FIN-02: 0 means no overdue instalment, amounts are always positive.
     overdueInstallmentAmount = serializers.IntegerField()
 

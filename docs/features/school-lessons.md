@@ -35,6 +35,7 @@ aktywny kurs kursanta albo wykupione **saldo godzin** (jazdy bez kursu). Potem
 wskazuje instruktora, pojazd, date i czas trwania jazdy (zwykle 60, 90 lub 120
 minut).
 
+- **Rozroznienie kursow tej samej osoby** - wiersz kursu na liscie zrodel niesie date rozpoczecia kursu („od DD.MM.RRRR"), bo bez niej dwa zapisy tej samej osoby na te sama kategorie wygladaja identycznie. To ta sama odpowiedz, ktora okno egzaminu dostalo wczesniej, i z tego samego powodu: nazwa kursu bywa u jednej osoby ta sama, instruktor czesto nie jest przypisany, a data rozpoczecia jest zawsze wypelniona i zawsze inna. Kursy jednej osoby ida od najnowszego, tak jak wszedzie indziej w produkcie, wiec okno podpowiada ten aktualny.
 - **Podpowiedzi wolnych terminow** - zamiast recznie porownywac grafiki, szkola widzi gotowa liste realnie wolnych okienek wybranego instruktora. Lista uwzglednia godziny pracy szkoly i instruktora, jego urlopy i dodatkowe terminy oraz zajete juz lekcje instruktora, pojazdu i kursanta. Klikniecie podpowiedzi wstawia date i godzine; godzine mozna tez wpisac recznie.
 - **Dopasowanie do kategorii** - do wybranej kategorii da sie przypisac tylko instruktora i pojazd, ktore ja obsluguja. Jesli nie ma pasujacego instruktora ani aktywnego pojazdu, lekcji nie da sie zapisac.
 - **Temat i miejsce startu** - do lekcji mozna dopisac temat oraz miejsce i notatke o miejscu rozpoczecia (np. plac manewrowy). Miejsce startu widac potem na liscie lekcji i na karcie kursanta.

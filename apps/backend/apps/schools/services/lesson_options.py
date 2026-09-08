@@ -36,9 +36,13 @@ def build_school_driving_lesson_options(membership, category=None):
             ),
             membership,
             owner_field="assigned_instructor",
-        )
-        .select_related("user")
-        .order_by("user__last_name", "user__first_name", "user__email")
+        ).select_related("user")
+        # QA-40: the start date now distinguishes one person's enrolments, so
+        # it also orders them. Newest first, which is both what
+        # `CourseEnrollment.Meta.ordering` says everywhere else and the more
+        # useful default: the dialog preselects the first row, and for a
+        # learner who restarted a course the current one is the newer one.
+        .order_by("user__last_name", "user__first_name", "user__email", "-started_at")
     )
     if category:
         enrollments = enrollments.filter(category=category)
@@ -108,6 +112,12 @@ def build_school_lesson_student_options(enrollments):
             "name": get_user_display_name(enrollment.user),
             "email": enrollment.user.email,
             "category": enrollment.category,
+            # QA-40: what tells apart one person's enrolments in the same
+            # category, the same answer QA-11 settled for the exam dialog. The
+            # course label is usually identical across them and the instructor
+            # is often unassigned, while the start date is always filled and
+            # always differs.
+            "startedAt": enrollment.started_at,
             # L26-FIN-02: the office decided this while browsing the student's
             # card; it schedules the lesson from here, so the warning has to
             # travel with the option instead of staying on the other screen.

@@ -20,6 +20,7 @@ const getOptions = (
                 name: 'Anna A',
                 email: 'anna@example.com',
                 category: 'A' as const,
+                startedAt: new Date('2026-01-10'),
                 overdueInstallmentAmount: 0,
             },
             {
@@ -27,6 +28,7 @@ const getOptions = (
                 name: 'Bartek B',
                 email: 'bartek@example.com',
                 category: 'B' as const,
+                startedAt: new Date('2026-02-14'),
                 overdueInstallmentAmount: 0,
             },
         ],

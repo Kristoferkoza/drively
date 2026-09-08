@@ -9,6 +9,7 @@ import {
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 const studentUuid = '00000000-0000-4000-8000-000000000101';
+const secondEnrolmentUuid = '00000000-0000-4000-8000-000000000102';
 const balanceUuid = '00000000-0000-4000-8000-000000000301';
 const vehicleUuid = '00000000-0000-4000-8000-000000000401';
 
@@ -24,6 +25,20 @@ const buildVehicle = (
     inspectionExpired: false,
     insuranceValidUntil: null,
     insuranceExpired: false,
+    ...overrides,
+});
+
+type LessonStudentOption = LessonSchedulingOptions['students'][number];
+
+const buildStudent = (
+    overrides: Partial<LessonStudentOption> = {},
+): LessonStudentOption => ({
+    uuid: studentUuid,
+    name: 'Piotr Kursant',
+    email: 'piotr@example.com',
+    category: 'B',
+    startedAt: new Date('2026-01-10'),
+    overdueInstallmentAmount: 0,
     ...overrides,
 });
 
@@ -46,40 +61,53 @@ describe('getLessonSourceSelectOptions', () => {
     it('appends the overdue instalment amount to a student option label (QA-WEB-024)', () => {
         const [option] = getLessonSourceSelectOptions(
             getOptions({
-                students: [
-                    {
-                        uuid: studentUuid,
-                        name: 'Piotr Kursant',
-                        email: 'piotr@example.com',
-                        category: 'B',
-                        overdueInstallmentAmount: 1500,
-                    },
-                ],
+                students: [buildStudent({ overdueInstallmentAmount: 1500 })],
             }),
         );
 
         assert.equal(
             normalizeSpaces(option.label),
-            'Kurs · Piotr Kursant · kat. B · Zaległość 1500 zł',
+            'Kurs · Piotr Kursant · kat. B · od 10.01.2026 · Zaległość 1500 zł',
         );
     });
 
     it('leaves a student option label untouched when nothing is overdue', () => {
         const [option] = getLessonSourceSelectOptions(
             getOptions({
+                students: [buildStudent()],
+            }),
+        );
+
+        assert.equal(
+            option.label,
+            'Kurs · Piotr Kursant · kat. B · od 10.01.2026',
+        );
+    });
+
+    // QA-40: before the start date joined the label, these two rows read
+    // "Kurs · Piotr Kursant · kat. B" both, and the office picked between them
+    // blind. Same fix the exam dialog took in QA-11.
+    it('tells apart two enrolments of one student in the same category', () => {
+        const options = getLessonSourceSelectOptions(
+            getOptions({
                 students: [
-                    {
-                        uuid: studentUuid,
-                        name: 'Piotr Kursant',
-                        email: 'piotr@example.com',
-                        category: 'B',
-                        overdueInstallmentAmount: 0,
-                    },
+                    buildStudent({ startedAt: new Date('2025-03-04') }),
+                    buildStudent({
+                        uuid: secondEnrolmentUuid,
+                        startedAt: new Date('2026-01-10'),
+                    }),
                 ],
             }),
         );
 
-        assert.equal(option.label, 'Kurs · Piotr Kursant · kat. B');
+        assert.deepEqual(
+            options.map((option) => option.label),
+            [
+                'Kurs · Piotr Kursant · kat. B · od 04.03.2025',
+                'Kurs · Piotr Kursant · kat. B · od 10.01.2026',
+            ],
+        );
+        assert.notEqual(options[0].value, options[1].value);
     });
 
     it('does not carry an overdue instalment warning onto a driving-hour balance option', () => {
