@@ -120,6 +120,32 @@ def test_a_branch_outside_the_creator_s_reach_is_refused():
     assert not CourseEnrollment.objects.filter(school=school).exists()
 
 
+def test_a_branch_scoped_member_without_branches_is_not_filed_into_the_default_one():
+    """A membership scoped to branches with none assigned reaches nothing: an
+    empty branch set is "none", never "all". Falling back to the school's
+    default branch handed such a member a branch outside its own scope, and
+    with the class it created there, that branch's candidate list."""
+    school, default, _east, _west = _school()
+    office = _office(school, [], "no-branches")
+    client = authenticated_client(office.user)
+
+    implied = client.post(SESSIONS_URL.format(uuid=school.uuid), _session_payload(), format="json")
+    named = client.post(
+        SESSIONS_URL.format(uuid=school.uuid),
+        _session_payload(branchUuid=str(default.uuid)),
+        format="json",
+    )
+    enrolment = client.post(
+        ENROLLMENTS_URL.format(uuid=school.uuid), _enrollment_payload(school), format="json"
+    )
+
+    assert implied.status_code == 400 and "branchUuid" in implied.data
+    assert named.status_code == 400 and "branchUuid" in named.data
+    assert enrolment.status_code == 400 and "branchUuid" in enrolment.data
+    assert not TheorySession.objects.filter(school=school).exists()
+    assert not CourseEnrollment.objects.filter(school=school).exists()
+
+
 def test_an_office_of_one_branch_keeps_filing_there_without_being_asked():
     school, _default, east, _west = _school()
     office = _office(school, [east], "one")

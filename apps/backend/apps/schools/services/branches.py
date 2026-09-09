@@ -91,9 +91,16 @@ def resolve_creation_branch(membership, branch_uuid=None) -> Branch:
     become a way around the data scope: a member scoped to branches picks
     among their own active branches, a school-wide member among the school's.
     A missing branch is refused only when there is a choice to make (more
-    than one active assigned branch); one active branch files there, none
-    files in the school's default branch, the same answers
-    ``resolve_membership_home_branch`` gives, read off the active list.
+    than one active assigned branch); one active branch files there.
+
+    With none, a school-wide member files in the school's default branch, and
+    a member scoped to branches is refused: the empty set is "none", never
+    "all" (``selectors/branch_scope.py``), so falling back would hand that
+    member a branch their own scope excludes, and with it the roster of a
+    branch they cannot otherwise read. The write path refuses the pair the
+    same way it refuses the OWN scope beside a whole-school key, and
+    ``find_scope_contradictions`` stays the half that names what was written
+    before the rule.
     """
     assigned = _active_assigned_branches(membership)
     if branch_uuid is not None:
@@ -110,4 +117,13 @@ def resolve_creation_branch(membership, branch_uuid=None) -> Branch:
         raise DRFValidationError({"branchUuid": "Wybierz oddział, do którego trafi ten wpis."})
     if len(assigned) == 1:
         return assigned[0]
+    if membership.data_scope == SchoolStaffDataScope.BRANCHES:
+        raise DRFValidationError(
+            {
+                "branchUuid": (
+                    "Nie masz przypisanego żadnego oddziału, więc nie ma gdzie "
+                    "zapisać tego wpisu. Poproś szkołę o przypisanie oddziału."
+                )
+            }
+        )
     return ensure_default_branch(membership.school)

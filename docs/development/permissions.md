@@ -91,6 +91,14 @@ silence notifications a school-wide member rightly receives. Memberships
 written before the rule are listed, never rewritten, by
 `manage.py find_scope_contradictions`, which exits with 1 when any exist.
 
+`BRANCHES` with no branch assigned is the second such pair, and it is refused
+in the same place: `services/branches.py::resolve_creation_branch` no longer
+falls back to the school's default branch for that member. An empty branch set
+is "none", never "all" (`selectors/branch_scope.py`), so filing there handed a
+member a branch their own scope excludes, and with the class they created in
+it, that branch's attendance candidates. A school-wide member still files in
+the default branch, which is inside its reach by definition.
+
 ### The attendance sheet is a named exception to `OWN` (QA-27)
 
 `selectors/theory.py::get_attendance_candidates` lists every active
