@@ -139,7 +139,7 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
             <PublicOfferPriceSummary offer={offer} />
 
             {/* A full offer, or a school that cannot yet take money, says so
-                here and drops the sign-up button (L26-MKT-04, QA-WEB-083).
+                here and drops the sign-up button.
                 Sending somebody to create an account for a course they cannot
                 buy is the dead end the demo gate forbids, and it is also the
                 worst place to learn that: after signing up, not before. */}

@@ -497,16 +497,16 @@ def _has_staff_permission(membership):
 def _staff_certificate_expiring_items(membership, *, now):
     """Instructor certificates about to lapse.
 
-    An instructor may not teach the day their medical exam or licence expires,
-    and a school that learns this from an inspection learns it too late. Only
-    dates the school actually keeps produce an item: an empty field means "not
-    tracked", never "expired".
+        An instructor may not teach the day their medical exam or licence expires,
+        and a school that learns this from an inspection learns it too late. Only
+        dates the school actually keeps produce an item: an empty field means "not
+        tracked", never "expired".
 
-    ``apply_staff_scope`` matches the staff list/detail endpoints (KAD-02): an
-    instructor holding ``staff:view`` without office standing reaches only
-    their own row there, and this provider narrowed the same way rather than
-    handing that person every colleague's health-adjacent expiry dates
-    (QA-WEB-044).
+        ``apply_staff_scope`` matches the staff list/detail endpoints: an
+        instructor holding ``staff:view`` without office standing reaches only
+        their own row there, and this provider narrowed the same way rather than
+        handing that person every colleague's health-adjacent expiry dates
+    .
     """
     staff = apply_staff_scope(
         SchoolStaffMembership.objects.filter(
@@ -678,7 +678,7 @@ def _build_counts(items):
     Buckets and types are **values in a list**, not keys of a dictionary: the
     web client camel-cases every key of every response, deeply, so a dictionary
     keyed by ``OVERDUE`` reaches the browser as ``overdue`` and every lookup by
-    the enum value silently reads zero (OPS-002). Urgency cuts across buckets,
+    the enum value silently reads zero. Urgency cuts across buckets,
     so it cannot be summed out of ``byBucket`` and gets its own number.
     """
     bucket_counter = Counter(item["bucket"] for item in items)
@@ -702,7 +702,7 @@ def build_school_operations_inbox(membership, *, bucket=None, urgent_only=False)
     error, no partial item.
 
     ``bucket`` (a time bucket) and ``urgent_only`` (the priority flag) narrow
-    the returned ``items`` (OPS-002). ``counts`` stay computed from the
+    the returned ``items``. ``counts`` stay computed from the
     **unfiltered** set the membership may see: they label the filter controls,
     and a count that shrank with the filter it labels would tell the office
     there is nothing left to look at. ``totalCount`` is the size of the filtered

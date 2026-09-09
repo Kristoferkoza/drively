@@ -66,7 +66,7 @@ def get_school_practical_exam_sample_size(school) -> int:
 
     A percentage without it is not comparable: 100% from two attempts and 78%
     from ninety are not the same claim, and a comparison that shows only the
-    percentage invites the wrong conclusion (L26-DISC-03).
+    percentage invites the wrong conclusion.
     """
     total_count = getattr(school, PASS_RATE_TOTAL_ATTR, None)
     if total_count is not None:
@@ -110,7 +110,7 @@ def get_public_pass_rate_sample_size(school) -> int | None:
     """The sample a stranger may see, or nothing at all.
 
     The school's own panel keeps the exact figure: it is their result and their
-    learners. What is withheld here is publication (L26-SEC-12).
+    learners. What is withheld here is publication.
     """
 
     sample_size = get_school_practical_exam_sample_size(school)

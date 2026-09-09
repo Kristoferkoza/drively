@@ -3,7 +3,7 @@
 A missed lesson costs the school an hour of a car and an instructor, and the
 student a place in a queue. The reminder is the cheapest thing that prevents it,
 and until now the product had the notification type (`LESSON_REMINDER`) and the
-delivery pipeline (L26-KOM-02) but nothing that produced one.
+delivery pipeline but nothing that produced one.
 
 Three things this is careful about:
 

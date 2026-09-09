@@ -21,8 +21,8 @@ export interface PermissionsDiff {
 }
 
 /**
- * Which permission keys flipped between two recorded permission maps
- *. Either side missing a key reads as "not granted", the same
+ * Which permission keys flipped between two recorded permission maps.
+ *Either side missing a key reads as "not granted", the same
  * way an unset permission reads on a live membership.
  */
 export const diffPermissions = (

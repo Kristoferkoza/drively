@@ -1,6 +1,6 @@
 """B2B lead: a driving school asking to join Drively.
 
-Not to be confused with a student lead to a school (MKT-01), the direction is
+Not to be confused with a student lead to a school, the direction is
 the opposite one. This row is the cheapest possible test of whether schools
 will enter the marketplace at all, so it holds exactly what a phone
 conversation needs and nothing that would slow the form down: no account, no

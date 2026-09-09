@@ -87,7 +87,7 @@ class EmailDeliveryError(Exception):
 class EmailSuppressedError(EmailDeliveryError):
     """The address is on the suppression list, not merely a busy channel.
 
-    A distinct class from the plain outage above (QA-MAIL-011): a caller that
+    A distinct class from the plain outage above: a caller that
     answers differently depending on which one it caught would turn "this
     specific address is suppressed" into an oracle for account existence,
     exactly the enumeration ``send_password_reset_message`` and
@@ -226,7 +226,7 @@ def _is_permanent_smtp_rejection(error: SMTPRecipientsRefused) -> bool:
     ``error.recipients`` maps each refused address to ``(code, message)``. A
     4xx (greylisting, a momentarily full mailbox) is the relay asking to try
     again later, not a dead address, so only a rejection where nothing came
-    back below 500 counts as the kind of "not this address, ever" QA-MAIL-011
+    back below 500 counts as the kind of "not this address, ever" the suppression
     suppresses on.
     """
 

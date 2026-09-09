@@ -6,7 +6,7 @@ class DriverZonePostUserStateMixin:
 
     Every one of these used to end in a per-post database query for the case
     where the context carried no prefetched ids but did carry an authenticated
-    request. That case does not exist (L26-HYG-01): the three places that pass a
+    request. That case does not exist: the three places that pass a
     context at all (`views/helpers._build_post_serializer_context` and the
     recommendations view) always pass all four id sets, and every other caller
     passes no context, so the request was absent and the neutral answer returned

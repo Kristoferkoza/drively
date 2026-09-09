@@ -30,7 +30,7 @@ from ..serializers.public_search.reviews import PublicReviewListResponseSerializ
 
 class PublicDiscoveryThrottleMixin:
     """Reading the catalogue is its own budget, separate from every other
-    anonymous action (SEC-10).
+    anonymous action.
 
     Sharing the `anon` bucket meant that one visitor browsing schools spent the
     quota that the sign-up form, the guest exam and the inquiry form also drew

@@ -61,7 +61,7 @@ def _get_school_counts_by_city() -> dict[str, int]:
     landing page's list applies the same `course_offers__in=active_course_offers()`
     filter as the search results (`schools.py:get_public_school_search_page`).
     A registry school with zero active offers inflated the header and the
-    page title without ever appearing below them (QA-WEB-081). Counting the
+    page title without ever appearing below them. Counting the
     same population the list queries keeps the two numbers from diverging
     again.
     """

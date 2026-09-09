@@ -6,7 +6,7 @@ each module's ``view``/``manage`` and each irreducible action wraps the existing
 the resolved set in parity with today's permission gating for the permission-
 gated modules, and ``manage`` implies ``view`` because the view groups already
 contain the manage keys. Export of lesson documentation is its own irreducible
-action (never folded into a broader module boolean), per the ABAC-01 criteria.
+action, never folded into a broader module boolean.
 
 Two live gates don't fit a single module boolean and are called out in-line:
 availability has two distinct management gates (instructor-own vs school-wide),
@@ -141,7 +141,7 @@ def permissions_have_capability(permissions: Mapping[str, Any] | None, capabilit
 
 def require_any_capability(membership, capabilities, error_message) -> None:
     """Raise ``PermissionDenied`` unless ``membership`` holds one of the
-    capabilities. Enforcement layer for the panel gates (ABAC-01 migrate)."""
+    capabilities. Enforcement layer for the panel gates (migrate)."""
     if not has_any_capability(membership, capabilities):
         raise PermissionDenied(error_message)
 

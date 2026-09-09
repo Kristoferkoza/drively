@@ -21,7 +21,7 @@ def _exam_reminders_enabled(user) -> bool:
 def create_exam_notification(exam, *, created):
     """Build the message that tells a student their exam changed.
 
-    QA-WEB-064: a student with more than one exam of the same kind and type
+    A student with more than one exam of the same kind and type
     could not tell two "wynik dostępny" notifications apart, because the
     message named neither the exam's date nor its score. The date and, for
     theory, the points are already on `exam` by the time this runs (the

@@ -207,8 +207,8 @@ def operator_scope():
     schools take to their own channel: aggregate-only, staff-only (``IsAdminUser``
     on the view) and platform-wide by definition, so a floor scoping it to one
     school would protect nobody, it would return zeros and read as "no leakage",
-    the worst way for that report to fail (L26-SEC-09). The content-moderation
-    queue (QA-STORE-005) reads a reported chat message across whichever school it
+    the worst way for that report to fail. The content-moderation
+    queue reads a reported chat message across whichever school it
     belongs to: the moderator resolving it is Drively staff with no school
     membership at all, so a policy scoped to one would silently show "content
     deleted" for every chat report instead of the message a moderator needs to

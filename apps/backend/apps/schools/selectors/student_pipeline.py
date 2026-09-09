@@ -1,6 +1,6 @@
 """Where every course is standing right now, and for how long.
 
-`L26-AN-07` follows a cohort forward: of the people who enrolled, how many drove
+The funnel follows a cohort forward: of the people who enrolled, how many drove
 and how many sat the exam. This is the other question, the one asked on a Monday
 morning: **of the courses running today, where is each one stuck, and which have
 been stuck too long.**
@@ -38,7 +38,7 @@ confidence that it measures what its label says.
 **What this deliberately does not report** is the spec's "przejscie do nastepnego
 etapu". A snapshot cannot state a transition rate without the event history this
 module just declined to keep, and the cohort conversion that *can* be stated is
-already delivered by `L26-AN-07`. Reporting it twice from weaker data would give
+already delivered by the funnel. Reporting it twice from weaker data would give
 the panel two numbers with one name.
 """
 

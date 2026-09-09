@@ -109,7 +109,7 @@ def create_assignment_history_entry(
 def assign_course_instructor(enrollment, *, instructor, note: str = "", changed_by=None):
     """Persist actual instructor assignment chosen by the school.
 
-    QA-WEB-077: a closed course's register entry already snapshots its
+    A closed course's register entry already snapshots its
     instructor; reassigning one afterwards used to succeed and quietly change
     what the register printed for a course that had already ended.
     """

@@ -145,7 +145,7 @@ def get_school_seller_account_for_sale(school) -> PaymentSellerAccount:
 def school_can_accept_payments(school) -> bool:
     """Whether the school's billing account is active enough to sell.
 
-    Read-only counterpart to `get_school_seller_account_for_sale` (QA-WEB-083):
+    Read-only counterpart to `get_school_seller_account_for_sale`:
     public pages that decide whether to advertise a purchase read this instead
     of calling an `ensure_*` helper, which would create a billing account row
     as a side effect of an anonymous visitor merely looking at an offer. A

@@ -60,7 +60,7 @@ class SchoolFinanceSettlementView(APIView):
 class SchoolManagerialFinanceView(APIView):
     """The managerial figures the report needs and the page did not have.
 
-    L26-AN-10 slice 4/8. Deliberately a separate endpoint rather than more
+    Deliberately a separate endpoint rather than more
     fields on the overview: the overview reacts to the finance filter bar and
     these numbers do not. Mixing filtered and unfiltered figures in one payload
     is exactly the confusion the metrics dictionary already records between the

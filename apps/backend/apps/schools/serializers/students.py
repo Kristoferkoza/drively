@@ -430,7 +430,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     def get_accountActivated(self, enrollment):
         """Whether this learner is using the account, rather than merely having one.
 
-        PANEL-03. An account a school entered starts with no usable password and
+        An account a school entered starts with no usable password and
         no verified address, and both have to go before anybody can sign in. The
         panel offers to send an invitation exactly while this is false, and
         stops offering once the account is somebody's: from that point their
@@ -642,7 +642,7 @@ class SchoolStudentInvitationResponseSerializer(serializers.Serializer):
 
     The debug field appears only when `EMAIL_DEBUG_LINKS` is on, so it is
     optional here rather than absent: the schema describes what a client may
-    receive (L26-KON-02).
+    receive.
     """
 
     detail = serializers.CharField()

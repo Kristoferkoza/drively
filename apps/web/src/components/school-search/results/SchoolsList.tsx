@@ -188,7 +188,7 @@ export const SchoolsList = ({
 
             {/* The selection survives filtering and pagination, so a narrowed
                 radius cannot quietly drop a school out of the comparison the
-                learner assembled (L26-DISC-03). */}
+                learner assembled. */}
             <SchoolComparisonBar
                 selected={comparison.selected}
                 onOpen={() => setIsComparisonOpen(true)}

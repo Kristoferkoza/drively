@@ -6,8 +6,8 @@ export const getVehicleName = (vehicle: SchoolVehicle) =>
 
 /**
  * Brand, model and plate as one label, for a surface that identifies one
- * vehicle among several rather than listing every vehicle's own plate column
- *. Two cars of the same model are otherwise indistinguishable in
+ * vehicle among several rather than listing every vehicle's own plate column.
+ *Two cars of the same model are otherwise indistinguishable in
  * the Dostępność and Serwis panels: falls back to `getVehicleName` when the
  * plate is missing.
  */

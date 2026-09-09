@@ -1,11 +1,11 @@
 """What the cars actually did, and which papers are about to expire.
 
-Slice 7/8 of `L26-AN-10`. Four of the eight things AN-014 asks for are
+Four of the eight things the spec asks for are
 measurable from rows the product already keeps, and four are not - one because
 the spec itself defers it, three because the data to answer them was never
 recorded.
 
-| AN-014 asks for | Here |
+| The spec asks for | Here |
 |---|---|
 | **godziny wykorzystania pojazdu** | yes, from completed lessons |
 | **liczba jazd** | yes |
@@ -13,7 +13,7 @@ recorded.
 | **wykorzystanie wg kategorii** | yes |
 | przestoje serwisowe | **partly**: how many cars are off the road now, not for how long |
 | odwolania z niedostepnosci pojazdu | **no**: see below |
-| koszt serwisu | **no**, and AN-014 says so itself: *"po wdrozeniu danych kosztowych"* |
+| koszt serwisu | **no**, and the spec says so itself: *"po wdrozeniu danych kosztowych"* |
 | koszt na godzine jazdy | **no**, it is the one above divided by the hours |
 
 **Why cancellations caused by a car cannot be counted.** `DrivingLesson`

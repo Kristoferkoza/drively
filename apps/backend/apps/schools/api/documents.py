@@ -207,11 +207,11 @@ class SchoolCourseDocumentAttachmentDetailView(APIView):
     that gates upload and status changes: a scan uploaded to the wrong
     student's document (two students sharing a surname is routine for an
     office) used to have no way out of the product at all except the 24-month
-    retention sweep (QA-WEB-030). Scoped by ``get_scoped_enrollment_ids``, the
+    retention sweep. Scoped by ``get_scoped_enrollment_ids``, the
     same predicate ``GET`` already uses, rather than the school-wide floor
     PATCH and upload still use: ``documents:manage`` alone already reads as
     "office" for object scope, so this changes nothing for a school-wide
-    membership. What it does close (IDENT-02) is the
+    membership. What it does close is the
     narrower, real case: an office member explicitly scoped to specific
     branches could otherwise irreversibly delete a scan belonging to a
     student of a branch they were never granted, a school-wide predicate has

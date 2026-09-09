@@ -1,6 +1,6 @@
 """From an inquiry to the state exam, and who stopped on the way.
 
-The discovery funnel (L26-AN-04) ends where the money arrives. This one starts
+The discovery funnel ends where the money arrives. This one starts
 roughly there and follows the school's own people: enrolled, drove, sat the
 exam - or stopped.
 

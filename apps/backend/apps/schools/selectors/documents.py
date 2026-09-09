@@ -7,12 +7,12 @@ from .students import get_scoped_enrollment_ids
 def get_school_course_document_queryset(membership):
     """Course documents of the school, narrowed to the membership's students.
 
-    Takes a membership, not a school, for the reason L26-KUR-01 gave the
+    Takes a membership, not a school, for the reason the roster gave the
     roster: ``documents:view`` sits in the instructor preset, so the school-only
     signature let an instructor page through every student's name, document
     number and status, the same data the roster had just stopped serving them.
 
-    Reads only. Until QA-49 this backfilled the placeholder rows first, so
+    Reads only. It used to backfill the placeholder rows first, so
     every request walked every course of the school to write what the creating
     path should have written; the four paths that create a course now create
     them (``services/documents.py``).

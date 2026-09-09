@@ -11,7 +11,7 @@ the panel section opens, and only then does classification decide whether the
 sensitive columns of an already-visible row are readable. It is defence in
 depth, not a replacement for either.
 
-The rules come from the ABAC-03 decision of 2026-07-16:
+The rules:
 
 * ``FINANCIAL``, amounts, settlements, payroll, needs the finances view
   capability. Operational access to a school never implies access to its money.

@@ -15,7 +15,7 @@ class FunnelEventSerializer(serializers.Serializer):
 
     Deliberately narrow. There is no free-text field and no identifier of a
     person, so an accidental leak of personal data into the log is not a matter
-    of client discipline: the shape does not accept one (L26-FUNNEL-01).
+    of client discipline: the shape does not accept one.
     """
 
     eventType = serializers.ChoiceField(choices=FunnelEventType.choices)

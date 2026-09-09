@@ -15,7 +15,7 @@ from .object_scope import visible_to
 def apply_instructor_lesson_scope(queryset, membership):
     """Narrow a school-scoped lesson queryset to what `membership` may see.
 
-    QA-SEC-002: this used to be a two-tier "own lessons vs. everyone" check
+    This used to be a two-tier "own lessons vs. everyone" check
     that never consulted the branch engine, so an office member scoped to one
     branch reached every branch's lessons and could
     PII-search students of a branch that is not theirs. `visible_to` is the

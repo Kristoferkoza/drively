@@ -102,7 +102,7 @@ def send_password_reset_message(user):
 def send_school_invitation_message(user, *, school_name):
     """The way in for somebody a school entered rather than somebody who signed up.
 
-    PANEL-03. Two locks stand between such an account and its owner, no usable
+    Two locks stand between such an account and its owner: no usable
     password and no verified address, and this link opens both: the person is
     reading it at the address being verified, which is the proof the
     verification mail asks for anyway.

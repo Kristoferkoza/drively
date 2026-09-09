@@ -108,13 +108,13 @@ def create_school_driving_lesson(*, membership, data):
 def record_backdated_school_driving_lesson(*, membership, data, recorded_by, completion_note=""):
     """Record a driving lesson that already happened but was never scheduled.
 
-    Office/owner only (`canManageLessons`): the same gate that already guards
-    every other new lesson. Creates the lesson directly in the past and
-    completes it inside one transaction, so a lesson entered this way is
-    never left sitting as a "scheduled" past lesson waiting for a second step
-    - the settlement queue is for lessons the school forgot to close, not a
-    required second click for lessons the office is entering on purpose
-    (QA-WEB-010).
+        Office/owner only (`canManageLessons`): the same gate that already guards
+        every other new lesson. Creates the lesson directly in the past and
+        completes it inside one transaction, so a lesson entered this way is
+        never left sitting as a "scheduled" past lesson waiting for a second step
+        - the settlement queue is for lessons the school forgot to close, not a
+        required second click for lessons the office is entering on purpose
+    .
     """
     if not has_school_permission(membership, "canManageLessons"):
         raise PermissionDenied("Nie masz uprawnień do zapisania jazdy, która już się odbyła.")

@@ -265,7 +265,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 class SchoolInvitationAcceptSerializer(PasswordResetConfirmSerializer):
     """Accepting a school's invitation: one link, both locks.
 
-    PANEL-03. An account a school entered has no usable password and no
+    An account a school entered has no usable password and no
     verified address, and sign-in refuses on the second even after the first is
     fixed. A password reset alone therefore leaves the learner exactly where
     they were, which is what made this row necessary at all.

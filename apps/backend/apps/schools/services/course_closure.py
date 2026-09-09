@@ -26,13 +26,13 @@ from .training_register import current_ordinal
 def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
     """Close a course as completed or interrupted, snapshotting the register entry.
 
-    Everything the register prints for a closed course is copied, not
-    referenced (QA-WEB-077): the hours, the ordinal, the trainee's name and
-    birth date, and the instructor's name and record number all read from the
-    live state one last time here and freeze. `assert_enrollment_open`
-    (QA-WEB-019) then refuses further work on the enrollment, lesson status
-    amendments and instructor reassignment included, so nothing moves the
-    snapshot again after this.
+       Everything the register prints for a closed course is copied, not
+       referenced: the hours, the ordinal, the trainee's name and
+       birth date, and the instructor's name and record number all read from the
+       live state one last time here and freeze. `assert_enrollment_open`
+    then refuses further work on the enrollment, lesson status
+       amendments and instructor reassignment included, so nothing moves the
+       snapshot again after this.
     """
     if reason not in CourseClosureReason.values:
         raise DRFValidationError({"reason": "Nieprawidłowy powód zakończenia kursu."})
@@ -96,7 +96,7 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
 def assert_enrollment_open(enrollment):
     """Refuse work on a closed course.
 
-    Scheduling a lesson, or reassigning the instructor (QA-WEB-077), on a
+    Scheduling a lesson, or reassigning the instructor, on a
     course whose register entry is already written would make the register
     wrong, which is worse than an inconvenient error message.
     """

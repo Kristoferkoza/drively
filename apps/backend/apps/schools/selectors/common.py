@@ -56,7 +56,7 @@ def active_staff_membership_queryset(user):
     Only the two bootstrap entry points below build on this, and both consume it
     inside ``scope_bootstrap()``: the school scope does not exist yet at this
     point, so the policy on ``schools_schoolstaffmembership`` would answer with
-    nothing (L26-SEC-09).
+    nothing.
     """
     return (
         with_active_students_count(

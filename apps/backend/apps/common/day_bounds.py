@@ -6,7 +6,7 @@ from django.utils import timezone
 def get_local_day_bounds(day):
     """The local calendar day as a half-open range: ``[start, next midnight)``.
 
-    One function, one meaning (L26-HYG-02). There used to be three: two named
+    One function, one meaning. There used to be three: two named
     `get_local_day_bounds` and one `_local_day_bounds`, and **they did not agree
     about where a day ends**. One returned the next midnight, the other two
     returned `time.max`, which is 23:59:59.999999 of the same day. Same name,

@@ -2,7 +2,7 @@
 
 A price tells a learner what a course costs; it does not tell them whether the
 school can take them this month. That answer lives in the bookable slots the
-school publishes, so the search result carries it (L26-DISC-02).
+school publishes, so the search result carries it.
 
 Two facts about the data shape this module:
 

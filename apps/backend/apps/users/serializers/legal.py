@@ -9,7 +9,7 @@ class LegalAcceptanceSerializer(serializers.Serializer):
     `versions` is required and validated rather than ignored: an acceptance is
     only worth recording if the text on the screen was the text being agreed to,
     and a client running an older bundle would otherwise silently register
-    consent to a document it never rendered (L26-OPER-03).
+    consent to a document it never rendered.
     """
 
     documents = serializers.ListField(

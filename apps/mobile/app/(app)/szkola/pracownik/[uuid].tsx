@@ -18,8 +18,8 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
  * One staff member, as a school owner or the front desk reads them on a phone.
  *
  * Three things in order of how often they are the reason for opening this: who
- * this is and how to reach them, whether their papers still let them teach
- *, and what they can do in the school.
+ * this is and how to reach them, whether their papers still let them teach,
+ *and what they can do in the school.
  *
  * Their students, lessons and availability arrive in the same payload and are
  * deliberately not shown - each already has its own screen, and a profile that

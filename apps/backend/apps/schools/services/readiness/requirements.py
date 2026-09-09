@@ -79,7 +79,7 @@ def get_required_course_document_types_for(enrollments):
     """The required types of many courses, keyed by enrollment id.
 
     One catalog lookup for every course that carries no offer, instead of one
-    per course (QA-35): the documents list backfills a whole school and then
+    per course: the documents list backfills a whole school and then
     serializes a page, and both used to pay that lookup per course.
     """
     enrollments = list(enrollments)

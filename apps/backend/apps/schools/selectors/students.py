@@ -107,7 +107,7 @@ def get_user_course_enrollments(user):
 def apply_student_scope(queryset, membership):
     """Narrow an already school-scoped enrollment queryset to ``membership``.
 
-    Object scope (ABAC-02) classifies owner / manager / office / instructor, and
+    Object scope classifies owner / manager / office / instructor, and
     an instructor's own rows are the courses assigned to them. A membership the
     role vocabulary does not describe at all, a hand-built permission set whose
     only student key is the ``students:view`` gate this route already enforced,
@@ -150,7 +150,7 @@ def get_school_student_enrollments(membership):
 
     Takes a membership, not a school: the school-only signature is exactly what
     let every holder of ``canViewStudents``, the instructor preset included,
-    read the whole roster with its contact data. Object scope (ABAC-02) decides
+    read the whole roster with its contact data. Object scope decides
     here, once, so every reader built on this queryset (list, detail, readiness,
     instructor assignment, proposals) is scoped by construction instead of by
     each call site remembering to filter.
@@ -333,14 +333,14 @@ def order_school_student_enrollments(queryset, sort_by):
 def get_school_student_summary_counts(queryset) -> dict[str, int]:
     """The roster tiles, counted over the filter rather than over one page.
 
-    The tiles used to mix one number from the whole set with three counted from
-    the ten rows on screen, and only one of them admitted it in its label
-    (L26-HYG-16). A school with ninety learners read "3 bez instruktora" and it
-    meant "3 among the ten you can see", which is the kind of number somebody
-    plans a week around.
+        The tiles used to mix one number from the whole set with three counted from
+        the ten rows on screen, and only one of them admitted it in its label.
+    A school with ninety learners read "3 bez instruktora" and it
+        meant "3 among the ten you can see", which is the kind of number somebody
+        plans a week around.
 
-    Counted here, on the same filtered queryset the page is built from, so the
-    tiles answer the question the filter asked.
+        Counted here, on the same filtered queryset the page is built from, so the
+        tiles answer the question the filter asked.
     """
     return queryset.aggregate(
         activeCount=Count("id", filter=Q(status=CourseEnrollmentStatus.ACTIVE)),

@@ -202,7 +202,7 @@ def describe_documented_daily_practice_excess(official_entry):
 
     The validator above governs planning and refuses the lesson. This one only
     describes what the record book now says, because a record-book correction
-    documents a drive that already happened (QA-38, owner decision 2026-09-07):
+    documents a drive that already happened (owner decision 2026-09-07):
     it is approved either way, and the school is told when the day it lands on
     went over the cap.
 

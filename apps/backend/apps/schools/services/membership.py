@@ -207,7 +207,7 @@ def reject_scope_contradiction(permissions, data_scope):
 
     The lists narrow to the member's own rows while the gate behind the key
     hands over the whole school's, so the pair is a misconfiguration rather
-    than a state to serve (QA-26). Named key by key, the way the escalation
+    than a state to serve. Named key by key, the way the escalation
     refusal is, so the person at the access card knows which control to move.
     """
     keys = scope_contradictions(permissions, data_scope)
@@ -256,7 +256,7 @@ def reject_last_full_access_removal(membership, new_permissions):
     every permission, including the owner's, and the panel gave nobody a way
     back in afterwards - editing your own permissions is refused for a
     different reason (above), and a membership with no permissions left can no
-    longer reach the editor to fix anyone else's either (QA-WEB-039). This is
+    longer reach the editor to fix anyone else's either. This is
     the same floor ``docs/features/school-staff.md`` already draws around
     self-edits, applied to the case that decision did not consider: a
     colleague doing it to someone else.

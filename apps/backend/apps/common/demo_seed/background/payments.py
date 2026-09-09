@@ -7,7 +7,7 @@ revenue chart shows a real trend. `get_school_dashboard_finances`
 `CoursePayment.paid_at` by month of the current year, and the ~7 curated
 payments alone all land within the last week -- one nonzero bar out of twelve.
 Spreading the 40 background payments across the year turns that flat chart into
-a demonstrable analytics trend (L26-DATA-05, SEED-009).
+a demonstrable analytics trend.
 
 A deterministic minority is left FAILED (`CoursePaymentStatus` only has
 SUCCEEDED/FAILED -- there is no pending state on this model) so the finance

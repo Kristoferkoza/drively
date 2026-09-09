@@ -8,7 +8,7 @@ itself.
 
 It sits **inside** tenant scope. Callers must have filtered by the membership's
 school first: this narrows *within* a school, it never establishes which school
-a row belongs to (IDENT-01 owns that, and nothing here may weaken it).
+a row belongs to (owns that, and nothing here may weaken it).
 
 **Effective access is the maximum, never a subtraction.** A member who both
 teaches and works the office desk of one branch sees their own lessons *and*

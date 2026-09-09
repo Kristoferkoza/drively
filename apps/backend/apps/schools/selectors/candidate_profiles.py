@@ -9,7 +9,7 @@ def get_user_candidate_profiles(user):
     The student-side counterpart of resolve_active_membership, same as
     get_user_course_enrollments: this is where a request establishes that the
     profiles it is about belong to the caller, so it is where row level security
-    learns whose paperwork may be read (L26-SEC-07). Without the declaration the
+    learns whose paperwork may be read. Without the declaration the
     policy sees no owner and the reader gets an empty list, or a refused insert.
     """
     set_current_user(user.pk)

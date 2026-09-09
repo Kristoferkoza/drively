@@ -2,7 +2,7 @@
 
 Sits *inside* tenant scope: callers must already have filtered by the
 membership's school before narrowing by branch. The general object-scope engine
-(own / assigned_instructor / branch) that consumes this lives in ABAC-02; this
+(own / assigned_instructor / branch) that consumes this lives beside it; this
 is the branch primitive it builds on.
 """
 
@@ -23,7 +23,7 @@ def apply_branch_scope(queryset, membership):
     do not have, so narrowing them by it would take away access without
     protecting anything. A resource that does have an owner takes
     ``apply_branch_scope_or_own`` instead, so that its scope reads the ladder
-    in full rather than only its branch half (QA-42).
+    in full rather than only its branch half.
 
     A membership scoped to branches with no branches assigned therefore matches
     nothing: an empty branch set is "none", never "all". School-wide access is
@@ -102,7 +102,7 @@ def within_branch_scope(membership, record) -> bool:
 def get_requested_branch_uuid(request):
     """Read ``?branch=<uuid>`` from a list request, or ``None`` when absent.
 
-    This is what the branch detail screen asks lists for (AUD-03), and it is a
+    This is what the branch detail screen asks lists for, and it is a
     *narrowing* filter, never a widening one: callers apply it on top of a
     queryset that is already scoped to their school and to their own branch
     scope, so a uuid belonging to another school matches nothing instead of

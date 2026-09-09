@@ -74,7 +74,7 @@ def assert_background_roster_fits_names() -> None:
     then the seed is minutes in and inside its own transaction, so the whole
     run rolls back and the operator gets an exception instead of a school.
     Called once the roster size is known, this says the same thing in the first
-    second (QA-41 review).
+    second (review).
     """
     people = background_instructor_count() + background_student_count()
     if people > BACKGROUND_NAME_CAPACITY:
@@ -316,7 +316,7 @@ def background_person_name(index: int) -> tuple[str, str]:
     and produced sixteen distinct people no matter how many the seed asked for.
     A roster of ninety therefore held five or six "Natalia Kowal", which no
     panel can tell apart: five identical rows in the exam dialog were what
-    QA-11 was originally reported against.
+    the report was originally raised against.
 
     Dividing instead of multiplying walks the surname once per full pass of the
     first names, so every pair is reached before any repeats. Past the last

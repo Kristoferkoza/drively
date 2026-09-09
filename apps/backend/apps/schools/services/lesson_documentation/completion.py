@@ -32,7 +32,7 @@ def ensure_lesson_completion_documentation(*, lesson, created_by=None):
     undo a legally mandated destruction, and the rebuilt entry would carry a
     fresh timestamp that makes the retention job count its hours a second time.
 
-    QA-DATA-007: a package-hour lesson (``driving_hour_balance_id`` set, no
+    A package-hour lesson (``driving_hour_balance_id`` set, no
     ``enrollment_id``) is matched to whichever enrollment was open in the same
     category and school at lesson time, the same lookup `complete()` uses to
     credit `practice_done`. Resolved here rather than pushed onto the seven

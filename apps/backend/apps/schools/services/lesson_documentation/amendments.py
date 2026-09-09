@@ -112,7 +112,7 @@ def _hash_old_value(value) -> str:
 def get_lesson_entry_amendments_queryset(*, membership, lesson_uuid):
     """Return `(lesson, queryset)`.
 
-    The lesson comes back too (QA-WEB-019) so the view can compute which
+    The lesson comes back too so the view can compute which
     `status` corrections this particular lesson currently offers, without a
     second lookup and a second permission check.
     """

@@ -265,7 +265,7 @@ export default function ExamScreen() {
                 <Group title="Zanim zaczniesz">
                     {/* Only with an answer in hand: an access call still in
                         flight must not be reported as "no subscription"
-                        (L26-MOB-B04 read the other way round). Offline the
+                        (read the other way round). Offline the
                         free daily limit is a server-side count and decides
                         nothing, so there is nothing to state. */}
                     {access && !offline ? (

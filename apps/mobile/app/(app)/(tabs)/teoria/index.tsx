@@ -382,7 +382,7 @@ export default function TheoryHubScreen() {
 
                             {/* Only with an answer in hand: an access call that
                                 has not landed yet must not be reported as "no
-                                subscription", which is L26-MOB-B04 read the
+                                subscription", which is the access gate read the
                                 other way round. */}
                             {access && (
                                 <Group title="Dostęp">

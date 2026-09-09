@@ -10,7 +10,7 @@ the certificate to state, not from a scanned template: the copy the owner
 obtained is an image without a text layer, and inventing column positions from a
 guess is exactly what the backlog note warned against. The document therefore
 carries an explicit working-layout version and **never claims compliance with an
-official template**, the same stance as L26-DOC-03 and L26-TEO-03.
+official template**, the same stance as the other print sheets.
 
 Only an issued certificate produces a document. A sheet printed before the
 school signed anything would be a certificate in every way that matters to

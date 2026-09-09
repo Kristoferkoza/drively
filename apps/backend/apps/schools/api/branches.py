@@ -1,6 +1,6 @@
 """Branch (oddział) management for the settings panel.
 
-The ``Branch`` model and its scope have existed since IDENT-02, but nothing let
+The ``Branch`` model and its scope existed before this, but nothing let
 a school see or change its own branches, the structure was set by a migration
 and then frozen. These endpoints are the missing door.
 

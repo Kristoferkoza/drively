@@ -1,11 +1,11 @@
 """A pure completeness validator for one enrollment's card.
 
-No database access here; callers (card.py, wired in DOC-002 slice 2) load the
+No database access here; callers such as card.py load the
 enrollment, its qualifying ``LessonOfficialEntry`` rows, any completed lessons
 missing an official entry, and which entries have an open amendment.
 
 Assumed severities (pending OSK confirmation, same "documented assumed
-default" precedent as merged L26-DOC-01): everything is ``blocked`` except a
+default" precedent the readiness checklist set): everything is ``blocked`` except a
 missing kilometers value, which is ``warning``. Known limitation:
 ``LicenseCategory`` has no ``requires_vehicle`` flag, so a blank vehicle
 snapshot is always a gap, not a per-category exemption.

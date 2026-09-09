@@ -80,7 +80,7 @@ class EmailSuppression(models.Model):
     table; the history of *why* lives in `EmailProviderEvent` and is not
     duplicated here.
 
-    Not scoped to a school, on purpose (QA-MAIL-011 spec, Global Constraints):
+    Not scoped to a school, on purpose (spec, Global Constraints):
     a dead mailbox is a property of the address and of the sender's own
     reputation, not of the school-student relationship, so the same address
     stays suppressed for every school that might otherwise send to it.

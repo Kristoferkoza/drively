@@ -14,8 +14,8 @@ class SchoolTrainingRegisterView(APIView):
 
     Kept by the school, not by an instructor: the register covers everyone the
     school trains, so it needs the capability to manage students rather than the
-    scoped view an instructor has over their own group (L26-KUR-01), and the
-    reach of the whole school rather than a branch (QA-29, see the gate).
+    scoped view an instructor has over their own group, and the
+    reach of the whole school rather than a branch (see the gate).
     """
 
     def get(self, request, school_uuid):

@@ -545,7 +545,7 @@ class EnrollmentDocumentationCompletenessSerializer(serializers.Serializer):
 class EnrollmentDocumentationCardResponseSerializer(serializers.Serializer):
     """Read model: the aggregated card for one CourseEnrollment.
 
-    DOC-002 slice 2/2: ``completeness`` is the authoritative export-readiness
+    ``completeness`` is the authoritative export-readiness
     result from ``evaluate_enrollment_documentation_completeness``, replacing
     the earlier naive ``isComplete``/``issues`` projection.
     """

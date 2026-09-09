@@ -466,12 +466,12 @@ def finance_csv_status_label(status_value):
 def build_school_finance_csv_response(membership, request):
     """Finance export, with the personal columns held to their own ceiling.
 
-    The endpoint is finance-gated, but the file it produces is not purely
-    financial: the first two columns are a student's name and e-mail. Someone
-    granted the books is not thereby granted the address book, so those columns
-    are redacted unless the subject could read personal data on screen
-    (ABAC-03). Redacted rather than dropped, a finance CSV with a shifting
-    column count would break every spreadsheet consuming it.
+        The endpoint is finance-gated, but the file it produces is not purely
+        financial: the first two columns are a student's name and e-mail. Someone
+        granted the books is not thereby granted the address book, so those columns
+        are redacted unless the subject could read personal data on screen.
+    Redacted rather than dropped, a finance CSV with a shifting
+        column count would break every spreadsheet consuming it.
     """
     can_export_personal = can_export_data(membership, DataSensitivity.PERSONAL, module="students")
     rows = build_school_finance_rows(membership, request)

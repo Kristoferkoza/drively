@@ -35,11 +35,11 @@ def get_user_display_name(user):
 def get_membership_display_name(membership):
     """The same name, reached through a membership rather than a user.
 
-    Lives next to the user version rather than in a serializer module
-    (L26-HYG-02): the presenter is the documented home for how a person is
-    named, and fifteen call sites reach for this one. Keeping it beside the
-    function it delegates to is what stops the two from drifting the way the
-    twenty copies of the user version once did.
+        Lives next to the user version rather than in a serializer module:
+    the presenter is the documented home for how a person is
+        named, and fifteen call sites reach for this one. Keeping it beside the
+        function it delegates to is what stops the two from drifting the way the
+        twenty copies of the user version once did.
     """
     if membership is None:
         return ""

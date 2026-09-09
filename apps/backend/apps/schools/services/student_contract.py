@@ -13,10 +13,10 @@ Two honesty rules the document keeps:
 * **It is generated, not signed.** There is no electronic signature here; the
   document leaves room for two handwritten ones, which is what schools do today.
 
-The financial terms come from the instalment schedule (L26-FIN-02) when one
+The financial terms come from the instalment schedule when one
 exists, so the contract and the panel cannot disagree about what was agreed.
 
-The document also carries the privacy notice (L26-LEX-01). The research behind
+The document also carries the privacy notice. The research behind
 that task overturned its original framing: a driving school does not process a
 student's data **on consent**. It processes it because the law obliges it to
 (art. 6 ust. 1 lit. c RODO, the training register, the reports to the starosta)

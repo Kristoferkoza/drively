@@ -1,7 +1,7 @@
 """How long the funnel log is kept.
 
 The table has no privacy clock to obey: `FunnelEvent` cannot name anybody, and
-that is a property of its schema rather than a promise (L26-FUNNEL-01). What it
+that is a property of its schema rather than a promise. What it
 does have is a growth problem - every search by every visitor writes rows, and
 nothing was ever deleting them.
 

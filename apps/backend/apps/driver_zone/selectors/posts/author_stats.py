@@ -10,7 +10,7 @@ from .querysets import published_driver_zone_posts
 
 def attach_author_published_materials_count(posts: Iterable[DriverZonePost]) -> None:
     """Fill `author_published_materials_count` on posts already fetched, in
-    at most two queries total instead of one per row (QA-PERF-002).
+    at most two queries total instead of one per row.
 
     An author is identified by `author_id` when the post has one, otherwise by
     the `(author_name, organization_name)` pair a guest contributor is

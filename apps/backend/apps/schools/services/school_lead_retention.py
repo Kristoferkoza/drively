@@ -1,6 +1,6 @@
 """How long a declined school's contact details survive.
 
-`decyzje-2026.md` already decided the window when SUPPLY-01 shipped; this
+`decyzje-2026.md` already decided the window; this
 closes the gap that decision left open: the command to actually run it.
 
 Only the two terminal-negative statuses age out. `NEW` through `COMMITTED`
@@ -8,8 +8,8 @@ are still an open conversation, and `ONBOARDED` became a real customer whose
 contact details belong to their own account now, not to this funnel row.
 
 Anonymised, not deleted, unlike a student's inquiry: the row's whole purpose
-is the funnel metrics in SUPPLY-01 §6 (the split of decline reasons is a live
-test of the commission decision in `PAY-01`), and deleting it would erase the
+is the funnel metrics (the split of decline reasons is a live
+test of the commission decision), and deleting it would erase the
 answer along with the contact.
 
 The clock runs from `status_changed_at`, stamped by `SchoolLeadAdmin.save_model`
@@ -41,7 +41,7 @@ def get_school_lead_retention_cutoff(now=None):
 def get_expired_school_leads(cutoff):
     """Declined/unresponsive leads whose status has not changed since ``cutoff``.
 
-    Declared global (SEC-07): a lead has no school of its own yet to scope by,
+    Declared global: a lead has no school of its own yet to scope by,
     and this sweep is meant to cross every one of them.
     """
     with global_scope():
@@ -56,7 +56,7 @@ def anonymize_expired_school_leads(*, now=None) -> int:
     """Strips contact details from expired leads. Returns how many were touched.
 
     City, instructor count, source and decline reason survive: those are the
-    fields SUPPLY-01 §6 measures, and anonymising is only about the contact
+    fields the funnel measures, and anonymising is only about the contact
     channel a declined school gave for a conversation that is now over.
     """
     cutoff = get_school_lead_retention_cutoff(now)

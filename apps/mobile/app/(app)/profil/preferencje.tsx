@@ -227,7 +227,7 @@ export default function PreferencesScreen() {
                                     </View>
 
                                     {/* Driven by the shared list, never by a
-                                        literal here: L26-KOM-04 is the decision
+                                        literal here: the channel list is the decision
                                         that mobile offers only the channel the
                                         backend drains, and
                                         notificationChannels.test.ts pins it. */}

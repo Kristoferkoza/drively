@@ -3,7 +3,7 @@
 Two security-critical invariants that no single write path can own.
 
 The first: a staff membership can only be scoped to branches of *its own*
-school. Branch scope sits strictly inside tenant scope (IDENT-02), so this must
+school. Branch scope sits strictly inside tenant scope, so this must
 hold no matter which write path (service, admin, future settings UI, seed)
 assigns the M2M, a ``m2m_changed`` receiver is the only place that catches
 every path, including the reverse relation.
@@ -14,7 +14,7 @@ cascade, a purged enrollment, a reset seed, a removed school, used to leave
 the student's scan (PKK, medical certificate, guardian consent) readable on
 disk with nothing in the database pointing at it. A ``post_delete`` receiver is
 again the only universal hook: it fires for cascades and querysets alike, which
-a service-level delete could never cover (SEC-02).
+a service-level delete could never cover.
 """
 
 from django.core.exceptions import ValidationError

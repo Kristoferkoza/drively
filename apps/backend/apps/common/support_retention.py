@@ -28,7 +28,7 @@ def get_support_report_retention_cutoff(now=None):
 def get_expired_support_reports(cutoff):
     """Reports older than ``cutoff``, regardless of tenant.
 
-    Declared global (SEC-07): a report is not school data, and scoping this
+    Declared global: a report is not school data, and scoping this
     query would quietly stop it from deleting anything.
     """
     with global_scope():

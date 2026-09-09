@@ -278,12 +278,12 @@ def create_demo_enrollments(
 def close_demo_enrollments(*, enrollments, now):
     """Close the two demo courses that should already be done.
 
-    Runs after `create_demo_instructor_assignments` (QA-WEB-077): a closed
+    Runs after `create_demo_instructor_assignments`: a closed
     course refuses a new assignment the same way the real product does, so
     the seed has to reach "assigned, then closed" in that order, the one a
     school actually goes through, rather than the other way round.
 
-    L26-KUR-03/DOC-08/LEX-04: a demo school with no closed course would show
+    A demo school with no closed course would show
     an empty training register and an empty pkt 4 report, the two documents
     that only exist once training ends. One recent closure lands inside the
     14-day reporting window, one old one only reaches the register.
@@ -306,7 +306,7 @@ def _close_enrollment(enrollment, *, reason, closed_at, note):
     """Close a demo enrollment the same way the panel does.
 
     Backdates `closed_at`, which `close_course_enrollment` never does, so this
-    duplicates the snapshot it takes rather than calling it (QA-WEB-077): the
+    duplicates the snapshot it takes rather than calling it: the
     ordinal, name, birth date and instructor all freeze here too, the same
     columns the register would otherwise keep reading live.
     """

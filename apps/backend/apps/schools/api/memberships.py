@@ -1,6 +1,6 @@
 """Membership lookup helpers used by school panel API views.
 
-Panel gates enforce capabilities (ABAC-01) rather than raw permission-key
+Panel gates enforce capabilities rather than raw permission-key
 groups. Each capability resolves to the same ``*_PERMISSION_KEYS`` group the
 panel used before, so this is exact parity, no gate widens or narrows.
 """
@@ -174,10 +174,10 @@ def get_school_wide_finance_membership(user, school_uuid):
 
     This closes one surface, not the class. The settlement summary and the
     analytics endpoints still read the whole school for any ``finances:view``
-    holder, which is QA-57 and QA-58 in the queue; the rule below is what the
+    holder, which the queue tracks separately; the rule below is what the
     product settles on, and those rows carry it to the rest.
 
-    Same shape as the training register's gate (QA-29): the reason is named
+    Same shape as the training register's gate: the reason is named
     rather than the document quietly reduced. The rule is in
     ``docs/features/finances.md``.
     """
@@ -237,7 +237,7 @@ def get_school_wide_student_management_membership(user, school_uuid):
 
     ``students:manage`` plus the reach of the whole school: those documents are
     one per centre by law, so a member scoped narrower is refused with the
-    reason named rather than handed a narrowed document (QA-29; the ruling and
+    reason named rather than handed a narrowed document (the ruling and
     its reason are in ``docs/features/school-students.md``).
     """
     membership = get_school_student_management_membership(user, school_uuid)

@@ -13,7 +13,7 @@ not exist, and a generated document a human files is worth more than an
 integration nobody can use yet.
 
 Pkt 3 and pkt 4 used to live here too, reporting internal exam dates and
-completed participants' data. QA-PRAWO-001 found both provisions repealed
+completed participants' data. Both provisions were repealed
 (uchylony) in the current consolidated text, and pkt 4 additionally disclosed
 a graduate's PESEL, date and place of birth and address to the starosta
 without a valid legal basis once the repeal took effect. The owner decided to

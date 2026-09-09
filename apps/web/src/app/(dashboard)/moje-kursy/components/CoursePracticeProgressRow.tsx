@@ -91,8 +91,8 @@ export const CoursePracticeProgressRow = ({
             {/* Always on screen, not just in the hover-only tooltip above, so
                 a duplicate first two numbers (nothing reserved yet) cannot be
                 misread as "done equals required" and touch users - who never
-                trigger the tooltip - still learn what each number means
-                (QA-WEB-021). */}
+                trigger the tooltip - still learn what each number means.
+*/}
             <p className="text-muted-foreground text-[11px] leading-tight">
                 wykorzystane / wykorzystane+zarezerwowane / limit
             </p>

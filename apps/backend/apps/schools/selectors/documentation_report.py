@@ -1,12 +1,12 @@
 """What paperwork is missing, and whose.
 
-Slice 8/8 of `L26-AN-10`, and the last of the eight report families the row
+The last of the eight report families the analytics row
 named. § 18 of Dz.U. 2018 poz. 1885 makes the lesson card a legal record, so
 "which lessons were driven and never written down" is not a tidiness question:
 it is the difference between a training register that can be filed and one that
 cannot.
 
-| AN-015 asks for | Here |
+| The spec asks for | Here |
 |---|---|
 | **zakonczone jazdy bez wpisu** | yes |
 | **wpisy bez podpisow** | yes, split by whose signature is missing |
@@ -17,7 +17,7 @@ cannot.
 | eksporty finalne i uniewaznione | **half**: issued and refused are recorded, revocation is not |
 
 **"Bez publicznego rankingu" is a constraint this module has to keep, not just
-quote.** AN-015 asks for the per-instructor breakdown and forbids publishing it
+quote.** The spec asks for the per-instructor breakdown and forbids publishing it
 in the same sentence, and the reason is sound: a documentation gap is often the
 office's backlog rather than the instructor's carelessness. The list is
 therefore returned only through the school-scoped panel endpoint, is not sorted

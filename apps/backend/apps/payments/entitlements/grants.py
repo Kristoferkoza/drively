@@ -67,7 +67,7 @@ def get_extended_expiry(*, user, code: str, now, duration_days):
 
 def get_extended_subscription_period_end(*, user, product, now, duration_days):
     """The same overlap-preserving rule as ``get_extended_expiry``, for the
-    subscription row itself (QA-CODE-001).
+    subscription row itself.
 
     Each renewal creates its own ``PaymentSubscription`` row (one per checkout
     session), so a row that always started its period at "now" ended before

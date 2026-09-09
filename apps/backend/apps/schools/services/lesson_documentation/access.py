@@ -6,7 +6,7 @@ object-scope, a teaching member reaches only their own lessons
 office key for the remaining office path. The manage/teach branches are peeled
 first, so a trailing action capability (a group that folds in ``canManageLessons``
 / ``canTeachLessons``) reduces to exactly the office key it replaces.
-``_is_own_lesson`` is the reference object-scope primitive that ABAC-02
+``_is_own_lesson`` is the reference object-scope primitive the engine
 generalizes across modules.
 
 The manage and office branches carry the stored reach as well
@@ -16,7 +16,7 @@ the lists narrowed by branch while these gates answered by school, so a branch
 office could open any lesson's documentation, with the learner's name on it, by
 uuid. ``OWN`` is not narrowed here on purpose: a member scoped to their own rows
 who holds a whole-school key is a contradictory configuration, refused where the
-membership is written rather than quietly emptied here (QA-26).
+membership is written rather than quietly emptied here.
 """
 
 from ...capabilities import has_capability
@@ -60,14 +60,14 @@ def can_view_lesson_documentation(membership, lesson) -> bool:
 
 def apply_outstanding_documentation_scope(queryset, membership):
     """Scope an outstanding-documentation queryset the same way
-    ``can_view_lesson_documentation`` scopes a single lesson (SEC-08).
+    ``can_view_lesson_documentation`` scopes a single lesson.
 
     A teaching member (``canTeachLessons`` without ``canManageLessons``) sees
     only entries of their own lessons, not the whole school's students' PII;
     ``canManageLessons`` and office documentation-view roles see everything. The
     queryset must expose a ``lesson`` relation to a ``DrivingLesson``.
 
-    Scoped by the shared ABAC-02 engine, which moves this gate deliberately
+    Scoped by the shared object-scope engine, which moves this gate deliberately
     (owner decision, 2026-07-21: roles, not individual keys). Two shifts, both
     accepted rather than accidental:
 
@@ -101,7 +101,7 @@ def can_view_enrollment_documentation(membership, enrollment) -> bool:
     ``canManageLessons`` and office ``canViewLessonDocumentation`` roles read every
     card inside their reach; a teaching member (``canTeachLessons`` without
     ``canManageLessons``) reaches it only for an enrollment they actually teach,
-    else 403 (SEC-04).
+    else 403.
 
     This is deliberately a whole-card access gate, not per-lesson content scoping
     (owner decision 2026-07-20): teaching at least one of the enrollment's lessons

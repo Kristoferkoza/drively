@@ -17,7 +17,7 @@ class SchoolStudentTheoryScheduleView(APIView):
     Art. 27 ust. 1 pkt 2a of the driver licensing act has the school manager
     keep, for every course, a schedule of the theory classes with their dates,
     the place they are held and the start and end hours. The classes and the
-    attendance behind this already exist (L26-TEO-01); this is the document
+    attendance behind this already exist; this is the document
     view over them, per course.
     """
 

@@ -46,7 +46,7 @@ def get_attachment_retention_cutoff(now):
 def get_expired_attachments(cutoff):
     """Return attachments past `cutoff` whose course is no longer running.
 
-    Every school at once, declared rather than assumed (SEC-07): retention is
+    Every school at once, declared rather than assumed: retention is
     one of the few things that is *supposed* to sweep the whole database, and
     scoping it to a tenant would quietly stop it deleting anything.
     """

@@ -46,7 +46,7 @@ class EmailSuppressionAdmin(admin.ModelAdmin):
 
     `released_at` is editable here on purpose: besides Resend's own
     `suppression.removed` webhook, this is the only way to lift a suppression
-    in this MVP (no self-service unblock, see the QA-MAIL-011 spec).
+    in this MVP: there is no self-service unblock.
     """
 
     list_display = ("email", "reason", "source", "suppressed_at", "released_at")

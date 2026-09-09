@@ -24,8 +24,8 @@ interface SchoolSwitcherProps {
 
 // someone who works at two schools should not have to walk back out of
 // the panel to reach the other one. Which school a page shows is still decided
-// by the slug in its URL and re-checked against the membership on every request
-//, this only saves the walk, it does not carry any authority of its own.
+// by the slug in its URL and re-checked against the membership on every request,
+//this only saves the walk, it does not carry any authority of its own.
 //
 // One membership means nothing to switch between, so the control stays out of
 // the way entirely rather than rendering a menu with a single entry.

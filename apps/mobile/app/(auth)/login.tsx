@@ -146,7 +146,7 @@ export default function LoginScreen() {
                             the first is why anybody opened this screen.
                             Registration still has to be here at all: without it
                             the app from the store is a dead end for anybody who
-                            does not already have an account (L26-MOB-A01). */}
+                            does not already have an account. */}
                         <View className="flex-row justify-center gap-2">
                             <Link href="/rejestracja" asChild>
                                 <Button variant="ghost" size="sm">

@@ -42,7 +42,7 @@ def _synthetic_school_counts(scenario_key: str) -> list[tuple[str, int]]:
     staffs the school, then what happens to them. All counts are *live* (they
     exclude orphaned registry rows, so a repeated seed run does not double
     them). CourseDocument and CourseExam are not registry-tracked themselves -
-    they cascade from the registered enrollments (SEED-002) - so they are
+    they cascade from the registered enrollments - so they are
     counted through this scenario's synthetic enrollments, which keeps real
     user records on the real demo school out of the count.
     """

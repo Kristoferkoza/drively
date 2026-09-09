@@ -48,7 +48,7 @@ class SchoolStaffJoinRequestListCreateView(APIView):
 
     Before this, ``join-requests/`` only accepted a ``POST``: the screen that
     submits a code has no way to learn its own request is still pending, so it
-    resets to the empty form as if nothing had happened (QA-WEB-042). ``GET``
+    resets to the empty form as if nothing had happened. ``GET``
     answers that with the caller's own pending requests, scoped by ``user``
     alone - ``SchoolStaffJoinRequest`` carries no row level security policy
     (unlike ``SchoolStaffMembership``), so no scope bootstrap is needed here.

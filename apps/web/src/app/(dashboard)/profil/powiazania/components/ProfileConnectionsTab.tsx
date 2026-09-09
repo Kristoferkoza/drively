@@ -34,7 +34,7 @@ export const ProfileConnectionsTab = ({
             </TabsList>
 
             {/* The tab list is not a heading and the cards below are h3s,
-                so each panel names its level in the outline (QA-09). */}
+                so each panel names its level in the outline. */}
             <TabsContent value="student">
                 <h2 className="sr-only">Twoje kursy</h2>
                 <StudentCoursesSection courses={connections.studentCourses} />

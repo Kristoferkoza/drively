@@ -15,7 +15,7 @@ Deleted, not anonymised: an inquiry stripped of its contact channel is a row
 that cannot be answered and cannot be counted as a person either - it would only
 be litter that looks like data.
 
-The count of inquiries in the operational funnel (L26-AN-07) is read live from
+The count of inquiries in the operational funnel is read live from
 these rows, so a purged month stops being counted. That is the honest
 consequence of a retention rule and not a bug: we cannot both delete the data
 and report on it.
@@ -38,7 +38,7 @@ def get_student_lead_retention_cutoff(now=None):
 def get_expired_student_leads(cutoff):
     """Inquiries older than ``cutoff``, across every school.
 
-    Declared global (SEC-07): retention is one of the few things that is meant
+    Declared global: retention is one of the few things that is meant
     to sweep the whole database, and scoping it to a tenant would quietly stop
     it deleting anything.
     """

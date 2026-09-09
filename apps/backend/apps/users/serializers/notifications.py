@@ -31,7 +31,7 @@ class NotificationPreferencesSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         """Stamp when marketing consent changed, not only that it did.
 
-        A boolean flip does not demonstrate consent (QA-MAIL-004, art.
+        A boolean flip does not demonstrate consent (art.
         7(1)/7(3) GDPR): the moment and the checkbox text have to survive it
         too, on both directions, or an audit finds only the current state.
         """

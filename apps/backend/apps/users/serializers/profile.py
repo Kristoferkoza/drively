@@ -78,7 +78,7 @@ class UserSerializer(serializers.ModelSerializer):
 
         A client that does not render the documents itself cannot otherwise know
         what to send when accepting, and hardcoding the number is the mistake
-        the acceptance check exists to catch (L26-MOB-A04).
+        the acceptance check exists to catch.
         """
         return dict(CURRENT_VERSIONS)
 

@@ -54,7 +54,7 @@ class SchoolAnalyticsView(APIView):
     """A dozen numbers the owner actually asks about.
 
     Money appears only for finance roles. Gated on `finances:view` or
-    `reviews:view` (QA-DESIGN-031), not on `students:view`: for an
+    `reviews:view`, not on `students:view`: for an
     instructor that capability means "only my students", so it cannot open
     an aggregate over the whole school's roster.
     """
@@ -118,7 +118,7 @@ class SchoolStudentPipelineView(APIView):
 class SchoolServiceSlaView(APIView):
     """How long the school makes people wait, and how often it is too long.
 
-    L26-AN-10 slice 2/8. Six of the seven waits AN-006 names are measurable from
+    Six of the seven waits the spec names are measurable from
     timestamps the product already writes; the seventh is reported as
     unmeasurable with its reason rather than dropped. Same school-scoped gate as
     the rest of the analytics module.
@@ -169,7 +169,7 @@ class SchoolReviewQualityView(APIView):
 
     Slice 6/8. The rating distribution and the pending/hidden counts stay on
     the reviews page, where they already are; this adds the trend, the comment
-    share and the per-category comparison, and names the two things AN-012 asks
+    share and the per-category comparison, and names the two things the spec asks
     for that the product does not record.
 
     Gated on `reviews:view` alone, narrower than the rest of this module's
@@ -207,8 +207,8 @@ class SchoolDocumentationReportView(APIView):
     a driven lesson nobody wrote down is the difference between a training
     register that can be filed and one that cannot.
 
-    The per-instructor breakdown AN-015 asks for travels only through this
-    school-scoped endpoint. AN-015 forbids a public ranking in the same
+    The per-instructor breakdown the spec asks for travels only through this
+    school-scoped endpoint. The spec forbids a public ranking in the same
     sentence that asks for the breakdown, and keeping it here is how that holds.
     """
 

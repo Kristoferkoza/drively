@@ -1,6 +1,6 @@
 """What the school is owed, and for how long it has been owed it.
 
-Slice 3/8 of `L26-AN-10`. Five buckets, an amount and a number of students in
+Five buckets, an amount and a number of students in
 each, and a link to exactly those students.
 
 **The spec's precondition is already met.** It is marked "wymaga modelu
@@ -8,7 +8,7 @@ naleznosci i rat" because it was written before one existed; `CourseInstallment`
 now carries `due_on`, so this needs no migration and no invented due date.
 
 **A failed payment is not a debt, and this report cannot confuse the two**,
-which is the warning AN-011 spends its last sentence on. The numbers here come
+which is the warning the spec spends its last sentence on. The numbers here come
 only from the agreed instalment schedule and its `paid_at`: a card that was
 declined at the gateway never appears, because a declined attempt does not change
 what was agreed or what has been settled. The two live in different models and

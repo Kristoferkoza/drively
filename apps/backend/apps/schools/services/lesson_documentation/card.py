@@ -1,6 +1,6 @@
 """Read model for the aggregated per-enrollment lesson documentation card.
 
-SCH-DOC-001 slice 1/3 built the aggregation. DOC-002 slice 2/2 replaces the
+The aggregation came first; this replaces the
 former naive, obvious-gaps-only ``isComplete``/``issues`` projection with the
 authoritative ``evaluate_enrollment_documentation_completeness`` validator, so
 ``completeness`` below is the same domain rule enforced elsewhere for export

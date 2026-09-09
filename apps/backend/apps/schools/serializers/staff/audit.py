@@ -9,7 +9,7 @@ _MEMBERSHIP_STATUS_LABELS = dict(SchoolStaffMembershipStatus.choices)
 def _membership_status_label(value: str) -> str:
     """A status value's Polish label, or the raw value for one the enum no
     longer carries. A trail written under a status the product has since
-    renamed or dropped must keep reading (QA-WEB-043) rather than 500 on
+    renamed or dropped must keep reading rather than 500 on
     ``SchoolStaffMembershipStatus(value)`` raising ``ValueError`` - the same
     "outlives the live vocabulary" fallback the web side applies to permission
     keys in ``lib/membershipHistory.ts``.

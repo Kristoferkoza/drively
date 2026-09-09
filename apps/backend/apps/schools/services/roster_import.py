@@ -16,7 +16,7 @@ row, and only then applied inside one transaction.
 
 **Accounts are created without consents on purpose** (owner's ruling of
 2026-08-18). An imported learner has agreed to nothing, so the account holds no
-acceptance and the gate from ``L26-OPER-08`` refuses it every byte of data until
+acceptance and the gate refuses it every byte of data until
 it does. They cannot sign in at all before that: the account has no usable
 password and no verified address. What the school gets on day one is its own
 panel, the roster and the hours and the schedule. What the learner gets is an
@@ -251,7 +251,7 @@ def _user_for(entry):
     """The account behind an imported row, reused when it already exists.
 
     The rule about consent lives in `ensure_learner_account`, shared with the
-    panel's own enrolment path (PANEL-01), because both create a learner nobody
+    panel's own enrolment path, because both create a learner nobody
     asked to be created and both must record no acceptance at all.
     """
     return ensure_learner_account(

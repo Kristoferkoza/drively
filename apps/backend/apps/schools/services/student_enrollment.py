@@ -1,6 +1,6 @@
 """Enrolling a learner from the school panel, without a checkout.
 
-PANEL-01. Until now a ``CourseEnrollment`` could only be born two ways: a paid
+A ``CourseEnrollment`` used to be born only two ways: a paid
 Drively checkout, or the roster import command. With payments switched off for
 the pilot, that left a school with no way at all to put a learner on a course,
 which is the gap this module closes.
@@ -74,7 +74,7 @@ def ensure_learner_account(*, email, first_name="", last_name="", phone=""):
 
     Created without a usable password and without any consent: the person has
     agreed to nothing, and recording an acceptance nobody gave is the one thing
-    a staff-entered account must never do. Giving them a way in is PANEL-03.
+    a staff-entered account must never do. The invitation gives them a way in.
 
     Shared with the roster import, which is the other path that creates a
     learner nobody asked to be created. One rule about consent, in one place.

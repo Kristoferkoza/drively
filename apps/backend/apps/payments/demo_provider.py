@@ -56,7 +56,7 @@ def verify_demo_webhook_signature(header: str, body: bytes) -> bool:
 
     The header used to be the secret itself, which is a bearer token wearing the
     word "signature": it says nothing about the body, so anyone who ever saw one
-    request could resend any amount they liked with the same header (L26-SEC-11).
+    request could resend any amount they liked with the same header.
 
     Three things have to hold, and failing any of them looks identical from the
     outside on purpose:

@@ -251,7 +251,7 @@ def build_resolved_availability_segments(slots, date_from, date_to):
 
     Used to render the calendar as one already-decided state per (owner, day,
     hour) instead of drawing the weekly schedule and a date exception as two
-    competing peers (QA-001). A day with no raw record at all - or the part of
+    competing peers. A day with no raw record at all - or the part of
     a day no raw record touches - stays unrendered rather than defaulting to
     "unavailable": the calendar shows what somebody actually declared, not the
     precedence rule's fallback for an unmatched lesson booking.

@@ -12,8 +12,8 @@ Layers (no import cycles):
 - audit       - writing and reading the audit trail
 - completion  - creating the documentation once a lesson is completed
 - payload     - building the view and export payload
-- card        - aggregate card of the lessons conducted for a student (SCH-DOC-001)
-- completeness - course documentation export readiness validator (DOC-002, wired into card.py)
+- card        - aggregate card of the lessons conducted for a student
+- completeness - course documentation export readiness validator (wired into card.py)
 - amendments  - amendments (request/approval/rejection, hash of the old value)
 - mutations   - editing, instructor/student signatures, entry locking
 - purge       - deliberate destruction of documentation (PROTECT-guarded)

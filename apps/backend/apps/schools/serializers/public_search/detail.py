@@ -27,7 +27,7 @@ class PublicDrivingSchoolDetailSerializer(serializers.ModelSerializer):
     """The school as a visitor sees it, with no way off the platform.
 
     No phone, no e-mail (decision D3 of 2026-08-01) and no website
-    (`L26-MKT-07`, owner's decision of 2026-08-06). The address was the last
+    (owner's decision). The address was the last
     one left, and it was the weakest of the three: a school's own page usually
     carries the same number, so hiding the number and linking to the page that
     prints it hid nothing. Contact runs through the inquiry form, which is what

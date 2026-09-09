@@ -42,7 +42,7 @@ export const PaymentComplaintRefundToggle = ({
             }}
         />
         {/* One label for the title and the amount below it, for the same
-            reason as PreferenceSwitchRow (QA-19): the 44 px floor then rests
+            reason as PreferenceSwitchRow: the 44 px floor then rests
             on two lines of text instead of pushing the amount away from the
             title on a phone. */}
         <Label

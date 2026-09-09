@@ -265,7 +265,7 @@ class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
 
 class SchoolStaffCertificatesUpdateSerializer(serializers.Serializer):
     """The three teaching-eligibility deadlines an admin records for an
-    instructor (L26-KAD-01, QA-WEB-044).
+    instructor.
 
     The whole set is replaced, not merged, the same rule
     ``SchoolStaffPermissionsUpdateSerializer`` uses for its map. All three keys

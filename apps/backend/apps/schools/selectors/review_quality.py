@@ -1,12 +1,12 @@
 """How the school's reviews are moving, not just how they stand.
 
-Slice 6/8 of `L26-AN-10`. Same discipline as slice 4: half of AN-012 is already
+Same discipline as the finance report: half of what the spec asks is already
 delivered, and delivering it twice would give a school two places that answer one
 question. The reviews page summary (`api/reviews.py:build_review_summary`)
 already carries the rating distribution, the pending and hidden counts, and the
 review count per licence category.
 
-| AN-012 asks for | Where it lives |
+| The spec asks for | Where it lives |
 |---|---|
 | rozklad ocen | already: `build_review_summary` |
 | opinie oczekujace i ukryte | already: `build_review_summary` |
@@ -33,7 +33,7 @@ wrong.
 **Sample size travels with every average.** A month with two reviews and a month
 with sixty produce the same kind of number and deserve very different trust, so
 `reviewCount` sits next to every `averageRating` rather than being available
-somewhere else. AN-012 does not ask for a confidence interval and this does not
+somewhere else. The spec does not ask for a confidence interval and this does not
 invent one; it just refuses to show an average with the sample hidden.
 
 **No sentiment analysis**, which the spec rules out explicitly until there is real

@@ -14,7 +14,7 @@ route moves, both sides change, and ``tests/common/test_panel_urls.py`` is what
 makes the mirror visible rather than silently stale.
 
 **Schools are addressed by slug, never by uuid.** The API accepts both on purpose
-(``build_school_lookup``, L26-STD-03: mobile sends the uuid it stores), but the
+(``build_school_lookup``: mobile sends the uuid it stores), but the
 web panel answers to the slug alone, so a link built from a uuid is a dead link.
 """
 

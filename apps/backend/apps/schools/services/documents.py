@@ -25,12 +25,12 @@ def ensure_school_course_documents(school):
 
     Two reads (three when a course carries no offer), at most two writes
     whatever the size of the school, and no write at all when nothing is
-    missing (QA-35). The per-enrollment shape, a `get_or_create` per required
+    missing. The per-enrollment shape, a `get_or_create` per required
     type, is `sync_required_course_documents`; use that when one course was
     created and this when many were.
 
     Called by the two paths that create courses in bulk: the roster import and
-    the demo seed. Until QA-49 the documents list called it instead, on every
+    the demo seed. The documents list used to call it instead, on every
     request, which is how a read came to write and to walk a whole school to do
     it. There is no backfill command beside those callers, because there is no
     data predating them: the pilot has not launched, and the demo database is

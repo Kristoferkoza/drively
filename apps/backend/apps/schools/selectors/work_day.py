@@ -28,7 +28,7 @@ def work_day_for(user, *, now):
     counted over enrolments, a table that does have a policy on it.
 
     The scope is then set per school, from the membership that was just proved
-    rather than from anything a caller supplied (L26-SEC-07). Be precise about
+    rather than from anything a caller supplied. Be precise about
     what that buys today: neither ``schools_drivinglesson`` nor the official
     entry table is among the twelve tables carrying policies, so removing the
     call leaves this suite green, and that was checked rather than assumed. It

@@ -28,7 +28,7 @@ def get_school_vehicle_queryset(school):
 def exclude_vehicles_with_expired_documents(queryset):
     """Drop a vehicle whose mandatory inspection or OC insurance has lapsed.
 
-    QA-WEB-070: the two callers of this helper (the student's own booking and
+    The two callers of this helper (the student's own booking and
     the available-slots preview behind it) never show the person a vehicle
     picker, so there is nowhere to put a warning, silently handing out a
     vehicle nobody may legally drive is simply not an option there. A null

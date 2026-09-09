@@ -9,7 +9,7 @@ from apps.schools.services.membership import scope_contradictions
 class Command(BaseCommand):
     """List memberships whose reach says "own rows" while a key reaches the school.
 
-    QA-26 refuses that pair on every write, and this is the other half of the
+    The write path refuses that pair, and this is the other half of the
     decision: whatever was written before the rule is found and named, never
     silently rewritten. Widening a person's reach or taking a key away is a
     decision the school makes on the access card, one membership at a time.

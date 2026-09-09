@@ -45,7 +45,7 @@ def _provider_order_id(session: PaymentCheckoutSession) -> int | None:
 
     The webhook stores it in the event payload; a refund needs it because the
     operator refunds against its own order id, not our reference. A manual
-    resolution (QA-OPS-004) also records a CHECKOUT_SUCCEEDED event, but it
+    resolution also records a CHECKOUT_SUCCEEDED event, but it
     never carries an orderId, so the newest event that actually has one wins
     over the newest event of the right type: otherwise a late-confirmed,
     genuinely paid session would lose the id it needs for its own refund.
@@ -99,7 +99,7 @@ def get_refunded_amount_for_session(session: PaymentCheckoutSession) -> int:
 def get_committed_refund_amount_for_session(session: PaymentCheckoutSession) -> int:
     """Money already back with the payer, plus money already asked for.
 
-    QA-OPS-005: a refund now spends time PENDING before it is SUCCEEDED, so a
+    A refund spends time PENDING before it is SUCCEEDED, so a
     second refund request must not be allowed to ask for more than is left
     once the first one settles. Counting only SUCCEEDED here would let two
     requests each pass the availability check while the first is still
@@ -305,13 +305,13 @@ def apply_refund_verdict(
 ) -> PaymentRefund:
     """The one place that ever writes SUCCEEDED or FAILED onto a refund.
 
-    Called only from the reconciliation poll and from manual admin resolution
-    (QA-OPS-005), never from refund creation. Mirrors settle_checkout_event's
-    terminal-status guard (checkout_lifecycle/settlement.py): a refund already
-    at a terminal status is not moved again by a same verdict (idempotent
-    replay, e.g. two overlapping poll ticks) and never overwritten by a
-    conflicting one (money already moved must not flip to FAILED after
-    SUCCEEDED, or the reverse).
+        Called only from the reconciliation poll and from manual admin resolution,
+    never from refund creation. Mirrors settle_checkout_event's
+        terminal-status guard (checkout_lifecycle/settlement.py): a refund already
+        at a terminal status is not moved again by a same verdict (idempotent
+        replay, e.g. two overlapping poll ticks) and never overwritten by a
+        conflicting one (money already moved must not flip to FAILED after
+        SUCCEEDED, or the reverse).
     """
 
     refund = PaymentRefund.objects.select_for_update(of=("self",)).get(pk=refund.pk)
@@ -382,7 +382,7 @@ def manually_resolve_refund(
     """The refund-side twin of manually_resolve_checkout_session.
 
     A refund that never gets a webhook (no sandbox account today, see D2 of the
-    QA-OPS-005 spec) still needs a way out of PENDING, so this is a permanent
+    refund design) still needs a way out of PENDING, so this is a permanent
     operational door, not a stopgap for the missing Przelewy24 integration.
     """
 

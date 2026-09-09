@@ -331,7 +331,7 @@ def _describe_conflict_vehicle(vehicle):
 def _conflict_details_visible(lesson, viewer_membership):
     """Whether naming `lesson`'s own counterpart to `viewer_membership` is safe.
 
-    QA-SEC-002 (found in security review of QA-WEB-074): the office scope is
+    Found in a security review: the office scope is
     per-branch, not just per-school, so a branch-scoped member could otherwise
     force a conflict against another branch's vehicle or instructor and read
     that branch's student/instructor name out of the resulting error, a
@@ -365,7 +365,7 @@ def get_lesson_conflict_errors(
     """Find the lesson(s) the requested slot collides with.
 
     `include_conflict_details` names the blocking lesson's own time and
-    counterpart in the message (QA-WEB-074: the office otherwise gets a bare
+    counterpart in the message (the office otherwise gets a bare
     "already taken" with nothing to act on). It defaults to off because this
     function also runs for a student's own self-service booking and reschedule
     (`student_lesson_booking.py`, `student_lesson_changes.py`): naming another

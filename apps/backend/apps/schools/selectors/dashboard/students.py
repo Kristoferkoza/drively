@@ -12,10 +12,10 @@ from ..students import apply_student_scope, get_school_waiting_instructor_enroll
 def get_school_dashboard_students(membership):
     """The tile's numbers, narrowed the same way the module it links to is.
 
-    QA-DESIGN-027: this used to count every active enrollment in the school
+    This used to count every active enrollment in the school
     regardless of who was asking, so an instructor's own tile named 91
     students and the roster one click away named 3. ``apply_student_scope``
-    is the one ladder every reader of this list already climbs (KUR-01); an
+    is the one ladder every reader of this list already climbs; an
     owner or manager keeps the school-wide count, an instructor gets their
     own, and the two screens finally agree.
     """

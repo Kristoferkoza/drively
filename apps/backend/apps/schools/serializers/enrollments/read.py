@@ -183,7 +183,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     def get_installments(self, enrollment):
         """What the school agreed with this learner, and what it has recorded.
 
-        PANEL-02. ``payment`` above is a Drively checkout transaction, so it is
+        ``payment`` above is a Drively checkout transaction, so it is
         null for everybody the school entered itself, which is everybody during
         the pilot. Money that arrives in cash or by transfer is recorded by the
         office as an instalment, and until now the learner could not see any of

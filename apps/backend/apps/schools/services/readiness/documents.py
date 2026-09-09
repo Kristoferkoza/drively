@@ -104,7 +104,7 @@ def sync_documents_after_birth_date_change(user):
     course is routinely created before the answer exists, and the answer
     arrives later, when the learner fills in their own profile.
 
-    Until QA-49 the documents list papered over this by backfilling on every
+    The documents list used to paper over this by backfilling on every
     read. It no longer writes, so the write that changes the answer is what
     creates the row. Active courses only: a finished course collects nothing
     more, and a document nobody will ever hand in is noise on the list.

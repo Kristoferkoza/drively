@@ -101,8 +101,8 @@ export const staffWorkloadSchema = z.object({
 
 // A permission map as it was actually recorded on an audit entry, not the live
 // permission shape (`workPermissionsSchema`): the trail must keep reading a row
-// written under a permission key the product has since renamed or dropped
-//, so it is a plain string-keyed record rather than the strict,
+// written under a permission key the product has since renamed or dropped,
+//so it is a plain string-keyed record rather than the strict,
 // exhaustive object the live editor sends and expects back.
 const staffMembershipAuditPermissionsSchema = z
     .record(z.string(), z.boolean())

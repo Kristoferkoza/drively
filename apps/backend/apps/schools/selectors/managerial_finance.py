@@ -1,12 +1,12 @@
 """The managerial half of the finances page.
 
-Slice 4/8 of `L26-AN-10`. AN-010 says "rozszerzyc obecne finanse o", and that
+The spec says "rozszerzyc obecne finanse o", and that
 word matters: half of its list is already on the page and already in the data
 dictionary. Re-delivering those numbers here would give the school two places
 that answer the same question and eventually disagree. So this module adds only
 what was missing.
 
-| AN-010 asks for | Where it lives |
+| The spec asks for | Where it lives |
 |---|---|
 | przychod brutto i netto | already: `build_finance_summary` |
 | kwota oplacona i nalezna | already: `build_finance_summary` |
@@ -38,7 +38,7 @@ away.
 
 **Extra-lesson revenue is only the driving-hours service.** `SchoolServiceOrder`
 covers medical exams, materials and car rental too. Summing all of them under
-"jazdy dodatkowe" would answer a different question than the one AN-010 asks, so
+"jazdy dodatkowe" would answer a different question than the spec asks, so
 the other service types are reported separately rather than folded in.
 """
 

@@ -21,7 +21,7 @@ OUTSTANDING_STATUSES = (
 
 def outstanding_official_entries(*, now=None):
     """Entries still needing work: signed and drafted, never a lesson that
-    was corrected away from completed (QA-WEB-019).
+    was corrected away from completed.
 
     Before lesson status amendments existed, every entry's lesson was
     COMPLETED by construction: only `ensure_lesson_completion_documentation`
@@ -68,7 +68,7 @@ def enrollment_official_entries(*, enrollment):
 def enrollment_lessons_missing_official_entry(*, enrollment):
     """Completed lessons of one enrollment that have no ``LessonOfficialEntry`` yet.
 
-    DOC-002: the completeness validator treats these as a blocking gap.
+    The completeness validator treats these as a blocking gap.
 
     A lesson whose card was destroyed under the retention rules is not such a
     gap. Its entry is missing lawfully and cannot be recreated, so counting it

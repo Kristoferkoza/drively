@@ -59,7 +59,7 @@ class SchoolStudentInstallmentsView(APIView):
     (``services/lesson_options.py``) exposes each student's *overdue amount*
     alone, not the schedule this view returns, to anyone who can schedule a
     lesson (``lessons:manage``) rather than to whoever can manage the student.
-    That is not a copy of this gate, it is the L26-FIN-02 rule doing what it
+    That is not a copy of this gate, it is the instalment rule doing what it
     says on its own: an overdue instalment warns whoever schedules a lesson,
     and that audience is not always this view's audience.
     """
@@ -139,7 +139,7 @@ class SchoolStudentInstallmentDetailView(APIView):
 class SchoolStudentInstallmentPaymentView(APIView):
     """Record, or undo recording, that an agreed instalment was paid.
 
-    L26-FIN-02 added ``post``; QA-WEB-025 adds ``delete`` so the office can
+    The instalment plan gained ``post`` first and ``delete`` after, so the office can
     take back a payment marked by mistake, the only way back the card offered
     used to be the database.
     """

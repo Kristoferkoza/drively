@@ -3,7 +3,7 @@
 The adapters in ``email_delivery`` move a subject and a body; the senders in
 ``apps.users.emails`` decide when an account mail goes out. This module is the
 part both need and neither may import from the other: the brand line, the two
-body builders (text and HTML) and the notification composition (QA-10). It
+body builders (text and HTML) and the notification composition. It
 imports settings and nothing from the transport, so the queue drain can call
 ``build_notification_email`` at module level without a cycle.
 """

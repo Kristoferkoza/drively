@@ -7,11 +7,11 @@ server-set ``CourseEnrollment.source`` (slice 1) into the three leakage signals
 that are computable on today's schema.
 
 Two more metrics from the spec, lead-to-direct and contact-without-checkout,
-wait on ``L26-MKT-01`` and ``L26-FUNNEL-01`` and are reported here as waiting,
+wait on the inquiry and funnel sources and are reported here as waiting,
 not faked into a false total.
 
 Only REAL data is counted: anything registered as synthetic in ``DemoSeedRecord``
-(the DATA-01 provenance mechanism) is excluded, so seed rows never pollute a
+(the provenance mechanism) is excluded, so seed rows never pollute a
 leakage figure. On a pre-launch, all-seed database the report is legitimately
 near-empty, that is the honest state, not a bug.
 """
@@ -295,10 +295,10 @@ WAITING_METRICS = [
 def build_leakage_report(reference_date):
     """Assemble the internal leakage report for a given reference date.
 
-    Wrapped in ``operator_scope`` as a whole rather than per query: every part
-    of it is a platform-wide aggregate, and a tenant floor here would not
-    protect a school from anything, it would report zero leakage everywhere
-    (L26-SEC-09). Authorization is the view's ``IsAdminUser``, unchanged.
+        Wrapped in ``operator_scope`` as a whole rather than per query: every part
+        of it is a platform-wide aggregate, and a tenant floor here would not
+        protect a school from anything, it would report zero leakage everywhere.
+    Authorization is the view's ``IsAdminUser``, unchanged.
     """
     with operator_scope():
         synthetic_ids = _synthetic_enrollment_ids()

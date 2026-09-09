@@ -168,9 +168,9 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
 class SchoolStudentDocumentationCardView(APIView):
     """Read-only aggregated lesson documentation card for one enrollment.
 
-    SCH-DOC-001 built aggregation and sums. DOC-002 slice 2/2 wires in the
+    The card built aggregation and sums first; this wires in the
     authoritative export-readiness validator as ``completeness``. No print
-    view yet (DOC-003).
+    view yet.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):

@@ -55,8 +55,8 @@ export default function SchoolWorkSectionPlaceholder() {
     // the bar at all, so the start tab is the honest destination. `dismissTo`
     // pops back to the tab entry already sitting under this screen, where
     // `replace` would swap only the top of the stack and leave that entry
-    // underneath, focused on a tab that may no longer be in the bar
-    //; with no such entry it navigates like any other link.
+    // underneath, focused on a tab that may no longer be in the bar;
+    //with no such entry it navigates like any other link.
     const wayOut = activeSchool
         ? { label: 'Wróć do panelu szkoły', href: '/praca' }
         : { label: 'Wróć na start', href: '/' };

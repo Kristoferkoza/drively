@@ -46,11 +46,11 @@ def _closure_state(enrollment):
 class SchoolStudentCourseClosureView(APIView):
     """Close a course as completed or interrupted.
 
-    Reading the state is part of reading the student's card. Closing is
-    reserved for whoever explicitly holds ``canManageSchoolOperations``
-    (QA-SEC-003), not for anyone the ``is_manager`` role badge happens to
-    describe: it is the moment the training register entry is written and the
-    14-day clock towards the starosta starts, and it cannot be undone.
+        Reading the state is part of reading the student's card. Closing is
+        reserved for whoever explicitly holds ``canManageSchoolOperations``,
+    not for anyone the ``is_manager`` role badge happens to
+        describe: it is the moment the training register entry is written and the
+        14-day clock towards the starosta starts, and it cannot be undone.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):

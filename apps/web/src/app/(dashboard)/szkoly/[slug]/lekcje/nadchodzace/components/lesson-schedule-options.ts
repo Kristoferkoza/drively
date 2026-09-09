@@ -84,8 +84,8 @@ export interface VehicleComplianceWarning {
 }
 
 /**
- * The date-named warning shown once a non-compliant vehicle is selected
- *. Returns null for a vehicle in order, so the caller can render
+ * The date-named warning shown once a non-compliant vehicle is selected.
+ *Returns null for a vehicle in order, so the caller can render
  * it unconditionally without an extra guard.
  */
 export const getVehicleComplianceWarning = (

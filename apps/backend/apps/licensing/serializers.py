@@ -90,9 +90,9 @@ class LicenseEligibilityQuerySerializer(serializers.Serializer):
 class LicenseEligibilitySerializer(serializers.Serializer):
     """Whether this person may start this category, and what it will take.
 
-    The view answers with a dictionary built in `build_eligibility`, so the
-    shape lived only in that function and in the Zod schema on the other side
-    (L26-KON-02). Declared here, the two can be compared.
+        The view answers with a dictionary built in `build_eligibility`, so the
+        shape lived only in that function and in the Zod schema on the other side.
+    Declared here, the two can be compared.
     """
 
     status = serializers.CharField()

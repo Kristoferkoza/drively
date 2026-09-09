@@ -14,10 +14,10 @@ def get_client_ip(request) -> str | None:
     It used to read the first entry of ``X-Forwarded-For``, a header the client
     writes. The one screen whose whole job is to show a stranger's sign-in would
     then show the address that stranger chose, and an attacker naming the
-    victim's address made the security log corroborate them (L26-SEC-12).
+    victim's address made the security log corroborate them.
 
     ``BaseThrottle.get_ident`` is the project's single answer to "which address
-    may we trust", and it follows ``NUM_PROXIES`` (L26-SEC-10). Reusing it keeps
+    may we trust", and it follows ``NUM_PROXIES``. Reusing it keeps
     the login history and the rate limits from ever disagreeing about who is
     calling.
     """
@@ -85,7 +85,7 @@ def record_login_event(user, request) -> UserLoginEvent:
 
     Returns the entry so the caller can name it in the token it hands out: that
     is what lets the security screen mark the session actually asking, rather
-    than guessing at the newest row (L26-SEC-12).
+    than guessing at the newest row.
     """
 
     ip_address = get_client_ip(request)

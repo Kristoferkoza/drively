@@ -82,7 +82,7 @@ class SchoolVehicle(models.Model):
     def is_inspection_expired(self) -> bool:
         """Whether the mandatory technical inspection has already lapsed.
 
-        A vehicle with no recorded date is treated as compliant (QA-WEB-070):
+        A vehicle with no recorded date is treated as compliant:
         an empty field means the school never tracked the date, not that it
         expired, the same rule the staff certificate expiry provider uses.
         """

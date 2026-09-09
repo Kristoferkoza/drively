@@ -1,6 +1,6 @@
 """Will the school get through its contracted hours, and when.
 
-Slice 5/8 of `L26-AN-10`. The spec is explicit about the shape: *"pierwsza
+The spec is explicit about the shape: *"pierwsza
 wersja ma byc prostym, wyjasnialnym obliczeniem, nie modelem ML"*. So every
 number below is one subtraction or one division that a person can check by hand,
 and the payload carries the inputs, not only the answer - a forecast nobody can

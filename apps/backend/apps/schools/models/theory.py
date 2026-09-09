@@ -87,7 +87,7 @@ class TheoryAttendance(models.Model):
     """Whether one student was at one theory class.
 
     Marked, never inferred: an absence is a fact the school records, and the
-    certificate gate later counts on it (L26-DOC-07).
+    certificate gate later counts on it.
     """
 
     # It says where a named person was on a given day.

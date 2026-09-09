@@ -64,7 +64,7 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
         <Card marker>
             <CardHeader>
                 {/* The card is the whole screen: no page title sits above it,
-                    so its title is the h1 (QA-09). */}
+                    so its title is the h1. */}
                 <CardTitle as="h1">
                     <ScrollText className="size-5" aria-hidden="true" />
                     {documents.length > 1

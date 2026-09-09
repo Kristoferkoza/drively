@@ -52,7 +52,7 @@ def get_school_course_exam_queryset(membership):
 
     Same reason as the document list: ``exams:view`` sits in the instructor
     preset, and an exam row carries the student's name and category, so a
-    school-wide list here would hand back the roster L26-KUR-01 narrowed.
+    school-wide list here would hand back the roster the scope narrowed.
     """
     # Deferred: the student selectors already import this module.
     from .students import get_scoped_enrollment_ids

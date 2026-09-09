@@ -10,7 +10,7 @@ def apply_terminal_checkout_effects(session, *, cancellation_reason: str) -> Non
 
     Paid means the buyer gets what they paid for and a document saying so; not
     paid means the promotion they burned comes back. Both webhook and manual
-    resolution carried their own copy of this (L26-HYG-02), so a fourth effect
+    resolution carried their own copy of this, so a fourth effect
     added tomorrow would land in one path and not the other, and the difference
     would only show up as a customer who was charged and got nothing.
 

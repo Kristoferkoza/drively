@@ -11,7 +11,7 @@ attendance list that nobody planned are exactly the two documents an inspection
 finds contradicting each other.
 
 Attendance share is reported, not judged: the statutory 80% gate lives with the
-certificate (L26-DOC-07), and this document only says what happened.
+certificate, and this document only says what happened.
 """
 
 from decimal import Decimal

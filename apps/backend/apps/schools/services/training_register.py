@@ -8,14 +8,14 @@ ten years.
 The register is derived, not stored. Every column the regulation asks for
 already lives on the enrollment, the student and the instructor membership, a
 parallel table would be a second copy of the same facts, free to drift from the
-one the panel actually works with. What the closing event snapshots (L26-KUR-03)
+one the panel actually works with. What the closing event snapshots
 is what the register shows; open courses report their running totals and say so.
 
 The ordinal counts within the year training started, in start-date order, the
 way a paper register runs one book per year. Numbering per year rather than per
 school keeps an entry's number the same whether the whole register or a single
 year is on screen; a number that moved with a filter would be no number at all.
-A closed entry's number is frozen the same way its hours are (QA-WEB-077):
+A closed entry's number is frozen the same way its hours are:
 inserting an earlier-starting course afterwards may still renumber the courses
 still in progress, but it may not touch a book that is already written.
 
@@ -61,7 +61,7 @@ def current_ordinal(enrollment) -> int:
     """Where this entry sits in its start year's sequence right now.
 
     `close_course_enrollment` calls this once, to freeze the number a closing
-    entry holds at that moment (QA-WEB-077); `build_training_register` below
+    entry holds at that moment; `build_training_register` below
     keeps recomputing the same rule live for whatever has not closed yet, so
     both share this one definition of "position" rather than two that could
     drift apart.

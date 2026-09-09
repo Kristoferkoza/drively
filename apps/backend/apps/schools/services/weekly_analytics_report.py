@@ -20,7 +20,7 @@ that line, not a different report.
 
 **Who speaks for the school is not re-decided here.** `canManageSchoolOperations`
 is the same explicit permission the completion-certificate, course-closure and
-object-scope gates check (QA-SEC-003), not the derived `is_manager` role badge:
+object-scope gates check, not the derived `is_manager` role badge:
 a gate written twice is a gate that gets widened once, and a label is not a
 gate at all.
 """

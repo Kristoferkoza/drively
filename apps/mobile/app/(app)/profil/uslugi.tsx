@@ -153,7 +153,7 @@ export default function ServicesScreen() {
             <View className={cn('pb-6', (isLoading || isError) && 'px-5')}>
                 {/* Both queries feed one screen, so both belong in one state:
                     an orders failure used to leave the page looking merely
-                    empty (L26-MOB-B04). */}
+                    empty. */}
                 <QueryState
                     skeleton="list"
                     loadingLabel="Wczytuję usługi i saldo godzin"

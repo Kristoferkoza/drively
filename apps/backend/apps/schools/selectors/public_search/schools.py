@@ -160,7 +160,7 @@ def _offers_with_prefetched_details(offers_queryset):
 
     `PublicCourseOfferPreviewSerializer` reads `offer.variants`/`theory_options`
     through a *filtered* manager call, and a filtered call ignores a plain
-    prefetch (L26-RUN-07): the route paid for the prefetch and then repeated it
+    prefetch: the route paid for the prefetch and then repeated it
     per offer. They hang off the offers queryset rather than being written as
     `course_offers__variants`, because a prefetch cannot traverse a relation
     that was itself collected into `to_attr`: the offers the serializer reads

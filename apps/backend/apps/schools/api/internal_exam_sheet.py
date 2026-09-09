@@ -21,10 +21,10 @@ from .memberships import (
 def _examiner_name(exam):
     """Who ran the exam, as the sheet has to name them.
 
-    ``CourseExam.examiner`` is assigned through the exam write endpoints
-    (QA-WEB-062); the examiner's own signature falls back to whoever signed,
-    so an older exam recorded before that write path existed still names a
-    real person instead of showing an empty examiner line.
+        ``CourseExam.examiner`` is assigned through the exam write endpoints;
+    the examiner's own signature falls back to whoever signed,
+        so an older exam recorded before that write path existed still names a
+        real person instead of showing an empty examiner line.
     """
     for user in (getattr(exam.examiner, "user", None), exam.examiner_signed_by):
         if user is None:

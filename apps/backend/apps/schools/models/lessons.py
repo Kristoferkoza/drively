@@ -15,7 +15,7 @@ def find_active_enrollment_for_balance(balance, *, at):
     """The enrollment a package-hour lesson's practice time belongs to.
 
     A package purchase (`DrivingHourBalance`) has no direct link to a course;
-    QA-DATA-007's owner decision counts a lesson paid from it toward whichever
+    The owner decision counts a lesson paid from it toward whichever
     enrollment was open, in the same category and school, at the moment the
     lesson happened. No match (no category on the balance, no open enrollment)
     means the lesson affects no enrollment's hours, same as before that
@@ -300,7 +300,7 @@ class DrivingLesson(models.Model):
         `enrollment` is the lesson's own `self.enrollment` for a course-linked
         lesson, or the matched enrollment (`find_active_enrollment_for_balance`)
         for a package-hour lesson - the two branches `complete()` calls this
-        from. QA-DATA-007: no longer clamps to `practice_required`, the owner
+        from. No longer clamps to `practice_required`, because the owner
         decided the surplus above the plan must stay visible, not disappear.
         """
         enrollment.practice_done = enrollment.practice_done + self.practice_units
@@ -327,7 +327,7 @@ class DrivingLesson(models.Model):
         """Reverse of `update_enrollment_progress`: a lesson
         that credited this enrollment is corrected away from completed.
 
-        Since QA-DATA-007 removed the `practice_required` clamp, crediting is
+        Since the `practice_required` clamp was removed, crediting is
         unconditional, so subtracting the full `practice_units` here is exact,
         not an approximation. Flooring at zero still guards a correction
         arriving after some other write already lowered `practice_done` below

@@ -225,7 +225,7 @@ def _demo_bank_account(seed: int) -> str:
 def ensure_approved_demo_seller_account(school):
     """The school's billing account, with company data and an approval on it.
 
-    Real schools reach this state through the panel and a human (L26-PAY-02).
+    Real schools reach this state through the panel and a human.
     The seed puts them there directly, because the story it tells starts after
     onboarding, not during it.
     """

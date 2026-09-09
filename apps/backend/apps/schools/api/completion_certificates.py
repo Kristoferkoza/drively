@@ -25,7 +25,7 @@ from .memberships import get_school_student_management_membership, get_school_st
 
 def _may_issue(membership) -> bool:
     """Art. 27: the certificate is signed by whoever explicitly holds the right
-    to sign it (QA-SEC-003).
+    to sign it.
 
     Not the ``is_manager`` role badge: that label is derived from any one of
     three unrelated permissions and grants nothing on its own. Answered here
@@ -64,10 +64,10 @@ def _build_state(enrollment, membership):
 class SchoolStudentCompletionCertificateView(APIView):
     """Statutory state of the completion certificate for one enrollment.
 
-    ``GET`` is part of reading a student's paperwork. ``POST`` issues, and is
-    reserved for whoever explicitly holds ``canSignCompletionCertificate``
-    (QA-SEC-003): art. 27 has the school manager sign the certificate, so the
-    front desk seeing the state does not mean the front desk signs it.
+        ``GET`` is part of reading a student's paperwork. ``POST`` issues, and is
+        reserved for whoever explicitly holds ``canSignCompletionCertificate``:
+    art. 27 has the school manager sign the certificate, so the
+        front desk seeing the state does not mean the front desk signs it.
     """
 
     def _get_enrollment(self, membership, enrollment_uuid):

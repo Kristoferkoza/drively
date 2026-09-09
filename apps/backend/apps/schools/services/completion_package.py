@@ -1,8 +1,8 @@
 """The end-of-course document package.
 
 One place to answer "what do we hand this student, and what is still missing".
-The package does not generate anything new, every document in it already exists
-(L26-DOC-03, L26-DOC-07, L26-TEO-03, L26-EGZ-02). What was missing was the
+The package does not generate anything new, every document in it already exists.
+What was missing was the
 single point where the office sees them together at the moment a course ends.
 
 Two rules the spec is explicit about, and they are the reason this lives in the
@@ -30,7 +30,7 @@ def _pkk_returned_at(enrollment):
     """When the profile came back, or ``None``. Read from the profile that owns it.
 
     A profile out of the reader's RLS scope answers `DoesNotExist`, not a
-    missing attribute (QA-DESIGN-022): the unguarded descriptor read that
+    missing attribute: the unguarded descriptor read that
     idiom implies had already 500'd the whole package on one course out of 97.
     """
     requirements = getattr(enrollment, "requirement_status", None)

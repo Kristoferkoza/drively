@@ -40,11 +40,11 @@ def _snapshot_identity(user: User) -> None:
 def _anonymize_reviews(user: User) -> None:
     """Strips the leaving person out of the public copy their review carries.
 
-    QA-STORE-004: a review keeps its own snapshot of the author's name and
+    A review keeps its own snapshot of the author's name and
     avatar, made at creation for display without an extra join. Deleting the
     account never touched that copy, so a public school page kept showing a
     real name and photo for someone whose account promised the operation was
-    irreversible. L26-OPER-04 already requires personal data replaced with
+    irreversible. Retention already requires personal data replaced with
     markers on deletion; the rating and comment stay, matching that decision.
     """
     from apps.schools.models import SchoolReview
@@ -58,7 +58,7 @@ def _anonymize_reviews(user: User) -> None:
 def _delete_social_accounts(user: User) -> None:
     """Removes the person's linked social identities entirely.
 
-    QA-STORE-007: unlike ``User``, a ``SocialAccount`` row carries no
+    Unlike ``User``, a ``SocialAccount`` row carries no
     regulatory or audit purpose, only the raw email, display name and avatar
     URL the provider (Google/Apple) handed over at login, so it is deleted
     rather than masked. Leaving it in place both retained real PII past

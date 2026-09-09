@@ -184,8 +184,8 @@ def refresh_release_metadata() -> tuple[int, dict[str, int]]:
     Neither value can be settled at import time. The documented sequence runs
     the import first, then ``sync_theory_question_media``, then
     ``convert_theory_question_videos``, and both later steps rewrite
-    ``media_url``: the sync fills it in, the conversion repoints it from .wmv to
-    .mp4. A hash computed before them describes content nobody will be served,
+    ``media_url``: the sync fills it in, the conversion repoints it from .wmv to.
+    mp4. A hash computed before them describes content nobody will be served,
     so a device that downloaded in between would see an unchanged hash and keep
     a video address that no longer resolves. The measured bundle size drifts the
     same way, low by however much the media URLs weigh.
