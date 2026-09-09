@@ -6,21 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { SchoolContactHours } from './SchoolContactHours';
 
-/**
- * One card for both halves of the funnel (L26-MKT-03): where the school is and
- * when it is open.
- *
- * The public profile used to render its own copy, and the copy had drifted: no
- * click-to-call and opening hours as raw text instead of parsed rows. One
- * component means the SEO surface - the one strangers actually land on - stops
- * being the weaker of the two.
- *
- * The phone number and the e-mail address are deliberately not here
- * (L26-MKT-05), and neither is the website (L26-MKT-07): the endpoint behind
- * this card stopped sending all three, and before a purchase the inquiry form
- * is the contact path. Hence the title: a card headed "Kontakt" with no way to
- * make contact reads as a bug.
- */
+// One card for both halves of the funnel: where the school is and when it is
+// open. The public profile used to render its own copy, and that copy had
+// drifted, with no click-to-call and opening hours as raw text. The phone
+// number, the e-mail and the website are deliberately absent, because the
+// endpoint stopped sending them and the inquiry form is the contact path.
 export const SchoolLocationCard = ({
     school,
 }: {

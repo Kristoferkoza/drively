@@ -20,15 +20,11 @@ import type { CompletionCertificateState } from '../lib/completionCertificateSch
 
 const INITIAL_STATE: FormState = { success: false };
 
-/**
- * Certificate of completed training (L26-DOC-07).
- *
- * Art. 27 ust. 4-5 of the driver licensing act: the certificate goes only to
- * someone who attended at least 80% of the theory classes, completed the
- * practical training in full and passed the internal exam; the school manager
- * signs it. The panel names the state of those conditions but is not the gate,
- * the refusal happens in the backend and leaves a record.
- */
+// The certificate goes only to somebody who attended at least 80% of the theory
+// classes, completed the practical training in full and passed the internal
+// exam, and the school manager signs it. The panel names the state of those
+// conditions but is not the gate: the refusal happens in the backend and leaves
+// a record.
 export const StudentCompletionCertificateCard = ({
     state,
     schoolSlug,

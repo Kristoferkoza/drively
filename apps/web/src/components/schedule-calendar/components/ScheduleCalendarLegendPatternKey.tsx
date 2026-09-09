@@ -7,14 +7,9 @@ interface ScheduleCalendarLegendPatternKeyProps {
     items: readonly ScheduleCalendarLegendItem[];
 }
 
-/**
- * Static key for the card textures used next to colour.
- *
- * These entries are not filters: a lesson status is not a filterable event
- * type, and offering a chip that toggles nothing would be worse than no chip at
- * all. They are plain swatches drawn with the very classes the cards use, so
- * the key cannot drift from what the grid renders.
- */
+// Not filters: a lesson status is not a filterable event type, and a chip that
+// toggles nothing would be worse than no chip at all. Plain swatches drawn with
+// the very classes the cards use, so the key cannot drift from the grid.
 export const ScheduleCalendarLegendPatternKey = ({
     items,
 }: ScheduleCalendarLegendPatternKeyProps) => (

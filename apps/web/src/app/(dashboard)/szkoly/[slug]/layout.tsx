@@ -12,22 +12,11 @@ import { SchoolSwitcher } from './components/SchoolSwitcher';
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from './lib/access';
 import { describeAreaDenial } from './shared/lib/areaDenial';
 
-/**
- * School context, kept on every page of the area.
- *
- * Until now the school name and the switcher existed only on the hub, so a
- * person working at two schools could stand on a student list with nothing on
- * screen saying which school it belonged to, and had to walk back to the hub to
- * change it. The bar is chrome, not content: it disappears in print, where the
- * document carries its own header.
- *
- * This layout wraps every page under `/szkoly/[slug]/`, so it is where a
- * no-membership slug used to become a blanket `notFound()` before any child
- * page's own `getSchoolAccessOrForbidden` call ever ran (QA-DESIGN-015). The
- * denial now renders here instead: there is no `schoolDetails` to build the
- * chrome from in this case, so children are skipped entirely rather than
- * rendered under a header that has nothing to show.
- */
+// School context, kept on every page of the area, because a person working at
+// two schools could stand on a student list with nothing saying which school it
+// belonged to. The bar is chrome, not content: it disappears in print. This
+// layout is also where a no-membership slug used to become a blanket
+// `notFound()`; the denial now renders here and children are skipped entirely.
 const SchoolAreaLayout = async ({
     children,
     params,

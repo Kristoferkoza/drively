@@ -1,14 +1,8 @@
-/**
- * Which status transition each of an inquiry row's two buttons performs
- * (QA-WEB-048).
- *
- * Both buttons are round trips: the one that marks a row "Skontaktowano się"
- * is the same one that undoes it, exactly like the existing "Zamknij" /
- * "Przywróć" pair. Before this fix only the closed state had a way back - a
- * row marked as contacted by mistake had no button that returned it to
- * "Nowe", even though the backend already clears the "handled by" stamp for
- * that transition (`set_student_lead_status`).
- */
+// Both buttons are round trips: the one that marks a row as contacted is the
+// one that undoes it, exactly like the close and reopen pair. Before this fix
+// only the closed state had a way back, so a row marked by mistake had no
+// button returning it to new, even though the backend already clears the
+// handled-by stamp for that transition.
 export interface LeadStatusButton {
     targetStatus: 'NEW' | 'CONTACTED' | 'CLOSED';
     label: string;

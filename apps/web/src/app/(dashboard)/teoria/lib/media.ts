@@ -9,14 +9,10 @@ const normalizeString = (value: unknown): string | undefined => {
 
 const FALLBACK_ALT = 'Materiał do pytania';
 
-/**
- * `title` never leaves this function.
- *
- * The backend keeps the file name there (`Slajd799_cen_1024x576.jpg`): the
- * importer writes it and the media sync looks files up by it. It is a key, not
- * a caption, and it used to be read out by screen readers as the description of
- * a road situation.
- */
+// `title` never leaves this function. The backend keeps the file name there:
+// the importer writes it and the media sync looks files up by it. It is a key,
+// not a caption, and it used to be read out by screen readers as the
+// description of a road situation.
 const normalizeMediaPayload = (value: unknown) => {
     if (!value || typeof value !== 'object') return value;
 

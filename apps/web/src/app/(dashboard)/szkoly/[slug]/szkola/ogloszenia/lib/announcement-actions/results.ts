@@ -1,5 +1,6 @@
-import type { AnnouncementMutationResult } from '../types';
 import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
+
+import type { AnnouncementMutationResult } from '../types';
 
 export const announcementMutationSucceeded = (
     result: AnnouncementMutationResult,

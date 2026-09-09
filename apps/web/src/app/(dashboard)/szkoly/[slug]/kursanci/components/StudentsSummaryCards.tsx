@@ -7,14 +7,11 @@ interface StudentsSummaryCardsProps {
     unpaidCount: number;
 }
 
-/**
- * The roster tiles, counted by the backend over the filter (L26-HYG-16).
- *
- * They used to be counted here from the page's own `students` array: with the
- * default limit of ten, "Bez instruktora: 3" meant three among the ten rows on
- * screen, out of ninety. Only one tile admitted it, by saying "na stronie" in
- * its label, which made the other three read as school-wide facts.
- */
+// The roster tiles, counted by the backend over the filter. They used to be
+// counted here from the page's own `students` array: with the default limit of
+// ten, a tile reading three meant three among the ten rows on screen, out of
+// ninety. Only one tile admitted it, which made the other three read as
+// school-wide facts.
 export const StudentsSummaryCards = ({
     totalCount,
     activeCount,

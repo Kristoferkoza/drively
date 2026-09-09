@@ -1,17 +1,8 @@
-/**
- * A school that has not uploaded a cover still gets to look like itself.
- *
- * Every school without a photo used to render the same sky panel with the same
- * building sign, so a page of them was a column of identical tiles. What varies
- * here is the geometry of a hairline pattern, never the hue: the brand is
- * deliberately one blue, and `DESIGN.md` reserves colour for signalling a state
- * rather than for telling two rows apart. The pattern draws in `currentColor`,
- * so the tint keeps coming from a token class at the call site.
- *
- * Nothing is stored. The variant is a function of the name, so it survives a
- * rebuild, a reseed and a new environment, and it disappears by itself the
- * moment the school uploads a real photo.
- */
+// A school with no cover still gets to look like itself: every one of them used
+// to render the same sky panel, so a page of them was a column of identical
+// tiles. What varies is the geometry of a hairline pattern, never the hue,
+// because the brand is one blue and colour is reserved for signalling state.
+// Nothing is stored: the variant is a function of the name.
 
 const LINE = 'currentColor';
 

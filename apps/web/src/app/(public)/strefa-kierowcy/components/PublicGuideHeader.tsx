@@ -11,14 +11,10 @@ interface PublicGuideHeaderProps {
     action?: { href: string; label: string };
 }
 
-/**
- * The heading of a driver zone guide read without an account (L26-DZ-04).
- *
- * Not `DashboardHeader`: that one opens with "Wróć do Strefy kierowcy", which
- * is a sentence about a panel the reader has never seen. Somebody who arrived
- * here from a search engine is on an article, and the only thing worth offering
- * at the top of an article is the next step, not a way back into a hub.
- */
+// Not `DashboardHeader`: that one opens with a link back to a panel this reader
+// has never seen. Somebody who arrived here from a search engine is on an
+// article, and the only thing worth offering at the top of an article is the
+// next step, not a way back into a hub.
 export const PublicGuideHeader = ({
     title,
     description,

@@ -18,21 +18,11 @@ interface ScheduleCalendarLegendProps {
     onShowAll: () => void;
 }
 
-/**
- * Renders filterable legend controls for calendar event types.
- *
- * Legend item identifiers are kept generic so every calendar integration can map
- * its own event types while users get one predictable interaction: selected
- * items are visible, unselected items are hidden from the timeline. Toggling a
- * legend item updates the shared calendar's in-memory filter (and the shallow
- * URL state) without re-fetching the week from the server.
- *
- * It is a single row above the grid, not a captioned card below it (mockup
- * `docs/design/02-kalendarz.html`): a key belongs where the reader meets the
- * thing it decodes, and the "Legenda" heading plus its instruction line cost
- * three rows to say what `aria-pressed` chips already say by looking like
- * chips.
- */
+// Legend item identifiers stay generic so every calendar maps its own event
+// types while the interaction is one: selected items are visible, unselected
+// ones are hidden. A single row above the grid, not a captioned card below it:
+// a key belongs where the reader meets the thing it decodes, and the heading
+// cost three rows to say what `aria-pressed` chips already say by looking.
 export const ScheduleCalendarLegend = ({
     legend,
     patternLegend = [],

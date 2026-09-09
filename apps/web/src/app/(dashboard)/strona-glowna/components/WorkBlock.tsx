@@ -13,17 +13,11 @@ import { formatCountPl } from '@/utils/pluralizePl';
 
 import type { WorkDayEntry } from '../lib/workDay';
 
-/**
- * Where this person works, and what they have on there today.
- *
- * Composed from what they hold: an office member has no lessons assigned, so
- * the day line simply does not appear and they get the school and the way in.
- * An instructor gets their day. Neither had to be classified for that, which is
- * the point.
- *
- * The schools come from the nav state rather than from the day itself, so a
- * failed day fetch degrades to the signpost instead of making the block vanish.
- */
+// Composed from what this person holds: an office member has no lessons
+// assigned, so the day line does not appear and they get the school and the way
+// in, while an instructor gets their day. Neither had to be classified. The
+// schools come from the nav state rather than the day itself, so a failed day
+// fetch degrades to the signpost instead of making the block vanish.
 export const WorkBlock = ({
     schools,
     entries,

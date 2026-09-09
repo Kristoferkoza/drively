@@ -20,17 +20,11 @@ interface CoursePaymentCardProps {
     paymentStatus: PaymentStatus;
 }
 
-/**
- * What this course costs and what the school has recorded as received.
- *
- * PANEL-02. Two sources answer that, and they can both be there at once.
- * `payment` is a Drively checkout transaction, null for everybody the school
- * entered itself. `installments` is what the office agreed and ticked off as it
- * arrived, in cash or by transfer, and it can be added to a course that was
- * bought through the checkout. Before this the card knew only the first, so a
- * learner who had paid the school in cash read "Brak płatności" while the panel
- * showed the same course part paid.
- */
+// Two sources answer what a course cost and what arrived, and both can be
+// present at once. `payment` is a Drively checkout transaction, null for
+// everybody the school entered itself; `installments` is what the office agreed
+// and ticked off as it arrived. Before this the card knew only the first, so a
+// learner who had paid the school in cash read that nothing had been paid.
 export const CoursePaymentCard = ({
     payment,
     installments,

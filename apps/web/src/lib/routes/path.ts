@@ -17,19 +17,11 @@ type RouteParams<TPath extends string> =
 
 const TOKEN_REGEX = /\{([^}]+)\}/g;
 
-/**
- * Type-safe URL path template, used for both application routes and backend API
- * paths. Those were two identical implementations until `L26-HYG-08`; the second
- * one lived under `src/server/` and could not be reached from a client
- * component, which is the only reason it was ever written twice.
- *
- * ```ts
- * const UNENROLL = routePath('/api/v1/courses/{courseUuid}/unenroll');
- *
- * UNENROLL.format();                       // compile-time error, params missing
- * UNENROLL.format({ courseUuid: '123' });  // '/api/v1/courses/123/unenroll'
- * ```
- */
+// Type-safe URL path template, for both application routes and backend API
+// paths. Those were two identical implementations until the second one, under
+// `src/server/`, turned out to be unreachable from a client component.
+//
+//   routePath('/api/v1/courses/{courseUuid}/unenroll').format({ courseUuid })
 class RoutePath<
     TPath extends string,
     TParams extends Record<string, string> = RouteParams<TPath>,

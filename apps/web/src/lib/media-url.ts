@@ -20,21 +20,11 @@ const getMediaPath = (value: string): string | null => {
     }
 };
 
-/**
- * The address the browser should load a media file from.
- *
- * `next.config.ts` proxies `/media/*` to the backend so uploads are same-origin:
- * `next/image` then treats them as local files instead of a remote host it has
- * to allow-list. The backend, however, stores what `build_absolute_uri` saw, so
- * the same school can carry a relative logo and a cover pinned to whatever host
- * the upload happened to arrive on. A cover saved as `http://localhost:8000/...`
- * made the school list throw during server rendering, because that host is not
- * in the image allow-list.
- *
- * Anything under `/media/` is therefore reduced back to the path, and the host
- * stored in the database stops deciding whether the picture loads. Addresses
- * outside `/media/` (a CDN, an Unsplash cover) are left exactly as they are.
- */
+// `next.config.ts` proxies `/media/*` to the backend so uploads are same-origin
+// and `next/image` treats them as local files. The backend stores what
+// `build_absolute_uri` saw, though, so a cover saved against a localhost host
+// made the school list throw during server rendering. Anything under `/media/`
+// is reduced back to the path; an address outside it is left exactly as it is.
 export const resolveMediaUrl = (value?: string | null): string => {
     const normalized = value?.trim();
     if (!normalized) return '';

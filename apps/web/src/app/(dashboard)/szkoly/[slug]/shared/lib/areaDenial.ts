@@ -4,26 +4,12 @@ import {
     type PermissionKey,
 } from '@/lib/work-permissions';
 
-/**
- * What a person is told when a section of the panel is outside their role.
- *
- * The pattern itself was settled in L26-DS-04 and five pages already used it. The
- * review of 2026-08-07 measured how far it reached: across 53 restricted answers
- * an instructor or the office got the exemplary denial 6 times, "Nie znaleziono
- * strony" 42 times and a crash screen 5 times. The coarse gate
- * (`getSchoolAccessOrNotFound`) called `notFound()`, so a section that exists and
- * is visible to the owner told everybody else that the address is wrong.
- *
- * Copy lives here rather than in each page for the reason the five hand-written
- * ones show: the same missing permission was described three different ways.
- * The name of the permission is **read** from `PERMISSION_META` through
- * `getPermissionLabel`, never retyped, so the sentence always names the switch
- * the owner actually sees on the staff screen.
- *
- * Titles are written out instead of templated because Polish will not template:
- * "Finanse **są** poza Twoim zakresem" and "Kadra **jest** poza Twoim zakresem"
- * do not share a form.
- */
+// What a person is told when a section of the panel is outside their role. The
+// coarse gate called `notFound()`, so across 53 restricted answers the office
+// got a page-not-found 42 times for sections that exist and are visible to the
+// owner. The permission name is read from `PERMISSION_META`, never retyped, so
+// the sentence names the switch the owner sees. Titles are written out, because
+// Polish will not template one verb across two genders.
 
 interface AreaDenial {
     title: string;
@@ -292,14 +278,9 @@ const FALLBACK: AreaDenial = {
     ask: [],
 };
 
-/**
- * A section or tab named directly.
- *
- * Two reasons a place needs its own name instead of a capability: its door is
- * wider than any single one (analytics), or the rule is a local predicate over
- * the policy rather than a capability at all (the operations tabs). Spelled out
- * so a typo is a type error and not a screen reading "Ta sekcja".
- */
+// Two reasons a place needs its own name instead of a capability: its door is
+// wider than any single one, or the rule is a local predicate over the policy
+// rather than a capability at all. Spelled out so a typo is a type error.
 type SectionName =
     | 'section:analytics'
     | 'section:operations'

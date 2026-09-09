@@ -138,19 +138,11 @@ interface AvailabilityDayRowProps {
     onToggleOpen: () => void;
 }
 
-/**
- * One day of the week, read as a line on an opening-hours sign.
- *
- * The editor used to print every time field of every day at once: seven days,
- * forty-three inputs and three and a half metres of scrolling to say "we are
- * open Monday to Friday". The owner called it unclear in the phase 7 audit
- * (note 21). Now each day is a row that states its own hours, and the fields
- * appear only for the day being changed.
- *
- * The fields stay mounted while collapsed (`hidden`, not unmounted) because the
- * action reads the submitted `FormData` straight from the DOM: an unmounted
- * input would silently drop that day from the save.
- */
+// One day of the week, read as a line on an opening-hours sign. The editor used
+// to print every time field of every day at once: seven days, forty-three
+// inputs and metres of scrolling to say the school is open on weekdays. The
+// fields stay mounted while collapsed, because the action reads the submitted
+// `FormData` straight from the DOM and an unmounted input would drop that day.
 const AvailabilityDayRow = ({
     day,
     form,

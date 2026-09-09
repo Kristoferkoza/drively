@@ -71,15 +71,11 @@
         animation: routeLoadingWheel 0.75s linear infinite;
     }
 
-    /* The road moves at 80px/s (60px per 0.75s). Scenery in the near lane is
-       timed to match that rate so the world is one world; the far lane runs
-       slower, which is what distance looks like.
-
-       Durations and delays are deliberately non-harmonic (4.1 / 5.3 / 6.7 /
-       9.1s): their least common multiple is minutes long, so objects never
-       settle into a repeating parade. That is where the "roughly random"
-       feeling comes from - no JS, no random values that would differ between
-       server and client render. */
+    /* The road moves at 80px/s and near-lane scenery is timed to match, so the
+       world is one world; the far lane runs slower, which is what distance
+       looks like. Durations are deliberately non-harmonic (4.1 / 5.3 / 6.7 /
+       9.1s), so their least common multiple is minutes long and objects never
+       settle into a repeating parade. No JS, so nothing differs on hydration. */
     .scenery {
         opacity: 1;
         animation-name: routeLoadingScenery;

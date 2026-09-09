@@ -155,16 +155,11 @@ const AreaTrend = ({
     );
 };
 
-/**
- * One module tile of the school hub.
- *
- * Content follows the module registry (`L26-SHELL-01`); the presentation
- * follows the approved dashboard mockup. Counters read as metrics (Archivo,
- * tabular figures, label underneath), the glyph is monochrome - the tinted
- * icon chip and the per-module colour map made ten tiles look like a rainbow
- * of a template dashboard, and the colour carried no meaning. The tile that
- * needs attention is the single marked card on the screen.
- */
+// Content follows the module registry; the presentation follows the approved
+// mockup. Counters read as metrics and the glyph is monochrome: the tinted icon
+// chip and the per-module colour map made ten tiles look like a rainbow of a
+// template dashboard, and the colour carried no meaning. The tile that needs
+// attention is the single marked card on the screen.
 export const SchoolAreaCard = ({
     title,
     description,

@@ -1,16 +1,10 @@
 import { BRAND_SLUG } from '@/lib/brand';
 
-/**
- * The opaque token that groups one visit's funnel steps (L26-FUNNEL-01).
- *
- * `sessionStorage` and not a cookie or `localStorage`, on purpose: the token
- * should live exactly as long as the visit it describes. A cookie would travel
- * with every request and start looking like tracking; `localStorage` would
- * outlive the journey and quietly turn a per-visit id into a per-device one.
- *
- * It maps to nothing and identifies nobody. Its only job is to let the funnel
- * say "these six steps were one journey" without saying whose.
- */
+// The opaque token that groups one visit's funnel steps. `sessionStorage` and
+// not a cookie or `localStorage`, on purpose: a cookie would travel with every
+// request and start looking like tracking, and `localStorage` would outlive the
+// journey and turn a per-visit id into a per-device one. It maps to nothing and
+// identifies nobody.
 
 const STORAGE_KEY = `${BRAND_SLUG}.funnel.session`;
 

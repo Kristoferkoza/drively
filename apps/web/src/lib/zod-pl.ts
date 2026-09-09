@@ -2,27 +2,11 @@ import { z } from 'zod';
 
 import { pluralizePl } from '@/utils/pluralizePl';
 
-/**
- * One Polish message map for every schema in the product.
- *
- * The audit of 2026-08-07 sent an empty "Dodaj pojazd" form and got back
- * "Too small: expected string to have >=2 characters" under the field labelled
- * "Marka" - the library's own English, in the language of its implementation.
- * There are 407 `.min(N)` calls without a custom message against 34 with one, so
- * fixing this field by field was never going to finish; a map fixes all of them
- * at once and keeps fixing the ones nobody has written yet.
- *
- * Zod 4 ships a Polish locale and it is not usable here. Measured output:
- * "Za mała wartość: oczekiwano, że string będzie mieć >=2 znaków" names the
- * implementation type and prints an operator, "Nieprawidłow(y/a/e) UUID" ships
- * the gender placeholder to the user along with a piece of jargon, and a decimal
- * comma produces "otrzymano NaN". That trades English jargon for Polish jargon,
- * and `NaN` is on the forbidden list in the audit rubric (rule J1).
- *
- * So the rules here are: never name a type, an operator or a library concept;
- * say what to do rather than what failed; and inflect the numeral, because
- * "2 znaków" is as wrong as an English sentence would be.
- */
+// One Polish message map for every schema in the product, because 407 `.min(N)`
+// calls carry no custom message against 34 that do, so fixing them field by
+// field never finishes. Zod 4's own Polish locale is not usable: it names the
+// implementation type, prints operators and turns a decimal comma into NaN. So:
+// never name a type or a library concept, say what to do, inflect the numeral.
 
 // Two cases, because Polish asks for two. 'Wpisz co najmniej 2 znaki' takes the
 // accusative, 'Skróć do 1 znaku' the genitive, and using one form for both is

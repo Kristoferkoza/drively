@@ -55,23 +55,11 @@ interface ScheduleCalendarProps<
     defaultHiddenTypes?: readonly string[];
 }
 
-/**
- * Reusable responsive schedule calendar.
- *
- * The component renders shared date navigation with a day/week switch, an
- * optional legend row, a day timeline and a week timeline from the same
- * normalized event array. It is domain-agnostic: school, lesson or student
- * calendars
- * reuse it by passing events that follow the `ScheduleCalendarEvent` contract
- * and optional render hooks for feature-specific actions.
- *
- * It is a client component so legend filtering stays purely visual: toggling a
- * legend item updates the URL through nuqs shallow routing and re-filters the
- * already-fetched events in memory instead of triggering a server round-trip for
- * the same week of data. Because client components cannot receive function props
- * across the server boundary, feature routes pass their `renderEventActions`,
- * `renderEmptySlotAction` and `getEventDetails` hooks from small client wrappers.
- */
+// Domain-agnostic: a feature calendar passes events following the
+// `ScheduleCalendarEvent` contract plus render hooks for its own actions. A
+// client component so legend filtering stays visual: toggling an item updates
+// the URL through nuqs shallow routing and re-filters in memory. Function props
+// cannot cross the server boundary, hence the small client wrappers.
 export const ScheduleCalendar = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({
@@ -183,13 +171,10 @@ export const ScheduleCalendar = <
     const weekRangeLabel = formatScheduleCalendarWeekRange(weekDays);
 
     // The day view is a hard floor below `md`: seven columns on a phone are
-    // unreadable, so a `widok=tydzien` URL opened on a narrow screen still gets
-    // the day timeline. Above `md` the user's choice wins.
-    //
-    // Before mount `breakpointView` is null so both timelines render and CSS at
-    // the `md` breakpoint hides the inactive one, keeping hydration
-    // mismatch-free. `widok=dzien` needs no such fallback: it is known during
-    // the server render, so only the day timeline is ever built.
+    // unreadable, so a week URL opened on a narrow screen still gets the day
+    // timeline. Before mount `breakpointView` is null so both timelines render
+    // and CSS hides the inactive one, keeping hydration clean. The day param
+    // needs no fallback, because it is known during the server render.
     const isDayView = view === 'dzien';
     const showMobileView =
         isDayView || breakpointView === null || breakpointView === 'mobile';

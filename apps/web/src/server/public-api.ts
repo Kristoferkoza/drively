@@ -29,13 +29,10 @@ export const publicQuery = async <S extends z.ZodTypeAny>(
     const baseUrl = getInternalApiUrl();
 
     // No backend configured is not the same as a backend that answered badly,
-    // and the difference decides whether a build can finish. The public guides
-    // prerender at build time, and a container image is built without an API to
-    // reach: with no base URL, `new URL(path, '')` threw and took the whole
-    // build down over sections that are extras on a page of static copy
-    // (L26-RUN-01). Answering "no data" here lets the page render what it owns.
-    // A configured URL that fails to answer still throws, because then somebody
-    // did point the build at a backend and it was not there.
+    // and the difference decides whether a build can finish: the public guides
+    // prerender at build time, and `new URL(path, '')` threw and took the whole
+    // build down. A configured URL that fails to answer still throws, because
+    // then somebody did point the build at a backend and it was not there.
     if (!baseUrl) {
         console.warn(
             `[publicQuery] INTERNAL_API_URL is not set; serving ${path} without API data.`,

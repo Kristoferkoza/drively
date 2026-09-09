@@ -8,14 +8,10 @@ import { Button } from '@/components/ui/button';
 
 import type { CompletionPackage } from '../lib/completionPackageSchemas';
 
-/**
- * The end-of-course document package (L26-DOC-06).
- *
- * Nothing here is new: every document already exists somewhere in the panel.
- * What was missing was the one place the office looks at the moment a course
- * ends. A document that cannot be issued yet says why, "nothing here" and
- * "not yet earned" are different answers.
- */
+// Nothing here is new: every document already exists somewhere in the panel.
+// What was missing was the one place the office looks at the moment a course
+// ends. A document that cannot be issued yet says why, because "nothing here"
+// and "not yet earned" are different answers.
 export const StudentCompletionPackageCard = ({
     packageState,
     schoolSlug,

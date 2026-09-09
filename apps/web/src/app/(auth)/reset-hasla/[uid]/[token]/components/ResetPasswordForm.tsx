@@ -22,15 +22,11 @@ import {
     type ResetPasswordFormValues,
 } from '../../../lib/schemas';
 
-/**
- * Two links end on this form and they mean different things to the reader.
- *
- * A reset is somebody getting back into an account they already had. An
- * invitation (PANEL-03) is somebody meeting an account their school made for
- * them, who has never had a password here and did not ask for one. Same
- * fields, same rules, different words and a different endpoint, so the variant
- * carries the difference instead of a second copy of the form.
- */
+// Two links end on this form and they mean different things to the reader. A
+// reset is somebody getting back into an account they already had; an
+// invitation is somebody meeting an account their school made for them. Same
+// fields, same rules, different words and a different endpoint, so the variant
+// carries the difference instead of a second copy of the form.
 type SetPasswordVariant = 'reset' | 'invitation';
 
 const COPY = {

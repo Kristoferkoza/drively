@@ -4,15 +4,11 @@ import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { learnerJourneySteps } from '../../components/learner-journey/learnerJourneyStaticData';
 import { hasPassedStatePracticalExam } from './stateExam';
 
-/**
- * The whole road, with the learner's real position on it.
- *
- * The rule that matters: a status comes from `readiness`, never from the index
- * of the active step. The old checklist ticked PKK for everybody enrolled,
- * because it reasoned "you are past formalities, so formalities are done". A
- * learner who arrived with a profile already issued and one who never applied
- * looked identical. What the data does not say, this does not claim.
- */
+// The rule that matters: a status comes from `readiness`, never from the index
+// of the active step. The old checklist ticked the profile for everybody
+// enrolled, reasoning that being past formalities meant formalities were done,
+// so a learner who arrived with a profile already issued and one who never
+// applied looked identical. What the data does not say, this does not claim.
 export type RoadmapStatus =
     'DONE' | 'IN_PROGRESS' | 'WAITING_SCHOOL' | 'BLOCKED' | 'NOT_APPLICABLE';
 

@@ -14,14 +14,10 @@ interface PublicDriverZoneJoinCtaProps {
     returnTo: string;
 }
 
-/**
- * The invitation at the end of a public guide.
- *
- * The bargain of this zone: knowledge is public, state is private. A guest is
- * never told to sign in to keep reading; they are told what the product knows
- * about them once they do, which is the part a guide cannot supply. Somebody
- * already signed in sees the way into their own panel instead.
- */
+// The bargain of this zone: knowledge is public, state is private. A guest is
+// never told to sign in to keep reading; they are told what the product knows
+// about them once they do, which is the part a guide cannot supply. Somebody
+// already signed in sees the way into their own panel instead.
 export const PublicDriverZoneJoinCta = async ({
     returnTo,
 }: PublicDriverZoneJoinCtaProps) => {

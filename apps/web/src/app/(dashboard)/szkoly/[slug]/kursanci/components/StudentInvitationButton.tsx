@@ -10,14 +10,10 @@ import { useFormStateToast } from '@/hooks/useFormStateToast';
 
 import { sendStudentInvitation } from '../lib/actions';
 
-/**
- * PANEL-03: hand a learner the way into the account the school made for them.
- *
- * Shown only while nobody has used that account. Once somebody has set a
- * password or verified the address, the account is theirs, and a school able
- * to trigger a password link for it would turn "my learner" into a lever on
- * somebody else's login. From then on the ordinary reset belongs to them.
- */
+// Shown only while nobody has used the account the school made. Once somebody
+// has set a password or verified the address the account is theirs, and a
+// school able to trigger a password link for it would turn "my learner" into a
+// lever on somebody else's login. From then on the ordinary reset is theirs.
 export const StudentInvitationButton = ({
     schoolSlug,
     courseUuid,

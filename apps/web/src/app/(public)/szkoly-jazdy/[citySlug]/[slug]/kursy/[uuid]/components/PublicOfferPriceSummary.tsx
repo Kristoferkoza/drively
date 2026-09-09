@@ -6,14 +6,9 @@ interface PublicOfferPriceSummaryProps {
     offer: SchoolCourse;
 }
 
-/**
- * Itemised price shown before the sign-up call to action.
- *
- * The visitor sees what adds up to the total before deciding, so the offer
- * carries no asterisks: the cheapest variant and the cheapest mandatory theory
- * option make the sum, and paid extras are named next to it, outside the total
- * (design mockup 05-publiczna-strona-szkoly).
- */
+// The visitor sees what adds up to the total before deciding, so the offer
+// carries no asterisks: the cheapest variant and the cheapest mandatory theory
+// option make the sum, and paid extras are named next to it, outside the total.
 export const PublicOfferPriceSummary = ({
     offer,
 }: PublicOfferPriceSummaryProps) => {

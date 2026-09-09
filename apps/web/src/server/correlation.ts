@@ -2,14 +2,10 @@ import 'server-only';
 
 import { headers } from 'next/headers';
 
-/**
- * L26-OBS-01: one identifier shared by a click and the backend work it causes.
- *
- * The backend generates an id for any request that arrives without one, so this
- * is not required for the log to be searchable. What it adds is the join: a
- * failure a user reports on a page can be traced to the backend call behind it,
- * instead of to whatever else happened in the same second.
- */
+// One identifier shared by a click and the backend work it causes. The backend
+// generates an id for any request without one, so this is not required for the
+// log to be searchable. What it adds is the join: a failure reported on a page
+// traces to the backend call behind it, not to whatever else happened.
 export const REQUEST_ID_HEADER = 'x-request-id';
 
 /**

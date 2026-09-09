@@ -5,21 +5,11 @@ import { api } from '@/server/api';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * Hands a document scan to the browser, after the API has checked the caller.
- *
- * A scan is not served from `/media/` any more: it lives outside MEDIA_ROOT and
- * leaves the backend only through an endpoint that resolves the membership first
- * (the audit of 2026-08-07 downloaded a named student's medical certificate with
- * no credentials at all). That endpoint wants a bearer token, and a browser
- * cannot attach one, because the web keeps it in an httpOnly cookie. So the link
- * in the panel points here, and this hands the request on with the token.
- *
- * No permission logic lives in this file, deliberately. Whatever the backend
- * answers - 403 naming the missing permission, 404 for a school that is not
- * yours - is passed through unchanged. A second copy of an authorization rule is
- * a second chance to get it wrong.
- */
+// A scan is not served from `/media/` any more: it lives outside MEDIA_ROOT and
+// leaves the backend only through an endpoint that resolves the membership
+// first. That endpoint wants a bearer token and a browser cannot attach one, so
+// the panel link points here. No permission logic lives in this file: whatever
+// the backend answers is passed through unchanged.
 export const GET = async (
     _request: Request,
     { params }: { params: Promise<{ sciezka: string[] }> },

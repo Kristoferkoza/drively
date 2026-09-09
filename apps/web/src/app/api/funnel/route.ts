@@ -4,23 +4,11 @@ import { FUNNEL_EVENTS } from '@/lib/funnel/track';
 import { backendUrl } from '@/server';
 import { getRequestHeaders } from '@/server/headers';
 
-/**
- * Same-origin entry point for funnel events (L26-FUNNEL-01).
- *
- * The browser cannot call the backend directly here: only `/media/*` is
- * rewritten, so `/api/v1/...` would resolve against the web origin and 404.
- * Going through a route handler also means the request carries the signed-in
- * user's token, which is what lets the backend tell public traffic from
- * authenticated without the client claiming anything.
- *
- * The token is attached when there is one and omitted when there is not, which
- * is why this does not use the shared `api` client: that one answers a
- * synthetic 401 without calling the backend whenever nobody is signed in, and
- * anonymous traffic is exactly the half of the funnel this log exists to count.
- *
- * The response body is dropped on purpose. The client fires and forgets, so
- * there is nothing to hand back except the status.
- */
+// The browser cannot call the backend directly: only `/media/*` is rewritten,
+// so `/api/v1/...` would resolve against the web origin and 404. This does not
+// use the shared `api` client, which answers a synthetic 401 without calling
+// the backend whenever nobody is signed in, and anonymous traffic is exactly
+// the half of the funnel this log exists to count. The body is dropped.
 
 export const dynamic = 'force-dynamic';
 

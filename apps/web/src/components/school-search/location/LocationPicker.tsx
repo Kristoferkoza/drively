@@ -28,17 +28,11 @@ interface LocationPickerProps {
     flags: SchoolSearchFlags;
 }
 
-/**
- * Where the learner is searching from, in the top bar rather than behind the
- * advanced sheet.
- *
- * Choosing a driving school is a location decision, so this is the first
- * filter, not an advanced one. It used to sit inside the sheet with only one
- * way in - the browser's geolocation prompt - which left anyone who declined
- * the prompt with no way to say where they are. There are two ways in now, and
- * neither of them asks for a permission the learner may not want to give: the
- * device, and the city index, whose centroid the backend already computes.
- */
+// Choosing a driving school is a location decision, so this is the first filter
+// rather than an advanced one. It used to sit inside the sheet with only one
+// way in, the browser's geolocation prompt, which left anyone who declined with
+// no way to say where they are. There are two ways in now, and neither asks for
+// a permission the learner may not want to give.
 export const LocationPicker = ({
     actions,
     cities,

@@ -1,22 +1,9 @@
 // Where a driver in the probationary period can sit the practical hazard
-// training (art. 91(6) and art. 94 of the Act on Vehicle Drivers).
-//
-// There is no central register. Art. 114 puts it with the voivode, so the source
-// is sixteen separate registers in PDF, DOCX, XLS and one plain HTML table. Five
-// voivodes do not publish theirs at all, which is not the same as having no
-// centre, and the difference is the whole point of `OdtjRegisterStatus`.
-//
-// Read entry by entry, not by pattern: a struck-off centre is recorded as a
-// sentence in the cell next to the name ("Wykreslenie decyzja Wojewody...") in
-// most registers, and as a missing row number in others. `pdftotext -layout`
-// reorders multi-line cells and hands a removal note to the wrong company, so
-// these rows came out of `pdftotext -table`, a DOCX unpack, a BIFF8 parse and,
-// for Kielce, a scan with no text layer at all.
-//
-// Coordinates are per locality, not per centre: we deliberately do not carry
-// street addresses (they age fastest and nobody should drive out without
-// calling), and two centres at one address would otherwise stack two markers on
-// one point.
+// training. There is no central register: the source is sixteen voivode
+// registers in PDF, DOCX, XLS and one HTML table, and five voivodes publish
+// none, which is what `OdtjRegisterStatus` distinguishes. Read entry by entry:
+// a struck-off centre is a sentence in the cell beside the name, and
+// `pdftotext -layout` hands that note to the wrong company.
 
 export type Voivodeship =
     | 'dolnoslaskie'

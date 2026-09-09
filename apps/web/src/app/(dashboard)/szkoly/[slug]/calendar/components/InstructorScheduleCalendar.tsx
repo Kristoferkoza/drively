@@ -48,14 +48,10 @@ interface InstructorScheduleCalendarProps {
     dateExceptions: AvailabilityDateException[];
 }
 
-/**
- * Client wrapper that renders the instructor calendar on the shared component.
- *
- * `ScheduleCalendar` is a client component, so its `renderEventActions` and
- * `renderEmptySlotAction` hooks cannot be passed from the server page. This
- * wrapper builds those bookable-slot renderers inside the client boundary while
- * the page keeps fetching and filtering the calendar data on the server.
- */
+// `ScheduleCalendar` is a client component, so its `renderEventActions` and
+// `renderEmptySlotAction` hooks cannot be passed from the server page. This
+// wrapper builds those bookable-slot renderers inside the client boundary while
+// the page keeps fetching and filtering the calendar data on the server.
 export const InstructorScheduleCalendar = ({
     schoolSlug,
     selectedDay,

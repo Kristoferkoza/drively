@@ -9,18 +9,11 @@ import { cn } from '@/lib/cn';
 import { filterSearchableOptions } from './filter';
 import type { SearchableOption } from './types';
 
-/**
- * A search box over a listbox, for a list too long to walk with type-ahead.
- *
- * Focus stays in the input while the arrow keys move the cursor, which is what
- * `aria-activedescendant` is for. That is why this does not reuse the
- * multi-select's `useRovingFocus`, where focus moves onto the option itself and
- * would take the keyboard away from the search box.
- *
- * Only the list lives here. The trigger belongs to whoever opens it, because a
- * full-width field and a dialling code tucked into an input group look nothing
- * alike.
- */
+// Focus stays in the input while the arrow keys move the cursor, which is what
+// `aria-activedescendant` is for, and why this does not reuse the
+// multi-select's `useRovingFocus`, where focus moves onto the option and would
+// take the keyboard away from the search box. Only the list lives here; the
+// trigger belongs to whoever opens it.
 export const SearchableOptionList = <T extends SearchableOption>({
     options,
     selectedValue,

@@ -11,15 +11,10 @@ interface FunnelImpressionsProps {
     category?: string;
 }
 
-/**
- * Records one step per school on a server-rendered result page
- * (L26-FUNNEL-02).
- *
- * The sibling of `FunnelStep`, for the same reason: a city page listing twenty
- * schools should not become a client component to be counted. The whole page of
- * schools costs one request, so the measurement does not slow down the page it
- * measures.
- */
+// The sibling of `FunnelStep`, for the same reason: a city page listing twenty
+// schools should not become a client component to be counted. The whole page of
+// schools costs one request, so the measurement does not slow down the page it
+// measures.
 export const FunnelImpressions = ({
     event,
     stepKey,

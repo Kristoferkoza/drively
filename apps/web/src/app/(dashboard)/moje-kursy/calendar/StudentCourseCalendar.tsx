@@ -49,14 +49,9 @@ interface StudentCourseCalendarProps {
     selectedDate: string;
 }
 
-/**
- * Learner-facing course calendar built on the shared schedule calendar.
- *
- * It shows the learner's own lessons and every materialized bookable slot from
- * the assigned instructor. Reservation is wired through the slot drawer action,
- * so a click always reserves a concrete prepared slot rather than a free-form
- * time range.
- */
+// The learner's own lessons plus every materialized bookable slot from the
+// assigned instructor. Reservation goes through the slot drawer action, so a
+// click always reserves a concrete prepared slot rather than a free-form range.
 export const StudentCourseCalendar = ({
     courseUuid,
     calendar,

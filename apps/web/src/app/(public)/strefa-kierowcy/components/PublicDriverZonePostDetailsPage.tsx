@@ -17,15 +17,10 @@ interface PublicDriverZonePostDetailsPageProps {
     postUuid: string;
 }
 
-/**
- * One driver zone article, read start to finish without an account
- * (L26-DZ-04 slice 2/3).
- *
- * A guest reads the whole article and sees where saving and buying live: the
- * actions now invite them to sign in and come back here, instead of vanishing.
- * That gap was the reason no material could be saved from anywhere, and no
- * paid material could be bought at all.
- */
+// A guest reads the whole article and sees where saving and buying live: the
+// actions invite them to sign in and come back here instead of vanishing. That
+// gap was the reason no material could be saved from anywhere, and no paid
+// material could be bought at all.
 export const PublicDriverZonePostDetailsPage = async ({
     kind,
     postUuid,

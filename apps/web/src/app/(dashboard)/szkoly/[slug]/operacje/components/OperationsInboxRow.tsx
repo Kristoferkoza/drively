@@ -53,15 +53,10 @@ const OPERATIONS_INBOX_EVENT_TYPE_ICONS: Record<string, LucideIcon> = {
     STUDENT_MEDICAL_CERTIFICATE_EXPIRING: Stethoscope,
 };
 
-/**
- * One inbox row, shared by the dashboard card and the full list.
- *
- * The row follows the approved mockup: a square type icon on a wash, the title,
- * one meta line joining the people with the deadline, and exactly one call to
- * action naming the effect. A missed deadline promotes that action to the
- * primary button; everything else stays outlined, so red and weight both mean
- * "this one is actually late".
- */
+// The row follows the approved mockup: a square type icon on a wash, the title,
+// one meta line joining the people with the deadline, and exactly one call to
+// action naming the effect. A missed deadline promotes that action to the
+// primary button, so red and weight both mean this one is actually late.
 export const OperationsInboxRow = ({
     item,
     schoolSlug,

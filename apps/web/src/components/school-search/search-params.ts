@@ -8,14 +8,11 @@ import type { SchoolSearchFilters } from './filter-types';
 export const DEFAULT_SCHOOL_SEARCH_SORTING = 'rating';
 export const DISTANCE_SCHOOL_SEARCH_SORTING = 'distance';
 
-/**
- * What the search URL carries, defined once.
- *
- * The server loader used to repeat this map with `'rating'` spelled out instead
- * of the constant, so the two copies agreed only by coincidence. Parsers come
- * from `nuqs/server` so the loader can read this module without pulling a client
- * entry point into a server component.
- */
+// What the search URL carries, defined once. The server loader used to repeat
+// this map with a sort value spelled out instead of the constant, so the two
+// copies agreed only by coincidence. Parsers come from `nuqs/server`, so the
+// loader reads this without pulling a client entry point into a server
+// component.
 const schoolSearchFilterParsers = {
     nazwa: parseAsString.withDefault(''),
     kategoria: parseAsString.withDefault(''),

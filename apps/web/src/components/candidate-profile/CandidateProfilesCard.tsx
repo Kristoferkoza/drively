@@ -35,14 +35,10 @@ import {
 } from '@/lib/candidate-profile/status';
 import { PKK_DIGITS, displayPkkNumber, toPkkDigits } from '@/lib/pkk';
 
-/**
- * The person's own PKK profiles: one per licence category, each with the number
- * the starostwo issued.
- *
- * Rows are saved one at a time on purpose. The backend upserts a single category
- * per call, so a form collecting several rows behind one button would fire
- * several writes and have to explain which of them failed.
- */
+// One profile per licence category, each with the number the starostwo issued.
+// Rows are saved one at a time on purpose: the backend upserts a single
+// category per call, so a form collecting several rows behind one button would
+// fire several writes and have to explain which of them failed.
 export const CandidateProfilesCard = ({
     profiles: initialProfiles,
     categoryOptions,
@@ -73,14 +69,10 @@ export const CandidateProfilesCard = ({
             !taken.includes(option.value) || option.value === editedCategory,
     );
 
-    /**
-     * Opens the form on a new row, or on one that already exists.
-     *
-     * Correcting a number starts from the number that is there: a person fixing
-     * one digit should not have to retype the other nineteen. Only digits go into
-     * the slots, so a value an older import left behind ("PKK-DEMO-001") opens
-     * empty rather than as the three digits hiding inside it.
-     */
+    // Correcting a number starts from the number that is there: a person fixing
+    // one digit should not retype the other nineteen. Only digits go into the
+    // slots, so a value an older import left behind opens empty rather than as
+    // the three digits hiding inside it.
     const startAdding = (profile?: CandidateProfile) => {
         const digits = toPkkDigits(profile?.pkkNumber ?? '');
 

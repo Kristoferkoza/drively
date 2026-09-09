@@ -16,15 +16,10 @@ interface SchoolAreaTrendPoint {
     value: number;
 }
 
-/**
- * The richer body of a hub tile, when the module owns data worth more than a
- * counter.
- *
- * A highlight is also what makes a tile wide: the grid asks the card whether it
- * has one instead of hardcoding which module is big. A membership that cannot
- * reach a module simply gets no card, and dense grid flow closes the hole, so
- * every role still sees a tidy board.
- */
+// The richer body of a hub tile, when the module owns data worth more than a
+// counter. A highlight is also what makes a tile wide: the grid asks the card
+// whether it has one instead of hardcoding which module is big. A membership
+// that cannot reach a module gets no card, and dense grid flow closes the hole.
 export type SchoolAreaHighlight =
     | { kind: 'tasks'; tasks: SchoolAreaTask[]; moreCount: number }
     | { kind: 'trend'; points: SchoolAreaTrendPoint[] };

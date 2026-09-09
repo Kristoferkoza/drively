@@ -31,14 +31,10 @@ interface ScheduleCalendarDayColumnProps<
     selectedDate: string;
 }
 
-/**
- * Renders one day column in a schedule timeline.
- *
- * Events are placed absolutely inside the column, so the parent grid can remain
- * simple while each card still reflects its real start time and duration. Empty
- * hour cells expose a hover-only action layer that feature modules can use to
- * open creation dialogs without polluting the generic calendar with domain code.
- */
+// Events are placed absolutely inside the column, so the parent grid stays
+// simple while each card reflects its real start time and duration. Empty hour
+// cells expose a hover-only action layer, which is how a feature module opens a
+// creation dialog without domain code reaching the generic calendar.
 export const ScheduleCalendarDayColumn = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({

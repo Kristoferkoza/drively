@@ -16,15 +16,10 @@ const DEFAULT_HINT_ANONYMOUS =
     'Konto pozwala dokończyć zapis, opłacić kurs i prowadzić go w aplikacji.';
 const DEFAULT_HINT_SIGNED_IN = 'Dokończ zapis na swoim koncie.';
 
-/**
- * Decides where the offer page's single conversion action points (QA-WEB-049).
- *
- * A signed-in visitor already cleared the account gate somewhere else on the
- * site, so sending them through /rejestracja or /logowanie again is a dead
- * end that never brings them back to the offer. They go straight to the
- * enrollment target instead; the auth walls stay for the visitor who
- * genuinely still needs one.
- */
+// A signed-in visitor already cleared the account gate somewhere else on the
+// site, so sending them through registration or login again is a dead end that
+// never brings them back to the offer. They go straight to the enrollment
+// target; the auth walls stay for the visitor who genuinely still needs one.
 export const getOfferEnrollmentCta = (
     signedIn: boolean,
     enrollmentNextTarget: string,

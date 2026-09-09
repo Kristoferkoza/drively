@@ -11,21 +11,11 @@ import {
 
 import type { ScheduleCalendarEventSource } from './event-schema';
 
-/**
- * Maps the shared part of a calendar read model onto the calendar contract.
- *
- * Every calendar used to hand-copy these fields, so a field added to the
- * backend reached whichever adapter its author happened to open. The learner
- * calendar carrying `kindLabel` while the aggregate one did not is the shape
- * that bug takes: nothing throws, one screen is simply poorer than the other.
- *
- * Callers spread the result and add what is theirs - `visualRole`, `kindLabel`
- * and any domain metadata their drawer actions need.
- *
- * The backend sends `''` for absent optional text; the calendar renders on
- * truthiness, so collapsing it to `undefined` here keeps the contract honest
- * without changing a pixel.
- */
+// Every calendar used to hand-copy these fields, so one added to the backend
+// reached whichever adapter its author happened to open, and nothing threw:
+// one screen was simply poorer than the other. Callers spread the result and
+// add what is theirs. The backend sends `''` for absent optional text and the
+// calendar renders on truthiness, so collapsing it to `undefined` is safe.
 export const toScheduleCalendarEventBase = (
     event: ScheduleCalendarEventSource,
 ): ScheduleCalendarEvent => ({
@@ -46,14 +36,10 @@ export const toScheduleCalendarEventBase = (
     pattern: getLessonCalendarEventPattern(event),
 });
 
-/**
- * Builds a lesson legend: backend filter rows plus the read-only texture key.
- *
- * The school lesson calendar deliberately does not use this - it filters its
- * rows and attaches `eventTypes` so one business-friendly item can hide several
- * technical types. That calendar is the exception, and keeping it visibly
- * separate is cheaper than a flag on this function.
- */
+// The school lesson calendar deliberately does not use this: it filters its own
+// rows and attaches `eventTypes` so one business-friendly item can hide several
+// technical types. Keeping that exception visibly separate is cheaper than a
+// flag on this function.
 export const toLessonCalendarLegend = (
     legend: readonly { type: string; label: string }[],
 ): ScheduleCalendarLegendItem[] => [

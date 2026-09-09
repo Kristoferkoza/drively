@@ -21,14 +21,10 @@ interface SchoolComparisonSheetProps {
     onClear: () => void;
 }
 
-/**
- * The comparison itself: one column per school, one row per field.
- *
- * A gap is rendered as a sentence saying what is missing, never as a dash. The
- * whole point of the row is that an unanswered question and a "nie" are
- * different answers, and a table that renders both the same way is worse than no
- * table at all.
- */
+// A gap is rendered as a sentence saying what is missing, never as a dash. The
+// whole point of the row is that an unanswered question and a stated refusal
+// are different answers, and a table that renders both the same way is worse
+// than no table at all.
 export const SchoolComparisonSheet = ({
     entries,
     open,

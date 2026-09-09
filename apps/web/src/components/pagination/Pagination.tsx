@@ -15,14 +15,9 @@ interface PaginationProps {
     startTransition: TransitionStartFunction;
 }
 
-/**
- * Pagination component with URL synchronization via nuqs.
- * Sets `page` and `pageSize` query params based on pagination state.
- *
- * @param totalItems total count of items to paginate
- * @param pending flag defining whether there's a pending Transition (from useTransition hook)
- * @param startTransition function to mark updates as a Transition (from useTransition hook)
- */
+// Sets the `page` and `pageSize` query params through nuqs. `pending` and
+// `startTransition` come from the caller's `useTransition`, so the list being
+// paginated decides what a pending page change looks like.
 export const Pagination = ({
     totalItems,
     pending,

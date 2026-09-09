@@ -12,20 +12,11 @@ interface CourseAvailabilityOptions {
     category?: Pick<LicenseCategory, 'existingLicenseMinYears'>;
 }
 
-/**
- * Whether a course row may be picked, and why not when it may not.
- *
- * `MISSING_BIRTH_DATE` is the answer the backend gives for **anyone without a
- * profile**, which includes every anonymous visitor on the public catalogue.
- * Reading it there as "Niedostępny" told a stranger from a search engine that a
- * course they are perfectly entitled to take is closed to them, and pointed
- * them at a profile field they have no account to fill in. It means "we do not
- * know your age yet", and the age gate belongs at enrolment, where the account
- * exists because signing up is required to enrol anyway.
- *
- * Every other reason still blocks on both surfaces: a category that requires
- * holding another licence is a fact about the course, not about the session.
- */
+// `MISSING_BIRTH_DATE` is the answer the backend gives for anyone without a
+// profile, which includes every anonymous visitor on the public catalogue.
+// Reading it there as unavailable told a stranger that a course they may take
+// is closed, and pointed them at a profile field they have no account to fill.
+// Every other reason blocks on both surfaces: it is a fact about the course.
 export const resolveCourseAvailability = (
     eligibility: LicenseEligibility,
     capabilities: SchoolSearchCapabilities,

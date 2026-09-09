@@ -7,15 +7,10 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { MyCourse } from '../lib/schemas';
 
-/**
- * Why and when a closed course ended (QA-WEB-091).
- *
- * The status badge only ever says "Zakończony" for an INACTIVE course, the
- * same word whether the student finished the training or the school
- * interrupted it. This shows the actual reason the school recorded, using
- * the same label the school panel already shows on the closed course
- * (StudentCourseClosureCard), plus the closure date and note.
- */
+// The status badge says the same word for an inactive course whether the
+// student finished the training or the school interrupted it. This shows the
+// reason the school actually recorded, using the same label the school panel
+// shows on the closed course, plus the closure date and note.
 export const CourseClosureNote = ({ course }: { course: MyCourse }) => {
     if (course.status !== 'INACTIVE' || !course.closureReason) return null;
 

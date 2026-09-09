@@ -2,23 +2,12 @@ import { z } from 'zod';
 
 import { theoryQuestionMediaSchema } from './media';
 
-/**
- * The exam session payload, validated instead of cast (L26-HYG-07).
- *
- * `examSessionClient.ts` used to read every response as
- * `(await response.json()) as ExamSessionPayload`, which is a promise the
- * compiler makes and nobody keeps. This is the largest and most stateful payload
- * in the theory module: it carries the current question, its two deadlines and
- * every answer so far, so a shape that quietly differs does not fail loudly, it
- * makes a running exam behave strangely.
- *
- * The literal unions below are read off the product, not guessed. Measured
- * against the imported official catalogue: **3569 questions, points exclusively
- * 1, 2 and 3**, scope exclusively `basic` and `specialist`, and the three
- * session statuses are the full `ExamSessionStatus` enum. Point values are also
- * statutory rather than a product choice, so widening them "just in case" would
- * only hide a real catalogue defect.
- */
+// The exam session payload, validated instead of cast. This is the largest and
+// most stateful payload in the theory module, so a shape that quietly differs
+// does not fail loudly, it makes a running exam behave strangely. The literal
+// unions below are measured against the imported official catalogue: 3569
+// questions, points exclusively 1, 2 and 3, scope basic and specialist. Point
+// values are statutory, so widening them would only hide a catalogue defect.
 const examAnswerKeySchema = z.enum(['YES', 'NO', 'A', 'B', 'C']);
 
 const examQuestionPublicSchema = z.object({

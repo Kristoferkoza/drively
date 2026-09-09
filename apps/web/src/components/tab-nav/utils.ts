@@ -36,14 +36,10 @@ interface TabRailScrollEdges {
     gutter?: number;
 }
 
-/**
- * How far the tab rail has to scroll for the active tab to be readable.
- *
- * Negative scrolls left, positive right, zero means it already fits. The rail
- * scrolls rather than shrinking labels to icons, which on a phone leaves the
- * tab somebody is standing on off-screen: the screen then answers "where am I"
- * with the first four tabs, none of which is the current one.
- */
+// Negative scrolls left, positive right, zero means it already fits. The rail
+// scrolls rather than shrinking labels to icons, which on a phone leaves the
+// tab somebody is standing on off-screen: the screen then answers "where am I"
+// with the first four tabs, none of which is the current one.
 export const getTabRailScrollDelta = ({
     railLeft,
     railRight,

@@ -111,15 +111,11 @@ export const MANAGER_WORK_PERMISSIONS: WorkPermissions = {
     canManageSchoolOperations: true,
 };
 
-// The presets an admin can hand out (ONB-01 grant, UST-01 edit). Keys mirror the
-// backend registry `WORK_PERMISSION_PRESETS` (apps/schools/permissions.py), the
-// API takes the key, so a drifting key is a 400, not a silent wrong grant; the
-// enabled sets themselves are pinned by tests on both sides.
-//
-// Ordered by increasing access, so the least-privilege option is the first one
-// read rather than the one buried at the bottom. Descriptions name the LIMIT,
-// not the grant: the reason to read this before clicking is to notice that the
-// front desk reaches the paperwork but not the money.
+// The presets an admin can hand out. Keys mirror the backend registry
+// `WORK_PERMISSION_PRESETS` and the API takes the key, so a drifting key is a
+// 400 rather than a silent wrong grant. Ordered by increasing access, so the
+// least-privilege option is read first, and the descriptions name the limit
+// rather than the grant.
 export type WorkPermissionPresetKey = 'INSTRUCTOR' | 'OFFICE' | 'OWNER';
 
 export const WORK_PERMISSION_PRESET_OPTIONS: readonly {

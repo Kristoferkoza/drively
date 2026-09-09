@@ -305,14 +305,10 @@ const MapControlContainer = ({
         />
     );
 };
-/**
- * Loads Leaflet in the browser only, because it touches `window` on import.
- *
- * It used to pull `leaflet-draw` and `leaflet.fullscreen` alongside it and hand
- * the draw module back to callers. Nothing renders those controls any more
- * (L26-HYG-03), so both plugins were being downloaded and patched onto `L` on
- * every map view for no one.
- */
+// Loads Leaflet in the browser only, because it touches `window` on import. It
+// used to pull `leaflet-draw` and `leaflet.fullscreen` alongside it; nothing
+// renders those controls any more, so both were downloaded and patched onto `L`
+// on every map view for no one.
 function useLeaflet() {
     const [L, setL] = useState<typeof LeafletModule | null>(null);
 

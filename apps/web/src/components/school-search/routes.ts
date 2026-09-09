@@ -8,15 +8,11 @@ interface SchoolHrefFilters {
     trybKursu?: string | null;
 }
 
-/**
- * Where a result card points, which is the one place the two surfaces address
- * the same school differently: the public catalogue uses the slugs Google
- * indexes, the panel uses the uuid.
- *
- * A school with no slugs falls back to the panel address rather than building a
- * broken public one. That case should not exist - the search serializer always
- * sends both - so the fallback is a guard, not a supported route.
- */
+// The one place the two surfaces address the same school differently: the
+// public catalogue uses the slugs Google indexes, the panel uses the uuid. A
+// school with no slugs falls back to the panel address rather than building a
+// broken public one, which is a guard rather than a supported route, since the
+// search serializer always sends both.
 export const buildSchoolHref = (
     school: DrivingSchool,
     capabilities: SchoolSearchCapabilities,

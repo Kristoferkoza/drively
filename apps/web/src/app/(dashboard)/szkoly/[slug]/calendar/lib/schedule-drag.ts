@@ -157,19 +157,11 @@ export const buildScheduleDragSubmission = ({
     return { kind: 'exceptions', exceptions };
 };
 
-/**
- * True when this is one of the instructor's own date-exception blocks (leave /
- * unavailability or a one-off extra availability) editable directly on the
- * self-scoped calendar. Weekly-derived blocks are handled by
- * isOwnWeeklyScheduleEditable instead; lessons and other viewers are excluded.
- *
- * The (from, to) match against the *loaded* exception, not just its uuid,
- * matters since the calendar segment may be narrower than the exception's own
- * stored range when something else partially overrides it: dragging a
- * fragment would delete the whole exception (`buildDateExceptionEditSubmission`
- * removes by uuid) and only recreate the dragged slice, silently losing the
- * rest of it.
- */
+// One of the instructor's own date-exception blocks, editable directly on the
+// self-scoped calendar; a weekly-derived block goes through
+// `isOwnWeeklyScheduleEditable`. The (from, to) match is against the loaded
+// exception, because the calendar segment may be narrower than its stored
+// range, and dragging a fragment would delete the whole exception.
 export const isOwnDateExceptionEditable = (
     event: ScheduleCalendarEvent,
     ctx: {

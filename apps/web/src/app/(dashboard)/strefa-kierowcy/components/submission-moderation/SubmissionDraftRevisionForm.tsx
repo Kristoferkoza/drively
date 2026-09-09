@@ -23,17 +23,11 @@ interface SubmissionDraftRevisionFormProps {
     post: DriverZoneModerationSubmission;
 }
 
-/**
- * Correcting an automated draft without leaving the queue (L26-DZ-07).
- *
- * Only rendered for entries the source watcher filed. For a person's submission
- * the right action is "request changes", because there is somebody to make
- * them; this author has no account and reads nothing, so a moderator either
- * fixes the sentence here or has to reject an otherwise good entry.
- *
- * The fields start filled with what is in the queue, so a correction is an edit
- * of the text on screen rather than a rewrite from memory.
- */
+// Only rendered for entries the source watcher filed. For a person's submission
+// the right action is to request changes, because there is somebody to make
+// them; this author has no account and reads nothing, so a moderator either
+// fixes the sentence here or rejects an otherwise good entry. The fields start
+// filled, so a correction edits the text on screen rather than memory.
 export const SubmissionDraftRevisionForm = ({
     post,
 }: SubmissionDraftRevisionFormProps) => {

@@ -69,19 +69,11 @@ export const getPaymentStatusFilterLabel = (status: PaymentStatus): string =>
 export const getPaymentStatusVariant = (status: PaymentStatus): BadgeVariant =>
     safeGet(PAYMENT_STATUS, status)?.variant ?? 'secondary';
 
-/*
- * The settlement account, said in Polish.
- *
- * The settlements page used to print `onboarding: ACTIVE` next to a raw
- * provider key, on the screen that tells a school owner where their money
- * goes. Worse, an absent status fell back to the string 'ACTIVE', so a school
- * the provider had not confirmed at all read as confirmed. Absence is a state
- * with its own name here, never a default.
- *
- * The maps mirror `PaymentSellerOnboardingStatus` and `PaymentProvider` in
- * `apps/backend/apps/payments/choices.py`; a test reads both files and fails if
- * they drift.
- */
+// The settlements page used to print a raw provider key on the screen that
+// tells a school owner where their money goes, and an absent status fell back
+// to the active one, so a school the provider had not confirmed read as
+// confirmed. Absence is a state with its own name here, never a default. The
+// maps mirror the backend choices, and a test fails if the two drift.
 const SELLER_ONBOARDING_STATUS: Record<string, string> = {
     NOT_STARTED: 'nie rozpoczęta',
     PENDING: 'w toku',

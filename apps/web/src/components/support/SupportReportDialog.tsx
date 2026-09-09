@@ -25,14 +25,10 @@ interface SupportReportDialogProps {
     triggerClassName?: string;
 }
 
-/**
- * The one report channel every surface shares (L26-OPER-05). The Radix root
- * and trigger stay here: the same primitive already ships with every page
- * through the mobile navigation sheet, so the trigger keeps its ARIA wiring
- * and the focus return for free. Only the content mounts on the first click,
- * and it stays mounted afterwards, so a half-written report survives closing
- * and reopening the way it did when the form lived here.
- */
+// The Radix root and trigger stay here: the same primitive already ships with
+// every page through the mobile navigation sheet, so the trigger keeps its ARIA
+// wiring and focus return for free. Only the content mounts on the first click
+// and stays mounted, so a half-written report survives closing and reopening.
 export const SupportReportDialog = ({
     surface,
     triggerClassName,

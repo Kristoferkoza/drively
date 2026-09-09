@@ -13,18 +13,11 @@ interface StudentSlotRescheduleActionProps {
     pending: boolean;
 }
 
-/**
- * The "Przełóż na ten termin" action in the bookable slot drawer.
- *
- * The student sends only the old lesson and new slot uuids; the backend
- * atomically cancels the old lesson and books the new slot (validating the
- * policy window, vehicle and hour limit), so the UI never chains two steps.
- *
- * The action state (useActionState + toast + clearing the reschedule param)
- * lives in StudentCourseCalendar: after a successful reschedule, revalidation
- * removes the slot from the calendar and the drawer unmounts, so a state
- * update held here would be lost along with the component.
- */
+// The student sends only the old lesson and the new slot uuid; the backend
+// atomically cancels one and books the other, validating the policy window,
+// the vehicle and the hour limit, so the UI never chains two steps. The action
+// state lives in StudentCourseCalendar, because revalidation unmounts this
+// component along with anything it was holding.
 export const StudentSlotRescheduleAction = ({
     courseUuid,
     lessonUuid,

@@ -22,14 +22,10 @@ const PRICE_SOURCE_OPTIONS = [
     { value: 'IMPORTED', label: 'Z importu danych' },
 ];
 
-/**
- * The closed set, with each label next to its key.
- *
- * Mirrors `CourseOfferScopeItem` on the backend and must stay in the same order
- * as `COURSE_OFFER_SCOPE_ITEMS`, because the form index is what pairs a row with
- * its hidden `item` input. Polish copy lives on this side, the same way the
- * lesson-status labels do.
- */
+// Mirrors `CourseOfferScopeItem` on the backend and must stay in the same order
+// as `COURSE_OFFER_SCOPE_ITEMS`, because the form index is what pairs a row
+// with its hidden `item` input. Polish copy lives on this side, the same way
+// the lesson-status labels do.
 const SCOPE_FIELDS = [
     { item: 'INTERNAL_EXAM', label: 'Egzamin wewnętrzny' },
     { item: 'LEARNING_MATERIALS', label: 'Materiały do nauki' },
@@ -43,14 +39,10 @@ interface CourseOfferVerificationFieldsProps {
     form: CourseOfferForm;
 }
 
-/**
- * What the price came from, when the next course starts, and what it covers.
- *
- * Each scope item has **two** switches on purpose: whether the school answered
- * at all, and what the answer is. An unanswered question is not a "no", the
- * comparison is forbidden from treating an empty field as equivalent to a
- * declined one, so silence has to be expressible.
- */
+// Each scope item has two switches on purpose: whether the school answered at
+// all, and what the answer is. An unanswered question is not a refusal, and the
+// comparison is forbidden from treating an empty field as a declined one, so
+// silence has to be expressible.
 export const CourseOfferVerificationFields = ({
     form,
 }: CourseOfferVerificationFieldsProps) => (

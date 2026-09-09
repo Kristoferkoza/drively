@@ -19,35 +19,12 @@ interface UseNotificationsListStateParams {
     unreadCount: number;
 }
 
-/**
- * The inbox, showing a mark as done before the server has agreed to it.
- *
- * This used to keep its own copy of the server's sections, flip a tile locally,
- * and put the copy back by hand when the action reported a failure. Three things
- * were wrong with that, all found on 2026-08-09:
- *
- * 1. The undo ran only when the action *returned* `{success: false}`. A rejected
- *    promise (offline, a 502 from the Next server, a redeploy invalidating the
- *    action id) skipped it, so the tile stayed marked read while `read_at` in the
- *    database was still null. The button that would let the reader try again
- *    renders only for an unread tile, so it had unmounted, and the sidebar badge
- *    still showed the old number: two contradictory statements about one fact, on
- *    one screen, with no error text saying which to believe.
- * 2. The backend writes `read_at` before it builds its response
- *    (`users/api/notifications.py`). A failure after that write made the
- *    hand-written undo claim "still unread" about a notification that had just
- *    been read. The undo was the inverse of the display, not of the write.
- * 3. Two quick taps each wrote an absolute `unreadCount`; the earlier response
- *    landing last set the badge to a stale, higher number.
- *
- * `useOptimistic` answers 1 and 3 by construction: the layer is derived from the
- * server value and React drops it when the transition settles, whatever the
- * outcome, so there is no undo to forget and no local number to race. 2 is
- * answered by refusing to guess: every path ends in `router.refresh()`, so the
- * screen shows what the server actually did. The refresh runs inside the
- * transition, which holds the optimistic layer until the fresh data arrives
- * instead of flickering through the stale value on the way.
- */
+// The inbox, showing a mark as done before the server has agreed to it.
+// `useOptimistic` rather than a hand-kept copy of the server's sections: the
+// old undo ran only when the action returned a failure, so a rejected promise
+// left a tile marked read against a null `read_at`, and two quick taps each
+// wrote an absolute `unreadCount` out of order. Every path ends in
+// `router.refresh()` inside the transition, so nothing here guesses.
 export const useNotificationsListState = ({
     sections,
     unreadCount,

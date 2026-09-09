@@ -26,14 +26,11 @@ export type ServiceOrderFulfillmentStatus = z.infer<
     typeof serviceOrderFulfillmentStatusSchema
 >;
 
-/**
- * A service order has one set of statuses, whoever is looking at it.
- *
- * The student's own orders and the school's order list used to carry separate
- * copies of these lists, their labels and their badge variants. `DESIGN.md` §5
- * requires the same status to read the same on every surface, so a second copy
- * could only ever drift away from that rule.
- */
+// A service order has one set of statuses, whoever is looking at it. The
+// student's own orders and the school's order list used to carry separate
+// copies of these lists, their labels and their badge variants, and a second
+// copy could only ever drift from the rule that a status reads the same on
+// every surface.
 
 export const serviceOrderStatusOptions: SelectOption[] = [
     { value: 'PAID', label: 'Opłacone' },

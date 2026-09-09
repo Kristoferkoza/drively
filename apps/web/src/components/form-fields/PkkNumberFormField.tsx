@@ -36,15 +36,11 @@ type PkkNumberFormFieldProps<
     disabled?: boolean;
 };
 
-/**
- * The PKK number, as twenty digits in four groups of five.
- *
- * The number is printed in those groups, so the person reading it off a printout
- * checks a block at a time instead of counting twenty characters in a row, and an
- * empty slot is visible without reading anything. Only digits reach the form: the
- * field once suggested "np. PKK-123456" and taught people a format that does not
- * exist.
- */
+// The number is printed in four groups of five, so the person reading it off a
+// printout checks a block at a time instead of counting twenty characters, and
+// an empty slot is visible without reading anything. Only digits reach the
+// form: the field once suggested a prefixed example and taught a format that
+// does not exist.
 export const PkkNumberFormField = <
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,

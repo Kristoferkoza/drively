@@ -19,14 +19,10 @@ type DashboardHeaderProps = React.HTMLAttributes<HTMLDivElement> &
         children?: React.ReactNode;
     };
 
-/**
- * Page header: back link, title, description, actions.
- *
- * No glyph. The tinted icon square was the most recognisable "dashboard
- * template" mark in the product, and the monochrome glyph that replaced it
- * still read as an orphan next to the title: the sidebar already names the
- * module, and the title already names the page.
- */
+// Page header: back link, title, description, actions. No glyph: the tinted
+// icon square was the most recognisable "dashboard template" mark in the
+// product, and the monochrome glyph that replaced it still read as an orphan,
+// since the sidebar names the module and the title names the page.
 export const DashboardHeader = ({
     title,
     description,

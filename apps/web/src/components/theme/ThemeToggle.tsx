@@ -21,19 +21,11 @@ const ThemeGlyph = ({
     className?: string;
 }) => <Icon className={cn('size-5 shrink-0', className)} aria-hidden="true" />;
 
-/**
- * A two-way switch: light or dark, nothing else.
- *
- * "Follow the system" used to be a third step in a cycle. It is not a thing to
- * choose, it is where everyone starts: `ThemeProvider` keeps
- * `defaultTheme="system"`, so a first visit already matches the operating
- * system. By the time someone reaches for this button they have decided the
- * system is wrong for this screen, and a control that then offers to go back to
- * it makes the reader work out which of three states they are in.
- *
- * The switch reads `resolvedTheme`, not `theme`: before the first click `theme`
- * is the string "system", which says nothing about what is actually on screen.
- */
+// A two-way switch: light or dark, nothing else. Following the system is not a
+// thing to choose, it is where everyone starts, because `ThemeProvider` keeps
+// `defaultTheme="system"`. By the time somebody reaches for this they have
+// decided the system is wrong for this screen. It reads `resolvedTheme`, not
+// `theme`, which before the first click says nothing about what is on screen.
 export const ThemeToggle = ({
     className,
     compact = false,

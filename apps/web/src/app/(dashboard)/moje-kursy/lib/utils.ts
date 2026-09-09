@@ -15,14 +15,9 @@ export const sortMyCourses = (courses: MyCourse[]): MyCourse[] =>
         return b.startedAt.getTime() - a.startedAt.getTime();
     });
 
-/**
- * Whether the account has at least one course that is actually still running.
- *
- * QA-WEB-090: the "you have an active course" banner used to fire off
- * `courses.length > 0`, so a school that closed the only course (completed or
- * interrupted) kept hearing they had an active one with just no ride booked
- * yet, which is false the moment the school closes the enrolment.
- */
+// The "you have an active course" banner used to fire off `courses.length > 0`,
+// so a school that closed the only course kept hearing they had an active one
+// with no ride booked yet, which is false the moment the enrolment closes.
 export const hasActiveCourse = (courses: MyCourse[]): boolean =>
     courses.some((course) => isActiveCourseStatus(course.status));
 
@@ -102,14 +97,9 @@ export interface PracticeProgressSegments {
     reservedSegmentPercent: number;
 }
 
-/**
- * Shared used/reserved/limit math for the practice progress row (QA-WEB-021),
- * so the course-list card and the course-detail page read the exact same
- * numbers instead of two independently computed ones.
- *
- * `used` falls back to `done` for an older backend response that only sends
- * done/required, keeping the row renderable without the richer accounting.
- */
+// Shared used, reserved and limit math, so the course-list card and the course
+// detail page read the same numbers rather than two independently computed
+// ones. `used` falls back to `done` for an older backend response.
 export const getPracticeProgressSegments = (
     progress: PracticeProgress,
 ): PracticeProgressSegments => {

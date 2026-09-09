@@ -1,17 +1,10 @@
 import type { DriverZoneMove } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/nextMoves';
 
-/**
- * Which blocks the home screen owes this person, and in what order.
- *
- * The question is never "who are they" but "what do they have": where they
- * work, whether they are enrolled, whether they have opened theory. Roles do
- * not appear here and must not. Access in this product is described by
- * permission keys and a data scope, and a role inferred on this screen would be
- * a second, competing answer to a question that has already been settled.
- *
- * Keeping the decision here, as a pure function over four booleans, is what
- * makes it testable without a server, a session or a database.
- */
+// The question is never "who are they" but "what do they have": where they
+// work, whether they are enrolled, whether they have opened theory. Roles do
+// not appear here and must not, because access is described by permission keys
+// and a data scope, and a role inferred on this screen would be a second,
+// competing answer. A pure function over four booleans is testable alone.
 export type HomeBlockKey = 'work' | 'course' | 'theory' | 'start';
 
 export interface HomeBlockState {
@@ -62,14 +55,9 @@ export const orderHomeBlocks = (
         return FIXED_ORDER.indexOf(first) - FIXED_ORDER.indexOf(second);
     });
 
-/**
- * The one move the home screen shows, and how many stay behind.
- *
- * The full queue lives in the driver zone; this screen answers "what now" in a
- * single line, beside the work and theory blocks. An overdue move wins over
- * queue order, because a list that shows the oldest item while a deadline has
- * passed is a list that buried the thing that matters.
- */
+// The full queue lives in the driver zone; this screen answers "what now" in a
+// single line. An overdue move wins over queue order, because a list showing
+// the oldest item while a deadline has passed buried the thing that matters.
 export const pickHomeMove = (
     moves: readonly DriverZoneMove[],
 ): { move: DriverZoneMove | null; remaining: number } => {

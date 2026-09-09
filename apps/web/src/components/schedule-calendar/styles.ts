@@ -68,17 +68,11 @@ export const getScheduleCalendarEventAccentClassName = (
     event: ScheduleCalendarEvent,
 ): string => eventAccentClasses[event.tone];
 
-/**
- * Returns the classes of a card texture, empty when there is none.
- *
- * Texture is drawn over the tone, never instead of it (mockup
- * `docs/design/02-kalendarz.html`): the hatch keeps the tone wash underneath and
- * paints its diagonals with `--color-border`, so it reads in both themes, and
- * the dashed outline reuses the border the card already has.
- *
- * It takes the pattern rather than the event so the legend key can draw the
- * exact same swatch without inventing a fake event.
- */
+// Texture is drawn over the tone, never instead of it: the hatch keeps the tone
+// wash underneath and paints its diagonals with `--color-border`, so it reads
+// in both themes, and the dashed outline reuses the card's own border. It takes
+// the pattern rather than the event, so the legend key can draw the same swatch
+// without inventing a fake event.
 export const getScheduleCalendarEventPatternClassName = (
     pattern: ScheduleCalendarEventPattern | undefined,
 ): string => {

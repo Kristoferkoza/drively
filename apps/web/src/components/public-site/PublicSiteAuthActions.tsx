@@ -11,18 +11,11 @@ import { hasSessionFlag } from '@/lib/auth/cookies';
 
 type PublicSiteAuthActionsVariant = 'landing' | 'public' | 'legal';
 
-/**
- * The right-hand side of the public header.
- *
- * These pages are prerendered for search engines, so the session cannot be read
- * on the server without making every one of them dynamic. The flag cookie is
- * read after hydration instead: until then the visitor's version renders, which
- * is both the correct answer for a crawler and the common case.
- *
- * Without this a signed-in learner following a link from their own panel - the
- * driver zone points at nine public pages - was invited to create the account
- * they were already using, with no way back to the panel.
- */
+// These pages are prerendered for search engines, so the session cannot be read
+// on the server without making every one of them dynamic. The flag cookie is
+// read after hydration instead: until then the visitor's version renders, which
+// is the correct answer for a crawler and the common case. Without it a
+// signed-in learner was invited to create the account they were already using.
 export const PublicSiteAuthActions = ({
     size,
     variant,

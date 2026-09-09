@@ -17,17 +17,11 @@ interface ChatComposerProps {
     children?: ReactNode;
 }
 
-/**
- * Chat message composer form, shared by the student and the school.
- * The caller supplies the server action (`useActionState`) and the hidden
- * inputs identifying the thread (e.g. `courseUuid` or
- * `schoolSlug`+`enrollmentUuid`) through `children`.
- *
- * The textarea is CONTROLLED: React 19 resets uncontrolled fields after
- * every form action completes (including on error), and the content must
- * survive a failed send. Clearing on success is up to the caller, which
- * remounts the component via `key`.
- */
+// Shared by the student and the school. The caller supplies the server action
+// and the hidden inputs identifying the thread through `children`. The textarea
+// is CONTROLLED: React 19 resets uncontrolled fields after every form action,
+// including on error, and the content must survive a failed send. Clearing on
+// success is the caller's job, by remounting through `key`.
 export const ChatComposer = ({
     formAction,
     pending,

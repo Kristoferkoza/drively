@@ -9,15 +9,10 @@ import { NotificationsEmptyState } from './notifications-list/NotificationsEmpty
 import { NotificationsSection } from './notifications-list/NotificationsSection';
 import { useNotificationsListState } from './notifications-list/useNotificationsListState';
 
-/**
- * The inbox, header included.
- *
- * "Oznacz wszystkie jako przeczytane" acts on the whole screen, so it belongs
- * on the line that names the screen, next to the unread count it changes.
- * `DashboardHeader` has always taken that slot; the button could not reach it
- * because the state it needs lives in a hook, and the hook lived below the
- * header. The client boundary moves up by one level instead.
- */
+// The mark-all action works on the whole screen, so it belongs on the line that
+// names the screen, next to the unread count it changes. `DashboardHeader` has
+// always taken that slot; the button could not reach it because the state it
+// needs lives in a hook below the header, so the client boundary moves up.
 export const NotificationsScreen = ({
     description,
     sections,

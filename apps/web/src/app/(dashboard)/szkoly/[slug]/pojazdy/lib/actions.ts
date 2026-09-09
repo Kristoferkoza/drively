@@ -5,8 +5,8 @@ import {
     runMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
-import { schoolRoutes } from '@/lib/routes';
 import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
+import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import { getSchoolLessons } from '../../lib/api';

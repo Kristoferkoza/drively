@@ -17,15 +17,10 @@ export const metadata = authPageMetadata(
     `Twoja szkoła jazdy założyła Ci konto w ${BRAND_NAME}. Ustaw hasło, żeby z niego korzystać.`,
 );
 
-/**
- * PANEL-03: where a school's invitation lands.
- *
- * The same form as a password reset, because it is the same three fields and
- * the same rules, told with different words: this reader never had a password
- * here and did not ask for an account. The endpoint behind the button differs
- * too, since accepting an invitation also verifies the address, which is what
- * a reset deliberately never does.
- */
+// The same form as a password reset, because it is the same three fields and
+// the same rules, told with different words: this reader never had a password
+// here and did not ask for an account. The endpoint differs too, since
+// accepting an invitation also verifies the address, which a reset never does.
 const SchoolInvitationPage = async ({ params }: SchoolInvitationPageProps) => {
     const { uid, token } = await params;
 

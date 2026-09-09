@@ -6,17 +6,11 @@ import { pluralizePl } from '@/utils/pluralizePl';
  */
 export const TOO_MANY_REQUESTS_STATUS = 429;
 
-/**
- * Turns the seconds a throttled response reported into a Polish sentence.
- *
- * Its own module because a Next page may only export the default and a fixed set
- * of route fields, so a helper exported for a test cannot live next to the page
- * that uses it.
- *
- * Rounding is deliberately up. A wait of 61 seconds shown as "za 1 minutę" sends
- * the reader back one second too early, and the retry then fails for the same
- * reason as the first attempt - which reads as the product lying twice.
- */
+// Its own module because a Next page may only export the default and a fixed
+// set of route fields, so a helper exported for a test cannot live next to the
+// page that uses it. Rounding is deliberately up: a wait of 61 seconds shown as
+// one minute sends the reader back a second too early, and the retry then fails
+// for the same reason as the first attempt.
 export const describeWait = (seconds: number | null): string => {
     if (seconds === null || seconds <= 0) return 'Spróbuj ponownie za chwilę.';
 

@@ -5,6 +5,7 @@ import {
     runMutationAction,
     type ValidationResult,
 } from '@/lib/actions';
+import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import {
     getFormArrayIndexes,
     getOptionalStringValue,
@@ -12,7 +13,6 @@ import {
     getStringValue,
 } from '@/lib/forms/formData';
 import { schoolRoutes, searchRoutes } from '@/lib/routes';
-import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import type { FormState } from '@/types/formState';
 
 import {

@@ -6,15 +6,11 @@ import type {
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 
-/**
- * What the learner can do right now, and only that.
- *
- * The panel used to show fourteen suggestions pointing at one page. A move is
- * something the learner alone can finish today: a document the school is
- * waiting for, a proposal only they can answer. Anything held by the school,
- * the office or the WORD belongs to the waiting track instead, because telling
- * somebody to act on a case they do not hold is worse than saying nothing.
- */
+// The panel used to show fourteen suggestions pointing at one page. A move is
+// something the learner alone can finish today: a document the school is
+// waiting for, a proposal only they can answer. Anything held by the school,
+// the office or the WORD belongs to the waiting track, because telling somebody
+// to act on a case they do not hold is worse than saying nothing.
 export interface DriverZoneMove {
     key: string;
     /** What to do, phrased as the action itself. */

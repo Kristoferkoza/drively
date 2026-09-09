@@ -18,15 +18,11 @@ interface StartEntry {
     primary?: boolean;
 }
 
-/**
- * The official learner cycle from PRODUCT.md, in order.
- *
- * The order describes the road; it does not gate it. Whoever already holds a
- * PKK starts at the second entry, and whoever passed the state theory exam
- * starts there too, because the law leaves them no theory hours to sit through
- * in a school. A wizard that made them walk through step one would be lying to
- * them, so every entry is reachable from the moment the screen loads.
- */
+// The official learner cycle from PRODUCT.md, in order. The order describes the
+// road; it does not gate it. Whoever already holds a profile starts at the
+// second entry, and whoever passed the state theory exam starts there too,
+// because the law leaves them no theory hours to sit through. So every entry is
+// reachable from the moment the screen loads.
 const START_ENTRIES: StartEntry[] = [
     {
         icon: FileText,

@@ -37,14 +37,10 @@ const INITIAL_STATE: FormState = { success: false };
 // closure would never be submitted.
 const CLOSURE_FORM_ID = 'close-course-form';
 
-/**
- * Close a course (L26-KUR-03).
- *
- * The confirmation names the consequence rather than asking "are you sure":
- * closing writes the training-register entry and starts the 14-day reporting
- * clock, and the panel offers no way back, a course that resumes is a new
- * enrollment.
- */
+// The confirmation names the consequence rather than asking whether the reader
+// is sure: closing writes the training-register entry and starts the 14-day
+// reporting clock, and the panel offers no way back, since a course that
+// resumes is a new enrollment.
 export const StudentCourseClosureCard = ({
     state,
     schoolSlug,

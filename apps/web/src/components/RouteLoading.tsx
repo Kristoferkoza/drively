@@ -88,15 +88,11 @@ const Lamp = () => (
     </svg>
 );
 
-/**
- * Roadside object crossing the frame.
- *
- * Every lane is one absolutely positioned element animating `transform` only,
- * so the whole scene stays on the compositor. Enter and exit offsets are CSS
- * variables rather than keyframe literals: the box is between 288px and 448px
- * wide depending on breakpoint, and a hard-coded distance would either cut an
- * object off at the edge or waste most of the cycle off-screen.
- */
+// Every lane is one absolutely positioned element animating `transform` only,
+// so the whole scene stays on the compositor. Enter and exit offsets are CSS
+// variables rather than keyframe literals: the box is between 288px and 448px
+// wide depending on breakpoint, and a hard-coded distance would either cut an
+// object off at the edge or waste most of the cycle off-screen.
 const SceneryLane = ({
     lane,
     bottom,

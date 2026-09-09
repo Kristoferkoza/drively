@@ -36,14 +36,10 @@ interface PublicDriverZoneKindPageProps {
     searchParams: Promise<SearchParams>;
 }
 
-/**
- * A driver zone listing, read with or without an account.
- *
- * A guest gets the catalogue. Somebody signed in also gets their own two views
- * of it, which used to be separate routes: the personal lists lived away from
- * the catalogue where the marking actually happens, so a learner had to leave
- * the list to change it and come back to see the change.
- */
+// A guest gets the catalogue. Somebody signed in also gets their own two views
+// of it, which used to be separate routes: the personal lists lived away from
+// the catalogue where the marking actually happens, so a learner had to leave
+// the list to change it and come back to see the change.
 export const PublicDriverZoneKindPage = async ({
     kind,
     searchParams,

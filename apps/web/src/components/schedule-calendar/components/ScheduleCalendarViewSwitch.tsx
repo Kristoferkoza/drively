@@ -17,14 +17,9 @@ const VIEW_OPTIONS: readonly {
     { value: 'tydzien', label: 'Tydzień' },
 ];
 
-/**
- * Day / week segmented control (mockup `docs/design/02-kalendarz.html`).
- *
- * Hidden below `md` on purpose: seven columns on a 390px screen are unreadable,
- * so the narrow layout is not a preference the user gets to make - it stays on
- * the day timeline and the control that would promise otherwise is not offered.
- * The switch is the only thing hidden; the calendar itself never loses a view.
- */
+// Hidden below `md` on purpose: seven columns on a 390px screen are unreadable,
+// so the narrow layout is not a preference the user gets to make. The switch is
+// the only thing hidden; the calendar itself never loses a view.
 export const ScheduleCalendarViewSwitch = ({
     view,
     onSelectView,

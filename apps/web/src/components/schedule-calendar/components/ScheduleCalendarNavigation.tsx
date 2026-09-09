@@ -39,15 +39,10 @@ interface ScheduleCalendarNavigationProps {
 const getNavigationUnitLabel = (stepDays: number) =>
     Math.abs(stepDays) === 1 ? 'dzień' : 'zakres';
 
-/**
- * URL-aware date navigation embedded in the reusable schedule calendar.
- *
- * Calendar pages use server components to load events for the selected range.
- * This client component changes only the date query parameter and preserves all
- * other filters, such as the selected instructor. The selected day and week are
- * rendered between icon-only chevrons so users can immediately understand what
- * the previous and next actions affect without extra helper copy.
- */
+// Calendar pages load events on the server, so this client component changes
+// only the date query parameter and preserves every other filter. The selected
+// day and week sit between icon-only chevrons, so no helper copy is needed to
+// say what the previous and next actions affect.
 // One day at a time on a single-day view, a whole week on the grid.
 const MOBILE_STEP_DAYS = 1;
 const DESKTOP_STEP_DAYS = 7;

@@ -105,12 +105,8 @@ export const CheckboxFormField = <
                                 // The label is the target, not the box: 16 px
                                 // cannot grow without turning a checklist into
                                 // a row of tiles, and `htmlFor` already makes
-                                // the label toggle the box. Expanding the box's
-                                // hit area instead would overlap its neighbour,
-                                // measured at 12 px apart in this very list.
-                                // Skipped when a description is present: that
-                                // block is already tall, and a forced height
-                                // would only separate the two.
+                                // the label toggle it. Skipped when there is a
+                                // description: that block is already tall.
                                 !hasDescription && 'max-sm:min-h-11',
                                 hasDescription && 'leading-relaxed',
                                 labelClassName,

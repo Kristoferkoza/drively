@@ -132,14 +132,9 @@ const getScheduleCalendarFilterParamValues = (
         .filter(Boolean);
 };
 
-/**
- * Normalizes hidden legend filter values from a route search param.
- *
- * The shared calendar stores hidden legend item identifiers in the URL instead
- * of visible identifiers. That keeps the default route clean: no filter param
- * means every legend item is visible, while hiding all items is represented by
- * listing all legend item types.
- */
+// The URL stores hidden legend identifiers rather than visible ones, which
+// keeps the default route clean: no filter param means everything is visible,
+// and hiding everything is spelled out by listing all legend types.
 export const getScheduleCalendarHiddenLegendTypes = (
     value: string | readonly string[] | undefined,
     legend: readonly ScheduleCalendarLegendItem[],
@@ -208,14 +203,9 @@ export const filterScheduleCalendarEventsByHiddenLegendTypes = <
     return events.filter((event) => !hiddenEventTypes.has(event.type));
 };
 
-/**
- * Returns default detail rows for event cards.
- *
- * Feature pages can override this with `getEventDetails` when their calendar
- * needs richer domain fields. The defaults cover the most common Drively case:
- * instructor name. Notes are displayed as a dedicated section in the details
- * sheet.
- */
+// A feature page overrides this with `getEventDetails` when its calendar needs
+// richer domain fields. The default covers the common case, the instructor
+// name; notes get their own section in the details sheet.
 export const getDefaultScheduleCalendarEventDetails = (
     event: ScheduleCalendarEvent,
 ): ScheduleCalendarEventDetail[] => {

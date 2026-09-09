@@ -99,15 +99,9 @@ const layoutScheduleCalendarCollisionGroup = <
     }));
 };
 
-/**
- * Returns per-event collision columns for one day timeline.
- *
- * Events that overlap in time share one connected collision group. Back-to-back
- * events, for example 08:00-09:00 and 09:00-10:00, stay full width. When a
- * group contains overlapping cards, each foreground card gets a column index
- * and all cards in that connected group receive the same column count so the
- * visual layout remains stable while scanning down the day.
- */
+// Events that overlap in time share one connected collision group, while
+// back-to-back events stay full width. Every card in a group receives the same
+// column count, so the layout stays stable while scanning down the day.
 export const getScheduleCalendarEventCollisionLayouts = <
     TEvent extends ScheduleCalendarEvent,
 >(

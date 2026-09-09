@@ -1,19 +1,11 @@
 import { learnerJourneySteps } from './learnerJourneyStaticData';
 import type { LearnerJourneyStepStatus } from './learnerJourneyTypes';
 
-/**
- * Where the learner actually is, read from their course rather than a form.
- *
- * This used to run on Driver Zone preferences: the learner declared a stage and
- * the plan believed them. Two things were wrong with that. A declaration goes
- * stale the moment somebody passes an exam and does not go back to edit a
- * settings page, and it made the plan claim knowledge it did not have, since an
- * empty form and a learner between two lessons produced the same answer.
- *
- * The facts are already here: an enrolment exists or it does not, theory has a
- * done and a required count, practice has hours, and an exam has a status. So
- * the step is derived from them.
- */
+// Where the learner actually is, read from their course rather than a form. A
+// declared stage goes stale the moment somebody passes an exam and does not go
+// back to edit a settings page, and it made the plan claim knowledge it did not
+// have, since an empty form and a learner between two lessons gave the same
+// answer. The facts are already here: enrolment, counters, hours, exam status.
 export interface LearnerJourneyCourseFacts {
     theory: { done: number; required: number };
     practice: { done: number; required: number };
@@ -27,14 +19,10 @@ export interface LearnerJourneyCourseFacts {
 const isComplete = (part: { done: number; required: number }): boolean =>
     part.required > 0 && part.done >= part.required;
 
-/**
- * Read from the end of the plan backwards: the furthest fact wins.
- *
- * A passed state practical exam is the end of this road, so it outranks a
- * practice counter that nobody closed. A scheduled or failed state exam means
- * the learner is at the exam whatever the hours say, because that is the thing
- * standing in front of them.
- */
+// Read from the end of the plan backwards: the furthest fact wins. A passed
+// state practical exam is the end of this road, so it outranks a practice
+// counter nobody closed, and a scheduled or failed state exam means the learner
+// is at the exam whatever the hours say.
 export const getLearnerJourneyActiveStepId = (
     facts: LearnerJourneyCourseFacts | null,
 ): string => {

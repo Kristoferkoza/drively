@@ -6,15 +6,11 @@ import { formatCountPl, formatDaysPl, pluralizePl } from '@/utils/pluralizePl';
 import { AnalyticsSection } from './AnalyticsSection';
 import type { SchoolSla } from './analytics-schemas';
 
-/**
- * How long the school makes people wait, and how often it is too long (AN-006).
- *
- * Two things this section refuses to do. It does not hide the wait the product
- * cannot record: that metric is rendered with its reason, because a report that
- * drops its unanswerable question implies it answered all of them. And it does
- * not show a median without the open cases next to it, since the slowest case
- * is always the one that has not finished yet.
- */
+// Two things this section refuses to do. It does not hide the wait the product
+// cannot record: that metric is rendered with its reason, because a report that
+// drops its unanswerable question implies it answered all of them. And it does
+// not show a median without the open cases beside it, since the slowest case is
+// always the one that has not finished yet.
 const formatHours = (hours: number) => {
     if (hours < 48) return formatPracticeHours(Math.round(hours));
     return formatDaysPl(Math.round(hours / 24));

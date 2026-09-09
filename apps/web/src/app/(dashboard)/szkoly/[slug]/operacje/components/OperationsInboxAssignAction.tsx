@@ -17,15 +17,10 @@ import type { OperationsInboxItem } from '../lib/operationsInboxSchemas';
 
 const INITIAL_STATE: FormState = { success: false };
 
-/**
- * Assign the instructor a waiting student already asked for (L26-OPS-03).
- *
- * The quick action is one click, not a picker: the row already names the
- * preferred instructor, and re-asking the front desk to choose someone the
- * student has chosen is the step worth removing. Anything else, a different
- * instructor, a proposal, a note, is a decision, and decisions belong on the
- * student's card, which the second button opens.
- */
+// The quick action is one click, not a picker: the row already names the
+// preferred instructor, and re-asking the front desk to choose somebody the
+// student has chosen is the step worth removing. Anything else is a decision,
+// and decisions belong on the student's card, which the second button opens.
 export const OperationsInboxAssignAction = ({
     item,
     schoolSlug,

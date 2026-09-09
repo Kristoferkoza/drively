@@ -2,15 +2,11 @@ import { parseAsString } from 'nuqs/server';
 
 import { createPaginationLoader } from '@/lib/pagination';
 
-/**
- * What the driver-zone URL carries, defined once.
- *
- * The server loader and the client `useQueryStates` used to hold two copies of
- * this map. A default that drifted between them would produce no error and no
- * warning: the page would simply render one filter state and the widget would
- * claim another. Parsers come from `nuqs/server` so this module stays importable
- * from both sides.
- */
+// What the driver-zone URL carries, defined once. The server loader and the
+// client `useQueryStates` used to hold two copies, and a default that drifted
+// would produce no error: the page would render one filter state and the widget
+// would claim another. Parsers come from `nuqs/server`, so this module stays
+// importable from both sides.
 export const driverZoneFilterParsers = {
     szukaj: parseAsString.withDefault(''),
     kategoria: parseAsString.withDefault(''),

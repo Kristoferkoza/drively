@@ -5,16 +5,10 @@ import { ChevronRightIcon } from 'lucide-react';
 import { createColumn } from '../static-table';
 import { Button } from '../ui/button';
 
-/**
- * Creates a details column with a link button.
- * In the desktop table it is a compact labeled button in a fit-width,
- * right-sticky column. The column is tagged `role: 'action'`, so in the
- * responsive card layout (below `md`) StaticTable renders it as a full-width
- * button in the card footer (`w-full md:w-auto`).
- *
- * When `getHref` returns `null`, renders nothing;
- * when omitted, renders a disabled button.
- */
+// A compact labelled link button in a fit-width, right-sticky column. Tagged
+// `role: 'action'`, so below `md` StaticTable renders it as a full-width button
+// in the card footer. A `getHref` returning null renders nothing; omitting it
+// renders a disabled button.
 export const createDetailsColumn = <T,>(
     getHref?: (row: T) => string | null,
     text: string = 'Szczegóły',

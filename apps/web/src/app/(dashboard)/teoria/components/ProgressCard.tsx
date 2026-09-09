@@ -14,14 +14,10 @@ interface ProgressCardProps {
     accuracy: number;
 }
 
-/**
- * Theory progress, the subject of this screen.
- *
- * It used to be a blue gradient banner with a blurred pill on top of it, which
- * is the one visual device the product uses nowhere else. It is now the single
- * marked card of the view, so the emphasis comes from the marker and the size
- * of the figure instead of a coloured slab.
- */
+// It used to be a blue gradient banner with a blurred pill on top, the one
+// visual device the product uses nowhere else. It is now the single marked card
+// of the view, so the emphasis comes from the marker and the size of the figure
+// instead of a coloured slab.
 export const ProgressCard = ({
     totalDone,
     totalQuestions,

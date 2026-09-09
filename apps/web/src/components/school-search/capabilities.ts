@@ -1,13 +1,8 @@
-/**
- * The complete list of ways the two search surfaces may differ.
- *
- * There are exactly five differences between the public catalogue and the
- * in-app search (design doc §3.1), and this type is where four of them live;
- * the fifth is the shell, which the route group already handles for free.
- * Adding a sixth field here means the split has come back under a new name:
- * everything else - filters, results, map, comparison, funnel events - is the
- * same code running on both surfaces on purpose.
- */
+// The complete list of ways the two search surfaces may differ. There are
+// exactly five, four of which live in this type; the fifth is the shell, which
+// the route group handles. A sixth field here means the split has come back
+// under a new name: filters, results, map, comparison and funnel events are the
+// same code running on both surfaces on purpose.
 export interface SchoolSearchCapabilities {
     /**
      * `public` fetches anonymously through the ISR-friendly client, `session`

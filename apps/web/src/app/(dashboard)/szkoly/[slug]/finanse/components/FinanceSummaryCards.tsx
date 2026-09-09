@@ -17,15 +17,10 @@ interface FinanceSummaryCardsProps {
     summary: FinanceOverview['summary'];
 }
 
-/**
- * The school's own view of course money.
- *
- * These totals cover **course payments**, including the ones the school
- * recorded itself. The settlement widget further down the same page counts a
- * different population, the marketplace transactions the provider settled,
- * so the two commission figures legitimately differ and each names its scope
- * rather than pretending to be the same number.
- */
+// These totals cover course payments, including the ones the school recorded
+// itself. The settlement widget further down the same page counts a different
+// population, the marketplace transactions the provider settled, so the two
+// commission figures legitimately differ and each names its own scope.
 export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
     <EntitySummaryCards
         items={[

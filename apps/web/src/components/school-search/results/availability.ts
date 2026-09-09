@@ -2,14 +2,10 @@ import type { NearestAvailability } from '@/components/school-search/schemas';
 
 import { formatDate, formatDayMonth } from '@/lib/formatters/date';
 
-/**
- * What the result card says about getting a lesson (L26-DISC-02).
- *
- * Two answers, and the second one is the common case: most schools in the index
- * came from the public register, have no Drively account and publish no
- * schedule at all. Saying "brak terminów" there would read as a fault of the
- * school rather than of our data, so the card names the next step instead.
- */
+// Two answers, and the second is the common case: most schools in the index
+// came from the public register, have no Drively account and publish no
+// schedule at all. Reporting no free dates there would read as a fault of the
+// school rather than of our data, so the card names the next step instead.
 export type AvailabilityLabel =
     | { kind: 'slot'; text: string; freshness: string | null }
     | { kind: 'ask'; text: string };

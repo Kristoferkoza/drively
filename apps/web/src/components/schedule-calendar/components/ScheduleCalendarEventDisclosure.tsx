@@ -105,18 +105,11 @@ interface ScheduleCalendarEventDisclosureProps {
     suppressOpen?: () => boolean;
 }
 
-/**
- * Opens a Sheet with full details for one calendar event.
- *
- * Timeline rectangles are intentionally compact and can become very narrow on
- * laptops and tablets. Rendering every detail directly inside the rectangle
- * makes text overlap and forces aggressive truncation. This client component
- * keeps the timeline card minimal, then exposes the complete event information
- * inside a Sheet optimized for bottom-up inspection on mobile screens.
- *
- * The scroll container sits inside the sheet content rather than on the content
- * element itself, so a short event does not open a tall empty scroll area.
- */
+// Timeline rectangles are compact and become very narrow on a laptop, so every
+// detail rendered inside one overlaps or truncates. The card stays minimal and
+// the full information moves into a sheet. The scroll container sits inside the
+// sheet content rather than on the content element, so a short event does not
+// open a tall empty scroll area.
 export const ScheduleCalendarEventDisclosure = ({
     event,
     details,

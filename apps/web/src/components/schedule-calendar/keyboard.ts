@@ -176,15 +176,10 @@ const focusKeyboardItem = (item: HTMLElement) => {
     elementToFocus.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 };
 
-/**
- * Resolves the next create target for Alt+N.
- *
- * The shortcut prefers the next free slot in the same day at or after the
- * reference time. If that is not available, it falls forward through later days
- * before finally falling back to the closest earlier slot. This lets keyboard
- * users press Alt+N from the timeline shell or a focused event without tabbing
- * through every half-hour plus button.
- */
+// Prefers the next free slot in the same day at or after the reference time,
+// then falls forward through later days, then back to the closest earlier slot.
+// This is what lets a keyboard user create from the timeline shell or a focused
+// event without tabbing through every half-hour plus button.
 export const getScheduleCalendarCreateShortcutTargetIndex = (
     slots: readonly ScheduleCalendarKeyboardItemDescriptor[],
     reference?: ScheduleCalendarKeyboardItemDescriptor,
@@ -287,14 +282,10 @@ export const handleScheduleCalendarCreateShortcut = <
     return true;
 };
 
-/**
- * Resolves the next focus target for keyboard navigation inside a timeline.
- *
- * Arrow up/down stay in the same day and move by time. Arrow left/right move to
- * the closest time in the previous or next visible day. Home/End jump to the
- * first or last focusable item in the current day. When there is no active item,
- * navigation starts at the first or last available item in date order.
- */
+// Arrow up and down stay in the same day and move by time; left and right move
+// to the closest time in the neighbouring visible day; Home and End jump within
+// the current day. With no active item, navigation starts at the first or last
+// available item in date order.
 export const getScheduleCalendarKeyboardTargetIndex = (
     items: readonly ScheduleCalendarKeyboardItemDescriptor[],
     currentIndex: number,

@@ -101,16 +101,11 @@ export const ScheduleCalendarEmptySlotTrigger = ({
     ></Button>
 );
 
-/**
- * Interactive background layer for empty timeline cells.
- *
- * Event cards sit above this layer, so the plus button appears only where the
- * user points at unused grid space. The layer additionally skips any suggested
- * one-hour range that overlaps a blocking event. Availability backgrounds are
- * not blocking, which lets instructors create slots inside their working hours
- * while still hiding the create affordance over lessons, unavailable blocks and
- * existing slots.
- */
+// Event cards sit above this layer, so the plus button appears only over unused
+// grid space, and any suggested range overlapping a blocking event is skipped.
+// Availability backgrounds are not blocking, which lets an instructor create
+// slots inside their working hours while the affordance stays hidden over
+// lessons, unavailable blocks and existing slots.
 export const ScheduleCalendarEmptySlotLayer = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({

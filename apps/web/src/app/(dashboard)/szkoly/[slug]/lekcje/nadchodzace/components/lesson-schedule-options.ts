@@ -25,21 +25,11 @@ export const getMatchingLessonVehicles = (
 ): LessonVehicleOption[] =>
     options.vehicles.filter((vehicle) => vehicle.category === category);
 
-/**
- * One row of the "Kursant lub saldo godzin" select.
- *
- * QA-40: the course start date is what tells apart a learner enrolled several
- * times in the same category, who otherwise produced rows reading exactly the
- * same. It is the answer the owner already picked for the exam dialog (QA-11),
- * spelled the same way here, because the course label is usually identical
- * across one person's enrolments and the instructor is often unassigned, while
- * the start date is always filled and always differs.
- *
- * L26-FIN-02: an overdue instalment warns whoever schedules a lesson, so the
- * warning has to reach the source picker, not only the student's own card. It
- * stays last, after the date, because it is a condition of the course rather
- * than part of its identity.
- */
+// The course start date is what tells apart a learner enrolled several times in
+// the same category, whose rows otherwise read exactly the same: the course
+// label is usually identical across one person's enrolments and the instructor
+// is often unassigned, while the start date is always filled. An overdue
+// instalment warning comes last, being a condition rather than an identity.
 const getStudentLessonSourceLabel = (
     student: LessonSchedulingOptions['students'][number],
 ) => {

@@ -8,17 +8,11 @@ import { formatDaysPl } from '@/utils/pluralizePl';
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { StudentPipeline } from './analytics-schemas';
 
-/**
- * Where every open course is standing right now (L26-AN-10).
- *
- * The training funnel above follows a cohort forward. This is the Monday
- * morning question instead: of the courses running today, where is each one
- * stuck and which have been stuck too long.
- *
- * Every row links to the student list filtered by the same stage, and the
- * backend filters it with the very expression it counted with - so a stage
- * reading 7 opens a list of 7.
- */
+// The training funnel above follows a cohort forward; this is the Monday
+// morning question instead: of the courses running today, where is each one
+// stuck and which have been stuck too long. Every row links to the student list
+// filtered by the same stage, and the backend filters it with the expression it
+// counted with, so a stage reading 7 opens a list of 7.
 const dayLabel = (days: number) => formatDaysPl(days);
 
 export const StudentPipelineSection = ({

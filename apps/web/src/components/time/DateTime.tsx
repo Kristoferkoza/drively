@@ -32,23 +32,9 @@ interface DateTimeProps extends React.TimeHTMLAttributes<HTMLTimeElement> {
     children?: React.ReactNode;
 }
 
-/**
- * Renders an accessible <time> element with locale-aware formatting.
- *
- * @param date - Date object
- * @param format - Output format: `'date'` (default), `'time'`, `'datetime'` or `'custom'`
- * @param children - Additional content, or custom content when `format="custom"`
- *
- * @example
- * <DateTime date={startDate} />
- * <DateTime date={endDate} format="time" />
- * <DateTime date={meetingDate} format="datetime" />
- *
- * @example
- * <DateTime date={startDate} format="custom">
- *     {formatWeekDay(startDate)}
- * </DateTime>
- */
+// Renders an accessible <time> element with locale-aware formatting. `format`
+// is 'date', 'time', 'datetime' or 'custom'; with 'custom' the children are the
+// rendered content.
 export const DateTime = ({
     date,
     format = 'date',

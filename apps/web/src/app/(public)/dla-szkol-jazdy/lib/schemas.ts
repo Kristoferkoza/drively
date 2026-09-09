@@ -1,13 +1,9 @@
 import { z } from 'zod';
 
-/**
- * L26-SUPPLY-01: contract for the school interest lead form.
- *
- * The same schema validates the server submission and describes the field
- * options, so the list of cities or ranges cannot drift between the select
- * and the validation. The backend validates everything again: this is a
- * user convenience, not a gate.
- */
+// The same schema validates the server submission and describes the field
+// options, so the list of cities or ranges cannot drift between the select and
+// the validation. The backend validates everything again: this is a user
+// convenience, not a gate.
 
 export const LEAD_CITY_OPTIONS = [
     { value: 'WARSAW', label: 'Warszawa' },

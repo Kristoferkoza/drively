@@ -23,14 +23,10 @@ interface PublicSiteShellProps extends PublicSiteNavbarProps {
     mainClassName?: string;
 }
 
-/**
- * The shared chrome for every logged-out content page: the public navbar, one
- * inner scroll region and the footer, defined once. Landing, the legal
- * documents and the public catalogue all render through here and differ only in
- * the navbar variant and the content container they pass in. Auth pages
- * (logowanie/rejestracja) are a deliberately separate split-screen layout and
- * do not use this shell.
- */
+// The shared chrome for every logged-out content page: the public navbar, one
+// inner scroll region and the footer. Callers differ only in the navbar variant
+// and the content container they pass in. The auth pages are a deliberately
+// separate split-screen layout and do not use this shell.
 export const PublicSiteShell = ({
     children,
     contentClassName,

@@ -9,14 +9,9 @@ import {
 
 const SCHEDULE_CALENDAR_NOW_LINE_REFRESH_MS = 60_000;
 
-/**
- * Current-time marker drawn across the column of the current day.
- *
- * The minute value is resolved after mount, so server and client markup stay
- * identical and the line simply appears once the column is interactive. The
- * square dot and the glow follow the "Tablica" theme: the glow token is
- * transparent in the light theme and only lights up in dark.
- */
+// The minute value is resolved after mount, so server and client markup stay
+// identical and the line appears once the column is interactive. The glow token
+// is transparent in the light theme and only lights up in dark.
 export const ScheduleCalendarNowLine = () => {
     const [nowMinutes, setNowMinutes] = useState<number | null>(null);
 

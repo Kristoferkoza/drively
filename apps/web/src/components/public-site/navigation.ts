@@ -62,17 +62,11 @@ export const footerLegalLinks: PublicSiteNavItem[] = [
     { href: `mailto:${BRAND_EMAIL}`, label: BRAND_EMAIL },
 ];
 
-/**
- * Two pages that have to be reachable, and that nobody browses to.
- *
- * `/usuniecie-konta` exists because Google Play requires a public HTTPS
- * address where an account can be deleted without signing in, and because the
- * GDPR right to erasure needs somewhere to point. `/licencje` exists because
- * the Hippocratic 2.1 notice clause covers `react-leaflet`, which ships to the
- * browser. Both requirements are about the address existing, not about the
- * footer advertising it next to the terms a buyer actually reads, so they sit
- * on their own line below the copyright.
- */
+// Two pages that have to be reachable and that nobody browses to. The account
+// deletion page exists because Google Play requires a public HTTPS address for
+// it, and the licences page because the Hippocratic notice clause covers
+// `react-leaflet`, which ships to the browser. Both requirements are about the
+// address existing, so they sit on their own line below the copyright.
 export const footerUtilityLinks: PublicSiteNavItem[] = [
     { href: legalRoutes.accountDeletion.format(), label: 'Usunięcie konta' },
     {

@@ -3,19 +3,11 @@ import { EmptyState } from '@/components/EmptyState';
 import { AnalyticsSection } from './AnalyticsSection';
 import type { DocumentationReport } from './analytics-schemas';
 
-/**
- * What paperwork is missing, and whose (AN-015).
- *
- * The lesson card is a legal record under § 18 of Dz.U. 2018 poz. 1885, so a
- * driven lesson nobody wrote down is not untidiness: it is the difference
- * between a training register that can be filed and one that cannot. The
- * missing entries lead for that reason.
- *
- * The per-instructor breakdown is shown inside the school panel and nowhere
- * else. AN-015 asks for it and forbids a public ranking in the same sentence,
- * because a documentation gap is often the office's backlog rather than the
- * instructor's carelessness.
- */
+// The lesson card is a legal record, so a driven lesson nobody wrote down is
+// the difference between a training register that can be filed and one that
+// cannot. That is why the missing entries lead. The per-instructor breakdown
+// stays inside the school panel and never becomes a public ranking, because a
+// documentation gap is often the office's backlog rather than carelessness.
 export const DocumentationReportSection = ({
     documentation,
 }: {

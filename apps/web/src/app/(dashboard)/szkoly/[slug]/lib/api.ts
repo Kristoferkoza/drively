@@ -67,15 +67,10 @@ const EMPTY_LESSONS_RESPONSE: DrivingLessonListResponse = {
     totalCount: 0,
 };
 
-/**
- * The school behind the current route, fetched once per render.
- *
- * Wrapped in `cache` because the layout and the page both need it, and both run
- * in the same pass: the audit of 2026-08-07 measured this as the only request
- * Drively still made twice for one view. Next's own fetch memoisation does not
- * catch it, because `api.get` stamps each call with a fresh correlation id and
- * that makes the two requests non-identical.
- */
+// Wrapped in `cache` because the layout and the page both need it in the same
+// pass, and this was the only request Drively still made twice for one view.
+// Next's own fetch memoisation does not catch it, because `api.get` stamps each
+// call with a fresh correlation id and that makes the two non-identical.
 export const getWorkSchoolDetails = cache(
     async (uuid: string): Promise<SchoolDetails | null> => {
         return query(

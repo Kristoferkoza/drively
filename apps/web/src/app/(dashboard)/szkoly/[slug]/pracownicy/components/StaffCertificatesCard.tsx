@@ -75,23 +75,11 @@ interface StaffCertificatesCardProps {
     canEdit: boolean;
 }
 
-/**
- * Instructor certificate expiry dates (L26-KAD-01).
- *
- * An instructor stops being allowed to teach the day one of these lapses, so
- * the card states the deadline and how close it is. A school that does not
- * track a date sees "not tracked" rather than a false alarm.
- *
- * Recording your own medical exam date cannot escalate your own access, so
- * unlike the permission and branch editors on this same page (QA-WEB-044)
- * there is no self-edit guard here: a solo owner-instructor school can keep
- * its own deadlines current without a second admin.
- *
- * Takes the three dates directly rather than the whole staff record: this is
- * a client component, and everything it receives is serialized into the
- * page's flight payload and reaches the browser, including fields (lesson
- * notes, student contact details) this card never renders.
- */
+// An instructor stops being allowed to teach the day one of these lapses, so
+// the card states the deadline and how close it is. Recording your own medical
+// exam date cannot escalate your own access, so unlike the permission editor on
+// this page there is no self-edit guard. It takes the three dates rather than
+// the whole staff record, because a client prop reaches the browser in full.
 export const StaffCertificatesCard = ({
     schoolSlug,
     staffUuid,

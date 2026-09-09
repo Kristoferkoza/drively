@@ -3,17 +3,11 @@ import { EmptyState } from '@/components/EmptyState';
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { ReviewQuality } from './analytics-schemas';
 
-/**
- * How the school's reviews are moving, not just how they stand (AN-012).
- *
- * The rating distribution and the pending/hidden counts stay on the reviews
- * page, where they already are. This adds what was missing: the trend, the
- * comment share and the per-category comparison.
- *
- * Every average is shown with its sample size. An average over two reviews and
- * one over sixty are the same kind of number and deserve very different trust,
- * and hiding the count is how a school ends up acting on noise.
- */
+// The rating distribution and the pending counts stay on the reviews page; this
+// adds the trend, the comment share and the per-category comparison. Every
+// average is shown with its sample size, because an average over two reviews
+// and one over sixty deserve very different trust, and hiding the count is how
+// a school ends up acting on noise.
 export const ReviewQualitySection = ({
     quality,
 }: {

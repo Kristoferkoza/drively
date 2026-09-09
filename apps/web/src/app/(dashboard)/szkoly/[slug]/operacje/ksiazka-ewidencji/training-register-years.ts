@@ -7,24 +7,12 @@ export interface TrainingRegisterYearGroup {
     readonly entries: RegisterEntry[];
 }
 
-/**
- * Splits the register into one book per year, in the order the rows arrive.
- *
- * The ordinal restarts with each year, the way a paper register runs one book
- * per year, and the numbering is deliberate: an entry keeps its number whether
- * the whole register or a single year is on screen. Printed flat, though, that
- * produced 97 rows carrying 96 numbers, with two rows numbered 1 and nothing
- * saying why. The regulation calls this a numbered register and it is printed
- * for inspection, so a repeated ordinal is a formal problem, not a cosmetic one.
- *
- * Owner's decision, 2026-08-09: group by year rather than renumber. Renumbering
- * would make the screen disagree with the single-year view and with the book the
- * school keeps.
- *
- * Entries with no start date group under `null`; they have their own ordinal
- * sequence on the backend for the same reason, and hiding them inside another
- * year would put a row under a heading that does not describe it.
- */
+// The ordinal restarts with each year, the way a paper register runs one book
+// per year, so an entry keeps its number whether the whole register or a single
+// year is on screen. Printed flat that produced 97 rows carrying 96 numbers,
+// and the regulation calls this a numbered register. Grouping by year rather
+// than renumbering keeps the screen agreeing with the book the school keeps.
+// Entries with no start date group under `null`, with their own sequence.
 export const groupEntriesByRegisterYear = (
     entries: readonly RegisterEntry[],
 ): TrainingRegisterYearGroup[] => {

@@ -53,20 +53,10 @@ const ChartContainer = ({
                 data-slot="chart"
                 data-chart={chartId}
                 /*
-                 * The chart is the picture; the numbers live in the table beside
-                 * it (DESIGN.md §8, L26-DS-06). So it is hidden from assistive
-                 * technology rather than exposed twice.
-                 *
-                 * Without this, the accessible name of the svg was every axis tick
-                 * glued together: "2026-052026-062026-072026-08050100150200". The
-                 * review of 2026-08-08 found three such stops on `/analityka`, and
-                 * none of them showed a focus ring, because the class list below
-                 * sets `outline-hidden` on `.recharts-surface`, which is that very
-                 * svg. Recharts made it focusable through `accessibilityLayer` and
-                 * this container took the ring away.
-                 *
-                 * Every call site has to keep a text equivalent;
-                 * `chart-text-equivalent.test.ts` fails if one does not.
+                 * The chart is the picture, the numbers live in the table beside
+                 * it, so the svg is hidden from assistive technology rather than
+                 * exposed twice: its accessible name was every axis tick glued
+                 * together. `chart-text-equivalent.test.ts` enforces the text.
                  */
                 aria-hidden="true"
                 className={cn(
@@ -110,14 +100,9 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
 
-/**
- * The tooltip for the panel charts: a bold label, then one row per series with
- * a colour dot, its name and its value.
- *
- * `active`, `payload` and `label` are injected by the recharts `Tooltip` that
- * renders this as its `content`; recharts 3 moved the last two off the public
- * Tooltip props, so they are declared here.
- */
+// `active`, `payload` and `label` are injected by the recharts `Tooltip` that
+// renders this as its `content`; recharts 3 moved the last two off the public
+// Tooltip props, so they are declared here.
 const ChartTooltipContent = ({
     active,
     payload,

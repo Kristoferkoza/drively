@@ -4,15 +4,10 @@ import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 import { hasPassedStatePracticalExam } from './stateExam';
 import { WAITING_WINDOWS, type WaitingWindow } from './waitingCopy';
 
-/**
- * The cases the learner does not hold.
- *
- * Half of what blocks a course belongs to somebody else: the school verifying a
- * document, the office issuing a PKK, the WORD handing out a date. The product
- * knows when each of those started, so it can say who has the case, how long it
- * normally takes and when the learner should start asking. Nobody else in the
- * Polish market says the second half of that sentence.
- */
+// Half of what blocks a course belongs to somebody else: the school verifying a
+// document, the office issuing a profile, the WORD handing out a date. The
+// product knows when each of those started, so it can say who has the case, how
+// long it normally takes and when the learner should start asking.
 export interface DriverZoneWaitingTrack {
     key: string;
     owner: 'SCHOOL' | 'OFFICE' | 'WORD';

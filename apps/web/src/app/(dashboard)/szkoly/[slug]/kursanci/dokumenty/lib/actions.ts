@@ -6,8 +6,8 @@ import {
     type ValidationResult,
 } from '@/lib/actions';
 import { courseDocumentUploadSchema } from '@/lib/course-readiness/schemas';
-import { schoolRoutes } from '@/lib/routes';
 import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
+import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/formState';
 
 import {

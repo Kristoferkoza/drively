@@ -101,15 +101,11 @@ interface TabNavListProps {
     children: React.ReactNode;
 }
 
-/**
- * Tabs read as a rail, not as a pill switcher.
- *
- * The track-plus-white-pill treatment is the default shadcn segmented control
- * and it looked borrowed. A line under the bar with the active item sitting on
- * a thicker segment of that line is the idiom of a working tool, costs no fill
- * and no shadow, and survives nine tabs by scrolling instead of shrinking the
- * labels to icons.
- */
+// Tabs read as a rail, not as a pill switcher. The track-plus-white-pill
+// treatment is the default shadcn segmented control and it looked borrowed. A
+// line under the bar with the active item on a thicker segment is the idiom of
+// a working tool, costs no fill and no shadow, and survives nine tabs by
+// scrolling instead of shrinking the labels to icons.
 const TabNavList = ({ disabled, activeHref, children }: TabNavListProps) => {
     const railRef = useRef<HTMLUListElement>(null);
 

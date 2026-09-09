@@ -7,17 +7,11 @@ import { formatCountPl } from '@/utils/pluralizePl';
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { ReceivablesAging } from './analytics-schemas';
 
-/**
- * What the school is owed, and for how long (L26-AN-10 slice 3/8, AN-011).
- *
- * Every bucket links to exactly the students it counted: the backend filters
- * the list with the same date range it summed, so a bucket reading eleven
- * students opens a list of eleven.
- *
- * The head count and the amount answer different questions on purpose. Three
- * overdue instalments are one person somebody has to call, and three amounts
- * that have to be added up.
- */
+// Every bucket links to exactly the students it counted: the backend filters
+// the list with the same date range it summed, so a bucket reading eleven opens
+// a list of eleven. The head count and the amount answer different questions:
+// three overdue instalments are one person somebody has to call, and three
+// amounts that have to be added up.
 export const ReceivablesAgingSection = ({
     aging,
     schoolSlug,

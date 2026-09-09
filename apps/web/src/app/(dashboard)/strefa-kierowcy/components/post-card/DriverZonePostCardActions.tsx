@@ -16,15 +16,10 @@ interface DriverZonePostCardActionsProps {
     detailsHref: string;
 }
 
-/**
- * Saving and marking as done, or the way to a place where they work.
- *
- * The component reads the session itself instead of taking a flag, because the
- * flag was passed as false from every public call site and turned the buttons
- * off there: the material could be saved nowhere, while two panel pages invited
- * the learner to do exactly that. A guest now gets one honest link back to this
- * material after signing in, rather than a missing control.
- */
+// The component reads the session itself instead of taking a flag, because the
+// flag was passed as false from every public call site and turned the buttons
+// off there: the material could be saved nowhere, while two panel pages invited
+// the learner to do exactly that. A guest now gets one honest link back here.
 export const DriverZonePostCardActions = async ({
     post,
     detailsHref,

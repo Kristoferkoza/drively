@@ -32,18 +32,11 @@ const markAllSectionsAsRead = (
         })),
     }));
 
-/**
- * The optimistic layer over the inbox, with no React in it.
- *
- * React applies this over the server value and throws it away when the transition
- * settles, whatever the outcome, so nothing here ever has to be undone by hand.
- * It lives in its own module because the hook that uses it imports `next/navigation`
- * and `sonner`, which a plain `node:test` run cannot load, and this is the part
- * worth testing (`apps/web/tests/notifications/optimistic-mark.test.ts`).
- *
- * Note what it does not touch: the sidebar badge. That number is shared with every
- * other page, so it only ever carries a value the server sent.
- */
+// The optimistic layer over the inbox, with no React in it. React applies it
+// over the server value and throws it away when the transition settles, so
+// nothing here is ever undone by hand. Its own module because the hook that
+// uses it imports `next/navigation` and `sonner`, which a plain `node:test` run
+// cannot load. It does not touch the sidebar badge, which is shared.
 export const applyPendingMark = (
     current: NotificationsView,
     mark: PendingMark,

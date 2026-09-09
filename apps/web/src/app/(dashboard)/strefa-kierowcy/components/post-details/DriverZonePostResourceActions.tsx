@@ -73,16 +73,11 @@ export const DriverZonePostResourceActions = async ({
             )}
 
             {/*
-             * Straight to the source, not through a counting redirect.
-             *
-             * This is the one external link a Driver Zone post still offers: a
-             * legal update names the journal it came from, and the feature
+             * Straight to the source, not through a counting redirect. This is
+             * the one external link a post still offers and the feature
              * documentation promises it. The redirect endpoint that used to
-             * wrap it served five targets and had no route in the web app, so
-             * every one of them answered 404. Four targets left with external
-             * materials and the job board; wrapping the survivor in an endpoint
-             * would be machinery for one link, and nobody asked how many people
-             * click through to the journal.
+             * wrap it had no route in the web app, so it answered 404, and
+             * wrapping the survivor would be machinery for one link.
              */}
             {post.sourceUrl && (
                 <DriverZoneResourceActionLink

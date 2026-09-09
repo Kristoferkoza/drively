@@ -81,24 +81,10 @@ const SchoolAnalyticsPage = async ({
     if (!analytics) notFound();
 
     /*
-     * The remaining nine reports are fetched together, not one after another.
-     *
-     * They were sequential, so the page cost ten round trips to the backend in a
-     * single render and took about 1.6 s locally, long enough for the panel's
-     * loading screen to appear and then be replaced by a different layout. Nothing
-     * here depends on anything else here, so the wait is now the slowest single
-     * report rather than the sum of ten.
-     *
-     * The gate above stays sequential on purpose: `analytics` decides whether this
-     * page exists at all, and firing nine more requests before that answer is known
-     * would ask the backend for reports on behalf of somebody who may not have the
-     * page. One round trip, then nine in parallel.
-     *
-     * Each report keeps its own permission story. `queryOrForbidden` turns a 403
-     * into the FORBIDDEN sentinel rather than throwing, so a reader who may see the
-     * roster but not the money still gets the page, with the money section absent
-     * (DS-04). That is also why this is `Promise.all` and not `allSettled`: none of
-     * these rejects on a refusal.
+     * The remaining nine reports are fetched together, so the wait is the
+     * slowest single report rather than the sum of ten. The gate above stays
+     * sequential, because `analytics` decides whether this page exists at all.
+     * `queryOrForbidden` turns a 403 into a sentinel rather than throwing.
      */
     const [
         funnel,

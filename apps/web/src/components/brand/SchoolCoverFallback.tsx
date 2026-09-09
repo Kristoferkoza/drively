@@ -11,21 +11,11 @@ interface SchoolCoverFallbackProps {
     className?: string;
 }
 
-/**
- * Cover shown when a school has not uploaded a photo.
- *
- * Both school lists used to fall back to the same stock road photo from a photo
- * bank, so a page of schools without their own picture rendered a column of
- * identical images - the clearest "template" signal the public surface had. The
- * brand sign on a plain surface says the same thing honestly: there is no photo
- * yet.
- *
- * The panel behind the sign carries a hairline pattern chosen from the school's
- * name, so a list of schools without photos stops being a column of identical
- * tiles while every one of them still reads as the same brand. Geometry varies,
- * the hue never does: the tint comes from a token class here and the pattern
- * draws in `currentColor`.
- */
+// Both school lists used to fall back to the same stock road photo, so a page
+// of schools without their own picture rendered a column of identical images,
+// the clearest "template" signal the public surface had. The panel behind the
+// brand sign carries a hairline pattern chosen from the school's name, so the
+// geometry varies while the hue never does.
 export const SchoolCoverFallback = ({
     schoolName,
     className,

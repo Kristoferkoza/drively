@@ -1,19 +1,10 @@
 import { isModuleEnabled, type ModuleId } from './resolve';
 
-/**
- * The route trees the pilot switches off, each keyed by the module flag that
- * brings it back (SCOPE-01, `docs/backlog/pilot-2026.md` par.1).
- *
- * `marketplace` owns the public catalogue, the in-app search with the offer
- * pages and the course checkout under it, and the funnel beacon those pages
- * send. `driverZone` owns both halves of Strefa kierowcy, the public guides and
- * the signed-in hub, plus the editorial queue that publishes its content.
- *
- * One list serves the proxy, the navigation and the sitemap, so a route the
- * proxy answers with 404 cannot still be advertised by a menu. Matching is on
- * whole segments: `/szkoly-jazdy` must not swallow `/szkoly-jazdy-x`, and the
- * panel's `/szkoly` is not the public `/szkoly-jazdy`.
- */
+// The route trees the pilot switches off, each keyed by the module flag that
+// brings it back. `marketplace` owns the public catalogue, the in-app search
+// with the offer pages and the checkout under it; `driverZone` owns both halves
+// of its section plus the editorial queue. One list serves the proxy, the
+// navigation and the sitemap, and matching is on whole segments.
 const MODULE_ROUTE_PREFIXES: ReadonlyArray<readonly [string, ModuleId]> = [
     ['/szkoly-jazdy', 'marketplace'],
     ['/wyszukiwarka', 'marketplace'],

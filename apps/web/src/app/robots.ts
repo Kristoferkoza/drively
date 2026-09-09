@@ -18,16 +18,10 @@ export default function robots(): MetadataRoute.Robots {
                 '/powiadomienia',
                 '/platnosci',
                 // Blocking the bare "/strefa-kierowcy" prefix used to cover the
-                // public content tree under the same segment too (QA-SEO-001):
-                // the same trailing-slash mistake the "/szkoly" comment above
-                // warns about, just not caught here when the public routes
-                // moved out from behind login. Only the personalised routes are
-                // disallowed, one entry per route rather than a shared prefix,
-                // because "/strefa-kierowcy/materialy" and
-                // "/strefa-kierowcy/po-zdaniu" are themselves public. The `$`
-                // on the hub anchors the match to that exact URL, without it a
-                // bare "/strefa-kierowcy" would prefix-match every public route
-                // below it again.
+                // public content tree under the same segment, the same
+                // trailing-slash mistake the comment above warns about. Only
+                // the personalised routes are disallowed, one entry each, and
+                // the `$` anchors the hub match to that exact URL.
                 '/strefa-kierowcy$',
                 '/strefa-kierowcy/moderacja',
                 '/strefa-kierowcy/materialy/zapisane',

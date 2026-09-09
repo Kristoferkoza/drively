@@ -4,16 +4,11 @@ import { useEffect, useRef } from 'react';
 
 import { trackFunnelEvent, type FunnelEventType } from './track';
 
-/**
- * Records a funnel step once per distinct occurrence (L26-FUNNEL-01).
- *
- * React renders a component more than once for reasons that have nothing to do
- * with the learner, and in development it mounts every effect twice. The backend
- * deduplicates by the minute, so neither would corrupt the count, but sending
- * four identical requests to have three refused is still waste on a page the
- * learner is waiting for. `key` is what actually changed: give it the school
- * uuid, the query, whatever makes this occurrence a different step.
- */
+// React renders a component more than once for reasons unrelated to the
+// learner, and in development it mounts every effect twice. The backend
+// deduplicates by the minute, so neither corrupts the count, but sending four
+// requests to have three refused is waste on a page somebody is waiting for.
+// `key` is what actually changed: a school uuid, a query, whatever differs.
 export function useFunnelStep(
     eventType: FunnelEventType,
     key: string | null,
@@ -29,14 +24,10 @@ export function useFunnelStep(
     }, [eventType, key, schoolUuid, category]);
 }
 
-/**
- * Records one step for every school on a result page (L26-AN-04).
- *
- * A separate hook rather than a loop over the one above, because the whole
- * point is that a page of twenty schools costs one request: twenty beacons on
- * the screen the learner is waiting for would be a measurement that slows down
- * what it measures. `key` identifies the result set, not a school.
- */
+// A separate hook rather than a loop over the one above, because the whole
+// point is that a page of twenty schools costs one request: twenty beacons on
+// a screen the learner is waiting for would slow down what they measure. `key`
+// identifies the result set, not a school.
 export function useFunnelImpressions(
     eventType: FunnelEventType,
     key: string | null,

@@ -25,14 +25,10 @@ export interface EnrollableCourseOption {
     basePrice: number;
 }
 
-/**
- * PANEL-01: put a learner on a course from the panel, without a checkout.
- *
- * Only the person, the course, the price and the start date. The instalment
- * schedule is agreed afterwards on the learner's own card, where the schedule
- * component already lives: building a second one into this form would leave
- * the panel with two places that create instalments and one of them would rot.
- */
+// Only the person, the course, the price and the start date. The instalment
+// schedule is agreed afterwards on the learner's own card, where the schedule
+// component already lives: building a second one into this form would leave the
+// panel with two places that create instalments and one of them would rot.
 export const StudentEnrollmentDialog = ({
     schoolSlug,
     offers,

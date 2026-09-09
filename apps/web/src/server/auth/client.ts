@@ -18,17 +18,11 @@ const authTokenSchema = z.object({
     refresh: z.string().min(1).optional(),
 });
 
-/**
- * Signs in against the backend, carrying the browser that is actually signing
- * in.
- *
- * The backend names the device in the login history from the user agent of the
- * request it receives, and the request it receives comes from this server. Every
- * entry therefore read "Przeglądarka na urządzeniu", which is the same answer
- * for a phone, a stolen session and a laptop: a security screen that cannot
- * tell them apart is not one. The address stays out of it on purpose, because
- * the backend derives the throttling identity from the same request.
- */
+// The backend names the device in the login history from the user agent of the
+// request it receives, and that request comes from this server, so every entry
+// read the same for a phone, a stolen session and a laptop. The address stays
+// out of it on purpose, because the backend derives the throttling identity
+// from the same request.
 export const requestAuthTokens = async (
     email: string,
     password: string,
@@ -75,24 +69,11 @@ const getRefreshedAuthTokens = async (
     }
 };
 
-/**
- * One token refresh per request, shared by everything that needs it.
- *
- * `cache` stores the promise, not the result, so parallel fetches that all hit
- * 401 in the same request await the same call instead of starting their own.
- * That matters more than the wasted round trips: with `ROTATE_REFRESH_TOKENS`
- * and `BLACKLIST_AFTER_ROTATION` each refresh invalidates the previous refresh
- * token, so two racing calls take the session away from each other.
- *
- * `proxy.ts` refreshes first on an ordinary navigation and is the only place
- * that can reliably write cookies, which leaves this path covering the window
- * where a token passes the proxy and expires while the page is still
- * rendering. In that window a server action or a route handler can still
- * rotate, because both may store the result; a render may not, and says so.
- *
- * A null answer is cached on purpose: if the refresh token is dead, it stays
- * dead for the rest of the request.
- */
+// One token refresh per request, shared by everything that needs it. `cache`
+// stores the promise, not the result, because with rotation and blacklisting
+// two racing refreshes take the session away from each other. `proxy.ts`
+// refreshes first on a navigation, so this path covers only the window where a
+// token expires mid-render. A null answer is cached: a dead token stays dead.
 export const refreshAuthTokens = cache(async (): Promise<string | null> => {
     const refresh = await getRefreshToken();
     if (!refresh) return null;

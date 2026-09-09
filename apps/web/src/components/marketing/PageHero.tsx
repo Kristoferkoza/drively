@@ -24,14 +24,10 @@ interface PageHeroProps {
     bleedTop?: boolean;
 }
 
-/**
- * The single top-of-page band for every logged-out marketing page. A full-bleed
- * `bg-sky` section that breaks out of any centered container, so landing, the
- * theory-exam page, the school search and the for-schools page all open with the
- * same eyebrow, heading scale, padding and (optional) illustration instead of
- * four hand-built tops. The full-bleed and the padding-cancel live here once, so
- * pages stop re-deriving the `w-screen -translate-x-1/2 -mt-8` breakout by hand.
- */
+// The single top-of-page band for every logged-out marketing page: a full-bleed
+// `bg-sky` section that breaks out of any centered container, so four pages
+// open with the same eyebrow, heading scale and padding instead of four
+// hand-built tops. The breakout and the padding-cancel live here once.
 export const PageHero = ({
     eyebrow,
     title,

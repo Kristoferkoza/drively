@@ -26,14 +26,10 @@ const getSortWithoutPoint = (currentSorting: string) =>
         ? DEFAULT_SCHOOL_SEARCH_SORTING
         : currentSorting;
 
-/**
- * Picking a city sets the reference point from its centroid.
- *
- * A city whose schools were never geocoded has no centroid, and then the city
- * is still a usable filter on its own: the learner gets the city they asked
- * for, just without distances. Inventing a point for it would sort the results
- * by a number nobody measured.
- */
+// A city whose schools were never geocoded has no centroid, and then the city
+// is still a usable filter on its own: the learner gets the city they asked
+// for, just without distances. Inventing a point for it would sort the results
+// by a number nobody measured.
 export const cityToLocationPatch = (
     city: SearchCity,
     currentSorting: string,

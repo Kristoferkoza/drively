@@ -1,12 +1,7 @@
-// A PKK ("profil kandydata na kierowcę") number is 20 digits, issued by the
-// starostwo when the profile is created. It carries no letters and no "PKK-"
-// prefix: the field used to suggest "np. PKK-123456", which taught the office a
-// format that does not exist.
-//
-// Sources checked 2026-07-28: l-express.pl/pkk-poznan ("Numer PKK składa się z
-// 20 cyfr"), activedrive.pl ("ciąg 20 cyfr"), gazelka.pl (worked example
-// "93612 51232 00076 00056"). One outlier blog says 11 digits and is not
-// supported by any other source.
+// A PKK number is 20 digits, issued by the starostwo when the profile is
+// created. It carries no letters and no "PKK-" prefix: the field used to
+// suggest a prefixed example, which taught the office a format that does not
+// exist.
 export const PKK_DIGITS = 20;
 
 // Five-digit groups follow the worked example above. Grouping is a reading aid
@@ -39,14 +34,9 @@ export const formatPkkNumber = (value: string): string => {
     return groups.join(' ');
 };
 
-/**
- * What to show for a stored number: grouped when it is a real one, otherwise the
- * stored value untouched.
- *
- * Grouping strips everything that is not a digit, which turns a value that was
- * never a PKK number ("PKK-DEMO-001", left by an older import) into a plausible
- * looking "001". Showing what is actually stored says "this is wrong" instead.
- */
+// Grouping strips everything that is not a digit, which would turn a value that
+// was never a PKK number, left by an older import, into a plausible looking
+// short one. Showing what is actually stored says "this is wrong" instead.
 export const displayPkkNumber = (value: string): string =>
     toPkkDigits(value).length === PKK_DIGITS
         ? formatPkkNumber(value)

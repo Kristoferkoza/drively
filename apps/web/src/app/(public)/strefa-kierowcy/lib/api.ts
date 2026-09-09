@@ -20,17 +20,11 @@ import {
 import { driverZoneApiPaths } from '@/server/api-paths/driver-zone';
 import { publicQuery } from '@/server/public-api';
 
-/**
- * Reading the driver zone with no account (L26-DZ-04).
- *
- * The same endpoints the signed-in tree calls, reached through `publicQuery`
- * instead of the authenticated client. That is the whole difference and it is
- * the important one: `publicQuery` sends no cookies, so these pages stay ISR
- * cacheable, and the answer cannot contain anything about a reader because the
- * request never said who is reading.
- *
- * The schemas are the dashboard's own, not copies. One contract, read twice.
- */
+// The same endpoints the signed-in tree calls, reached through `publicQuery`
+// instead of the authenticated client. That is the whole difference and it is
+// the important one: `publicQuery` sends no cookies, so these pages stay ISR
+// cacheable, and the answer cannot contain anything about a reader because the
+// request never said who is reading. The schemas are the dashboard's own.
 
 const EMPTY_POSTS: DriverZonePostsResponse = { items: [], totalCount: 0 };
 

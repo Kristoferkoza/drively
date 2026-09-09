@@ -3,15 +3,10 @@ import type { Course, DrivingSchool } from '@/components/school-search/schemas';
 import { formatMoney } from '@/lib/formatters/money';
 import { formatPercent, formatRating } from '@/lib/formatters/number';
 
-/**
- * Building a comparison of offers within a city (L26-DISC-03).
- *
- * The rule the spec insists on: **do not line up empty or unverified fields as
- * if they were equivalent**. A missing answer is not "nie", a price with no
- * stated source is not the same claim as a verified one, and a percentage
- * without its sample size invites the wrong conclusion. Every one of those
- * becomes an explicit gap here, never a dash the reader will mistake for data.
- */
+// The rule the spec insists on: do not line up empty or unverified fields as if
+// they were equivalent. A missing answer is not a refusal, a price with no
+// stated source is not the same claim as a verified one, and a percentage
+// without its sample size invites the wrong conclusion. Each becomes a gap.
 
 type CellBody =
     | { kind: 'value'; text: string }

@@ -145,12 +145,9 @@ export async function proxy(request: NextRequest) {
 
 // Every segment of the (dashboard) route group belongs here. A page render
 // cannot write cookies, so a route the middleware does not cover never gets its
-// token pair refreshed and persisted: the user is signed out the moment the
-// access token expires while sitting on it. `kalendarz` and `platnosci` were
-// the two that had been left out.
-//
-// Every prefix `module-routes.ts` can switch off belongs here as well, public
-// ones included: a route the matcher skips is a route the pilot cannot close.
+// token pair refreshed, and the user is signed out the moment the access token
+// expires. Every prefix `module-routes.ts` can switch off belongs here as well,
+// public ones included: a route the matcher skips is one the pilot cannot close.
 export const config = {
     matcher: [
         '/',

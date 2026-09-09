@@ -1,11 +1,5 @@
-/**
- * Extracts keys from type T where the property type extends V
- *
- * @example
- * type User = { name: string; email: string | null };
- * type StringKeys = ExtractKeys<User, string>; // 'name'
- * type NullableStringKeys = ExtractKeys<User, string | null>; // 'name' | 'email'
- */
+// Keys of T whose property type extends V:
+//   ExtractKeys<{ name: string; email: string | null }, string> // 'name'
 export type ExtractKeys<T, V> = {
     [K in keyof T]: T[K] extends V ? K : never;
 }[keyof T];

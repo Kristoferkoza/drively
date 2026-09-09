@@ -25,16 +25,11 @@ interface DocumentActionsDialogProps {
     document: SchoolCourseDocument;
 }
 
-/**
- * Handling one document, out of the table row.
- *
- * The upload form and the status form used to live inside the "Obsługa" cell,
- * so every row of a 201-row table carried a file picker, a select, two inputs
- * and two buttons. That made the column 448px wide, squeezed the columns that
- * actually say what the document is, and turned each row into a small page. The
- * owner called it out in the phase 7 audit (note 27). The row now states the
- * document, and handling it happens where a form belongs.
- */
+// The upload form and the status form used to live inside the handling cell, so
+// every row of a 201-row table carried a file picker, a select, two inputs and
+// two buttons. That made the column 448px wide, squeezed the columns that
+// actually say what the document is, and turned each row into a small page. The
+// row now states the document, and handling it happens where a form belongs.
 export const DocumentActionsDialog = ({
     schoolSlug,
     document,

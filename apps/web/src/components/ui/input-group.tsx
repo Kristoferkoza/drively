@@ -50,17 +50,10 @@ const inputGroupAddonVariants = cva(
         variants: {
             align: {
                 /*
-                 * No vertical padding on the inline addons.
-                 *
-                 * An addon stretches to the row, and a button inside it stretches
-                 * with it, so the base `py-1.5` was adding its 12px on top of a
-                 * control that already filled the height. The password field came
-                 * out 62px tall next to a 50px e-mail field, which is the same
-                 * form asking the same question twice at two different sizes.
-                 *
-                 * The button keeps its full-height hit area; only the padding
-                 * that grew the row is gone. `items-center` still centres a
-                 * small icon.
+                 * No vertical padding on the inline addons: an addon stretches
+                 * to the row and a button inside it stretches with it, so the
+                 * base `py-1.5` added 12px on top of a control that already
+                 * filled the height, making one field 62px next to a 50px one.
                  */
                 'inline-start':
                     'order-first py-0 pl-3 has-[>button]:ml-[-0.45rem] has-[>kbd]:ml-[-0.35rem]',
@@ -149,15 +142,10 @@ const InputGroupButton = ({
             className={cn(
                 inputGroupButtonVariants({ size }),
                 /*
-                 * The ring goes inside the button, because the group clips it.
-                 *
-                 * `InputGroup` is `overflow-hidden` so the control cannot spill
-                 * past the rounded corners, and the shared `focus-ring` recipe
-                 * paints 4px outside the element (`ring-2 ring-offset-2`). A
-                 * 48px button in a 50px group leaves 1px, so the outer ring was
-                 * sliced off top and bottom and read as a broken indicator.
-                 * Shrinking the button would fix the geometry and break the
-                 * touch target instead.
+                 * The ring goes inside the button, because the group clips it:
+                 * `InputGroup` is `overflow-hidden` and the shared `focus-ring`
+                 * paints 4px outside, so a 48px button in a 50px group had its
+                 * outer ring sliced off and read as a broken indicator.
                  */
                 'focus-visible:ring-offset-0 focus-visible:ring-inset',
                 className,
@@ -178,14 +166,10 @@ const InputGroupInput = ({
             className={cn(
                 'flex-1 rounded-none border-0 bg-transparent shadow-none dark:bg-transparent',
                 /*
-                 * The group shows focus, the control inside it shows nothing.
-                 *
-                 * `ring-0` alone was not enough: the shared `focus-ring` recipe
-                 * is `ring-2 ring-offset-2`, and zeroing the ring width leaves the
-                 * offset, which paints a 2px band in the background colour around
-                 * the control. The control starts where the leading icon ends, so
-                 * that band landed on the icon and read as the focus ring eating
-                 * it. The offset has to go too.
+                 * The group shows focus, the control inside shows nothing.
+                 * `ring-0` alone was not enough: the shared recipe keeps its
+                 * `ring-offset-2`, which paints a 2px band in the background
+                 * colour over the leading icon, so the offset has to go too.
                  */
                 'focus-visible:border-transparent focus-visible:ring-0 focus-visible:ring-offset-0',
                 className,

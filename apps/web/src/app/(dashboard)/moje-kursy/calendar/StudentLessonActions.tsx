@@ -34,18 +34,11 @@ interface StudentLessonActionsProps {
     cancelPending: boolean;
 }
 
-/**
- * Student actions for their own scheduled lesson in the calendar drawer.
- *
- * Three states: inside the policy window (cancel + reschedule), past it but
- * before the start (cancel only, with a warning about forfeited hours), after
- * the start (no actions). The backend authoritatively validates the same rules,
- * so the helpers and the service must stay in sync with it.
- *
- * Cancel action state (useActionState + toast) lives in StudentCourseCalendar:
- * a successful cancel revalidates the lesson out of the calendar and unmounts
- * the drawer, so an action result kept here would be lost before it toasts.
- */
+// Three states: inside the policy window (cancel and reschedule), past it but
+// before the start (cancel only, with a warning about forfeited hours), after
+// the start (nothing). The backend validates the same rules. The cancel action
+// state lives in StudentCourseCalendar: a successful cancel revalidates the
+// lesson away and unmounts the drawer, so a result kept here would be lost.
 export const StudentLessonActions = ({
     courseUuid,
     lessonUuid,

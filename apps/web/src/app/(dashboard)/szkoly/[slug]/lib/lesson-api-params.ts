@@ -16,17 +16,11 @@ export interface SchoolLessonsParams {
     offset?: number;
 }
 
-/**
- * The lessons list is filtered from a Polish URL, and this is where those
- * filters turn into the English names the backend reads
- * (docs/development/language-convention.md, "The API contract").
- *
- * It lives outside api.ts, which is server-only and therefore cannot be unit
- * tested - that is exactly how this function spent a while inverting the
- * boundary, renaming search/term/category back to szukaj/termin/kategoria on
- * the wire, unnoticed. A wrong name here is silent: the backend reads a param
- * it does not know as None and answers with an unfiltered list.
- */
+// The lessons list is filtered from a Polish URL, and this is where those
+// filters become the English names the backend reads. It lives outside api.ts,
+// which is server-only and therefore cannot be unit tested: that is how this
+// function spent a while inverting the boundary unnoticed. A wrong name here is
+// silent, because the backend reads an unknown param as None.
 export const buildLessonParams = (
     params: SchoolLessonsParams,
 ): QueryParams => ({

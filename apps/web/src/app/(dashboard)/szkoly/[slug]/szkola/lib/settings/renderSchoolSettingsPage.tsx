@@ -22,14 +22,10 @@ interface SchoolSettingsPageOptions {
     ) => ReactNode;
 }
 
-/**
- * The scaffold the four school settings pages share: the same capability, the
- * same settings fetch, the same shell and the same heading block. Only the
- * heading copy and the form differ, so only those are parameters.
- *
- * `export const metadata` stays in each page.tsx, because Next.js requires it
- * to be statically analysable and it cannot be returned from here.
- */
+// The scaffold the four school settings pages share: the same capability, the
+// same settings fetch, shell and heading block. Only the heading copy and the
+// form differ. `export const metadata` stays in each page.tsx, because Next
+// requires it to be statically analysable and it cannot come from here.
 export const renderSchoolSettingsPage =
     ({ title, description, render }: SchoolSettingsPageOptions) =>
     async ({ params }: { params: Promise<{ slug: string }> }) => {

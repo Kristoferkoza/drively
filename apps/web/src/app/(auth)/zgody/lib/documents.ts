@@ -21,14 +21,10 @@ export interface PendingLegalDocument {
     href: string;
 }
 
-/**
- * Version comes from the document itself, not from a copy kept here.
- *
- * The acceptance carries the version the person was shown, and the backend
- * refuses it when that differs from the current one. Reading the number from
- * anywhere other than the rendered document would make that check meaningless:
- * the screen would promise one text and register consent to another.
- */
+// Version comes from the document itself, not from a copy kept here. The
+// acceptance carries the version the person was shown and the backend refuses
+// it when that differs from the current one, so reading the number from
+// anywhere else would make that check meaningless.
 const DOCUMENTS: readonly PendingLegalDocument[] = [
     {
         key: 'terms',
@@ -46,15 +42,10 @@ const DOCUMENTS: readonly PendingLegalDocument[] = [
     },
 ];
 
-/**
- * The documents to ask about, in a fixed order and without unknown keys.
- *
- * A key the backend knows and this build does not means the bundle is older
- * than the backend. Dropping it is the safe half of that: the screen asks about
- * what it can actually show, and the gate keeps sending the person here until
- * the newer bundle arrives, rather than rendering an empty card that accepts
- * something nobody read.
- */
+// A key the backend knows and this build does not means the bundle is older
+// than the backend. Dropping it is the safe half: the screen asks about what it
+// can actually show, and the gate keeps sending the person here until the newer
+// bundle arrives, rather than accepting something nobody read.
 export const describePendingDocuments = (
     pending: readonly string[],
 ): PendingLegalDocument[] =>

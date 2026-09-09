@@ -68,18 +68,11 @@ const CardHeader = ({ className, ...props }: React.ComponentProps<'div'>) => {
     );
 };
 
-/**
- * The name of the object a card is about.
- *
- * Renders a real heading by default. Opting in was the previous rule and it
- * failed in practice: 121 of 127 call sites kept the plain `div`, so a reader
- * navigating by heading skipped every section of every screen. `h2` is the
- * right default because a card sits under the page title (`h1`); a card nested
- * inside another card passes `as="h3"`, and `as="div"` stays available for the
- * rare title that is not a section heading. `as="h1"` is for a screen whose
- * card is the whole page, such as the consent gate, which has no page title
- * above it.
- */
+// Renders a real heading by default. Opting in was the previous rule and it
+// failed in practice: 121 of 127 call sites kept the plain `div`, so a reader
+// navigating by heading skipped every section. `h2` is right because a card
+// sits under the page title; a nested card passes `as="h3"`, and `as="h1"` is
+// for a screen whose card is the whole page, such as the consent gate.
 const CardTitle = ({
     className,
     as: Component = 'h2',

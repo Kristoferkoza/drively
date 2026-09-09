@@ -1,20 +1,8 @@
-/**
- * Instructions for one step of the road to a licence (L26-DZ-05).
- *
- * Owner's ruling of 2026-08-01 (decision A2), first item of the scope. The
- * journey page already named the seven steps; naming a step is not telling
- * somebody how to take it, and "wyrób PKK" is exactly the kind of instruction
- * that reads as obvious to whoever wrote it and as a wall to whoever has never
- * done it.
- *
- * Every guide answers the same three questions, in the same order, because a
- * learner reads these one after another and a page that reorders itself makes
- * them hunt: what do I do now, what do I need for it, what happens next.
- *
- * The content is product copy and lives here rather than in the CMS side of the
- * driver zone: it changes when the process changes, not when an editor publishes
- * an article, and it must exist for every step or the path has a dead one.
- */
+// Instructions for one step of the road to a licence. The journey page already
+// named the seven steps, and naming a step is not telling somebody how to take
+// it. Every guide answers the same three questions in the same order, because a
+// learner reads them one after another. The content is product copy and lives
+// here rather than in the CMS: it changes when the process changes.
 
 export interface LearnerJourneyStepGuideSection {
     title: string;

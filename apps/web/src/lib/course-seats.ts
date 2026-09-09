@@ -1,12 +1,7 @@
-/**
- * How many seats an offer has left, said in words (L26-MKT-04).
- *
- * `null` means the school never stated a capacity, and that has to read as
- * silence: a school that says nothing about seats must not look like a school
- * with room, and must not look like a school without it either. One function,
- * because the search card, the profile and the checkout all have to answer the
- * same way or the learner sees two different truths on two screens.
- */
+// `null` means the school never stated a capacity, and that has to read as
+// silence: a school saying nothing about seats must not look like one with room
+// and must not look like one without it. Single function, because the search
+// card, the profile and the checkout all have to answer the same way.
 export const describeSeatsLeft = (seatsLeft: number | null): string | null => {
     if (seatsLeft === null) return null;
     if (seatsLeft === 0) return 'Brak wolnych miejsc';

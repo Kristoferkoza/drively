@@ -24,14 +24,10 @@ import { formatCountPl } from '@/utils/pluralizePl';
 import { pickHomeMove } from '../lib/blocks';
 import { HomeBlockCard } from './HomeBlockCard';
 
-/**
- * The learner half of the home screen: the one thing to do, then where the
- * course stands.
- *
- * The move comes from the driver zone's own calculation, so the two screens
- * cannot disagree about what is outstanding. This one shows the first move and
- * counts the rest; the full queue and the waiting track stay where they are.
- */
+// The learner half of the home screen: the one thing to do, then where the
+// course stands. The move comes from the driver zone's own calculation, so the
+// two screens cannot disagree about what is outstanding. This one shows the
+// first move and counts the rest.
 export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
     const panel = await getDriverZonePanelData();
 

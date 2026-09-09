@@ -103,19 +103,11 @@ interface ScheduleCalendarEventCardProps<
     onDraftChange?: (draft: ScheduleCalendarEventDraft) => void;
 }
 
-/**
- * Renders a compact clickable calendar event.
- *
- * Foreground events show time and title in the timeline. Background events keep
- * the same clickable surface for accessibility and details, but hide inline text
- * in absolute timeline mode so availability ranges do not compete with concrete
- * lessons, slots or unavailable blocks rendered above them.
- *
- * When `isEditable` and `onDraftChange` are both provided (and `mode` is
- * `'absolute'`), the card gains a pointer-capture drag layer for move and
- * resize. All other render paths are byte-for-byte identical to the previous
- * implementation.
- */
+// A background event keeps the same clickable surface for accessibility but
+// hides inline text in absolute mode, so availability ranges do not compete
+// with the lessons and slots drawn above them. With `isEditable` and
+// `onDraftChange` in absolute mode the card gains a pointer-capture drag layer
+// for move and resize.
 export const ScheduleCalendarEventCard = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({

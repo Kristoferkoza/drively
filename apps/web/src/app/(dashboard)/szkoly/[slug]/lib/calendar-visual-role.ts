@@ -19,19 +19,10 @@ const staticCalendarEventKindLabels: Record<
     bookable_slot: 'Slot',
 };
 
-/**
- * Maps school-domain calendar event types to generic schedule-calendar layers.
- *
- * Keeping this decision in the school feature folder prevents the shared
- * calendar package from importing or branching on Drively-specific API event
- * names such as `availability_segment`.
- *
- * Every resolved availability segment (QA-001: one already-decided state per
- * range, not two competing raw records) is a background wash regardless of
- * whether it is available or blocking; the tone carried on the event itself
- * is what tells them apart (destructive red for a blocking segment, secondary
- * or success for an open one), the same way it always has.
- */
+// Keeping this decision in the school feature folder stops the shared calendar
+// from branching on Drively-specific event names. Every resolved availability
+// segment is a background wash whether it is available or blocking; the tone
+// carried on the event itself is what tells the two apart.
 export const getSchoolScheduleCalendarVisualRole = (
     event: Pick<SchoolCalendarEvent, 'type'>,
 ): ScheduleCalendarEventVisualRole =>

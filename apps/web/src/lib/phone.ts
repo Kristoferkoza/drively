@@ -22,17 +22,11 @@ export interface PhoneCountry {
 /** E.164 caps a number at 15 digits, dialling code included. */
 const MAX_E164_DIGITS = 15;
 
-/*
- * Every country, because a missing one is a person who cannot finish signing up,
- * and Poland first because that is who the product is for.
- *
- * Generated from the public `datasets/country-codes` table (column `Dial`), with
- * the names taken from `Intl.DisplayNames` in Polish so no translation is
- * maintained by hand. A country whose numbers carry a sub-prefix keeps it (the
- * Bahamas is +1242), which is how those numbers are written anyway and what
- * makes parsing land on the right country. Refresh the table by regenerating it
- * from the same source, not by editing rows one at a time.
- */
+// Every country, because a missing one is a person who cannot finish signing
+// up, and Poland first because that is who the product is for. Generated from
+// the public `datasets/country-codes` table with names from `Intl.DisplayNames`
+// in Polish. A country whose numbers carry a sub-prefix keeps it, which is how
+// those numbers are written and what makes parsing land on the right country.
 export const PHONE_COUNTRIES: readonly PhoneCountry[] = [
     { code: 'PL', dial: '48', name: 'Polska' },
     { code: 'AF', dial: '93', name: 'Afganistan' },
@@ -360,24 +354,11 @@ export const formatPhoneValue = (
 export const clipNationalDigits = (digits: string, dialCode: string): string =>
     digits.replace(/\D/g, '').slice(0, MAX_E164_DIGITS - dialCode.length);
 
-/**
- * Reconciles what a person just typed into the national-digits box against
- * the dialling code already picked next to it.
- *
- * A bare digit string carries no signal either way: Radom's own Polish area
- * code is "48", the same as the country's dialling code, so a national
- * number a Radom resident types by hand can start with the picked code's own
- * digits without being a duplicate of it. Guessing from digits alone would
- * silently corrupt that real number, so a value without a plus is trusted as
- * national digits, unchanged, exactly as before.
- *
- * A "+" is unambiguous. Nobody types a plus as a national digit, so its
- * presence means the box holds a full international number, typed by hand,
- * pasted from a contact list, or handed back by autofill (which frequently
- * fills a "tel-national" field with the international shape anyway). That
- * value is re-parsed instead of having the picked code glued onto it, which
- * is what produced a nonexistent number before this existed.
- */
+// A bare digit string carries no signal: a Polish area code can be "48", the
+// same as the country's dialling code, so a national number can start with the
+// picked code's own digits without duplicating it. A value with no plus is
+// therefore trusted as national digits. A plus is unambiguous, so that value is
+// re-parsed rather than having the picked code glued onto it.
 export const reconcileTypedPhoneInput = (
     raw: string,
     pickedDialCode: string,

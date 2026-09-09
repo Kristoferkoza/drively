@@ -4,14 +4,10 @@ import { getMyCourses } from '@/app/(dashboard)/moje-kursy/lib/api';
 
 import type { LearnerJourneyCourseFacts } from './learnerJourneyProfile';
 
-/**
- * The learner's own course, reduced to the facts the plan needs.
- *
- * Both the panel hub and the public plan page ask for the same thing, so the
- * reduction lives once. A learner with several enrolments gets the active one:
- * the plan describes one road to one licence, and an archived course is not
- * where they are standing today.
- */
+// Both the panel hub and the public plan page ask for the same reduction, so it
+// lives once. A learner with several enrolments gets the active one: the plan
+// describes one road to one licence, and an archived course is not where they
+// are standing today.
 export const getLearnerJourneyCourseFacts =
     async (): Promise<LearnerJourneyCourseFacts | null> => {
         const courses = await getMyCourses();

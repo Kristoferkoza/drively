@@ -3,15 +3,10 @@ import { BRAND_SLUG } from '@/lib/brand';
 export const ACCESS_TOKEN_COOKIE = `${BRAND_SLUG}_access`;
 export const REFRESH_TOKEN_COOKIE = `${BRAND_SLUG}_refresh`;
 
-/**
- * Says that somebody is signed in, and nothing else.
- *
- * The public pages are prerendered for search engines, so their header cannot
- * read the session on the server without turning every one of them dynamic.
- * This flag is readable by the browser precisely because it carries no token
- * and no personal data: it only lets the header offer a way back to the panel
- * instead of inviting a signed-in learner to create the account they have.
- */
+// Says that somebody is signed in, and nothing else. The public pages are
+// prerendered for search engines, so their header cannot read the session on
+// the server without turning every one of them dynamic. It is readable by the
+// browser precisely because it carries no token and no personal data.
 export const SESSION_FLAG_COOKIE = `${BRAND_SLUG}_signed_in`;
 
 export const sessionFlagCookieOptions = {

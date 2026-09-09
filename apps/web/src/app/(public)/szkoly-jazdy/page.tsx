@@ -13,14 +13,10 @@ import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { CityListView } from './components/CityListView';
 
-/**
- * No `revalidate` here on purpose.
- *
- * This page reads `searchParams`, which opts it into dynamic rendering, and a
- * search whose results depend on eighteen filters was never cacheable anyway.
- * The pages that carry the indexable, stable content keep their ISR: the city
- * landing pages and the school profiles.
- */
+// No `revalidate` here on purpose. This page reads `searchParams`, which opts
+// it into dynamic rendering, and a search whose results depend on eighteen
+// filters was never cacheable anyway. The pages that carry the indexable,
+// stable content keep their ISR: the city landing pages and the profiles.
 export const metadata = publicPageMetadata({
     title: 'Szkoły jazdy w Polsce - znajdź szkołę w swoim mieście',
     description:

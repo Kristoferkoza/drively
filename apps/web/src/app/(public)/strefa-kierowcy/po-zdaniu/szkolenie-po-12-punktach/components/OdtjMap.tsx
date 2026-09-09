@@ -29,15 +29,10 @@ interface OdtjMapProps {
 const markerLabel = (point: OdtjMapPoint): string =>
     `${point.name}, województwo ${point.voivodeship}, liczba ośrodków: ${point.centerNames.length}`;
 
-/**
- * Twenty seven towns on a map of Poland. No clustering: at this density the
- * markers separate on their own, and a cluster would hide exactly the fact the
- * map is here to show, that half the country has one dot or none.
- *
- * The map is decoration over the list below it. Everything a marker says is in
- * that list too, so a reader without JavaScript, or with a screen reader, loses
- * nothing by skipping it.
- */
+// Twenty seven towns on a map of Poland. No clustering: at this density the
+// markers separate on their own, and a cluster would hide the fact the map is
+// here to show, that half the country has one dot or none. Everything a marker
+// says is in the list below, so skipping the map loses nothing.
 export const OdtjMap = ({ points }: OdtjMapProps) => (
     <div className="relative h-95 overflow-hidden rounded-md border sm:h-115 lg:h-140">
         {/*

@@ -12,18 +12,11 @@ import { absoluteUrl } from '@/lib/site-origin';
 // grows past this, paging the feed is the fix, not a bigger number.
 const SITEMAP_ARTICLE_LIMIT = 100;
 
-/**
- * The public tree of Strefa kierowcy (L26-DZ-04).
- *
- * The guides are listed one by one rather than generated: these are hand
- * written pages, and a sitemap that guesses which of them exist would start
- * advertising a 404 the moment one is renamed. One step of the journey, one
- * address (L26-DZ-05): "jak wyrobić PKK" is a question somebody types into a
- * search engine, and it deserves a page rather than an anchor halfway down a
- * plan. Then every published article by uuid, because somebody typing a change
- * in the rules should land on the article about it rather than on a listing
- * they then have to filter. A BE outage degrades to the static pages.
- */
+// The guides are listed one by one rather than generated: they are hand-written
+// pages, and a sitemap that guesses which exist would start advertising a 404
+// the moment one is renamed. One step of the journey, one address, because each
+// is a question somebody types into a search engine. Then every published
+// article by uuid. A backend outage degrades to the static pages.
 const driverZoneEntries = async (): Promise<MetadataRoute.Sitemap> => {
     const [legalUpdates, materials] = await Promise.all([
         getPublicDriverZonePosts({

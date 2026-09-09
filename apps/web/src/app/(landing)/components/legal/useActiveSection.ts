@@ -2,14 +2,9 @@
 
 import { useEffect, useState } from 'react';
 
-/**
- * Scroll-spy for the legal "lane" table of contents. Tracks which §section is
- * currently in the reading band of the viewport so the lane can mark the
- * reader's position along the route.
- *
- * Progressive enhancement: with JS off, the anchors still work and no section
- * is highlighted - nothing breaks.
- */
+// Scroll-spy for the legal table of contents: which section is in the reading
+// band of the viewport. Progressive enhancement, so with JS off the anchors
+// still work and no section is highlighted.
 export const useActiveSection = (ids: string[]): string | null => {
     const [activeId, setActiveId] = useState<string | null>(ids[0] ?? null);
     const key = ids.join('|');

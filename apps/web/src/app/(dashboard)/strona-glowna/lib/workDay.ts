@@ -2,17 +2,11 @@ import { z } from 'zod';
 
 import { createRawSchema } from '@/lib/schemas/transforms';
 
-/**
- * What one school this person works at looks like today.
- *
- * Every number is about the asker: lessons they teach, documentation waiting on
- * them, students assigned to them. The home screen hides a sub-block whose
- * number is zero, which is what makes an office member's block honestly short
- * and an instructor's block a day, without either being classified.
- *
- * No server import here on purpose: the shape and the rule below are the part
- * worth testing, and `server-only` cannot be loaded under the unit runner.
- */
+// Every number is about the asker: lessons they teach, documentation waiting on
+// them, students assigned to them. The home screen hides a sub-block whose
+// number is zero, which is what makes an office member's block honestly short
+// and an instructor's block a day. No server import here on purpose, because
+// `server-only` cannot be loaded under the unit runner.
 const workDayEntrySchema = z.object({
     schoolUuid: z.uuid(),
     schoolSlug: z.string().min(1),

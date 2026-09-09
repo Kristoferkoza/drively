@@ -16,19 +16,11 @@ const API_PREFIX = '/api/v1/schools';
 export const isAllowedAttachmentPath = (path: string): boolean =>
     ALLOWED_ATTACHMENT_PATHS.some((shape) => shape.test(path));
 
-/**
- * Turns the API's own address for a scan into one the browser may follow.
- *
- * A scan is no longer served from `/media/`, so the only way to it is an endpoint
- * that checks the caller's permission - and that endpoint wants a bearer token,
- * which the browser cannot add because the web keeps it in an httpOnly cookie.
- * So the link points at our own route handler, which holds the cookie and does
- * the asking.
- *
- * Returns null for anything that is not one of the two known shapes, and the
- * caller then renders the filename without a link. Better a name with no link
- * than a link somewhere unintended.
- */
+// A scan is no longer served from `/media/`, so the only way to it is an
+// endpoint that checks permission and wants a bearer token, which the browser
+// cannot add because the web keeps it in an httpOnly cookie. The link therefore
+// points at our own route handler. Returns null for anything that is not one of
+// the two known shapes, and the caller renders the filename without a link.
 export const attachmentHref = (apiPath: string): string | null => {
     if (!isAllowedAttachmentPath(apiPath)) return null;
     // No trailing slash: Next answers a route handler address ending in one with

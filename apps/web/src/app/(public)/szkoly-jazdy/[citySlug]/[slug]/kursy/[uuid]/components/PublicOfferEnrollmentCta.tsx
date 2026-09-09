@@ -16,18 +16,11 @@ interface PublicOfferEnrollmentCtaProps {
     seatsHint: string | null;
 }
 
-/**
- * The offer page's single conversion action.
- *
- * The page is prerendered for search engines (see PublicSiteAuthActions), so
- * the session cannot be read on the server without turning every offer page
- * dynamic. The flag cookie is read after hydration instead: a guest sees the
- * visitor version first, which is both the crawler-correct answer and the
- * common case.
- *
- * Without this a signed-in student had no CTA on this page that led anywhere
- * but a login wall, with no way back to the offer (QA-WEB-049).
- */
+// The page is prerendered for search engines, so the session cannot be read on
+// the server without turning every offer page dynamic. The flag cookie is read
+// after hydration instead: a guest sees the visitor version first, which is
+// both the crawler-correct answer and the common case. Without it a signed-in
+// student had no call to action that led anywhere but a login wall.
 export const PublicOfferEnrollmentCta = ({
     enrollmentNextTarget,
     seatsHint,

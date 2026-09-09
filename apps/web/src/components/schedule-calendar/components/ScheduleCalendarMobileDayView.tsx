@@ -32,18 +32,11 @@ interface ScheduleCalendarMobileDayViewProps<
     isBreakpointScoped?: boolean;
 }
 
-/**
- * Single-day timeline for the schedule calendar.
- *
- * Earlier versions rendered the selected day as a plain list, but that removed
- * the main benefit of a calendar: users could not visually compare where a block
- * starts, ends and how long it lasts. The day view keeps the hour rail and a
- * single day column so event height still communicates duration.
- *
- * It serves two callers: the automatic narrow-screen layout and the explicit
- * "Dzień" view, which a school with a dozen instructors wants on a wide screen
- * too - there a seventh of the width strangles the day the user came to read.
- */
+// A plain list removed the main benefit of a calendar: nobody could compare
+// where a block starts, ends and how long it lasts. The hour rail and a single
+// day column keep event height meaningful. Two callers: the automatic narrow
+// layout, and the explicit day view a school with a dozen instructors wants on
+// a wide screen, where a seventh of the width strangles the day.
 export const ScheduleCalendarMobileDayView = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({

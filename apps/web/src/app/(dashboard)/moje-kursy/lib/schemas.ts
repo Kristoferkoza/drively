@@ -94,17 +94,11 @@ const progressPartSchema = z.object({
     required: z.number(),
 });
 
-/**
- * Practice progress carries extra hour accounting on top of done/required.
- *
- * `used` are hours that are permanently gone (completed + no-show + forfeited
- * late cancellations), `reserved` are scheduled or proposed future hours. The
- * course card renders them as `used / used+reserved / required`.
- *
- * Both stay optional so an older backend that only returns done/required keeps
- * the whole course page renderable; the practice row falls back to `used=done`
- * and `reserved=0` until the richer fields are available.
- */
+// `used` are hours permanently gone (completed, no-show, forfeited late
+// cancellations), `reserved` are scheduled or proposed future hours, and the
+// card renders `used / used+reserved / required`. Both stay optional so an
+// older backend returning only done and required keeps the page renderable,
+// falling back to `used=done` and `reserved=0`.
 const practiceProgressSchema = progressPartSchema.extend({
     used: z.number().optional(),
     reserved: z.number().optional(),
