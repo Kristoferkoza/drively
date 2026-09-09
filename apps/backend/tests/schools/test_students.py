@@ -213,6 +213,50 @@ def test_school_students_list_supports_filters_and_pagination():
     assert response.data["items"][0]["uuid"] == str(first_enrollment.uuid)
 
 
+def test_school_register_orders_two_courses_of_one_learner_like_the_dialog():
+    """A learner with two active courses gives the register two rows that name,
+    e-mail and category cannot tell apart, so without a tie-break the database
+    may return them in either order and change it between calls, which is also
+    how a row repeats or vanishes across pages. Every sort now ends on the newer
+    course first, the answer the lesson-planning dialog already gives for the
+    same pair."""
+    manager = create_user("register-tie-manager@example.com")
+    school = create_school("OSK Dwa Kursy Jednej Osoby")
+    get_category("B")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    student = create_user(
+        "register-tie-student@example.com",
+        first_name="Anna",
+        last_name="Nowak",
+    )
+    # Oldest inserted first, so insertion order is not what the assertion reads.
+    for started_at in (date(2025, 3, 4), date(2026, 2, 14)):
+        CourseEnrollment.objects.create(
+            user=student,
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status="ACTIVE",
+            started_at=started_at,
+        )
+
+    client = authenticated_client(manager)
+
+    # The four sorts that leave these two rows otherwise indistinguishable; the
+    # date sorts separate them by creation time and answer a different question.
+    for sort_by in ("name-asc", "name-desc", "next-lesson", "practice-desc"):
+        response = client.get(
+            f"/api/v1/schools/memberships/{school.uuid}/students/",
+            {"sortBy": sort_by},
+        )
+
+        assert response.status_code == 200
+        assert [item["startedAt"] for item in response.json()["items"]] == [
+            "2026-02-14",
+            "2025-03-04",
+        ], sort_by
+
+
 def test_school_waiting_instructor_list_returns_queue_context():
     manager = create_user("students-waiting-manager@example.com")
     student = create_user(

@@ -86,6 +86,8 @@ Liste mozna filtrowac i sortowac:
 - **sortowanie**.
 
 Filtry sa zapamietane w adresie strony, a dluga lista jest stronicowana.
+Dwa kursy jednego kursanta mają ustaloną kolejność, od najnowszego, tak samo
+jak w oknie planowania jazdy.
 
 ### Lista kursantów w aplikacji mobilnej
 

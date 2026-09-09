@@ -312,22 +312,46 @@ def apply_school_student_filters(queryset, request):
 
 
 def order_school_student_enrollments(queryset, sort_by):
+    """Order the register, every mode ending on the same tie-break.
+
+    One learner with two active courses gives two rows a name or a date cannot
+    tell apart, and the database is free to return them in either order and to
+    change its mind between calls, which also lets a row repeat or vanish
+    across pages. `-started_at` settles it the way `CourseEnrollment.Meta`
+    and the lesson-planning dialog already do: the newer course first.
+    """
     if sort_by == "name-desc":
         return queryset.order_by(
             "-user__last_name",
             "-user__first_name",
             "-user__email",
+            "-started_at",
             "-created_at",
         )
     if sort_by == "newest":
-        return queryset.order_by("-created_at")
+        return queryset.order_by("-created_at", "-started_at")
     if sort_by == "oldest":
-        return queryset.order_by("created_at")
+        return queryset.order_by("created_at", "-started_at")
     if sort_by == "next-lesson":
-        return queryset.order_by("next_lesson_at", "user__last_name", "user__first_name")
+        return queryset.order_by(
+            "next_lesson_at",
+            "user__last_name",
+            "user__first_name",
+            "-started_at",
+        )
     if sort_by == "practice-desc":
-        return queryset.order_by("-practice_done", "user__last_name", "user__first_name")
-    return queryset.order_by("user__last_name", "user__first_name", "user__email")
+        return queryset.order_by(
+            "-practice_done",
+            "user__last_name",
+            "user__first_name",
+            "-started_at",
+        )
+    return queryset.order_by(
+        "user__last_name",
+        "user__first_name",
+        "user__email",
+        "-started_at",
+    )
 
 
 def get_school_student_summary_counts(queryset) -> dict[str, int]:
