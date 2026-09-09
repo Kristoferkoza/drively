@@ -25,6 +25,16 @@ describe('notificationSchema', () => {
         const parsed = notificationSchema.parse({ ...RAW, type: 'brand_new' });
         expect(parsed.type).toBe('system');
     });
+
+    // The backend has sent this type since the join-request decision shipped,
+    // and the mirror did not list it, so every one of them arrived as 'system'.
+    it('keeps the school join decision type rather than relabelling it', () => {
+        const parsed = notificationSchema.parse({
+            ...RAW,
+            type: 'school_join_request_decided',
+        });
+        expect(parsed.type).toBe('school_join_request_decided');
+    });
 });
 
 describe('fetchNotifications', () => {
