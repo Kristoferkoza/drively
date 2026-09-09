@@ -11,7 +11,7 @@ import { SchoolVehiclesTabs } from '../../shared/components/SchoolAreaTabs';
 import { VehicleDialog } from './VehicleDialog';
 
 interface VehiclesAreaShellProps {
-    // which branches the create dialog has to ask about, empty for an
+    // Which branches the create dialog has to ask about, empty for an
     // office that has nothing to choose between.
     branchChoices: SchoolDetails['branchChoices'];
     schoolSlug: string;

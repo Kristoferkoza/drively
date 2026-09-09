@@ -126,7 +126,7 @@ export const lessonScheduleSchema = z
             })
             .default(''),
         requiresStudentConfirmation: booleanFormSchema,
-        // set once the office confirms the "add a one-off
+        // Set once the office confirms the "add a one-off
         // availability and proceed anyway" recovery the calendar's
         // drag-to-reschedule flow already offers.
         extendAvailability: booleanFormSchema,
@@ -181,7 +181,7 @@ export const backdatedLessonScheduleSchema = z
             .trim()
             .max(1200, { error: 'Notatka może mieć maksymalnie 1200 znaków.' })
             .default(''),
-        // the same recovery for a slot outside the instructor's
+        // The same recovery for a slot outside the instructor's
         // declared availability, reused unchanged for a backdated entry.
         extendAvailability: booleanFormSchema,
     })

@@ -58,7 +58,7 @@ export const getLessonInstructorSelectOptions = (
         label: instructor.name,
     }));
 
-// an expired inspection or OC marks the option itself, the same
+// An expired inspection or OC marks the option itself, the same
 // way an overdue instalment marks a student option above, instead of staying
 // on the separate Serwis tab two clicks away from this picker.
 const getVehicleSelectLabel = (vehicle: LessonVehicleOption) => {

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-// inquiries from learners who have not enrolled, and may never.
+// Inquiries from learners who have not enrolled, and may never.
 const studentLeadListSchema = z.object({
     leads: z.array(
         z.object({
@@ -17,7 +17,7 @@ const studentLeadListSchema = z.object({
             createdAt: dateTimeSchema,
             handledAt: dateTimeSchema.nullable(),
             handledByName: z.string(),
-            // a place in the queue for a full offer, rather than a
+            // A place in the queue for a full offer, rather than a
             // question. Defaults keep an older response parsing.
             offerName: z.string().optional().default(''),
             isWaitingForSeat: z.boolean().optional().default(false),
@@ -37,7 +37,7 @@ export const studentLeadStatusSchema = z.object({
     status: z.enum(['NEW', 'CONTACTED', 'CLOSED']),
 });
 
-// deleting an inquiry at the request of the person who left it,
+// Deleting an inquiry at the request of the person who left it,
 // independent of the school's status buttons above.
 export const studentLeadDeleteSchema = z.object({
     schoolSlug: z.string().min(1),

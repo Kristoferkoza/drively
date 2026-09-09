@@ -42,7 +42,7 @@ export const OfficeTasksBoard = ({
     tasks: OfficeTaskList;
     schoolSlug: string;
     showDone: boolean;
-    // the branches this office has to choose between; empty means the
+    // The branches this office has to choose between; empty means the
     // backend files the task where the office works, without asking.
     branchChoices: SchoolDetails['branchChoices'];
 }) => {

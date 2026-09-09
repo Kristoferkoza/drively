@@ -53,7 +53,7 @@ export function fetchSchoolStaff(
 const staffDetailSchema = staffMemberSchema.extend({
     phoneNumber: z.string().default(''),
     categories: z.array(z.string()).default([]),
-    // the dates an instructor stops being allowed to teach on.
+    // The dates an instructor stops being allowed to teach on.
     medicalExamValidUntil: z.string().nullable(),
     psychologicalExamValidUntil: z.string().nullable(),
     instructorLicenceValidUntil: z.string().nullable(),

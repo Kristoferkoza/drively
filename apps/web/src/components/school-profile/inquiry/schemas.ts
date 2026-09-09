@@ -11,7 +11,7 @@ export const studentInquirySchema = z
     .object({
         schoolUuid: z.string().min(1),
         name: z.string().trim().min(2, 'Podaj imię.').max(100),
-        // empty when the learner is queueing for a named offer, and
+        // Empty when the learner is queueing for a named offer, and
         // the category is then that offer's. Asking twice would let them differ.
         category: z.string().max(8).default(''),
         courseOfferUuid: z.string().default(''),

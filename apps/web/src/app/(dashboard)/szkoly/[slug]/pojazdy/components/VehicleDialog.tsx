@@ -22,7 +22,7 @@ interface VehicleDialogProps {
     vehicle?: SchoolVehicle;
     triggerLabel?: string;
     categories: LicenseCategory[];
-    // the branches this office has to choose between when adding a
+    // The branches this office has to choose between when adding a
     // vehicle. Empty means the backend files it without asking. Editing never
     // moves a vehicle between branches, so the field is offered on create only.
     branchChoices: SchoolDetails['branchChoices'];

@@ -232,7 +232,7 @@ export const schoolLessonTabDefinitions: SchoolLessonTabDefinition[] = [
     {
         key: 'settlements',
         value: 'rozliczenia',
-        // lessons waiting to be settled, not money.
+        // Lessons waiting to be settled, not money.
         label: 'Jazdy do rozliczenia',
         icon: BookOpenCheck,
         href: (schoolSlug) =>
@@ -402,7 +402,7 @@ export const schoolFinanceTabDefinitions: SchoolFinanceTabDefinition[] = [
     {
         key: 'settlements',
         value: 'rozliczenia',
-        // three different things were called "rozliczenia". This one
+        // Three different things were called "rozliczenia". This one
         // is money moving from Drively to the school; the label says so.
         label: `Wypłaty z ${BRAND_NAME}`,
         icon: Landmark,

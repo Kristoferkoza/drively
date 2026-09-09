@@ -185,7 +185,7 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                             course.progress.theory,
                             course.progress.firstAid,
                         )}
-                        // first aid is a legal subset of theory
+                        // First aid is a legal subset of theory
                         // hours, not a separate block next to it.
                         caption={`w tym pierwsza pomoc: ${course.progress.firstAid.done}/${course.progress.firstAid.required} godz.`}
                     />

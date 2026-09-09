@@ -41,7 +41,7 @@ export const schoolVehicleFormSchema = z.object({
     insuranceValidUntil: z.string().trim().optional().nullable(),
     autocascoValidUntil: z.string().trim().optional().nullable(),
     serviceNotes: z.string().trim().max(2000).default(''),
-    // optional here, required by the dialog only when the office has
+    // Optional here, required by the dialog only when the office has
     // more than one branch to choose between, the same rule the learner
     // enrolment, the theory class and the office task follow.
     branchUuid: z.string().optional(),

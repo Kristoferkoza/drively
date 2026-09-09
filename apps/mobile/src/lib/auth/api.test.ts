@@ -4,7 +4,7 @@ import { mockFetchJson } from '@/test';
 import { register, requestEmailVerification } from './api';
 
 /**
- * the two calls made by somebody who has no account yet.
+ * The two calls made by somebody who has no account yet.
  */
 
 const VALUES = {

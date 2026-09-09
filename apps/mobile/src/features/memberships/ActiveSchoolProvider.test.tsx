@@ -31,7 +31,7 @@ const { router } = require('expo-router') as {
     router: { replace: jest.Mock; dismissTo: jest.Mock };
 };
 
-// the session serializer also emits server-resolved
+// The session serializer also emits server-resolved
 // authorization; empty permissions resolve to no attributes and a custom label.
 const EMPTY_AUTHORIZATION = {
     dataScope: 'own',
@@ -154,7 +154,7 @@ describe('ActiveSchoolProvider', () => {
     });
 
     it('drops a revoked school without signing the user out', async () => {
-        // a revoke removes the school from the memberships list (the
+        // A revoke removes the school from the memberships list (the
         // backend returns active ones only). The user keeps the other school
         // and stays logged in, losing one school is a change of context.
         let memberships = [SCHOOL_1, SCHOOL_2];

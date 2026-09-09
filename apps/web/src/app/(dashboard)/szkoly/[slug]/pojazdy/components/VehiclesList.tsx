@@ -11,7 +11,7 @@ import { VehicleDialog } from './VehicleDialog';
 import { getVehicleColumns } from './columns';
 
 interface VehiclesListProps {
-    // passed through to the create dialog in the empty state, which is
+    // Passed through to the create dialog in the empty state, which is
     // the other way an office adds its first vehicle.
     branchChoices: SchoolDetails['branchChoices'];
     schoolSlug: string;

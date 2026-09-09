@@ -109,7 +109,7 @@ export const LessonScheduleDialog = ({
     const requiresStudentConfirmation =
         form.watch('requiresStudentConfirmation') === true;
 
-    // the backend already offers a recovery for this rejection on
+    // The backend already offers a recovery for this rejection on
     // the calendar's drag-to-reschedule flow (a one-off availability
     // exception); this dialog gets the same choice instead of a dead end.
     const needsAvailability = state.needsAvailability === true;

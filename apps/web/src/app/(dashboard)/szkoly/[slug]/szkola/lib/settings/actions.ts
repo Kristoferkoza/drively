@@ -266,7 +266,7 @@ export const deleteSchoolLogoAction = async (
     return settings.data.mediaLimits.logo;
 };
 
-// rotation is its own action, not part of the settings save. Replacing
+// Rotation is its own action, not part of the settings save. Replacing
 // the code is irreversible for everyone still holding the old one, so it must
 // not ride along with an unrelated "Zapisz organizację" click.
 export const rotateSchoolJoinCodeAction = async (

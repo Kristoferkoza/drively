@@ -4,7 +4,7 @@ import {
     type WorkPermissions,
 } from './workPermissions';
 
-// which permission keys a module or action requires is decided in one
+// Which permission keys a module or action requires is decided in one
 // place, apps/backend/apps/schools/capabilities.py. The backend resolves it per
 // membership and emits the answer; mobile only names the capability it needs.
 // The local SECTION_VIEW_KEYS copy that used to live here was a third statement
@@ -61,7 +61,7 @@ export interface SchoolPolicy {
     modules: SchoolModule[];
 }
 
-// the backend sends only the modules this membership reaches, so
+// The backend sends only the modules this membership reaches, so
 // presence is the whole question, the client never re-decides it.
 
 export function hasCapability(

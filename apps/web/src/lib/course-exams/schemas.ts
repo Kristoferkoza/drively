@@ -58,7 +58,7 @@ export const courseExamSchema = z.object({
     updatedAt: dateTimeSchema,
 });
 
-// who may be named the examiner, offered to the exam form's
+// Who may be named the examiner, offered to the exam form's
 // "Egzaminator" picker.
 const courseExamExaminerOptionSchema = z.object({
     uuid: z.uuid(),

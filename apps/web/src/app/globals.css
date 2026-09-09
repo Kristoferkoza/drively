@@ -373,7 +373,7 @@
     --foreground: oklch(0.918 0.008 240); /* ~#DDE6F5 */
 
     --muted: oklch(0.21 0.022 257); /* dark muted bg */
-    /* cool gray text - lifted to clear WCAG AA (>=4.5:1) on bg/surface/muted/popover */
+    /* Cool gray text - lifted to clear WCAG AA (>=4.5:1) on bg/surface/muted/popover */
     --muted-foreground: oklch(0.62 0.018 248);
 
     --accent: oklch(0.21 0.022 257);

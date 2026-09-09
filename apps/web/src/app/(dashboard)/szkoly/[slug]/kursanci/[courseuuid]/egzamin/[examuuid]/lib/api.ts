@@ -14,9 +14,8 @@ import {
 
 type InternalExamSheetSignature = 'examiner' | 'student';
 
-// the sheet's own signature endpoint (gave it its
-// first caller). Either signer is a staff member confirming the signature in
-// person, so both branches call the same membership-scoped POST.
+// The sheet's own signature endpoint. Either signer is a staff member confirming
+// the signature in person, so both branches call the same membership-scoped POST.
 export const signSchoolInternalExamSheet = async (
     schoolSlug: string,
     courseUuid: string,

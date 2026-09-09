@@ -38,7 +38,7 @@ export const metadata = privatePageMetadata(
     'Trendy, zdawalność i wyniki szkoły jazdy w jednym miejscu.',
 );
 
-// the page used to say "reports are coming". It now answers the four
+// The page used to say "reports are coming". It now answers the four
 // questions the owner actually asks, deliberately four and not twenty, because
 // a dashboard nobody reads is worse than a few numbers that matter.
 const SchoolAnalyticsPage = async ({
@@ -96,7 +96,7 @@ const SchoolAnalyticsPage = async ({
             rawSchoolFunnelSchema,
             { nullableStatuses: [401, 404] },
         ),
-        // the operational half, from an inquiry to the state exam.
+        // The operational half, from an inquiry to the state exam.
         queryOrForbidden(
             schoolsApiPaths.membershipTrainingFunnel.format({
                 schoolSlug: slug,
@@ -104,7 +104,7 @@ const SchoolAnalyticsPage = async ({
             rawTrainingFunnelSchema,
             { nullableStatuses: [401, 404] },
         ),
-        // the snapshot next to the cohort, where the open courses stand.
+        // The snapshot next to the cohort, where the open courses stand.
         queryOrForbidden(
             schoolsApiPaths.membershipStudentPipeline.format({
                 schoolSlug: slug,
@@ -112,13 +112,13 @@ const SchoolAnalyticsPage = async ({
             rawStudentPipelineSchema,
             { nullableStatuses: [401, 404] },
         ),
-        // how long the school makes people wait.
+        // How long the school makes people wait.
         queryOrForbidden(
             schoolsApiPaths.membershipServiceSla.format({ schoolSlug: slug }),
             rawSchoolSlaSchema,
             { nullableStatuses: [401, 404] },
         ),
-        // will the school get through its contracted hours.
+        // Will the school get through its contracted hours.
         queryOrForbidden(
             schoolsApiPaths.membershipCapacityPlan.format({ schoolSlug: slug }),
             rawCapacityPlanSchema,
@@ -148,7 +148,7 @@ const SchoolAnalyticsPage = async ({
             rawReviewQualitySchema,
             { nullableStatuses: [401, 404] },
         ),
-        // what the school is owed. Gated on `finances:view`,
+        // What the school is owed. Gated on `finances:view`,
         // narrower than this page.
         queryOrForbidden(
             schoolsApiPaths.membershipReceivablesAging.format({

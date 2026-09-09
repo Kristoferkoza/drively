@@ -6,7 +6,7 @@ import {
     dateTimeSchema,
 } from '@/lib/schemas/transforms';
 
-// the instalment schedule the school agreed with the student.
+// The instalment schedule the school agreed with the student.
 // Money that arrives by transfer or in cash is recorded by the office, this is
 // not a payment gateway, it is what was agreed and what is still owed.
 const courseInstallmentSummarySchema = z.object({

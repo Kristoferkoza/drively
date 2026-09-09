@@ -27,7 +27,7 @@ const chartConfig = {
     },
 } satisfies ChartConfig;
 
-// the chart is single-series; when adding a second series,
+// The chart is single-series; when adding a second series,
 // distinguish them by fill pattern or shape, not by color alone
 // (WCAG 1.4.1; DESIGN.md §8).
 export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {

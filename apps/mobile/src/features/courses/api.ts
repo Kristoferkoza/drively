@@ -41,7 +41,7 @@ const myCourseSchema = z.object({
         .nullish(),
     nextLessonAt: z.string().nullable(),
     nextLesson: nextLessonSchema.nullish(),
-    // how many messages from the school this learner has not read.
+    // How many messages from the school this learner has not read.
     // Without it the only way to learn about a message was to open the thread,
     // so a question from the office waited until somebody got curious.
     chatUnreadCount: z.coerce.number().int().default(0),

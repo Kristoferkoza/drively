@@ -22,7 +22,7 @@ export interface SchoolVehicleFieldErrors {
     insuranceValidUntil?: string;
     autocascoValidUntil?: string;
     serviceNotes?: string;
-    // the resolver refuses a branch outside the creator's reach and asks
+    // The resolver refuses a branch outside the creator's reach and asks
     // for one when there is a choice, both under this key.
     branchUuid?: string;
 }

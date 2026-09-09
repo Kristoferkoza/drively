@@ -71,7 +71,7 @@ const SchoolAuthorityReportsPage = async ({
             />
         );
     }
-    // both reports go to the authority for the whole centre, so the
+    // Both reports go to the authority for the whole centre, so the
     // backend refuses a reach narrower than the school with the reason named;
     // the page asks the same question first and keeps that 403 as a denial.
     if (!canAccessSchoolWideDocuments(access.schoolDetails)) {

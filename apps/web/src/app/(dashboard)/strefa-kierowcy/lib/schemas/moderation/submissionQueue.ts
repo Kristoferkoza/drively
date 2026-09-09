@@ -19,7 +19,7 @@ const driverZoneSubmissionStatusHistorySchema = z.object({
 
 export const driverZoneModerationSubmissionSchema =
     driverZoneContentFieldsSchema.extend({
-        // filed by the source watcher rather than typed by a person.
+        // Filed by the source watcher rather than typed by a person.
         isEditorialDraft: z.boolean().optional().default(false),
         status: driverZoneModerationStatusSchema,
         statusLabel: z.string(),

@@ -22,7 +22,7 @@ export const schoolMembershipsSchema = z.array(schoolMembershipSchema);
 export type SchoolMembership = z.infer<typeof schoolMembershipSchema>;
 export type SchoolMemberships = z.infer<typeof schoolMembershipsSchema>;
 
-// a join request the current user is still waiting on. Only
+// A join request the current user is still waiting on. Only
 // `pending` ones reach the picker screen - once the school decides, a
 // notification carries the outcome and the entry drops off this list.
 const pendingJoinRequestSchema = z.object({

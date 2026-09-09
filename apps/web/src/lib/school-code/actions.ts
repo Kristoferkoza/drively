@@ -45,7 +45,7 @@ export const requestJoinSchoolAction = createMutationAction<
     mutate: ({ code }) =>
         api.post(schoolsApiPaths.joinRequests.format(), { code }),
     isSuccess: responseSucceeded,
-    // without this, both screens that render this form kept
+    // Without this, both screens that render this form kept
     // their empty "no schools" state until the next unrelated navigation, so
     // a pending request had no visible sign that it existed.
     revalidate: () => ['/szkoly', '/profil/powiazania'],

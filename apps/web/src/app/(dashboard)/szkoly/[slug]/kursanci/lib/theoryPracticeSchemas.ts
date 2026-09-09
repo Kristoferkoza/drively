@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
-// the student's own practice in the Drively question bank, shown to
+// The student's own practice in the Drively question bank, shown to
 // the school as a signal. It never moves a statutory readiness flag, passing
 // the question bank is not passing the exam the law means.
 const theoryPracticeSignalSchema = z.object({

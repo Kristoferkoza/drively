@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
 
-// a handful of numbers the owner actually asks about. Money only
+// A handful of numbers the owner actually asks about. Money only
 // arrives when the reader may see it, the backend decides, not the panel.
 const schoolAnalyticsSchema = z.object({
     windowFrom: dateSchema,
@@ -47,7 +47,7 @@ export const rawSchoolFunnelSchema = createRawSchema(schoolFunnelSchema);
 
 export type SchoolFunnel = z.infer<typeof schoolFunnelSchema>;
 
-// the operational funnel, from an inquiry to the state exam, plus
+// The operational funnel, from an inquiry to the state exam, plus
 // churn. `isCohort` says whether a step follows the same people as the one
 // below it, the inquiry step does not, and the panel has to be able to say so.
 const trainingFunnelSchema = z.object({
@@ -151,7 +151,7 @@ export const rawReceivablesAgingSchema = createRawSchema(
 
 export type ReceivablesAging = z.infer<typeof receivablesAgingSchema>;
 
-// capacity planning. The payload carries its inputs
+// Capacity planning. The payload carries its inputs
 // (free hours, cancellation rate, outstanding hours) next to the answer,
 // because the spec asks for a first version somebody can check by hand.
 const capacityPlanSchema = z.object({
@@ -297,7 +297,7 @@ export const rawFleetReportSchema = createRawSchema(fleetReportSchema);
 
 export type FleetReport = z.infer<typeof fleetReportSchema>;
 
-// what paperwork is missing, and whose. The
+// What paperwork is missing, and whose. The
 // per-instructor breakdown travels only through the school-scoped panel:
 // The spec asks for it and forbids a public ranking in the same sentence.
 const documentationReportSchema = z.object({

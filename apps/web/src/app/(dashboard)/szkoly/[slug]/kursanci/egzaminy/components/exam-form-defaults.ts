@@ -116,7 +116,7 @@ export const getExamDefaultFormValues = (
         resultNote: exam?.resultNote ?? '',
         examinerUuid: exam?.examinerUuid ?? '',
         courseScope: exam?.courseScope ?? '',
-        // lets the backend detect that someone else saved a
+        // Lets the backend detect that someone else saved a
         // change to this exam after this form was opened, instead of
         // silently overwriting it.
         expectedUpdatedAt: exam?.updatedAt.toISOString(),

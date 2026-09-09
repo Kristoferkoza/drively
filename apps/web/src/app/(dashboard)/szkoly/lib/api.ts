@@ -21,7 +21,7 @@ export const getSchoolMemberships = async (): Promise<SchoolMemberships> => {
     );
 };
 
-// the picker screen used to show the empty "no schools" state
+// The picker screen used to show the empty "no schools" state
 // while a submitted request was still pending, indistinguishable from never
 // having asked at all.
 export const getPendingJoinRequests =

@@ -33,7 +33,7 @@ interface SchoolJoinCodeControlsProps {
     disabled: boolean;
 }
 
-// the join code is a shared secret, so the panel has to offer both ways
+// The join code is a shared secret, so the panel has to offer both ways
 // of taking it back. The switch closes the door without changing the code; the
 // rotation changes the code and everyone still holding the old one is out.
 export const SchoolJoinCodeControls = ({

@@ -181,7 +181,7 @@ export const LessonBackdatedScheduleFields = ({
                     label="Data"
                     placeholder="Wybierz datę jazdy"
                     required
-                    // the mirror of the ordinary dialog's
+                    // The mirror of the ordinary dialog's
                     // `disablePastDates` - this window exists only for a day
                     // that already happened.
                     disableFutureDates

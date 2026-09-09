@@ -45,7 +45,7 @@ export const TheorySessionForm = ({
 }: {
     schoolSlug: string;
     instructorOptions: TheoryInstructorOption[];
-    // the branches this office has to choose between; empty means
+    // The branches this office has to choose between; empty means
     // the backend files the class in the office's own branch by itself.
     branchChoices: SchoolDetails['branchChoices'];
 }) => {

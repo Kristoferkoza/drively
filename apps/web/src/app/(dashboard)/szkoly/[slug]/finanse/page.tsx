@@ -44,7 +44,7 @@ const FinanceOverviewPage = async ({
         <>
             <FinanceOverviewPanel finances={finances} schoolSlug={slug} />
             {isForbidden(managerial) ? (
-                // the report covers the whole school, including payouts
+                // The report covers the whole school, including payouts
                 // and complaints that carry no branch, so it needs the reach of
                 // the whole school. The payments list above narrows and stays.
                 <ForbiddenState

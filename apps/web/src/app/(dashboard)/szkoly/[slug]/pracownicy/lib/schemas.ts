@@ -55,7 +55,7 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
     .extend({
         phoneNumber: z.string(),
         categories: z.array(z.string()),
-        // the dates an instructor stops being allowed to teach on.
+        // The dates an instructor stops being allowed to teach on.
         medicalExamValidUntil: dateSchema.nullable(),
         psychologicalExamValidUntil: dateSchema.nullable(),
         instructorLicenceValidUntil: dateSchema.nullable(),

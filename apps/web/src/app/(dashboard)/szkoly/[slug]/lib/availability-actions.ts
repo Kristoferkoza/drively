@@ -45,7 +45,7 @@ const getInstructorPreferencePaths = (schoolSlug: string) => [
     schoolRoutes.lessonCalendar.format({ schoolSlug }),
 ];
 
-// office manages a colleague's absence from the staff card, not
+// Office manages a colleague's absence from the staff card, not
 // their own schedule, so the pages that need a fresh read differ from the
 // "me" actions above.
 const getInstructorAvailabilityPaths = (

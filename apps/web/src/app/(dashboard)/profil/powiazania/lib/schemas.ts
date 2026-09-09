@@ -54,7 +54,7 @@ const instructorAffiliationSchema = z.object({
     nextLessonAt: dateTimeSchema.nullable().optional(),
 });
 
-// a request still waiting on a school is a distinct state from
+// A request still waiting on a school is a distinct state from
 // having no affiliations at all - this section used to show the same "Brak
 // współprac" empty state for both.
 const pendingJoinRequestSchema = z.object({

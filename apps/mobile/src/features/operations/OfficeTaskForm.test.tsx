@@ -50,7 +50,7 @@ describe('OfficeTaskForm', () => {
                 title: 'Zamówić duplikat zaświadczenia',
                 note: 'Kursantka czeka na telefon',
                 dueOn: null,
-                // an office with one branch is never asked, so the
+                // An office with one branch is never asked, so the
                 // form sends null and the backend files the task itself.
                 branchUuid: null,
             }),

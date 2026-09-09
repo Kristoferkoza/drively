@@ -164,7 +164,7 @@ const SchoolBranchPage = async ({
             : null,
         access.canViewLessons
             ? // "Upcoming" means the same thing here as on the lessons tab:
-              // scheduled and not over yet. A cancelled or expired lesson still
+              // Scheduled and not over yet. A cancelled or expired lesson still
               // lies in the future by date, and listing it under this heading
               // would read as a plan the branch does not have.
               getSchoolLessons(slug, {

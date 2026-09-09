@@ -34,7 +34,7 @@ type ActiveSchoolValue = {
     activeSchool: SchoolMembership | null;
     setActiveSchool: (uuid: string) => void;
     refetch: () => void;
-    // set when access to the school the user was working in
+    // Set when access to the school the user was working in
     // disappeared, so the hub can say what happened instead of silently
     // showing another school's numbers under the same screen.
     revokedSchool: RevokedSchool | null;

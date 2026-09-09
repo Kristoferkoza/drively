@@ -12,7 +12,7 @@ const practicalExamAttemptSummarySchema = z.object({
     cancelledAttempts: z.int().nonnegative(),
 });
 
-// the same exam population as the summary, split by who taught and
+// The same exam population as the summary, split by who taught and
 // by category, so the school can compare itself with the starosta's published
 // analysis (art. 43 ust. 1 pkt 6).
 const passRateBreakdownSchema = z.object({

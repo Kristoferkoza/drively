@@ -42,7 +42,7 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
         ? `Kat. ${category} - ${courseLabel}`
         : `Kat. ${category}`;
 
-    // first aid is a legal subset of theory hours, not a separate
+    // First aid is a legal subset of theory hours, not a separate
     // block next to it.
     const theoryProgress = getCombinedTheoryProgress(
         progress.theory,

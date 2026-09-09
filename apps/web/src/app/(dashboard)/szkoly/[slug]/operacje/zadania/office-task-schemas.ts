@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
 
-// work the inbox cannot derive, because it exists only because
+// Work the inbox cannot derive, because it exists only because
 // somebody said so.
 const officeTaskListSchema = z.object({
     tasks: z.array(
@@ -30,7 +30,7 @@ export const officeTaskFormSchema = z.object({
     title: z.string().min(1, 'Zadanie musi mieć tytuł.').max(160),
     note: z.string().max(500).optional(),
     dueOn: z.string().optional(),
-    // optional here, required by the form only when the office has more
+    // Optional here, required by the form only when the office has more
     // than one branch to choose between, the same rule the theory class and the
     // learner enrolment follow.
     branchUuid: z.string().optional(),

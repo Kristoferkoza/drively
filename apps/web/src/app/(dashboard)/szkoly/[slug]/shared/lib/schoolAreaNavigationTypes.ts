@@ -65,7 +65,7 @@ type SchoolFinanceTabKey =
     | 'serviceOrders';
 type SchoolQualityTabKey = 'reviews' | 'passRate';
 
-// what a module IS (key, order, label, who reaches it) comes from the
+// What a module IS (key, order, label, who reaches it) comes from the
 // backend registry; the web owns only how to draw and where to send it.
 export interface SchoolAreaPresentation {
     icon: LucideIcon;

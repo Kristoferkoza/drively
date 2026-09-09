@@ -22,7 +22,7 @@ export const authApiPaths = {
     passwordChange: routePath('/api/v1/auth/password/change/'),
     passwordResetRequest: routePath('/api/v1/auth/password/reset/request/'),
     passwordResetConfirm: routePath('/api/v1/auth/password/reset/confirm/'),
-    // the same token, one lock more. Accepting a school's invitation
+    // The same token, one lock more. Accepting a school's invitation
     // sets the password and verifies the address, because sign-in refuses on
     // the second and a plain reset never touches it.
     invitationAccept: routePath('/api/v1/auth/invitation/accept/'),

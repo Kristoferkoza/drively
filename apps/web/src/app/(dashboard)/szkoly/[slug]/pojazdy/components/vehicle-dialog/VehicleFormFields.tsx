@@ -26,7 +26,7 @@ type SchoolVehicleFormValues = z.input<typeof schoolVehicleFormSchema>;
 interface VehicleFormFieldsProps {
     categories: LicenseCategory[];
     control: Control<SchoolVehicleFormValues, unknown, SchoolVehicleFormInput>;
-    // the branches this office has to choose between, empty when there
+    // The branches this office has to choose between, empty when there
     // is nothing to ask (one branch, or an edit, which never moves a vehicle).
     branchChoices: SchoolDetails['branchChoices'];
 }

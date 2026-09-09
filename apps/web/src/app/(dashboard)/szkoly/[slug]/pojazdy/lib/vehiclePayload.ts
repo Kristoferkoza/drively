@@ -13,11 +13,11 @@ export const buildVehiclePayload = (input: SchoolVehicleFormInput) => ({
     insuranceValidUntil: input.insuranceValidUntil || null,
     autocascoValidUntil: input.autocascoValidUntil || null,
     serviceNotes: input.serviceNotes,
-    // only ever sent on create, and only when the office had a
+    // Only ever sent on create, and only when the office had a
     // branch to choose. The edit shares this builder and the backend ignores
     // the key there, so omitting it keeps the request honest about intent.
     ...(input.branchUuid ? { branchUuid: input.branchUuid } : {}),
-    // only ever sent on create, and only when the office had a branch
+    // Only ever sent on create, and only when the office had a branch
     // to choose. The edit shares this payload builder and the backend ignores
     // the key there, so omitting it keeps the request honest about intent.
 });

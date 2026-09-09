@@ -7,7 +7,7 @@ import type {
     WorkPermissions,
 } from './schemas';
 
-// the backend is the only place that knows WHICH permission keys a
+// The backend is the only place that knows WHICH permission keys a
 // module or action requires (apps/backend/apps/schools/capabilities.py). It
 // resolves them per membership and emits the answer as `capabilities`; the web
 // only names what it needs. The key groups that used to live here were a copy of
@@ -65,7 +65,7 @@ export interface SchoolPolicy {
     dataScope: DataScope;
 }
 
-// the backend sends only the modules this membership reaches, so
+// The backend sends only the modules this membership reaches, so
 // presence is the whole question, the client never re-decides it.
 export const hasSchoolModule = (
     modules: readonly SchoolModule[],

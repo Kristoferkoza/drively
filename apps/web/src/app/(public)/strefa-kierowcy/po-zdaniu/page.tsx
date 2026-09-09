@@ -29,7 +29,7 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 const DriverZoneAfterPassingPage = async () => {
-    // same class as the other public driver-zone guides,
+    // Same class as the other public driver-zone guides,
     // found while fixing them (not in the card's own file list).
     // `GuideLegalUpdatesSection` renders cards with save/complete buttons.
     const viewer = await getCurrentUserOptional();

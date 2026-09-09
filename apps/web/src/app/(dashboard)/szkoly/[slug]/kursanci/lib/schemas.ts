@@ -27,7 +27,7 @@ const courseProgressSchema = z.object({
     practice: courseProgressSectionSchema,
 });
 
-// the amount is `null` for a subject without `finances:view`, the
+// The amount is `null` for a subject without `finances:view`, the
 // payment status stays because it is operational. See docs/development/data-sensitivity.md
 const coursePaymentSchema = z.object({
     status: z.enum([

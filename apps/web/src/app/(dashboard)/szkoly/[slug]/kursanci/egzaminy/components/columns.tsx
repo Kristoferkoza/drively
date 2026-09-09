@@ -100,7 +100,7 @@ export const getExamColumns = ({
         header: 'Arkusz',
         role: 'meta',
         cell: (exam) =>
-            // only an internal exam has a sheet; a
+            // Only an internal exam has a sheet; a
             // WORD term is the state's document to record, not the school's.
             canEditExam(exam) ? (
                 <Button asChild size="sm" variant="ghost" icon={FileText}>

@@ -3,7 +3,7 @@ import { mockFetchJson } from '@/test';
 import { confirmEmailVerification } from './api';
 
 /**
- * the pair carried by the link in the message.
+ * The pair carried by the link in the message.
  */
 
 const lastRequest = () => {
