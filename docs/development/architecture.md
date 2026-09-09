@@ -70,9 +70,12 @@ imports from `serializers/`.
   fields via `source=` or explicit `save()` logic. Never pass a camelCase
   field straight into a model: `licenseCategory` must be converted to
   `license_category` before saving a `SchoolVehicle`.
-- Migrations stay deterministic and limited to schema/data changes. Do
-  not add generator or provenance comments to migration files; record any
-  needed context in feature docs instead.
+- Migrations stay deterministic and limited to schema/data changes. They carry
+  no generator or provenance comment: a migration that needs explaining gets a
+  short docstring saying what it changes and why, and anything longer belongs in
+  a feature doc. Rewording or removing such a comment on an applied migration is
+  allowed, because a comment carries no state; the rule that protects an applied
+  migration protects its operations.
 - School work-panel permissions are centralized in
   `apps/schools/permissions.py`; see `docs/development/permissions.md` for
   the helper pattern and the enforcement layer in `apps/schools/capabilities.py`.

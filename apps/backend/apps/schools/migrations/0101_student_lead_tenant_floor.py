@@ -1,22 +1,12 @@
-"""Row level security for learner inquiries (L26-SEC-09 slice 2/3).
+"""Row level security for learner inquiries.
 
-This is the table the audit of 2026-08-01 named: `schools_studentlead` holds a
-name, a phone number, an e-mail address and whatever the person wrote in the
-message, and it was born after `0074`, which grants the application role every
-future table. So it sat outside the floor by simply existing, and one forgotten
-`.filter(school=...)` would have handed one school another school's inquiries.
+`schools_studentlead` holds a name, a phone number, an address and free text,
+and it was created after `0074`, which grants the application role every future
+table, so it sat outside the floor by existing.
 
-The write path is public: anybody reading a school's page can send an inquiry,
-and that request has proved nothing except which school it is writing to. It
-declares that school as its scope before the insert (`create_student_lead`),
-which is what makes `WITH CHECK` a rule the endpoint can satisfy rather than a
-wall in front of it.
-
-`schools_funnelevent`, the other table from that finding, deliberately waits for
-the next slice: its rows may carry no school at all (an unknown identifier is
-recorded without a subject on purpose) and its write path deduplicates through a
-read, so a policy there changes behaviour rather than only restricting it. That
-needs its own verification, not a shared migration.
+The write path is public: a request that has proved nothing but which school it
+writes to declares that school as its scope before the insert, which is what
+makes `WITH CHECK` satisfiable rather than a wall.
 """
 
 from django.db import migrations

@@ -1,47 +1,22 @@
-"""Row level security for enrollments and staff memberships (L26-SEC-09, 3/3).
+"""Row level security for enrollments and staff memberships.
 
-The last two tables of the personal-data batch, and the two the batch was split
-around: an enrollment is a named learner in a named school, a membership is a
-named employee, and both were readable across schools by any query that forgot
-its filter.
+An enrollment is school scope or the learner's own account. Its predicate is
+spelled out inline rather than reusing `app_enrollment_in_scope`, which reads
+the same table and would be a policy defined in terms of itself, which
+PostgreSQL refuses as infinite recursion.
 
-They were left for their own change because each one is read by half the
-product, and a policy that is one clause too tight does not raise anything - it
-returns an empty list, which looks like a product with no data rather than a
-bug.
+A staff membership has four ways in, each a party that already sees the row: the
+school the request proved, the person's own employment, a school the caller is
+enrolled at, and a school the caller holds driving hours at. The last one covers
+a customer who bought hours without a course and still has an instructor.
 
-**Enrollment.** School scope or the learner's own account, the same two settings
-`0074` already uses for the paperwork hanging off an enrollment. The predicate
-is spelled out inline rather than reusing `app_enrollment_in_scope`: that
-function reads `schools_courseenrollment`, so using it as that table's own
-policy would be a policy defined in terms of itself, which PostgreSQL refuses as
-infinite recursion.
+The read that proves the school runs outside the policies through
+`db_scope.scope_bootstrap()`, rather than a policy keyed on `app.current_user`
+that would resolve the scope in two queries.
 
-**Staff membership.** Three ways in, and each one is a party that already sees
-the row:
-
-* the school the request proved, which is the panel;
-* the person's own membership, which is their own employment;
-* a school the caller is enrolled at, which is how a learner sees the name of
-  the instructor teaching them. Without this clause the course list still
-  renders, only with no instructor on it - the silent shape a too-tight policy
-  takes;
-* a school the caller holds driving hours at. Same claim, different door: a
-  customer who bought hours without signing up for a course has an instructor
-  too, and three clauses left them looking at a lesson whose instructor row
-  they could not read. Found by the standalone-balance test, not by reading.
-
-What is deliberately **not** in the predicate is the read that proves the school
-in the first place. That one runs outside the policies through
-`db_scope.scope_bootstrap()`, per the owner's ruling of 2026-08-11: one narrow,
-named exception rather than a policy keyed on `app.current_user`, which would
-leave the school scope resolved by two queries instead of one.
-
-`schools_funnelevent` stays out of this batch and stays on the list in
-`test_tenant_floor_coverage.py`. It holds no personal data by construction (see
-`models/funnel.py`), and its writes come from anonymous traffic that records
-several schools in one beacon, so a policy there changes what the endpoint does
-rather than only what it may see.
+`schools_funnelevent` stays out and stays on the exception list: it holds no
+personal data, and its anonymous writes record several schools in one beacon, so
+a policy there would change what the endpoint does rather than what it may see.
 """
 
 from django.db import migrations

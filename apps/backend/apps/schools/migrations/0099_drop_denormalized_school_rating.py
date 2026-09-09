@@ -1,18 +1,12 @@
 """Drops `DrivingSchool.rating` and `DrivingSchool.review_count`.
 
-Both were denormalized counters that nothing recomputed after the seed wrote
-them. One public response carried `"rating": 0`, `"reviewCount": 0` and five
-review objects at the same time, on a school with forty reviews, and a candidate
-read "0,0 Brak opinii" there.
+Both were denormalized counters nothing recomputed after the seed wrote them, so
+a school with forty reviews answered "rating": 0 beside five review objects.
+`selectors/review_stats.py` annotates both numbers now, so the API shape is
+unchanged.
 
-Owner's decision, 2026-08-09: count from the reviews instead of storing the
-answer. `selectors/review_stats.py` annotates both numbers, so the API shape is
-unchanged and no client moves.
-
-Dropping a column is destructive and irreversible in the data it holds. It is
-safe here because the data was wrong: every row held the value the seed wrote
-and no row was ever updated, so nothing is lost that the reviews do not already
-say. The product has no released users yet.
+Dropping a column is irreversible in the data it holds, and safe here because
+every row held the value the seed wrote and no row was ever updated.
 """
 
 from django.db import migrations

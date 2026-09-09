@@ -1,19 +1,13 @@
-"""Row level security floor for the office task queue (audit of 2026-08-12).
+"""Row level security floor for the office task queue.
 
-The audit found tables with a FK to DrivingSchool that `0074` granted the
-application role but never put a policy under, so the role could read them across
-schools. `schools_officetask` is the one that is safe to close with the plain
-school predicate from `0101`: it is created and read exclusively through a
-resolved staff membership (`create_office_task`, the office-task API), so
-`app.current_school` is always set for it and no other party ever touches it.
+`schools_officetask` is created and read only through a resolved staff
+membership, so `app.current_school` is always set and the plain school predicate
+from `0101` closes it.
 
-The other tables from that finding wait for their own change. The enrollment-
-scoped ones (driving lessons, course exams, instructor proposals and their
-history) are also written by the student in a user context, but the endpoints
-that do so do not yet set `app.current_user`, so an enrollment predicate would
-refuse the learner's own write until those write paths declare their scope. The
-publicly read ones (reviews, offers, services) and the membership table (read to
-establish the scope in the first place) need a different predicate entirely.
+The other tables the same audit named need their own predicates: the
+enrollment-scoped ones are written by learners through endpoints that do not yet
+set `app.current_user`, and the publicly read ones are read without a school at
+all.
 """
 
 from django.db import migrations

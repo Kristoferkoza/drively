@@ -1,22 +1,14 @@
 """Row Level Security floor for course documents, attachments and chat.
 
-The ORM filters tenants opt-in, once per query. This adds a second layer the
-request path cannot forget: Postgres itself refuses rows outside the school the
-request already proved membership of.
+An ORM filter is opt-in once per query; this is the layer the request path
+cannot forget. Two session-local settings carry the context, session-local
+because the project runs in autocommit and a transaction-local one would
+evaporate first: ``app.current_school`` for the school a membership resolved to,
+``app.current_user`` so a student still reads their own paperwork across
+schools. Neither set means no rows.
 
-Two settings carry the context, both session-local because the project runs in
-autocommit - a transaction-local ``set_config(..., true)`` evaporates before the
-statement that needs it:
-
-``app.current_school``  the school a verified staff membership resolved to
-``app.current_user``    the authenticated account, so a student still reads the
-                        paperwork of their own courses across schools
-
-Neither set means no rows. The floor only binds the request path, which enters
-the ``drively_app`` role; migrations, management commands and the demo seed keep
-running as the owner and still read every school. That boundary is deliberate -
-retention has to delete globally, and a silent zero there would keep scans
-forever instead of purging them.
+Only the request path enters the ``drively_app`` role. Migrations, commands and
+the seed stay the owner, because retention has to delete across every school.
 """
 
 from django.db import migrations
