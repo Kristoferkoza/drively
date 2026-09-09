@@ -15,6 +15,8 @@ from .fresh_school import reset_demo_fresh_school
 from .output import write_demo_seed_summary
 from .payment_promotions import create_demo_promotion_codes
 from .payment_showcase import create_demo_payment_showcase
+from .presentation import DEFAULT_PRESENTATION_PROFILE
+from .presentation_school import ensure_presentation_school
 from .school_service_showcase import create_demo_standalone_school_service_purchase
 from .schools import (
     DEMO_MANAGED_SCHOOL_SLUG,
@@ -70,8 +72,12 @@ def seed_demo_data(
     with_admin: bool,
     with_synthetic_school_data: bool,
     with_synthetic_reviews: bool = False,
-    demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG,
+    demo_school_slug: str | None = None,
+    profile: dict = DEFAULT_PRESENTATION_PROFILE,
 ):
+    # The profile names the school unless the caller points the scenario at a
+    # different one, which is what --demo-school is for.
+    demo_school_slug = demo_school_slug or profile["school"]["key"]
     # Checked before the first write, not after it. Picking the questions only
     # reads, and putting it second meant a database without the catalog got
     # twenty-seven schools and seventy-eight offers and then an error, leaving a
@@ -80,6 +86,12 @@ def seed_demo_data(
 
     if not skip_offers:
         call_command("seed_school_course_offers", reset=True)
+
+    # A presentation school is not part of the public dataset, so the offers
+    # command above does not build it. It is upserted here, after the reset that
+    # would otherwise sweep it.
+    if profile is not DEFAULT_PRESENTATION_PROFILE:
+        ensure_presentation_school(profile)
 
     reset_demo_users()
     reset_demo_fresh_school()
@@ -104,15 +116,24 @@ def seed_demo_data(
             candidate=users["candidate"],
             now=now,
             demo_school_slug=demo_school_slug,
+            profile=profile,
         )
         create_demo_standalone_school_service_purchase(user=users["new"], now=now)
 
     if with_synthetic_reviews:
         demo_school = get_demo_managed_school(slug=demo_school_slug)
-        offers = get_demo_course_offers(school=demo_school)
+        offers = get_demo_course_offers(
+            school=demo_school,
+            categories=profile["scenario_categories"],
+        )
+        # A single-category school names the same one twice, and a review
+        # generator handed the same category twice would weight it twice.
+        review_categories = [offers["b"].category]
+        if offers["a"].category_id != offers["b"].category_id:
+            review_categories.append(offers["a"].category)
         create_demo_synthetic_reviews(
             school=demo_school,
-            categories=[offers["a"].category, offers["b"].category],
+            categories=review_categories,
             scenario_key=f"demo:school:{demo_school_slug}",
             now=now,
         )

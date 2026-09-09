@@ -128,7 +128,7 @@ DOCUMENT_SCENARIOS = {
             "type": CourseDocumentType.PKK,
             "status": CourseDocumentStatus.ACCEPTED,
             "number": "93612512320007600002",
-            "note": "Historyczne PKK zaakceptowane przy zamknięciu kursu kat. A.",
+            "note": "Historyczne PKK zaakceptowane przy zamknięciu wcześniejszego kursu.",
         },
         {
             "type": CourseDocumentType.MEDICAL_CERTIFICATE,

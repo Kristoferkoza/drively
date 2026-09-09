@@ -28,31 +28,16 @@ from apps.schools.services.branches import (
 
 from .background.constants import BACKGROUND_INSTRUCTOR_EMAIL_PREFIX
 
-# Two extra Warsaw branches beyond the school's default one.
-DEMO_EXTRA_BRANCHES = (
-    {
-        "name": "Oddział Mokotów",
-        "street": "ul. Puławska 120",
-        "postal_code": "02-620",
-        "city": "Warszawa",
-    },
-    {
-        "name": "Oddział Praga",
-        "street": "ul. Targowa 45",
-        "postal_code": "03-728",
-        "city": "Warszawa",
-    },
-)
 
-
-def create_demo_branches(*, school) -> list[Branch]:
-    """The school's default branch followed by the extra demo branches.
+def create_demo_branches(*, school, specs) -> list[Branch]:
+    """The school's default branch followed by the extra branches its profile names.
 
     Idempotent: the default one comes from ``ensure_default_branch`` and the
-    extras are keyed by ``(school, name)``.
+    extras are keyed by ``(school, name)``. A school with one address passes no
+    extras and keeps a single-branch layout, which is the common case.
     """
     branches = [ensure_default_branch(school)]
-    for spec in DEMO_EXTRA_BRANCHES:
+    for spec in specs:
         branch, _ = Branch.objects.update_or_create(
             school=school,
             name=spec["name"],

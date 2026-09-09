@@ -8,6 +8,11 @@ from apps.common.demo_seed.background.constants import (
     assert_background_roster_fits_names,
 )
 from apps.common.demo_seed.constants import ADMIN_USER_EMAIL
+from apps.common.demo_seed.presentation import (
+    DEFAULT_PRESENTATION_PROFILE,
+    PRESENTATION_PROFILES,
+    get_presentation_profile,
+)
 from apps.common.demo_seed.reset import reset_demo_school_data, write_demo_school_reset_summary
 from apps.common.demo_seed.runner import print_demo_seed_summary, seed_demo_data
 from apps.common.demo_seed.schools import DEMO_MANAGED_SCHOOL_SLUG
@@ -59,15 +64,28 @@ class Command(BaseCommand):
             ),
         )
         parser.add_argument(
+            "--presentation",
+            default=DEFAULT_PRESENTATION_PROFILE["key"],
+            choices=sorted(PRESENTATION_PROFILES),
+            help=(
+                "Identity of the school to present: its name and address, branches, "
+                "categories with prices, fleet and staff. One file per school under "
+                "apps/common/demo_seed/presentation/. Anything but the default also "
+                "creates the school and implies --with-synthetic-school-data, because "
+                "a presentation school with no scenario on it is an empty panel."
+            ),
+        )
+        parser.add_argument(
             "--demo-school",
-            default=DEMO_MANAGED_SCHOOL_SLUG,
+            default=None,
             help=(
                 "Stable slug of the real Warsaw school to enrich with synthetic "
-                f"operational workflow when --with-synthetic-school-data is passed. "
-                f"Defaults to '{DEMO_MANAGED_SCHOOL_SLUG}' (AUTOWERA). The school must "
-                "exist (via seed_school_course_offers) and have active A and B "
-                "course offers. The secondary multi-school instructor scenario "
-                "always uses OSK Bulwar and is not configurable."
+                "operational workflow when --with-synthetic-school-data is passed. "
+                f"Defaults to the school of --presentation, that is '{DEMO_MANAGED_SCHOOL_SLUG}' "
+                "(AUTOWERA). The school must exist (via seed_school_course_offers) and "
+                "sell the categories the presentation profile names. The secondary "
+                "multi-school instructor scenario always uses OSK Bulwar and is not "
+                "configurable."
             ),
         )
         parser.add_argument(
@@ -119,12 +137,21 @@ class Command(BaseCommand):
         # the transaction. Ask now, while nothing is written yet.
         assert_background_roster_fits_names()
 
+        profile = get_presentation_profile(options["presentation"])
+        demo_school_slug = options["demo_school"] or profile["school"]["key"]
+        # A named school is asked for so somebody can be shown it working, and
+        # that is the scenario. Choosing one without the other is a mistake this
+        # would rather prevent than report.
+        with_synthetic_school_data = options["with_synthetic_school_data"] or (
+            profile is not DEFAULT_PRESENTATION_PROFILE
+        )
+
         if options["reset_demo_school_data"]:
-            deleted_count = reset_demo_school_data(demo_school_slug=options["demo_school"])
+            deleted_count = reset_demo_school_data(demo_school_slug=demo_school_slug)
             write_demo_school_reset_summary(
                 self.stdout,
                 self.style,
-                demo_school_slug=options["demo_school"],
+                demo_school_slug=demo_school_slug,
                 deleted_count=deleted_count,
             )
             return
@@ -132,14 +159,15 @@ class Command(BaseCommand):
         seed_demo_data(
             skip_offers=options["skip_offers"],
             with_admin=options["with_admin"],
-            with_synthetic_school_data=options["with_synthetic_school_data"],
+            with_synthetic_school_data=with_synthetic_school_data,
             with_synthetic_reviews=options["with_synthetic_reviews"],
-            demo_school_slug=options["demo_school"],
+            demo_school_slug=demo_school_slug,
+            profile=profile,
         )
         print_demo_seed_summary(
             self,
             with_admin=options["with_admin"],
-            with_synthetic_school_data=options["with_synthetic_school_data"],
+            with_synthetic_school_data=with_synthetic_school_data,
             with_synthetic_reviews=options["with_synthetic_reviews"],
-            demo_school_slug=options["demo_school"],
+            demo_school_slug=demo_school_slug,
         )

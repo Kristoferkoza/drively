@@ -5,6 +5,7 @@ from apps.schools.models import (
     CourseExam,
     CoursePayment,
     DrivingLesson,
+    DrivingSchool,
     SchoolReview,
     SchoolStaffMembership,
 )
@@ -78,6 +79,13 @@ def write_demo_seed_summary(
     with_synthetic_reviews: bool = False,
     demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG,
 ):
+    # The summary names the school the run actually seeded. It used to say
+    # AUTOWERA whatever --demo-school or --presentation asked for, which reads
+    # as a summary of somebody else's database.
+    school_name = (
+        DrivingSchool.objects.filter(slug=demo_school_slug).values_list("name", flat=True).first()
+        or demo_school_slug
+    )
     stdout.write(style.SUCCESS("Seeded local demo data."))
     if with_synthetic_school_data or with_synthetic_reviews:
         stdout.write(
@@ -103,8 +111,8 @@ def write_demo_seed_summary(
     )
     stdout.write(
         f"- {DEMO_USER_EMAIL} / {DEMO_PASSWORD} - historia egzaminów, "
-        "statystyki, aktywne błędy, propozycję jazdy, panel AUTOWERA "
-        "i przykładowe powiązanie Google"
+        "statystyki, aktywne błędy, propozycję jazdy, panel "
+        f"{school_name} i przykładowe powiązanie Google"
     )
     stdout.write(
         f"- {THEORY_HEAVY_USER_EMAIL} / {DEMO_PASSWORD} - 1400 poprawnych "
@@ -131,7 +139,7 @@ def write_demo_seed_summary(
         "zdane egzaminy WORD i zdane egzaminy próbne bez aktywnych błędów"
     )
     stdout.write(
-        f"- {OWNER_USER_EMAIL} / {DEMO_PASSWORD} - właścicielka AUTOWERA "
+        f"- {OWNER_USER_EMAIL} / {DEMO_PASSWORD} - właścicielka {school_name} "
         "z pełnym dostępem, jazdami i podglądem operacji"
     )
     stdout.write(
@@ -142,7 +150,7 @@ def write_demo_seed_summary(
     )
     stdout.write(
         f"- {INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL} / {DEMO_PASSWORD} - instruktor "
-        "aktywny w AUTOWERA i OSK Bulwar"
+        f"aktywny w {school_name} i OSK Bulwar"
     )
     stdout.write(
         f"- {SUPPORT_USER_EMAIL} / {DEMO_PASSWORD} - pracownik biura z ograniczonymi uprawnieniami"
@@ -162,17 +170,17 @@ def write_demo_seed_summary(
     )
     if with_synthetic_school_data:
         stdout.write(
-            "\nAUTOWERA and OSK Bulwar were enriched with synthetic school workflow: "
+            f"\n{school_name} and OSK Bulwar were enriched with synthetic school workflow: "
             "enrollments, staff, instructor assignments, lessons, documents, exams, "
             "announcements, join requests and vehicle operations."
         )
         stdout.write(
-            "\nAUTOWERA receives central course payment scenarios: successful "
+            f"\n{school_name} receives central course payment scenarios: successful "
             "payments, failed payment, pending retry, 3-D Secure action, refunds, "
             "complaints and provider-managed payouts."
         )
         stdout.write(
-            f"\nAUTOWERA also includes a pending lesson proposal for {DEMO_USER_EMAIL} "
+            f"\n{school_name} also includes a pending lesson proposal for {DEMO_USER_EMAIL} "
             "and a guaranteed self-service booking slot for the assigned instructor."
         )
         stdout.write(
@@ -184,7 +192,7 @@ def write_demo_seed_summary(
             "synthetic school with an owner and nothing else: every panel list is empty."
         )
         stdout.write(
-            "\nBackground layer (bg-student-*/bg-instr-* w AUTOWERA) - stabilne "
+            f"\nBackground layer (bg-student-*/bg-instr-* w {school_name}) - stabilne "
             "persony i stany dla list, filtrów i dashboardu (SEED-004/SEED-005):"
         )
         stdout.write(
@@ -218,7 +226,7 @@ def write_demo_seed_summary(
         )
     else:
         stdout.write(
-            "\nReal-only run: no synthetic school workflow was added to AUTOWERA or "
+            f"\nReal-only run: no synthetic school workflow was added to {school_name} or "
             "OSK Bulwar. Pass --with-synthetic-school-data to enrich them for demo."
         )
     if with_synthetic_reviews:

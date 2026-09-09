@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import timedelta
 
 from django.core.management.base import CommandError
 
@@ -30,11 +30,6 @@ from .branches import (
     create_demo_single_branch_school,
 )
 from .chat import create_demo_chat_messages
-from .constants import (
-    DOCS_CLERK_USER_EMAIL,
-    IDLE_INSTRUCTOR_USER_EMAIL,
-    PRICING_CLERK_USER_EMAIL,
-)
 from .documents import create_demo_readiness
 from .enrollments import close_demo_enrollments, create_demo_enrollments
 from .exams import create_demo_course_exams
@@ -46,6 +41,7 @@ from .notifications import (
     register_notifications_created_since,
 )
 from .payments import create_demo_payments
+from .presentation import DEFAULT_PRESENTATION_PROFILE
 from .registry import register
 from .staff_personas import create_demo_staff_persona
 from .time_helpers import demo_datetime_at
@@ -110,10 +106,20 @@ def get_demo_course_offer(*, school: DrivingSchool, category: str) -> SchoolCour
     return offer
 
 
-def get_demo_course_offers(*, school: DrivingSchool) -> dict[str, SchoolCourseOffer]:
+def get_demo_course_offers(
+    *,
+    school: DrivingSchool,
+    categories: dict[str, str],
+) -> dict[str, SchoolCourseOffer]:
+    """The two offers the scenario runs on, named by the school's own categories.
+
+    The primary one is the course the learners are taking now, the secondary one
+    the closed historical course. A school selling a single category names it
+    twice, and the closed course is then simply an earlier course of it.
+    """
     return {
-        "a": get_demo_course_offer(school=school, category="A"),
-        "b": get_demo_course_offer(school=school, category="B"),
+        "a": get_demo_course_offer(school=school, category=categories["secondary"]),
+        "b": get_demo_course_offer(school=school, category=categories["primary"]),
     }
 
 
@@ -133,15 +139,24 @@ def create_demo_school_data(
     candidate,
     now,
     demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG,
+    profile: dict = DEFAULT_PRESENTATION_PROFILE,
 ):
     delete_deprecated_demo_schools()
 
     school = get_demo_managed_school(slug=demo_school_slug)
     secondary_school = get_demo_secondary_school()
-    offers = get_demo_course_offers(school=school)
+    offers = get_demo_course_offers(
+        school=school,
+        categories=profile["scenario_categories"],
+    )
     scenario_key = f"demo:school:{demo_school_slug}"
     notification_watermark = latest_notification_id()
-    create_demo_vehicle_operations(school=school, now=now)
+    create_demo_vehicle_operations(
+        school=school,
+        now=now,
+        plate_prefix=profile["school"]["plate_prefix"],
+        operations=profile["vehicle_operations"],
+    )
 
     enrollments = create_demo_enrollments(
         student=student,
@@ -167,11 +182,16 @@ def create_demo_school_data(
         school=school,
         secondary_school=secondary_school,
         now=now,
+        staff=profile["staff"],
     )
     for membership in memberships.values():
         register(scenario_key, membership)
 
-    create_demo_limited_role_staff(school=school, scenario_key=scenario_key)
+    create_demo_limited_role_staff(
+        school=school,
+        scenario_key=scenario_key,
+        specs=profile["staff"]["limited_roles"],
+    )
 
     create_demo_instructor_assignments(
         enrollments=enrollments,
@@ -256,7 +276,10 @@ def create_demo_school_data(
     ensure_school_course_documents(school)
     # Branch layout last: every branch-scoped resource already exists, so the
     # post-pass can place staff, vehicles, enrollments and lessons in one go.
-    assign_demo_branch_scope(school=school, branches=create_demo_branches(school=school))
+    assign_demo_branch_scope(
+        school=school,
+        branches=create_demo_branches(school=school, specs=profile["branches"]),
+    )
     create_demo_single_branch_school(school=secondary_school)
     create_demo_fresh_school(scenario_key=scenario_key)
     create_demo_notifications(
@@ -286,7 +309,7 @@ def create_demo_instructor_assignments(*, enrollments, memberships, changed_by):
         ),
         "student_a": (
             memberships["manager"],
-            "Historyczny kurs motocyklowy prowadzony przez kadrę zarządzającą.",
+            "Zamknięty wcześniejszy kurs prowadzony przez kadrę zarządzającą.",
         ),
         "enrolled_b": (
             memberships["instructor_two_schools"],
@@ -387,58 +410,8 @@ def create_demo_instructor_assignment_proposals(
     register(scenario_key, proposal)
 
 
-# Limited-role and empty-state staff personas: a
-# documents-view-only clerk, an offer/pricing-only clerk, and a freshly added
-# instructor with no lessons yet. Each is a stable persona demonstrating a
-# narrowly scoped membership; none carries a full management permission set.
-LIMITED_ROLE_STAFF = (
-    {
-        "email": DOCS_CLERK_USER_EMAIL,
-        "first_name": "Nina",
-        "last_name": "Dokumenty",
-        "birth_date": date(1993, 2, 10),
-        "phone": "+48 501 610 620",
-        "categories": [],
-        "instructor_record_number": "",
-        "permissions": {
-            **EMPTY_WORK_PERMISSIONS,
-            "canViewStudents": True,
-            "canViewDocuments": True,
-            "canViewLessonDocumentation": True,
-        },
-        "data_scope": SchoolStaffDataScope.SCHOOL,
-    },
-    {
-        "email": PRICING_CLERK_USER_EMAIL,
-        "first_name": "Robert",
-        "last_name": "Cennik",
-        "birth_date": date(1987, 9, 22),
-        "phone": "+48 501 630 640",
-        "categories": [],
-        "instructor_record_number": "",
-        "permissions": {
-            **EMPTY_WORK_PERMISSIONS,
-            "canViewPricing": True,
-            "canManagePricing": True,
-        },
-        "data_scope": SchoolStaffDataScope.SCHOOL,
-    },
-    {
-        "email": IDLE_INSTRUCTOR_USER_EMAIL,
-        "first_name": "Grzegorz",
-        "last_name": "Nowy",
-        "birth_date": date(1991, 6, 5),
-        "phone": "+48 501 650 660",
-        "categories": ["B"],
-        "instructor_record_number": "EWI-DR-0103",
-        "permissions": INSTRUCTOR_WORK_PERMISSIONS,
-        "data_scope": SchoolStaffDataScope.OWN,
-    },
-)
-
-
-def create_demo_limited_role_staff(*, school, scenario_key):
-    """Stable limited-role / empty-state staff personas for the demo school.
+def create_demo_limited_role_staff(*, school, scenario_key, specs):
+    """The limited-role and empty-state staff personas the profile names.
 
     Self-contained: creates its own persona accounts (idempotent; reset via the
     shared DEMO_EMAILS teardown) and a narrowly scoped membership each, then
@@ -446,7 +419,7 @@ def create_demo_limited_role_staff(*, school, scenario_key):
     `--reset-demo-school-data` removes them. The instructor persona intentionally
     gets no lessons -- it is the "instructor with no lessons yet" empty state.
     """
-    for spec in LIMITED_ROLE_STAFF:
+    for spec in specs:
         create_demo_staff_persona(school=school, scenario_key=scenario_key, spec=spec)
 
 
@@ -461,7 +434,11 @@ def create_demo_staff_memberships(
     school,
     secondary_school,
     now,
+    staff,
 ):
+    record_numbers = staff["record_numbers"]
+    management_categories = staff["management_categories"]
+    instructor_categories = staff["instructor_categories"]
     office_permissions = {
         **EMPTY_WORK_PERMISSIONS,
         "canViewLessons": True,
@@ -481,8 +458,8 @@ def create_demo_staff_memberships(
         user=student,
         school=school,
         defaults={
-            "instructor_record_number": "EWI-DR-0001",
-            "categories": ["A", "B", "B+E"],
+            "instructor_record_number": record_numbers["student"],
+            "categories": management_categories,
             "permissions": MANAGER_WORK_PERMISSIONS,
             "data_scope": SchoolStaffDataScope.SCHOOL,
             "preferred_lesson_duration_minutes": 90,
@@ -494,8 +471,8 @@ def create_demo_staff_memberships(
         user=owner,
         school=school,
         defaults={
-            "instructor_record_number": "EWI-DR-0002",
-            "categories": ["A", "B", "B+E"],
+            "instructor_record_number": record_numbers["owner"],
+            "categories": management_categories,
             "permissions": MANAGER_WORK_PERMISSIONS,
             "data_scope": SchoolStaffDataScope.SCHOOL,
             "preferred_lesson_duration_minutes": 120,
@@ -507,8 +484,8 @@ def create_demo_staff_memberships(
         user=manager,
         school=school,
         defaults={
-            "instructor_record_number": "EWI-DR-0003",
-            "categories": ["A", "B", "B+E"],
+            "instructor_record_number": record_numbers["manager"],
+            "categories": management_categories,
             "permissions": MANAGER_WORK_PERMISSIONS,
             "data_scope": SchoolStaffDataScope.SCHOOL,
             "preferred_lesson_duration_minutes": 60,
@@ -520,8 +497,8 @@ def create_demo_staff_memberships(
         user=instructor,
         school=school,
         defaults={
-            "instructor_record_number": "EWI-DR-0101",
-            "categories": ["B"],
+            "instructor_record_number": record_numbers["instructor"],
+            "categories": instructor_categories,
             "permissions": INSTRUCTOR_WORK_PERMISSIONS,
             "preferred_lesson_duration_minutes": 90,
             "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=15),
@@ -532,8 +509,8 @@ def create_demo_staff_memberships(
         user=instructor_two_schools,
         school=school,
         defaults={
-            "instructor_record_number": "EWI-DR-0102",
-            "categories": ["B"],
+            "instructor_record_number": record_numbers["instructor_two_schools"],
+            "categories": instructor_categories,
             "permissions": INSTRUCTOR_WORK_PERMISSIONS,
             "preferred_lesson_duration_minutes": 120,
             "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=16, minute=30),

@@ -49,49 +49,20 @@ def update_vehicle_state(
     )
 
 
-def create_demo_vehicle_operations(*, school, now) -> None:
-    update_vehicle_state(
-        school=school,
-        registration_number="WAB 0001",
-        status=SchoolVehicleStatus.ACTIVE,
-        now=now,
-        inspection_days=380,
-        insurance_days=340,
-        service_notes="Główne auto manualne do jazd kat. B.",
-    )
-    update_vehicle_state(
-        school=school,
-        registration_number="WAB 0002",
-        status=SchoolVehicleStatus.ACTIVE,
-        now=now,
-        inspection_days=220,
-        insurance_days=210,
-        service_notes="Auto z automatem używane do kursu B automat i egzaminów WORD.",
-    )
-    update_vehicle_state(
-        school=school,
-        registration_number="WAB 0003",
-        status=SchoolVehicleStatus.SERVICE,
-        now=now,
-        inspection_days=14,
-        insurance_days=180,
-        service_notes="Zestaw B+E w serwisie po przeglądzie hamulców przyczepy.",
-    )
-    update_vehicle_state(
-        school=school,
-        registration_number="WAB 0004",
-        status=SchoolVehicleStatus.ACTIVE,
-        now=now,
-        inspection_days=300,
-        insurance_days=270,
-        service_notes="Motocykl kat. A dostępny do jazd i egzaminów wewnętrznych.",
-    )
-    update_vehicle_state(
-        school=school,
-        registration_number="WAB 0005",
-        status=SchoolVehicleStatus.RETIRED,
-        now=now,
-        inspection_days=-30,
-        insurance_days=-10,
-        service_notes="Wycofany motocykl kat. A zostawiony do testów archiwum floty.",
-    )
+def create_demo_vehicle_operations(*, school, now, plate_prefix, operations) -> None:
+    """Put the fleet into the states the demo needs, per the school's profile.
+
+    Plates are handed out in fleet order by the public seed, so an operation
+    names its car by that position rather than by a registration number no
+    other school has.
+    """
+    for operation in operations:
+        update_vehicle_state(
+            school=school,
+            registration_number=f"{plate_prefix} {operation['number']:04d}",
+            status=operation["status"],
+            now=now,
+            inspection_days=operation["inspection_days"],
+            insurance_days=operation["insurance_days"],
+            service_notes=operation["service_notes"],
+        )

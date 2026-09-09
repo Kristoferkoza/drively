@@ -11,6 +11,7 @@ from django.utils.dateparse import parse_date
 from apps.common.brand import BRAND_NAME, BRAND_SLUG
 from apps.common.db_scope import global_scope
 from apps.common.demo_seed.media import save_demo_school_cover, save_demo_school_logo
+from apps.common.demo_seed.presentation import PRESENTATION_ONLY_SCHOOLS
 from apps.common.demo_seed.school_profiles import SCHOOLS
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
@@ -53,7 +54,13 @@ def get_seed_registry_number(school_key: str) -> str:
 
 
 def get_current_seed_registry_numbers() -> set[str]:
-    return {get_seed_registry_number(school_data["key"]) for school_data in SCHOOLS}
+    # Presentation schools carry the same registry prefix but are seeded on
+    # demand rather than with the dataset, so they belong here too: without them
+    # the next reset would read one as a leftover of an older profile list.
+    return {
+        get_seed_registry_number(school_data["key"])
+        for school_data in (*SCHOOLS, *PRESENTATION_ONLY_SCHOOLS)
+    }
 
 
 def seed_schools_queryset():
@@ -141,13 +148,13 @@ def delete_seed_schools() -> int:
     return deleted_count + deleted
 
 
-def seed_school_course_offer_dataset() -> SchoolCourseOfferSeedResult:
-    categories = load_categories()
+def seed_school_course_offer_dataset(profiles=SCHOOLS) -> SchoolCourseOfferSeedResult:
+    categories = load_categories(profiles=profiles)
     now = timezone.now()
     schools_count = 0
     offers_count = 0
 
-    for school_data in SCHOOLS:
+    for school_data in profiles:
         school = upsert_school(school_data, now=now)
         schools_count += 1
         offers_count += upsert_school_assets(school, school_data, categories)
@@ -158,12 +165,12 @@ def seed_school_course_offer_dataset() -> SchoolCourseOfferSeedResult:
     )
 
 
-def load_categories() -> dict[str, LicenseCategory]:
+def load_categories(profiles=SCHOOLS) -> dict[str, LicenseCategory]:
     categories = {category.code: category for category in LicenseCategory.objects.all()}
     missing_codes = sorted(
         {
             offer_data["category"]
-            for school_data in SCHOOLS
+            for school_data in profiles
             for offer_data in school_data["offers"]
             if offer_data["category"] not in categories
         }
@@ -172,7 +179,7 @@ def load_categories() -> dict[str, LicenseCategory]:
         sorted(
             {
                 fleet_data["category"]
-                for school_data in SCHOOLS
+                for school_data in profiles
                 for fleet_data in school_data["fleet"]
                 if fleet_data["category"] not in categories
             }
@@ -182,7 +189,7 @@ def load_categories() -> dict[str, LicenseCategory]:
         sorted(
             {
                 category_code
-                for school_data in SCHOOLS
+                for school_data in profiles
                 for service_data in school_data.get("services", [])
                 for category_code in service_data.get("categories", [])
                 if category_code not in categories
