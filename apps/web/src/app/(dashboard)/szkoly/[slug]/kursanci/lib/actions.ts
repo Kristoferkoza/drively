@@ -1,5 +1,7 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import {
     courseReadinessUpdateSchema,
@@ -20,6 +22,7 @@ import {
     grantSchoolStudentTheoryAccess,
     issueSchoolStudentCompletionCertificate,
     markSchoolStudentInstallmentPaid,
+    revokeSchoolStudentTheoryAccess,
     sendSchoolStudentInvitation,
     unmarkSchoolStudentInstallmentPaid,
     updateSchoolStudentInstallment,
@@ -706,4 +709,43 @@ export const grantStudentTheoryAccess = async (
     });
 
     return mutation(_prev, formData);
+};
+
+/**
+ * Takes back only what this school opened. A learner may hold the same access
+ * from a purchase or a promotion, and those are not the school's to touch, so
+ * the count decides which sentence comes back: nothing to take back is a
+ * success too, and saying otherwise would send the office looking for a fault.
+ */
+export const revokeStudentTheoryAccess = async (
+    schoolSlug: string,
+    courseUuid: string,
+): Promise<FormState> => {
+    const result = await revokeSchoolStudentTheoryAccess({
+        schoolSlug,
+        courseUuid,
+    });
+
+    if (!result.ok) {
+        return {
+            success: false,
+            message: result.message ?? 'Nie udało się cofnąć dostępu.',
+        };
+    }
+
+    revalidatePath(schoolRoutes.student.format({ schoolSlug, courseUuid }));
+
+    if ((result.revokedCount ?? 0) === 0) {
+        return {
+            success: true,
+            message: 'Ta szkoła nie ma otwartego dostępu dla tego kursanta.',
+            description: 'Nic nie zostało cofnięte.',
+        };
+    }
+
+    return {
+        success: true,
+        message: 'Dostęp do teorii został cofnięty.',
+        description: 'Kursant przestaje mieć dostęp otwarty przez tę szkołę.',
+    };
 };

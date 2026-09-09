@@ -60,6 +60,17 @@ podważyło. Kurs dłuższy niż rok wymaga otwarcia dostępu po raz drugi.
 Nadanie nie skraca ani nie kasuje dostępu, który kursant już ma: liczy się
 najdalsza data spośród wszystkich jego uprawnień.
 
+**Szkoła cofa to, co sama otworzyła.** Z tej samej karty kursanta, przyciskiem
+„Cofnij dostęp do teorii" i po potwierdzeniu. Cofnięcie dotyczy wyłącznie nadań
+tej szkoły: dostęp kupiony przez kursanta albo pochodzący z promocji zostaje
+nietknięty, nawet jeśli to ten sam rodzaj dostępu. Gdy szkoła nie ma nic
+otwartego dla tego kursanta, panel mówi to wprost, zamiast udawać, że coś
+cofnął.
+
+Skrócenie dostępu to cofnięcie i otwarcie go na nowo z bliższą datą. Osobnej
+edycji daty nie ma, bo nadania nie zmienia się po fakcie: wiersz zostaje w
+bazie jako ślad tego, co szkoła otworzyła i kiedy to cofnęła.
+
 ## Egzamin próbny
 
 Egzamin próbny odwzorowuje prawdziwy egzamin teoretyczny i jest **na czas** - z

@@ -15,7 +15,10 @@ from rest_framework.views import APIView
 
 from apps.payments.choices import PaymentEntitlementGrantSource
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
-from apps.payments.entitlements import grant_manual_entitlement
+from apps.payments.entitlements import (
+    grant_manual_entitlement,
+    revoke_school_granted_entitlements,
+)
 
 from ..selectors.students import get_school_student_enrollments
 from .memberships import get_school_student_management_membership
@@ -39,9 +42,16 @@ class SchoolStudentTheoryAccessGrantedSerializer(serializers.Serializer):
     expiresAt = serializers.DateTimeField()
 
 
+class SchoolStudentTheoryAccessRevokedSerializer(serializers.Serializer):
+    revokedCount = serializers.IntegerField(min_value=0)
+
+
 @extend_schema(
     request=SchoolStudentTheoryAccessSerializer,
-    responses={201: SchoolStudentTheoryAccessGrantedSerializer},
+    responses={
+        201: SchoolStudentTheoryAccessGrantedSerializer,
+        200: SchoolStudentTheoryAccessRevokedSerializer,
+    },
 )
 class SchoolStudentTheoryAccessView(APIView):
 
@@ -73,3 +83,26 @@ class SchoolStudentTheoryAccessView(APIView):
             },
         )
         return Response({"expiresAt": entitlement.expires_at}, status=201)
+
+    def delete(self, request, school_uuid, enrollment_uuid):
+        """Take back the access this school opened, and only that.
+
+        A learner may hold the same code from a purchase or a promotion, and a
+        school undoing its own mistake must not touch those. The service filters
+        on the grant source and on this school's own stamp, so the answer is a
+        count rather than a silent success: nothing to take back is a different
+        outcome from having taken something back, and the panel says which.
+        """
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        enrollment = get_object_or_404(
+            get_school_student_enrollments(membership).select_related("user", "school"),
+            uuid=enrollment_uuid,
+        )
+
+        revoked = revoke_school_granted_entitlements(
+            user=enrollment.user,
+            code=THEORY_ACCESS_ENTITLEMENT,
+            school_uuid=enrollment.school.uuid,
+            revoked_by=request.user,
+        )
+        return Response({"revokedCount": revoked})

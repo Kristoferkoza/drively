@@ -37,6 +37,7 @@ import { StudentNotesCard } from './StudentNotesCard';
 import { StudentPracticeBalanceCard } from './StudentPracticeBalanceCard';
 import { StudentRisksCard } from './StudentRisksCard';
 import { StudentTheoryAccessDialog } from './StudentTheoryAccessDialog';
+import { StudentTheoryAccessRevokeButton } from './StudentTheoryAccessRevokeButton';
 import { StudentTheoryPracticeCard } from './StudentTheoryPracticeCard';
 import { StudentTimelineCard } from './StudentTimelineCard';
 
@@ -111,12 +112,19 @@ export const StudentCourseDetails = ({
                 />
             )}
 
-            {/* theory for somebody who paid the school, not Drively. */}
+            {/* theory for somebody who paid the school, not Drively, and the
+                way back for a mistyped date or a learner who walked away. */}
             {canManageReadiness && (
-                <StudentTheoryAccessDialog
-                    schoolSlug={schoolSlug}
-                    courseUuid={courseUuid}
-                />
+                <>
+                    <StudentTheoryAccessDialog
+                        schoolSlug={schoolSlug}
+                        courseUuid={courseUuid}
+                    />
+                    <StudentTheoryAccessRevokeButton
+                        schoolSlug={schoolSlug}
+                        courseUuid={courseUuid}
+                    />
+                </>
             )}
         </div>
 

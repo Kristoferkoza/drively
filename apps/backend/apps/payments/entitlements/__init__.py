@@ -1,5 +1,5 @@
 from .grants import create_entitlement, get_extended_expiry, grant_entitlements_for_session
-from .manual import grant_manual_entitlement
+from .manual import grant_manual_entitlement, revoke_school_granted_entitlements
 from .queries import (
     active_entitlement_filter,
     get_active_entitlement_codes,
@@ -17,6 +17,7 @@ __all__ = [
     "get_theory_free_exam_attempts_remaining",
     "grant_entitlements_for_session",
     "grant_manual_entitlement",
+    "revoke_school_granted_entitlements",
     "user_has_active_entitlement",
     "user_has_theory_access",
 ]

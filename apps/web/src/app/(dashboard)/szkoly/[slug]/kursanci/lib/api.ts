@@ -568,3 +568,35 @@ export const grantSchoolStudentTheoryAccess = async (
         message: await parseApiErrorMessageOrUndefined(response),
     };
 };
+
+export const revokeSchoolStudentTheoryAccess = async (input: {
+    schoolSlug: string;
+    courseUuid: string;
+}): Promise<{ ok: boolean; revokedCount?: number; message?: string }> => {
+    const response = await api.del(
+        schoolsApiPaths.membershipStudentTheoryAccess.format({
+            schoolSlug: input.schoolSlug,
+            courseUuid: input.courseUuid,
+        }),
+    );
+
+    if (!response.ok) {
+        return {
+            ok: false,
+            message: await parseApiErrorMessageOrUndefined(response),
+        };
+    }
+
+    // The count decides which sentence the panel shows: taking nothing back is
+    // a different answer from taking something back, and both are successes.
+    const body: unknown = await response.json();
+    const revokedCount =
+        typeof body === 'object' && body !== null && 'revokedCount' in body
+            ? Number(body.revokedCount)
+            : 0;
+
+    return {
+        ok: true,
+        revokedCount: Number.isFinite(revokedCount) ? revokedCount : 0,
+    };
+};
