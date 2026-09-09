@@ -1,10 +1,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-// The 44 px touch floor, pinned as source shape. A rendered assertion cannot
-// carry it: NativeWind resolves the utility class at runtime, so a test reading
-// back a height would check the mock. What regresses is a hand-written pill
-// that is comfortable to look at and too small to hit, visible only in source.
+// The 44 px touch floor, pinned as source shape: NativeWind resolves the class at
+// runtime, so a rendered assertion would check the mock. What regresses is a
+// hand-written pill comfortable to look at and too small to hit.
 const mobileRoot = join(__dirname, '..', '..', '..');
 const PILL = 'rounded-full border';
 const FLOOR = 'min-h-[44px]';
@@ -48,11 +47,9 @@ describe('the 44 px touch floor', () => {
     });
 
     it('is not undercut by a hand-written pill', () => {
-        // What this guards is the floor, not the class. A pill written by hand
-        // for a reason a primitive cannot serve (the slot grid needs one type
-        // size and tabular figures) is fine as long as it carries the floor; a
-        // guard that fails on a compliant one only teaches the next person to
-        // spell the class differently.
+        // What this guards is the floor, not the class. A pill written by hand for
+        // a reason a primitive cannot serve is fine as long as it carries the
+        // floor; failing on a compliant one teaches spelling the class differently.
         const offenders = sourceFiles
             .filter((file) => {
                 const source = readFileSync(file, 'utf8');

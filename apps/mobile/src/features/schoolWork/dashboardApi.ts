@@ -2,11 +2,9 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-// The backend SchoolDashboardSerializer returns a large payload; this contract
-// keeps the manager KPI summaries and Zod strips every other key, so the
-// detailed lists land in their own screens. Each summary is permission-gated on
-// the backend and comes back ZEROED rather than omitted, so the UI gates each
-// card by the same permission: a zeroed card would mislead.
+// The dashboard serializer returns a large payload; this keeps the manager summaries
+// and Zod strips the rest. Each summary is permission-gated on the backend and comes
+// back ZEROED rather than omitted, so the UI gates each card: a zeroed card misleads.
 const dashboardStudentsSchema = z.object({
     activeStudents: z.number().int(),
     newStudentsThisMonth: z.number().int(),
@@ -37,11 +35,8 @@ const dashboardReviewsSchema = z.object({
     // latestReviews[] omitted here, the reviews screen renders it (G stack).
 });
 
-// Compact projection of the backend DrivingLessonSerializer (40+ fields incl.
-// action flags), only what an instructor's dashboard row shows. The full lesson
-// contract (status actions, documentation) lands with the lesson-detail screens
-// (D05+). Backend caps myToday/myPending at 6 each, so these are lists to render,
-// NOT totals to count.
+// Compact projection of the lesson serializer, only what a dashboard row shows. The
+// backend caps these lists at six each, so they are lists to render, NOT totals.
 const dashboardLessonSchema = z.object({
     uuid: z.string(),
     date: z.string(),

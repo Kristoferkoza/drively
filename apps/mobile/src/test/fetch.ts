@@ -1,7 +1,6 @@
-// Fetch mocking for API/hook tests. The API client (`src/lib/api/client.ts`)
-// calls the global `fetch`, so tests install a fake here and assert on the
-// recorded calls. Kept deliberately small: a duck-typed Response (the client
-// only touches `ok`/`status`/`statusText`/`json`) plus a handler installer.
+// The API client calls the global `fetch`, so tests install a fake here and assert
+// on the recorded calls. Deliberately small: a duck-typed Response, because the
+// client only touches `ok`, `status`, `statusText` and `json`.
 
 type FetchHandler = (
     url: string,

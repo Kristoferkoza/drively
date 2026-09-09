@@ -1,7 +1,6 @@
-// Lesson status presentation, mirroring the web panel
-// (apps/web/src/lib/status/lessons.ts) so the same lesson reads the same on both
-// clients. The argument is the raw backend status string rather than a union:
-// an unknown status degrades to a neutral badge instead of crashing the screen.
+// Lesson status presentation, mirroring the web panel so the same lesson reads the
+// same on both clients. The argument is the raw backend status string rather than a
+// union: an unknown status degrades to a neutral badge instead of crashing.
 
 type LessonStatusBadge = {
     label: string;
@@ -32,10 +31,8 @@ export function formatLessonTime(time: string): string {
     return time.slice(0, 5);
 }
 
-// The bare amount ("2", "1,5"). Polish uses a decimal comma, and a trailing
-// ",0" reads like a measurement, not a lesson length. Used where the unit is
-// already named nearby, such as a "Godziny jazd" header stat where "0 h z 30 h"
-// says the unit twice under a label that says it a third time.
+// The bare amount. Polish uses a decimal comma, and a trailing zero reads like a
+// measurement, not a lesson length. Used where the unit is already named nearby.
 export function formatPracticeAmount(units: number): string {
     const rounded = Math.round(units * 10) / 10;
     return String(rounded).replace('.', ',');

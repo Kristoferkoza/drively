@@ -1,10 +1,9 @@
 import { type Vehicle } from './api';
 import { isValidityExpired } from './validity';
 
-// One status, one label, one glyph on both platforms; web states it in
-// apps/web/src/lib/status/vehicles.ts. Mobile used to keep its copy inside
-// VehicleRow where nothing could import it, so the next screen that needed a
-// label copied the map instead of reusing it.
+// One status, one label, one glyph on both platforms. Mobile used to keep its copy
+// inside `VehicleRow` where nothing could import it, so the next screen that needed
+// a label copied the map instead of reusing it.
 type VehicleStatusBadge = {
     label: string;
     variant: 'success' | 'warning' | 'destructive';
@@ -21,11 +20,9 @@ export const VEHICLE_TRANSMISSION: Record<Vehicle['transmission'], string> = {
     AUTOMATIC: 'Automatyczna',
 };
 
-// What a non-active status means for the car as it already stands.
-// VehicleEditForm says the same two consequences in the future tense, because
-// there they describe an edit that has not been saved yet. The clause the two
-// files share is deliberately the same sentence, word for word, so that
-// correcting one is visibly correcting the other.
+// What a non-active status means for the car as it already stands. The edit form
+// says the same two consequences in the future tense, and the shared clause is
+// deliberately word for word, so correcting one is visibly correcting the other.
 const OFF_ROAD: Record<Exclude<Vehicle['status'], 'ACTIVE'>, string> = {
     SERVICE:
         'Pojazd nie pojawia się na liście do wyboru przy planowaniu jazd. Jazdy już na nim zaplanowane zostają.',
@@ -33,11 +30,9 @@ const OFF_ROAD: Record<Exclude<Vehicle['status'], 'ACTIVE'>, string> = {
         'Pojazd nie pojawia się na liście do wyboru przy planowaniu jazd. Jazdom już na nim zaplanowanym trzeba ręcznie przypisać inny pojazd.',
 };
 
-// The two papers that decide whether the car may legally be driven. Autocasco
-// is optional cover and is deliberately absent: `nearestValidity` answers a
-// different question (which single date to print on a list row) and is
-// satisfied by any one of the three, so a car with no inspection, no OC and an
-// autocasco date came out of it looking fine.
+// The two papers that decide whether the car may legally be driven. Autocasco is
+// optional cover and deliberately absent: `nearestValidity` answers which single
+// date to print and is satisfied by any of the three.
 const MANDATORY_PAPERS: readonly {
     field: 'inspectionValidUntil' | 'insuranceValidUntil';
     genitive: string;
@@ -52,19 +47,16 @@ type VehicleNotice = {
     description: string;
 };
 
-// The one thing this car needs said, or null when there is nothing: a card
-// reporting that everything is in order would appear on most of a working
-// fleet. Paperwork blocks nothing in the app itself, because `SchoolVehicle`
-// derives `is_active` from status alone, so the copy names the fact and leaves
-// the decision with the school rather than implying a block that is not there.
+// The one thing this car needs said, or null. Paperwork blocks nothing in the app
+// itself, because `is_active` derives from status alone, so the copy names the fact
+// and leaves the decision with the school rather than implying a block.
 export function getVehicleNotice(
     vehicle: Vehicle,
     today: Date,
 ): VehicleNotice | null {
-    // A car that is out of the pool answers the question by itself, and one
-    // card per view carries the marker (DESIGN.md section 5), so the paper
-    // check below only speaks for a car that is otherwise available. The dates
-    // are still listed as rows either way.
+    // A car out of the pool answers the question by itself, and one card per view
+    // carries the marker, so the paper check below only speaks for a car that is
+    // otherwise available. The dates are still listed as rows either way.
     if (vehicle.status !== 'ACTIVE') {
         return {
             ...VEHICLE_STATUS[vehicle.status],

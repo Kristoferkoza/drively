@@ -1,12 +1,6 @@
 import tokens from './tokens.json';
 
-/**
- * DESIGN.md section 10 asks for WCAG AA, and section 5 makes colour a status
- * signal rather than decoration. A signal nobody can read is worse than no
- * signal, so the palette is measured rather than eyeballed: the light `warning`
- * shipped at 2.30:1 on the app background, which is half the floor, and the
- * calendar was about to use it for the one state a learner is waiting on.
- */
+/** The palette is measured rather than eyeballed: light `warning` shipped at 2.30:1. */
 const channel = (value: number): number => {
     const c = value / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -63,21 +57,17 @@ describe('theme contrast', () => {
         expect(contrast('#000000', '#FFFFFF')).toBeCloseTo(21, 1);
     });
 
-    // `primary` is a fill first: white `primary-foreground` sits on it, so it
-    // cannot be lightened for dark mode without breaking the other half. As an
-    // indicator (a marker bar, a selected tab's underline) it only owes WCAG
-    // 1.4.11's 3:1, and it clears that.
+    // `primary` is a fill first: white sits on it, so it cannot be lightened for
+    // dark mode. As an indicator it owes only WCAG 1.4.11's 3:1, and it clears that.
     it('keeps dark primary usable as an indicator', () => {
         expect(
             contrast(tokens.colorsDark.primary, tokens.colorsDark.background),
         ).toBeGreaterThanOrEqual(3);
     });
 
-    // `link` is the other half of that split: the brand blue when it is a word
-    // somebody reads rather than a surface. Dark `primary` measured 3.01:1 on
-    // the card, and the redesign put it under nine action words, a phone
-    // number and an e-mail address, so the faintest thing in those rows was the
-    // one part of them worth tapping.
+    // `link` is the other half of that split: the brand blue as a word rather than a
+    // surface. Dark `primary` measured 3.01:1 on the card, under nine action words,
+    // a phone number and an e-mail address.
     it.each([
         ['light', tokens.colors],
         ['dark', tokens.colorsDark],

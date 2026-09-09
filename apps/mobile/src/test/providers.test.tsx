@@ -54,10 +54,9 @@ describe('SessionProvider under test', () => {
 
 describe('a keystore that refuses to answer (L26-MOB-B03)', () => {
     it('treats a rejected read as no token instead of waiting forever', async () => {
-        // Android after a restore from backup, iOS with Keychain error -34018.
-        // Before this the promise had no catch, so `status` stayed 'loading'
-        // and both layouts rendered null: a white screen whose only exit was
-        // uninstalling the app.
+        // Android after a restore from backup, iOS with a Keychain error. Before
+        // this the promise had no catch, so `status` stayed loading and both
+        // layouts rendered null: a white screen with no exit but uninstalling.
         jest.mocked(SecureStore.getItemAsync).mockRejectedValue(
             new Error('Could not decrypt the value for key'),
         );

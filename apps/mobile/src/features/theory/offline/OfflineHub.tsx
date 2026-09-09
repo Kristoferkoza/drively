@@ -11,10 +11,9 @@ import { OfflineStatusCard } from './OfflineStatusCard';
 import { pendingCount } from './outbox';
 import type { OfflineStudy } from './useOfflineStudy';
 
-// It offers exactly what the download can answer for on its own: a drill and a
-// mock exam. Progress, mistakes and exam history are the server's records, and
-// pretending otherwise would be a screen that quietly forgets what the learner
-// did.
+// Exactly what the download can answer for on its own. Progress, mistakes and exam
+// history are the server's records, and pretending otherwise would be a screen that
+// quietly forgets what the learner did.
 export function OfflineHub({
     licenseCategory,
     study,

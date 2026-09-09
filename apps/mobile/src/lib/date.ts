@@ -4,11 +4,9 @@ const WARSAW_STANDARD_OFFSET_MINUTES = 60;
 const WARSAW_SUMMER_OFFSET_MINUTES = 120;
 const MINUTE_MS = 60_000;
 
-// Wall-clock fields of an instant in `Europe/Warsaw`, whatever the device says:
-// the learner is standing outside the school, not in their own timezone.
-// Computed arithmetically rather than with `Intl.DateTimeFormat`, because this
-// app avoids ICU on Hermes and a Node test would pass on an `Intl` a device may
-// not ship. ponytail: the EU summer-time rule below is hard-coded since 1996.
+// Wall-clock fields in `Europe/Warsaw`, whatever the device says. Computed
+// arithmetically rather than with `Intl`, because this app avoids ICU on Hermes.
+// ponytail: the EU summer-time rule below is hard-coded since 1996.
 function warsawOffsetMinutes(instant: Date): number {
     const year = instant.getUTCFullYear();
     // Summer time runs from the last Sunday of March at 01:00 UTC to the last
@@ -28,9 +26,8 @@ function lastSundayAtOneUtc(year: number, monthIndex: number): number {
     return Date.UTC(year, monthIndex, lastSunday, 1);
 }
 
-// The instant (epoch ms) of a `Europe/Warsaw` wall-clock moment, the inverse of
-// `warsawParts`. The backend sends lesson times as Warsaw wall-clock parts, so
-// a countdown has to anchor them to Warsaw: on a phone in another zone
+// The inverse of `warsawParts`. The backend sends lesson times as Warsaw wall-clock
+// parts, so a countdown has to anchor them there: on a phone in another zone
 // `new Date(y, m, d, h, min)` would be off by the whole offset.
 export function warsawWallClockToInstant(
     year: number,
@@ -58,11 +55,9 @@ export function warsawParts(instant: Date) {
     };
 }
 
-// The next two are the school-time counterparts of `toISODate` / `toClockTime`
-// below. They exist because a stored instant sometimes has to come back as form
-// fields rather than as display text: an exam slot the learner read off a WORD
-// printout is a Warsaw wall-clock time, and editing it on a phone set to another
-// zone must not move it.
+// A stored instant sometimes has to come back as form fields rather than display
+// text: an exam slot read off a WORD printout is Warsaw wall-clock, and editing it
+// on a phone set to another zone must not move it.
 export function toWarsawISODate(instant: Date): string {
     const { year, month, day } = warsawParts(instant);
     return `${year}-${pad(month)}-${pad(day)}`;
@@ -84,10 +79,9 @@ export function formatDateTime(iso: string): string {
     return `${pad(day)}.${pad(month)}.${year}, ${pad(hours)}:${pad(minutes)}`;
 }
 
-// The next two read the device calendar on purpose. They are the inverse of
-// `DateTimeField`'s `parse`: the native picker renders on the device clock, so
-// a value read back in Warsaw time would show one hour on the wheel and send
-// another. Everything formatting a server instant goes through `warsawParts`.
+// These two read the device calendar on purpose, as the inverse of the field's own
+// parse: the native picker renders on the device clock, so a value read back in
+// Warsaw time would show one hour on the wheel and send another.
 
 // "YYYY-MM-DD" for a Date, built from calendar fields (no toISOString) so it
 // never drifts a day across the timezone boundary.
@@ -126,10 +120,8 @@ const WEEKDAYS_PL = [
     'sobota',
 ];
 
-// Weekday + date for an agenda section header, e.g. "czwartek, 15.01.2026".
-// The old comment here claimed `getDay()` was safe because Poland is UTC+1/+2.
-// That reasoning only held for a device already east of UTC: a phone set to
-// UTC-5 reads a date parsed at UTC midnight as the previous evening and names
+// Weekday plus date for an agenda header. `getDay()` is not safe here: a phone set
+// to UTC-5 reads a date parsed at UTC midnight as the previous evening and names
 // the wrong weekday.
 export function formatDayHeader(iso: string): string {
     const date = new Date(iso);

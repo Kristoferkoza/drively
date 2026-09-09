@@ -6,11 +6,9 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 import { VehicleEditForm } from './VehicleEditForm';
 import { updateSchoolVehicle, type Vehicle } from './api';
 
-// The edit path covers status, the three validity dates and service notes,
-// always resent alongside the fields the form does not expose, because the
-// backend write serializer replaces any field it does not receive with that
-// field's own default. The last three tests pin what the redesign of this card
-// got wrong once: a doubled plate, a stale effect line, three same-named buttons.
+// The edit path always resends the fields the form does not expose, because the
+// backend write serializer replaces any field it does not receive with that field's
+// own default. The last three tests pin what the redesign of this card got wrong.
 jest.mock('./api', () => ({
     ...jest.requireActual('./api'),
     updateSchoolVehicle: jest.fn(),

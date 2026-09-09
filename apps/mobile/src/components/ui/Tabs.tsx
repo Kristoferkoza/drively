@@ -5,20 +5,16 @@ import { cn } from '@/lib/cn';
 import { HScroll } from './HScroll';
 import { Text } from './Text';
 
-// Section navigation inside a screen: a label with a rule under the active one,
-// the shape both platforms already use for this. A row of chips read as a
-// filter, and a pill above a card looks like a tag on it. Horizontal, because
-// the group names are long and there can be six of them.
+// Section navigation inside a screen. A row of chips read as a filter, and a pill
+// above a card looks like a tag on it. Horizontal, because the group names are long
+// and there can be six of them.
 export function Tabs<T extends string>({
     options,
     value,
     onChange,
     className,
 }: {
-    /**
-     * `spokenLabel` for a tab whose label is a code: "B" is a letter to a
-     * screen reader and a licence category to everyone else.
-     */
+    /** `spokenLabel` for a tab whose label is a code: a bare letter means nothing aloud. */
     options: readonly { value: T; label: string; spokenLabel?: string }[];
     value: T;
     onChange: (value: T) => void;

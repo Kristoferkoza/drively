@@ -161,10 +161,9 @@ function send(licenseCategory: string, item: OutboxItem): Promise<unknown> {
     );
 }
 
-// A lapsed subscription (403) is deliberately retryable: the work is the
-// learner's, and renewing next week should still land it. So is a rate limit
-// (429), which is the server saying "later", not "never". What is dropped is a
-// request whose shape the server rejected, because time will not change that.
+// A lapsed subscription (403) is deliberately retryable: the work is the learner's,
+// and renewing next week should still land it. So is a rate limit. What is dropped
+// is a request whose shape the server rejected, because time will not change that.
 function isWorthRetrying(error: unknown): boolean {
     if (error instanceof NetworkError) {
         return true;

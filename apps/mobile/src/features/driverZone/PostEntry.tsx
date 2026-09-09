@@ -13,10 +13,9 @@ import {
     supportingLine,
 } from './postMeta';
 
-// The row, the lead card and the column header live in one file because they
-// have to agree: a row shows a bare value under a header naming it, and the
-// card shows the same fact as a sentence because it has no header over it. All
-// read `postMeta`, so none decides on its own what an entry is worth saying.
+// The row, the lead card and the column header live in one file because they have
+// to agree: a row shows a bare value under a header naming it, the card shows the
+// same fact as a sentence. All read `postMeta`, so none decides on its own.
 
 // Dates and durations are scanned down a column rather than read (DESIGN.md
 // section 5, point 4). fontVariant is a text style, so on the wrapping View it
@@ -74,10 +73,8 @@ export function PostLead({
 }
 
 // What turns the rows into a table: a bare date does not say which date it is.
-// Callers render it beside the list rather than inside it, because a header
-// that scrolls off with the first screenful leaves the rest of the rows bare.
-// The negative margin gives back the `p-6` the screens put on `Screen`, so the
-// hairline lines up with the row borders below.
+// Callers render it beside the list, or a header that scrolls off leaves the rest
+// bare. The negative margin gives back the padding the screens put on `Screen`.
 export function PostColumnHeader({
     title,
     kind,
@@ -93,11 +90,9 @@ export function PostColumnHeader({
     );
 }
 
-// No chevron and no per-row chip: a trailing glyph on every line multiplies
-// chrome by the number of entries, and a chip on every row marks the rule
-// instead of the exception. The row pads to the screen gutter and leaves the
-// bleed to the list around it, because a negative margin inside a scroll view
-// is clipped by it.
+// No chevron and no per-row chip: a trailing glyph on every line multiplies chrome
+// by the number of entries. The row pads to the gutter and leaves the bleed to the
+// list, because a negative margin inside a scroll view is clipped by it.
 export function PostRow({
     post,
     onPress,
@@ -108,10 +103,7 @@ export function PostRow({
     onPress: () => void;
     /** No hairline under the last row, where it would hang under the list. */
     last?: boolean;
-    /**
-     * Off on the saved list, where every row is saved and the mark would repeat
-     * the screen title once per line.
-     */
+    /** Off on the saved list, where the mark would repeat the screen title per line. */
     showSaved?: boolean;
 }) {
     // One boolean for what is drawn and for what is announced. They were

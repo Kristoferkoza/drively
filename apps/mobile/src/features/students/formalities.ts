@@ -22,9 +22,8 @@ export function documentStatus(status: string): { label: string; tone: Tone } {
 }
 
 // A required document that is missing or rejected blocks the course, so it goes
-// first; a supplied one nobody has looked at is somebody's task and comes next;
-// everything settled sinks to the bottom. Within a rank the backend's order is
-// kept, so the same list does not reshuffle between two readers.
+// first; a supplied one nobody has looked at is somebody's task; everything settled
+// sinks. Within a rank the backend's order is kept, so the list does not reshuffle.
 export function sortFormalities(documents: readonly Document[]): Document[] {
     return [...documents].sort((a, b) => rank(a) - rank(b));
 }
@@ -71,10 +70,9 @@ export function paymentStatus(status: string): { label: string; tone: Tone } {
     return PAYMENT_STATUS[status] ?? UNKNOWN;
 }
 
-// The backend drops amounts for a reader without the finance capability but
-// keeps the status, because whether a course is paid for is operational.
-// Telling the two apart matters: a missing-amount label where the reader simply
-// may not see it reads as a broken screen, and a zero would misstate the books.
+// The backend drops amounts for a reader without the finance capability but keeps
+// the status. Telling the two apart matters: a missing-amount label where the reader
+// may simply not see it reads as a broken screen, and a zero would misstate the books.
 export function isMoneyWithheld(payment: StudentDetail['payment']): boolean {
     return !!payment && payment.amount === null;
 }

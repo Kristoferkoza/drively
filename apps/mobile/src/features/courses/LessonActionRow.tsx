@@ -14,10 +14,9 @@ import {
     respondToProposal,
 } from './lessonActions';
 
-// A proposal is answered, a confirmed lesson is moved or dropped, a closed one
-// offers nothing. Whether the school still allows a free change is its own
-// answer (`cancellationPolicyHours`), not something the button hides: inside
-// the window cancelling still works, it just costs the practice hours.
+// Whether the school still allows a free change is its own answer, not something
+// the button hides: inside the window cancelling still works, it just costs the
+// practice hours.
 export function LessonActionRow({
     courseUuid,
     lesson,

@@ -2,11 +2,9 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-// The panel's payload also carries a revenue series, per-category totals and a
-// settlement breakdown, which are desk material. A phone answers "did this
-// month work out and is anybody late", so only the summary is read here. These
-// amounts are already whole zloty, tracing back to `SchoolCourseOffer.base_price`,
-// so format them with `formatPlnAmount`, never the payments `formatAmount`.
+// The panel's payload also carries a revenue series and a settlement breakdown,
+// which are desk material, so only the summary is read here. These amounts are
+// already whole zloty, so format them with `formatPlnAmount`.
 const summarySchema = z.object({
     monthlyRevenue: z.number().int(),
     monthlySellerAmount: z.number().int(),

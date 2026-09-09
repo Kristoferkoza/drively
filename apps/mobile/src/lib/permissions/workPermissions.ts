@@ -1,10 +1,8 @@
 import { z } from 'zod';
 
-// Mirror of the backend source of truth: apps/backend/apps/schools/permissions.py
-// (WORK_PERMISSION_LABELS). The backend resolves each staff membership's preset
-// + overrides into a `permissions` map and sends it down; mobile only reads it,
-// it never recomputes presets (the backend stays authoritative). Keep this list
-// in sync with the backend; the pass-through order matches the Python dict.
+// Mirror of `apps/backend/apps/schools/permissions.py`. The backend resolves each
+// membership's preset and overrides into a map and sends it down; mobile only reads
+// it and never recomputes presets. The order matches the Python dict.
 export const WORK_PERMISSION_KEYS = [
     'canTeachLessons',
     'canViewLessons',
@@ -49,10 +47,8 @@ export const EMPTY_WORK_PERMISSIONS: WorkPermissions = Object.fromEntries(
     WORK_PERMISSION_KEYS.map((key) => [key, false]),
 ) as WorkPermissions;
 
-// Validates the backend `permissions` map and normalizes it to a full map with
-// every key present (unknown keys dropped, missing keys default to false),
-// mirrors the backend's normalize_work_permissions so callers can index any key
-// safely. Input may be partial or null.
+// Normalises the backend map to a full one, unknown keys dropped and missing keys
+// false, mirroring the backend's own normalisation so callers can index any key.
 export const workPermissionsSchema = z
     .record(z.string(), z.boolean())
     .nullish()

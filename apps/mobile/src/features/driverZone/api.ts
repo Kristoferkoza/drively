@@ -3,11 +3,9 @@ import { z } from 'zod';
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 import { withListLimit } from '@/lib/listPage';
 
-// The serializer answers with 102 fields per entry and almost none of it is a
-// phone's business, so Zod keeps what somebody reading on a bus needs. The
-// reading endpoints are public but the app sits behind the auth gate, so the
-// token travels anyway and the per-user fields answer for the real reader.
-// `isCompleted` is left out, because no screen marks a material as done.
+// The serializer answers with 102 fields per entry, so Zod keeps what somebody
+// reading on a bus needs. The endpoints are public but the app sits behind the auth
+// gate, so the token travels anyway and the per-user fields answer for the reader.
 const driverZonePostKindSchema = z.enum([
     'EDUCATIONAL_MATERIAL',
     'LEGAL_UPDATE',
@@ -95,11 +93,7 @@ export function fetchSavedMaterials(): Promise<DriverZonePostsResponse> {
     );
 }
 
-/**
- * Only a material can be saved. The endpoint is scoped to educational materials
- * and answers 404 for a legal update, verified against the running backend, so
- * the button that calls this belongs on one kind of article and not on both.
- */
+/** The endpoint is scoped to materials and answers 404 for a legal update. */
 export function saveMaterial(postUuid: string): Promise<void> {
     return apiFetch(savedMaterialPath(postUuid), { method: 'POST', body: {} });
 }

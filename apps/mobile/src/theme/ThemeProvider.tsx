@@ -21,10 +21,9 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-// Owns the persisted theme choice and pushes it into NativeWind. We keep our
-// own `preference` state because NativeWind's colorScheme collapses 'system'
-// into the resolved light/dark once applied, so it can't tell us which of the
-// three the user picked.
+// Our own `preference` state, because NativeWind's colorScheme collapses the system
+// option into the resolved light or dark once applied and can no longer say which
+// of the three was picked.
 export function ThemeProvider({ children }: { children: ReactNode }) {
     const { setColorScheme } = useColorScheme();
     const [preference, setPreferenceState] = useState<ThemePreference>(

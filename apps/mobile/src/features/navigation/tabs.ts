@@ -11,11 +11,9 @@ import {
     type LucideIcon,
 } from 'lucide-react-native';
 
-// Which tabs the bottom bar shows, mirroring the web BottomNav. Web solved the
-// same problem first: nine destinations, five thumb-sized slots, and a set that
-// depends on who is looking. Four direct tabs picked from a preference list
-// plus an overflow entry holding the rest, so a school employee gets a work tab
-// instead of a row buried in the profile screen.
+// Which tabs the bottom bar shows, mirroring the web BottomNav: nine destinations,
+// five thumb-sized slots, and a set that depends on who is looking. Four direct tabs
+// plus an overflow entry, so a school employee gets a work tab.
 
 export type MobileNavState = {
     /** Active staff at at least one school (ActiveSchoolProvider says so). */
@@ -25,10 +23,7 @@ export type MobileNavState = {
 
 export type MobileNavItem = {
     key: string;
-    /**
-     * The route file under app/(app)/(tabs)/, which is also the <Tabs.Screen>
-     * name.
-     */
+    /** The route file under `app/(app)/(tabs)/`, which is also the screen name. */
     name: string;
     /** Full name, always the accessible name. */
     label: string;

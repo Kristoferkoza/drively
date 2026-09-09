@@ -6,10 +6,9 @@ import Animated from 'react-native-reanimated';
 import { Plate } from './Plate';
 import { Heading, Text } from './Text';
 
-// The "Tablica" header (DESIGN.md section 5): the plate a training car carries
-// on its roof, naming the object of the screen and the one number that matters
-// here. The gradient uses RN 0.81's `experimental_backgroundImage` rather than
-// a native module, so an SDK bump renaming the prefix changes only this file.
+// The header plate a training car carries on its roof, naming the object of the
+// screen and the one number that matters here. The gradient uses RN 0.81's
+// `experimental_backgroundImage`, so an SDK rename changes only this file.
 export function ScreenHeader({
     plate,
     eyebrow,
@@ -25,11 +24,7 @@ export function ScreenHeader({
     plate?: string;
     eyebrow?: string;
     title: string;
-    /**
-     * At most three. They share the row as equal columns, and a fourth column
-     * is narrower than the shortest label this app uses. A header that wants a
-     * fourth number is a header that has stopped choosing.
-     */
+    /** At most three: a fourth column is narrower than the shortest label this app uses. */
     stats?: { label: string; value: string }[];
     /** Anything the screen needs on the plate itself, such as a progress bar. */
     children?: ReactNode;
@@ -68,10 +63,9 @@ export function ScreenHeader({
             {stats.length > 0 && (
                 <Animated.View
                     testID="screen-header-stats"
-                    // Equal columns, so a long label wraps inside its own
-                    // column instead of pushing the last stat onto a line of
-                    // its own: an orphan reads as a layout accident, not as a
-                    // third number.
+                    // Equal columns, so a long label wraps inside its own column
+                    // instead of pushing the last stat onto a line of its own,
+                    // where an orphan reads as a layout accident.
                     className="flex-row gap-x-6 border-t border-primary-foreground/25 pt-4"
                     style={statsStyle}
                 >

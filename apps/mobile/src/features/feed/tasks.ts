@@ -33,10 +33,9 @@ export interface FeedInput {
     readiness: CourseReadiness | null;
 }
 
-// The backend already localises the lesson (`date` and `HH:MM:SS` in the
-// school's timezone), so the strings are reformatted rather than re-parsed
-// through `Date`, which is what keeps a late-evening lesson from sliding a day
-// on a phone set to another zone.
+// The backend already localises the lesson, so the strings are reformatted rather
+// than re-parsed through `Date`, which is what keeps a late-evening lesson from
+// sliding a day on a phone set to another zone.
 const formatLessonWhen = (lesson: {
     date: string;
     startTime: string;
@@ -50,10 +49,9 @@ const formatLessonWhen = (lesson: {
         .join(', ');
 };
 
-// Everything here is derived from responses the app already fetches: there is
-// no feed endpoint, and inventing one would put a second opinion about priority
-// on the server. The order is the answer, and a rule that cannot be answered
-// from the data at hand is absent rather than guessed.
+// Everything here is derived from responses the app already fetches: there is no
+// feed endpoint, and inventing one would put a second opinion about priority on the
+// server. A rule that cannot be answered from the data at hand is absent, not guessed.
 export function buildFeedTasks({
     course,
     theory,
@@ -205,10 +203,9 @@ export function buildFeedTasks({
     return tasks;
 }
 
-// Composed from what this person has, not from what they are called: the
-// section's empty state is a prompt for a prospective learner and stops being
-// true the moment somebody is active staff at a school with no course of their
-// own. That person's "what now" lives on the work tab instead.
+// Composed from what this person has, not from what they are called: the section's
+// empty state is a prompt for a prospective learner and stops being true the moment
+// somebody is active staff at a school with no course of their own.
 export function showsCourseFeed({
     isStaff,
     hasCourse,

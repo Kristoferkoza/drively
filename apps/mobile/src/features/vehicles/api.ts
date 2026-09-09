@@ -2,10 +2,9 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-// One vehicle of a school's fleet, mirroring the backend SchoolVehicleSerializer
-// (GET .../vehicles/ returns a plain array). registrationNumber/serviceNotes are
-// allow_blank; inspection/insurance dates are nullable. status and transmission
-// are fixed backend enums.
+// One vehicle of a school's fleet, mirroring the backend serializer.
+// `registrationNumber` and `serviceNotes` are blank-able, the dates nullable, and
+// status and transmission are fixed backend enums.
 export const vehicleSchema = z.object({
     uuid: z.string(),
     brand: z.string(),
@@ -52,11 +51,9 @@ export function fetchSchoolVehicle(
     );
 }
 
-// SchoolVehicleWriteSerializer is a plain Serializer, not a partial
-// ModelSerializer update: every declared field is applied on save, and an
-// omitted optional field is replaced by that field's own default rather than
-// left untouched. A caller MUST resend every field, not only the one it means
-// to change, or the PATCH silently resets the rest.
+// The write serializer is a plain Serializer, not a partial ModelSerializer update:
+// an omitted optional field is replaced by that field's own default rather than left
+// untouched. A caller MUST resend every field, or the PATCH silently resets the rest.
 export type VehicleEditPayload = {
     brand: string;
     model: string;

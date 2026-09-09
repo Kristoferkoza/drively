@@ -37,11 +37,9 @@ export function rescheduleLesson(
     );
 }
 
-// Built from the parts the calendar sends (`YYYY-MM-DD` plus `HH:MM`, already
-// localised by the backend to Europe/Warsaw) rather than from a timestamp the
-// payload does not carry. Anchored to Warsaw, not to the device clock: on a
-// phone in another zone `new Date(y, m, d, h, min)` would mis-time the window
-// by the whole offset.
+// Built from the parts the calendar sends rather than from a timestamp the payload
+// does not carry, and anchored to Warsaw: on a phone in another zone
+// `new Date(y, m, d, h, min)` would mis-time the window by the whole offset.
 export function hoursUntil(
     lesson: Pick<CourseLesson, 'date' | 'startTime'>,
     now: Date,
@@ -58,10 +56,9 @@ export function hoursUntil(
     return (startsAtMs - now.getTime()) / 3_600_000;
 }
 
-// Inside the school's policy window the practice hours are forfeited, counted
-// like a no-show, which is the whole reason the confirmation exists. When the
-// start time cannot be read we assume the costly branch: warning about a loss
-// that does not happen is smaller harm than silence about one that does.
+// Inside the policy window the practice hours are forfeited, which is the whole
+// reason the confirmation exists. When the start time cannot be read we assume the
+// costly branch: a warning about a loss that does not happen is the smaller harm.
 export function cancellationCost(
     lesson: Pick<CourseLesson, 'date' | 'startTime'>,
     policyHours: number,

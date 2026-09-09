@@ -44,11 +44,7 @@ const calendarRangeSchema = z.object({
 
 export type CalendarRange = z.infer<typeof calendarRangeSchema>;
 
-/**
- * The backend refuses a window longer than 31 days, so the phone asks for two
- * weeks: far enough that "what is coming" is answered, short enough that the
- * screen is a list somebody can read rather than a month to scroll.
- */
+/** The backend refuses a window over 31 days, and two weeks is still a list somebody can read. */
 export const CALENDAR_WINDOW_DAYS = 13;
 
 export function buildCalendarRangePath(dateFrom: string, dateTo: string) {

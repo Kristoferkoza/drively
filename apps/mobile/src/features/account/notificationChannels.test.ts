@@ -1,10 +1,8 @@
 import { NOTIFICATION_CHANNELS } from './notificationChannels';
 
-// Web dropped the SMS and push switches and pinned it
-// with an e2e; mobile kept offering all three, so the same product decision was
-// true on one platform and false on the other. These assertions name the channel
-// rather than counting rows, because "expected 1, got 3" would not tell the next
-// reader which promise came back.
+// Web dropped the SMS and push switches and pinned it with an e2e; mobile kept all
+// three, so the same product decision was true on one platform and false on the
+// other. These assertions name the channel, so a failure says which promise returned.
 describe('notification channels offered on mobile', () => {
     it('offers e-mail, the only channel with a delivery path', () => {
         expect(NOTIFICATION_CHANNELS.map((channel) => channel.key)).toEqual([

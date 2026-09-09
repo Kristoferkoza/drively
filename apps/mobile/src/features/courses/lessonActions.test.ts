@@ -7,11 +7,9 @@ import {
     lessonActionErrorMessage,
 } from './lessonActions';
 
-// A real instant, not a device-local `new Date(y, m, d, ...)`: the lesson times
-// below are Warsaw wall-clock (as the backend sends them), so `now` has to be an
-// instant too, or the comparison mixes two clocks. This instant IS Warsaw
-// 2026-07-29 12:00 (summer, UTC+2), pinned in UTC so the whole suite is
-// independent of the machine's timezone - which is exactly the bug being fixed.
+// A real instant, not a device-local date: the lesson times below are Warsaw
+// wall-clock, so `now` has to be an instant too. Pinned in UTC, so the suite is
+// independent of the machine's timezone, which is exactly the bug being fixed.
 const NOW = new Date(Date.UTC(2026, 6, 29, 10, 0));
 
 const lesson = (date: string, startTime: string, status = 'scheduled') => ({

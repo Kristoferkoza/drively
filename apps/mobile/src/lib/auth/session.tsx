@@ -31,11 +31,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const [status, setStatus] = useState<Status>('loading');
     const [storageFailed, setStorageFailed] = useState(false);
 
-    // On cold start, trust stored tokens for routing; the first authenticated
-    // request validates them and signs out if the refresh is dead. A rejected
-    // read counts as "no token": with no catch, a keystore that refuses left
-    // `status` on 'loading' forever and both layouts rendered null, a white
-    // screen whose only exit was uninstalling the app.
+    // On cold start, stored tokens are trusted for routing; the first request
+    // validates them. A rejected read counts as no token: without a catch, a
+    // keystore that refuses left both layouts rendering null forever.
     const readTokens = useCallback(() => {
         getTokens()
             .then(({ access, refresh }) => {
@@ -69,11 +67,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
                 try {
                     await apiLogout();
                 } finally {
-                    // The query cache is one process-wide singleton shared by
-                    // every account that signs in on this device, so without
-                    // this the next person could briefly see the previous
-                    // account's data. In `finally`, so a keystore failure
-                    // clearing tokens cannot skip it.
+                    // The query cache is one process-wide singleton, so without
+                    // this the next person could see the previous account's data.
+                    // In `finally`, so a keystore failure cannot skip it.
                     queryClient.clear();
                     setStatus('guest');
                 }

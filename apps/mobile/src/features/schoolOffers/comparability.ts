@@ -2,10 +2,9 @@ import { BRAND_NAME } from '@/lib/brand';
 
 import { type SchoolOffer } from './api';
 
-// The decision is the backend's, `isComparable` arrives already made; this only
-// explains it, because a verdict with no reason gives the owner nothing to act
-// on. Listed in the order the gaps get filled: the school supplies the price
-// source and the scope, Drively supplies the verification last.
+// The decision is the backend's; this only explains it, because a verdict with no
+// reason gives the owner nothing to act on. Listed in the order the gaps get filled:
+// the school supplies the price source and the scope, Drively the verification.
 export function missingForComparison(offer: SchoolOffer): string[] {
     if (offer.isComparable) return [];
 

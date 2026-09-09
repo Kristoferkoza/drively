@@ -2,10 +2,9 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-// Mirrors the web schema and the backend `PublicDrivingSchoolSearchSerializer`:
-// the phone answers the same questions about what a school costs, whether it
-// can take the learner, and whether either number is worth trusting. Defaults
-// everywhere a field arrived later, so an older backend still parses.
+// Mirrors the web schema and the backend search serializer: the phone answers the
+// same questions about what a school costs and whether either number is worth
+// trusting. Defaults everywhere a field arrived later, so an older backend parses.
 
 const courseSchema = z.object({
     uuid: z.string(),
@@ -82,10 +81,9 @@ const searchResponseSchema = z.object({
 
 export type SearchResponse = z.infer<typeof searchResponseSchema>;
 
-// The categories a learner searches by, in the order they matter for a driving
-// school. Static rather than fetched: the list is a legal classification, it
-// changes with regulation and not with data, and one request fewer on the first
-// screen of the app is worth more than the flexibility nobody needs.
+// Static rather than fetched: the list is a legal classification, it changes with
+// regulation and not with data, and one request fewer on the first screen is worth
+// more than flexibility nobody needs.
 export const SEARCH_CATEGORIES = [
     'B',
     'A',

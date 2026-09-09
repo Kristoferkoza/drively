@@ -25,10 +25,9 @@ export function OfficeTaskForm({
     branchChoices = [],
 }: {
     schoolUuid: string;
-    // the branches this office has to choose between. Empty means the
-    // backend files the task by itself, so the phone shows no field at all;
-    // with several, the backend refuses a task that does not name one, and
-    // without this the form could not answer it.
+    // The branches this office chooses between. Empty means the backend files the
+    // task itself, so the phone shows no field; with several, the backend refuses a
+    // task that does not name one, and without this the form could not answer it.
     branchChoices?: readonly { uuid: string; name: string }[];
 }) {
     const queryClient = useQueryClient();

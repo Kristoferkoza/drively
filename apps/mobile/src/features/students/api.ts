@@ -3,11 +3,9 @@ import { z } from 'zod';
 import { fetchValidated } from '@/lib/api/client';
 import { withListLimit } from '@/lib/listPage';
 
-// One learner (course enrollment) of a school. The backend
-// SchoolStudentListItemSerializer is large (instructor payload, payment,
-// lesson counts, full progress); E01 renders and validates only the list-card
-// subset and lets Zod strip the rest. practice done/required are DecimalFields
-// that DRF serializes as strings ('12.00'), so coerce them to numbers.
+// One learner of a school. The backend list serializer is large, so this validates
+// only the list-card subset and lets Zod strip the rest. Practice done and required
+// are DecimalFields that DRF serializes as strings, so they are coerced.
 export const studentSchema = z.object({
     uuid: z.string(), // enrollment uuid
     fullName: z.string(),
@@ -32,10 +30,9 @@ const studentsResponseSchema = z.object({
 
 export type StudentsResponse = z.infer<typeof studentsResponseSchema>;
 
-// The desk payload carries formalities, a wait estimate, an active proposal and
-// the assignment history. The phone keeps the four facts that decide whether
-// this is today's problem: who is waiting, since when, what for, and what the
-// office should do about it.
+// The desk payload carries formalities, a wait estimate, an active proposal and the
+// assignment history. The phone keeps the four facts that decide whether this is
+// today's problem: who is waiting, since when, what for, and what to do about it.
 export const waitingStudentSchema = studentSchema.extend({
     waitingSince: z.string(),
     waitingDays: z.coerce.number().int(),
@@ -101,11 +98,9 @@ export function fetchSchoolStudents(
     );
 }
 
-// The learner's card as staff sees it. SchoolStudentDetailSerializer answers
-// with the list item plus documents, payments, exams, notes, assignment history,
-// proposals, a timeline and a wait estimate - a desk payload. The phone keeps
-// what somebody standing in front of the learner needs: who they are, how to
-// reach them, how far along they are, and what is going wrong.
+// The learner's card as staff sees it. The detail serializer answers with a desk
+// payload; the phone keeps what somebody standing in front of the learner needs: who
+// they are, how to reach them, how far along they are, and what is going wrong.
 const studentRiskSchema = z.object({
     id: z.string(),
     severity: z.string(),
@@ -131,11 +126,9 @@ const studentDocumentSchema = z.object({
     verifiedByName: z.string().default(''),
 });
 
-// `amount` and `refundedAmount` are null for a reader without the finance
-// capability while the status stays: whether a course is paid for is
-// operational and the office schedules around it, but how much it costs is
-// financial. Nullable rather than absent, so a screen cannot mistake withheld
-// for zero.
+// `amount` and `refundedAmount` are null for a reader without the finance capability
+// while the status stays: whether a course is paid for is operational, how much it
+// costs is financial. Nullable rather than absent, so withheld is not read as zero.
 const studentPaymentSchema = z.object({
     status: z.string(),
     amount: z.number().nullable(),
@@ -170,10 +163,8 @@ const studentDetailSchema = z.object({
     risks: z.array(studentRiskSchema).default([]),
     documents: z.array(studentDocumentSchema).default([]),
     // The `payments` ledger from the same payload is deliberately not read: the
-    // backend withholds it whole from a reader without the finance capability, so
-    // an empty array means either "withheld" or "never paid". This object answers
-    // both questions without that ambiguity, because the status survives
-    // classification even when the amount does not.
+    // backend withholds it whole from a reader without the finance capability, so an
+    // empty array means either withheld or never paid. This object has no ambiguity.
     payment: studentPaymentSchema.nullish(),
     // Hours, as the balance the school settles against. The full payload also
     // carries cancelled, no-show and late-cancellation units; those explain a

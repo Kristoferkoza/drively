@@ -9,11 +9,9 @@ const NBSP = ' ';
 export function formatPlnAmount(
     amount: number,
     currency: string,
-    // A price is a whole number of zloty and ",00" on every offer card is
-    // noise, which is why the web panel drops it as well
-    // (`apps/web/src/lib/formatters/money.ts`). A ledger keeps the grosze even
-    // when they are zero: a receipt states what was charged to the last grosz,
-    // and a column of amounts has to line up.
+    // A price is a whole number of zloty and trailing zeros are noise, which is why
+    // the web panel drops them too. A ledger keeps the grosze even when zero: a
+    // receipt states what was charged, and a column of amounts has to line up.
     { grosze = 'auto' }: { grosze?: 'auto' | 'always' } = {},
 ): string {
     const [whole, fraction] = amount.toFixed(2).split('.');

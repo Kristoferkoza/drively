@@ -6,11 +6,7 @@ import {
     studentLeadSchema,
 } from './studentLeads';
 
-/**
- * inquiries from people who are not learners yet.
- *
- * The fixture is a real response from the running backend.
- */
+/** Inquiries from people who are not learners yet. The fixture is a real backend response. */
 const LIVE_LEAD = {
     uuid: 'e18ff3b0-8521-473c-83fd-8d786ce20259',
     name: 'Ola 1785636092185',

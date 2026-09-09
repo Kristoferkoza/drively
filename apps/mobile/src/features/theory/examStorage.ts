@@ -2,10 +2,9 @@ import * as SecureStore from 'expo-secure-store';
 
 import { BRAND_SLUG } from '@/lib/brand';
 
-// The active mock-exam session id, per license category. Persisted so an
-// interrupted exam (app reload, backgrounded) can resume the same server session
-// instead of burning another daily free attempt starting over.
-// SecureStore keys must be alphanumeric/._- so the category is normalised in.
+// The active session id per category, persisted so an interrupted exam resumes the
+// same server session instead of burning another daily free attempt. SecureStore
+// keys must be alphanumeric, so the category is normalised in.
 const keyFor = (licenseCategory: string) =>
     `${BRAND_SLUG}_exam_${licenseCategory.replace(/[^A-Za-z0-9._-]/g, '')}`;
 

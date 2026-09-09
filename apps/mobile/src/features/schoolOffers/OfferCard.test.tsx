@@ -26,10 +26,9 @@ const offer = (overrides: Partial<SchoolOffer> = {}): SchoolOffer => ({
 });
 
 describe('OfferCard', () => {
-    // the card used to run `basePrice` through the payment
-    // module's minor-unit formatter and show "48,00 zł" for a 4800 zł course,
-    // a hundredfold understatement matching the web panel's own reading of
-    // the same field.
+    // The card used to run `basePrice` through the payment module's minor-unit
+    // formatter, a hundredfold understatement matching the web panel's own reading
+    // of the same field.
     it('shows the offer price at its real zloty scale, not divided by 100', () => {
         renderWithProviders(<OfferCard offer={offer({ basePrice: 4800 })} />);
 

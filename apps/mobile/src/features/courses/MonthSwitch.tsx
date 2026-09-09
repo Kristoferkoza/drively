@@ -51,10 +51,8 @@ function Arrow({
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={onPress}
-            // `md`, not `lg`: the radius follows the nesting, and a
-            // control standing on a surface is not itself a surface
-            // (DESIGN.md §5). The identical stepper on the school
-            // schedule already spelled it this way.
+            // `md`, not `lg`: the radius follows the nesting, and a control
+            // standing on a surface is not itself a surface.
             className="h-[44px] w-[44px] items-center justify-center rounded-md border border-border active:bg-muted"
         >
             <Icon size={20} color={colors.foreground} />

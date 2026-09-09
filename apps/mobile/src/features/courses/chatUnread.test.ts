@@ -2,10 +2,9 @@ import { mockFetchJson } from '@/test';
 
 import { fetchCourseChat, fetchMyCourses } from './api';
 
-// The backend has carried `chatUnreadCount` on every enrollment and
-// `unreadCount` on the chat itself since the feature shipped. The phone parsed
-// neither, so the only way to learn about a message from the school was to open
-// the thread and look.
+// The backend has carried both unread counts since the feature shipped. The phone
+// parsed neither, so the only way to learn about a message from the school was to
+// open the thread and look.
 const COURSE = {
     uuid: '7d12bf4b-45dc-492c-8d0e-70c12b4c90bb',
     category: 'B',

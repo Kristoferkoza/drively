@@ -6,10 +6,9 @@ import { type BookableSlots } from './api';
 
 const WINDOW_DAYS = 30;
 
-// A thirty-day window counted from today, because booking is asked as "when is
-// the soonest" and a month grid would open on days that already happened.
-// Thirty is also the widest the endpoint accepts in one call. `offset` 1 starts
-// the day after this window ends, so no slot is offered twice.
+// A thirty-day window from today, because booking is asked as when is the soonest
+// and a month grid would open on days that already happened. Thirty is also the
+// widest the endpoint accepts. Offset 1 starts the day after, so nothing repeats.
 export function bookingWindow(
     today: Date,
     offset = 0,
@@ -54,10 +53,9 @@ export function firstBookableSlot(slots: BookableSlots): SoonestSlot | null {
 
 export type BookingEmptyReason = 'not-enough-hours' | 'no-slots' | null;
 
-// The endpoint answers an over-long request with an empty `days` list rather
-// than an error, so "no free slots" and "not enough hours left for a lesson
-// this long" arrive looking identical. Telling the learner to wait for the
-// school when the fix is a shorter lesson would send them to the wrong place.
+// The endpoint answers an over-long request with an empty days list rather than an
+// error, so no free slots and not enough hours left arrive looking identical.
+// Telling the learner to wait for the school would send them to the wrong place.
 export function getBookingEmptyReason(
     slots: BookableSlots,
 ): BookingEmptyReason {

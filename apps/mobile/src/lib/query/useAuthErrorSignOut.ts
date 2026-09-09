@@ -3,10 +3,8 @@ import { useEffect } from 'react';
 import { AuthError } from '@/lib/api/client';
 import { useSession } from '@/lib/auth/session';
 
-// The app-wide session rule, extracted from every data screen: an unrecoverable
-// AuthError (refresh expired/blacklisted) signs the user out and drops them back
-// to login. Pass the query error (aggregate several with `??` on multi-query
-// screens). Behaviour is identical to the per-screen effect it replaces.
+// The app-wide session rule: an unrecoverable AuthError signs the user out. Pass
+// the query error, aggregating several with `??` on a multi-query screen.
 export function useAuthErrorSignOut(error: unknown): void {
     const { signOut } = useSession();
 

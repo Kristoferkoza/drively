@@ -44,10 +44,7 @@ const PAIR_LEVELS: { value: PairLevel; label: string }[] = [
     { value: 'manage', label: 'Zarządzanie' },
 ];
 
-/**
- * Narrowest first, so the least-privilege option reads first. Triples rather
- * than a lookup map, so nothing is indexed by a variable.
- */
+/** Narrowest first, and triples rather than a lookup map, so nothing is indexed by a variable. */
 const SCOPES: readonly [DataScope, string][] = [
     ['own', DATA_SCOPE_LABELS.own],
     ['branches', DATA_SCOPE_LABELS.branches],
@@ -99,11 +96,9 @@ const grantedIn = (permissions: WorkPermissions, group: PermissionGroup) =>
 const sameBranches = (a: string[], b: string[]) =>
     a.length === b.length && a.every((uuid) => b.includes(uuid));
 
-// The count of what is actually granted stands at the top, because the question
-// somebody opens this for is how much this person can do here. Scope leads the
-// two questions below it, since it multiplies every permission under it. The
-// grouping comes from the backend, so the phone carries no copy of the policy;
-// the two refusals it does not offer are still enforced server-side.
+// The count of what is granted stands at the top, because the question somebody
+// opens this for is how much this person can do. Scope leads, since it multiplies
+// every permission under it. The grouping comes from the backend.
 export function StaffAccessPanel({
     member,
     canManage,
@@ -154,11 +149,9 @@ export function StaffAccessPanel({
 
     if (!canManage || isSelf) {
         return (
-            // Read-only access is data, so it is a row group like the ones
-            // above it on this screen, not a card holding a single badge. The
-            // negative margin cancels the screen's own top padding, so the
-            // group's `mt-5` lands it the same 20 dp below its neighbour as
-            // every other group on the profile.
+            // Read-only access is data, so it is a row group like the others, not a
+            // card holding a single badge. The negative margin cancels the screen's
+            // own top padding, so the group lands level with its neighbours.
             <View className="-mt-5">
                 <Group title="Dostęp" className="-mx-5">
                     <Row
@@ -280,11 +273,9 @@ export function StaffAccessPanel({
                     box for another of a different height made the panel jump.
                     Retry is new: a failed catalog had no way back. */}
                 <QueryState
-                    // `isLoading`, never `isPending`. This query is disabled
-                    // for a member who may not manage access and for your own
-                    // profile, and a disabled query stays `isPending` forever
-                    // in TanStack v5: the panel would show a skeleton that
-                    // never resolves to anybody who cannot edit it.
+                    // `isLoading`, never `isPending`. This query is disabled for a
+                    // member who may not manage access, and a disabled query stays
+                    // pending forever in TanStack v5: the skeleton never resolves.
                     isLoading={catalog.isLoading}
                     isError={catalog.isError}
                     onRetry={catalog.refetch}
@@ -355,10 +346,9 @@ export function StaffAccessPanel({
     );
 }
 
-// A hairline list rather than a stack of blocks. It opens with what the group
-// amounts to, so the count is read once instead of tallied off eight controls,
-// and every row closes with its own hairline, so no index has to know it is
-// the last one.
+// A hairline list rather than a stack of blocks. It opens with what the group amounts
+// to, so the count is read once instead of tallied off eight controls, and every row
+// closes with its own hairline, so no index has to know it is the last.
 function PermissionList({
     group,
     draft,

@@ -67,10 +67,9 @@ describe('describeBalance', () => {
     });
 
     it('stays grammatical when the school sells a whole-word unit', () => {
-        // `unitLabel` is typed by the school, and "pakiet" is singular
-        // masculine: an adjective placed after the amount ("1 × pakiet
-        // zarezerwowane") has nothing to agree with. Leading with the category
-        // makes it a heading, which is correct for any unit.
+        // `unitLabel` is typed by the school, and a singular masculine noun leaves
+        // an adjective after the amount with nothing to agree with. Leading with the
+        // category makes it a heading, which is correct for any unit.
         expect(
             describeBalance(
                 balance({

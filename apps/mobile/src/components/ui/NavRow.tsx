@@ -32,11 +32,9 @@ export function NavRow({
 }) {
     const colors = useThemeColors();
 
-    // Without a description the row is one line, and a taller min-height than
-    // that line must centre it, not pin it to the top: `items-start` is only
-    // right once a description makes the row two or three lines tall, so a
-    // centred icon would end up beside the description rather than the label
-    // it names.
+    // Without a description the row is one line, so a taller min-height has to
+    // centre it: `items-start` is only right once the row is two or three lines
+    // tall, or a centred icon ends up beside the description, not the label.
     const singleLine = !description;
 
     return (

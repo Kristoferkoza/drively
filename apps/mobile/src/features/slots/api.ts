@@ -2,10 +2,7 @@ import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 
-/**
- * One slot the backend proposes for a day. It does not exist yet - the preview
- * is a suggestion, and nothing is written until the instructor commits.
- */
+/** The preview is a suggestion: nothing is written until the instructor commits. */
 const proposedSlotSchema = z.object({
     startTime: z.string(), // 'HH:MM'
     endTime: z.string(),

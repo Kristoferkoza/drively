@@ -14,10 +14,9 @@ import {
 
 const NOTE_MAX_LENGTH = 1200;
 
-// Both outcomes write the official record and neither can be undone from the
-// app, so each asks first and the confirmation names the effect. No optimistic
-// update either: the card re-renders from the lesson the server sends back, so
-// a rejected call cannot leave the screen claiming a status the backend lacks.
+// Both outcomes write the official record and neither can be undone from the app, so
+// each asks first. No optimistic update either: the card re-renders from the lesson
+// the server sends back, so a rejected call cannot claim a status the backend lacks.
 export function LessonCloseCard({
     lesson,
     schoolUuid,

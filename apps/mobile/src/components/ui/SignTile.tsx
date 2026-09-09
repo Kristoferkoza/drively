@@ -5,10 +5,9 @@ import { type LucideIcon } from 'lucide-react-native';
 import { cn } from '@/lib/cn';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-// Parity with web components/brand/SignTile: a square tile referencing the "L"
-// plate. It does not glow, in either theme (DESIGN.md section 5): a dark
-// background needs more brightness, not a halo. Web dropped its glow while this
-// one kept it behind a colour-scheme check, which is how it came back once.
+// A square tile referencing the plate. It does not glow in either theme: a dark
+// background needs more brightness, not a halo. Web dropped its glow while this one
+// kept it behind a colour-scheme check, which is how it came back once.
 const TILE = {
     sm: { box: 'h-10 w-10 rounded-lg', icon: 20 },
     md: { box: 'h-12 w-12 rounded-md', icon: 24 },

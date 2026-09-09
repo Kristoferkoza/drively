@@ -29,10 +29,9 @@ describe('SignTile', () => {
         );
     });
     it('carries the brand', () => {
-        // The failure tone went with the prop nothing could pass: EmptyState is
-        // the only way to get a tile on screen and never forwarded it, so a red
-        // tile was unreachable and the test for it was passing on a code path
-        // no user could reach.
+        // The failure tone went with a prop nothing could pass: `EmptyState` is the
+        // only way to get a tile on screen and never forwarded it, so the test was
+        // passing on a code path no user could reach.
         render(<SignTile icon={Car} variant="solid" />);
         expect(
             String(

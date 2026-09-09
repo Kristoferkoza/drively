@@ -3,10 +3,7 @@ import { mockFetchJson } from '@/test';
 import { confirmPasswordReset, requestPasswordReset } from './api';
 import { passwordResetConfirmSchema } from './schemas';
 
-/**
- * recovering access from the phone, by the same deep link
- * mechanism that confirms an address.
- */
+/** Recovering access from the phone, by the deep link mechanism that confirms an address. */
 
 const lastRequest = () => {
     const [url, init] = (globalThis.fetch as jest.Mock).mock.calls[0];

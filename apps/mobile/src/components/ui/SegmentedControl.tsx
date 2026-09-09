@@ -4,10 +4,9 @@ import { cn } from '@/lib/cn';
 
 import { Text } from './Text';
 
-// One choice out of a few, as a single bordered container rather than a row of
-// chips: three chips side by side read as three buttons, and nothing said that
-// picking one drops the others. Every segment also gets the same label size,
-// where a chip shrank a long label to keep it on one line.
+// One choice out of a few, as a single bordered container rather than chips: three
+// chips read as three buttons, and nothing said that picking one drops the others.
+// Every segment also gets the same label size, where a chip shrank a long one.
 export function SegmentedControl<T extends string>({
     options,
     value,
@@ -46,10 +45,9 @@ export function SegmentedControl<T extends string>({
                             onChange(option.value);
                         }}
                         className={cn(
-                            // Each segment takes the width its label needs.
-                            // Equal thirds forced the shortest label to occupy
-                            // as much room as the longest and wrapped the rest
-                            // onto a second line for no reason.
+                            // Each segment takes the width its label needs: equal
+                            // thirds forced the shortest label to occupy as much
+                            // room as the longest and wrapped the rest.
                             'min-h-[44px] shrink items-center justify-center px-4 py-2',
                             index > 0 && 'border-l border-border',
                             selected ? 'bg-primary' : 'active:bg-muted',

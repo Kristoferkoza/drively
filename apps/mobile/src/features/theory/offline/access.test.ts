@@ -159,10 +159,9 @@ describe('recordContact', () => {
     });
 
     it('corrects a guard left in the future by a phone whose clock ran ahead', () => {
-        // Keeping the highest value ever seen locked offline study for good:
-        // one reading from a clock set to next year made every later reading
-        // look like a rollback, and the message told the learner to connect,
-        // which changed nothing. Contact decides what time it is.
+        // Keeping the highest value ever seen locked offline study for good: one
+        // reading from a clock set to next year made every later reading look like
+        // a rollback. Contact decides what time it is.
         const state = makeState({ highestSeenAt: '2027-08-20T10:00:00.000Z' });
 
         const updated = recordContact(

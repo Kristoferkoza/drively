@@ -21,10 +21,9 @@ const STATUS_TEXT: Record<string, string> = {
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-// The date is always shown, unlike on the home screen where the group header
-// already says "today": this list spans weeks. The status is a quiet line
-// rather than a chip on every row, because a filtered list is filtered by that
-// very status and the chip repeated the tab above it on every line.
+// The date is always shown, unlike on the home screen where the group header says
+// today: this list spans weeks. The status is a quiet line rather than a chip,
+// because a filtered list is filtered by that very status.
 export function LessonListRow({
     lesson,
     last = false,

@@ -17,11 +17,9 @@ describe('spacing scale', () => {
     });
 
     it('covers every step Tailwind would otherwise resolve against rem', () => {
-        // `spacing` sits under `theme.extend`, which MERGES with Tailwind's
-        // default scale rather than replacing it. Any step missing here still
-        // resolves through nativewind's rem = 14 and comes out 12.5% short
-        // while reading as compliant: `h-11` looked like the 44dp touch floor
-        // and measured 38.5dp on two real buttons.
+        // `spacing` sits under `theme.extend`, which MERGES with Tailwind's default
+        // scale. A missing step still resolves through nativewind's rem = 14 and
+        // comes out 12.5% short while reading as compliant.
         const spacing = tokens.spacing as Record<string, string | undefined>;
         for (const step of [
             9, 11, 14, 24, 28, 32, 36, 40, 44, 48, 56, 64, 96,

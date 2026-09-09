@@ -2,10 +2,9 @@ import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 
-// `unreadCount` and `lastMessageIsOwn` are what turn a list of names into a
-// queue: a thread whose last word is the school's waits on the learner, and one
-// with unread messages waits on the school. Without them this is an address
-// book.
+// `unreadCount` and `lastMessageIsOwn` are what turn a list of names into a queue: a
+// thread whose last word is the school's waits on the learner, one with unread
+// messages waits on the school. Without them this is an address book.
 const threadSchema = z.object({
     enrollmentUuid: z.string(),
     studentName: z.string(),
@@ -38,11 +37,9 @@ const messageSchema = z.object({
     createdAt: z.string(),
 });
 
-// `studentName` and `category` ride along with the messages, so the header
-// names the learner without a second request and without the thread list's
-// cache, which is empty on a deep link, after a restart, or once the entry has
-// aged out of `gcTime`. The remaining fields the endpoint sends stay unpicked,
-// because nothing here reads them.
+// `studentName` and `category` ride along with the messages, so the header names the
+// learner without a second request and without the thread list's cache, which is
+// empty on a deep link, after a restart, or once the entry has aged out.
 const conversationSchema = z.object({
     messages: z.array(messageSchema),
     studentName: z.string(),

@@ -2,10 +2,9 @@ import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 
-// The one list in the school that nothing else generates: somebody wrote each
-// of these down because it had to be remembered. Overdue is the backend's
-// answer, not a date comparison done here, so the phone and the panel cannot
-// disagree about what is late.
+// The one list in the school that nothing else generates: somebody wrote each of
+// these down because it had to be remembered. Overdue is the backend's answer, not a
+// date comparison here, so the phone and the panel cannot disagree about what is late.
 export const officeTaskSchema = z.object({
     uuid: z.string(),
     title: z.string(),

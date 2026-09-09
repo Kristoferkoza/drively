@@ -10,10 +10,9 @@ export const loginSchema = z.object({
 
 export type LoginValues = z.infer<typeof loginSchema>;
 
-// The same rules the web form applies (`apps/web/src/lib/birth-date.ts`),
-// because they describe one account the backend validates once. The phone
-// differs in two places: the date is typed as `RRRR-MM-DD` for want of a native
-// picker, and the messages are short enough to fit under a field.
+// The same rules the web form applies, because they describe one account the
+// backend validates once. The phone differs twice: the date is typed for want of a
+// native picker, and the messages are short enough to fit under a field.
 const BIRTH_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 // Only an upper bound, as a guard against a mistyped year. There is no lower

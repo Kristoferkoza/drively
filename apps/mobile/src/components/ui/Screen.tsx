@@ -47,10 +47,8 @@ export function Screen({
                         scrollEventThrottle={scrollEventThrottle}
                         refreshControl={
                             // A real RefreshControl element, never a component
-                            // that renders one: Android's ScrollView clones
-                            // what it gets here and passes the content as that
-                            // element's children, so a wrapper ignoring
-                            // `children` blanks the screen with no warning.
+                            // that renders one: Android clones what it gets here
+                            // and passes the content as that element's children.
                             onRefresh ? (
                                 <RefreshControl
                                     refreshing={refreshing}
@@ -62,8 +60,7 @@ export function Screen({
                                         setRefreshing(true);
                                         // `finally`, not `then`: a refresh that
                                         // fails still has to stop spinning, and
-                                        // the query's own error state reports
-                                        // the failure.
+                                        // the query reports the failure itself.
                                         void onRefresh().finally(() =>
                                             setRefreshing(false),
                                         );

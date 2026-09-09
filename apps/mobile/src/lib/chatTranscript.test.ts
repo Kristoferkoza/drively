@@ -4,10 +4,9 @@ import {
     type TranscriptRow,
 } from '@/lib/chatTranscript';
 
-// The helper asks for a uuid and an instant and nothing else, so the fixture
-// carries a field neither of them is, to prove the caller's own type survives
-// onto the rows. The learner's thread needs `isOwn` there; the school's side of
-// the same conversation does not have it.
+// The fixture carries a field the helper never asks for, to prove the caller's own
+// type survives onto the rows: the learner's thread needs `isOwn`, the school's
+// side of the same conversation does not have it.
 type Message = { uuid: string; createdAt: string; isOwn: boolean };
 
 const message = (uuid: string, createdAt: string): Message => ({

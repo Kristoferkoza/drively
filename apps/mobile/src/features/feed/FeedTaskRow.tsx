@@ -18,11 +18,9 @@ const MARKER_TOKEN: Record<FeedTaskTone, keyof ThemeColors> = {
     success: 'success',
 };
 
-// A row rather than a card: four cards filled the screen and none looked more
-// urgent than the next, though the whole point of the feed is that the top one
-// expires first. The row itself is the target, so an action per row does not
-// multiply chrome by the item count; the old button label survives as the
-// accessibility hint, because it says what the task is, not where it goes.
+// A row rather than a card: four cards filled the screen and none looked more urgent
+// than the next, though the whole point of the feed is that the top one expires
+// first. The old button label survives as the accessibility hint.
 export function FeedTaskRow({ task }: { task: FeedTask }) {
     const colors = useThemeColors();
     const { action } = task;

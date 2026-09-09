@@ -27,11 +27,9 @@ export type StateExamPayload = {
     resultNote?: string;
 };
 
-// The hour comes off a WORD printout, so it belongs to the school's clock and
-// to nobody else's: an exam typed as 09:00 from a phone set to London is 09:00
-// in Warsaw. Sending the naive `YYYY-MM-DDTHH:mm` web sends is enough, because
-// Django runs with `TIME_ZONE = "Europe/Warsaw"` and reads a naive value as
-// school time. No arithmetic here means no DST edge case either.
+// The hour comes off a WORD printout, so it belongs to the school's clock and to
+// nobody else's. The naive `YYYY-MM-DDTHH:mm` is enough, because Django runs in
+// Europe/Warsaw and reads a naive value as school time. No arithmetic, no DST edge.
 export function toScheduledAt(date: string, time: string): string | null {
     if (!DATE_PATTERN.test(date) || !TIME_PATTERN.test(time)) return null;
 
@@ -49,20 +47,18 @@ export function toScheduledAt(date: string, time: string): string | null {
     return `${date}T${time}`;
 }
 
-// Editing has to start from what is stored: a blank date that saves would move
-// an exam nobody meant to touch. Read in the school's zone for the same reason
-// the write uses it, or the form would open on the device's hour and save the
-// school's, so merely opening an exam and pressing save would shift it.
+// Editing starts from what is stored: a blank date that saves would move an exam
+// nobody meant to touch. Read in the school's zone for the same reason the write
+// uses it, or opening an exam and pressing save would shift it.
 export function fromScheduledAt(iso: string | null): {
     date: string;
     time: string;
 } {
     if (!iso) return { date: '', time: '' };
 
-    // A value with no zone designator is already school time: that is the shape
-    // web sends and the shape `toScheduledAt` builds. Handing it to `new Date`
-    // would parse it against whatever zone the phone is in, which is the very
-    // ambiguity this row exists to remove, so it is read as text instead.
+    // A value with no zone designator is already school time: that is what web sends
+    // and what `toScheduledAt` builds. `new Date` would parse it against whatever
+    // zone the phone is in, so it is read as text instead.
     const naive = iso.match(/^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):([0-5]\d)/);
     if (naive && !/(Z|[+-]\d{2}:?\d{2})$/.test(iso)) {
         return { date: naive[1], time: `${naive[2]}:${naive[3]}` };

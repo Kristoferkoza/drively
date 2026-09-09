@@ -4,11 +4,9 @@ import { firstApiMessage } from './firstApiMessage';
 // Re-exported so existing consumers keep importing it from here.
 export { firstApiMessage };
 
-// The backend's own message wins whenever there is one, because it is the only
-// line that says what actually happened, typically that somebody else changed
-// the record while this phone held a stale copy. Everything else is the
-// caller's to name: the previous version told ten screens that closing a lesson
-// had failed when none of them closes a lesson.
+// The backend's own message wins whenever there is one, because it is the only line
+// saying what actually happened. Everything else is the caller's to name: the
+// previous version told ten screens a lesson had failed to close.
 export function apiErrorMessage(
     cause: unknown,
     {

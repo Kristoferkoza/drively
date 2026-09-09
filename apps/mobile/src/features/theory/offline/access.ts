@@ -40,10 +40,9 @@ export function evaluateOfflineAccess(
         }
     }
 
-    // Measured from the last time the server was actually reached, not from the
-    // download. Reading it from `downloadedAt` meant the clock never restarted:
-    // offline study died thirty days after the download however often the phone
-    // had spoken to us since, which is the opposite of what this gate is for.
+    // Measured from the last time the server was reached, not from the download.
+    // Reading it from `downloadedAt` meant the clock never restarted: study died
+    // thirty days after the download however often the phone had spoken to us.
     const lastContact = new Date(state.lastContactAt ?? state.downloadedAt);
     const daysSinceContact = (now.getTime() - lastContact.getTime()) / DAY_MS;
     if (daysSinceContact > MAX_DAYS_WITHOUT_CONTACT) {
@@ -89,11 +88,9 @@ export function isSweepable(
     return expiredFor > DAYS_BEFORE_SWEEP;
 }
 
-// Deleting the files the day access ends would punish whoever renews a day
-// later, so a lapsed subscription keeps its download until the sweep.
-// `highestSeenAt` is set to now rather than kept at the highest value ever
-// seen: a phone whose clock ran a year ahead for one moment recorded that year,
-// and every later reading then looked like a rollback, locking study for good.
+// A lapsed subscription keeps its download until the sweep, so renewing a day later
+// is not punished. `highestSeenAt` is set to now rather than kept at the highest
+// ever seen: one moment on a clock a year ahead would lock study for good.
 export function recordContact(
     state: OfflineState,
     accessExpiresAt: string | null,

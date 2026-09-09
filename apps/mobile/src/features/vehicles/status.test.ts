@@ -1,10 +1,9 @@
 import { type Vehicle } from './api';
 import { getVehicleNotice } from './status';
 
-// The fixture states `licenseCategoryName` as the code itself, because that is
-// what the backend sends: the serializer maps the field to
-// `license_category.name` and the licensing seed sets `name` equal to `code`.
-// Older fixtures in this folder spell it out, a string no deployment produces.
+// The fixture states `licenseCategoryName` as the code itself, because that is what
+// the backend sends: the serializer maps it to `license_category.name` and the seed
+// sets `name` equal to `code`. Older fixtures spell out a string nothing produces.
 const TODAY = new Date(2026, 0, 10); // 2026-01-10
 
 const vehicle = (overrides: Partial<Vehicle> = {}): Vehicle => ({
@@ -35,10 +34,9 @@ describe('getVehicleNotice', () => {
         expect(getVehicleNotice(vehicle(), TODAY)).toBeNull();
     });
 
-    // The regression this function exists to prevent. Autocasco is optional
-    // cover, so a single AC date must never stand in for the two papers that
-    // decide whether the car may be driven. Asking `nearestValidity` here
-    // answered "AC, valid until 2030" and the screen showed no card at all.
+    // The regression this function exists to prevent. Autocasco is optional cover,
+    // so a single AC date must never stand in for the two papers that decide whether
+    // the car may be driven: `nearestValidity` answered with it and hid the card.
     it('warns about the missing papers even when autocasco has a date', () => {
         const notice = getVehicleNotice(
             vehicle({

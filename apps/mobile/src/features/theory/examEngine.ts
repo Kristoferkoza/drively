@@ -14,11 +14,9 @@ import {
     storeExamSessionId,
 } from './examStorage';
 
-// The clock, the read and answer phases and the force-submit on a missed
-// deadline are the same whether an exam runs on the server or on the device, so
-// the hook keeps them and asks an engine for the four things that differ.
-// `ExamSession` is the server's payload shape and stays the contract between
-// them; the offline engine builds the same object out of the package.
+// The clock, the phases and the force-submit are the same whether an exam runs on
+// the server or on the device, so the hook keeps them and asks an engine for the
+// four things that differ. `ExamSession` stays the contract between them.
 export type ExamEngine = {
     /** A session already under way on this device, or null if there is none. */
     restore: () => Promise<ExamSession | null>;
@@ -42,11 +40,9 @@ export function onlineExamEngine(licenseCategory: string): ExamEngine {
             try {
                 return await fetchExamSession(stored);
             } catch (error) {
-                // Only a session that is genuinely gone (404) drops its pointer.
-                // A transient network/server error must NOT clear it: attempts
+                // Only a session genuinely gone (404) drops its pointer. Attempts
                 // are counted by sessions created that day, so a blip that
-                // discarded the pointer would strand an in-progress exam and
-                // show "limit used" while it is still live on the server.
+                // discarded it would strand an exam still live on the server.
                 if (error instanceof ApiError && error.status === 404) {
                     clearStoredExamSession(licenseCategory);
                     return null;

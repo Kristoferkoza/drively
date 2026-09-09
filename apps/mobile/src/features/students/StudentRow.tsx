@@ -7,11 +7,9 @@ import { formatDateTime } from '@/lib/date';
 import { type Student } from './api';
 import { STUDENT_STATUS } from './status';
 
-// A school with ninety learners compares all of them on the same two fields, so
-// they are rows: a card each spends the screen on padding and gives everybody
-// the same weight. The name goes left and the hours go right, where an eye runs
-// down the column, which is also why those digits are tabular. No chevron,
-// because every row here opens the same kind of screen.
+// Ninety learners compared on the same two fields are rows: a card each spends the
+// screen on padding and gives everybody the same weight. The hours go right, where
+// an eye runs down the column, which is also why those digits are tabular.
 export function StudentRow({
     student,
     onPress,
@@ -20,11 +18,7 @@ export function StudentRow({
 }: {
     student: Student;
     onPress: () => void;
-    /**
-     * Whether the status may be marked at all. False while the roster is
-     * narrowed to one status: the tab strip already names it, so a badge on
-     * every row would repeat the filter instead of saying anything.
-     */
+    /** False while the roster is narrowed to one status: the tab strip already names it. */
     markStatus?: boolean;
     /** The first row closes the column labels above it with a top hairline. */
     first?: boolean;
@@ -40,10 +34,9 @@ export function StudentRow({
     // somebody scanning the list is looking for.
     const marked = markStatus && student.status !== 'ACTIVE';
 
-    // Everything the row shows, in reading order, plus the status even when it
-    // is not marked: a reader who cannot see the whole list cannot read
-    // "aktywny" out of a missing badge, and the number on the right needs
-    // naming once the column label is out of earshot.
+    // Everything the row shows, in reading order, plus the status even when it is
+    // not marked: a reader who cannot see the list cannot read a status out of a
+    // missing badge, and the number needs naming once the column label is gone.
     const label = [
         `Kursant ${student.fullName}`,
         status.label,

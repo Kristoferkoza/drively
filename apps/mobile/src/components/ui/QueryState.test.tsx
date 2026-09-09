@@ -99,10 +99,9 @@ describe('QueryState', () => {
         expect(onRetry).toHaveBeenCalledTimes(1);
     });
 
-    // a screen that can be the root of the navigation stack
-    // (opened by a deep link or notification) has no back arrow, so a failed
-    // `onRetry` for a resource that genuinely does not exist must not leave
-    // the whole app as the only way out.
+    // A screen that can be the root of the stack has no back arrow, so a failed
+    // retry for a resource that genuinely does not exist must not leave the whole
+    // app as the only way out.
     it('offers the secondary action alongside retry and calls it on press', () => {
         const onRetry = jest.fn();
         const onSecondaryPress = jest.fn();

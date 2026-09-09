@@ -24,11 +24,9 @@ const STATUS_OPTIONS: readonly { value: Vehicle['status']; label: string }[] = [
     { value: 'RETIRED', label: 'Wycofany' },
 ];
 
-// What a newly chosen status does, in words: "Serwis" and "Wycofany" name a
-// state, not its consequence. Both take the car out of the lists that assign a
-// vehicle (SchoolVehicle.save derives is_active from status, and those lists
-// filter on is_active); only retiring also asks first, because only it is the
-// destructive one.
+// What a newly chosen status does, in words: both take the car out of the lists
+// that assign a vehicle, because `SchoolVehicle.save` derives `is_active` from
+// status. Only retiring asks first, because only it is the destructive one.
 const STATUS_EFFECT: Record<Vehicle['status'], string> = {
     ACTIVE: 'Po zapisie pojazd wróci na listę do wyboru przy planowaniu jazd.',
     SERVICE:
@@ -55,11 +53,9 @@ function draftFromVehicle(vehicle: Vehicle): Draft {
     };
 }
 
-// Quick correction of the fields that change day to day: status, the three
-// validity dates and service notes. The write serializer is not a partial
-// update, so fields this form does not expose are resent unchanged from the
-// fetched `vehicle`, or the PATCH resets them. No plate here, the screen around
-// it already carries one. Newly retiring a vehicle asks before saving.
+// The write serializer is not a partial update, so fields this form does not expose
+// are resent unchanged from the fetched `vehicle`, or the PATCH resets them. No
+// plate here, the screen around it already carries one.
 export function VehicleEditForm({
     schoolUuid,
     vehicle,
@@ -115,17 +111,14 @@ export function VehicleEditForm({
         setDraft((current) => ({ ...current, ...patch }));
     };
 
-    // The effect line describes a change nobody has saved yet, so it goes the
-    // moment the save lands. `vehicle` keeps the old status until the
-    // invalidated query comes back, and comparing against it alone would leave
-    // the card saying "Zmiany zapisano." and "Po zapisie: ..." at once.
+    // The effect line describes a change nobody has saved yet, so it goes the moment
+    // the save lands. `vehicle` keeps the old status until the invalidated query
+    // returns, and comparing against it alone would say saved and about-to-save at once.
     const statusChanged = !saved && draft.status !== vehicle.status;
 
-    // Retiring is a one-tap-plus-save destructive change (the vehicle drops out
-    // of booking eligibility and any lesson still scheduled on it needs a manual
-    // reassignment), so newly choosing it asks first, the way the web deactivate
-    // action does. Already-retired vehicles skip the prompt: editing their notes
-    // or dates is not the destructive step.
+    // Retiring drops the vehicle out of booking eligibility and leaves any scheduled
+    // lesson needing a manual reassignment, so newly choosing it asks first.
+    // Already-retired vehicles skip the prompt: editing notes is not destructive.
     const submit = () => {
         const retiring =
             draft.status === 'RETIRED' && vehicle.status !== 'RETIRED';
@@ -255,10 +248,8 @@ export function VehicleEditForm({
 }
 
 // The clear button sits under the field rather than beside it: `DateTimeField`
-// renders the picker inside its own `Field`, and on iOS that picker is the
-// inline three-wheel spinner which `Card` clips, so a button column beside it
-// would cut the wheels off. Clearing goes through the field's own `onChange`,
-// so an emptied date travels the same path a picked one does.
+// renders the picker inside its own `Field`, and on iOS `Card` clips the inline
+// spinner, so a button column beside it would cut the wheels off.
 function ValidityField({
     label,
     clearLabel,

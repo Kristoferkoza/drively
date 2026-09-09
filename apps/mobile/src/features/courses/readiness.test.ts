@@ -86,10 +86,9 @@ describe('documentReviewedLabel', () => {
     it.each(['NEEDS_CORRECTION', 'REJECTED', 'ACCEPTED', 'PENDING'] as const)(
         'reads as a neutral check, not an approval, for status %s',
         (status) => {
-            // `write.py` sets `verified_at` identically for accepted, corrected
-            // and rejected documents, so a word that reads as confirmation,
-            // printed under a rejection reason, tells the learner the opposite
-            // of what happened. The wording stays neutral for every status.
+            // `verified_at` is set identically for accepted, corrected and rejected
+            // documents, so a word that reads as confirmation under a rejection
+            // reason tells the learner the opposite of what happened.
             const label = documentReviewedLabel(
                 document({ status, verifiedAt: '2026-08-17T10:00:00Z' }),
             );
@@ -125,10 +124,8 @@ describe('outstandingDocuments', () => {
 
 describe('readinessBadgeLabel', () => {
     it('renames the missing-documents badge once nothing is left for the learner', () => {
-        // Every document is PENDING: `documents_ready` is still false because
-        // none is ACCEPTED yet, but `outstandingDocuments` is empty because
-        // PENDING is not actionable. The raw "Brakuje dokumentów" label would
-        // contradict the same screen's "nic Cię nie blokuje" caption here.
+        // Every document is PENDING, so `documents_ready` is false while nothing is
+        // outstanding. The raw label would contradict the same screen's caption.
         const label = readinessBadgeLabel(
             readiness({
                 status: 'MISSING_DOCUMENTS',
@@ -202,10 +199,9 @@ describe('visibleReadinessItems', () => {
         expect(visible).toEqual([]);
     });
 
-    // an empty theory-attendance register reports NO_DATA, not
-    // NOT_REQUIRED. This screen has no action to offer for either case, so it
-    // hides NO_DATA the same way, the web checklist is where the distinction
-    // is shown to school staff.
+    // An empty attendance register reports NO_DATA, not NOT_REQUIRED. This screen
+    // has no action for either case, so it hides both; the web checklist is where
+    // the distinction is shown to staff.
     it('hides a "no data yet" item the same way as a not-required one', () => {
         const visible = visibleReadinessItems([
             readinessItem({ key: 'theoryAttendance', status: 'NO_DATA' }),

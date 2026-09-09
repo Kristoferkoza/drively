@@ -1,9 +1,7 @@
 import { formatDayHeader, toWarsawClockTime, toWarsawISODate } from './date';
 
-// Deliberately a constraint rather than an import: the learner's thread and the
-// school's side of it are validated by two different schemas, and grouping only
-// ever needs the identity and the instant. Keeping the caller's own type on the
-// rows is what lets each screen read the fields its payload actually has.
+// A constraint rather than an import: the two sides of a thread are validated by
+// different schemas, and grouping only needs the identity and the instant.
 type TranscriptMessage = { uuid: string; createdAt: string };
 
 export type TranscriptRow<TMessage extends TranscriptMessage> =
@@ -34,11 +32,9 @@ function describeDay(isoDay: string, today: string): string {
     return formatDayHeader(isoDay);
 }
 
-// `now` is a parameter rather than a call to the clock, so the caller reads it
-// once for the whole render and every heading agrees which day is today. The
-// rows are built oldest first and the whole array is then reversed, because an
-// inverted FlatList draws index 0 at the bottom: a heading still stands above
-// its own messages, and the view opens on the newest one.
+// `now` is a parameter rather than a call to the clock, so every heading agrees
+// which day is today. The rows are built oldest first and reversed, because an
+// inverted FlatList draws index 0 at the bottom.
 export function buildTranscript<TMessage extends TranscriptMessage>(
     messages: readonly TMessage[],
     now: Date,
@@ -75,18 +71,14 @@ export function buildTranscript<TMessage extends TranscriptMessage>(
     return rows.reverse();
 }
 
-// The backend's own `COURSE_CHAT_HISTORY_LIMIT`, applied in
-// `get_course_chat_payload`, which builds both sides of the thread. It sends
-// the newest 200 and no total, so a full page means only that there may be
-// older messages: the number that arrives is the page cap, never the length of
-// the conversation.
+// The backend's own history limit. It sends the newest 200 and no total, so a full
+// page means only that there may be older messages: the number that arrives is the
+// page cap, never the length of the conversation.
 const CHAT_HISTORY_LIMIT = 200;
 
-// Deliberately not `describeListTruncation` from `./listPage`: that one names
-// how many rows are hidden and sends the reader to the school panel. This
-// endpoint sends no total, so the only honest sentence is the size of the
-// window. Returns null rather than an empty string, because a blank line above
-// a complete thread reads as something that failed to load.
+// Not `describeListTruncation`: that one names how many rows are hidden and sends
+// the reader to the school panel. Returns null rather than an empty string, or a
+// blank line above a complete thread reads as something that failed to load.
 export function describeTranscriptTruncation(shown: number): string | null {
     if (shown < CHAT_HISTORY_LIMIT) return null;
     return `Widoczne są ostatnie ${CHAT_HISTORY_LIMIT} wiadomości tej rozmowy.`;

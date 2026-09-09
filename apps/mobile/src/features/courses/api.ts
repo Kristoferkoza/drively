@@ -7,10 +7,9 @@ import { type StateExamPayload } from './stateExamDraft';
 const courseStatusSchema = z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']);
 export type CourseStatus = z.infer<typeof courseStatusSchema>;
 
-// The next lesson, as the enrollment payload already carries it. Widened for
-// the "Co teraz?" feed, which needs the actual appointment rather
-// than just its timestamp: a proposal and a confirmed lesson are two different
-// things to tell the learner.
+// Widened for the feed, which needs the actual appointment rather than just its
+// timestamp: a proposal and a confirmed lesson are two different things to tell
+// the learner.
 const nextLessonSchema = z.object({
     uuid: z.string(),
     // Lowercased by the serializer: 'proposed', 'scheduled', ...
@@ -23,11 +22,8 @@ const nextLessonSchema = z.object({
     canReschedule: z.boolean().default(false),
 });
 
-// Subset of GET /api/v1/schools/my-courses/ (backend CourseEnrollmentSerializer,
-// camelCase). Zod strips the fields no screen reads yet (exams, chat, review,
-// offer/variant, prices).
-// ponytail: still a subset; widen per screen rather than mirroring the whole
-// serializer.
+// ponytail: still a subset of the enrollment serializer; widen per screen rather
+// than mirroring the whole thing.
 const myCourseSchema = z.object({
     uuid: z.string(),
     category: z.string().min(1),
@@ -76,11 +72,8 @@ const progressPartSchema = z.object({
     required: z.number(),
 });
 
-// Overview subset of GET /api/v1/schools/my-courses/{uuid}/ (the same
-// CourseEnrollmentSerializer, camelCase); Zod strips lessons, exams, chat and
-// proposals.
-// ponytail: overview-only subset; widen per tab as those screens land. A
-// libs/shared extraction waits until web and mobile share a validated shape.
+// ponytail: overview-only subset; widen per tab as those screens land. A shared
+// extraction waits until web and mobile share a validated shape.
 const myCourseDetailSchema = z.object({
     uuid: z.string(),
     chatUnreadCount: z.coerce.number().int().default(0),
@@ -131,11 +124,9 @@ export function fetchMyCourse(uuid: string): Promise<MyCourseDetail> {
 const examStatusSchema = z.enum(['SCHEDULED', 'PASSED', 'FAILED', 'CANCELLED']);
 export type CourseExamStatus = z.infer<typeof examStatusSchema>;
 
-// Subset of GET /api/v1/schools/my-courses/{uuid}/exams/, which answers with a
-// bare array - the school panel's list is the one that wraps items in
-// { items, ...counts }. Reading it as the wrapped shape put this screen in a
-// permanent error state, which no test caught because the schema was only ever
-// fed the panel's payload.
+// This endpoint answers with a bare array; the school panel's list is the one that
+// wraps items. Reading it as the wrapped shape put the screen in a permanent error
+// state, which no test caught because the schema only ever saw the panel's payload.
 const courseExamSchema = z.object({
     uuid: z.string(),
     examKind: z.enum(['INTERNAL', 'STATE']),
@@ -231,11 +222,9 @@ export type CourseCalendar = {
     lessons: CourseLesson[];
 };
 
-// Lessons in one date range, at most 31 days, which is where the endpoint caps
-// it. Bookable slots arrive in the same payload and are filtered out here.
-// Returns null only on a real access problem (403/404) or an invalid range
-// (400): a course with no assigned instructor still returns 200 with the
-// learner's own lessons, so this never masks a lesson they already have.
+// At most 31 days, which is where the endpoint caps it. Returns null only on a real
+// access problem or an invalid range: a course with no assigned instructor still
+// returns 200, so this never masks a lesson the learner already has.
 export async function fetchCourseLessons(
     uuid: string,
     dateFrom: string,
@@ -265,10 +254,8 @@ export async function fetchCourseLessons(
     }
 }
 
-// Read subset of GET /api/v1/schools/my-courses/{uuid}/chat/. School and course
-// labels stay stripped - the screen already knows which course it opened from -
-// but the unread count is kept: it is what the badge elsewhere is counting
-// down, and reading it from the same payload keeps the two in step.
+// The unread count is kept: it is what the badge elsewhere is counting down, and
+// reading it from the same payload keeps the two in step.
 const chatMessageSchema = z.object({
     uuid: z.string(),
     body: z.string(),

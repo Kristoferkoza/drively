@@ -3,11 +3,9 @@ import { join } from 'node:path';
 
 import tokens from './tokens.json';
 
-// The palette is written twice: `tailwind.config.js` maps every semantic colour
-// through `global.css`, so a `text-warning` class never reads `tokens.json`,
-// while the hex in `tokens.json` reaches the screen only through props that
-// take no class. A contrast fix once raised `tokens.json` alone, the gate went
-// green, and every screen kept rendering the failing colour. This reads both.
+// The palette is written twice: a class reads `global.css`, while the hex in
+// `tokens.json` reaches the screen only through props that take no class. A fix
+// raised `tokens.json` alone, the gate went green, and screens kept failing.
 const css = readFileSync(join(__dirname, '..', '..', 'global.css'), 'utf8');
 
 /** `#B91C1C` -> `185 28 28`, the space-separated channel triplet CSS wants. */

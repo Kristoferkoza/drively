@@ -85,10 +85,9 @@ export function offlineExamEngine(
             }
             return store(finishOfflineExam(stored, now()));
         },
-        // A finished attempt leaves the exam file for the outbox, which is the
-        // only thing standing between the learner's work and the history that
-        // never hears about it. Keeping the file instead would reopen a finished
-        // exam on the next visit rather than showing the start screen.
+        // A finished attempt leaves the exam file for the outbox, which is the only
+        // thing between the learner's work and a history that never hears about it.
+        // Keeping the file would reopen a finished exam on the next visit.
         release: () => {
             const stored = load();
             if (stored && stored.status !== 'in-progress') {

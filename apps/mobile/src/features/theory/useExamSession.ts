@@ -16,11 +16,9 @@ export type ExamState =
     | 'running' // exam in progress
     | 'done'; // finished/expired, show the result
 
-// Drives the mock exam against the clock in the payload. The client only renders
-// countdowns off the payload deadlines and force-submits an empty answer when a
-// deadline passes (so a stalled question can't freeze the session). Where the
-// exam actually runs is the engine's business: online it is the server, offline
-// it is the downloaded package.
+// The client only renders countdowns off the payload deadlines and force-submits an
+// empty answer when one passes, so a stalled question cannot freeze the session.
+// Where the exam runs is the engine's business.
 export function useExamSession(engine: ExamEngine) {
     const [session, setSession] = useState<ExamSession | null>(null);
     const [state, setState] = useState<ExamState>('loading');
@@ -29,10 +27,9 @@ export function useExamSession(engine: ExamEngine) {
     const [error, setError] = useState<string | null>(null);
     const [now, setNow] = useState(() => Date.now());
 
-    // Deadlines are server time, so the countdown renders against
-    // Date.now() + offset. State rather than a ref, because the clock is
-    // rendered from it: a ref changing does not re-render, so a payload that
-    // corrected the skew would leave the countdown showing the old one.
+    // Deadlines are server time, so the countdown renders against `Date.now()` plus
+    // an offset. State rather than a ref, because the clock is rendered from it and
+    // a ref changing would leave a corrected skew unshown.
     const [offset, setOffset] = useState(0);
     const submitLock = useRef(false);
 
@@ -107,10 +104,8 @@ export function useExamSession(engine: ExamEngine) {
         const questionOver =
             serverNow >= ms(session.currentQuestion.deadlineAt);
         const examOver = serverNow >= ms(session.globalDeadlineAt);
-        // The deadline arrives from the outside and the answer this sends is an
-        // action, the same one a tap would send. Moving it into the tick
-        // callback would tie the interval to the session and restart the
-        // countdown on every answer.
+        // The deadline arrives from outside and this sends an action, the same one
+        // a tap sends; moving it into the tick would restart the countdown.
         // eslint-disable-next-line react-hooks/set-state-in-effect
         if (questionOver || examOver) void submitAnswer(null);
     }, [now, offset, state, session, submitAnswer]);

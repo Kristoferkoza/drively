@@ -36,10 +36,9 @@ describe('Screen', () => {
         expect(screen.UNSAFE_getByProps({ refreshing: false })).toBeTruthy();
     });
 
-    // Regression: on Android ScrollView clones the `refreshControl` element and
-    // passes the scrolled content as its children, so a wrapper component that
-    // ignores `children` rendered every pull-to-refresh screen empty. Jest
-    // renders the content either way, hence the assertion on the element type.
+    // Regression: Android's ScrollView clones the `refreshControl` element and
+    // passes the scrolled content as its children, so a wrapper ignoring `children`
+    // rendered every pull-to-refresh screen empty.
     it('passes a RefreshControl element, not a component that renders one', () => {
         render(
             <Screen scroll onRefresh={() => Promise.resolve()}>

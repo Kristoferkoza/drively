@@ -124,10 +124,9 @@ describe('getDocumentationStep', () => {
 });
 
 describe('getStepCopy', () => {
-    // The locked state used to end at "a correction approved by the school",
-    // without naming who that is, so a staff member without
-    // `canCorrectLessonDocumentation` had no way to find out from the screen.
-    // The neighbouring `missing-data` copy already names an addressee.
+    // The locked state used to end at a correction approved by the school without
+    // naming who that is, so a staff member without the correction capability had no
+    // way to find out from the screen.
     it('names who to contact for a correction on a locked entry', () => {
         expect(getStepCopy('locked').description).toContain(
             'Skontaktuj się z właścicielem szkoły lub biurem',

@@ -36,10 +36,9 @@ export function buildBucketFilterOptions(
     }));
 }
 
-// Deliberately not `describeListTruncation` from `@/lib/listPage`: that
-// helper's closing sentence points to the web panel, which is right for a flat
-// list with no way to see more from the phone. Here a bucket chip is already on
-// the screen, so sending the office to the panel would point past it.
+// Deliberately not `describeListTruncation`: that helper's closing sentence points
+// to the web panel, which is right for a flat list with no way to see more. Here a
+// bucket chip is already on screen, so sending the office to the panel points past it.
 export function describeHiddenBucketsNotice(
     shown: number,
     total: number,
@@ -83,10 +82,9 @@ function describeVehicle(vehicle: NonNullable<InboxItem['vehicle']>): string {
         : name;
 }
 
-// A vehicle-document item has neither a student nor an instructor, because a
-// vehicle is not a person: its identity rides in `item.vehicle` instead.
-// Without this, several vehicles expiring on the same date produce rows with an
-// identical title and date that nothing here tells apart.
+// A vehicle-document item has neither a student nor an instructor, because a vehicle
+// is not a person: its identity rides in `item.vehicle`. Without this, several
+// vehicles expiring on one date produce rows nothing tells apart.
 export function describeParties(item: InboxItem): string {
     return [
         item.student?.name,
@@ -97,10 +95,9 @@ export function describeParties(item: InboxItem): string {
         .join(' · ');
 }
 
-// Buckets answer "how late is this"; queues answer "what kind of work is this".
-// A secretary clearing paperwork does not want assignment items mixed in,
-// however overdue they are. Event types are grouped rather than listed one by
-// one: a queue the office recognises is "dokumenty", not five enum members.
+// Buckets answer how late something is; queues answer what kind of work it is. Event
+// types are grouped rather than listed one by one: a queue the office recognises is
+// paperwork, not five enum members.
 export const QUEUES: { key: string; label: string; eventTypes: string[] }[] = [
     { key: 'all', label: 'Wszystko', eventTypes: [] },
     {
@@ -143,10 +140,9 @@ export const QUEUES: { key: string; label: string; eventTypes: string[] }[] = [
     { key: 'other', label: 'Inne', eventTypes: [] },
 ];
 
-// "Inne" is the complement of this set rather than a list of types, so an event
-// type the backend adds tomorrow appears under a kind filter instead of only
-// under "Wszystko". A row nobody's filter shows does not exist as far as the
-// person clearing the queue is concerned.
+// The other queue is the complement of this set rather than a list of types, so an
+// event type added tomorrow appears under a kind filter. A row nobody's filter shows
+// does not exist as far as the person clearing the queue is concerned.
 const CLAIMED_EVENT_TYPES = new Set(
     QUEUES.flatMap((queue) => queue.eventTypes),
 );
@@ -169,10 +165,9 @@ export function filterByQueue(
     return items.filter((item) => queue.eventTypes.includes(item.eventType));
 }
 
-// Only the stale instructor proposal qualifies: the row carries the whole
-// decision and withdrawing is reversible. Accepting a document would be a
-// judgement about a file nobody opened from here, and assigning an instructor
-// needs a picker.
+// Only the stale instructor proposal qualifies: the row carries the whole decision
+// and withdrawing is reversible. Accepting a document would be a judgement about a
+// file nobody opened from here, and assigning an instructor needs a picker.
 export function getQuickAction(item: InboxItem): 'cancel-proposal' | null {
     if (
         item.eventType === 'INSTRUCTOR_PROPOSAL_PENDING' &&

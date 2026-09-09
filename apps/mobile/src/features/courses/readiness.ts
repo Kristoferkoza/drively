@@ -3,11 +3,9 @@ import { z } from 'zod';
 import { fetchValidated } from '@/lib/api/client';
 import { formatDate } from '@/lib/date';
 
-// Read subset of GET /api/v1/schools/my-courses/{uuid}/readiness/
-// (CourseReadinessSerializer). The payload also carries `manual`, the flags a
-// school employee ticks, which the learner screen has no business showing:
-// what matters to the learner is what is still on them, not which checkbox the
-// office used.
+// The payload also carries `manual`, the flags a school employee ticks, which the
+// learner screen has no business showing: what matters is what is still on them,
+// not which checkbox the office used.
 const documentStatusSchema = z.enum([
     'MISSING',
     'RECEIVED',
@@ -35,10 +33,9 @@ const readinessItemSchema = z.object({
     key: z.string(),
     label: z.string(),
     description: z.string().default(''),
-    // NO_DATA is a backend automatic item with nothing recorded yet, kept
-    // distinct from NOT_REQUIRED so the web checklist can say which it is. This
-    // screen treats the two the same (`visibleReadinessItems`); the enum only
-    // has to accept the value so a fresh course does not fail validation.
+    // NO_DATA is an automatic item with nothing recorded yet, kept distinct so the
+    // web checklist can say which it is. This screen treats the two the same; the
+    // enum only has to accept the value so a fresh course still validates.
     status: z.enum(['COMPLETED', 'MISSING', 'NOT_REQUIRED', 'NO_DATA']),
     required: z.boolean(),
     automatic: z.boolean(),
@@ -88,9 +85,8 @@ export const DOCUMENT_STATUS: Record<
     REJECTED: { label: 'Odrzucony', variant: 'destructive', actionable: true },
 };
 
-// `verifiedAt` means the school reviewed the document, not that it approved it:
-// `write.py` sets it identically for ACCEPTED, NEEDS_CORRECTION and REJECTED.
-// So the label stays as neutral as the staff-facing FormalitiesCard, because a
+// `verifiedAt` means the school reviewed the document, not that it approved it: it
+// is set identically for every outcome. So the label stays neutral, because a
 // confirmation-sounding word under a rejection reason says the opposite.
 export function documentReviewedLabel(document: CourseDocument): string | null {
     if (!document.verifiedAt) return null;
@@ -107,10 +103,8 @@ export function outstandingDocuments(
     );
 }
 
-// NOT_REQUIRED and NO_DATA both mean the item blocks nothing for the learner
-// right now and disagree only on why: a rule that does not apply to this
-// course, against the school not having recorded anything yet. The web
-// checklist is read by staff who can act on that; this list cannot.
+// NOT_REQUIRED and NO_DATA both mean the item blocks nothing right now and disagree
+// only on why. The web checklist is read by staff who can act on that; this cannot.
 export function visibleReadinessItems(
     items: readonly CourseReadinessItem[],
 ): CourseReadinessItem[] {
@@ -120,10 +114,8 @@ export function visibleReadinessItems(
 }
 
 // `status` reaches MISSING_DOCUMENTS whenever a required document is not yet
-// ACCEPTED, which includes every document sitting in review with nothing left
-// for the learner to send, and there the badge contradicts the same screen's
-// caption. Only that sub-case is renamed: the backend's compound status also
-// covers lesson hours and internal exams, and the office filters courses by it.
+// accepted, including one in review with nothing left for the learner to send. Only
+// that sub-case is renamed: the office filters courses by the compound status.
 export function readinessBadgeLabel(readiness: CourseReadiness): string {
     if (readiness.status !== 'MISSING_DOCUMENTS') return readiness.badgeLabel;
 

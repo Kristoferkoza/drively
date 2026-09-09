@@ -8,10 +8,9 @@ import { firstApiMessage } from '@/lib/api/errorMessage';
 // is, because a modern phone camera clears 10 MB without trying.
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
-// A document photographed at full quality is routinely 6-9 MB, one bad angle
-// from the cap, while the text on a PKK or a medical certificate stays legible
-// at 0.7. Re-encoding here rather than rejecting at the cap keeps the learner
-// from spending a throttled upload attempt to discover the limit.
+// A document photographed at full quality is routinely 6-9 MB, while the text on a
+// certificate stays legible at 0.7. Re-encoding rather than rejecting at the cap
+// keeps the learner from spending a throttled attempt to discover the limit.
 const IMAGE_QUALITY = 0.7;
 
 export interface PickedDocument {

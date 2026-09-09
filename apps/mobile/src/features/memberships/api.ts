@@ -8,10 +8,9 @@ import {
     workPermissionsSchema,
 } from '@/lib/permissions/workPermissions';
 
-// `uuid` is the SCHOOL uuid (source="school.uuid"), which keys every downstream
-// /api/v1/schools/memberships/{uuid}/ call. The list endpoint returns ACTIVE
-// memberships only, so a removed one drops out of this array and a pending one
-// never appears here, which is where the no-school and stale states come from.
+// `uuid` is the SCHOOL uuid, which keys every downstream membership call. The list
+// endpoint returns ACTIVE memberships only, so a removed one drops out and a pending
+// one never appears, which is where the no-school and stale states come from.
 export const schoolMembershipSchema = z.object({
     uuid: z.string(),
     schoolName: z.string(),

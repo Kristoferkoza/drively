@@ -31,10 +31,9 @@ export function ExamRunner({
     const question = session.currentQuestion;
     const [selected, setSelected] = useState<AnswerKey | null>(null);
 
-    // Clear the pick whenever the question changes. Adjusted during render
-    // rather than in an effect: an effect would commit one frame of the next
-    // question wearing the previous question's highlighted answer, which in a
-    // timed exam reads as the app having answered for the learner.
+    // Clear the pick whenever the question changes. Adjusted during render rather
+    // than in an effect: an effect would commit one frame of the next question
+    // wearing the previous answer, which reads as the app answering for the learner.
     const [askedId, setAskedId] = useState(question?.id);
     if (question?.id !== askedId) {
         setAskedId(question?.id);
@@ -45,10 +44,8 @@ export function ExamRunner({
     const canAnswer = phase === 'answer';
 
     // Ending the timed attempt early is irreversible: it force-submits every
-    // unanswered question as wrong (including ones the learner never saw) and
-    // burns the daily free attempt, so it names that effect before it happens,
-    // matching the confirm-before-irreversible convention used for closing a
-    // lesson (LessonCloseCard).
+    // unanswered question as wrong and burns the daily free attempt, so it names
+    // that effect before it happens.
     const remainingQuestions = session.totalQuestions - session.currentIndex;
     const confirmFinish = () => {
         Alert.alert(

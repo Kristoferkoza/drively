@@ -9,11 +9,9 @@ import {
     type WorkPermissions,
 } from '@/lib/permissions/workPermissions';
 
-// One staff member row of a school, mirroring the backend
-// SchoolStaffMemberSerializer (GET .../staff/ items). firstName/lastName are
-// allow_blank (a member may have only an email); `status` is exactly
-// ACTIVE/INACTIVE. The richer detail (phone, students, lessons, availability)
-// is the staff-profile serializer, a later PR (G02).
+// One staff member row, mirroring the backend list serializer. First and last name
+// are blank-able, because a member may have only an e-mail, and `status` is exactly
+// ACTIVE or INACTIVE.
 export const staffMemberSchema = z.object({
     uuid: z.string(), // user uuid
     firstName: z.string(),
@@ -101,11 +99,9 @@ const permissionCatalogSchema = z.object({
             via: z.string(),
         }),
     ),
-    // The branches this card may post someone to. They ride with the catalog
-    // rather than coming from the branch endpoint, which is gated on reading
-    // school settings: managing staff access no longer implies that key, so
-    // fetching them separately would show the scope option to somebody who
-    // then has nothing to pick.
+    // The branches this card may post someone to. They ride with the catalog rather
+    // than the branch endpoint, which is gated on reading school settings: managing
+    // access no longer implies that key.
     branches: z.array(z.object({ uuid: z.string(), name: z.string() })),
 });
 
@@ -121,10 +117,9 @@ export function fetchPermissionCatalog(
     );
 }
 
-// The phone used to send a preset name and let the backend resolve a role,
-// because a 35-checkbox grid is a desk job. The grid is gone on both platforms,
-// replaced by grouped controls the backend describes, so the phone sends the
-// same map the panel does without carrying a copy of the policy.
+// The phone used to send a preset name and let the backend resolve a role, because a
+// 35-checkbox grid is a desk job. The grid is gone on both platforms, so the phone
+// sends the same map the panel does without carrying a copy of the policy.
 export function saveStaffAccess(
     schoolUuid: string,
     staffUuid: string,

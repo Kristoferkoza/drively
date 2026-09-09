@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
-// The rules mirror the web profile form (`apps/web/src/lib/birth-date.ts`), so
-// the backend never arbitrates between two front-end opinions. The upper age
-// bound only guards a mistyped year; there is deliberately no lower bound,
-// because category AM starts at 14.
+// The rules mirror the web profile form, so the backend never arbitrates between two
+// front-end opinions. The upper age bound only guards a mistyped year; there is
+// deliberately no lower bound, because category AM starts at 14.
 const MAX_BIRTH_AGE_YEARS = 120;
 
 const PHONE_PATTERN = /^\+?[0-9][0-9\s-]{6,31}$/;

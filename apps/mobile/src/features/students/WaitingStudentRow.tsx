@@ -9,11 +9,9 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 import type { WaitingStudent } from './api';
 
-// The number of days is the whole point of this row, so it stays a badge:
-// somebody scanning the queue is deciding which of these to fix today, and the
-// answer is almost always the one that has been waiting longest. The sentence
-// under it comes from the backend, which already knows whether a proposal is
-// pending or a preferred instructor was named.
+// The number of days is the whole point of this row, so it stays a badge: somebody
+// scanning the queue is deciding which to fix today, and the answer is almost always
+// the one waiting longest. The sentence under it comes from the backend.
 export function WaitingStudentRow({
     student,
     onPress,

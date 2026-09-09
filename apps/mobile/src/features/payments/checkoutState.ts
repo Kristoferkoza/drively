@@ -13,11 +13,9 @@ export type CheckoutView = {
     canReopen: boolean;
 };
 
-// The return from the provider proves nothing, only the webhook does
-// (`.claude/rules/security.md`), so every sentence here comes from the session
-// the server just re-read. That is why "pending" is a real expected state with
-// its own copy rather than a flicker on the way to success: a payment that has
-// left the app and is not yet confirmed is genuinely unknown.
+// The return from the provider proves nothing, only the webhook does, so every
+// sentence here comes from the session the server just re-read. That is why pending
+// is a real expected state: a payment that left the app is genuinely unknown.
 export function getCheckoutView(payment: Payment): CheckoutView {
     switch (payment.status) {
         case 'SUCCEEDED':

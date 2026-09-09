@@ -16,10 +16,9 @@ export type ManifestSync = {
     withdrawn: number;
 };
 
-// One function because these things must happen together and at the same
-// moment: the manifest is the only thing that knows which questions still
-// exist, when paid access ends, and what the exam blueprint is. Whoever fetches
-// a manifest calls this, so it holds wherever that contact happens.
+// One function because these must happen together: the manifest is the only thing
+// that knows which questions still exist, when paid access ends, and what the exam
+// blueprint is. Whoever fetches a manifest calls this.
 export function applyManifest(
     licenseCategory: string,
     manifest: CatalogManifest,
@@ -39,10 +38,9 @@ export function applyManifest(
         return { state: null, withdrawn: 0 };
     }
 
-    // A withdrawn question goes before any decision about downloading the rest:
-    // the manifest is tens of kilobytes and the media are hundreds of megabytes.
-    // Both halves matter, because a text-only question has no file to delete and
-    // would otherwise go on being asked.
+    // A withdrawn question goes before any decision about downloading the rest: the
+    // manifest is tens of kilobytes and the media hundreds of megabytes. Both halves
+    // matter, because a text-only question has no file to delete.
     const withdrawn = removeWithdrawnQuestions(licenseCategory, manifest);
     removeWithdrawnMedia(licenseCategory, manifest);
 

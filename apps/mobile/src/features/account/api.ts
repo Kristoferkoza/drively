@@ -72,10 +72,7 @@ export function fetchNotificationPreferences(): Promise<NotificationPreferences>
     );
 }
 
-/**
- * The endpoint is a `RetrieveUpdateAPIView`, so a partial body is enough and
- * one toggle sends one field instead of echoing the whole object back.
- */
+/** A `RetrieveUpdateAPIView`, so one toggle sends one field instead of the whole object. */
 export async function updateNotificationPreferences(
     patch: Partial<NotificationPreferences>,
 ): Promise<NotificationPreferences> {

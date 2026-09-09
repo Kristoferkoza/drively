@@ -11,10 +11,9 @@ import {
     supportingLine,
 } from './postMeta';
 
-// Trimmed from a live GET /api/v1/driver-zone/posts/?kind=LEGAL_UPDATE answer.
-// The real one carries 102 fields per entry; the ones below are the subset this
-// app reads plus a few of the ones it deliberately does not, so the schema is
-// exercised against what actually arrives rather than against itself.
+// Trimmed from a live answer. The real one carries 102 fields per entry; the ones
+// below are the subset this app reads plus a few it deliberately does not, so the
+// schema is exercised against what actually arrives rather than against itself.
 const LIVE_LEGAL_UPDATE = {
     uuid: '8e53f6b7-5d8f-49d2-a975-9b713810d973',
     kind: 'LEGAL_UPDATE',

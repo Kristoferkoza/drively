@@ -1,8 +1,6 @@
 // A notification carries `actionUrl` as a WEB path, the backend's one canonical
-// link. The phone has native screens for some of those destinations and not
-// others, so a null keeps the card non-navigating rather than pushing a route
-// that does not resolve. Only student-facing destinations are mapped: the
-// school panel and the driver zone have no equivalent native screen.
+// link. A null keeps the card non-navigating rather than pushing a route that does
+// not resolve. Only student-facing destinations are mapped.
 export function resolveNotificationRoute(
     actionUrl: string | undefined | null,
 ): string | null {

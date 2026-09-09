@@ -1,9 +1,8 @@
 import { API_URL } from '@/lib/env';
 
-// The same funnel steps the web records; without them the report would see half
-// the traffic. Unlike web the phone talks to the backend directly, because the
-// endpoint is public and there is no same-origin problem to solve. The Bearer
-// header rides along, so the backend still decides `is_authenticated` itself.
+// The same funnel steps the web records; without them the report would see half the
+// traffic. The phone talks to the backend directly, because the endpoint is public.
+// The Bearer header rides along, so the backend still decides authentication.
 
 export type FunnelEventType =
     'SEARCH_RESULTS' | 'SEARCH_NO_RESULTS' | 'SCHOOL_OPENED' | 'OFFER_OPENED';

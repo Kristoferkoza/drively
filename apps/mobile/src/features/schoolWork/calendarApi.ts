@@ -2,10 +2,9 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-// The backend already merges lessons, bookable slots and availability blocks
-// into display-ready events, so the agenda renders them directly and keeps only
-// the compact subset it shows. `tone` stays a plain string, so a new backend
-// tone degrades to the neutral fallback rather than crashing.
+// The backend already merges lessons, slots and availability into display-ready
+// events, so the agenda renders them directly. `tone` stays a plain string, so a new
+// backend tone degrades to the neutral fallback rather than crashing.
 export const calendarEventSchema = z.object({
     type: z.string(),
     uuid: z.string(), // may be '' for non-persisted blocks
@@ -14,11 +13,9 @@ export const calendarEventSchema = z.object({
     endTime: z.string(),
     title: z.string(),
     subtitle: z.string(),
-    // Not decoration next to `statusLabel`: `build_school_calendar_range`
-    // filters lessons by overlap alone, so a cancelled or expired lesson is in
-    // the payload as `type: 'lesson'` exactly like a confirmed one. This is the
-    // only field separating a drive that will happen from one called off, and
-    // the week agenda's counters and its "next drive" marker both read it.
+    // Not decoration next to `statusLabel`: the range builder filters lessons by
+    // overlap alone, so a cancelled lesson arrives as a lesson exactly like a
+    // confirmed one. This is the only field separating the two.
     status: z.string().default(''),
     statusLabel: z.string(),
     tone: z.string(),

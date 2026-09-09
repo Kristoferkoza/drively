@@ -22,9 +22,8 @@ type OfflineExamAnswer = {
 };
 
 // The server guarantees that editing a question does not change an exam already
-// asked, by freezing a snapshot in the database. Offline the same guarantee
-// comes from the phone keeping the questions it drew, which is also exactly
-// what a later upload has to carry.
+// asked, by freezing a snapshot. Offline the same guarantee comes from the phone
+// keeping the questions it drew, which is what a later upload has to carry.
 export type OfflineExamSession = {
     sessionId: string;
     licenseCategory: string;

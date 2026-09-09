@@ -1,9 +1,8 @@
 import { type HourBalance, type ServiceOrder } from './api';
 
-// An abbreviation takes the count directly, because it does not decline and so
-// is correct after every number. A whole word does decline, and the catalog
-// sells nouns that would render wrong after a numeral, so those take the
-// multiplication form the order rows already use, correct for every count.
+// An abbreviation takes the count directly, because it does not decline. A whole
+// word does, and the catalog sells nouns that would render wrong after a numeral, so
+// those take the multiplication form, correct for every count.
 export function formatUnits(units: number, unitLabel: string): string {
     const rounded = String(Math.round(units * 10) / 10).replace('.', ',');
     const label = unitLabel || 'h';
@@ -18,10 +17,9 @@ type Presentation = {
     variant: 'success' | 'warning' | 'destructive' | 'pending' | 'secondary';
 };
 
-// Keys are the backend enum lower-cased, exactly as `get_status` sends it
-// (DrivingHourBalanceStatus: ACTIVE / USED_UP / CANCELLED). A key that is not one
-// of these falls through to the raw value, which is how "used_up" reached the
-// screen verbatim.
+// Keys are the backend enum lower-cased, exactly as it is sent. A key that is not
+// one of these falls through to the raw value, which is how an enum member reached
+// the screen verbatim.
 const BALANCE_STATUS: Record<string, Presentation> = {
     active: { label: 'Aktywne', variant: 'success' },
     used_up: { label: 'Wykorzystane', variant: 'secondary' },
@@ -37,10 +35,8 @@ export function getBalanceStatus(status: string): Presentation {
     );
 }
 
-// Keys are the backend enum verbatim (SchoolServiceOrderFulfillmentStatus:
-// PENDING / IN_PROGRESS / COMPLETED / CANCELLED, sent as a passthrough CharField).
-// The old "FULFILLED" key never matched, so a completed order showed the raw
-// "COMPLETED" instead of its label.
+// Keys are the backend enum verbatim, sent as a passthrough field. The old key never
+// matched, so a completed order showed the raw enum instead of its label.
 const ORDER_FULFILLMENT: Record<string, Presentation> = {
     PENDING: { label: 'Oczekuje na realizację', variant: 'pending' },
     IN_PROGRESS: { label: 'W realizacji', variant: 'pending' },

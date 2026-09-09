@@ -1,10 +1,8 @@
 import { plural } from './plural';
 
-// The phone used to send no `limit`, so the backend applied its default of ten
-// and an instructor saw ten of ninety learners with nothing saying the rest
-// existed. A hundred is the backend's own ceiling, so asking for more would be
-// refused. It is not infinite scrolling: a school past a hundred learners is
-// told the number it is not seeing rather than shown a list that quietly stops.
+// The phone used to send no `limit`, so an instructor saw ten of ninety learners
+// with nothing saying the rest existed. A hundred is the backend's ceiling. Not
+// infinite scrolling: past it the school is told the number it is not seeing.
 export const LIST_PAGE_LIMIT = 100;
 
 export function withListLimit(path: string): string {

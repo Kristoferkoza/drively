@@ -8,10 +8,8 @@ import {
     type WorkPermissions,
 } from '@/lib/permissions/workPermissions';
 
-// Builds the policy payload the backend emits, stated in the vocabulary mobile
-// now speaks. Tests grant capabilities directly instead of guessing
-// which permission keys resolve to them, that mapping lives only in
-// apps/backend/apps/schools/capabilities.py and is tested there.
+// Tests grant capabilities directly instead of guessing which permission keys
+// resolve to them: that mapping lives only in the backend and is tested there.
 export function buildSchoolPolicy(
     granted: readonly CapabilityName[] = [],
     permissions: Partial<WorkPermissions> = {},

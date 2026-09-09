@@ -44,10 +44,9 @@ export function fetchBookableSlots(
     );
 }
 
-// The slot uuid is the whole request: the server resolves the instructor,
-// vehicle and times from it under a row lock, so two learners racing for the
-// same slot cannot both win. A time sent by the client would be a second
-// opinion about when the lesson is.
+// The slot uuid is the whole request: the server resolves instructor, vehicle and
+// times from it under a row lock, so two learners racing cannot both win. A time
+// sent by the client would be a second opinion about when the lesson is.
 export async function reserveLesson(
     courseUuid: string,
     bookableSlotUuid: string,

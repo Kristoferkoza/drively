@@ -2,10 +2,9 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-// `basePrice` is whole zloty, the same field the web panel reads unscaled, so
-// format it with `formatPlnAmount` and never with the payments module's
-// `formatAmount`, which divides by 100. Variants are deliberately absent: a
-// variant is a pricing decision made at a desk with the whole table in view.
+// `basePrice` is whole zloty, the same field the web panel reads unscaled, so format
+// it with `formatPlnAmount` and never with the payments module's `formatAmount`.
+// Variants are absent: a variant is a pricing decision made at a desk.
 const scopeItemSchema = z.object({
     uuid: z.string(),
     item: z.string(),

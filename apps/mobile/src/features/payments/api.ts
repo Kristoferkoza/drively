@@ -2,10 +2,9 @@ import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 
-// Compact projection of PaymentCheckoutSessionSerializer, which carries 45+
-// fields - commission policies, provider fee snapshots, seller accounts. None
-// of that is the learner's business; it is the platform's accounting. What is
-// left is what a receipt says: what, when, how much, did it work.
+// Compact projection of the checkout session serializer, which carries 45+ fields of
+// platform accounting. What is left is what a receipt says: what, when, how much,
+// did it work.
 const billingDocumentSchema = z.object({
     uuid: z.string(),
     number: z.string(),
@@ -25,17 +24,14 @@ const paymentSchema = z.object({
     uuid: z.string(),
     productName: z.string(),
     sourceLabel: z.string().default(''),
-    // Mirrors `CheckoutSession.source_type`. A `course_enrollment` payment
-    // copies `SchoolCourseOffer.base_price` straight across - already whole
-    // zloty, not the minor units this field's own comment used to claim for
-    // the whole module. `formatPaymentAmount` in
-    // `./presentation` is the only place that should branch on this field.
+    // Mirrors `CheckoutSession.source_type`. A `course_enrollment` payment copies
+    // `SchoolCourseOffer.base_price` straight across, already whole zloty, not the
+    // minor units this field's own comment used to claim for the whole module.
     sourceType: z.string().default(''),
     status: z.string(),
-    // Confirmed whole zloty for `course_enrollment`. Every other source still
-    // goes through the historical minor-units reading below, unverified: the
-    // demo catalog's seed prices and web rendering this field without dividing
-    // both suggest it may be wrong there too.
+    // Confirmed whole zloty for `course_enrollment`. Every other source still goes
+    // through the historical minor-units reading below, unverified: the seed prices
+    // and web rendering it without dividing both suggest it may be wrong there too.
     amount: z.number().int(),
     currency: z.string(),
     // The order's own state, separate from the session's. A refund never

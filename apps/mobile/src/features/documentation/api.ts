@@ -57,10 +57,8 @@ export type LessonDocumentation = z.infer<typeof documentationSchema>;
 export type LessonOfficialEntry = z.infer<typeof officialEntrySchema>;
 
 // The one contract in this app answering in snake_case and wrapping itself in
-// `{count, results}` rather than `{items, totalCount}`. Mirrored rather than
-// renamed, because a schema that quietly translates stops matching the day
-// somebody reads the endpoint and the screen side by side. `due_level` is null
-// until the school's reminder threshold passes, then names which one.
+// `{count, results}`. Mirrored rather than renamed, because a schema that quietly
+// translates stops matching the day somebody reads endpoint and screen side by side.
 export const outstandingDocumentationSchema = z.object({
     lesson_uuid: z.string(),
     student_name: z.string(),
@@ -154,10 +152,9 @@ export function lockOfficialEntry(
     });
 }
 
-// One requested change to a locked entry. `oldValueHash` is a fingerprint, not
-// the previous value: the point of an append-only record is that the old
-// reading is not overwritten, and a hash proves what was there without
-// reprinting it.
+// One requested change to a locked entry. `oldValueHash` is a fingerprint, not the
+// previous value: the point of an append-only record is that the old reading is not
+// overwritten, and a hash proves what was there without reprinting it.
 const amendmentSchema = z.object({
     uuid: z.string(),
     status: z.string(),

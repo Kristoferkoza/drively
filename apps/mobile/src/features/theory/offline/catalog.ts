@@ -14,9 +14,8 @@ import {
 } from './storage';
 
 // The correct answer sits on the device on purpose. Online the exam endpoints
-// withhold it until a session ends; that property cannot hold for a catalog the
-// user carries, and without it there is no feedback without a network. It is a
-// practice exam, not a state one.
+// withhold it until a session ends; that cannot hold for a catalog the user carries,
+// and without it there is no feedback without a network.
 export type OfflineQuestion = PracticeQuestion & {
     correctAnswer: string;
     explanation: string;
@@ -31,10 +30,9 @@ export type OfflineCatalog = {
     exam: ExamRules;
 };
 
-// `localMedia` answers where a file sits on this device, or null when the user
-// chose not to download that layer. A question whose material is missing is
-// left out rather than shown as bare text: answering a road-situation question
-// without seeing the situation is guessing.
+// `localMedia` answers where a file sits on this device, or null when that layer was
+// not downloaded. A question whose material is missing is left out: answering a
+// road-situation question without seeing the situation is guessing.
 export function buildOfflineCatalog(
     bundle: CatalogBundle,
     state: OfflineState,
@@ -117,10 +115,9 @@ export type CatalogChanges = {
     total: number;
 };
 
-// Counted from the content hashes rather than from the release version, because
-// a version tells the learner nothing about whether it is worth spending
-// hundreds of megabytes. "Nothing changed" is a real and useful answer, and
-// only this comparison can give it.
+// Counted from the content hashes rather than the release version, because a version
+// says nothing about whether it is worth hundreds of megabytes. Nothing changed is a
+// real answer, and only this comparison can give it.
 export function countCatalogChanges(
     bundle: CatalogBundle,
     manifest: CatalogManifest,
@@ -161,10 +158,8 @@ export function sample<T>(
     return drawn;
 }
 
-// ponytail: one cached read keyed by the download stamp. Reading the package is
-// a megabyte-scale JSON parse and three screens ask for the same answer, but it
-// only changes when a download finishes. Upgrade path: expo-sqlite if a larger
-// license category ever makes the parse felt.
+// ponytail: one cached read keyed by the download stamp; upgrade to expo-sqlite if
+// a larger licence category ever makes the megabyte-scale parse felt.
 let cached: { key: string; catalog: OfflineCatalog } | null = null;
 
 /** Read the package from disk, or null when this device has no usable download. */

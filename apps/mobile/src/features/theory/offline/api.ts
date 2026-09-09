@@ -4,19 +4,16 @@ import { apiFetch } from '@/lib/api/client';
 
 import { toAbsoluteMediaUrl } from '../api';
 
-// The backend answers a root-relative path because the web app proxies it.
-// React Native has no origin to resolve against, so the raw string is not a
-// location and a download of it fails. An empty address stays empty: it means
-// the mobile variant has not been built yet, not that the file is at the root.
+// The backend answers a root-relative path because the web app proxies it, and
+// React Native has no origin to resolve against. An empty address stays empty: it
+// means the mobile variant is not built yet, not that the file is at the root.
 const mediaUrlSchema = z
     .string()
     .transform((url) => (url ? (toAbsoluteMediaUrl(url) ?? '') : ''));
 
-// GET /api/v1/theory/catalog/manifest/ (backend TheoryCatalogManifestSerializer).
-//
 // The manifest is a declaration of the complete catalog, not a list of changes:
-// anything held locally and absent here has been withdrawn and must go. That is
-// why there is no separate "removed" field to parse.
+// anything held locally and absent here has been withdrawn and must go. That is why
+// there is no separate removed field to parse.
 const releaseSchema = z.object({
     version: z.string().min(1),
     publishedAt: z.string().nullable(),
@@ -166,11 +163,9 @@ export function totalBytesFor(
     );
 }
 
-// POST /api/v1/theory/exam-sessions/offline/ (backend OfflineExamSessionUploadView).
-//
-// Answers travel, points do not: the score shown offline is a preview and the
-// server recomputes it from its own questions, so the exam history stays a
-// record rather than a field the device fills in.
+// Answers travel, points do not: the score shown offline is a preview and the server
+// recomputes it from its own questions, so the exam history stays a record rather
+// than a field the device fills in.
 export type OfflineExamUploadBody = {
     clientSessionId: string;
     licenseCategory: string;

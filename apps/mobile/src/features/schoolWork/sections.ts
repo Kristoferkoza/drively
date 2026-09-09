@@ -14,15 +14,9 @@ import {
 import { type SchoolPolicy } from '@/lib/permissions/capabilities';
 import { type SchoolModule } from '@/lib/permissions/workPermissions';
 
-// which modules exist, in what order, what they are called and who
-// reaches them is the backend registry's answer (apps/schools/modules.py).
-// Mobile owns presentation and routing only: the icon component for the shared
-// lucide identifier, and the route segment under /szkola/. Screens land in the
-// D-G stacks; until then a slug routes to the shared "w przygotowaniu" screen.
-//
-// The one module the registry still keeps off this list is `analytics`,
-// school-wide reporting read at a desk. That difference is stated there, not
-// discovered here.
+// Which modules exist, in what order and who reaches them is the backend registry's
+// answer. Mobile owns presentation and routing only. The one module the registry
+// keeps off this list is analytics, school-wide reporting read at a desk.
 type SchoolWorkPresentation = {
     slug: string;
     icon: LucideIcon;

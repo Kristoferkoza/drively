@@ -5,11 +5,9 @@ import tokens from '@/theme/tokens.json';
 
 type TextWeight = 'regular' | 'bold';
 
-// NativeWind breaks a same-property tie by the order of the rules in the
-// generated stylesheet, not by the order of the classes in `className`, and
-// Tailwind emits colour utilities alphabetically by token name. So a default
-// colour baked into a primitive silently beats an override whose token sorts
-// earlier, and the default has to be withheld when the caller names a colour.
+// NativeWind breaks a same-property tie by the order of the generated rules, and
+// Tailwind emits colour utilities alphabetically. So a default colour baked into a
+// primitive beats an earlier-sorting override and has to be withheld.
 const COLOR_CLASSES = Object.keys(tokens.colors).map((name) => `text-${name}`);
 
 function hasColour(className?: string): boolean {

@@ -5,19 +5,17 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ExamRunner } from './ExamRunner';
 import { type ExamSession } from './api';
 
-// Every fixture below has no media, so QuestionMedia never renders a video,
-// but ExamRunner still statically imports it, which pulls in the expo-video
-// native binding. Jest has no device to bind it against, so it is stubbed the
-// same way jest.setup.ts stubs expo-secure-store.
+// ExamRunner statically imports QuestionMedia, which pulls in the expo-video native
+// binding. Jest has no device to bind it against, so it is stubbed the same way
+// `jest.setup.ts` stubs expo-secure-store.
 jest.mock('expo-video', () => ({
     useVideoPlayer: jest.fn(),
     VideoView: 'VideoView',
 }));
 
-// "Zakończ egzamin" used to end the timed attempt immediately,
-// with no confirmation, force-submitting every unanswered question (including
-// ones the learner never saw) as wrong. It now confirms first, naming the
-// effect, the same convention LessonCloseCard uses for closing a lesson.
+// Ending the attempt used to force-submit every unanswered question as wrong with
+// no confirmation. It now names the effect first, the same convention closing a
+// lesson uses.
 
 const session = (overrides: Partial<ExamSession> = {}): ExamSession => ({
     sessionId: 'session-1',

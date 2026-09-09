@@ -27,11 +27,7 @@ export type DownloadProgress = {
 };
 
 export type DownloadHandle = {
-    /**
-     * Stops after the file in flight. Files already written stay: media are
-     * fetched one by one precisely so an interrupted download keeps what it got
-     * rather than starting over.
-     */
+    /** Files already written stay: media are fetched one by one precisely for that. */
     pause: () => void;
     isPaused: () => boolean;
 };
@@ -72,11 +68,9 @@ export async function downloadCatalog({
 
     const bundle = await fetchCatalogBundle(licenseCategory);
     writeBundle(licenseCategory, bundle);
-    // Recorded before a single media file moves, because from here the phone
-    // genuinely holds this release's text. Waiting until the end meant a
-    // download the system killed left the new questions on disk under the old
-    // version, and the update notice then compared the new package against the
-    // new manifest and reported that the update would change nothing.
+    // Recorded before a single media file moves, because from here the phone holds
+    // this release's text. Waiting until the end meant a killed download left the
+    // new questions on disk under the old version.
     writeDownloadState({
         licenseCategory,
         layers,
@@ -200,11 +194,9 @@ export function missingBytesFor(
     return manifest.layers.text.bytes + media;
 }
 
-// The manifest declares the complete catalog, so a question missing from it has
-// been withdrawn and must stop being asked. Deleting its media file is not
-// enough: a text-only question has none, and it would go on being drawn into
-// exams. Rewriting the package here makes that happen at the first contact with
-// the network, without waiting for another download of hundreds of megabytes.
+// A question missing from the manifest has been withdrawn and must stop being asked.
+// Deleting its media is not enough: a text-only question has none. Rewriting the
+// package here happens at the first contact, without another full download.
 export function removeWithdrawnQuestions(
     licenseCategory: string,
     manifest: CatalogManifest,

@@ -1,9 +1,8 @@
 import { formatDate, toISODate } from '@/lib/date';
 
-// String compare of 'YYYY-MM-DD' is timezone-safe: parsing to `Date` first is
-// how a car goes out of service a day early for somebody in another zone. Its
-// own module, because the fleet list, the vehicle detail and the staff profile
-// all ask the same question.
+// String compare of `YYYY-MM-DD` is timezone-safe: parsing to `Date` first is how a
+// car goes out of service a day early for somebody in another zone. Its own module,
+// because the fleet list, the vehicle detail and the staff profile all ask it.
 export function isValidityExpired(iso: string | null, today: Date): boolean {
     if (!iso) return false;
     return iso.slice(0, 10) < toISODate(today);
@@ -41,11 +40,9 @@ export function nearestValidity(
     return { ...soonest, expired: false };
 }
 
-// Two things the sentence has to get right. A required paper with no date at
-// all outranks any date, because `nearestValidity` drops an undated paper
-// before it starts comparing, so a car with no inspection recorded read like a
-// car in order. And the three papers are nouns of two genders, so `status.ts`
-// makes the term the subject and leaves the paper in the genitive.
+// A required paper with no date at all outranks any date, because `nearestValidity`
+// drops an undated paper before comparing, so a car with no inspection read as in
+// order. The papers are nouns of two genders, so the term becomes the subject.
 export function describeValidity(
     papers: ValidityPaper[],
     today: Date,

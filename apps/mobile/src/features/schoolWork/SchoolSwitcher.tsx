@@ -7,10 +7,8 @@ import { Card, Heading, Text } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-// The active-school header for the school-work hub. With a single membership it
-// is a plain title; with several it becomes a picker (tap -> modal list) so a
-// multi-school employee can switch the active school. The selection is persisted
-// by the provider.
+// With a single membership it is a plain title; with several it becomes a picker, so
+// a multi-school employee can switch. The selection is persisted by the provider.
 export function SchoolSwitcher() {
     const { memberships, activeSchool, setActiveSchool } = useActiveSchool();
     const [open, setOpen] = useState(false);

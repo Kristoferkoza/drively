@@ -21,9 +21,8 @@ export type SchoolAccess = {
     refetch: () => void;
 };
 
-// A hook rather than only a wrapper component, because `useQuery` needs
-// `enabled` before anything renders and a component cannot hand a value to a
-// hook above it. Hiding a screen is not authorization: the backend re-guards
+// A hook rather than only a wrapper, because `useQuery` needs `enabled` before
+// anything renders. Hiding a screen is not authorization: the backend re-guards
 // every read, and this only decides what to show.
 export function useSchoolAccess(capability: CapabilityName): SchoolAccess {
     const { status, activeSchool, refetch } = useActiveSchool();

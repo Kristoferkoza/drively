@@ -1,11 +1,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-// Copy a user reads is Polish, including the copy only a screen reader reads.
-// The sibling of `apps/web/tests/ui-copy-language.test.ts`, for the names this
-// app writes into `accessibilityLabel` and `accessibilityHint`, which the web
-// guard cannot reach because it reads `aria-label`. Both source roots are read,
-// and only positions a person can perceive; a bare identifier is out of reach.
+// The sibling of the web copy-language guard, for the names this app writes into
+// `accessibilityLabel` and `accessibilityHint`, which the web guard cannot reach
+// because it reads `aria-label`. Only positions a person can perceive.
 const QUOTED = /"([^"\n]+)"|'([^'\n]+)'|`([^`]+)`/.source;
 const COPY_ATTRIBUTE = new RegExp(
     String.raw`\b(?:accessibilityLabel|accessibilityHint|alt|title|placeholder)(?:=(?:${QUOTED}|\{\s*(?:${QUOTED})\s*\})|\s*:\s*(?:${QUOTED}))`,

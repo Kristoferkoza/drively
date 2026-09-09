@@ -4,10 +4,7 @@ import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 import { OfficeTaskForm } from './OfficeTaskForm';
 import { createOfficeTask, type OfficeTaskList } from './officeTasks';
 
-/**
- * the phone could read and tick office tasks, never write one.
- * These tests cover the write path this card adds.
- */
+/** The phone could read and tick office tasks, never write one. This covers the write path. */
 jest.mock('./officeTasks', () => ({
     createOfficeTask: jest.fn(),
 }));

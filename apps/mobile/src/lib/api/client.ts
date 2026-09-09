@@ -17,10 +17,7 @@ export class ApiError extends Error {
     }
 }
 
-/**
- * Raised when auth cannot be recovered (no refresh token, or the refresh was
- * rejected). Callers (React Query onError / the session) use it to sign out.
- */
+/** Raised when auth cannot be recovered; callers use it to sign out. */
 export class AuthError extends ApiError {
     constructor(message = 'Sesja wygasła. Zaloguj się ponownie.') {
         super(401, message);
@@ -28,10 +25,9 @@ export class AuthError extends ApiError {
     }
 }
 
-// Raised when the request never reached the server: wrong API address, backend
-// down, device off the network. `fetch` rejects with a TypeError there, which
-// is not an ApiError, so every screen collapsed it into its generic fallback.
-// Status 0 deliberately matches none of the code checks callers make.
+// Raised when the request never reached the server. `fetch` rejects with a
+// TypeError there, which is not an ApiError, so every screen collapsed it into its
+// generic fallback. Status 0 deliberately matches none of the code checks.
 export class NetworkError extends ApiError {
     constructor() {
         super(
@@ -105,10 +101,9 @@ type ApiOptions = {
     auth?: boolean;
 };
 
-// Everything a request to this API does apart from building itself: attach the
-// token, refresh once on 401, map a failure to an error the screens understand,
-// decode the body. `apiFetch` and `apiUpload` used to carry a copy each, so a
-// change to the refresh rule had two homes and only ever got one.
+// Everything a request does apart from building itself: attach the token, refresh
+// once on 401, map a failure to an error the screens understand, decode the body.
+// `apiFetch` and `apiUpload` each carried a copy, so the refresh rule had two homes.
 async function sendWithAuth<T>(
     build: (accessToken: string | null) => Promise<Response>,
     { auth, errorMessage }: { auth: boolean; errorMessage: string },
@@ -162,11 +157,9 @@ export async function apiFetch<T = unknown>(
     );
 }
 
-// Multipart POST. It cannot go through `apiFetch`, which JSON-stringifies the
-// body and sets a JSON content type; here the header is deliberately unset so
-// React Native fills in `multipart/form-data` with its own boundary, because
-// naming the type by hand drops the boundary and the server sees an empty form.
-// A retry re-sends the FormData, which is safe: attaching a document is additive.
+// The content type is deliberately unset, so React Native fills in
+// `multipart/form-data` with its own boundary: naming the type by hand drops the
+// boundary and the server sees an empty form. A retry is safe, an upload is additive.
 export async function apiUpload<T = unknown>(
     path: string,
     form: FormData,
@@ -187,10 +180,8 @@ export async function apiUpload<T = unknown>(
     );
 }
 
-// apiFetch + Zod validation at the feature boundary. Replaces the
-// `apiFetch(path).then((data) => schema.parse(data))` pattern repeated in every
-// fetcher. Fetchers that post-process (unwrap `.items`, filter, fallback on
-// 4xx) still call apiFetch directly and validate the relevant slice.
+// `apiFetch` plus Zod at the feature boundary. Fetchers that post-process still
+// call `apiFetch` directly and validate the relevant slice.
 export async function fetchValidated<T>(
     schema: ZodType<T>,
     path: string,
@@ -200,11 +191,9 @@ export async function fetchValidated<T>(
     const result = schema.safeParse(payload);
     if (result.success) return result.data;
 
-    // A contract that drifted used to surface as a section that renders nothing:
-    // the throw reached React Query, the screen had no error branch, and the
-    // learner saw an empty box. The screens grew their error
-    // branches; this line is so the developer learns *which* field moved
-    // without attaching a debugger. The path and the issues carry no user data.
+    // A contract that drifted used to surface as a section rendering nothing. This
+    // line is so the developer learns which field moved without attaching a
+    // debugger; the path and the issues carry no user data.
     console.error(
         `[api] response did not match the schema: ${path}`,
         result.error.issues.map(

@@ -10,11 +10,9 @@ import { type Vehicle } from './api';
 import { VEHICLE_STATUS, VEHICLE_TRANSMISSION } from './status';
 import { describeValidity } from './validity';
 
-// The badge marks a car that is not simply available, and the dates collapse to
-// the one that decides whether the car can be driven: the paper that has
-// expired, or the next one due. Most cars in a working fleet are fine, so
-// printing all three spent five lines saying nothing was wrong. The detail
-// screen still lists them all.
+// The dates collapse to the one that decides whether the car can be driven: the
+// paper that expired, or the next one due. Most cars in a working fleet are fine,
+// so printing all three spent five lines saying nothing was wrong.
 export function VehicleRow({
     vehicle,
     onPress,

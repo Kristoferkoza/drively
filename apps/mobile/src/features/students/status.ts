@@ -1,9 +1,8 @@
 import { type Student } from './api';
 
-// Parity with web lib/status/students.ts: a student in SUSPENDED
-// state is "Wstrzymany" (unlike a course, which is "Zawieszony"). It lives in
-// its own module because the roster row and the learner's card both read it,
-// and neither of them owns it.
+// Parity with the web status map: a student in the suspended state takes a different
+// word from a course in it. Its own module because the roster row and the learner's
+// card both read it, and neither owns it.
 export const STUDENT_STATUS: Record<
     Student['status'],
     { label: string; variant: 'success' | 'warning' | 'default' }

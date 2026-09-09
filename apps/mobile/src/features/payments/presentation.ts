@@ -3,19 +3,16 @@ import { formatPlnAmount } from '@/lib/money';
 
 import { type Payment, type PaymentSubscription } from './api';
 
-// Minor units to a Polish amount. The grosze stay even when they are zero,
-// because this is what a person was charged. The assumption that money is
-// grosze all the way through the module does not hold for `course_enrollment`,
-// which `formatPaymentAmount` routes around, and the demo catalog reads as
-// whole zloty too, so that wider question is unsettled.
+// Minor units to a Polish amount, grosze kept even when zero, because this is what a
+// person was charged. The assumption that money is grosze throughout the module does
+// not hold for `course_enrollment`, so the wider question is unsettled.
 export function formatAmount(minorUnits: number, currency: string): string {
     return formatPlnAmount(minorUnits / 100, currency, { grosze: 'always' });
 }
 
-// A `course_enrollment` payment carries `CheckoutSession.amount` copied straight
-// from `SchoolCourseOffer.base_price`, so it is whole zloty rather than the
-// minor units `formatAmount` assumes. It is still a payment, so it keeps its
-// grosze on screen.
+// A `course_enrollment` payment carries the offer's base price, so it is whole zloty
+// rather than the minor units `formatAmount` assumes. It is still a payment, so it
+// keeps its grosze on screen.
 export function formatPaymentAmount(payment: Payment, amount: number): string {
     if (payment.sourceType === 'course_enrollment') {
         return formatPlnAmount(amount, payment.currency, { grosze: 'always' });
@@ -76,10 +73,9 @@ export function getBillingPeriodLabel(billingPeriod: string): string {
     return BILLING_PERIOD[billingPeriod] ?? billingPeriod;
 }
 
-// Mirrors PaymentSubscriptionStatus and the web labels, so a learner reads the
-// same status on both platforms. `ACTIVE` never reaches the badge today, since
-// a renewing plan shows the renewal line instead, but it is listed so the map
-// still degrades safely if that ever changes.
+// Mirrors the backend statuses and the web labels, so a learner reads the same one
+// on both platforms. `ACTIVE` never reaches the badge today, but it is listed so the
+// map still degrades safely if that changes.
 const SUBSCRIPTION_STATUS: Record<string, PaymentPresentation> = {
     ACTIVE: { label: 'Aktywna', variant: 'success' },
     CANCELLED: { label: 'Anulowana', variant: 'secondary' },
@@ -93,10 +89,9 @@ export function getSubscriptionStatus(status: string): PaymentPresentation {
     );
 }
 
-// `EXPIRED` may quote `currentPeriodEnd` as the day access ended, because the
-// expiry job only sets that status once the period is over. A full-refund
-// `CANCELLED` revokes access when the refund lands without touching that field,
-// so quoting it there would print a future date in the past tense.
+// `EXPIRED` may quote `currentPeriodEnd` as the day access ended, because the expiry
+// job sets that status only once the period is over. A full-refund cancellation
+// revokes access without touching the field, so quoting it would print the future.
 export function getSubscriptionDetail(
     subscription: PaymentSubscription,
 ): string {
@@ -109,10 +104,9 @@ export function getSubscriptionDetail(
     return `Dostęp zakończył się ${formatDate(subscription.currentPeriodEnd)}.`;
 }
 
-// Only a payment that took money can be complained about, and only once at a
-// time: a second open ticket on the same charge splits the school's answer
-// across two threads. A settled one may be raised again, because a refund can
-// go wrong after the first ticket closed.
+// Only a payment that took money can be complained about, and only once at a time: a
+// second open ticket splits the school's answer across two threads. A settled one may
+// be raised again, because a refund can go wrong after the first ticket closed.
 export function canComplain(payment: Payment): boolean {
     const paid =
         payment.status === 'SUCCEEDED' ||
@@ -125,20 +119,17 @@ export function canComplain(payment: Payment): boolean {
     return paid && !openTicket;
 }
 
-// A failed payment says why: the learner who tried and got nothing is certain
-// they paid, and the status word alone does not tell them what to change. A
-// refund says how much came back, because the amount above it no longer
+// A failed payment says why: the learner who tried and got nothing is certain they
+// paid. A refund says how much came back, because the amount above it no longer
 // describes what happened.
 export function getPaymentDetail(payment: Payment): string {
     if (payment.status === 'FAILED' && payment.failureReason) {
         return payment.failureReason;
     }
     if (payment.refundedAmount > 0) {
-        // The badge above keeps reporting the *session* ("Opłacone"), which is
-        // the settled reading on web too: an order state carries no badge tone
-        // of its own. So the word for what happened has to be here, beside the
-        // amount, or the card shows a green success and a number and leaves the
-        // reader to reconcile them.
+        // The badge above keeps reporting the session, which is the settled reading
+        // on web too, so the word for what happened has to be here beside the amount,
+        // or the card shows a success and a number and leaves them to be reconciled.
         const order = ORDER_STATE[payment.orderStatus];
         const amount = formatPaymentAmount(payment, payment.refundedAmount);
         return order ? `${order}: ${amount}` : `Zwrócono ${amount}`;

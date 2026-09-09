@@ -5,11 +5,9 @@ import { type PracticeMedia } from './api';
 
 const FRAME_ASPECT_RATIO = 16 / 9;
 
-// Its own component because `useVideoPlayer` is a hook and the media type is
-// only known at render time. Nothing autoplays: practice is watching the same
-// three seconds until the answer is obvious, and the native controls own that.
-// `VideoView` is not a core React Native component, so the size goes through
-// `style` rather than a NativeWind class, which would silently do nothing.
+// Its own component because `useVideoPlayer` is a hook and the media type is known
+// only at render. Nothing autoplays. `VideoView` is not a core component, so the
+// size goes through `style` rather than a class, which would silently do nothing.
 function QuestionVideo({ uri }: { uri: string }) {
     const player = useVideoPlayer(uri);
 

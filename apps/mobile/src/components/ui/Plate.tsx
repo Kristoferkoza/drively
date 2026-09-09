@@ -4,10 +4,9 @@ import { cn } from '@/lib/cn';
 
 import { Heading } from './Text';
 
-// The app's one identity mark: the sign a training car carries on its roof
-// (DESIGN.md section 5). Two tones because it appears both on the blue header
-// gradient and on an ordinary background. Never an initial: it carries a
-// licence category or the trade's own "L", or it is not there at all.
+// The app's one identity mark: the sign a training car carries on its roof. Two
+// tones because it appears on the blue header and on an ordinary background. Never
+// an initial: it carries a licence category or the trade's own letter, or nothing.
 export function Plate({
     sign,
     tone = 'onBrand',
@@ -27,11 +26,9 @@ export function Plate({
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
             className={cn(
-                // Square at one character, wider when the fact is wider: a
-                // licence category can be "AM" or "C+E", and clipping it would
-                // name a different licence. `self-start` because a plate in a
-                // column would otherwise stretch to the full width and read as
-                // a banner rather than as a sign.
+                // Square at one character, wider when the fact is wider: a licence
+                // category can be three glyphs, and clipping it would name another.
+                // `self-start`, or a plate in a column reads as a banner.
                 'items-center justify-center self-start rounded-sm px-2',
                 size === 'lg' ? 'h-16 min-w-[64px]' : 'h-11 min-w-[44px]',
                 tone === 'onBrand' ? 'bg-primary-foreground' : 'bg-primary',

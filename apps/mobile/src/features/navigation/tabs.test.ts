@@ -19,8 +19,7 @@ const keys = (items: { key: string }[]) => items.map((item) => item.key);
 
 describe('getPrimaryTabs', () => {
     it('gives a learner home, courses, calendar and notifications', () => {
-        // Teoria moved to "Więcej" when the calendar was built.
-        // Its priority (18) was chosen while it was still planned and put it
+        // Its priority was chosen while the screen was still planned and put it
         // deliberately between courses and theory, so building it is what that
         // decision was waiting for rather than a reordering done in passing.
         expect(keys(getPrimaryTabs(nav()))).toEqual([
@@ -84,10 +83,8 @@ describe('getOverflowTabs', () => {
 });
 
 describe('every destination has a screen', () => {
-    // Catches a menu entry that leads nowhere, which is the job the `planned`
-    // flag was really doing before every entry had a screen. The registry
-    // declares each one as a <Tabs.Screen>, and a name with no route file
-    // registers a screen that does not exist.
+    // Catches a menu entry that leads nowhere. The registry declares each one as a
+    // screen, and a name with no route file registers a screen that does not exist.
     const tabsDir = join(__dirname, '..', '..', '..', 'app', '(app)', '(tabs)');
 
     it.each(ALL_TABS.map((item) => [item.key, item.name]))(

@@ -14,12 +14,7 @@ import {
 // "action:<name>", matching capabilities.py::_capability_keys. Hiding a section
 // is still not authorization, the backend re-guards every read and write.
 /**
- * Both unions stay exported even though nothing imports them: their reader is
- * `scripts/claude/validate-policy-parity.mjs`, which searches this file for the
- * literal text `export type <name> =` and throws when it is missing. Dropping
- * the keyword does not merely hide a symbol, it stops the parity gate.
- *
- * @knipignore
+ * Read only by `validate-policy-parity.mjs`, which searches for the literal `export type`. @knipignore
  */
 export type CapabilityModule =
     | 'lessons'

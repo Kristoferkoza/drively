@@ -169,10 +169,9 @@ describe('ActiveSchoolProvider', () => {
         expect(await screen.findByText('active:school-2')).toBeTruthy();
         expect(await screen.findByText('revoked:OSK Alfa')).toBeTruthy();
         expect(screen.getByText('count:1')).toBeTruthy();
-        // `dismissTo`, not `replace`, so a school subscreen
-        // pushed on top of the tab navigator (szkola/[section] and friends) is
-        // unwound instead of leaving an orphaned, hidden-tab entry behind it
-        // that a later "Navigate up" could land on with nothing to render.
+        // `dismissTo`, not `replace`, so a school subscreen pushed on top of the tab
+        // navigator is unwound instead of leaving an orphaned hidden-tab entry that
+        // a later navigate-up could land on with nothing to render.
         await waitFor(() =>
             expect(router.dismissTo).toHaveBeenCalledWith('/praca'),
         );

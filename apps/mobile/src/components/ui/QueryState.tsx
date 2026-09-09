@@ -6,10 +6,9 @@ import { SkeletonDetail, SkeletonList } from './Skeleton';
 import { Spinner } from './Spinner';
 import { Text } from './Text';
 
-// The loading -> error(+retry) -> content gate every data screen repeats. The
-// children own the empty and data rendering.
+// The loading, error and content gate every data screen repeats.
 // ponytail: one shared shape for the three shared states; a screen with extra
-// states (no-school, calendar-unavailable) still branches inside children.
+// states still branches inside children.
 export function QueryState({
     isLoading,
     isError,
@@ -24,16 +23,11 @@ export function QueryState({
     isError: boolean;
     onRetry?: () => void;
     errorText?: string;
-    // A way out of the error state that does not depend on `onRetry` succeeding:
-    // a screen opened from a deep link can be the stack root with no back arrow,
-    // so a resource that genuinely does not exist would trap the reader. Pass it
-    // only from a screen that can be a stack root.
+    // A way out that does not depend on `onRetry` succeeding: a screen opened from
+    // a deep link can be the stack root, so a resource that does not exist would
+    // trap the reader. Pass it only from a screen that can be a stack root.
     secondaryAction?: { label: string; onPress: () => void };
-    /**
-     * What to show while waiting. `'list'` and `'detail'` are the two shapes most
-     * screens land on; omit it and the spinner stays, so no screen changes until
-     * somebody looks at it and decides which shape it is.
-     */
+    /** Omit it and the spinner stays, so no screen changes until somebody picks its shape. */
     skeleton?: 'list' | 'detail';
     /** Read instead of the placeholder blocks, which are hidden from the reader. */
     loadingLabel?: string;

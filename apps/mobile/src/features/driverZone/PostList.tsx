@@ -17,11 +17,9 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { PostColumnHeader, PostLead, PostRow } from './PostEntry';
 import { fetchDriverZonePosts, type DriverZonePostKind } from './api';
 
-// Shared by the materials screen and the legal updates screen: the two differ
-// in what they hold, not in how somebody reads them. The request is
-// `sort=NEWEST`, so the first entry keeps the card and everything older becomes
-// a row with its one distinguishing fact in a column. A search answers with
-// results only, so nothing is promoted while a phrase sits in the box.
+// Shared by the materials and legal-update screens: the two differ in what they
+// hold, not in how somebody reads them. The request sorts newest first, so the first
+// entry keeps the card. A search answers with results only, so nothing is promoted.
 export function PostList({
     kind,
     emptyTitle,
@@ -113,11 +111,9 @@ export function PostList({
                     )}
 
                     <FlatList
-                        // The gutter the screen puts on its content, given back,
-                        // so the hairlines run edge to edge like every other
-                        // row list here. The bleed rides on the scroll view:
-                        // a negative margin on a row inside it would be
-                        // clipped by it.
+                        // The gutter the screen puts on its content, given back, so
+                        // the hairlines run edge to edge. The bleed rides on the
+                        // scroll view: a negative margin on a row would be clipped.
                         className="-mx-5 flex-1"
                         data={rows}
                         keyExtractor={(item) => item.uuid}
@@ -145,11 +141,9 @@ export function PostList({
                             ) : null
                         }
                         ListEmptyComponent={
-                            // Nothing published and nothing matching are two
-                            // different facts; only one is fixed by clearing
-                            // the search box. With a single entry there are no
-                            // rows left after the lead card, and an empty state
-                            // under it would deny what it shows.
+                            // Nothing published and nothing matching are different
+                            // facts; only one is fixed by clearing the search. With
+                            // a single entry an empty state would deny the card.
                             lead ? null : (
                                 <EmptyState
                                     icon={BookOpen}

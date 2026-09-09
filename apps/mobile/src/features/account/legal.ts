@@ -1,9 +1,8 @@
 import { WEB_URL } from '@/lib/env';
 
-// The app opens the legal documents in the browser rather than rendering them,
-// so it cannot know which version it showed. The backend sends the current
-// version next to the documents still owed and the acceptance carries that
-// number back; hardcoding it would register consent to a different text.
+// The app opens the legal documents in the browser rather than rendering them, so it
+// cannot know which version it showed. The backend sends the current version and the
+// acceptance carries it back; hardcoding would register consent to a different text.
 const LEGAL_DOCUMENT_TITLES: Record<string, string> = {
     terms: 'regulamin',
     privacy: 'polityka prywatności',

@@ -21,10 +21,9 @@ import {
 } from './activeSchoolStorage';
 import { fetchMyMemberships, type SchoolMembership } from './api';
 
-// - loading: memberships and/or the persisted selection are still resolving.
-// - no-school: the user is not active staff at any school (learner-only).
-// - error: the memberships request failed (not an auth error).
-// - ready: at least one active membership; `activeSchool` is set.
+// loading: memberships or the persisted selection are still resolving. no-school:
+// not active staff anywhere. error: the request failed without being an auth error.
+// ready: at least one active membership.
 type ActiveSchoolStatus = 'loading' | 'no-school' | 'error' | 'ready';
 
 type RevokedSchool = { uuid: string; name: string };
@@ -44,11 +43,9 @@ type ActiveSchoolValue = {
 
 const ActiveSchoolContext = createContext<ActiveSchoolValue | null>(null);
 
-// A revoked membership drops out of the list the backend returns, but nothing
-// asks for that list again on its own, so a long-lived token would keep
-// rendering the old school until restart. Any school-scoped 403/404 triggers a
-// re-read, not a revoke: a genuinely missing resource answers 404 too, and then
-// the refetch simply confirms the membership is still there.
+// A revoked membership drops out of the list, but nothing asks for it again on its
+// own, so a long-lived token would keep rendering the old school. Any school-scoped
+// 403 or 404 triggers a re-read, not a revoke: a missing resource answers 404 too.
 const looksLikeLostAccess = (error: unknown): boolean =>
     error instanceof ApiError && (error.status === 403 || error.status === 404);
 
@@ -68,10 +65,9 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
         null,
     );
     useEffect(() => {
-        // A refused read means "no school remembered", never "wait forever": the
-        // same missing catch as the session provider held the whole app on a
-        // blank screen when the keystore failed. Falling back to
-        // the first membership is what happens on a fresh install anyway.
+        // A refused read means no school remembered, never wait forever: the same
+        // missing catch as the session provider held the whole app on a blank
+        // screen. Falling back to the first membership is what a fresh install does.
         getActiveSchoolUuid()
             .then(setSelectedUuid)
             .catch(() => setSelectedUuid(null))
@@ -111,11 +107,9 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
         });
     }, [queryClient, isFetchingMemberships]);
 
-    // Being pushed out of a school is a change of context, not a sign-out, so
-    // what must not survive is the old school's cached data under a screen that
-    // now belongs to another one. `router.dismissTo` rather than `replace`: the
-    // revoke is usually detected on a pushed subscreen, and replacing only the
-    // outer stack's top left an orphaned tabs entry with a hidden tab behind it.
+    // Being pushed out of a school is a change of context, not a sign-out, so what
+    // must not survive is the old school's cached data. `dismissTo` rather than
+    // `replace`: the revoke is usually detected on a pushed subscreen.
     const lastActive = useRef<SchoolMembership | null>(null);
     useEffect(() => {
         const previous = lastActive.current;

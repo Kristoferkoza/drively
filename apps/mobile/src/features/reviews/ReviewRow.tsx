@@ -9,10 +9,9 @@ import { formatDate } from '@/lib/date';
 import { StarRating } from './StarRating';
 import { type Review } from './api';
 
-// One review as a row rather than a card: the comment is a paragraph, and a
-// paragraph inside a rounded box on a phone is mostly padding. A non-public
-// status gets a badge so staff see the moderation state, matching web
-// lib/status/reviews.ts; a public review carries none.
+// A row rather than a card: the comment is a paragraph, and a paragraph inside a
+// rounded box on a phone is mostly padding. A non-public status gets a badge so
+// staff see the moderation state; a public review carries none.
 const STATUS_VARIANT: Record<
     Exclude<Review['status'], 'PUBLIC'>,
     'pending' | 'warning'

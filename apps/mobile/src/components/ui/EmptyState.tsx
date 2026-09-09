@@ -8,9 +8,6 @@ import { cn } from '@/lib/cn';
 import { SignTile } from './SignTile';
 import { Heading, Text } from './Text';
 
-// The single empty/placeholder component (mirrors the web EmptyState): a muted
-// icon tile, title, optional description, optional action slot. Web's variant
-// matrix is skipped until a screen needs compact/inline.
 // ponytail: one variant now; add compact/inline when a real screen wants them.
 export function EmptyState({
     title,

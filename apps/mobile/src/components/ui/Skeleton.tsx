@@ -11,10 +11,9 @@ import Animated, {
 
 import { cn } from '@/lib/cn';
 
-// A placeholder in the shape of what is coming, so the list that arrives has
-// some relation to what stood in its place. The pulse stops under reduced
-// motion, and the block carries no meaning on its own: `QueryState` names the
-// wait in text, which is what a screen reader gets.
+// A placeholder in the shape of what is coming. The pulse stops under reduced
+// motion, and the block carries no meaning on its own: `QueryState` names the wait
+// in text, which is what a screen reader gets.
 export function Skeleton({ className, style, ...rest }: ViewProps) {
     const opacity = useSharedValue(0.55);
     const reduceMotion = useReducedMotion();

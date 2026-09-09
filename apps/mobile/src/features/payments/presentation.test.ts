@@ -58,10 +58,9 @@ describe('formatAmount', () => {
 });
 
 describe('formatPaymentAmount', () => {
-    // a course-enrollment payment's `amount` is
-    // `CheckoutSession.amount` copied straight from
-    // `SchoolCourseOffer.base_price`, already whole zloty, not the minor
-    // units the rest of the payment module uses.
+    // A course-enrollment payment's `amount` is copied straight from the offer's
+    // base price, already whole zloty, not the minor units the rest of the module
+    // uses.
     it('reads a course-enrollment amount as whole zloty', () => {
         expect(
             formatPaymentAmount(
@@ -71,10 +70,8 @@ describe('formatPaymentAmount', () => {
         ).toBe('4 960,00 zł');
     });
 
-    // Every source other than `course_enrollment` keeps the historical
-    // (unverified, possibly also wrong - see `formatAmount`'s docstring)
-    // minor-units reading unchanged: this pins the current behavior, not a
-    // claim that it is correct.
+    // Every other source keeps the historical, unverified minor-units reading
+    // unchanged: this pins the current behaviour, not a claim that it is correct.
     it('leaves every other source on the unchanged formatAmount path', () => {
         expect(
             formatPaymentAmount(
@@ -142,10 +139,9 @@ describe('getSubscriptionDetail', () => {
         ).toBe('Dostęp zakończył się 18.08.2026.');
     });
 
-    // A full refund revokes access immediately and never touches
-    // `currentPeriodEnd`, so on a CANCELLED subscription that field is
-    // usually still in the future. Quoting it as "access ended on <date>"
-    // would print a future date in the past tense.
+    // A full refund revokes access immediately and never touches `currentPeriodEnd`,
+    // so on a cancelled subscription that field is usually still in the future.
+    // Quoting it as the end of access would print a future date in the past tense.
     it('never quotes currentPeriodEnd for a refund-cancelled subscription', () => {
         const detail = getSubscriptionDetail(
             subscription({

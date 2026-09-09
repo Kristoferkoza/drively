@@ -15,10 +15,8 @@ const draft = (overrides: Partial<StateExamDraft> = {}): StateExamDraft => ({
 });
 
 describe('toScheduledAt', () => {
-    // The hour comes off a WORD printout and belongs to the school's clock, so
-    // the value sent is the naive wall-clock string web already sends and Django
-    // reads as school time. Reading it back through the device calendar only
-    // held while the phone sat in Europe/Warsaw.
+    // The hour comes off a WORD printout and belongs to the school's clock, so the
+    // value sent is the naive wall-clock string Django reads as school time.
     it('sends the school wall-clock, the same shape web sends', () => {
         expect(toScheduledAt('2026-09-14', '08:30')).toBe('2026-09-14T08:30');
     });
@@ -86,10 +84,9 @@ describe('fromScheduledAt', () => {
     });
 });
 
-// A phone whose zone is not the school's. Before the fix `toScheduledAt` built
-// a Date from the device calendar and sent `toISOString()`, so an exam typed as
-// 08:30 in London reached the school panel as 09:30. Fixing only the write
-// would have been worse: opening an exam and pressing save would move it.
+// Before the fix `toScheduledAt` built a Date from the device calendar, so an exam
+// typed as 08:30 in London reached the panel as 09:30. Fixing only the write would
+// have been worse: opening an exam and pressing save would move it.
 describe('a phone outside Europe/Warsaw', () => {
     const originalTimezone = process.env.TZ;
     const foreignZones = ['America/New_York', 'Asia/Tokyo', 'UTC'];

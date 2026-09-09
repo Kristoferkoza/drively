@@ -16,11 +16,9 @@ import { feedback } from '@/theme/haptics';
 
 import { PracticeScreen } from './PracticeScreen';
 
-// Two behaviours a reader cannot check by looking are pinned here: the count in
-// the header is derived from the answers actually given, and `shouldDrop` takes
-// a cleared question out of the queue without skipping the one behind it. The
-// rest is the gate, where the unreachable-server branch must not offer a screen
-// that cannot work without one. Network, disk and haptics are mocked.
+// Two behaviours a reader cannot check by looking: the header count is derived from
+// the answers actually given, and `shouldDrop` takes a cleared question out of the
+// queue without skipping the one behind it. Network, disk and haptics are mocked.
 let mockParams: { licenseCategory?: string } = { licenseCategory: 'B' };
 
 jest.mock('expo-router', () => ({

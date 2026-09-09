@@ -61,10 +61,9 @@ describe('LegalConsentScreen', () => {
     });
 
     it('keeps the consent verb in the name every checkbox announces', async () => {
-        // The section label above the rows is read once, before the first row.
-        // Somebody who lands on the second box, or re-reads a box already
-        // ticked, has to hear from the control itself that ticking it registers
-        // consent, not just the name of a document.
+        // The section label above the rows is read once. Somebody who lands on the
+        // second box, or re-reads a ticked one, has to hear from the control itself
+        // that ticking it registers consent, not just the name of a document.
         givenAccount(['terms', 'privacy']);
 
         renderWithProviders(<LegalConsentScreen />);
@@ -115,10 +114,9 @@ describe('LegalConsentScreen', () => {
     });
 
     it('asks the user to update instead of looping on a document it cannot describe', async () => {
-        // A key this build does not know (not terms/privacy). The app-layout gate
-        // redirects here on the RAW pending list; if this screen bounced back to
-        // "/" whenever it could not describe a document, the two would loop with
-        // no exit but reinstalling. It must block with an update message instead.
+        // A key this build does not know. The app-layout gate redirects here on the
+        // RAW pending list, so a screen that bounced back whenever it could not
+        // describe a document would loop with no exit but reinstalling.
         givenAccount(['marketing'], { marketing: '1.0' });
 
         renderWithProviders(<LegalConsentScreen />);

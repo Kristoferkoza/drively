@@ -20,11 +20,9 @@ describe('Text roles', () => {
     });
 });
 
-// NativeWind resolves a same-property tie by stylesheet order, not by the order
-// of classes in the attribute, so a default colour left in place beats any
-// override whose token sorts earlier in the alphabet. That silently swallowed
-// `text-destructive` on every error and validation message in the app. These
-// tests fail if the default colour comes back.
+// NativeWind resolves a same-property tie by stylesheet order, not by class order,
+// so a default colour beats any override whose token sorts earlier. That silently
+// swallowed `text-destructive` on every error message in the app.
 describe('Text colour override', () => {
     const classesOf = (label: string) =>
         String(screen.getByText(label).props.className ?? '').split(/\s+/);

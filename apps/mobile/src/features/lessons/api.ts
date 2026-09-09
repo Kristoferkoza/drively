@@ -2,10 +2,9 @@ import { z } from 'zod';
 
 import { fetchValidated } from '@/lib/api/client';
 
-// The DrivingLessonSerializer carries 40+ fields; this schema keeps what the
-// instructor's lesson screen shows, and Zod drops the rest so the payload can
-// grow without touching mobile. Scoping is the backend's: a member who only
-// teaches gets 404 for a colleague's lesson, because this payload carries PII.
+// The lesson serializer carries 40+ fields; this keeps what the instructor's screen
+// shows and Zod drops the rest, so the payload can grow untouched. Scoping is the
+// backend's: a member who only teaches gets 404 for a colleague's lesson.
 const schoolLessonSchema = z.object({
     uuid: z.string(),
     status: z.string(),
@@ -33,8 +32,7 @@ const schoolLessonSchema = z.object({
     noShowNote: z.string(),
     noShowMarkedByName: z.string(),
     noShowMarkedAt: z.string().nullable(),
-    // The backend decides which actions this membership has on THIS lesson
-    // (whoever taught it may close it, anyone else needs canManageLessons). The
+    // The backend decides which actions this membership has on THIS lesson. The
     // client only names them; rescheduling and cancelling stay in the panel, so
     // their flags are deliberately not read here.
     canComplete: z.boolean(),

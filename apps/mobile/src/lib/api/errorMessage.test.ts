@@ -65,10 +65,8 @@ describe('apiErrorMessage', () => {
     });
 });
 
-// the regression this file exists to prevent was one hardcoded
-// sentence about closing a lesson, reused by ten screens that close no lesson.
-// The type now forces every call site to name its own fallback, so the only way
-// back is copying a sentence between screens - which is what this checks.
+// The type forces every call site to name its own fallback, so the only way back
+// to one sentence about closing a lesson is copying it between screens.
 describe('call sites', () => {
     const ROOT = path.join(__dirname, '..', '..', '..');
 

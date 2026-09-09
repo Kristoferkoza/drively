@@ -16,18 +16,15 @@ export const EXAM_FILE = 'exam.json';
 // catalog: the outbox holds answers already given and not yet sent.
 const PACKAGE_FILES = [BUNDLE_FILE, STATE_FILE, EXAM_FILE];
 
-// `accessExpiresAt` is copied out of the manifest so the expiry survives with
-// the download, because offline is exactly when the server cannot be asked.
-// `highestSeenAt` guards against a clock turned back and is one number rather
-// than a signing scheme, because what it protects is a practice exam. `exam`
-// travels along for the same reason: a blueprint only arrives with a manifest.
+// `accessExpiresAt` is copied out of the manifest so the expiry survives with the
+// download, because offline is exactly when the server cannot be asked.
+// `highestSeenAt` guards a clock turned back; `exam` travels for the same reason.
 export type OfflineState = {
     releaseVersion: string;
     downloadedAt: string;
-    // Separate from `downloadedAt` because the download date is what the
-    // learner is shown, while this is what the no-contact gate counts from.
-    // Sharing one field made offline study expire thirty days after the
-    // download however often the phone had checked in.
+    // Separate from `downloadedAt`, which is what the learner is shown: sharing one
+    // field made offline study expire thirty days after the download however often
+    // the phone had checked in.
     lastContactAt: string;
     layers: MediaLayer[];
     /** False while a paused download has not fetched everything it promised. */
@@ -145,17 +142,14 @@ export function writeState(licenseCategory: string, state: OfflineState): void {
 export function readState(licenseCategory: string): OfflineState | null {
     const state = readCategoryJson<OfflineState>(licenseCategory, STATE_FILE);
     // A state written before the exam rules travelled with the download cannot
-    // answer what the screens now ask of it, so it reads as absent. The next
-    // download rewrites it and keeps every media file already on disk, because
-    // those are skipped by name rather than fetched again.
+    // answer what the screens now ask, so it reads as absent. The next download
+    // rewrites it and keeps every media file already on disk.
     return state?.exam ? state : null;
 }
 
-// Named files rather than the whole directory, on purpose. Anything else living
-// here is the learner's own work waiting to reach the server, and deleting the
-// downloaded questions must not throw away the exam solved on the train. The
-// sweep after an expired subscription calls this too, so it would have happened
-// without anyone asking.
+// Named files rather than the whole directory: anything else living here is the
+// learner's own work waiting to reach the server, and deleting the questions must
+// not throw away the exam solved on the train.
 export function deleteDownload(licenseCategory: string): number {
     const freed = downloadedBytes(licenseCategory);
     const media = mediaDirectory(licenseCategory);

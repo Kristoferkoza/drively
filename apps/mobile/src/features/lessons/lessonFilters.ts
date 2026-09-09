@@ -11,11 +11,9 @@ export type LessonFilterOption = {
     emptyDescription: string;
 };
 
-// "Do rozliczenia" comes first and is the reason the screen exists: a lesson
-// that already happened but is still marked as scheduled is unfinished work.
-// The backend answers it with `status=SCHEDULED&scope=past`, the same pair the
-// panel's settlements tab uses, so the two cannot drift apart. The last filter
-// groups the three ways a lesson did not happen, none worth a tab of its own.
+// The settlement filter comes first and is the reason the screen exists: a lesson
+// that happened but is still scheduled is unfinished work. The backend answers it
+// with the same pair the panel uses, so the two cannot drift apart.
 export const LESSON_FILTERS: LessonFilterOption[] = [
     {
         key: 'settlement',
