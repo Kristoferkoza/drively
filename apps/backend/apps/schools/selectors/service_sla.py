@@ -1,30 +1,19 @@
-"""How long the school makes people wait, and how often it is too long (AN-006).
+"""How long the school makes people wait, and how often it is too long.
 
-Slice 2/8 of `L26-AN-10`. Seven waits are named in the spec. **Six of them are
-measurable from timestamps the product already writes, and one is not** - that is
-reported as a metric with `isMeasurable: false` and a reason, rather than left out
-of the payload or faked from the nearest available column. A report that silently
-drops the question it could not answer teaches the reader that everything asked
-was answered.
+One of the seven waits the spec names cannot be measured from any timestamp the
+product writes, so it ships as a metric with `isMeasurable: false` and a reason
+rather than being dropped or faked from the nearest column.
 
-Three decisions worth stating.
+Open cases are counted, not skipped: a median over finished cases only is the
+most flattering number an SLA report can produce, because the slowest cases are
+the ones still open. `openOverdueCount` is what somebody acts on today.
 
-**Open cases are counted, not skipped.** A median over *finished* cases only is
-the most flattering number an SLA report can produce, because the slowest cases
-are exactly the ones still open. So every metric also reports how many intervals
-started inside the window and have not ended, and how many of those are already
-past target. The median describes what was handled; `openOverdueCount` describes
-who is still waiting, and that is the number somebody acts on today.
+Targets are product constants, each with its reason written beside it, until
+schools have enough history to set their own.
 
-**The target is a product constant with a written reason.** AN-006 allows this
-explicitly: per-school targets come once schools have history to set them from.
-Until then a number nobody can justify is worse than a number with a sentence
-attached, so each target below carries one.
-
-**The percentile is nearest-rank**, computed in Python rather than with
-`PERCENTILE_CONT`, because the fast test lane is SQLite. Nearest-rank always
-returns an observed value, so p90 is a wait somebody actually had rather than an
-interpolation between two of them, and it is defined for a single sample.
+The percentile is nearest-rank, computed in Python because the fast test lane is
+SQLite. It always returns an observed value, so p90 is a wait somebody had, and
+it is defined for a single sample.
 """
 
 from dataclasses import dataclass
@@ -153,14 +142,9 @@ resolve_window_days = partial(
 
 
 def _hours_between(start, end) -> float:
-    """Never negative: nobody waited a negative number of hours.
-
-    Two events stamped in the same instant produce a few microseconds of
-    inversion, and a school that recorded a decision before the upload it
-    decided on produces more. Either way the honest reading is "no wait", and a
-    negative value would not merely be wrong, it would drag the median down and
-    report the school as faster than instant.
-    """
+    """Never negative: a decision recorded before the upload it decided on, or
+    two events in the same instant, both read honestly as no wait. A negative
+    value would drag the median below instant."""
 
     return max(0.0, (end - start) / HOUR)
 
@@ -228,14 +212,11 @@ def _unmeasurable(metric: SlaMetric) -> dict:
 
 
 def _chat_intervals(school, since) -> tuple[list[tuple], dict]:
-    """Both chat-derived metrics from one pass over the thread.
+    """Both chat-derived metrics from one pass over the thread: reply intervals,
+    and the first school message per enrollment.
 
-    Returns the student-question-to-reply intervals, and the first school message
-    per enrollment (which is half of the first-response metric below).
-
-    A "school message" is any message in the thread whose sender is not the
-    student. The thread has exactly two sides, so this does not need a role
-    lookup, and it stays correct when the office and the instructor both write.
+    A school message is any whose sender is not the student. The thread has two
+    sides, so no role lookup is needed and both staff writers count.
     """
 
     rows = (
@@ -272,12 +253,8 @@ def _chat_intervals(school, since) -> tuple[list[tuple], dict]:
 
 
 def _office_first_response(school, since, first_school_message) -> list[tuple]:
-    """The first thing the school did that the student could notice.
-
-    Two sources, because either one is a real answer to "did anybody react":
-    the instructor assignment, and the first message from the school in the
-    course thread. The earlier of the two wins.
-    """
+    """The first thing the school did that the student could notice: whichever
+    came first, the instructor assignment or a school message in the thread."""
 
     rows = CourseEnrollment.objects.filter(
         school=school,
@@ -305,15 +282,11 @@ def _instructor_assignment(school, since) -> list[tuple]:
 
 
 def _first_lesson_after_assignment(school, since) -> list[tuple]:
-    """The first lesson driven **after** the assignment, not the first ever.
+    """The first lesson driven after the assignment, not the first ever.
 
-    An instructor can be changed mid-course, and `assigned_instructor_at` then
-    describes the new assignment while the earliest completed lesson describes
-    the old one. Taking the earliest lesson overall reported a negative wait for
-    every reassigned student and pulled the median below zero on real data.
-    Requiring the lesson to follow the assignment also gives the right answer
-    operationally: a student reassigned yesterday is waiting for their first
-    lesson with the new instructor, and shows up as an open case.
+    An instructor can be changed mid-course, so the earliest lesson overall
+    belongs to the old one and reports a negative wait. It is also the right
+    operational answer: a reassigned student is waiting again.
     """
 
     first_lesson = (

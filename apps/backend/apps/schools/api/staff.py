@@ -76,14 +76,10 @@ _STAFF_SCOPE_SORT_RANK = {"school": 0, "branches": 1, "own": 2}
 def _get_staff_target(membership, staff_uuid, *, for_update=False):
     """The membership a staff-card action is about, inside the caller's reach.
 
-    Narrowed by ``apply_staff_scope`` exactly like the roster and the card: a
-    branch admin lists the people posted to their branch, so anyone else's uuid
-    appears on no screen of theirs and is not found here either. Until this
-    existed the four routes below resolved the target by ``school`` alone, and
-    a uuid was enough to edit, suspend and audit staff of another branch.
-
-    The reach is a subquery because ``apply_staff_scope`` joins the branch table
-    and de-duplicates, and PostgreSQL refuses ``FOR UPDATE`` on ``DISTINCT``.
+    Narrowed by ``apply_staff_scope`` like the roster and the card, so a uuid
+    from outside the caller's branch is not found here either. The reach is a
+    subquery because that helper de-duplicates, and PostgreSQL refuses
+    ``FOR UPDATE`` on ``DISTINCT``.
     """
     reachable = apply_staff_scope(
         SchoolStaffMembership.objects.filter(school=membership.school),
@@ -116,11 +112,9 @@ class SchoolStaffListView(APIView):
             membership,
         )
 
-        # "Who works at this branch" means who was assigned to it, not who can
-        # reach it (AUD-03). A school-wide membership reaches every branch, so
-        # counting it here would make each branch look staffed by people nobody
-        # posted there - the same reading SchoolBranchSerializer.staffCount uses,
-        # and the two must not drift apart.
+        # Who was assigned to the branch, not who can reach it: a school-wide
+        # membership reaches every branch and would staff them all. Same
+        # reading as `SchoolBranchSerializer.staffCount`.
         branch_uuid = get_requested_branch_uuid(request)
         if branch_uuid is not None:
             staff_memberships = staff_memberships.filter(
@@ -136,10 +130,8 @@ class SchoolStaffListView(APIView):
                 | Q(user__email__icontains=search)
             )
 
-        # The scope filter is a plain column now. The role filter it replaces
-        # had to be resolved in Python because the role was derived from the
-        # JSON permission map (QA-WEB-036); a stored scope is something the
-        # database can answer.
+        # A stored column, so the database answers it. The role filter this
+        # replaced had to be resolved in Python from the JSON permission map.
         scope = request.query_params.get("scope")
         if scope in STAFF_SCOPE_VALUES:
             staff_memberships = staff_memberships.filter(data_scope=scope)
@@ -260,13 +252,7 @@ class SchoolStaffDetailView(APIView):
     request=SchoolStaffPermissionsUpdateSerializer, responses=SchoolStaffDetailSerializer
 )
 class SchoolStaffPermissionsView(APIView):
-    """Edit an existing membership's permissions (UST-01).
-
-    Until now canManageStaffPermissions guarded nothing: permissions were
-    written once at approval and no endpoint could change them, so the key hid a
-    feature that did not exist. It is the gate here, which is the first time it
-    defends a mutation.
-    """
+    """Edit an existing membership's permissions."""
 
     @transaction.atomic
     def patch(self, request, school_uuid, staff_uuid):
@@ -358,18 +344,11 @@ _CERTIFICATE_FIELD_MAP = {
     responses=SchoolStaffCertificatesUpdateSerializer,
 )
 class SchoolStaffCertificatesView(APIView):
-    """Record the teaching-eligibility deadlines the staff card has always
-    displayed and alerted on, but never let anyone write (QA-WEB-044).
+    """Record the teaching-eligibility deadlines the staff card alerts on.
 
-    ``medical_exam_valid_until``, ``psychological_exam_valid_until`` and
-    ``instructor_licence_valid_until`` have existed on the model, fed the
-    operations-inbox alert and rendered on the card since L26-KAD-01. No
-    endpoint ever accepted them, so the alert could never fire and the card's
-    "termin nieodnotowany" read as the school's own oversight rather than a
-    missing feature. Gated the same way as the permission and branch editors,
-    because it lives on the same admin surface of the staff card, but unlike
-    those two this is a compliance record, not an access grant: recording your
-    own medical exam date cannot escalate your own access, so a solo
+    Gated like the permission and branch editors, because it sits on the same
+    admin surface, but this is a compliance record rather than an access grant:
+    recording your own medical exam date escalates nothing, so a solo
     owner-instructor school can keep it current without a second admin.
     """
 
@@ -410,15 +389,10 @@ _STATUS_CHANGE_REASONS = {
     responses=SchoolStaffMembershipStatusSerializer,
 )
 class SchoolStaffStatusView(APIView):
-    """Suspend, restore or revoke a membership from the staff card (QA-WEB-037).
+    """Suspend, restore or revoke a membership from the staff card.
 
-    ``transition_membership_status`` (suspend/revoke, with its audit trail and
-    mobile kill-switch) existed only for the join-request approval flow, so a
-    school that parted ways with someone had no way to act on it except
-    stripping every permission, which leaves that person an active member of
-    the team. This is the first panel endpoint to call it directly, sharing
-    the gate and the self-edit guard with the permission editor: narrowing
-    someone's access is narrowing their access.
+    Shares the gate and the self-edit guard with the permission editor:
+    narrowing someone's access is narrowing their access either way.
     """
 
     @transaction.atomic
@@ -443,18 +417,10 @@ class SchoolStaffStatusView(APIView):
 
 @extend_schema(responses=SchoolStaffMembershipAuditListSerializer)
 class SchoolStaffMembershipAuditView(APIView):
-    """Read the accountability trail a staff card promises but never showed
-    (QA-WEB-043).
+    """Read the accountability trail behind a staff card.
 
-    ``SchoolStaffMembershipAudit`` has recorded every status and permission
-    change since it was introduced, and the card's own copy ("Zmiana
-    obowiazuje od razu i zostaje w historii czlonkostwa.") plus
-    ``docs/features/school-staff.md`` both promise it back to the school, but
-    nothing in ``api/``, ``selectors/`` or ``urls/`` ever read it: the
-    promise had no screen behind it. Gated the same way as the two mutations
-    it records, ``action:manage_staff_permissions``: the people who can
-    change a colleague's access are the people the "kto mi to zabral"
-    question is for.
+    Gated like the two mutations it records: the people who can change a
+    colleague's access are the people the question is for.
     """
 
     def get(self, request, school_uuid, staff_uuid):
@@ -498,15 +464,10 @@ class SchoolStaffWorkloadView(APIView):
 class SchoolPermissionCatalogView(APIView):
     """The declaration both clients draw the access card from.
 
-    Groups, the view/manage pairs that render as one three-state control, and
-    the deliberate cross-group implications. It is emitted rather than shipped
-    with each client because a client carrying its own copy is a second
-    statement of the same policy, and a drifted copy draws a checkbox that does
-    not match the gate behind it. Same reasoning as `capabilities`.
-
-    Not membership-specific: it describes the vocabulary, not one person's
-    access. Gated on managing staff permissions all the same, since the only
-    screen that needs it is the one behind that key.
+    Emitted rather than shipped with each client, because a drifted copy draws
+    a checkbox that does not match the gate behind it. It describes the
+    vocabulary rather than one person's access, but stays gated on managing
+    permissions, since that is the only screen that needs it.
     """
 
     def get(self, request, school_uuid):

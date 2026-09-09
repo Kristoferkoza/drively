@@ -10,12 +10,11 @@ class CourseEnrollmentStatus(models.TextChoices):
 
 
 class CourseClosureReason(models.TextChoices):
-    """Why a course stopped (L26-KUR-03).
+    """Why a course stopped.
 
-    § 17 of the training regulation treats completion and interruption as the
-    same event with different consequences: both close the record-book entry,
-    only one leads to a certificate. Keeping them as one field with two values
-    means no code has to guess which of two dates it is looking at.
+    § 17 of the training regulation closes the record-book entry either way and
+    only completion leads to a certificate, so one field with two values keeps
+    any code from guessing which of two dates it is looking at.
     """
 
     COMPLETED = "COMPLETED", "Szkolenie ukończone"
@@ -23,16 +22,11 @@ class CourseClosureReason(models.TextChoices):
 
 
 class CourseEnrollmentSource(models.TextChoices):
-    """How the school got this student (AN-08).
+    """How the school got this student.
 
-    The panel is free and unconditional, so a school can consume the whole
-    platform and sell through its own channel for nothing. The North Star counts
-    paid courses but cannot see the courses **lost** to the direct channel,
-    without this column there is no way to tell whether the business thesis
-    holds.
-
-    Set by the server at creation and never by the school: an attribution the
-    measured party can edit measures nothing.
+    Without this column the courses lost to a school's own channel are
+    invisible. Set by the server at creation: an attribution the measured party
+    can edit measures nothing.
     """
 
     MARKETPLACE = "MARKETPLACE", f"Marketplace {BRAND_NAME}"
@@ -113,10 +107,9 @@ class SchoolStaffMembershipAuditAction(models.TextChoices):
 class SchoolStaffDataScope(models.TextChoices):
     """Which of the school's records a membership reaches.
 
-    A ladder, not three separate buckets: BRANCHES reaches its branches' rows
-    *and* the member's own, SCHOOL reaches everything. The object-scope engine
-    ORs these together, so an instructor assigned to one branch keeps the lesson
-    they teach in another.
+    A ladder, not three buckets: BRANCHES reaches its branches' rows and the
+    member's own, SCHOOL reaches everything, and the object-scope engine ORs
+    them together.
     """
 
     OWN = "own", "Tylko własne"
@@ -347,35 +340,22 @@ class LessonDocumentationReminderLevel(models.TextChoices):
 
 
 class SchoolMessageTemplateKind(models.TextChoices):
-    """Message types a school may reword (L26-KOM-03).
-
-    One entry for now: the reminder is the only message the product actually
-    sends. Adding a type here without something that sends it would be a
-    settings screen for a message nobody receives.
-    """
+    """One entry, because the reminder is the only message the product sends."""
 
     LESSON_REMINDER = "LESSON_REMINDER", "Przypomnienie o jeździe"
 
 
 class OfficeTaskStatus(models.TextChoices):
-    """L26-OPS-04: two states, because a task is either waiting or done.
-
-    "In progress" would be a third state nobody could act on differently, and
-    every board that has one ends up with tasks parked there for months.
-    """
+    """Two states: "in progress" is one nobody acts on differently, and the
+    boards that have it collect tasks parked there for months."""
 
     OPEN = "OPEN", "Do zrobienia"
     DONE = "DONE", "Zrobione"
 
 
 class OperationsInboxEventType(models.TextChoices):
-    """Event types for the school operational inbox read model (OPS-001).
-
-    Only a subset has a provider implemented so far; see
-    ``apps.schools.selectors.operations_inbox`` for the registry of types
-    that are actually wired up. The remaining members exist so later
-    slices can add providers without reshaping this enum.
-    """
+    """Only a subset has a provider; the registry in
+    ``apps.schools.selectors.operations_inbox`` says which."""
 
     STUDENT_WAITING_FOR_INSTRUCTOR = (
         "STUDENT_WAITING_FOR_INSTRUCTOR",
@@ -410,12 +390,8 @@ class OperationsInboxEventType(models.TextChoices):
 
 
 class DataSensitivity(models.TextChoices):
-    """How much damage a leak of this data would do (ABAC-03).
-
-    Lives with the other enums rather than beside the policy that reads it:
-    models declare their own classification, and a model importing the policy
-    module would close an import cycle back through permissions.
-    """
+    """How much damage a leak would do. Lives here rather than beside the
+    policy that reads it, which a model cannot import without a cycle."""
 
     PUBLIC = "PUBLIC", "Publiczne"
     OPERATIONAL = "OPERATIONAL", "Operacyjne"
@@ -424,12 +400,8 @@ class DataSensitivity(models.TextChoices):
 
 
 class TheoryAttendanceStatus(models.TextChoices):
-    """Attendance at one theory class (L26-TEO-01).
-
-    ``EXCUSED`` is separate from ``ABSENT`` because the school needs the
-    difference in its own records; the statutory 80% threshold counts presence,
-    so both non-present states are equally missing hours.
-    """
+    """``EXCUSED`` is separate from ``ABSENT`` for the school's own records; the
+    statutory 80% threshold counts presence, so both are missing hours."""
 
     PRESENT = "PRESENT", "Obecny"
     ABSENT = "ABSENT", "Nieobecny"
@@ -439,9 +411,8 @@ class TheoryAttendanceStatus(models.TextChoices):
 class SchoolLeadCity(models.TextChoices):
     """Launch cities, plus the expansion signal.
 
-    ``OTHER`` is deliberately a first-class answer rather than a rejection: a
-    school outside the launch cities is a data point about where to go next
-    (SUPPLY-01 §3), so it is stored with the typed-in city instead of dropped.
+    ``OTHER`` is an answer rather than a rejection: a school outside the launch
+    cities is stored with its typed-in city instead of dropped.
     """
 
     WARSAW = "WARSAW", "Warszawa"
@@ -503,12 +474,8 @@ class StudentLeadStatus(models.TextChoices):
 
 
 class SchoolLeadDeclineReason(models.TextChoices):
-    """Why a school said no.
-
-    ``COMMISSION`` is the whole reason this list exists: the share of refusals
-    blaming the commission is the live-market test of the PAY-01 decision
-    (SUPPLY-01 §1), and it cannot be read off free text.
-    """
+    """``COMMISSION`` is why the list exists: the share of refusals blaming it
+    cannot be read off free text."""
 
     COMMISSION = "COMMISSION", "Prowizja"
     HAS_SYSTEM = "HAS_SYSTEM", "Ma już system"
@@ -518,12 +485,10 @@ class SchoolLeadDeclineReason(models.TextChoices):
 
 
 class CourseOfferPriceSource(models.TextChoices):
-    """Where the offer's price came from (L26-SUPPLY-03).
+    """Where the offer's price came from.
 
-    The comparison view is only allowed to call a price comparable when it knows
-    this. "The school typed it in the panel" and "we confirmed it on the phone"
-    are different amounts of evidence, and flattening them into one number is
-    how a comparison stops being one.
+    A price typed into the panel and one confirmed on the phone are different
+    amounts of evidence, so the comparison view needs to know which it has.
     """
 
     SCHOOL_PANEL = "SCHOOL_PANEL", "Szkoła podała w panelu"
@@ -533,13 +498,11 @@ class CourseOfferPriceSource(models.TextChoices):
 
 
 class CourseOfferScopeItem(models.TextChoices):
-    """What a course price may or may not cover (L26-SUPPLY-03).
+    """What a course price may or may not cover.
 
-    A closed set on purpose: free text cannot be compared, and the discovery
-    spec forbids comparing fields as equivalent when they are not. Each item is
-    something a Polish OSK genuinely differs on - the mandatory parts of the
-    curriculum are not here, because "included" is not a differentiator when the
-    law requires it.
+    A closed set, because free text cannot be compared. Each item is something
+    schools genuinely differ on, so the mandatory parts of the curriculum are
+    absent: "included" is no differentiator when the law requires it.
     """
 
     INTERNAL_EXAM = "INTERNAL_EXAM", "Egzamin wewnętrzny"
@@ -551,12 +514,10 @@ class CourseOfferScopeItem(models.TextChoices):
 
 
 class OperationsInboxBucket(models.TextChoices):
-    """Time/priority buckets for the operational inbox (OPS-002).
+    """Time and priority buckets for the operational inbox.
 
-    A "zakonczone ostatnio" (resolved recently) bucket is intentionally not
-    a member here: there is no resolution-history source yet, and every
-    provider re-queries live state, so a resolved item simply stops
-    appearing instead of moving into a bucket.
+    There is no "resolved recently" bucket: every provider re-queries live
+    state, so a resolved item stops appearing instead of moving.
     """
 
     OVERDUE = "OVERDUE", "Przeterminowane"

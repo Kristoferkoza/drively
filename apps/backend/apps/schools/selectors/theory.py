@@ -1,4 +1,4 @@
-"""Read queries for group theory classes and attendance (L26-TEO-01)."""
+"""Read queries for group theory classes and attendance."""
 
 from django.db.models import Count, Q
 
@@ -17,13 +17,10 @@ from .staff import apply_staff_scope
 
 
 def is_theory_session_scope_narrowed_to_instructor(membership) -> bool:
-    """Whether ``apply_theory_session_scope`` narrows this membership to their own classes.
+    """Whether the scope below narrows this membership to their own classes.
 
-    Single source of truth for the branch `apply_theory_session_scope` takes, so
-    the list endpoint can tell the panel *why* an empty result happened (an
-    instructor with no classes assigned, not a school with none scheduled)
-    without recomputing the rule and risking the two drifting apart
-    (QA-WEB-055).
+    Read by the list endpoint so it can tell the panel why a result is empty,
+    without recomputing the rule and drifting from it.
     """
     return membership.data_scope == SchoolStaffDataScope.OWN
 
@@ -31,31 +28,16 @@ def is_theory_session_scope_narrowed_to_instructor(membership) -> bool:
 def apply_theory_session_scope(queryset, membership):
     """Narrow school-scoped theory classes to what ``membership`` may see.
 
-    Callers must have filtered by the membership's school already, the same
-    contract ``apply_branch_scope`` states. It matters more here than it reads:
-    `TheorySession` is deliberately outside the row-level security floor (the
-    class itself carries no personal data), so that filter is the only tenant
-    boundary, and the ``instructor`` half below narrows by membership rather
-    than by school.
+    The caller must have filtered by school already, and here that matters
+    more than usual: `TheorySession` sits outside the row-level security floor,
+    because the class itself carries no personal data, so that filter is the
+    only tenant boundary.
 
-    ``SCHOOL`` sees the school, ``BRANCHES`` sees its branches' classes **or the
-    ones they teach**, ``OWN`` sees the classes they teach.
-
-    The ``return queryset`` this replaces was a fail-open, and a wider one than
-    it looked: a membership the role vocabulary did not describe skipped even
-    the branch filter, so it saw more theory classes than the branch office
-    whose scope was explicit.
-
-    QA-42: `BRANCHES` also reaches a class this membership is named on, which
-    is what the scope ladder in `docs/development/permissions.md` promises,
-    "these branches or my own rows". A class takes its branch from the office
-    that plans it, and a school-wide planner may name any instructor of the
-    school (a branch-scoped planner names only their own branches' staff,
-    QA-28), so a lecturer is routinely named on a class filed elsewhere.
-    Without the second half of that ladder they met a 404 on the attendance
-    sheet of a class they were standing in front of, and the office had no way
-    to fix it short of moving the class. The branch half alone also put
-    `BRANCHES` below `OWN`, which is not what a cascade means.
+    ``SCHOOL`` sees the school, ``BRANCHES`` sees its branches' classes or the
+    ones it teaches, ``OWN`` sees the ones it teaches. A lecturer is routinely
+    named on a class filed under another branch, so without the second half of
+    that ladder they meet a 404 on the attendance sheet of a class they are
+    standing in front of.
     """
     scope = membership.data_scope
     if scope == SchoolStaffDataScope.SCHOOL:
@@ -75,12 +57,9 @@ def get_school_theory_sessions(membership):
 def get_enrollment_theory_sessions(enrollment):
     """Theory classes an enrollment's own student needs the date and place of.
 
-    Mirrors `get_attendance_candidates`'s branch rule in reverse: a session that
-    could mark this enrollment present is a session whose date and place the
-    student needs before it happens, not only after the register is filled in
-    (QA-WEB-059). Scoped to the enrollment's own school, with the same
-    "no home branch yet" fallback the candidate list uses, so an enrollment
-    never reaches another school's schedule.
+    Mirrors `get_attendance_candidates`'s branch rule in reverse: a class that
+    could mark this enrollment present is one whose date the student needs
+    beforehand. Same "no home branch yet" fallback as the candidate list.
     """
     queryset = TheorySession.objects.filter(school=enrollment.school)
     if enrollment.branch_id is not None:
@@ -91,13 +70,9 @@ def get_enrollment_theory_sessions(enrollment):
 def get_theory_instructor_options(membership):
     """Staff ``membership`` can name as the instructor of a theory class.
 
-    Only active memberships are offered: someone whose membership lapsed does
-    not belong in a scheduling picker, even though a class already assigned to
-    them keeps pointing at that membership until the record itself changes.
-    Narrowed by the planner's reach through ``apply_staff_scope`` (QA-28): a
-    branch-scoped office names its branches' staff, not the whole school's.
-    The POST that pins the instructor resolves through the same queryset, so
-    the picker and the write agree.
+    Active memberships only, though a class already assigned to a lapsed one
+    keeps pointing at it. Narrowed by the planner's own reach, and the POST
+    resolves through this same queryset so picker and write agree.
     """
     return (
         apply_staff_scope(
@@ -112,14 +87,11 @@ def get_theory_instructor_options(membership):
 
 
 def with_attendance_counts(queryset):
-    """Annotate present/absent counts so a list row can show turnout.
+    """Annotate present and absent counts so a list row can show turnout.
 
-    Django drops `TheorySession.Meta.ordering` once these two
-    ``Count(..., distinct=True)`` annotations are applied (QA-WEB-056), so the
-    ordering is restated explicitly here rather than left to the default: a
-    schedule with no guaranteed order is not a schedule, and slicing an
-    unordered queryset for pagination has no guarantee of stable page
-    boundaries either.
+    Django drops `TheorySession.Meta.ordering` once these annotations are
+    applied, so the ordering is restated: without it pagination has no stable
+    page boundaries.
     """
     return queryset.annotate(
         attendance_present_count=Count(
@@ -142,13 +114,10 @@ def get_session_attendance(session):
 def get_attendance_candidates(session, membership):
     """Active enrollments of the school that can be marked for this class.
 
-    Everyone active is a candidate rather than a pre-built group roster: the
-    owner's 2026-07-16 decision keeps this at plain attendance, without groups,
-    capacity or enrolment-into-a-group. Deliberately not narrowed by the
-    filler's ``data_scope`` either (QA-27, owner's ruling of 2026-09-05): a
-    class is not assigned per student, so an OWN lecturer would get an empty
-    sheet. The branch of the class is the only narrowing; see
-    ``docs/development/permissions.md``.
+    Everyone active is a candidate: the product keeps plain attendance, with no
+    groups or capacity. Not narrowed by the filler's ``data_scope`` either,
+    because a class is not assigned per student and an OWN lecturer would get
+    an empty sheet. The class's branch is the only narrowing.
     """
     queryset = CourseEnrollment.objects.filter(
         school=membership.school,
@@ -162,16 +131,10 @@ def get_attendance_candidates(session, membership):
 def get_theory_attendance_summary(enrollment):
     """What the attendance register says about one enrollment.
 
-    Returns ``(present, total, attended_hours)``. This is the single measure of
-    art. 27 ust. 4 attendance: the readiness checklist reports it, the
-    certificate gate decides on it and course closure snapshots the hours from
-    it. Before this existed each of the three read ``theory_done``, a counter
-    the product stopped writing when L26-TEO-01 replaced it with the register,
-    so a student present at every class still measured 0%.
-
-    ``total`` of zero means the school keeps no register for this student
-    (online theory, or a school that has not adopted it), a different statement
-    from "attended nothing", and the callers treat it as such.
+    Returns ``(present, total, attended_hours)`` and is the single measure of
+    art. 27 ust. 4 attendance, read by the readiness checklist, the certificate
+    gate and course closure. A ``total`` of zero means no register is kept for
+    this student, which is not the same as attending nothing.
     """
     records = list(
         TheoryAttendance.objects.filter(enrollment=enrollment)
@@ -193,10 +156,9 @@ def get_theory_attendance_summary(enrollment):
 def get_theory_attendance_summaries(enrollments):
     """Batched `get_theory_attendance_summary`, one query for many enrollments.
 
-    A roster page reads this summary once per row; calling the single-enrollment
-    version there would run one attendance query per row on screen (QA-DATA-002).
-    Returns a dict keyed by enrollment id, same `(present, total, attended_hours)`
-    shape, missing keys meaning no attendance recorded at all.
+    A roster page reads it once per row, so the single-enrollment version would
+    run a query per row on screen. Keyed by enrollment id, a missing key
+    meaning no attendance recorded.
     """
     enrollment_ids = [enrollment.id for enrollment in enrollments]
     if not enrollment_ids:

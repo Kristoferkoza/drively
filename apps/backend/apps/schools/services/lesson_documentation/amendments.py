@@ -52,21 +52,14 @@ LESSON_ENTRY_AMENDMENT_FIELDS = {
     "status": (None, "Status lekcji"),
 }
 
-# Corrections that can change how many practical hours a calendar day holds:
-# the hours themselves, and the start that decides which day they land on.
-# `endedAt` and `durationMinutes` are not among them, because both only feed
-# `duration_minutes`, and the cap counts practice units on the day the drive
-# began. Including them would stamp a breach on a correction that could not
-# have caused one.
+# Corrections that can change how many practical hours a calendar day holds.
+# `endedAt` and `durationMinutes` are not among them: the cap counts units on
+# the day the drive began, so neither can cause a breach.
 DAILY_LIMIT_SENSITIVE_FIELDS = frozenset({"practiceUnits", "startedAt"})
 
-# QA-WEB-019: which terminal status corrections are offered from a given
-# current status. Deliberately does not include SCHEDULED/PROPOSED/EXPIRED as
-# a target anywhere: `docs/features/school-lessons.md` is right that a
-# closure cannot be undone into an open lesson from the app, this only lets a
-# closure be corrected to the *right* closed status. Only the
-# completed-away-from direction ships here; the reverse (no official entry
-# exists yet to attach the amendment to) is a separate change.
+# Which terminal status a closed lesson may be corrected to. No open status is
+# ever a target: a closure cannot be undone from the app, only pointed at the
+# right closed status.
 LESSON_STATUS_AMENDMENT_TARGETS = {
     DrivingLessonStatus.COMPLETED: {
         DrivingLessonStatus.CANCELLED: "Odwołana",
@@ -74,12 +67,9 @@ LESSON_STATUS_AMENDMENT_TARGETS = {
     },
 }
 
-# QA-WEB-019: `cancellation_reason`/`no_show_note` reach the student (timeline,
-# calendar note) and `cancellation_reason` is a 255-char `CharField`, while an
-# amendment's own `reason` is an internal office justification of unbounded
-# practical length. The real reason stays on the amendment record, visible in
-# the documentation's own correction history; the lesson only gets this fixed,
-# neutral note.
+# `cancellation_reason` reaches the student and is a 255-char field, while an
+# amendment's own `reason` is an internal justification of any length, so the
+# lesson gets this neutral note and the real reason stays on the record.
 STATUS_AMENDMENT_LESSON_NOTE = "Status jazdy skorygowany przez szkołę."
 
 
@@ -90,15 +80,10 @@ def get_lesson_status_amendment_options(lesson_status):
 def get_lesson_entry_amendment_fields(*, lesson=None):
     """The fields a correction may target.
 
-    Called two ways (QA-WEB-019): with no lesson, from the POST path, where
-    the definitive check happens inside the locked service call below, not
-    here - so every field stays offered generically. With a lesson, from the
-    GET path building the form a client renders, dropped to what this
-    lesson's write would actually accept: `status` unless its current status
-    has a target to offer, and every entry-bound field unless the official
-    entry exists and is frozen - the same gate `request_lesson_entry_amendment`
-    enforces for those fields, so the form never offers a correction the
-    write would then refuse.
+    Without a lesson every field is offered, because the POST path checks
+    inside the locked service call. With one, the list drops to what this
+    lesson's write would accept, so the form never offers a correction the
+    write would refuse.
     """
     fields = dict(LESSON_ENTRY_AMENDMENT_FIELDS)
     if lesson is None:
@@ -167,10 +152,8 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
         raise PermissionDenied("Nie masz uprawnień do zgłoszenia korekty tego wpisu.")
 
     if data["fieldName"] == "status":
-        # QA-WEB-019: unlike every other field here, `status` has no plain-edit
-        # path at all, frozen entry or not - a closure has no "undo" button
-        # anywhere else in the product - so this branch never requires the
-        # entry to be frozen (`_is_official_entry_frozen` below is skipped).
+        # `status` has no plain-edit path anywhere, frozen entry or not, so
+        # this branch skips the frozen check below.
         return _request_lesson_status_amendment(
             lesson=lesson,
             data=data,
@@ -191,13 +174,10 @@ def request_lesson_entry_amendment(*, membership, lesson_uuid, data, requested_b
         # refuses `FOR UPDATE` on the nullable side of an outer join.
         .select_for_update(of=("self",)).get(pk=official_entry.pk)
     )
-    # QA-DATA-003 D2: guards the enrollment this entry's hours actually belong
-    # to (`official_entry.enrollment`, resolved once at completion and equal
-    # to `lesson.enrollment` for a course-linked lesson, but the *matched*
-    # enrollment for a package-hour one, QA-DATA-007), symmetrically with the
-    # status branch above. A closed course's register entry is frozen; a
-    # correction accepted afterwards would target a counter the register no
-    # longer reads.
+    # Guards the enrollment this entry's hours belong to, which for a
+    # package-hour lesson is the matched one rather than the lesson's. A closed
+    # course's register entry is frozen, so a correction would target a counter
+    # nothing reads.
     assert_enrollment_open(official_entry.enrollment)
     if not _is_official_entry_frozen(official_entry):
         raise ValidationError(
@@ -374,10 +354,8 @@ def _mark_amendment_resolved(amendment, *, status, resolved_by, resolution_note)
             "resolved_by",
             "resolved_at",
             "resolution_note",
-            # QA-DATA-003 D4: harmless to always include - only the approved
-            # `practiceUnits` branch ever sets this before this call runs, so
-            # every other field and every rejection save it back as the
-            # `None` it already was.
+            # Always included: only the approved `practiceUnits` branch sets
+            # it, so every other path saves back the `None` it already was.
             "practice_done_synced_at",
             "updated_at",
         ]
@@ -388,17 +366,10 @@ def _mark_amendment_resolved(amendment, *, status, resolved_by, resolution_note)
 def _apply_practice_units_correction(official_entry, *, delta):
     """Move `practice_done` by exactly what a `practiceUnits` amendment changed.
 
-    Mirrors `DrivingLesson.update_enrollment_progress` (credit) and
-    `release_enrollment_progress` (reversal): both already move this same
-    counter by a signed amount rather than recomputing it from every lesson,
-    so an approved record-book correction uses the identical idiom instead of
-    a third way to write the same field. No upper clamp, symmetrically with
-    `update_enrollment_progress` since QA-DATA-007: a correction that raises
-    hours above the course's plan should stay visible, not disappear a second
-    time. `official_entry.enrollment_id` is `None` when no enrollment was open
-    to credit in the first place (no match at completion time, QA-DATA-007
-    D1), so there is no counter to move - a deliberate no-op, not a missing
-    case.
+    Signed, like the credit and reversal paths, rather than recomputed from
+    every lesson. No upper clamp: hours raised above the course's plan should
+    stay visible. A `None` enrollment means nothing was credited at completion,
+    so there is no counter to move.
     """
     if not official_entry.enrollment_id:
         return
@@ -502,19 +473,15 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
 
 
 def _release_lesson_completion_credit(lesson):
-    """Hand back whatever `complete()` credited, locked (QA-WEB-019).
+    """Hand back whatever `complete()` credited, locked.
 
-    Mirrors `complete()`'s own crediting, in reverse: a balance-sourced lesson
-    releases units on the balance, an enrollment-sourced one releases
-    `practice_done`. The `driving_lesson_single_source` constraint makes the
-    two branches mutually exclusive, same as at completion time.
+    A balance-sourced lesson releases units on the balance, an
+    enrollment-sourced one releases `practice_done`, and the
+    `driving_lesson_single_source` constraint keeps the branches exclusive.
 
-    QA-DATA-007: a balance-sourced lesson may now ALSO have credited a
-    matched enrollment's `practice_done` (`find_active_enrollment_for_balance`).
-    This function does not undo that half yet, only the balance units - a
-    status correction on a matched package lesson leaves the matched
-    enrollment's credit in place. Left for a separate change, the same one
-    QA-DATA-003 already needs for its own `practice_done` writer.
+    ponytail: a balance-sourced lesson may also have credited a matched
+    enrollment, and this releases only the balance half. Correcting the status
+    of a matched package lesson therefore leaves that credit in place.
     """
     if lesson.driving_hour_balance_id:
         balance = (
