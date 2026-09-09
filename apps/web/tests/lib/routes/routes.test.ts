@@ -1,9 +1,21 @@
+/* eslint-disable security/detect-object-injection -- the test only reads and writes process.env under one local constant key. */
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { afterEach, describe, it } from 'node:test';
 
 import { appendQueryString } from '@/lib/routes/path';
-import { getPaymentPricingPath } from '@/lib/routes/payments';
+import {
+    getPaymentPricingPath,
+    getTheoryUnlockPath,
+} from '@/lib/routes/payments';
 import { getTheoryDashboardPath } from '@/lib/routes/theory';
+
+const MARKETPLACE_VAR = 'NEXT_PUBLIC_FEATURE_MARKETPLACE';
+const ORIGINAL_MARKETPLACE = process.env[MARKETPLACE_VAR];
+
+afterEach(() => {
+    if (ORIGINAL_MARKETPLACE === undefined) delete process.env[MARKETPLACE_VAR];
+    else process.env[MARKETPLACE_VAR] = ORIGINAL_MARKETPLACE;
+});
 
 // What is worth asserting about a route is what the code decides, not what a
 // template already says. Six cases here used to restate the literal each
@@ -44,4 +56,13 @@ describe('route helpers that decide something', () => {
         );
         assert.ok(!getPaymentPricingPath().includes('#'));
     });
+
+    it('sends the theory unlock to the price list only while the marketplace is on', () => {
+        process.env[MARKETPLACE_VAR] = 'true';
+        assert.equal(getTheoryUnlockPath(), '/platnosci/cennik#teoria');
+
+        delete process.env[MARKETPLACE_VAR];
+        assert.equal(getTheoryUnlockPath(), '/teoria');
+    });
 });
+/* eslint-enable security/detect-object-injection */

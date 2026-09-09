@@ -10,12 +10,21 @@ import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 // It runs against whatever DRIVELY_WEB_URL points at, which is how the same
 // spec proves a development build and a production image: the flow is the
 // product's, not the stack's.
+//
+// SCOPE-02 put the price list behind the marketplace flag, so the default pilot
+// build answers 404 here and the spec skips. The lane that exercises it is
+// `node scripts/claude/web-e2e.mjs --marketplace e2e/<this file>`.
 test("kursant demo kupuje dostęp do teorii i widzi potwierdzenie", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
 
   await signInAs(page, "student");
 
-  await page.goto("/platnosci/cennik");
+  const pricing = await page.goto("/platnosci/cennik");
+  test.skip(
+    (pricing?.status() ?? 404) === 404,
+    "marketplace off in this build, run with --marketplace",
+  );
+
   const buyButton = page.getByRole("button", { name: "Kup dostęp do teorii" });
   await expect(buyButton).toBeVisible();
 

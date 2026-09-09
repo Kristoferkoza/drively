@@ -21,7 +21,13 @@ test("the pricing page opens what it asks you to accept, and says what a purchas
 
   await signInWithCredentials(page, learnerWithAccess);
 
-  await page.goto("/platnosci/cennik");
+  // SCOPE-02 put the price list behind the marketplace flag; the lane that
+  // exercises it is `node scripts/claude/web-e2e.mjs --marketplace e2e/<this file>`.
+  const pricing = await page.goto("/platnosci/cennik");
+  test.skip(
+    (pricing?.status() ?? 404) === 404,
+    "marketplace off in this build, run with --marketplace",
+  );
 
   // Blocker 4: the badge carries the date and the page says the next purchase
   // adds to it, which is what the backend now actually does.

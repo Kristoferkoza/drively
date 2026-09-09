@@ -7,8 +7,19 @@ const MODULE_ROUTE_PREFIXES: ReadonlyArray<readonly [string, ModuleId]> = [
     ['/szkoly-jazdy', 'marketplace'],
     ['/wyszukiwarka', 'marketplace'],
     ['/api/funnel', 'marketplace'],
+    ['/platnosci', 'marketplace'],
     ['/strefa-kierowcy', 'driverZone'],
     ['/redakcja', 'driverZone'],
+];
+
+// The payments tree goes off as a whole (SCOPE-02): the price list sells access
+// the pilot does not sell, and the checkout result sits on a dynamic segment
+// that no prefix can name. What stays are the two back-office surfaces for
+// money already taken, and they are listed rather than pattern-matched so a
+// route added here later is off by default, the same way an unset flag is.
+const ALWAYS_ON_ROUTES: readonly string[] = [
+    '/platnosci/operacje',
+    '/platnosci/reklamacje',
 ];
 
 // A nav href may carry a query or a hash; only the path decides ownership.
@@ -26,6 +37,8 @@ const isUnder = (pathname: string, prefix: string): boolean =>
 /** The module a route belongs to, or null for a route that is always on. */
 export const moduleForRoute = (href: string): ModuleId | null => {
     const pathname = pathOf(href);
+    if (ALWAYS_ON_ROUTES.some((route) => isUnder(pathname, route))) return null;
+
     const owner = MODULE_ROUTE_PREFIXES.find(([prefix]) =>
         isUnder(pathname, prefix),
     );

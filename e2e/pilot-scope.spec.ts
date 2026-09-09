@@ -3,7 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { signInAs } from "./auth-state";
 import { firstSchoolSlug } from "./helpers";
 
-// SCOPE-01: the pilot has no marketplace and no driver zone. The proxy answers
+// SCOPE-01 and SCOPE-02: the pilot has no marketplace, no driver zone and no
+// online payments. The proxy answers
 // 404 for their route trees, the sitemap does not list them, and no menu on the
 // surfaces that stay may point at them. Both halves are read off the running
 // product rather than off the flag module: a stale build directory answers 404
@@ -17,12 +18,21 @@ const DISABLED_PREFIXES = [
   "/strefa-kierowcy",
   "/redakcja",
   "/api/funnel",
+  "/platnosci",
 ];
 
+// SCOPE-02 switched the payments tree off and kept the two back-office screens
+// that settle money already taken. Restated here rather than imported: this
+// spec reads the running product, and a filter that shared the app's module
+// would agree with it by construction.
+const PAYMENT_ROUTES_THAT_STAY = ["/platnosci/operacje", "/platnosci/reklamacje"];
+
+const isUnder = (href: string, prefix: string) =>
+  href === prefix || href.startsWith(`${prefix}/`) || href.startsWith(`${prefix}?`);
+
 const pointsIntoDisabledTree = (href: string) =>
-  DISABLED_PREFIXES.some(
-    (prefix) => href === prefix || href.startsWith(`${prefix}/`) || href.startsWith(`${prefix}?`),
-  );
+  !PAYMENT_ROUTES_THAT_STAY.some((route) => isUnder(href, route)) &&
+  DISABLED_PREFIXES.some((prefix) => isUnder(href, prefix));
 
 type Visitor = "anonymous" | "student";
 
@@ -47,7 +57,14 @@ const DISABLED_ROUTES: { path: string; as: Visitor }[] = [
   { path: "/strefa-kierowcy/materialy", as: "anonymous" },
   { path: "/strefa-kierowcy/materialy/zapisane", as: "student" },
   { path: "/redakcja/zgloszenia", as: "student" },
+  { path: "/platnosci/cennik", as: "student" },
 ];
+
+// The checkout result lives on /platnosci/<sessionUuid>, and a session only
+// exists once someone has bought something, which the pilot lane cannot do.
+// An invented uuid would answer 404 with the flag on too, so it would prove
+// nothing here; that the address belongs to the marketplace is asserted in
+// tests/lib/feature-flags/module-routes.test.ts instead.
 
 // What the pilot keeps: the landing, the page for schools, a legal document,
 // the mock exam and the panel. These answer 200, or the 404s above prove

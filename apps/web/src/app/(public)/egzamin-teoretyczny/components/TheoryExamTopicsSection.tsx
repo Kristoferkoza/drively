@@ -7,11 +7,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
-import { getPaymentPricingPath } from '@/lib/routes';
+import { isModuleEnabled } from '@/lib/feature-flags';
+import { getTheoryUnlockPath } from '@/lib/routes';
 
 import { CheckItem } from './CheckItem';
 
-const theoryPricingPath = getPaymentPricingPath('theory');
+const theoryUnlockPath = getTheoryUnlockPath();
+// Without the price list nobody unlocks anything by signing up: in the pilot
+// the school opens the full theory, so the button promises the account only.
+const unlockLabel = isModuleEnabled('marketplace')
+    ? 'Odblokuj pełną naukę teorii'
+    : 'Załóż konto i ucz się teorii';
 
 export const TheoryExamTopicsSection = () => (
     <SectionBand
@@ -67,10 +73,10 @@ export const TheoryExamTopicsSection = () => (
                     <Link
                         href={createNextPathHref(
                             '/rejestracja',
-                            theoryPricingPath,
+                            theoryUnlockPath,
                         )}
                     >
-                        Odblokuj pełną naukę teorii
+                        {unlockLabel}
                     </Link>
                 </Button>
             </CardContent>

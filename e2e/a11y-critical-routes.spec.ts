@@ -38,7 +38,6 @@ interface RouteContext {
 // the office sits in all day.
 const CRITICAL_ROUTES: CriticalRoute[] = [
   { id: "logowanie", path: "/logowanie", as: "anonymous" },
-  { id: "checkout-cennik", path: "/platnosci/cennik", as: "student" },
   { id: "kalendarz-kursanta", path: "/kalendarz", as: "student" },
   {
     id: "kalendarz-szkoly",

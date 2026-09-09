@@ -10,7 +10,7 @@ import { ExamResultView } from '@/app/(dashboard)/teoria/egzamin-probny/componen
 import { ExamSessionHeader } from '@/app/(dashboard)/teoria/egzamin-probny/components/ExamSessionHeader';
 import { useExamSession } from '@/app/(dashboard)/teoria/egzamin-probny/hooks/useExamSession';
 import { createNextPathHref } from '@/lib/auth/next-path';
-import { getPaymentPricingPath, publicRoutes } from '@/lib/routes';
+import { getTheoryUnlockPath, publicRoutes } from '@/lib/routes';
 
 import { GuestExamLimitState } from './GuestExamLimitState';
 
@@ -19,7 +19,7 @@ interface GuestTheoryExamClientProps {
 }
 
 const guestExamStorageScope = 'guest';
-const theoryPricingPath = getPaymentPricingPath('theory');
+const theoryUnlockPath = getTheoryUnlockPath();
 
 const isGuestDailyLimitError = (error: string): boolean => {
     const normalizedError = error.toLowerCase();
@@ -81,7 +81,7 @@ export const GuestTheoryExamClient = ({
                 session={session}
                 onRestart={() =>
                     router.push(
-                        createNextPathHref('/rejestracja', theoryPricingPath),
+                        createNextPathHref('/rejestracja', theoryUnlockPath),
                     )
                 }
                 onBack={() => router.push(publicRoutes.theoryExam.format())}

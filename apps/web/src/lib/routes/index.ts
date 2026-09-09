@@ -6,6 +6,7 @@ export { legalRoutes } from './legal';
 export { myCourseRoutes } from './my-courses';
 export {
     getPaymentPricingPath,
+    getTheoryUnlockPath,
     paymentPricingSectionIds,
     paymentRoutes,
 } from './payments';

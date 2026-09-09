@@ -7,9 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
-import { getPaymentPricingPath, publicRoutes } from '@/lib/routes';
+import { getTheoryUnlockPath, publicRoutes } from '@/lib/routes';
 
-const theoryPricingPath = getPaymentPricingPath('theory');
+const theoryUnlockPath = getTheoryUnlockPath();
 
 export const GuestExamLimitState = () => (
     <Card role="status">
@@ -33,7 +33,7 @@ export const GuestExamLimitState = () => (
                     <Link
                         href={createNextPathHref(
                             '/rejestracja',
-                            theoryPricingPath,
+                            theoryUnlockPath,
                         )}
                     >
                         Kontynuuj naukę

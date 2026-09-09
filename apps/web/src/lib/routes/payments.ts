@@ -1,4 +1,7 @@
+import { isModuleEnabled } from '@/lib/feature-flags';
+
 import { routePath } from './path';
+import { theoryRoutes } from './theory';
 
 export const paymentPricingSectionIds = {
     theory: 'teoria',
@@ -30,3 +33,11 @@ export const getPaymentPricingPath = (
 
     return `${pathname}#${getPaymentPricingSectionId(section)}`;
 };
+
+// Where "unlock the full theory" leads. The price list is behind the
+// marketplace flag (SCOPE-02), and without it the learner reaches the module
+// itself: in the pilot the school opens the access, nobody buys it.
+export const getTheoryUnlockPath = (): string =>
+    isModuleEnabled('marketplace')
+        ? getPaymentPricingPath('theory')
+        : theoryRoutes.dashboard.format();

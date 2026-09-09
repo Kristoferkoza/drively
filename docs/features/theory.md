@@ -41,7 +41,9 @@ jeszcze nie umiesz.
 Pełny dostęp do teorii można mieć na dwa sposoby, a do 2027 realny jest tylko
 drugi, bo płatności w Drively są wyłączone.
 
-Pierwszy to zakup w Drively: dostęp trwa tyle, ile wykupiony plan.
+Pierwszy to zakup w Drively: dostęp trwa tyle, ile wykupiony plan. Cennik i
+ekran wyniku płatności są schowane za flagą `marketplace`, więc w pilocie tych
+adresów po prostu nie ma i żaden przycisk do nich nie prowadzi.
 
 Drugi to **otwarcie dostępu przez szkołę**. Biuro robi to z karty kursanta,
 przyciskiem „Otwórz dostęp do teorii", podając datę końca i powód. To jest
@@ -209,6 +211,10 @@ Część trybów jest darmowa, część wymaga aktywnego dostępu:
   powtórka, praca nad błędami oraz dodatkowe podejścia do egzaminu próbnego.
 
 Na pulpicie widzisz swój aktualny dostęp i ile darmowych podejść zostało dziś do
-wykorzystania, a przyciski prowadzą do cennika. Subskrypcję teorii oraz Drively
-Premium wybierasz i opłacasz w **Cenniku** - nauka teorii nie ma już własnego
-checkoutu.
+wykorzystania. Subskrypcję teorii oraz Drively Premium wybiera się i opłaca w
+**Cenniku**, bo nauka teorii nie ma własnego checkoutu.
+
+W pilocie cennik jest wyłączony razem z resztą marketplace'u, więc karta dostępu
+nie proponuje zakupu, tylko mówi wprost, że pełny dostęp otwiera szkoła jazdy ze
+swojego panelu. Publiczny egzamin próbny prowadzi wtedy rejestrację do modułu
+teorii, a nie do cennika.

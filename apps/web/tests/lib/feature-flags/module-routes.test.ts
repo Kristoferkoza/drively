@@ -33,8 +33,22 @@ describe('moduleForRoute', () => {
             '/wyszukiwarka/szkoly?kategoria=B',
             '/wyszukiwarka/kursy/some-uuid/platnosc/sukces',
             '/api/funnel',
+            '/platnosci/cennik',
+            '/platnosci/cennik#teoria',
+            '/platnosci/2f1b7d0c-9f6d-4a3f-9b2f-0d4a1c8e5b11',
         ]) {
             assert.equal(moduleForRoute(path), 'marketplace', path);
+        }
+    });
+
+    it('keeps the back-office payment surfaces on, inside the tree that went off', () => {
+        for (const path of [
+            '/platnosci/operacje',
+            '/platnosci/reklamacje',
+            '/platnosci/reklamacje?status=OPEN',
+            '/profil/platnosci',
+        ]) {
+            assert.equal(moduleForRoute(path), null, path);
         }
     });
 
@@ -63,7 +77,6 @@ describe('moduleForRoute', () => {
             '/szkoly-jazdy-nietaka',
             '/strefa-kierowcy-nietaka',
             '/teoria',
-            '/platnosci/cennik',
             '/api/funnel-x',
         ]) {
             assert.equal(moduleForRoute(path), null, path);
@@ -78,6 +91,8 @@ describe('isRouteDisabled', () => {
 
         assert.equal(isRouteDisabled('/szkoly-jazdy'), true);
         assert.equal(isRouteDisabled('/strefa-kierowcy'), true);
+        assert.equal(isRouteDisabled('/platnosci/cennik'), true);
+        assert.equal(isRouteDisabled('/platnosci/reklamacje'), false);
         assert.equal(isRouteDisabled('/dla-szkol-jazdy'), false);
     });
 

@@ -22,6 +22,9 @@ interface TheoryAccessCardProps {
 export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
     const isUnlocked = access.hasTheoryAccess;
     const premiumEnabled = isModuleEnabled('premium');
+    // SCOPE-02: with the marketplace off there is nothing to buy, so the block
+    // names the only way in that exists, the school opening it from its panel.
+    const canBuyAccess = isModuleEnabled('marketplace');
 
     if (isUnlocked) {
         return (
@@ -73,38 +76,57 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                                 Pełny dostęp do teorii jest zablokowany
                             </p>
                             <p className="text-muted-foreground text-sm">
-                                W module teorii zostawiamy naukę, postępy i
-                                darmowy limit egzaminu próbnego. Wybór planu
-                                oraz płatność przenieśliśmy do dedykowanego
-                                cennika {BRAND_NAME}.
+                                {canBuyAccess ? (
+                                    <>
+                                        W module teorii zostawiamy naukę,
+                                        postępy i darmowy limit egzaminu
+                                        próbnego. Wybór planu oraz płatność
+                                        przenieśliśmy do dedykowanego cennika{' '}
+                                        {BRAND_NAME}.
+                                    </>
+                                ) : (
+                                    <>
+                                        W module teorii zostawiamy naukę,
+                                        postępy i darmowy limit egzaminu
+                                        próbnego. Pełny dostęp otwiera szkoła
+                                        jazdy, w której się szkolisz, ze swojego
+                                        panelu.
+                                    </>
+                                )}
                             </p>
                         </div>
 
-                        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                            <Button
-                                asChild
-                                icon={ArrowRight}
-                                iconPosition="end"
-                                className="w-full sm:w-auto"
-                            >
-                                <Link href={getPaymentPricingPath('theory')}>
-                                    Odblokuj teorię
-                                </Link>
-                            </Button>
-                            {premiumEnabled && (
+                        {canBuyAccess && (
+                            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                                 <Button
                                     asChild
-                                    variant="outline"
+                                    icon={ArrowRight}
+                                    iconPosition="end"
                                     className="w-full sm:w-auto"
                                 >
                                     <Link
-                                        href={getPaymentPricingPath('premium')}
+                                        href={getPaymentPricingPath('theory')}
                                     >
-                                        Zobacz {BRAND_NAME} Premium
+                                        Odblokuj teorię
                                     </Link>
                                 </Button>
-                            )}
-                        </div>
+                                {premiumEnabled && (
+                                    <Button
+                                        asChild
+                                        variant="outline"
+                                        className="w-full sm:w-auto"
+                                    >
+                                        <Link
+                                            href={getPaymentPricingPath(
+                                                'premium',
+                                            )}
+                                        >
+                                            Zobacz {BRAND_NAME} Premium
+                                        </Link>
+                                    </Button>
+                                )}
+                            </div>
+                        )}
                     </div>
                 </div>
             </CardContent>
