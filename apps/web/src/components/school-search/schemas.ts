@@ -70,10 +70,8 @@ export type NearestAvailability = z.infer<typeof nearestAvailabilitySchema>;
 export const schoolSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
-    // Both surfaces read one endpoint, so both get the slugs the public routes
-    // build their addresses from. They are optional here only so a response
-    // recorded before the slugs existed still parses; the search serializer
-    // always sends them (`serializers/public_search/list.py`).
+    // Optional only so a response recorded before the slugs existed still parses;
+    // the search serializer always sends them (`serializers/public_search/list.py`).
     slug: z.string().optional().default(''),
     citySlug: z.string().optional().default(''),
     imageUrl: z.string(),
@@ -121,13 +119,7 @@ export type Course = z.infer<typeof courseSchema>;
 export type DrivingSchool = z.infer<typeof schoolSchema>;
 export type DrivingSchools = z.infer<typeof schoolsSchema>;
 
-/**
- * A city the catalogue knows, with the centroid the location filter uses as a
- * reference point. `lat`/`lng` are the average of the geocoded schools in that
- * city (`selectors/public_search/cities.py`), so a city whose schools were
- * never geocoded has a name and a count but no point, and the filter has to
- * cope with that rather than pretend otherwise.
- */
+/** `lat`/`lng` average the geocoded schools, so an ungeocoded city has a count but no point. */
 const citySchema = z.object({
     city: z.string().min(1),
     citySlug: z.string().min(1),

@@ -8,10 +8,8 @@ import type { SchoolSearchFilters } from './filter-types';
 export const DEFAULT_SCHOOL_SEARCH_SORTING = 'rating';
 export const DISTANCE_SCHOOL_SEARCH_SORTING = 'distance';
 
-// What the search URL carries, defined once. The server loader used to repeat
-// this map with a sort value spelled out instead of the constant, so the two
-// copies agreed only by coincidence. Parsers come from `nuqs/server`, so the
-// loader reads this without pulling a client entry point into a server
+// What the search URL carries, defined once. Parsers come from `nuqs/server`, so
+// the loader reads this without pulling a client entry point into a server
 // component.
 const schoolSearchFilterParsers = {
     nazwa: parseAsString.withDefault(''),
@@ -35,11 +33,7 @@ const schoolSearchFilterParsers = {
     weekend: parseAsString.withDefault(''),
 } satisfies Record<keyof SchoolSearchFilters, unknown>;
 
-/**
- * The filter parsers plus the page index the client owns. The server reads the
- * page through the shared pagination loader, so it is the only key that is not
- * part of the filter contract itself.
- */
+/** `strona` is the one key the server reads through the pagination loader, not the filter contract. */
 export const schoolSearchQueryParsers = {
     ...schoolSearchFilterParsers,
     strona: parseAsIndex.withDefault(0),
@@ -128,10 +122,7 @@ export const createBooleanFilterSetter = (
     };
 };
 
-/**
- * The server-side loader for the same parsers, so a page component reads the
- * URL through the definition above instead of a second copy of it.
- */
+/** The server-side loader for the same parsers, so a page never keeps a second copy. */
 export const loadSchoolSearchParams = createPaginationLoader(
     schoolSearchFilterParsers,
 );

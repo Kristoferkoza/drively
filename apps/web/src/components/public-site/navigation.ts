@@ -5,29 +5,15 @@ import { driverZoneRoutes, legalRoutes, publicRoutes } from '@/lib/routes';
 export interface PublicSiteNavItem {
     href: string;
     label: string;
-    /**
-     * Pathname prefix that marks this item current. Defaults
-     * to `href`. The driver zone has no public index page to link to (its hub
-     * route is panel-only), so its item links into the guide while still
-     * reading as current anywhere under `/strefa-kierowcy`.
-     */
+    /** Defaults to `href`. The driver zone has no public index, so its item links into the guide. */
     activePrefix?: string;
 }
 
-/**
- * Exact match, or a real path segment below it, never a bare string prefix
- * that would also match e.g. `/egzamin-teoretyczny` for `/egzamin`. Mirrors
- * `(dashboard)/lib/utils.ts`'s isRouteActive.
- */
+/** Never a bare string prefix: `/egzamin` must not match `/egzamin-teoretyczny`. */
 export const isCurrentPublicRoute = (pathname: string, prefix: string) =>
     pathname === prefix || pathname.startsWith(`${prefix}/`);
 
-/**
- * Both lists name every section the site has and then drop what the pilot has
- * switched off, through the same predicate the proxy answers 404 with
- * (SCOPE-01). Filtering the full list rather than writing a shorter one keeps
- * the 2027 return a flag flip instead of an archaeology job.
- */
+/** Filtering the full list, not writing a shorter one, keeps the 2027 return a flag flip. */
 const reachable = (item: PublicSiteNavItem): boolean =>
     !isRouteDisabled(item.href);
 
@@ -62,11 +48,9 @@ export const footerLegalLinks: PublicSiteNavItem[] = [
     { href: `mailto:${BRAND_EMAIL}`, label: BRAND_EMAIL },
 ];
 
-// Two pages that have to be reachable and that nobody browses to. The account
-// deletion page exists because Google Play requires a public HTTPS address for
-// it, and the licences page because the Hippocratic notice clause covers
-// `react-leaflet`, which ships to the browser. Both requirements are about the
-// address existing, so they sit on their own line below the copyright.
+// Two addresses that have to exist and that nobody browses to: Google Play
+// requires a public one for account deletion, and the Hippocratic notice clause
+// covers `react-leaflet`, which ships to the browser.
 export const footerUtilityLinks: PublicSiteNavItem[] = [
     { href: legalRoutes.accountDeletion.format(), label: 'Usunięcie konta' },
     {

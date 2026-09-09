@@ -4,10 +4,8 @@ const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
 
 export type ScheduleCalendarView = 'mobile' | 'desktop';
 
-// Returns `null` until mounted: during the server render and the first client
-// render both timelines are kept and CSS at the `md` breakpoint decides which
-// is visible, so hydration never mismatches and there is no flash of the wrong
-// view. After mount the hook resolves to one view, so only it is built.
+// Returns `null` until mounted: both timelines render and CSS at `md` picks one,
+// so hydration never mismatches and there is no flash of the wrong view.
 export const useActiveScheduleCalendarView =
     (): ScheduleCalendarView | null => {
         const [view, setView] = useState<ScheduleCalendarView | null>(null);

@@ -39,11 +39,8 @@ interface ScheduleCalendarNavigationProps {
 const getNavigationUnitLabel = (stepDays: number) =>
     Math.abs(stepDays) === 1 ? 'dzień' : 'zakres';
 
-// Calendar pages load events on the server, so this client component changes
-// only the date query parameter and preserves every other filter. The selected
-// day and week sit between icon-only chevrons, so no helper copy is needed to
-// say what the previous and next actions affect.
-// One day at a time on a single-day view, a whole week on the grid.
+// Calendar pages load events on the server, so this client component changes only
+// the date query parameter and preserves every other filter.
 const MOBILE_STEP_DAYS = 1;
 const DESKTOP_STEP_DAYS = 7;
 
@@ -94,12 +91,9 @@ export const ScheduleCalendarNavigation = ({
     };
 
     return (
-        // A toolbar, not a banner (mockup `docs/design/02-kalendarz.html`, task
-        // The range used to sit in a tinted box three lines tall
-        // with an uppercase "ZAKRES TYGODNIA" label above it - a heading for a
-        // value the user can read straight off the grid underneath. The date is
-        // context, so it reads as quiet text next to the controls that change
-        // it, and the row costs one line instead of a hundred pixels.
+        // A toolbar, not a banner (mockup `docs/design/02-kalendarz.html`): the
+        // date is context the user reads off the grid underneath, so it sits as
+        // quiet text beside the controls instead of a heading over a tinted box.
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {/* Below `sm` the range takes its own line: four controls plus a
                 date label do not fit 390px, and squeezing them truncated the

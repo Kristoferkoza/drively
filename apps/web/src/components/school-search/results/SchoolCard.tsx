@@ -46,11 +46,7 @@ interface SchoolCardProps {
     isCompared?: boolean;
     /** False once the comparison is full, so the limit is visible, not silent. */
     canCompare?: boolean;
-    /**
-     * Absent on surfaces that only list schools, such as the indexed city
-     * landing page. The card then renders without the compare control rather
-     * than with a dead one.
-     */
+    /** Absent where a surface only lists schools; the card then omits the compare control. */
     onCompareChange?: () => void;
 }
 

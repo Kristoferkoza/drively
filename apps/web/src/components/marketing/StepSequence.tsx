@@ -15,13 +15,7 @@ interface StepSequenceProps {
     className?: string;
 }
 
-/**
- * A divided row of numbered steps. It owns the wrapper (grid + dividers,
- * ordinals derived from position) so the "how it works" sequence looks the same
- * on every logged-out page. Steps are separated by dividers only, with no outer
- * frame, and each page keeps its own layout via className instead of re-deriving
- * the grid and drifting.
- */
+/** Ordinals derive from position and the grid lives here, so pages cannot re-derive it and drift. */
 export const StepSequence = ({ steps, className }: StepSequenceProps) => (
     <ol
         className={cn(

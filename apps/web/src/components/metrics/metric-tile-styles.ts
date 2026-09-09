@@ -26,10 +26,8 @@ export const getMetricTileContentClassName = (variant: MetricTileVariant) => {
     }
 };
 
-// The metric label speaks in caps (text-label role), the value stays the
-// hero in the body typeface with tabular figures (ADR "Tablica", pt. 3-4).
-// Every variant says it the same way, so the parameter is inert; it stays
-// because all three call sites pass one and the typography test asserts on it.
+// The parameter is inert (every variant labels the same way); it stays because
+// all three call sites pass one and the typography test asserts on it.
 export const getMetricTileLabelClassName = (_variant: MetricTileVariant) =>
     'font-heading text-label text-muted-foreground uppercase';
 

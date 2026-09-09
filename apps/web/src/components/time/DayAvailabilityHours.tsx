@@ -9,20 +9,10 @@ interface DayAvailabilityHoursProps {
 
     dayAvailability: DayAvailability;
 
-    /**
-     * Day label format.
-     * - `full`: full day name
-     * - `short`: abbreviated day name
-     *
-     * @default 'full'
-     */
+    /** @default 'full' */
     dayLabelVariant?: DayLabelVariant;
 
-    /**
-     * Label displayed when the day is disabled / closed.
-     *
-     * @default 'Zamknięte'
-     */
+    /** Label for a closed day. @default 'Zamknięte' */
     closedLabel?: string;
 
     className?: string;

@@ -29,10 +29,8 @@ interface LocationPickerProps {
 }
 
 // Choosing a driving school is a location decision, so this is the first filter
-// rather than an advanced one. It used to sit inside the sheet with only one
-// way in, the browser's geolocation prompt, which left anyone who declined with
-// no way to say where they are. There are two ways in now, and neither asks for
-// a permission the learner may not want to give.
+// rather than an advanced one. Two ways in, so declining the geolocation prompt
+// still leaves a way to say where you are.
 export const LocationPicker = ({
     actions,
     cities,

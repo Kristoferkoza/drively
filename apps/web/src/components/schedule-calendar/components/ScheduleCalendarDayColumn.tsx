@@ -31,10 +31,9 @@ interface ScheduleCalendarDayColumnProps<
     selectedDate: string;
 }
 
-// Events are placed absolutely inside the column, so the parent grid stays
-// simple while each card reflects its real start time and duration. Empty hour
-// cells expose a hover-only action layer, which is how a feature module opens a
-// creation dialog without domain code reaching the generic calendar.
+// Events are absolutely placed inside the column, so each card reflects its real
+// start and duration. The hover-only layer on empty cells is how a feature module
+// opens its own dialog without domain code reaching the generic calendar.
 export const ScheduleCalendarDayColumn = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({
@@ -76,9 +75,8 @@ export const ScheduleCalendarDayColumn = <
             <div
                 className={cn(
                     'border-border sticky top-0 z-30 h-16 border-b px-3 py-2',
-                    // The header is sticky, so events scroll underneath it and
-                    // its background has to stay opaque. Both backgrounds live
-                    // in one ternary because twMerge keeps only the last of two
+                    // The sticky header needs an opaque background. Both live in
+                    // one ternary because twMerge keeps only the last of two
                     // conflicting bg-* classes, which is how bg-card got lost.
                     isSelected
                         ? 'bg-surface-selected border-blue-600/20'

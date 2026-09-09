@@ -1,9 +1,8 @@
 import { cn } from '@/lib/cn';
 
-// A placeholder in the shape of what is coming, and `aria-hidden` on purpose:
-// a screen reader hearing "loading" once per grey block is worse than silence.
-// The sentence belongs on `PanelLoading`, and it is not optional, because
-// reduced motion stops the pulse and leaves a block that just sits there.
+// `aria-hidden` on purpose: a screen reader hearing "loading" once per grey block
+// is worse than silence. The sentence belongs on `PanelLoading`, and it is not
+// optional, because reduced motion leaves a block that just sits there.
 export const Skeleton = ({
     className,
     ...props

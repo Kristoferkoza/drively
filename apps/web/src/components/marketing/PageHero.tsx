@@ -20,10 +20,8 @@ interface PageHeroProps {
     bleedTop?: boolean;
 }
 
-// The single top-of-page band for every logged-out marketing page: a full-bleed
-// `bg-sky` section that breaks out of any centered container, so four pages
-// open with the same eyebrow, heading scale and padding instead of four
-// hand-built tops. The breakout and the padding-cancel live here once.
+// Full-bleed `bg-sky` band that breaks out of the centered container; the
+// breakout and the padding-cancel live here once for all marketing pages.
 export const PageHero = ({
     eyebrow,
     title,

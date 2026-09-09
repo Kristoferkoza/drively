@@ -9,12 +9,7 @@ interface UseSchoolSearchLocationParams {
     setFilters: SetSchoolSearchQueryState;
 }
 
-/**
- * The device half of the location filter. The patch it writes is the same one
- * a picked city writes, which is why it lives next door in `patches.ts`: the
- * two entry points must agree on the radius and the sorting, or the list
- * reorders itself depending on how the learner said where they are.
- */
+/** Writes the same patch a picked city writes, so the two entry points cannot disagree on sorting. */
 export const useSchoolSearchLocation = ({
     promienKm,
     setFilters,

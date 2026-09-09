@@ -10,11 +10,9 @@ import type { SupportSurface } from '@/lib/support/schemas';
 
 const loadContent = () => import('./SupportReportDialogContent');
 
-// Loaded on the first click, never with the page: the content carries the form
-// stack (react-hook-form, zod, the field adapters), which was the largest
-// client graph every public page shipped, for a control that almost no visit
-// opens. Nothing renders on the server for it either, so the footer's
-// HTML is the same trigger it always was.
+// Loaded on the first click: the content carries the form stack, which was the
+// largest client graph every public page shipped, for a control almost no visit
+// opens.
 const SupportReportDialogContent = dynamic(
     () => loadContent().then((mod) => mod.SupportReportDialogContent),
     { ssr: false },
@@ -25,10 +23,9 @@ interface SupportReportDialogProps {
     triggerClassName?: string;
 }
 
-// The Radix root and trigger stay here: the same primitive already ships with
-// every page through the mobile navigation sheet, so the trigger keeps its ARIA
-// wiring and focus return for free. Only the content mounts on the first click
-// and stays mounted, so a half-written report survives closing and reopening.
+// The Radix root and trigger stay here, so the trigger keeps its ARIA wiring for
+// free. Only the content mounts on the first click and stays mounted, so a
+// half-written report survives closing and reopening.
 export const SupportReportDialog = ({
     surface,
     triggerClassName,

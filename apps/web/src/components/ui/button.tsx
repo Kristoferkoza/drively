@@ -74,11 +74,9 @@ const buttonVariants = cva(baseButton, {
                 'disabled:no-underline',
             ),
         },
-        // Heights are pinned with `min-h`, not padding alone: a border no
-        // longer changes the height, and a wrapped label grows the button
-        // instead of overflowing it. The two small sizes grow to 44 px below
-        // `sm`, because a finger does not care which size the layout chose and
-        // nine call sites had already written that by hand.
+        // Heights are pinned with `min-h`, not padding: a border no longer changes
+        // the height and a wrapped label grows the button. The two small sizes
+        // grow to 44px below `sm`, which nine call sites had written by hand.
         size: {
             default: 'min-h-12 px-8 py-3 text-base has-[>svg]:px-6',
             sm: 'min-h-10 max-sm:min-h-11 px-6 py-2 text-sm has-[>svg]:px-4',
@@ -100,11 +98,9 @@ interface ButtonGlyphProps {
     className?: string;
 }
 
-// The glyph slot: the icon, or a spinner while the action is pending. Under
-// reduced motion the spinner stops turning but stays visible, so the pending
-// state never lives in movement alone. It is announced, not hidden: `Spinner`
-// carries `role="status"` and a Polish name, and `aria-busy` cannot replace it
-// because the button is disabled while loading, so its state is never read.
+// Under reduced motion the spinner stops turning but stays visible, so the
+// pending state never lives in movement alone. `Spinner` carries `role="status"`
+// and a name, because a disabled button never has its own state read.
 const ButtonGlyph = ({ loading, icon: Icon, className }: ButtonGlyphProps) => {
     const glyphClassName = cn('size-4 shrink-0 text-current', className);
 
@@ -129,12 +125,7 @@ const ButtonGlyph = ({ loading, icon: Icon, className }: ButtonGlyphProps) => {
 type ButtonProps = React.ComponentProps<'button'> &
     VariantProps<typeof buttonVariants> & {
         asChild?: boolean;
-        /**
-         * Swaps the glyph for a spinner and marks the button busy.
-         *
-         * Implies `disabled`, so there is no need to pass both. Keep `disabled`
-         * for conditions unrelated to the pending action, e.g. an invalid form.
-         */
+        /** Implies `disabled`; keep `disabled` for conditions unrelated to the pending action. */
         loading?: boolean;
         /** Rendered inside the button, with one size for the whole product. */
         icon?: ButtonIcon;

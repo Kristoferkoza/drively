@@ -15,17 +15,14 @@ interface ColumnDefBase {
     width?: ColumnWidth;
     // Sticks the column to one edge during horizontal scroll.
     sticky?: StickyPosition;
-    // Where the column lands in the card layout below `md`: heading, badge
-    // beside it, footer button, or dropped from the card while staying in the
-    // desktop table. A column with no role becomes a labelled row in the card
-    // body, and with no 'title' anywhere the first full-width column heads it.
+    // Where the column lands in the card layout below `md`. A column with no role
+    // becomes a labelled row, and with no 'title' anywhere the first full-width
+    // column heads the card.
     role?: ColumnRole;
 }
 
-// The three shapes are mutually exclusive by construction: each one declares
-// the other accessors as `never`, so the union below discriminates without a
-// tag field and a column carrying both an accessorKey and an accessorFn does
-// not compile.
+// Each shape declares the other accessors as `never`, so the union discriminates
+// without a tag field and a column carrying both does not compile.
 interface ColumnDefAccessorKey<TData, TValue> extends ColumnDefBase {
     accessorKey: keyof TData;
     accessorFn?: never;

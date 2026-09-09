@@ -8,11 +8,7 @@ import { PublicSiteLink } from './PublicSiteLink';
 import type { PublicSiteNavItem } from './navigation';
 import { isCurrentPublicRoute } from './navigation';
 
-/**
- * the public nav marked nothing as current on any of its ten
- * driver-zone routes. Split out of PublicSiteNavbar (a server component) so
- * only this list needs the client boundary usePathname() requires.
- */
+/** Split out of the server-component navbar so only this list takes the client boundary `usePathname` needs. */
 export const PublicSiteNavItems = ({
     items,
     navLabel,

@@ -25,11 +25,7 @@ interface SchoolReviewsCardProps {
 
 const PREVIEW_COUNT = 3;
 
-/**
- * Null when the surface has no reviews page. The public catalogue shows the
- * previews it has and offers nothing further, rather than linking into the
- * panel and bouncing a stranger off a sign-in redirect.
- */
+/** Null when the surface has no reviews page, rather than bouncing a stranger off a sign-in redirect. */
 const getReviewsHref = (
     schoolUuid: string,
     capabilities: SchoolSearchCapabilities,

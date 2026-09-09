@@ -7,12 +7,8 @@ import type {
 } from './types';
 
 // Wash plus a coloured edge, never a solid fill (mockup
-// `docs/design/02-kalendarz.html`). Three tones used to paint
-// saturated blocks with white text, so a week of lessons read as one navy wall:
-// every card shouted equally and the type was carried only by a label nobody
-// could reach past the colour. The card is now a quiet surface, the type lives
-// on the thick left border, and only a conflict raises the whole outline - the
-// same rule the rest of the product follows (DESIGN.md §5: colour is a signal).
+// `docs/design/02-kalendarz.html`): saturated blocks made a week of lessons read
+// as one navy wall (DESIGN.md, pt. 5: colour is a signal).
 const eventToneClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'border-border bg-blue-600/10 text-foreground',
     secondary: 'border-border bg-navy-700/10 text-foreground',
@@ -33,11 +29,9 @@ const backgroundToneClasses: Record<ScheduleCalendarEventTone, string> = {
     muted: 'border-border bg-muted/70 text-muted-foreground',
 };
 
-// The tone rides on the card's own left border, as in the mockup
-// (`border-left: 4px solid`). It used to be an inset bar drawn with `::before`,
-// which needed padding to clear it and so cost a strip of the card on a column
-// that is already narrow - all to draw a line the border was going to draw
-// anyway (owner, 2026-07-29).
+// The tone rides on the card's own left border (`border-left: 4px solid`), not an
+// inset `::before` bar, which needed padding to clear it and cost a strip of an
+// already narrow column to draw a line the border draws anyway.
 const eventAccentClasses: Record<ScheduleCalendarEventTone, string> = {
     primary: 'border-l-blue-600',
     secondary: 'border-l-navy-700',
@@ -48,13 +42,7 @@ const eventAccentClasses: Record<ScheduleCalendarEventTone, string> = {
     muted: 'border-l-muted-foreground',
 };
 
-/**
- * Resolves event classes from semantic calendar event data.
- *
- * The shared calendar does not inspect domain event types. Feature pages choose
- * the tone and visual role while this helper maps those generic semantics to the
- * actual Tailwind classes used by the timeline.
- */
+/** Feature pages choose tone and visual role; this maps those semantics to Tailwind classes. */
 export const getScheduleCalendarEventClassName = (
     event: ScheduleCalendarEvent,
 ): string =>
@@ -68,11 +56,9 @@ export const getScheduleCalendarEventAccentClassName = (
     event: ScheduleCalendarEvent,
 ): string => eventAccentClasses[event.tone];
 
-// Texture is drawn over the tone, never instead of it: the hatch keeps the tone
-// wash underneath and paints its diagonals with `--color-border`, so it reads
-// in both themes, and the dashed outline reuses the card's own border. It takes
-// the pattern rather than the event, so the legend key can draw the same swatch
-// without inventing a fake event.
+// The hatch keeps the tone wash underneath and paints with `--color-border`, so
+// it reads in both themes. It takes the pattern rather than the event, so the
+// legend key can draw the same swatch without inventing a fake event.
 export const getScheduleCalendarEventPatternClassName = (
     pattern: ScheduleCalendarEventPattern | undefined,
 ): string => {
@@ -86,13 +72,7 @@ export const getScheduleCalendarEventPatternClassName = (
     }
 };
 
-/**
- * Returns absolute-positioning classes for timeline layers.
- *
- * Availability backgrounds are intentionally wider than concrete events. This
- * leaves a thin visible gutter when a day is fully filled with bookable slots or
- * lessons, so users can still read the underlying schedule context.
- */
+/** Availability backgrounds are wider than events on purpose, leaving a gutter on a full day. */
 export const getScheduleCalendarEventPlacementClassName = (
     event: ScheduleCalendarEvent,
 ): string => {
@@ -108,13 +88,7 @@ export const getScheduleCalendarEventPlacementClassName = (
     }
 };
 
-/**
- * The event-kind label stays visible at every width. Previously
- * `md:hidden 2xl:inline-flex` hid it between 768 and 1536 px (a typical office
- * laptop width), and in that range the event kind was carried by color alone
- * (WCAG 2.2 SC 1.4.1). The label has `truncate`, so it shortens inside a
- * narrow tile instead of pushing the layout out.
- */
+/** Visible at every width: hidden 768-1536px left the kind on colour alone (WCAG 2.2 SC 1.4.1). */
 interface ScheduleCalendarEventCollisionStyleInput {
     columnIndex: number;
     columnCount: number;
@@ -130,13 +104,7 @@ const collisionIndicatorClasses: Record<ScheduleCalendarEventTone, string> = {
     muted: 'bg-white/85 text-gray-950 ring-gray-950/15',
 };
 
-/**
- * Returns inline horizontal placement for overlapping foreground cards.
- *
- * The base non-colliding case remains controlled by Tailwind placement classes.
- * Once cards overlap, inline style wins over the default left/right utilities
- * and splits the foreground gutter into equal columns with a small visual gap.
- */
+/** Inline style wins over the default left/right utilities once cards overlap. */
 export const getScheduleCalendarEventCollisionStyle = ({
     columnIndex,
     columnCount,

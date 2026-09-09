@@ -27,13 +27,7 @@ interface SupportReportDialogContentProps {
     onClose: () => void;
 }
 
-/**
- * The dialog content and its form, loaded by `SupportReportDialog` on the
- * first click inside the Radix root it renders, and kept mounted afterwards so
- * a half-written report survives closing and reopening. WEB_APP only ever renders inside the authenticated dashboard,
- * where the account is the contact channel; WEB_PUBLIC cannot assume the
- * visitor is signed in, so it also asks for an e-mail.
- */
+/** WEB_APP has the account as the contact channel; WEB_PUBLIC cannot, so it also asks for an e-mail. */
 export const SupportReportDialogContent = ({
     surface,
     onClose,

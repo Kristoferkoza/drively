@@ -88,11 +88,9 @@ const Lamp = () => (
     </svg>
 );
 
-// Every lane is one absolutely positioned element animating `transform` only,
-// so the whole scene stays on the compositor. Enter and exit offsets are CSS
-// variables rather than keyframe literals: the box is between 288px and 448px
-// wide depending on breakpoint, and a hard-coded distance would either cut an
-// object off at the edge or waste most of the cycle off-screen.
+// `transform` only, so the scene stays on the compositor. Enter and exit offsets
+// are CSS variables because the box is 288px to 448px wide by breakpoint, and a
+// literal distance would clip an object or waste the cycle off-screen.
 const SceneryLane = ({
     lane,
     bottom,
@@ -108,10 +106,8 @@ const SceneryLane = ({
         className={`${styles.scenery} ${lane} text-muted-foreground absolute ${bottom} ${size}`}
         style={
             {
-                // Travel is the frame plus one object width at each end, so an
-                // object is never seen appearing or vanishing, and the crossing
-                // time stays tied to the frame rather than to a fixed distance
-                // that would run at three different speeds across breakpoints.
+                // Frame plus one object width at each end: nothing is seen appearing,
+                // and crossing time follows the frame instead of a fixed distance.
                 '--scenery-enter': 'calc(100% + 3rem)',
                 '--scenery-exit': '-3rem',
             } as React.CSSProperties
@@ -122,11 +118,8 @@ const SceneryLane = ({
     </div>
 );
 
-// Elapsed time is the only thing we can honestly measure here: this is the App
-// Router `loading.tsx` fallback, and a streaming server component reports no
-// progress, so any percentage would be invented. What the reader actually needs
-// on a slow connection is confirmation that the wait is known about, which the
-// copy gives without claiming a number it cannot know.
+// A streaming server component reports no progress, so any percentage would be
+// invented; elapsed time is the only thing this fallback can honestly measure.
 const WAIT_STAGES = [
     { after: 3500, label: 'Pobieramy dane, jeszcze chwila…' },
     { after: 9000, label: 'Łącze jest dziś wolniejsze. Nadal pracujemy…' },
@@ -146,11 +139,7 @@ const useWaitLabel = (initialLabel: string) => {
     return label;
 };
 
-/**
- * Shared App Router `loading.tsx` fallback. Keeps the surrounding layout visible
- * and shows a themed route loader while a server component streams its data, so
- * navigations have visible feedback instead of a frozen page.
- */
+/** Shared `loading.tsx` fallback: keeps the layout visible while a server component streams. */
 export const RouteLoading = ({
     label = 'Wyznaczamy trasę…',
 }: RouteLoadingProps) => {

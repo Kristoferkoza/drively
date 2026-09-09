@@ -3,13 +3,7 @@ import { pl } from 'date-fns/locale';
 
 const DATE_PARTS_COUNT = 3;
 
-/**
- * Parses a `yyyy-MM-dd` URL parameter into a local Date.
- *
- * The function is intentionally defensive because calendar pages read this value
- * from search params. Invalid or missing values fall back to today instead of
- * breaking the whole page.
- */
+/** Defensive because the value comes from search params: anything invalid falls back to today. */
 export const parseScheduleCalendarDate = (value?: string): Date => {
     if (!value) return new Date();
 

@@ -10,13 +10,7 @@ interface SchoolComparisonBarProps {
     onClear: () => void;
 }
 
-/**
- * What is currently picked for comparison, and the way into it.
- *
- * Stays out of the way until the learner picks anything, and says plainly that
- * one school is not a comparison rather than opening a table with a single
- * column.
- */
+/** Says plainly that one school is not a comparison rather than opening a single-column table. */
 export const SchoolComparisonBar = ({
     selected,
     onOpen,

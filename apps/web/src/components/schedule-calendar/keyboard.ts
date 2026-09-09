@@ -176,10 +176,9 @@ const focusKeyboardItem = (item: HTMLElement) => {
     elementToFocus.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 };
 
-// Prefers the next free slot in the same day at or after the reference time,
-// then falls forward through later days, then back to the closest earlier slot.
-// This is what lets a keyboard user create from the timeline shell or a focused
-// event without tabbing through every half-hour plus button.
+// Next free slot in the same day at or after the reference time, then later days,
+// then the closest earlier slot: a keyboard user creates from the shell without
+// tabbing through every half-hour plus button.
 export const getScheduleCalendarCreateShortcutTargetIndex = (
     slots: readonly ScheduleCalendarKeyboardItemDescriptor[],
     reference?: ScheduleCalendarKeyboardItemDescriptor,
@@ -282,10 +281,8 @@ export const handleScheduleCalendarCreateShortcut = <
     return true;
 };
 
-// Arrow up and down stay in the same day and move by time; left and right move
-// to the closest time in the neighbouring visible day; Home and End jump within
-// the current day. With no active item, navigation starts at the first or last
-// available item in date order.
+// Up and down stay in the day and move by time; left and right cross to the
+// closest time in the neighbouring visible day; Home and End jump within the day.
 export const getScheduleCalendarKeyboardTargetIndex = (
     items: readonly ScheduleCalendarKeyboardItemDescriptor[],
     currentIndex: number,

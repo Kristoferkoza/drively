@@ -72,13 +72,7 @@ const isEmptySlotOccupied = (
     );
 };
 
-/**
- * Compact trigger intended for empty timeline cells.
- *
- * The trigger remains invisible until the user hovers the hour cell. It is
- * intentionally removed from the tab order; keyboard users create entries with
- * the reusable Alt+N timeline shortcut instead of tabbing through every slot.
- */
+/** Out of the tab order on purpose: keyboard users create entries with Alt+N, not by tabbing slots. */
 export const ScheduleCalendarEmptySlotTrigger = ({
     label = 'Dodaj wpis w tym miejscu',
     className,
@@ -101,11 +95,9 @@ export const ScheduleCalendarEmptySlotTrigger = ({
     ></Button>
 );
 
-// Event cards sit above this layer, so the plus button appears only over unused
-// grid space, and any suggested range overlapping a blocking event is skipped.
-// Availability backgrounds are not blocking, which lets an instructor create
-// slots inside their working hours while the affordance stays hidden over
-// lessons, unavailable blocks and existing slots.
+// Availability backgrounds are not blocking, so an instructor can create slots
+// inside working hours while the affordance stays hidden over lessons,
+// unavailable blocks and existing slots.
 export const ScheduleCalendarEmptySlotLayer = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({

@@ -18,11 +18,9 @@ const EMPTY_DRIVING_SCHOOLS: DrivingSchools = {
     locationWidened: false,
 };
 
-// One search call for both surfaces; only the fetcher differs. The public one
-// is cached for ISR and tolerates a prerender with no backend, the
-// authenticated one carries the session so a signed-in learner is measured as
-// themselves in the funnel. Neither may return null to the view: an empty
-// result set is a state the list renders, `null` is not.
+// One search call for both surfaces, only the fetcher differs. Neither may
+// return null to the view: an empty result set is a state the list renders,
+// `null` is not.
 export const getSchools = async (
     params: QueryParams,
     capabilities: SchoolSearchCapabilities,
@@ -41,11 +39,9 @@ export const getSchools = async (
     });
 };
 
-// The city index, needed by the public entry list and by the panel's location
-// picker; cities carry the centroid the location filter uses. Unlike the search
-// above it never carries the session: DRF authenticates before it checks
-// permissions, so a stale bearer answers 401 before `AllowAny` is consulted,
-// which is how entering the search with an aged-out session threw here.
+// Never carries the session: DRF authenticates before it checks permissions, so
+// a stale bearer answers 401 before `AllowAny` is consulted, which is how an
+// aged-out session threw on entering the search.
 export const getCities = async (): Promise<SearchCity[]> =>
     (await publicQuery(schoolsApiPaths.publicCities.format(), citiesSchema)) ??
     [];

@@ -12,10 +12,8 @@ import type { ComparedSchool } from './comparison';
 /** Three fit on a phone and are enough to make a decision; four is a table. */
 export const MAX_COMPARED_SCHOOLS = 3;
 
-// The selection keeps the whole school, not just its uuid, and that is the
-// point rather than an optimisation: a district filter must not narrow the
-// comparison set. Holding uuids would drop a school the moment a filter removed
-// its card, so the set the learner assembled would answer another question.
+// The selection keeps whole schools, not uuids, so a district filter cannot
+// narrow the comparison set the learner assembled.
 export function useSchoolComparison(category: LicenseCategoryCode | null) {
     const [selected, setSelected] = useState<DrivingSchool[]>([]);
 

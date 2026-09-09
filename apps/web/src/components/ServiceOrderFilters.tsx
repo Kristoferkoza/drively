@@ -18,10 +18,8 @@ import {
     serviceOrderStatusOptions,
 } from '@/lib/school-services/service-orders';
 
-// The student's own orders and the school's order list ask the same four
-// questions of the same model, so they share the controls and differ only in
-// whose name the search box invites: a student searches for a service, a school
-// searches for a client.
+// Student orders and the school order list query the same model, so they share
+// these controls and differ only in what the search box invites.
 interface ServiceOrderFiltersProps {
     startTransition: TransitionStartFunction;
     searchId: string;

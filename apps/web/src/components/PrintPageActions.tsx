@@ -12,20 +12,11 @@ interface PrintPageActionsProps {
     backHref: string;
     /** Names the destination for the reader. Defaults to the course screens. */
     backLabel?: string;
-    /**
-     * The `data-*-print-chrome` attribute the page's print stylesheet hides when
-     * printing. Omitted for screens whose print CSS hides the bar another way.
-     */
+    /** The `data-*-print-chrome` attribute the page's print stylesheet hides. */
     chromeAttr?: string;
 }
 
-/**
- * The shared action bar for the panel print screens: title, description, a
- * back link and a print button. The actions stack under the heading rather than
- * sitting beside it, because two labels plus a two-line description never fit
- * one row at panel widths and broke in an arbitrary place on almost every
- * screen.
- */
+/** Actions stack under the heading: two labels plus a description never fit one row. */
 export const PrintPageActions = ({
     title,
     description,

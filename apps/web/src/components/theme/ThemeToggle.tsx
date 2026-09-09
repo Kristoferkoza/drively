@@ -21,11 +21,9 @@ const ThemeGlyph = ({
     className?: string;
 }) => <Icon className={cn('size-5 shrink-0', className)} aria-hidden="true" />;
 
-// A two-way switch: light or dark, nothing else. Following the system is not a
-// thing to choose, it is where everyone starts, because `ThemeProvider` keeps
-// `defaultTheme="system"`. By the time somebody reaches for this they have
-// decided the system is wrong for this screen. It reads `resolvedTheme`, not
-// `theme`, which before the first click says nothing about what is on screen.
+// Light or dark only: `ThemeProvider` keeps the system default, so following the
+// system is where everyone starts, not a third choice. Reads `resolvedTheme`,
+// which before the first click is the only one describing what is on screen.
 export const ThemeToggle = ({
     className,
     compact = false,

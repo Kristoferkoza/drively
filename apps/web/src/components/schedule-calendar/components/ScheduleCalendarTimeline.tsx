@@ -42,13 +42,7 @@ interface ScheduleCalendarTimelineProps {
 const scheduleCalendarShortcutStartMinutes =
     SCHEDULE_CALENDAR_DEFAULT_VISIBLE_START_HOUR * 60;
 
-/**
- * Shared timeline scaffold for both mobile and desktop schedule views.
- *
- * The first column contains hour labels and each child is expected to render one
- * date column. Mobile pages pass a single day column with no large minimum
- * width, while desktop pages pass seven day columns and keep horizontal scroll.
- */
+/** Mobile passes one day column with no large minimum width; desktop passes seven and scrolls. */
 export const ScheduleCalendarTimeline = ({
     children,
     columnsClassName,

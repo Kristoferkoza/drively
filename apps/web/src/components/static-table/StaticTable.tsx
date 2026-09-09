@@ -258,10 +258,9 @@ export const StaticTable = <TData,>({
     <>
         <div
             className={cn(
-                // `print:block` matters for tables that are also filed on
-                // paper: an A4 page is 794 CSS px, only 26 px above the `md`
-                // breakpoint, so without it a slightly narrower page would
-                // print the card layout instead of the document.
+                // `print:block` matters for tables also filed on paper: an A4 page
+                // is 794 CSS px, 26 px above `md`, so a slightly narrower page
+                // would print the card layout instead of the document.
                 'hidden md:block print:block',
                 disabled && 'pointer-events-none opacity-50 select-none',
             )}

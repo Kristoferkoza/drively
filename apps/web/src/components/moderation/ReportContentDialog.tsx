@@ -35,10 +35,7 @@ interface ReportContentDialogProps {
     triggerLabel?: string;
 }
 
-/**
- * Report form shared by reviews and chat messages: same
- * reason + optional note, only the bound server action differs per surface.
- */
+/** Shared by reviews and chat messages: only the bound server action differs per surface. */
 export const ReportContentDialog = ({
     action,
     title,

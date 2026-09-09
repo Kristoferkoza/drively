@@ -12,11 +12,7 @@ interface RouteErrorProps {
     description?: string;
 }
 
-/**
- * Shared error-boundary UI for App Router `error.tsx` files. Renders inside the
- * surrounding layout (so the shell/navigation stays visible) and offers a retry,
- * instead of letting a failed data fetch fall through to the root error page.
- */
+/** Renders inside the layout, so a failed fetch keeps the shell rather than the root error page. */
 export const RouteError = ({
     error,
     reset,

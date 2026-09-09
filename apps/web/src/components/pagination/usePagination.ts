@@ -9,13 +9,6 @@ import {
 } from '@/lib/pagination';
 import { scrollResultsToTop } from '@/lib/scroll-results';
 
-/**
- * Hook for managing pagination state with URL synchronization
- *
- * @param totalItems - Total count of items to paginate
- * @param pending flag defining whether there's a pending Transition (from useTransition hook)
- * @param startTransition function to mark updates as a Transition (from useTransition hook)
- */
 export const usePagination = (
     totalItems: number,
     pending: boolean,

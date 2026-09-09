@@ -16,20 +16,14 @@ interface LocationPointState {
     dlugosc: string;
 }
 
-/**
- * Distance is only a sorting option while a reference point exists, so dropping
- * the point has to drop that sort with it. Anything else leaves the list
- * claiming an order it cannot compute.
- */
+/** Dropping the point drops the distance sort with it, or the list claims an order it cannot compute. */
 const getSortWithoutPoint = (currentSorting: string) =>
     currentSorting === DISTANCE_SCHOOL_SEARCH_SORTING
         ? DEFAULT_SCHOOL_SEARCH_SORTING
         : currentSorting;
 
-// A city whose schools were never geocoded has no centroid, and then the city
-// is still a usable filter on its own: the learner gets the city they asked
-// for, just without distances. Inventing a point for it would sort the results
-// by a number nobody measured.
+// A city whose schools were never geocoded has no centroid and still filters
+// fine; inventing a point would sort the results by a number nobody measured.
 export const cityToLocationPatch = (
     city: SearchCity,
     currentSorting: string,
@@ -67,11 +61,7 @@ export const deviceToLocationPatch = (
     strona: 0,
 });
 
-/**
- * What the top-bar control says it is searching around. The whole country is a
- * real answer, not an empty state: the catalogue is national and a learner who
- * set no point should be told that, not shown a blank.
- */
+/** The whole country is a real answer, not an empty state: the catalogue is national. */
 export const describeLocationPoint = ({
     miasto,
     szerokosc,

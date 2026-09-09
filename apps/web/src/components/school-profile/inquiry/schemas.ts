@@ -1,9 +1,7 @@
 import { z } from 'zod';
 
-// Four fields, and the shortness is the feature: fewer fields mean more
-// inquiries actually sent, and a school receiving personal data about somebody
-// it has no relationship with yet gets exactly enough to call back. The backend
-// validates all of this again.
+// Four fields, and the shortness is the feature: a school gets exactly enough to
+// call back somebody it has no relationship with yet. The backend validates again.
 
 // A Polish domestic number. Loosely checked, like the B2B form: a learner with
 // a foreign number is still a learner.

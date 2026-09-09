@@ -24,19 +24,13 @@ interface ScheduleCalendarMobileDayViewProps<
     emptyTitle?: string;
     emptyDescription?: string;
     filterA11ySummary?: string;
-    /**
-     * True when this view is only the narrow-screen fallback, so CSS must hide
-     * it above `md`. False when the user asked for the day view outright and it
-     * should stay on screen at every width.
-     */
+    /** True when this is only the narrow-screen fallback, so CSS must hide it above `md`. */
     isBreakpointScoped?: boolean;
 }
 
-// A plain list removed the main benefit of a calendar: nobody could compare
-// where a block starts, ends and how long it lasts. The hour rail and a single
-// day column keep event height meaningful. Two callers: the automatic narrow
-// layout, and the explicit day view a school with a dozen instructors wants on
-// a wide screen, where a seventh of the width strangles the day.
+// The hour rail and a single day column keep event height meaningful, which a
+// plain list loses. Two callers: the automatic narrow layout, and the explicit day
+// view a large school wants on a wide screen, where a seventh of it strangles the day.
 export const ScheduleCalendarMobileDayView = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({

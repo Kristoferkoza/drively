@@ -13,36 +13,16 @@ interface WeeklyAvailabilityHoursProps {
     /** Weekly availability object keyed by day of week (e.g. MONDAY, TUESDAY...). */
     availability: WeeklyAvailability;
 
-    /**
-     * Day label format.
-     * - `full`: full day name
-     * - `short`: abbreviated day name
-     *
-     * @default 'full'
-     */
+    /** @default 'full' */
     dayLabelVariant?: DayLabelVariant;
 
-    /**
-     * Controls whether disabled/closed days should be rendered.
-     *
-     * @default true
-     */
+    /** @default true */
     showClosedDays?: boolean;
 
-    /**
-     * Label displayed for disabled/closed days.
-     *
-     * @default 'Zamknięte'
-     */
+    /** Label for a closed day. @default 'Zamknięte' */
     closedLabel?: string;
 
     className?: string;
-
-    /**
-     * Whether to highlight the current day row.
-     *
-     * @default true
-     */
 }
 
 /**
@@ -58,12 +38,6 @@ const JS_DAY_TO_DAY_OF_WEEK: Record<number, DayOfWeek> = {
     6: 'SATURDAY',
 };
 
-/**
- * Renders a weekly availability schedule as a list of day rows.
- *
- * Each row is rendered via `DayAvailabilityHours` (day label on the left, formatted hours on the right).
- * Closed days can be optionally hidden, and the current day can be highlighted.
- */
 export const WeeklyAvailabilityHours = ({
     availability,
     dayLabelVariant = 'full',

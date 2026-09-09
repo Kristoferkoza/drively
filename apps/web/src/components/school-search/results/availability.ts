@@ -2,10 +2,9 @@ import type { NearestAvailability } from '@/components/school-search/schemas';
 
 import { formatDate, formatDayMonth } from '@/lib/formatters/date';
 
-// Two answers, and the second is the common case: most schools in the index
-// came from the public register, have no Drively account and publish no
-// schedule at all. Reporting no free dates there would read as a fault of the
-// school rather than of our data, so the card names the next step instead.
+// Most schools in the index came from the public register and publish no
+// schedule, so reporting no free dates would read as their fault rather than a
+// gap in our data; the card names the next step instead.
 export type AvailabilityLabel =
     | { kind: 'slot'; text: string; freshness: string | null }
     | { kind: 'ask'; text: string };

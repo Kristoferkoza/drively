@@ -5,11 +5,7 @@ import { useRouter } from 'next/navigation';
 
 const DEFAULT_POLL_INTERVAL_MS = 15000;
 
-/**
- * Refreshes the page's server data (`router.refresh`) at regular intervals,
- * as long as the tab is visible - the basis of the "polling" refresh of the
- * course chat without websockets.
- */
+/** Course chat refresh without websockets: `router.refresh` on an interval while the tab is visible. */
 export const useChatPolling = (
     intervalMs: number = DEFAULT_POLL_INTERVAL_MS,
 ): void => {

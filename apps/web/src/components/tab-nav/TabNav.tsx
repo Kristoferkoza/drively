@@ -101,10 +101,8 @@ interface TabNavListProps {
     children: React.ReactNode;
 }
 
-// Tabs read as a rail, not as a pill switcher. The track-plus-white-pill
-// treatment is the default shadcn segmented control and it looked borrowed. A
-// line under the bar with the active item on a thicker segment is the idiom of
-// a working tool, costs no fill and no shadow, and survives nine tabs by
+// A line under the bar with the active item on a thicker segment, not the shadcn
+// track-and-pill: it costs no fill and no shadow, and survives nine tabs by
 // scrolling instead of shrinking the labels to icons.
 const TabNavList = ({ disabled, activeHref, children }: TabNavListProps) => {
     const railRef = useRef<HTMLUListElement>(null);
@@ -128,11 +126,9 @@ const TabNavList = ({ disabled, activeHref, children }: TabNavListProps) => {
     }, [activeHref]);
 
     return (
-        // The rail is drawn by the wrapper, and the scroller is the one pulled a
-        // pixel over it. With the border on the list itself, the active tab had
-        // to hang a pixel below the scroll box to cover the line, and that
-        // counted as vertical overflow: `overflow-x: auto` computes `overflow-y`
-        // to `auto` too, so the browser offered a scrollbar for a single pixel.
+        // The rail is drawn by the wrapper, not the list: with the border on the
+        // list the active tab hung a pixel below the scroll box, and `overflow-x:
+        // auto` computes `overflow-y` to auto, so the browser offered a scrollbar.
         <div className="border-border border-b">
             <NavigationMenuPrimitive.List
                 ref={railRef}

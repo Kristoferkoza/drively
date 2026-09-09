@@ -7,10 +7,7 @@ interface SegmentedProgressProps {
     done: number;
     /** Units required to finish. */
     total: number;
-    /**
-     * Text below the segments. Mandatory: the progress is never carried by the
-     * squares alone, so it survives greyscale and a screen reader.
-     */
+    /** Mandatory: progress is never carried by the squares alone (greyscale, screen readers). */
     caption: ReactNode;
     /** Unit named in the accessible label, e.g. "godzin". */
     unitLabel?: string;
@@ -30,13 +27,7 @@ const LEGEND_ITEMS = [
     { className: 'border-border border', label: 'pozostała do zrobienia' },
 ];
 
-/**
- * What the three shapes mean, once per card rather than once per row.
- *
- * `aria-hidden`, because every bar above already carries the same information
- * as text in its own label: a screen reader would otherwise hear the key three
- * times and learn nothing from it.
- */
+/** `aria-hidden`: every bar's own label already carries this, so a reader would hear it three times. */
 export const SegmentedProgressLegend = ({
     className,
 }: {
@@ -63,13 +54,7 @@ export const SegmentedProgressLegend = ({
     </ul>
 );
 
-/**
- * Course progress drawn as square segments instead of a filled bar.
- *
- * The square is the recurring signal of the "Tablica" theme: done units are
- * solid, the unit in progress is outlined and glows in dark, the rest stay as
- * empty outlines (design mockup 04-karta-kursanta).
- */
+/** Squares, not a filled bar: the square is the recurring signal of the Tablica theme. */
 export const SegmentedProgress = ({
     done,
     total,

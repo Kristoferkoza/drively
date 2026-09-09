@@ -218,12 +218,7 @@ export const getDefaultScheduleCalendarEventDetails = (
     return details;
 };
 
-/**
- * Token stored in the legend-filter URL param to mean "nothing hidden" in
- * calendars that hide some layers by default. Without it, an empty param is
- * indistinguishable from the default-hidden view, so revealing everything could
- * not be persisted across a reload.
- */
+/** Without it an empty param is indistinguishable from the default-hidden view, so show-all cannot persist. */
 export const SCHEDULE_CALENDAR_SHOW_ALL_TOKEN = '__pokaz_wszystko__';
 
 /** Resolves the raw URL param into the effective hidden-type set. */
@@ -247,13 +242,7 @@ export const serializeScheduleCalendarHiddenTypes = (
         : null;
 };
 
-/**
- * Converts a full event into a string-only summary for client overlays.
- *
- * The timeline uses Date instances to calculate placement, but the details sheet
- * only needs labels and copy. Keeping the sheet payload serializable prevents
- * accidental leakage of server-only data across the client component boundary.
- */
+/** The sheet needs labels only; a serializable payload keeps server-only data on the server. */
 export const getScheduleCalendarEventSummary = (
     event: ScheduleCalendarEvent,
 ): ScheduleCalendarEventSummary => ({

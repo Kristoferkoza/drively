@@ -2,12 +2,7 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/cn';
 
-/**
- * Small keyboard-key token used in inline help and command hints.
- *
- * It intentionally stays visual-only and does not register shortcuts by itself;
- * consumers still need to handle keyboard events in their own interaction layer.
- */
+/** Visual only: consumers still register the shortcut in their own interaction layer. */
 export const Kbd = ({ className, ...props }: ComponentProps<'kbd'>) => (
     <kbd
         className={cn(

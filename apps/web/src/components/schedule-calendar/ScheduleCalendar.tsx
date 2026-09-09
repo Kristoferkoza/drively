@@ -55,11 +55,9 @@ interface ScheduleCalendarProps<
     defaultHiddenTypes?: readonly string[];
 }
 
-// Domain-agnostic: a feature calendar passes events following the
-// `ScheduleCalendarEvent` contract plus render hooks for its own actions. A
-// client component so legend filtering stays visual: toggling an item updates
-// the URL through nuqs shallow routing and re-filters in memory. Function props
-// cannot cross the server boundary, hence the small client wrappers.
+// A client component so legend filtering stays visual: toggling updates the URL
+// through nuqs shallow routing and re-filters in memory. Function props cannot
+// cross the server boundary, hence the small client wrappers.
 export const ScheduleCalendar = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({
@@ -170,11 +168,9 @@ export const ScheduleCalendar = <
     });
     const weekRangeLabel = formatScheduleCalendarWeekRange(weekDays);
 
-    // The day view is a hard floor below `md`: seven columns on a phone are
-    // unreadable, so a week URL opened on a narrow screen still gets the day
-    // timeline. Before mount `breakpointView` is null so both timelines render
-    // and CSS hides the inactive one, keeping hydration clean. The day param
-    // needs no fallback, because it is known during the server render.
+    // Seven columns on a phone are unreadable, so a week URL on a narrow screen
+    // still gets the day timeline. Before mount `breakpointView` is null, so both
+    // render and CSS hides the inactive one, keeping hydration clean.
     const isDayView = view === 'dzien';
     const showMobileView =
         isDayView || breakpointView === null || breakpointView === 'mobile';

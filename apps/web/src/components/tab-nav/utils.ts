@@ -37,9 +37,8 @@ interface TabRailScrollEdges {
 }
 
 // Negative scrolls left, positive right, zero means it already fits. The rail
-// scrolls rather than shrinking labels to icons, which on a phone leaves the
-// tab somebody is standing on off-screen: the screen then answers "where am I"
-// with the first four tabs, none of which is the current one.
+// scrolls rather than shrinking labels to icons, which would leave the tab
+// somebody is standing on off-screen on a phone.
 export const getTabRailScrollDelta = ({
     railLeft,
     railRight,

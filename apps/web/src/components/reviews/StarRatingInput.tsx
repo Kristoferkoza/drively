@@ -94,10 +94,8 @@ export const StarRatingInput = ({
             {...props}
             ref={ref}
             name={name}
-            // A defined string every render, even unselected ('' matches no
-            // Radio's own value): passing undefined here on some renders and
-            // a string on others flips RadioGroup between uncontrolled and
-            // controlled, which React warns about and Radix does not undo.
+            // A defined string every render ('' matches no Radio): undefined on some
+            // renders flips RadioGroup between uncontrolled and controlled.
             value={value === null ? '' : String(value)}
             disabled={disabled}
             className={cn('flex items-center gap-1', className)}
@@ -121,12 +119,9 @@ export const StarRatingInput = ({
                         hideIndicator
                         aria-label={getRatingLabel(rating, isSelected)}
                         className={cn(
-                            // The star itself stays 20 or 24 px; the button
-                            // around it grows to 44 on a phone. Five of them
-                            // plus the row gap come to 236 px, which fits a
-                            // 390 px screen, and they sit side by side rather
-                            // than overlapping, so unlike a dense checklist
-                            // this one can afford the square.
+                            // The star stays 20 or 24 px; the button around it grows
+                            // to 44 on a phone. Five plus the gaps come to 236 px,
+                            // which still fits a 390 px screen.
                             'focus-visible:focus-ring size-auto rounded-md border-0 bg-transparent p-1 shadow-none transition-colors data-[state=checked]:bg-transparent max-sm:size-11',
                             disabled
                                 ? 'cursor-not-allowed opacity-60'

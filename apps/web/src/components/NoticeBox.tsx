@@ -64,10 +64,8 @@ const noticeBoxTitleVariants = cva('font-bold', {
     },
 });
 
-// `--muted-foreground` is tuned against the surface
-// background, not the variant's own tint, so it fails WCAG AA (4.19:1) on the
-// dark warning tint even though the same tint passes for the title right
-// above it. The description takes the title's own color set instead.
+// `--muted-foreground` is tuned against the surface, not the variant tint, so it
+// fails WCAG AA (4.19:1) on dark warning; the description reuses the title color.
 const noticeBoxDescriptionVariants = cva('', {
     variants: {
         variant: {

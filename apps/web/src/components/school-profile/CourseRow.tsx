@@ -22,11 +22,7 @@ import { resolveCourseAvailability } from './course-availability';
 interface CourseRowProps {
     course: Course;
     capabilities: SchoolSearchCapabilities;
-    /**
-     * Whose offer this is. Required, not optional: the step used to be sent
-     * without it, so every `OFFER_OPENED` row landed with `school=None` and no
-     * school could see the step in its own funnel.
-     */
+    /** Required, not optional: without it every `OFFER_OPENED` row lands with `school=None`. */
     schoolUuid: string;
     isSelected: boolean;
     onSelect: () => void;

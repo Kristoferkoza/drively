@@ -50,11 +50,7 @@ export interface SchoolSearchActions {
     setCategoryName: (value: string | null) => void;
     setCourseMode: (value: string | null) => void;
     setCity: (value: string | null) => void;
-    /**
-     * Picking a city from the index, which also sets the reference point from
-     * its centroid. Distinct from `setCity`, which only ever filtered by name
-     * and left the learner without distances.
-     */
+    /** Distinct from `setCity`: this also sets the reference point from the city's centroid. */
     setCityPoint: (city: SearchCity | null) => void;
     setInstallments: (checked: boolean) => void;
     setTheoryMode: (value: string | null) => void;

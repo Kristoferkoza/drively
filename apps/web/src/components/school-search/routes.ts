@@ -8,11 +8,9 @@ interface SchoolHrefFilters {
     trybKursu?: string | null;
 }
 
-// The one place the two surfaces address the same school differently: the
-// public catalogue uses the slugs Google indexes, the panel uses the uuid. A
-// school with no slugs falls back to the panel address rather than building a
-// broken public one, which is a guard rather than a supported route, since the
-// search serializer always sends both.
+// The one place the surfaces address a school differently: the public catalogue
+// uses the slugs Google indexes, the panel the uuid. A school with no slugs
+// falls back to the panel address rather than building a broken public one.
 export const buildSchoolHref = (
     school: DrivingSchool,
     capabilities: SchoolSearchCapabilities,
@@ -39,13 +37,7 @@ export interface OfferHrefSchool {
     citySlug: string;
 }
 
-/**
- * Where a course offer opens.
- *
- * The public catalogue nests the offer under the school it belongs to, which is
- * what makes the address readable and indexable; the panel addresses it by uuid
- * alone, because the checkout that follows lives there.
- */
+/** The public catalogue nests the offer under its school, which is what makes the address indexable. */
 export const buildOfferHref = (
     school: OfferHrefSchool,
     courseUuid: string,
@@ -59,12 +51,7 @@ export const buildOfferHref = (
           })
         : searchRoutes.course.format({ courseUuid });
 
-/**
- * The dedicated "all reviews" page, which only the panel has.
- *
- * Null on the public catalogue rather than a link to a route that does not
- * exist: the profile then shows the reviews it has and says nothing about more.
- */
+/** Null on the public catalogue rather than a link to a route that does not exist there. */
 export const buildSchoolReviewsHref = (
     schoolUuid: string,
     capabilities: SchoolSearchCapabilities,

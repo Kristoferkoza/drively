@@ -10,23 +10,14 @@ import {
 
 interface PublicSiteShellProps extends PublicSiteNavbarProps {
     children: ReactNode;
-    /**
-     * Padding/max-width wrapper placed around the page content only, so the
-     * footer below it still spans the full width. Public catalogue pages pass
-     * the centered container here; landing and legal manage their own widths.
-     */
+    /** Wraps the page content only, so the footer below it still spans the full width. */
     contentClassName?: string;
-    /**
-     * Extra classes on the scrolling <main>, e.g. `scroll-smooth` for the legal
-     * documents whose in-page table of contents jumps to section anchors.
-     */
+    /** Extra classes on the scrolling <main>, e.g. `scroll-smooth` for the legal documents. */
     mainClassName?: string;
 }
 
-// The shared chrome for every logged-out content page: the public navbar, one
-// inner scroll region and the footer. Callers differ only in the navbar variant
-// and the content container they pass in. The auth pages are a deliberately
-// separate split-screen layout and do not use this shell.
+// The shared chrome for every logged-out content page. The auth pages are a
+// deliberately separate split-screen layout and do not use this shell.
 export const PublicSiteShell = ({
     children,
     contentClassName,

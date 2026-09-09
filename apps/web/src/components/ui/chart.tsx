@@ -52,12 +52,8 @@ const ChartContainer = ({
             <div
                 data-slot="chart"
                 data-chart={chartId}
-                /*
-                 * The chart is the picture, the numbers live in the table beside
-                 * it, so the svg is hidden from assistive technology rather than
-                 * exposed twice: its accessible name was every axis tick glued
-                 * together. `chart-text-equivalent.test.ts` enforces the text.
-                 */
+                /* Hidden from assistive tech: the name was every axis tick glued
+                   together, and the numbers live in the table beside it. */
                 aria-hidden="true"
                 className={cn(
                     "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border flex aspect-video justify-center text-xs [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
@@ -74,12 +70,7 @@ const ChartContainer = ({
     );
 };
 
-/**
- * One block, not one per theme: every series colour is a `var(--chart-N)` that
- * `globals.css` already redefines under `.dark`, so a second block behind the
- * `.dark` selector emitted the same declarations twice.
- * `chart-tokens.test.ts` is what holds that promise for the CSS side.
- */
+/** One block, not one per theme: `globals.css` already redefines every `var(--chart-N)` under `.dark`. */
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
     const declarations = Object.entries(config)
         .filter(([, item]) => item.color)

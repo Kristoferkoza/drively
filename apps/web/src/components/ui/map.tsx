@@ -305,10 +305,7 @@ const MapControlContainer = ({
         />
     );
 };
-// Loads Leaflet in the browser only, because it touches `window` on import. It
-// used to pull `leaflet-draw` and `leaflet.fullscreen` alongside it; nothing
-// renders those controls any more, so both were downloaded and patched onto `L`
-// on every map view for no one.
+// Loads Leaflet in the browser only, because it touches `window` on import.
 function useLeaflet() {
     const [L, setL] = useState<typeof LeafletModule | null>(null);
 
@@ -321,10 +318,8 @@ function useLeaflet() {
 
     return { L };
 }
-// The six the product actually renders, all of them in the public school
-// search. The other twenty two - the whole drawing subsystem,
-// layer switcher, search, locate, fullscreen and the shape primitives - came
-// with the upstream component and never had a caller here.
+// The six the product actually renders. The other twenty two came with the
+// upstream component and never had a caller here.
 export {
     Map,
     MapMarker,

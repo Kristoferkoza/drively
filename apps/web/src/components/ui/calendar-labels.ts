@@ -2,10 +2,9 @@ import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
 import type { Labels } from 'react-day-picker';
 
-// react-day-picker writes its screen-reader labels in English, and `locale`
-// does not reach them: they are literal strings in the library, not formatted
-// dates. Only the labels a call site can reach are translated; week numbers and
-// the month and year dropdowns are not switched on anywhere in this app.
+// react-day-picker writes its screen-reader labels in English and `locale` does
+// not reach them: they are literal strings in the library, not formatted dates.
+// Only the labels a call site can reach are translated.
 const longDate = (date: Date): string => format(date, 'PPPP', { locale: pl });
 
 export const polishCalendarLabels: Partial<Labels> = {

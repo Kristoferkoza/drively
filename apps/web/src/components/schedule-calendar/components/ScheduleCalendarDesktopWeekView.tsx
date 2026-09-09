@@ -19,13 +19,7 @@ interface ScheduleCalendarDesktopWeekViewProps<
     filterA11ySummary?: string;
 }
 
-/**
- * Desktop and tablet week view for schedule-style calendars.
- *
- * The grid is horizontally scrollable and keeps the hour rail aligned with all
- * date columns. Mobile devices use the same spatial timeline idea, but with a
- * single selected day column instead of the whole week.
- */
+/** Mobile uses the same timeline with one selected day column instead of the whole week. */
 export const ScheduleCalendarDesktopWeekView = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({

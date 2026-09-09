@@ -13,12 +13,7 @@ interface SectionIntroProps {
     className?: string;
 }
 
-/**
- * The eyebrow + heading + description block that opens a marketing section. One
- * component so every logged-out section shares the same eyebrow style, heading
- * scale and rhythm instead of hand-copying the trio. (Named apart from the
- * dashboard-only `components/SectionHeader`, which is an unrelated label.)
- */
+/** Named apart from the dashboard-only `components/SectionHeader`, which is an unrelated label. */
 export const SectionIntro = ({
     title,
     titleId,

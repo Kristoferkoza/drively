@@ -13,13 +13,7 @@ interface ScheduleCalendarLegendToggleButtonProps {
     onToggle: (type: string) => void;
 }
 
-/**
- * Button-based legend toggle.
- *
- * Toggling updates the shared calendar's in-memory legend filter (kept in the
- * URL via shallow routing), so hiding or showing a type re-filters the already
- * loaded events instead of re-fetching the week from the server.
- */
+/** Toggling re-filters the loaded events in memory (URL via shallow routing), never a refetch. */
 export const ScheduleCalendarLegendToggleButton = ({
     type,
     label,
@@ -33,10 +27,9 @@ export const ScheduleCalendarLegendToggleButton = ({
         title={isHidden ? `Pokaż: ${label}` : `Ukryj: ${label}`}
         className={cn(
             'hover:bg-muted/70 focus-visible:focus-ring inline-flex items-center gap-2 rounded-md border px-2 py-1 font-bold transition hover:border-blue-600/40',
-            // No opacity on the hidden state: it sat on top of an already muted
-            // foreground and took the label under AA. The state is carried by
-            // the strikethrough, the greyed dot and the cross, so the colour
-            // does not also have to whisper it.
+            // No opacity on the hidden state: over an already muted foreground it
+            // took the label under AA. The strikethrough, the greyed dot and the
+            // cross carry the state instead.
             isHidden
                 ? 'bg-muted/40 text-muted-foreground border-border'
                 : 'bg-card text-foreground border-border',

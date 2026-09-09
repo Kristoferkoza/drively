@@ -86,30 +86,17 @@ interface ScheduleCalendarEventDisclosureProps {
     inlineIndicator?: ReactNode;
     inlineIndicatorClassName?: string;
     ariaDescription?: string;
-    /**
-     * When provided, these pointer handlers are spread onto the trigger button
-     * to support drag-to-move behaviour on editable event cards.
-     */
+    /** Spread onto the trigger button to support drag-to-move on editable cards. */
     interactionProps?: ScheduleCalendarDisclosureInteractionProps;
-    /**
-     * Extra nodes rendered inside the timeline card button (a positioned
-     * ancestor), e.g. resize handles or a live drag time badge. Unlike
-     * `children` - which render in the details sheet footer - these overlay the
-     * card itself.
-     */
+    /** Unlike `children`, which render in the sheet footer, these overlay the card itself. */
     overlay?: ReactNode;
-    /**
-     * Called before the sheet opens. When this returns `true` the open is
-     * suppressed - used to prevent the sheet from opening right after a drag.
-     */
+    /** Returning `true` suppresses the open, which keeps the sheet shut right after a drag. */
     suppressOpen?: () => boolean;
 }
 
-// Timeline rectangles are compact and become very narrow on a laptop, so every
-// detail rendered inside one overlaps or truncates. The card stays minimal and
-// the full information moves into a sheet. The scroll container sits inside the
-// sheet content rather than on the content element, so a short event does not
-// open a tall empty scroll area.
+// Timeline rectangles get very narrow on a laptop, so detail moves into a sheet.
+// The scroll container sits inside the sheet content, not on the content element,
+// or a short event opens a tall empty scroll area.
 export const ScheduleCalendarEventDisclosure = ({
     event,
     details,

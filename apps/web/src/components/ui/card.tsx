@@ -4,13 +4,9 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/cn';
 
-// Meaning is carried by edge and shape rather than fill and shadow
-// (DESIGN.md §5), and a card nested in a card stops being one: it keeps the
-// line and the breathing room, loses the box.
-//
-// `min-w-0` because a grid or flex item defaults to `min-width: auto`, so one
-// wide table inside pushed its whole column past the viewport. The table has
-// its own scroller.
+// Edge and shape rather than fill and shadow (DESIGN.md, pt. 5), and a card
+// nested in a card keeps the line and loses the box. `min-w-0` because a flex
+// item defaults to `min-width: auto`, so a wide table pushed its column out.
 const cardVariants = cva(
     'bg-card text-card-foreground relative flex min-w-0 flex-col rounded-lg border transition-all [[data-slot=card]_&]:rounded-none [[data-slot=card]_&]:border-x-0 [[data-slot=card]_&]:border-b-0 [[data-slot=card]_&]:bg-transparent',
     {
@@ -68,11 +64,9 @@ const CardHeader = ({ className, ...props }: React.ComponentProps<'div'>) => {
     );
 };
 
-// Renders a real heading by default. Opting in was the previous rule and it
-// failed in practice: 121 of 127 call sites kept the plain `div`, so a reader
-// navigating by heading skipped every section. `h2` is right because a card
-// sits under the page title; a nested card passes `as="h3"`, and `as="h1"` is
-// for a screen whose card is the whole page, such as the consent gate.
+// A real heading by default: opting in left 121 of 127 call sites on a plain
+// `div`, so heading navigation skipped every section. `h2` sits under the page
+// title, a nested card passes `h3`.
 const CardTitle = ({
     className,
     as: Component = 'h2',

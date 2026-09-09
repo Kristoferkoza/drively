@@ -8,11 +8,7 @@ import { COURSE_VARIANT_TYPE_OPTIONS } from '@/lib/course-variants';
 
 interface SchoolTopFiltersProps {
     advancedFilters: ReactNode;
-    /**
-     * Where the learner is searching from. A slot rather than props, because
-     * the control owns a popover and its own state, and the top bar only owes
-     * it a place to stand.
-     */
+    /** A slot, not props: the control owns a popover and its own state. */
     locationPicker: ReactNode;
     categoryOptions: SelectOption[];
     kategoria: string;

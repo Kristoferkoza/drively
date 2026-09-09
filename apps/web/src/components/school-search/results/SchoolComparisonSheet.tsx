@@ -21,10 +21,9 @@ interface SchoolComparisonSheetProps {
     onClear: () => void;
 }
 
-// A gap is rendered as a sentence saying what is missing, never as a dash. The
-// whole point of the row is that an unanswered question and a stated refusal
-// are different answers, and a table that renders both the same way is worse
-// than no table at all.
+// A gap is a sentence saying what is missing, never a dash: an unanswered
+// question and a stated refusal are different answers, and a table that renders
+// both the same way is worse than no table.
 export const SchoolComparisonSheet = ({
     entries,
     open,

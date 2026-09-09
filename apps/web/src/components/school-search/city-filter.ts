@@ -2,11 +2,9 @@ import type { QueryParams } from '@/server';
 
 import type { SearchCity } from './schemas';
 
-// The backend has two params: `citySlug` matches exactly, `city` matches with
-// `icontains`. The loose one is right for a typed name and wrong for a chosen
-// one, because a short name also matches a longer city containing it, which is
-// a wrong answer to a question the learner answered precisely. The slug is
-// resolved here against the index; a name the index lacks gets the loose filter.
+// `citySlug` matches exactly, `city` with `icontains`. The loose one is wrong
+// for a chosen name, because a short name also matches a longer city containing
+// it; a name the index lacks falls back to it anyway.
 export const resolveCityFilter = (
     cityName: string,
     cities: SearchCity[],

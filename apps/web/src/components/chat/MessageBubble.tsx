@@ -13,11 +13,6 @@ interface MessageBubbleProps {
     reportSlot?: ReactNode;
 }
 
-/**
- * One message bubble in a course chat thread. Own messages (`isOwn`) are
- * right-aligned and tinted with the primary colour; everyone else's carry the
- * sender's full name in the bubble header.
- */
 export const MessageBubble = ({
     body,
     senderName,

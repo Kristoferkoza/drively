@@ -6,10 +6,9 @@ import type { SearchableOption } from './types';
 const fold = (text: string) =>
     text.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-// The label matches anywhere in it, so a surname finds a person listed by full
-// name; the hint matches from the start and only on digits, because a hint is
-// an identifier and its beginning is what people know. An empty query is not a
-// filter.
+// The label matches anywhere, so a surname finds a person listed by full name;
+// the hint matches from the start and only on digits, because a hint is an
+// identifier and its beginning is what people know.
 export const filterSearchableOptions = <T extends SearchableOption>(
     options: readonly T[],
     query: string,

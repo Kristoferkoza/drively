@@ -18,11 +18,9 @@ interface ScheduleCalendarLegendProps {
     onShowAll: () => void;
 }
 
-// Legend item identifiers stay generic so every calendar maps its own event
-// types while the interaction is one: selected items are visible, unselected
-// ones are hidden. A single row above the grid, not a captioned card below it:
-// a key belongs where the reader meets the thing it decodes, and the heading
-// cost three rows to say what `aria-pressed` chips already say by looking.
+// One row above the grid, not a captioned card below it: a key belongs where the
+// reader meets the thing it decodes, and the heading said what `aria-pressed`
+// chips already say by looking.
 export const ScheduleCalendarLegend = ({
     legend,
     patternLegend = [],

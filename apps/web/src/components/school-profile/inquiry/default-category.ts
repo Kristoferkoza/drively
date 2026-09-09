@@ -1,8 +1,6 @@
-// A queue entry already names its category through the offer it stands next to,
-// so asking again would only create a way for the two to disagree. A plain
-// inquiry auto-selects only when the school teaches exactly one category: with
-// more than one, preselecting the first would name a category nobody asked
-// about and silently misroute the office's callback.
+// A queue entry takes its category from the offer it stands next to. A plain
+// inquiry auto-selects only for a school teaching one category: preselecting the
+// first of several would misroute the callback.
 export const resolveDefaultInquiryCategory = (
     categories: string[],
     isWaitingList: boolean,

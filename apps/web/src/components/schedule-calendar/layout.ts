@@ -17,11 +17,7 @@ export interface ScheduleCalendarEventCollisionLayout<
     columnIndex: number;
     columnCount: number;
     isColliding: boolean;
-    /**
-     * Marks layouts where cards become narrow enough that the UI should use
-     * additional non-color cues instead of relying on side-by-side placement
-     * alone.
-     */
+    /** Cards are narrow enough here that the UI needs non-color cues, not placement alone. */
     isCrowded: boolean;
 }
 
@@ -30,12 +26,7 @@ const getScheduleCalendarEventVisualRole = (
 ): NonNullable<ScheduleCalendarEvent['visualRole']> =>
     event.visualRole ?? 'event';
 
-/**
- * Only foreground cards are split into collision columns.
- *
- * Availability backgrounds intentionally keep their full-width layer because
- * they communicate schedule context rather than a concrete competing booking.
- */
+/** Availability backgrounds keep their full-width layer: they are context, not a competing booking. */
 const isScheduleCalendarEventCollisionCandidate = (
     event: ScheduleCalendarEvent,
 ): boolean => getScheduleCalendarEventVisualRole(event) === 'event';
@@ -181,13 +172,7 @@ export const getScheduleCalendarEventCollisionLayouts = <
     });
 };
 
-/**
- * Collision indicator for overlapping entries. Gated by `isColliding` (two
- * entries), not `isCrowded` (three or more): a double booking of the same
- * instructor or vehicle is the most common real conflict in a schedule, and
- * with a narrowed tile and a shadow as the only signals it is invisible to a
- * screen reader and easy to miss on a dense day (WCAG 2.2 SC 1.4.1).
- */
+/** Two entries, not three: a narrowed tile alone is invisible to a screen reader (WCAG 2.2 SC 1.4.1). */
 export const getScheduleCalendarEventCollisionLabel = ({
     columnIndex,
     columnCount,

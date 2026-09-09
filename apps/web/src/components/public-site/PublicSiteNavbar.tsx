@@ -53,11 +53,9 @@ export const PublicSiteNavbar = ({
             <LogoLink />
 
             {items.length > 0 && (
-                // Shown from `menu` (1140px), the measured width at which the
-                // four long labels ("Egzamin teoretyczny", "Dla szkół jazdy")
-                // stand in one row beside the logo and the CTAs. Below that the
-                // drawer carries them. Legal passes no items, so neither block
-                // renders for it.
+                // Shown from `menu` (1140px), the measured width at which the four
+                // long labels stand in one row beside the logo and the CTAs. Legal
+                // passes no items, so neither block renders for it.
                 <PublicSiteNavItems items={items} navLabel={navLabel} />
             )}
 

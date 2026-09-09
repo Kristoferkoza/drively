@@ -17,11 +17,7 @@ import { normalizeOptions } from '../utils';
 import { SearchableOptionList } from './SearchableOptionList';
 import type { SearchableOption } from './types';
 
-/**
- * Single choice from a list long enough that scrolling it is the wrong tool.
- * Looks like `SingleSelect` and takes the same props, so a field can move from
- * one to the other by changing the component name.
- */
+/** Takes the same props as `SingleSelect`, so a field moves between them by changing the name. */
 export const SearchableSelect = ({
     id,
     label,

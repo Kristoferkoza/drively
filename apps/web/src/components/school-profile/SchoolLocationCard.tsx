@@ -6,10 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { SchoolContactHours } from './SchoolContactHours';
 
-// One card for both halves of the funnel: where the school is and when it is
-// open. The public profile used to render its own copy, and that copy had
-// drifted, with no click-to-call and opening hours as raw text. The phone
-// number, the e-mail and the website are deliberately absent, because the
+// The phone number, the e-mail and the website are deliberately absent: the
 // endpoint stopped sending them and the inquiry form is the contact path.
 export const SchoolLocationCard = ({
     school,

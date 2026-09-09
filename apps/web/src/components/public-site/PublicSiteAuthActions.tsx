@@ -11,11 +11,9 @@ import { hasSessionFlag } from '@/lib/auth/cookies';
 
 type PublicSiteAuthActionsVariant = 'landing' | 'public' | 'legal';
 
-// These pages are prerendered for search engines, so the session cannot be read
-// on the server without making every one of them dynamic. The flag cookie is
-// read after hydration instead: until then the visitor's version renders, which
-// is the correct answer for a crawler and the common case. Without it a
-// signed-in learner was invited to create the account they were already using.
+// Prerendered pages: reading the session on the server would make every one
+// dynamic, so the flag cookie is read after hydration. Until then the visitor's
+// version renders, which is right for a crawler and for the common case.
 export const PublicSiteAuthActions = ({
     size,
     variant,

@@ -9,11 +9,9 @@ import { cn } from '@/lib/cn';
 import { filterSearchableOptions } from './filter';
 import type { SearchableOption } from './types';
 
-// Focus stays in the input while the arrow keys move the cursor, which is what
-// `aria-activedescendant` is for, and why this does not reuse the
-// multi-select's `useRovingFocus`, where focus moves onto the option and would
-// take the keyboard away from the search box. Only the list lives here; the
-// trigger belongs to whoever opens it.
+// Focus stays in the input while arrows move the cursor (`aria-activedescendant`),
+// which is why this does not reuse the multi-select's `useRovingFocus`, where
+// focus moves onto the option and takes the keyboard away from the search box.
 export const SearchableOptionList = <T extends SearchableOption>({
     options,
     selectedValue,
@@ -127,9 +125,8 @@ export const SearchableOptionList = <T extends SearchableOption>({
                             onClick={() => !option.disabled && onSelect(option)}
                             className={cn(
                                 'mx-1 flex cursor-pointer items-center justify-between gap-3 rounded-md px-2 py-2 text-sm',
-                                // The same recipe SelectItem uses: in dark mode
-                                // the accent fill sits within half a Lab
-                                // lightness step of the popover, so the ring is
+                                // In dark mode the accent fill sits within half a
+                                // Lab lightness step of the popover, so the ring is
                                 // what shows the keyboard cursor at all.
                                 'data-[active=true]:bg-accent data-[active=true]:text-accent-foreground data-[active=true]:ring-ring data-[active=true]:ring-2 data-[active=true]:ring-inset',
                                 option.value === selectedValue && 'font-bold',

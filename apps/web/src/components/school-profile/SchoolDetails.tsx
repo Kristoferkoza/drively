@@ -20,13 +20,7 @@ interface SchoolDetailsProps {
     selectedCourseMode: string | null;
 }
 
-/**
- * How loudly the profile offers to take a message rather than a booking.
- *
- * The rule is that the inquiry's prominence is inversely proportional to how
- * much there is to buy: it is the whole answer for a school with no courses,
- * and a footnote under the price list for one with courses.
- */
+/** The inquiry's prominence is inversely proportional to how much there is to buy. */
 export const SchoolDetails = ({
     school,
     capabilities,

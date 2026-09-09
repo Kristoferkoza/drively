@@ -43,12 +43,7 @@ const getScheduleCalendarEventCardTitle = (
 
 type DragReturn = ReturnType<typeof useScheduleCalendarEventDrag>;
 
-/**
- * Eight-pixel bar for resizing the event card.
- *
- * Stops propagation so that pressing the handle does not simultaneously
- * trigger the move handler on the parent element.
- */
+/** Stops propagation, or pressing the handle would also trigger the parent's move handler. */
 const ResizeHandle = ({
     edge,
     drag,
@@ -103,11 +98,9 @@ interface ScheduleCalendarEventCardProps<
     onDraftChange?: (draft: ScheduleCalendarEventDraft) => void;
 }
 
-// A background event keeps the same clickable surface for accessibility but
-// hides inline text in absolute mode, so availability ranges do not compete
-// with the lessons and slots drawn above them. With `isEditable` and
-// `onDraftChange` in absolute mode the card gains a pointer-capture drag layer
-// for move and resize.
+// A background event keeps its clickable surface but hides inline text in
+// absolute mode, so availability ranges do not compete with the lessons and
+// slots drawn above them.
 export const ScheduleCalendarEventCard = <
     TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
 >({
@@ -181,17 +174,11 @@ export const ScheduleCalendarEventCard = <
                     'absolute min-h-10',
                     getScheduleCalendarEventPlacementClassName(event),
                     // pt-5 makes room for the collision indicator,
-                    // which already appears with two entries. A conflict
-                    // also carries a red border and an alert icon, so the
-                    // clash never rests on the split layout alone.
+                    // which already appears with two entries.
                     collisionLayout?.isColliding && 'border-red-600 pt-5',
-                    // A crowded slot used to cast a shadow, which is
-                    // elevation used as hierarchy inside the page flow
-                    // (DESIGN.md §5 calls that a defect, not a variant).
-                    // Nothing is lost: crowding already shows the
-                    // collision indicator the padding above makes room
-                    // for, and a real conflict adds a red border and an
-                    // alert icon on top of it.
+                    // No shadow on a crowded slot: elevation as
+                    // hierarchy inside the page flow is a defect
+                    // (DESIGN.md, pt. 5), not a variant.
                 ),
                 dragEnabled && 'cursor-grab touch-none select-none',
                 isDragging && 'ring-primary cursor-grabbing shadow-lg ring-2',

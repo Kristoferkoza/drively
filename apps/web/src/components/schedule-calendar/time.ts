@@ -26,12 +26,7 @@ export interface ScheduleCalendarEmptySlotRange {
     endTime: string;
 }
 
-/**
- * Converts `HH:mm` into minutes since midnight.
- *
- * Invalid values resolve to the start of the visible day. The calendar should
- * remain renderable even when the backend sends a malformed time for one event.
- */
+/** Invalid values resolve to the start of the day, so one malformed time still renders the grid. */
 export const parseScheduleTimeToMinutes = (value: string): number => {
     const [hour, minute] = value.split(':').map(Number);
     if (hour === undefined || minute === undefined) {
@@ -100,22 +95,14 @@ export const getScheduleCalendarInitialScrollTop = (): number =>
         SCHEDULE_CALENDAR_DAY_START_HOUR) *
     SCHEDULE_CALENDAR_HOUR_HEIGHT_PX;
 
-/**
- * Returns the default viewport height for the scrollable timeline shell,
- * used only until the browser can measure the real one.
- */
+/** The default viewport height, used only until the browser can measure the real one. */
 export const getScheduleCalendarTimelineViewportHeight = (): number =>
     SCHEDULE_CALENDAR_TIMELINE_HEADER_HEIGHT_PX +
     (SCHEDULE_CALENDAR_DEFAULT_VISIBLE_END_HOUR -
         SCHEDULE_CALENDAR_DEFAULT_VISIBLE_START_HOUR) *
         SCHEDULE_CALENDAR_HOUR_HEIGHT_PX;
 
-/**
- * Returns the timeline's max-height from the space actually available below
- * its own top offset, clamped to a floor (a fixed height
- * scrolled the page and the grid at once on short windows, and left dead
- * space on tall ones).
- */
+/** Clamped to a floor: a fixed height scrolled the page and the grid at once on short windows. */
 export const getScheduleCalendarResponsiveTimelineHeight = (
     topOffsetPx: number,
     viewportHeightPx: number,

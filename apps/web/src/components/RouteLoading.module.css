@@ -53,10 +53,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    /* One shared 0.75s base keeps the loop coherent: the road scrolls and the
-       wheels turn once per road segment, and the body bobs once per two
-       segments (1.5s). Constant motion (road, wheels) is linear on purpose;
-       only the suspension bob is eased. */
+    /* One shared 0.75s base: wheels turn once per road segment, the body bobs
+       once per two. Constant motion is linear; only the suspension bob is eased. */
     .roadLines {
         animation: routeLoadingRoad 0.75s linear infinite;
     }
@@ -71,11 +69,9 @@
         animation: routeLoadingWheel 0.75s linear infinite;
     }
 
-    /* The road moves at 80px/s and near-lane scenery is timed to match, so the
-       world is one world; the far lane runs slower, which is what distance
-       looks like. Durations are deliberately non-harmonic (4.1 / 5.3 / 6.7 /
-       9.1s), so their least common multiple is minutes long and objects never
-       settle into a repeating parade. No JS, so nothing differs on hydration. */
+    /* Near-lane scenery matches the road's 80px/s; the far lane runs slower, which
+       is what distance looks like. The non-harmonic durations (4.1 / 5.3 / 6.7 /
+       9.1s) have a least common multiple minutes long, so objects never parade. */
     .scenery {
         opacity: 1;
         animation-name: routeLoadingScenery;

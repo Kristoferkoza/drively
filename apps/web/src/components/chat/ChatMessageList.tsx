@@ -24,10 +24,6 @@ interface ChatMessageListProps {
     renderReportAction?: (message: ChatMessageDisplay) => ReactNode;
 }
 
-/**
- * Chat thread message list, grouped by day, with auto-scroll to the bottom
- * when new messages arrive (via polling or the user's own send).
- */
 export const ChatMessageList = ({
     messages,
     emptyDescription = 'Napisz pierwszą wiadomość - szkoła odpowie tutaj.',
@@ -55,10 +51,8 @@ export const ChatMessageList = ({
     const groups = groupChatMessagesByDay(messages);
 
     return (
-        // A region that scrolls has to be reachable by keyboard, or the
-        // conversation above the fold is readable only with a mouse. `tabIndex`
-        // puts it in the tab order and the role plus the name say what the stop
-        // is for, so it does not read as an unexplained empty landing spot.
+        // A scrolling region must be keyboard-reachable, or the conversation above
+        // the fold is mouse-only; the role and name explain the tab stop.
         <div
             ref={scrollContainerRef}
             tabIndex={0}

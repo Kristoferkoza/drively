@@ -27,20 +27,11 @@ interface SchoolInquiryCardProps {
     schoolUuid: string;
     schoolName: string;
     categories: string[];
-    /**
-     * Set when the card stands next to one full offer. The same
-     * act - somebody leaving a way to be called back - with a different reason,
-     * so it is the same form with the category taken from the offer.
-     */
+    /** Set when the card stands next to one offer, so the category comes from that offer. */
     courseOffer?: { uuid: string; name: string };
 }
 
-/**
- * Ask a school a question without enrolling.
- *
- * The whole point is the learner who is not ready to buy: no account, no
- * payment, no full form. Four fields, and the send button is the only outcome.
- */
+/** For the learner who is not ready to buy: no account, no payment, four fields. */
 export const SchoolInquiryCard = ({
     schoolUuid,
     schoolName,
@@ -74,10 +65,8 @@ export const SchoolInquiryCard = ({
         category: form.getValues('category'),
     });
 
-    // The "leave a phone or an email" rule lives on `phone` (schemas.ts), so
-    // typing a valid email after a failed submit leaves its now-stale message
-    // on screen until the phone field itself is touched.
-    // Revalidating `phone` whenever `email` changes keeps the two in step.
+    // The leave-a-phone-or-an-email rule lives on `phone` (schemas.ts), so
+    // revalidating `phone` whenever `email` changes clears a now-stale message.
     const email = useWatch({ control: form.control, name: 'email' });
     useEffect(() => {
         if (form.formState.submitCount === 0) return;

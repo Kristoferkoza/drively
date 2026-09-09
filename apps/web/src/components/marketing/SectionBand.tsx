@@ -13,10 +13,8 @@ interface SectionBandProps {
     className?: string;
 }
 
-// A full-bleed section band: the background spans the viewport while the
-// content stays in the shared column. Stacking bands with different backgrounds
-// keeps adjacent sections separated, which is what the padded content column of
-// the public shell would otherwise flatten.
+// Full-bleed background with the content still in the shared column: stacked
+// bands separate adjacent sections, which the padded shell column would flatten.
 export const SectionBand = ({
     background,
     children,

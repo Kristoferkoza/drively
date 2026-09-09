@@ -2,11 +2,9 @@ import type { QueryParams } from '@/server';
 
 import type { SchoolSearchFilters } from './filter-types';
 
-// The address bar is Polish, the API is English, and this is where the two
-// meet. Renaming one side without the other fails silently: the backend reads
-// an unknown param as None and answers unfiltered. Every EN name below is the
-// camelCase of the backend filter field, except `courseMode`, which predates
-// this mapping. The city is resolved by `resolveCityFilter`, which has the index.
+// The address bar is Polish, the API is English. Renaming one side without the
+// other fails silently: the backend reads an unknown param as None and answers
+// unfiltered. `courseMode` predates the camelCase rule the other names follow.
 export const toSchoolSearchApiParams = (
     filters: SchoolSearchFilters,
 ): QueryParams => ({

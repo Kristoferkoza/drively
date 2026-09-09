@@ -40,21 +40,16 @@ const InputGroup = ({ className, ...props }: React.ComponentProps<'div'>) => {
     );
 };
 
-// The three radii below were `calc(var(--radius) - 5px)`, carried over from
-// upstream shadcn where `--radius` is a different value. Here it resolves to
-// 11px, a step the scale does not have, on controls sitting inside a 16px card.
-// `rounded-md` is the scale's own answer for controls and inner boxes (8px).
+// The three radii below were `calc(var(--radius) - 5px)` from upstream shadcn,
+// which resolves to 11px here, a step the scale does not have. `rounded-md` is
+// the scale's own answer for controls and inner boxes (8px).
 const inputGroupAddonVariants = cva(
     "text-muted-foreground flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-bold select-none [&>svg:not([class*='size-'])]:size-4 [&>kbd]:rounded-md group-data-[disabled=true]/input-group:opacity-50",
     {
         variants: {
             align: {
-                /*
-                 * No vertical padding on the inline addons: an addon stretches
-                 * to the row and a button inside it stretches with it, so the
-                 * base `py-1.5` added 12px on top of a control that already
-                 * filled the height, making one field 62px next to a 50px one.
-                 */
+                /* No vertical padding on inline addons: an addon stretches to the
+                   row, so the base `py-1.5` made one field 62px next to a 50px one. */
                 'inline-start':
                     'order-first py-0 pl-3 has-[>button]:ml-[-0.45rem] has-[>kbd]:ml-[-0.35rem]',
                 'inline-end':
@@ -141,12 +136,8 @@ const InputGroupButton = ({
             variant={variant}
             className={cn(
                 inputGroupButtonVariants({ size }),
-                /*
-                 * The ring goes inside the button, because the group clips it:
-                 * `InputGroup` is `overflow-hidden` and the shared `focus-ring`
-                 * paints 4px outside, so a 48px button in a 50px group had its
-                 * outer ring sliced off and read as a broken indicator.
-                 */
+                /* The ring goes inside the button: `InputGroup` is `overflow-hidden`
+                   and the shared `focus-ring` paints 4px outside, so it got sliced. */
                 'focus-visible:ring-offset-0 focus-visible:ring-inset',
                 className,
             )}
@@ -165,12 +156,8 @@ const InputGroupInput = ({
             data-slot="input-group-control"
             className={cn(
                 'flex-1 rounded-none border-0 bg-transparent shadow-none dark:bg-transparent',
-                /*
-                 * The group shows focus, the control inside shows nothing.
-                 * `ring-0` alone was not enough: the shared recipe keeps its
-                 * `ring-offset-2`, which paints a 2px band in the background
-                 * colour over the leading icon, so the offset has to go too.
-                 */
+                /* `ring-0` alone was not enough: the shared recipe keeps its
+                   `ring-offset-2`, which paints a band over the leading icon. */
                 'focus-visible:border-transparent focus-visible:ring-0 focus-visible:ring-offset-0',
                 className,
             )}

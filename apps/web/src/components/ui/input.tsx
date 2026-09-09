@@ -2,11 +2,7 @@ import * as React from 'react';
 
 import { cn } from '@/lib/cn';
 
-/**
- * The surface an input draws: border, fill and radius. Exported because a
- * control that has to read as an input (the star-rating filter) would otherwise
- * re-type the recipe and drift when it changes.
- */
+/** Exported so a control that must read as an input (the star-rating filter) cannot drift from it. */
 export const inputSurfaceClassName =
     'border-input dark:bg-input/30 rounded-md border bg-white';
 

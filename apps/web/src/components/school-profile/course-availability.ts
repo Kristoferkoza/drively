@@ -12,11 +12,9 @@ interface CourseAvailabilityOptions {
     category?: Pick<LicenseCategory, 'existingLicenseMinYears'>;
 }
 
-// `MISSING_BIRTH_DATE` is the answer the backend gives for anyone without a
-// profile, which includes every anonymous visitor on the public catalogue.
-// Reading it there as unavailable told a stranger that a course they may take
-// is closed, and pointed them at a profile field they have no account to fill.
-// Every other reason blocks on both surfaces: it is a fact about the course.
+// `MISSING_BIRTH_DATE` is the backend's answer for anyone without a profile,
+// which is every anonymous visitor, so reading it as unavailable would close a
+// course they may take. Every other reason is a fact about the course itself.
 export const resolveCourseAvailability = (
     eligibility: LicenseEligibility,
     capabilities: SchoolSearchCapabilities,

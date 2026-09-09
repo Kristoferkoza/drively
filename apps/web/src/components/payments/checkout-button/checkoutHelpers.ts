@@ -50,13 +50,7 @@ export const getCheckoutConsents = (sourceType?: PaymentCheckoutSourceType) => {
     return SUBSCRIPTION_CHECKOUT_CONSENTS;
 };
 
-/**
- * One piece of the consent sentence: either words, or a document to open.
- *
- * The sentence used to be a single string, which is why the two documents it
- * names were unreachable from the checkout. Segments keep the copy in one place
- * and let the component turn a named document into a link.
- */
+/** Segments, not one string: the component has to turn a named document into a link. */
 export type ConsentSegment = string | { label: string; href: string };
 
 const TERMS: ConsentSegment = {

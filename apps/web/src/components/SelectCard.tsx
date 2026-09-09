@@ -18,10 +18,7 @@ interface SelectCardOwnProps {
     icon: LucideIcon;
     onSelect?: () => void;
     disabled?: boolean;
-    /**
-     * Keeps a disabled-looking card focusable, for example when it acts as a
-     * tooltip trigger explaining why the option is unavailable.
-     */
+    /** Keeps a disabled-looking card focusable, e.g. as a tooltip trigger explaining why. */
     focusableDisabled?: boolean;
     ariaLabel?: string;
     titleSuffix?: ReactNode;

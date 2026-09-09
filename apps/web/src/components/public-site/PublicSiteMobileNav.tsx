@@ -20,13 +20,6 @@ import { PublicSiteLink } from './PublicSiteLink';
 import type { PublicSiteNavItem } from './navigation';
 import { isCurrentPublicRoute } from './navigation';
 
-/**
- * The public navigation for widths that cannot show it in a row.
- *
- * Until now it simply disappeared below the breakpoint and nothing replaced
- * it, so on a tablet and on every phone the four sections of the site were
- * unreachable from the header.
- */
 export const PublicSiteMobileNav = ({
     items,
     navLabel,

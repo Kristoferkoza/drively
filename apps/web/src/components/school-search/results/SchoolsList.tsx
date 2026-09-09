@@ -69,12 +69,9 @@ export const SchoolsList = ({
         parseAsString.withOptions({ shallow: false, startTransition }),
     );
 
-    // One step per distinct result set: the category, the count and whether it
-    // was empty. Scrolling or re-rendering the same list is not a new step.
-    //
-    // The key used to be null without a category, which silenced the whole top
-    // of the funnel on any surface that does not force one - that is, on the
-    // public catalogue, the only surface Google sends anyone to.
+    // One step per distinct result set: category, count and whether it was empty.
+    // The key falls back to a word, because a null key silenced the whole top of
+    // the funnel on the public catalogue, the surface that forces no category.
     const funnelCategoryKey = categoryName ?? 'wszystkie';
 
     useFunnelStep(

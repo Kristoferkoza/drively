@@ -3,10 +3,9 @@ import type { Course, DrivingSchool } from '@/components/school-search/schemas';
 import { formatMoney } from '@/lib/formatters/money';
 import { formatPercent, formatRating } from '@/lib/formatters/number';
 
-// The rule the spec insists on: do not line up empty or unverified fields as if
-// they were equivalent. A missing answer is not a refusal, a price with no
-// stated source is not the same claim as a verified one, and a percentage
-// without its sample size invites the wrong conclusion. Each becomes a gap.
+// Do not line up empty or unverified fields as if they were equivalent: a
+// missing answer is not a refusal, and a percentage without its sample size
+// invites the wrong conclusion. Each becomes a gap.
 
 type CellBody =
     | { kind: 'value'; text: string }
@@ -60,10 +59,9 @@ function scopeCell(course: Course | null): CellBody {
 }
 
 function passRateCell(school: DrivingSchool): CellBody {
-    // The threshold lives on the backend now, which sends null for both fields
-    // below it. Hiding the number here while the API published it
-    // was never protection, and the count of attempts identifies a person as
-    // surely as the percentage does, so neither reaches this component any more.
+    // The threshold lives on the backend, which sends null for both fields below
+    // it: the count of attempts identifies a person as surely as the percentage,
+    // so neither reaches this component.
     if (school.passRate === null || school.passRateSampleSize === null) {
         return missing('Za mało wyników egzaminów');
     }
@@ -135,13 +133,7 @@ export function buildComparison(entries: ComparedSchool[]): ComparisonRow[] {
     ];
 }
 
-/**
- * Whether lining these up says anything.
- *
- * One offer is not a comparison, and neither is a set where nothing is
- * comparable: showing ten "brak danych" rows side by side suggests the schools
- * are alike, when the truth is that we know nothing about either.
- */
+/** Ten empty rows side by side suggest the schools are alike, when we know nothing about either. */
 export function comparisonIsInformative(entries: ComparedSchool[]): boolean {
     if (entries.length < 2) return false;
     return entries.some((entry) => entry.course?.isComparable === true);
