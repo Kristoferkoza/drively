@@ -35,10 +35,8 @@ import {
 } from '@/lib/candidate-profile/status';
 import { PKK_DIGITS, displayPkkNumber, toPkkDigits } from '@/lib/pkk';
 
-// One profile per licence category, each with the number the starostwo issued.
-// Rows are saved one at a time on purpose: the backend upserts a single
-// category per call, so a form collecting several rows behind one button would
-// fire several writes and have to explain which of them failed.
+// Rows save one at a time, because the backend upserts a single category per
+// call and one button over several writes could not say which failed.
 export const CandidateProfilesCard = ({
     profiles: initialProfiles,
     categoryOptions,
@@ -69,10 +67,8 @@ export const CandidateProfilesCard = ({
             !taken.includes(option.value) || option.value === editedCategory,
     );
 
-    // Correcting a number starts from the number that is there: a person fixing
-    // one digit should not retype the other nineteen. Only digits go into the
-    // slots, so a value an older import left behind opens empty rather than as
-    // the three digits hiding inside it.
+    // Correcting one digit must not mean retyping the other nineteen. Only
+    // digits fill the slots, so a malformed imported value opens empty.
     const startAdding = (profile?: CandidateProfile) => {
         const digits = toPkkDigits(profile?.pkkNumber ?? '');
 
@@ -148,10 +144,8 @@ export const CandidateProfilesCard = ({
                                     </p>
                                 </div>
 
-                                {/* A closed case has nothing left to correct,
-                                    and the write route would open a new profile
-                                    for that category rather than touch this
-                                    one. Better no button than a lying one. */}
+                                {/* A closed case has nothing to correct, and
+                                    the write would open a new profile. */}
                                 {profile.status !== 'ARCHIVED' && (
                                     <Button
                                         type="button"

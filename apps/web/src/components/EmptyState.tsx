@@ -9,10 +9,8 @@ import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
-// The empty state speaks "Tablica": the surface follows section
-// grammar (4px radius, no shadow), and the icon tile is SignTile, a brand
-// motif instead of a stock gray square. The empty state explains and leads
-// to an action.
+// Section grammar rather than a card, and `SignTile` rather than a grey square.
+// An empty state explains and leads to an action.
 const emptyStateVariants = cva(
     'flex w-full flex-col items-center justify-center text-center',
     {
@@ -64,11 +62,8 @@ type EmptyStateProps = {
     icon?: LucideIcon;
     /** Optional visual variant used to fit the empty state into different contexts. */
     variant?: EmptyStateVariantProps['variant'];
-    /**
-     * Heading element used for the title. Defaults to `h2`. Use a lower level
-     * (e.g. `h3`) when the empty state is nested under a section that already
-     * has its own heading, to keep the document outline correct.
-     */
+    // Drop to `h3` when the empty state sits under a section that already has
+    // a heading, so the outline stays correct.
     titleAs?: 'h2' | 'h3' | 'h4' | 'p';
     /** Optional action slot, usually rendered with EmptyStateAction. */
     action?: ReactNode;
@@ -112,10 +107,6 @@ export const EmptyStateAction = ({
     );
 };
 
-/**
- * Displays a reusable empty state with an icon, title, description,
- * and an optional action slot.
- */
 export const EmptyState = ({
     title,
     description,

@@ -34,12 +34,8 @@ export const formatDateLabel = (value?: string): string | null => {
     return date ? format(date, DATE_LABEL_FORMAT, { locale: pl }) : null;
 };
 
-/**
- * Combine the whole-calendar `disabled` boolean with the past/future-date
- * matchers. A fully disabled field wins outright; otherwise the
- * two matchers compose additively, so a future caller could ask for both at
- * once (there is currently no such caller - each dialog blocks one side).
- */
+// A fully disabled field wins outright; otherwise the past and future matchers
+// compose, so one caller could block both sides at once.
 export const buildDatePickerDisabledMatcher = (
     disabled: boolean | undefined,
     {

@@ -7,11 +7,8 @@ export interface BreadcrumbItem {
     path: string;
 }
 
-/**
- * the public tree already computes this exact path for the
- * `BreadcrumbList` JSON-LD it hands search engines; nothing rendered it for
- * a reader. Pass the same items array to both.
- */
+// The public tree already computes this path for the `BreadcrumbList` JSON-LD,
+// so pass the same items array to both.
 export const Breadcrumbs = ({ items }: { items: BreadcrumbItem[] }) => (
     <nav aria-label="Okruszki nawigacyjne" data-slot="breadcrumb">
         <ol className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm">

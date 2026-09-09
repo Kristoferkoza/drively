@@ -15,13 +15,8 @@ import type { CandidateProfile } from '@/lib/candidate-profile/schemas';
 import { describeCandidateProfileStatus } from '@/lib/candidate-profile/status';
 import { displayPkkNumber } from '@/lib/pkk';
 
-/**
- * Answers "where is my PKK profile", which the driver zone has never answered:
- * formalities only ever said "deliver the profile".
- *
- * Read-only on purpose. Editing lives in the profile, so there is one place that
- * writes and one place that explains, rather than two editors drifting apart.
- */
+// Answers "where is my PKK profile", which formalities never did. Read-only:
+// editing lives in the profile, so one place writes and one explains.
 export const CandidateProfileSummary = ({
     profiles,
 }: {

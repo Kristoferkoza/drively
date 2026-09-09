@@ -38,11 +38,8 @@ export const CourseReadinessCard = ({
                     <IconText icon={ClipboardCheck} iconTone="default">
                         <CardTitle>Wymagania formalne</CardTitle>
                     </IconText>
-                    {/* The same card serves the learner and the office. Who it
-                        addresses depends on who is looking (viewerIsLearner),
-                        not on whether they may edit it (editable): a
-                        view-only instructor is still staff, not the
-                        learner. */}
+                    {/* Who the card addresses follows `viewerIsLearner`, not
+                        `editable`: a view-only instructor is still staff. */}
                     <p className="text-muted-foreground text-sm">
                         {viewerIsLearner
                             ? 'Lista pokazuje, czego brakuje Ci do egzaminu i co szkoła już potwierdziła.'

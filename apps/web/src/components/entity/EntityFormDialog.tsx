@@ -41,12 +41,8 @@ interface EntityFormDialogProps<TFieldValues extends FieldValues> {
     children: ReactNode;
 }
 
-/**
- * The shell every add-or-edit dialog in the school panel shares: a trigger that
- * names the action, a scrollable body and a footer where the submit button
- * carries the pending state. The dialog says what it is; the form inside says
- * what it asks for.
- */
+// The shell every add-or-edit dialog shares: a trigger, a scrollable body and a
+// footer whose submit button carries the pending state.
 export const EntityFormDialog = <TFieldValues extends FieldValues>({
     isEditing,
     triggerLabel,

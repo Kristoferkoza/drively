@@ -15,12 +15,8 @@ interface PageHeroProps {
     footnote?: ReactNode;
     /** Right-column illustration (e.g. the exam preview). Two-column when set. */
     preview?: ReactNode;
-    /**
-     * Cancel the ambient top padding of the (public) layout so the band sits
-     * flush under the navbar. The (public) route group wraps its pages in `py-8`
-     * (see (public)/layout.tsx); landing renders the shell directly with no
-     * padding and must NOT set this.
-     */
+    // Cancels the (public) layout's top padding so the band sits under the
+    // navbar. Landing renders the shell directly and must not set this.
     bleedTop?: boolean;
 }
 

@@ -50,21 +50,15 @@ export const CheckboxFormField = <
         render={({ field }) => {
             const checked = field.value === true;
 
-            // With a description the label block is several lines tall, so the
-            // box belongs at the top of it. A bare label is one line, and the
-            // same rule left the box three pixels above the text: `items-start`
-            // plus `mt-0.5` aligned a 16px box against a 26px line box, which is
-            // exactly what the eye reads as crooked.
+            // With a description the label block is several lines tall and the
+            // box belongs at its top. On a one-line label the same rule left
+            // the box three pixels high, which reads as crooked.
             const hasDescription = Boolean(description);
 
             return (
-                // No box by default. The framed variant was the default and 11
-                // of 18 call sites immediately undid it with `border-0 p-0`,
-                // which is the codebase saying the default is backwards: a
-                // checkbox is a control, and a frame around every one of them
-                // turns a list of conditions into a stack of cards. A screen
-                // that genuinely wants a selection card passes the frame in
-                // `className`.
+                // No frame by default: a frame around every checkbox turns a
+                // list of conditions into a stack of cards. A screen that
+                // wants a selection card passes one in `className`.
                 <FormItem
                     className={cn(
                         'flex flex-row gap-3',
@@ -102,11 +96,9 @@ export const CheckboxFormField = <
                     >
                         <FormLabel
                             className={cn(
-                                // The label is the target, not the box: 16 px
-                                // cannot grow without turning a checklist into
-                                // a row of tiles, and `htmlFor` already makes
-                                // the label toggle it. Skipped when there is a
-                                // description: that block is already tall.
+                                // The label is the target: 16 px cannot grow
+                                // without turning a checklist into tiles, and
+                                // `htmlFor` already toggles the box.
                                 !hasDescription && 'max-sm:min-h-11',
                                 hasDescription && 'leading-relaxed',
                                 labelClassName,

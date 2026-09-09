@@ -13,13 +13,8 @@ import {
 
 import { PHONE_COUNTRIES, type PhoneCountry } from '@/lib/phone';
 
-/**
- * Picks the dialling code for the phone field.
- *
- * Only the trigger is its own: it sits inside the field's input group and shows
- * the bare code, so it cannot be `SearchableSelect`. The list, the search box and
- * the keyboard are the shared ones.
- */
+// Only the trigger is its own, because it sits inside the input group and shows
+// the bare code; the list, the search and the keyboard are the shared ones.
 export const CountryDialSelect = ({
     country,
     onSelect,

@@ -8,10 +8,8 @@ interface BrandLogoProps {
     className?: string;
 }
 
-/**
- * Brand mark - a steering wheel in the blue road-sign square. The wheel is the
- * Drively symbol; the same wheel forms the "o" in the full wordmark.
- */
+// A steering wheel in the blue road-sign square, the same wheel that forms the
+// "o" in the wordmark.
 export const BrandLogo = ({ size = 36, className }: BrandLogoProps) => (
     <svg
         width={size}

@@ -5,10 +5,8 @@ import { ChevronRightIcon } from 'lucide-react';
 import { createColumn } from '../static-table';
 import { Button } from '../ui/button';
 
-// A compact labelled link button in a fit-width, right-sticky column. Tagged
-// `role: 'action'`, so below `md` StaticTable renders it as a full-width button
-// in the card footer. A `getHref` returning null renders nothing; omitting it
-// renders a disabled button.
+// Tagged `role: 'action'`, so below `md` it becomes a footer button in the
+// card. A null `getHref` renders nothing; omitting it renders a disabled button.
 export const createDetailsColumn = <T,>(
     getHref?: (row: T) => string | null,
     text: string = 'Szczegóły',

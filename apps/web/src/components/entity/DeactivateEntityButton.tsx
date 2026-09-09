@@ -11,11 +11,8 @@ import { Spinner } from '@/components/ui/spinner';
 import type { FormState } from '@/types/formState';
 
 interface DeactivateEntityButtonProps {
-    /**
-     * The server action and its two arguments travel separately because the
-     * columns are built on the server: a reference to an action crosses that
-     * boundary, a closure around it does not.
-     */
+    // The action and its arguments travel separately: the columns are built on
+    // the server, and a reference crosses that boundary while a closure does not.
     action: (schoolSlug: string, entityUuid: string) => Promise<FormState>;
     schoolSlug: string;
     entityUuid: string;
@@ -25,11 +22,8 @@ interface DeactivateEntityButtonProps {
     disabled?: boolean;
 }
 
-/**
- * Takes a catalogue record out of use. The record stays in the database because
- * it is referenced by past orders, so this is a state change rather than a
- * deletion, and the list is refreshed instead of edited in place.
- */
+// A state change, not a deletion: past orders reference the record, so it stays
+// in the database and the list refreshes rather than dropping a row.
 export const DeactivateEntityButton = ({
     action,
     schoolSlug,

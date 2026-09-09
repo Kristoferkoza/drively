@@ -5,11 +5,8 @@ import { Lock } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
 
-// missing permission is NOT an empty state (DESIGN.md §6), it is
-// a separate pattern. It states plainly that the section exists but the
-// user's role does not cover it, and points to a path forward (ask for
-// permissions) instead of pretending there is no data. The warning-toned
-// tile distinguishes it from the blue empty state.
+// A missing permission is not an empty state: the section exists and the role
+// does not cover it, so this says so and points at asking for access.
 const forbiddenStateVariants = cva(
     'flex w-full flex-col items-center justify-center text-center',
     {

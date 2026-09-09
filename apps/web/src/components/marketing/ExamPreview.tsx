@@ -30,12 +30,8 @@ interface ExamPreviewProps {
     className?: string;
 }
 
-/**
- * The decorative "sample exam screen" illustration shared by the landing hero
- * and the theory-exam hero. One component, one visual language, driven entirely
- * by data, so the two pages can no longer drift apart. Purely presentational and
- * inert (aria-hidden groups), it never claims to be a real, operable exam.
- */
+// The sample exam screen both heroes draw. Purely presentational and inert, so
+// it never claims to be an operable exam.
 export const ExamPreview = ({
     meta,
     progress,

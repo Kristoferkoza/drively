@@ -7,10 +7,7 @@ interface SectionEyebrowProps {
     className?: string;
 }
 
-/**
- * Section label with a dashed "lane marking" lead-in - the structural device
- * that ties every section back to the road.
- */
+// The dashed lead-in is the lane marking that ties a section back to the road.
 export const SectionEyebrow = ({
     children,
     onInk = false,

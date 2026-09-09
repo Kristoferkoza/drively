@@ -71,10 +71,8 @@ const PhoneControl = ({
         <InputGroup className="h-12">
             <InputGroupAddon
                 align="inline-start"
-                // has-[>button]:ml-0 cancels the addon's own negative margin. It
-                // exists to tuck a small ghost icon button in, and here it pulled
-                // the whole dialling code trigger 7 px left of the field border,
-                // which the popover then faithfully lined up with.
+                // Cancels the addon's negative margin, which exists for a
+                // small ghost button and pulled this trigger 7 px out of line.
                 className="border-input self-stretch border-r p-0 has-[>button]:ml-0"
             >
                 <CountryDialSelect
@@ -130,11 +128,8 @@ type PhoneFormFieldProps<
     disabled?: boolean;
 };
 
-/**
- * Phone number as a dialling code and the national digits, never as one box the
- * person has to guess the format of. The digits box takes digits only, so the
- * question of spaces cannot come up, and the form stores "+48 123 456 789".
- */
+// A dialling code and the national digits, never one box whose format has to be
+// guessed. The digits box takes digits only, so spaces cannot come up.
 export const PhoneFormField = <
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,

@@ -25,11 +25,8 @@ type SearchableSelectFormFieldProps<
         'label' | 'onValueChange' | 'value'
     >;
 
-/**
- * Same shape as `SingleSelectFormField`, for a list the person should search
- * rather than scroll: people, vehicles, countries. A field with a handful of
- * fixed options stays a plain select, where a search box is one step too many.
- */
+// For a list somebody searches rather than scrolls. A handful of fixed options
+// stays a plain select, where a search box is one step too many.
 export const SearchableSelectFormField = <
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,

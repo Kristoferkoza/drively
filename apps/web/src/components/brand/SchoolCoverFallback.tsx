@@ -11,11 +11,8 @@ interface SchoolCoverFallbackProps {
     className?: string;
 }
 
-// Both school lists used to fall back to the same stock road photo, so a page
-// of schools without their own picture rendered a column of identical images,
-// the clearest "template" signal the public surface had. The panel behind the
-// brand sign carries a hairline pattern chosen from the school's name, so the
-// geometry varies while the hue never does.
+// The pattern behind the sign is chosen from the school's name, so a page of
+// schools with no picture of their own varies instead of repeating one image.
 export const SchoolCoverFallback = ({
     schoolName,
     className,

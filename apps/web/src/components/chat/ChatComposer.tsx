@@ -17,11 +17,9 @@ interface ChatComposerProps {
     children?: ReactNode;
 }
 
-// Shared by the student and the school. The caller supplies the server action
-// and the hidden inputs identifying the thread through `children`. The textarea
-// is CONTROLLED: React 19 resets uncontrolled fields after every form action,
-// including on error, and the content must survive a failed send. Clearing on
-// success is the caller's job, by remounting through `key`.
+// The caller supplies the action and the thread's hidden inputs. The textarea
+// is controlled, because React 19 resets an uncontrolled field after every form
+// action, including a failed send. Clearing on success is the caller's job.
 export const ChatComposer = ({
     formAction,
     pending,

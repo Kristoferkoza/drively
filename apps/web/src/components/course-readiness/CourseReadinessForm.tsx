@@ -33,11 +33,8 @@ interface CourseReadinessFormProps {
 const formatPkkDate = (value: Date | null): string =>
     value ? `Odnotowano ${formatDate(value)}.` : '';
 
-// `dateSchema` (`@/lib/schemas/transforms`) parses the backend's ISO date as
-// UTC midnight (`new Date('2027-01-15')`), so round-tripping through the
-// date-picker's `yyyy-MM-dd` wire format has to read the UTC calendar date
-// back, not the browser's local one (mirrors
-// `StaffCertificatesCard`'s instructor-certificate dates): a visitor west of
+// `dateSchema` parses the backend's date as UTC midnight, so the round trip
+// through the picker has to read the UTC calendar date back. A visitor west of
 // UTC reading local time would otherwise see, and resave, the day before.
 const toDateInputValue = (value: Date | null): string =>
     value ? value.toISOString().slice(0, 10) : '';

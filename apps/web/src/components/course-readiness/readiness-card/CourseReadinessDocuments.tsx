@@ -19,10 +19,8 @@ interface CourseReadinessDocumentsProps {
     ) => Promise<FormState>;
 }
 
-/**
- * Anchor of this block, shared with the risks card that links straight to it,
- * so a rename in one place cannot silently break the jump in the other.
- */
+// Shared with the risks card that links here, so a rename in one place cannot
+// silently break the jump in the other.
 export const COURSE_READINESS_DOCUMENTS_ANCHOR = 'dokumenty-do-dostarczenia';
 
 export const CourseReadinessDocuments = ({

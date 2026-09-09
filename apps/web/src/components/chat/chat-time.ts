@@ -2,12 +2,8 @@ import { formatDate, formatIsoDate, formatTime } from '@/lib/formatters/date';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * "Dzisiaj" and the written date have to agree on which day it is. Comparing
- * calendar fields read them in whatever zone the process runs in, while the
- * date below is written in Warsaw, so a server on UTC called a message sent at
- * 00:30 Warsaw yesterday's. Both halves now ask the same formatter.
- */
+// "Dzisiaj" and the written date have to agree on which day it is, so both ask
+// the same Warsaw formatter rather than the process timezone.
 const isSameWarsawDay = (a: Date, b: Date): boolean =>
     formatIsoDate(a) === formatIsoDate(b);
 

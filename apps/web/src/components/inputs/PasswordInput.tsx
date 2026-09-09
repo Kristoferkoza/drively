@@ -13,11 +13,8 @@ import {
     InputGroupInput,
 } from '../ui/input-group';
 
-// An empty password box reads as unfinished next to a box that shows an
-// example. The usual guidance is against a placeholder here, because a field
-// with something in it can be mistaken for a filled one and a password box
-// masks input with dots. So the placeholder uses asterisks, which no browser
-// draws while masking, and stays visibly different from a real password.
+// The placeholder uses asterisks, which no browser draws while masking, so it
+// cannot be mistaken for a filled field the way dots would be.
 const MASKED_PLACEHOLDER = '********';
 
 export const PasswordInput = ({

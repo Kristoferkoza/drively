@@ -15,12 +15,8 @@ interface FeatureCardProps {
     className?: string;
 }
 
-/**
- * One benefit/feature tile: a SignTile brand icon, a title and a description.
- * The single card behind every "why us" grid on the logged-out pages, on light
- * surfaces and (with `onInk`) on the dark bands, so the landing, theory-exam and
- * for-schools pages stop hand-rolling the same tile three different ways.
- */
+// The one tile behind every "why us" grid, on light surfaces and, with
+// `onInk`, on the dark bands.
 export const FeatureCard = ({
     title,
     icon,

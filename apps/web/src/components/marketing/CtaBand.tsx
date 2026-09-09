@@ -11,19 +11,13 @@ interface CtaBandProps {
     actions: ReactNode;
     /** Small reassurance line under the actions. */
     footnote?: string;
-    /**
-     * Cancel the (public) layout's bottom padding so the band meets the footer,
-     * the way it already does on landing. Set on pages inside (public)/layout.
-     */
+    // Cancels the (public) layout's bottom padding so the band meets the
+    // footer, as it does on landing.
     bleedBottom?: boolean;
 }
 
-/**
- * The closing conversion band shared by the logged-out pages: one full-bleed
- * solid-blue section that breaks out of any centered container. Landing and the
- * theory-exam page used to close with two unrelated bands (full-bleed vs boxed);
- * this is the single one, driven by copy and an actions slot.
- */
+// The closing band every logged-out page shares: one full-bleed section that
+// breaks out of any centered container, driven by copy and an actions slot.
 export const CtaBand = ({
     title,
     titleId,
