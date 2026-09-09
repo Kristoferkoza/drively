@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { hasHorizontalOverflow } from "./helpers";
+
 /*
  * Reported on 2026-08-31: "przy szerokości ekranu około 1100px nagłówek wygląda
  * bardzo słabo". At that width all four Polish labels wrapped onto two lines.
@@ -49,6 +51,25 @@ test("the public header never wraps its nav and never hides it without a way bac
         `at ${width}px a nav label wrapped onto a second line`,
       ).toBeLessThanOrEqual(ONE_LINE_MAX_PX);
     }
+  }
+});
+
+/*
+ * The same header sits on every public page, and on the narrowest phone its
+ * right-hand group used to end 0.73px past the viewport.
+ */
+const PUBLIC_PATHS = ["/", "/dla-szkol-jazdy", "/egzamin-teoretyczny"];
+
+test("no public page scrolls sideways on the narrowest phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+
+  for (const path of PUBLIC_PATHS) {
+    await page.goto(path);
+
+    expect(
+      await hasHorizontalOverflow(page),
+      `${path} scrolls sideways at 360px`,
+    ).toBe(false);
   }
 });
 

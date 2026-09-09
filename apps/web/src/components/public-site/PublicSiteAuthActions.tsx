@@ -55,7 +55,14 @@ export const PublicSiteAuthActions = ({
                 </Link>
             </Button>
 
-            <Button asChild size={buttonSize} className="whitespace-nowrap">
+            {/* Narrower sides below sm: at 360px the 24px padding of size `sm`
+                pushed this button 0.73px past the screen, so every public
+                page scrolled sideways. */}
+            <Button
+                asChild
+                size={buttonSize}
+                className="whitespace-nowrap max-sm:px-4"
+            >
                 <Link href="/rejestracja">
                     {variant === 'landing' ? (
                         <>

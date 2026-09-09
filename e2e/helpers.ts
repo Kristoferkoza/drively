@@ -91,8 +91,10 @@ export async function entityLinks(page: Page, segment: string) {
     );
 }
 
+// Both numbers are whole pixels already, so a difference of one is a scrollbar
+// the visitor can drag. The tolerance this carried hid a 0.73px overhang.
 export async function hasHorizontalOverflow(page: Page): Promise<boolean> {
-  return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 }
 
 /**
