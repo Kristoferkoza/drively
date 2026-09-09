@@ -16,6 +16,7 @@ from apps.schools.models import (
 )
 from apps.schools.models.choices import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.services.documents import ensure_school_course_documents
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -662,6 +663,10 @@ def test_the_medical_certificate_document_row_carries_the_recorded_expiry_date()
     and the candidate both see it on the medical certificate's own row in the
     documents list, not only inside the manual checklist block."""
     client, url, enrollment = _managed_enrollment("medcert-document-row")
+    # The placeholders a real enrolment path leaves behind: the checklist reads
+    # them now instead of creating them while rendering, and the PKK row this
+    # asserts on is one nothing else in the test writes.
+    ensure_school_course_documents(enrollment.school)
     valid_until = timezone.localdate() + timedelta(days=100)
     client.patch(
         url,

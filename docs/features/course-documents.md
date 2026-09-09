@@ -24,6 +24,14 @@ formularz zapisu, ani plik importu. Kursant podaje ją sam w swoim profilu i
 dopiero wtedy wiadomo, czy zgoda jest potrzebna, więc to zapis daty zakłada
 brakujący wiersz w jego trwających kursach.
 
+Wymagany zestaw bierze się z katalogu kategorii, więc może się zmienić już po
+utworzeniu kursu. Karta gotowości pokazuje wtedy nowy wymóg jako niespełniony,
+choć wiersza dokumentu jeszcze nie ma: karta czyta katalog, nie listę wierszy, i
+sama niczego nie dopisuje. Wiersz powstaje przy pierwszym zapisie checklisty na
+tym kursie, tak samo jak dla każdego innego wymaganego typu. Do tego czasu
+zakładka Dokumenty i lista kursanta go nie pokazują, więc to biuro widzi zmianę
+pierwsze, na karcie, i ono ją domyka.
+
 Lista dokumentow zalezy od kategorii prawa jazdy i wieku kursanta - osoby niepelnoletnie
 dostaja zgode opiekuna, a kategorie zawodowe dodatkowo orzeczenie psychologiczne. Wiek
 liczy sie raz, w dniu rozpoczecia szkolenia: kursant, ktory konczy 18 lat w trakcie

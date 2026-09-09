@@ -23,6 +23,18 @@ def get_or_create_requirement_status(enrollment):
     return status
 
 
+def get_requirement_status(enrollment):
+    """The row if there is one, otherwise an unsaved one carrying the defaults.
+
+    For a read: the row is written by the paths that change a requirement, and
+    the answer for a course that has none yet is the same either way, so a
+    checklist does not need to create it to render.
+    """
+    return CourseRequirementStatus.objects.filter(
+        enrollment=enrollment
+    ).first() or CourseRequirementStatus(enrollment=enrollment)
+
+
 def get_enrollment_license_category(enrollment):
     course_offer = getattr(enrollment, "course_offer", None)
     category = getattr(course_offer, "category", None)

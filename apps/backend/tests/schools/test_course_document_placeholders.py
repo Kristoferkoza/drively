@@ -34,6 +34,7 @@ from tests.helpers.schools import create_membership, create_school, create_user,
 pytestmark = pytest.mark.django_db
 
 DOCUMENTS_URL = "/api/v1/schools/memberships/{uuid}/documents/"
+READINESS_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/readiness/"
 STUDENT_HEADER = "email,imie,nazwisko,telefon,kategoria,data_rozpoczecia,jazdy_odbyte,teoria_odbyta"
 BARE_SET = {
     CourseDocumentType.PKK: CourseDocumentStatus.MISSING,
@@ -195,6 +196,35 @@ def test_reading_the_list_writes_nothing():
     assert CourseRequirementStatus.objects.filter(enrollment=enrollment).count() == 0
     assert response.data["totalCount"] == 0
     assert response.data["items"] == []
+
+
+def test_reading_the_readiness_card_writes_nothing():
+    """The checklist used to hold the last read that wrote. Its one remaining
+    job was a course whose required set grew after it was created, because the
+    catalog row changed: the card created the placeholder while rendering. It
+    now reports the requirement off the catalog, unmet, and leaves the writing
+    to the paths that create a course."""
+    school, _, client = _school_with_manager("OSK Placeholder Karta")
+    enrollment = _bare_enrollment(school, "readiness")
+    ensure_school_course_documents(school)
+    category = get_category("B")
+    category.requires_psychological_certificate = True
+    category.save(update_fields=["requires_psychological_certificate"])
+
+    response = client.get(
+        READINESS_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+    )
+
+    assert response.status_code == 200
+    assert response.data["psychologicalCertificateRequired"] is True
+    item = next(
+        entry
+        for entry in response.data["items"]
+        if entry["key"] == CourseDocumentType.PSYCHOLOGICAL_CERTIFICATE.lower()
+    )
+    assert item["status"] == "MISSING"
+    # The card rendered the requirement without inventing a row for it.
+    assert _rows(enrollment) == BARE_SET
 
 
 def test_an_import_fills_a_school_that_was_left_without_placeholders():

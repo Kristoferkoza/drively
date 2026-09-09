@@ -5,12 +5,12 @@ from apps.schools.selectors.theory import get_theory_attendance_summary
 
 from .documents import (
     get_course_document_meta,
+    get_course_documents_for_enrollment,
     is_document_accepted,
-    sync_required_course_documents,
 )
 from .requirements import (
-    get_or_create_requirement_status,
     get_required_course_document_types,
+    get_requirement_status,
 )
 
 
@@ -114,9 +114,16 @@ def build_theory_attendance_item(*, present, total):
 
 
 def build_readiness_payload(enrollment, *, include_staff_notes=False):
-    requirement_status = get_or_create_requirement_status(enrollment)
+    """The readiness checklist, read only.
+
+    The required set comes from the catalog, so a requirement whose placeholder
+    row does not exist yet still reads as missing, which is the truth. Writing
+    that row belongs to the paths that create a course and to the first save of
+    the checklist, which creates it for any required type it is given.
+    """
+    requirement_status = get_requirement_status(enrollment)
     required_document_types = get_required_course_document_types(enrollment)
-    documents = sync_required_course_documents(enrollment)
+    documents = get_course_documents_for_enrollment(enrollment)
     documents_by_type = {document.type: document for document in documents}
     guardian_required = CourseDocumentType.GUARDIAN_CONSENT in required_document_types
     psychological_certificate_required = (
