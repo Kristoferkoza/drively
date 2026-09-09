@@ -13,6 +13,10 @@ paths:
   conflict first.
 - Smallest test aimed at the change first, then the app's whole gate. Do not
   report a test as passing without having watched it run.
+- When a test turns out to lean on setup the code no longer performs, give that
+  setup to the test that needs it, not to the shared factory its file uses.
+  Siblings that build their own rows collide with a factory that starts
+  building them too, which turns one honest failure into five.
 - Web: `node:test`, one directory per domain under `apps/web/tests/**`, no
   rendered-component tests, pure logic only (URL builders, formatting, parsing,
   state transitions).

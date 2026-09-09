@@ -30,6 +30,20 @@ page appears and a click does nothing. That is not a product bug.
 - The reasoning behind the choice:
   `docs/decisions/2026-07-15-playwright-toolchain.md`.
 
+## A surface behind a feature flag needs its own build
+
+Next bakes `NEXT_PUBLIC_*` into the bundle, so a route the pilot switched off
+answers 404 no matter what the environment says at run time: setting the
+variable on a finished build changes nothing, and neither does setting it on the
+server process. `node scripts/claude/web-e2e.mjs --marketplace [spec…]`
+rebuilds with the sales surface on, which is the only way to look at the
+checkout, the school search or a public school profile.
+
+That lane is deliberately not the default one, because `e2e/pilot-scope.spec.ts`
+asserts those routes answer 404. A spec written for it therefore skips itself
+when it sees the 404 rather than failing, the same way the public performance
+budget skips a switched-off route.
+
 ## What to check on a changed route
 
 Pick the viewports from the change (at minimum around 390 px and around

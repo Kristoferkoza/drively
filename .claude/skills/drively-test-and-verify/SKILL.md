@@ -11,6 +11,24 @@ allowed-tools: Read, Grep, Glob, Bash, PowerShell
 4. Run the required final lane for each affected app.
 5. Report exact commands and observed outcomes. Never claim an unobserved pass.
 
+## Read the exit code, and read it from the command itself
+
+`pnpm nx run web:check 2>&1 | tail -25` **always exits 0**, because the exit
+code of a pipeline is `tail`'s. So does the completion notification of a
+background task running that pipeline, which reports the shell's status and
+inherits the same lie. A gate read that way once put a red `main` in place for
+two slices before anybody noticed.
+
+Redirect, then read the status, then look at the file:
+
+```bash
+pnpm nx run web:check > "$TEMP/web-check.log" 2>&1; echo "EXIT=$?"
+tail -5 "$TEMP/web-check.log"
+```
+
+`tail` on a pipe costs twice over: it hides the status and keeps only the last
+failure of however many there were.
+
 ## Command matrix
 
 Web:
@@ -25,14 +43,19 @@ Mobile:
 Backend in the main checkout:
 - `pnpm nx check backend`
 - targeted pytest while iterating
-- When the PostgreSQL lane is required: the full `pnpm nx test backend` suite
-  cannot finish in this environment, long processes are killed at ~10 min and
-  the foreground caps there too. Run the touched area directly as a single
-  container: `podman compose run --rm backend pytest tests/<area> [-p no:cacheprovider]`
-  (no `--no-deps` = PostgreSQL; `--ds=config.test_settings` = fast SQLite), and
-  confirm the change's blast radius with a `git grep` for importers of the
-  changed code. If the only consumer is an endpoint covered by a passing test
-  file, the full suite adds nothing. See the `backend-django` rule.
+- While iterating, run the touched area directly as a single container:
+  `podman compose run --rm backend pytest tests/<area> -n 0 [-p no:cacheprovider]`
+  (no `--no-deps` = PostgreSQL; `--ds=config.test_settings` = fast SQLite).
+- The full PostgreSQL lane takes about 10 to 11 minutes and **does finish**, in
+  the background with its output redirected to a file:
+  `podman compose run --rm backend pytest -q -p no:cacheprovider > "$TEMP/pytest.log" 2>&1`.
+  The foreground cap is 10 minutes, which is why it goes to the background, not
+  because the suite cannot complete. Two PostgreSQL runs at once collide on the
+  per-worker database names, so start the second only after the first ends.
+- Skipping the full lane is a judgement, not a default: confirm the blast radius
+  with a `git grep` for importers of the changed code, and say in the pull
+  request which suite stood in for it. Authorization, queries and migrations
+  always take the full lane. See the `backend-django` rule.
 
 Backend in an isolated worktree:
 - Windows fast lane: `& scripts/claude/backend-worktree-check.ps1 test-fast [pytest paths/args]`

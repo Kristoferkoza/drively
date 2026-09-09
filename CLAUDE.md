@@ -73,6 +73,24 @@ Compose.
 Path-scoped constraints live in `.claude/rules/*.md` and load automatically when
 matching files are touched; do not restate them here or in skills.
 
+## End a session by writing down what it taught
+
+A lesson that cost a correction, a red gate or a wasted turn is worth more than
+the slice it came from, and only if the next session reads it before repeating
+it. So before the session closes, put each one in the single place that gets
+read at the right moment:
+
+| What the lesson is about | Where it goes |
+|---|---|
+| How to carry out a step correctly | the skill that governs that step |
+| A trap tied to a path or a stack | the matching `.claude/rules/*.md` |
+| Something crossing apps or the whole workflow | this file |
+| This machine, this owner, this repository's history | the session memory directory |
+
+One place each. A lesson written twice goes stale in one of them and the reader
+cannot tell which. A lesson that only restates what a file already says is not a
+lesson; correct the stale sentence instead of adding a second one beside it.
+
 ## Keep only what is used
 
 The repository holds code that runs, not code that might. Every line costs
