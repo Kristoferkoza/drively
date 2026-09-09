@@ -24,25 +24,10 @@ import {
     type PasswordResetConfirmValues,
 } from '@/lib/auth/schemas';
 
-/**
- * The length `passwordResetConfirmSchema` enforces, named here so the screen
- * can state it out loud. The schema is still the only thing that rejects a
- * password: this constant is a caption, not a second gate. The schema does not
- * export the number, so if the rule moves it moves in both files.
- */
+/** A caption, not a second gate: the schema does not export the number, so the rule moves in both. */
 const MIN_PASSWORD_LENGTH = 10;
 
-/**
- * The two rules of this form, standing still while somebody types against them.
- *
- * Until now the only statement of the length rule was a placeholder, so it
- * disappeared at the first keystroke and came back as a rejected submit. Two
- * rules are short enough to stay on screen permanently, and a person typing
- * into fields they cannot read needs them more than most.
- *
- * `useWatch` lives here rather than in the screen on purpose: in the screen
- * every keystroke would re-render both inputs, here it re-renders two rows.
- */
+/** The only statement of the rule used to be a placeholder, so it vanished at the first keystroke. */
 function PasswordRequirements({
     control,
 }: {
@@ -84,24 +69,7 @@ function PasswordRequirements({
     );
 }
 
-/**
- * Setting a new password from the link in the message.
- *
- * The same mechanism as confirming an address: `drively://reset-hasla/<uid>/<token>`
- * lands here, and the pair travels straight to the backend, which is the only
- * place that can tell whether it is still valid.
- *
- * The three states are three different situations, so they are drawn with three
- * different weights rather than as one centred template wearing three icons.
- * The form and the confirmation carry the plate, because they are the product
- * working. The dead link carries no brand mark at all: a red edge and the
- * sentence the backend sent.
- *
- * An expired link is not a dead end. It says what happened and offers the one
- * action that helps, asking for a new one, because somebody who got here has
- * already forgotten their password and cannot be sent back to the login to
- * work it out.
- */
+/** An expired link offers a new one: whoever got here has already forgotten their password. */
 export default function PasswordResetConfirmScreen() {
     const { uid, token } = useLocalSearchParams<{
         uid: string;

@@ -52,25 +52,9 @@ type DurationOption = (typeof DURATION_OPTIONS)[number]['value'];
 // desk workflow this deliberately is not.
 const DEFAULT_RANGE_DAYS = 6;
 
-/**
- * Publishing free slots from the phone.
- *
- * Not the panel's flow. There the instructor assembles a grid: preview, edit,
- * copy to the next day, delete rows. That is desk work on a large screen, and
- * copying it here one-for-one would be exactly the desktop-porting that
- * `drively-mobile-parity` forbids.
- *
- * Here the backend proposes what fits the instructor's availability, everything
- * arrives **already selected**, and the instructor taps off the few they do not
- * want. Somebody standing between lessons has time for "not that one", not for
- * building a week.
- *
- * The header answers this screen's own question, "what am I about to publish",
- * so the body no longer states the count in a sentence above the grid and again
- * on the button. Every number up there describes the ticks as they are now:
- * untick the last opening of a day and the day stops being counted, which is
- * also why the count is not taken over the days the endpoint returned.
- */
+// The backend proposes what fits the instructor's availability, everything arrives
+// already selected, and the instructor taps off the few they do not want. Somebody
+// between lessons has time for not-that-one, not for building a week.
 export default function SchoolSlotsScreen() {
     const access = useSchoolAccess('action:manage_own_availability');
     const schoolUuid = access.schoolUuid;
@@ -110,14 +94,9 @@ export default function SchoolSlotsScreen() {
     });
     useAuthErrorSignOut(preview.error);
 
-    // A fresh preview is a fresh proposal: keeping the old ticks would publish
-    // slots the instructor never saw.
-    //
-    // Adjusted during render rather than in an effect. The ticks are derived
-    // from the preview, and an effect would first commit a render showing the
-    // previous proposal's ticks against the new days, then correct it. React
-    // re-runs this component immediately without committing the in-between
-    // state (https://react.dev/learn/you-might-not-need-an-effect).
+    // A fresh preview is a fresh proposal: keeping the old ticks would publish slots
+    // the instructor never saw. Adjusted during render, because an effect would
+    // first commit the previous proposal's ticks against the new days.
     const days = preview.data?.days;
     const [renderedDays, setRenderedDays] = useState(days);
     if (days !== renderedDays) {
@@ -167,20 +146,17 @@ export default function SchoolSlotsScreen() {
 
     const proposals = days ?? [];
     const hasProposals = proposals.some((day) => day.slots.length > 0);
-    // Days that carry a tick, not days the endpoint returned. A denominator
-    // over every returned day would read "3 z 7" for a week whose other four
-    // days were never available, and at the top of the screen that looks like
-    // four days the instructor missed.
+    // Days that carry a tick, not days the endpoint returned. A denominator over
+    // every returned day would read three of seven for a week whose other four days
+    // were never available, which looks like four days the instructor missed.
     const daysWithChoice = proposals.filter((day) =>
         day.slots.some((slot) =>
             selected.has(slotKey(day.date, slot.startTime)),
         ),
     ).length;
     const first = firstChosen(proposals, selected);
-    // Both numbers describe exactly what "Wystaw" would write, and both move
-    // with every tap, so the header can never name a day or an hour that is no
-    // longer ticked. The range is not repeated here: it sits two fields below,
-    // spelled out and editable.
+    // Both numbers describe exactly what publishing would write and both move with
+    // every tap, so the header can never name a day or an hour no longer ticked.
     const stats = first
         ? [
               { label: 'Dni', value: String(daysWithChoice) },
@@ -324,20 +300,9 @@ export default function SchoolSlotsScreen() {
     );
 }
 
-/**
- * One day of proposals, each opening a toggle.
- *
- * Absorbed from `SlotDayPicker`, whose only caller this screen was and which is
- * deleted in the same change. Selected is the default state, so the pills read
- * as "these will be published" and tapping removes one. A day that proposed
- * nothing shows the backend's own reason rather than disappearing: an
- * instructor wondering why Thursday is missing needs the sentence, not an
- * absence.
- *
- * The day is the structural divider on this screen, so it keeps the size the
- * picker gave it rather than dropping to a 10 px section label above a grid of
- * times. It is not uppercased: a date is read, not scanned as a label.
- */
+// Selected is the default state, so the pills read as what will be published. A day
+// that proposed nothing shows the backend's own reason rather than disappearing:
+// an instructor wondering why Thursday is missing needs the sentence.
 function DaySection({
     day,
     selected,
@@ -381,11 +346,9 @@ function DaySection({
                                 accessibilityLabel={`${slot.startTime} do ${slot.endTime}`}
                                 disabled={disabled}
                                 onPress={() => onToggle(key)}
-                                // The old chip geometry, hand-rolled for
-                                // one reason: a chip shrank its label to fit and
-                                // offers no way through to `fontVariant`, and a
-                                // grid of hours needs one type size and one
-                                // digit width.
+                                // Hand-rolled for one reason: a chip shrinks its
+                                // label to fit and offers no way through to
+                                // `fontVariant`, which a grid of hours needs.
                                 className={cn(
                                     'min-h-[44px] justify-center rounded-full border px-4',
                                     isOn
@@ -430,13 +393,7 @@ function firstChosen(
     return null;
 }
 
-/**
- * The header's answer to what this screen is about to do.
- *
- * `null` before there is anything to count: a proposal that has not arrived,
- * has failed, or came back empty gets the screen's name rather than a zero the
- * reader would take for a fact about their week.
- */
+/** `null` before there is anything to count, so a zero is never read as a fact about the week. */
 function describeSelection(count: number | null): string {
     if (count === null) return 'Wolne terminy';
     if (count === 0) return 'Nic nie jest zaznaczone';
@@ -450,25 +407,13 @@ function describeSelection(count: number | null): string {
     return `${count} ${noun}`;
 }
 
-/**
- * What the button will do, in the accusative: "Wystaw 1 termin", "Wystaw 2
- * terminy", "Wystaw 5 terminów".
- *
- * Nothing ticked is named rather than counted. "Wystaw 0 terminów" reads as an
- * action that would do nothing, and the press is still worth making: it is
- * `validateSelection` that answers it, in words, above the control.
- */
+/** Nothing ticked is named rather than counted: the press is still worth making. */
 function describeAction(count: number): string {
     if (count === 0) return 'Wystaw terminy';
     return `Wystaw ${count} ${plural(count, 'termin', 'terminy', 'terminów')}`;
 }
 
-/**
- * The confirmation, agreeing with itself in all three Polish plural forms.
- *
- * Only ever called with at least one slot: `validateSelection` refuses an empty
- * commit before the dialog can open.
- */
+/** Only ever called with at least one slot: an empty commit is refused before the dialog opens. */
 function describePublication(count: number): string {
     const noun = plural(
         count,

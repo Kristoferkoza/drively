@@ -17,14 +17,7 @@ import { fetchSchoolVehicles } from '@/features/vehicles/api';
 import { cn } from '@/lib/cn';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * The school's fleet. Concrete route overriding the [section] placeholder for
- * the 'pojazdy' slug; the deep link is guarded on the vehicles section.
- *
- * Tapping a car opens its detail, which carries the edit form for
- * vehicles:manage members. Adding a car stays computer-only,
- * named at the end rather than left as a button that is silently missing.
- */
+/** Adding a car stays computer-only, named at the end rather than a silently missing button. */
 export default function SchoolVehiclesScreen() {
     const access = useSchoolAccess('vehicles:view');
     const manage = useSchoolAccess('vehicles:manage');

@@ -49,11 +49,9 @@ const EMPTY_DRAFT: ExceptionDraft = {
     note: '',
 };
 
-// The panel's own two words for the two signs (web `defaultRowLabels` in
-// AvailabilityDateExceptionsEditor), so the phone does not name the same state
-// differently from the desk. They are also nouns rather than adjectives on
-// purpose: "Niedostępny" is masculine, and half the instructors reading it are
-// not.
+// The panel's own two words, so the phone does not name the same state differently
+// from the desk. Nouns rather than adjectives: an adjective would carry a gender,
+// and half the instructors reading it do not match it.
 const KIND_UNAVAILABLE = 'Niedostępność';
 const KIND_EXTRA = 'Dodatkowy termin';
 
@@ -62,26 +60,7 @@ const KIND_OPTIONS = [
     { value: 'extra', label: KIND_EXTRA },
 ] as const;
 
-/**
- * Days off and extra hours, entered by the instructor rather than requested
- * from the office.
- *
- * The weekly plan lives in the school panel and does not move often; what moves
- * is a single Tuesday: a dentist, a sick day, a Saturday somebody offers to
- * take. Those are the same override with opposite sign, which is why one screen
- * writes both.
- *
- * The question somebody opens this on is "what is already different, and when",
- * and the screen used to answer it nowhere: three headings of equal weight, no
- * object named above them, and the state buried in a stack of cards below the
- * form. The header answers it now, in one line plus the next override's date,
- * hours and sign, so everything under it can be quieter than it was.
- *
- * The form still comes before the list, because this screen is where an
- * override is *written*: the place it is read is the week agenda on
- * `szkola/zajecia`, which paints these blocks onto real days. The list here is
- * confirmation and undo.
- */
+/** The form comes before the list, because this screen is where an override is written. */
 export default function MyAvailabilityScreen() {
     const access = useSchoolAccess('action:manage_own_availability');
     const schoolUuid = access.schoolUuid;
@@ -104,11 +83,9 @@ export default function MyAvailabilityScreen() {
         void queryClient.invalidateQueries({ queryKey: ['school-calendar'] });
     };
 
-    // Not the same thing as `refresh` above, which a mutation runs on success.
-    // `refetch` ignores a query's `enabled`, and the gesture sits on the
-    // Screen, which wraps SchoolGate rather than living inside it: on the
-    // gate's refusal a pull would call the endpoint with "undefined" in the
-    // path.
+    // Not the same as `refresh` above, which a mutation runs on success. `refetch`
+    // ignores a query's `enabled` and this gesture sits on the Screen, so it is
+    // wired only once there is a school to ask about.
     const pullToRefresh = schoolUuid ? () => availability.refetch() : undefined;
 
     const create = useMutation({
@@ -332,10 +309,9 @@ export default function MyAvailabilityScreen() {
                             errorText="Nie udało się wczytać dostępności."
                         >
                             {groups.upcoming.length === 0 ? (
-                                // One quiet line, not a screen-sized empty
-                                // state for a subsection. The header above
-                                // already states the fact; this says what to do
-                                // about it.
+                                // One quiet line, not a screen-sized empty state
+                                // for a subsection: the header already states the
+                                // fact, this says what to do about it.
                                 <Text className="px-5 pt-5 text-dense text-muted-foreground">
                                     Nic nie odbiega od Twojego zwykłego
                                     tygodnia. Dodaj wpis wyżej, gdy któryś dzień
@@ -421,25 +397,9 @@ function confirmRemove(
     );
 }
 
-/**
- * One override, as a row.
- *
- * It was a card carrying a badge and its own outline "Usuń" button, so a
- * fortnight of days off was a stack of identical cards with the chrome
- * multiplied by the item count, and `variant="destructive"` painted the
- * ordinary state red on every one of them. A planned day off is not an error,
- * and once every row is red the genuinely exceptional entry cannot be found.
- *
- * So the ordinary sign is left unmarked and says what it is in words, and the
- * rare one, extra hours offered outside the usual week, gets the marker stripe
- * and the accent on the same word. Colour never carries it alone: remove the
- * stripe and the row still reads "Dodatkowy termin".
- *
- * Removal is the row's only verb (there is no detail screen and no edit
- * endpoint), so the whole band is the target and the trash glyph names what
- * tapping it starts. The confirmation is unchanged and still says what a
- * booked lesson does when the slot under it disappears.
- */
+// The ordinary sign is left unmarked and says what it is in words; the rare one
+// gets the marker stripe. Colour never carries it alone. Removal is the row's only
+// verb, so the whole band is the target.
 function ExceptionRow({
     exception,
     last,

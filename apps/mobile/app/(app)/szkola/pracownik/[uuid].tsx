@@ -14,23 +14,9 @@ import { DATA_SCOPE_LABELS } from '@/lib/permissions/workPermissions';
 import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * One staff member, as a school owner or the front desk reads them on a phone.
- *
- * Three things in order of how often they are the reason for opening this: who
- * this is and how to reach them, whether their papers still let them teach,
- *and what they can do in the school.
- *
- * Their students, lessons and availability arrive in the same payload and are
- * deliberately not shown - each already has its own screen, and a profile that
- * repeats them is a second place to keep in sync.
- *
- * Presentation follows the mobile grammar: the person goes on the "Tablica"
- * header together with the facts that decide whether they may work at all, and
- * everything else is row groups. The previous version made every section a card
- * of equal weight, which fit four facts on a 2400px screen and gave the person's
- * name no more prominence than a one-sentence note about branches.
- */
+// Their students, lessons and availability arrive in the same payload and are
+// deliberately not shown: each already has its own screen, and a profile that
+// repeats them is a second place to keep in sync.
 export default function StaffMemberScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const access = useSchoolAccess('staff:view');
@@ -164,14 +150,7 @@ export default function StaffMemberScreen() {
     );
 }
 
-/**
- * One expiry date as a row. "po terminie" rather than "wygasł" on purpose: the
- * three documents differ in grammatical gender, and one neutral phrase beats
- * three inflected copies of the same sentence.
- *
- * The phrase is a separate hint rather than a suffix inside the value, so the
- * state survives being read without colour (DESIGN.md §5).
- */
+/** One neutral phrase beats three inflected copies; a separate hint, so it survives without colour. */
 function ValidityRow({
     label,
     iso,

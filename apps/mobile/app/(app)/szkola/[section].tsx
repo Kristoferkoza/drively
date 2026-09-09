@@ -7,15 +7,9 @@ import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
 import { SchoolGate } from '@/features/memberships/SchoolGate';
 import { getAccessibleSchoolWorkSections } from '@/features/schoolWork/sections';
 
-// Shared "coming soon" screen for school-work areas whose real screens have not
-// landed yet (D-G stacks). Concrete routes like szkola/kursanci.tsx take
-// precedence over this catch-all as they ship, and today every slug the section
-// registry knows has one, so what this file renders in this build is a refusal:
-// a slug nothing claims is a slug no membership reaches.
-//
-// It also guards access: even though the hub hides inaccessible sections, a deep
-// link must not reveal one the user's permissions don't cover (nav hiding is not
-// authorization).
+// A catch-all for school-work slugs with no screen yet. Concrete routes take
+// precedence, and today every slug the registry knows has one, so what this
+// renders is a refusal. It guards access too: hiding a tab is not authorization.
 export default function SchoolWorkSectionPlaceholder() {
     const { section: slug } = useLocalSearchParams<{ section: string }>();
     const { status, activeSchool, refetch } = useActiveSchool();
@@ -29,12 +23,9 @@ export default function SchoolWorkSectionPlaceholder() {
           )
         : undefined;
 
-    // Built by hand rather than through useSchoolAccess, because what decides
-    // here is whether the slug is among this membership's sections, not a
-    // single named capability. SchoolGate then renders the same four states as
-    // every other school screen, which is the point: this screen
-    // used to spell them out again, and a second copy is a second thing to
-    // forget when the wording changes.
+    // Built by hand rather than through `useSchoolAccess`, because what decides
+    // here is whether the slug is among this membership's sections, not a named
+    // capability. `SchoolGate` then renders the same four states as every screen.
     const access = {
         activeSchool,
         schoolUuid: section ? activeSchool?.uuid : undefined,
@@ -43,20 +34,9 @@ export default function SchoolWorkSectionPlaceholder() {
         refetch,
     };
 
-    // A notification or a link kept from an older build opens this screen as
-    // the root of the stack, so there is no back arrow over a refusal that no
-    // retry can lift: a slug the registry does not know stays unknown. That is
-    // the dead end QueryState's `secondaryAction` exists for,
-    // and SchoolGate has no slot for one, so the way out lives here, outside
-    // the gate, where every state the gate can show reaches it.
-    //
-    // Where out is depends on whether this user works anywhere: without a
-    // school the work hub answers with the same refusal and its tab is not in
-    // the bar at all, so the start tab is the honest destination. `dismissTo`
-    // pops back to the tab entry already sitting under this screen, where
-    // `replace` would swap only the top of the stack and leave that entry
-    // underneath, focused on a tab that may no longer be in the bar;
-    //with no such entry it navigates like any other link.
+    // A link kept from an older build opens this as the stack root, so there is no
+    // back arrow over a refusal no retry can lift. `dismissTo` pops back to the tab
+    // entry underneath, where `replace` would leave it focused on a dead tab.
     const wayOut = activeSchool
         ? { label: 'Wróć do panelu szkoły', href: '/praca' }
         : { label: 'Wróć na start', href: '/' };

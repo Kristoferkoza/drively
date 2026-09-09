@@ -23,15 +23,7 @@ import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-/**
- * Every course this learner is enrolled in.
- *
- * Usually there is exactly one, which is why a card per course was the wrong
- * shape: a single rounded rectangle floating under a heading spends a screenful
- * of padding to say what one row says. Rows also make a second course
- * comparable with the first, which is the only reason this screen exists rather
- * than opening the course directly.
- */
+/** Rows, not cards: they make a second course comparable, which is why this screen exists. */
 export default function CoursesScreen() {
     const {
         data: courses,
@@ -104,13 +96,7 @@ export default function CoursesScreen() {
     );
 }
 
-/**
- * One course as a row: what it is, where, how far along, and what is next.
- *
- * The status badge appears only when the course is not simply running. A chip
- * on every row carries no information (DESIGN.md §5): "Aktywny" on all of them
- * is the rule, and the rule recedes. Unread messages are news and stay.
- */
+/** A chip on every row carries no information: the same status everywhere is the rule, and it recedes. */
 function CourseRow({ course, last }: { course: MyCourse; last: boolean }) {
     const colors = useThemeColors();
     const title = course.courseLabel?.trim() || `Kategoria ${course.category}`;

@@ -28,18 +28,7 @@ const FILTERS: { value: OutstandingDueLevel; label: string }[] = [
     { value: 'MANAGER_ESCALATION', label: 'Eskalacja' },
 ];
 
-/**
- * What is left to sign before the day is over (slice 3/3).
- *
- * The lesson list answers "what did I drive"; this one answers "what is not
- * finished", which is the question that decides whether an instructor can put
- * the phone away. The backend already scopes it: somebody who only teaches
- * sees their own lessons, not the school's whole roll of learner names.
- *
- * A row opens the documentation of that lesson, where signing happens. The
- * queue itself changes nothing, and that is on purpose: it is a list of doors,
- * not a place to sign in bulk.
- */
+/** A list of doors, not a place to sign in bulk: the queue itself changes nothing. */
 export default function OutstandingDocumentationScreen() {
     const access = useSchoolAccess('lessons:view');
     const schoolUuid = access.schoolUuid;

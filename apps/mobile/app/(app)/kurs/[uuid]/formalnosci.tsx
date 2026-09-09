@@ -80,10 +80,9 @@ export default function CourseFormalitiesScreen() {
                 {readiness && (
                     <View>
                         <ScreenHeader
-                            // No plate. The object here is a set of documents,
-                            // and no letter on this screen means anything; the
-                            // licence category sits one screen up, on the plate
-                            // that earns it.
+                            // No plate: the object is a set of documents and no
+                            // letter here means anything. The licence category
+                            // sits one screen up, on the plate that earns it.
                             eyebrow="Dokumenty kursu"
                             title={headline(outstanding.length)}
                             stats={headerStats(readiness, outstanding.length)}
@@ -248,11 +247,9 @@ const STATUS_TEXT: Record<
 const documentNumberLabel = (document: CourseDocument): string =>
     document.documentNumber ? `nr ${document.documentNumber}` : '';
 
-// The row is the action: tapping it asks camera or gallery in a native sheet,
-// so the choice costs no space until it is made, and the camera comes first
-// because the certificate is on the table rather than in a folder. The size
-// check runs before the request, since a rejected upload still spends one of
-// the learner's throttled attempts.
+// The row is the action: tapping it asks camera or gallery in a native sheet, so
+// the choice costs no space until it is made. The size check runs before the
+// request, since a rejected upload still spends a throttled attempt.
 function DocumentTaskRow({
     document,
     courseUuid,
@@ -310,10 +307,8 @@ function DocumentTaskRow({
             { text: 'Anuluj', style: 'cancel' },
         ]);
 
-    // The state and what the document is are two different things, so they are
-    // coloured differently: the state carries the tone, the explanation stays
-    // muted. Tinting the whole line turned a definition of "Profil Kandydata na
-    // Kierowcę" into three lines of alarm red.
+    // The state carries the tone and the explanation stays muted: tinting the whole
+    // line turned a definition of a document name into three lines of alarm red.
     const rest = [documentNumberLabel(document), document.typeDescription]
         .filter(Boolean)
         .join(' · ');
@@ -406,10 +401,9 @@ function DocumentTaskRow({
     );
 }
 
-// The value is the most specific thing the school recorded: its filed number,
-// else the day it was looked at, else the state alone. The note gets its own
-// line because an optional document the school rejected lands in this group,
-// and this screen is the only place a learner ever sees `note`.
+// The value is the most specific thing the school recorded: its filed number, else
+// the day it was looked at, else the state alone. The note gets its own line,
+// because this screen is the only place a learner ever sees it.
 function SettledDocumentRow({
     document,
     last = false,

@@ -62,10 +62,9 @@ const SUBSCRIPTION_HINT = 'Dostępne po aktywacji subskrypcji';
 // figure this screen draws itself has to ask for it.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-// Every number here is scoped to the licence category, which is why it sits on
-// the plate. The category is also spoken in the eyebrow, because the plate is
-// hidden from screen readers and the API's `name` is "Kategoria B" for eleven
-// of the twelve rows, so as a title it left the screen unnamed.
+// Every number is scoped to the licence category, which is why it sits on the
+// plate. The category is also spoken in the eyebrow, because the plate is hidden
+// from screen readers and the API name repeats for eleven of the twelve rows.
 export default function TheoryHubScreen() {
     const router = useRouter();
     const [selected, setSelected] = useState<string | null>(null);
@@ -123,9 +122,8 @@ export default function TheoryHubScreen() {
     const study = useOfflineStudy(code, disconnected);
 
     // A server that answers is the whole trigger the outbox needs. This screen is
-    // the way into theory, so emptying the queue here is what carries an answer
-    // given with no network into progress and history, with no button for the
-    // learner to find and no state for them to understand.
+    // the way into theory, so emptying the queue here carries an answer given with
+    // no network into progress and history, with no button to find.
     useEffect(() => {
         if (!accessQuery.isSuccess) return;
         void flushOutbox(code).then((result) => {
@@ -135,12 +133,9 @@ export default function TheoryHubScreen() {
         });
     }, [accessQuery.isSuccess, code, queryClient]);
 
-    // The manifest is what tells a downloaded package which questions still
-    // exist and until when it may be used, and this is where a learner actually
-    // comes back. Asking for it only on the download screen meant a withdrawal
-    // never reached a phone whose owner had no reason to open that screen again,
-    // and the no-contact clock never restarted either. Tens of kilobytes, and an
-    // ETag makes the usual answer 304.
+    // The manifest says which questions still exist and until when the package may
+    // be used, and this is where a learner comes back. Asking only on the download
+    // screen meant a withdrawal never reached a phone. An ETag makes it 304.
     const manifestQuery = useQuery({
         queryKey: ['theory', 'catalog', 'manifest', code],
         queryFn: () => fetchCatalogManifest(code),
@@ -250,9 +245,8 @@ export default function TheoryHubScreen() {
                                     label="Egzamin próbny"
                                     description="32 pytania · 25 min"
                                     // The daily free limit decides whether the
-                                    // exam starts at all, so it belongs on the
-                                    // row that starts it. A paid account has no
-                                    // limit to report.
+                                    // exam starts, so it belongs on the row that
+                                    // starts it. A paid account has no limit.
                                     trailing={
                                         access && !hasAccess ? (
                                             <Figure>{`${freeRemaining}/${freePerDay} dziś`}</Figure>
@@ -484,9 +478,8 @@ function QuestionBankProgress({ summary }: { summary: TheorySummary }) {
 }
 
 // Locked, the row keeps its shape and swaps the chevron for a padlock, so what
-// stops it is a glyph and a sentence rather than a lighter grey. The locked
-// shape lives here because nothing else in the app navigates somewhere the
-// learner may be refused.
+// stops it is a glyph and a sentence rather than a lighter grey. Local, because
+// nothing else in the app navigates somewhere the learner may be refused.
 function EntryRow({
     icon: Icon,
     label,
@@ -552,10 +545,9 @@ function EntryRow({
     );
 }
 
-// "czas minął" replaces the verdict when the clock ran out, because that is a
-// different answer to "why is the score this low". Laid out here rather than
-// with `Row`, which aligns one figure slot while this row has two columns of
-// digits to line up; its metrics and hairline are kept.
+// The elapsed clock replaces the verdict, because that answers a different
+// question. Laid out here rather than with `Row`, which aligns one figure slot
+// while this row has two columns of digits; its metrics and hairline are kept.
 function AttemptRow({ attempt }: { attempt: ExamAttempt }) {
     const verdict =
         attempt.status === 'expired'

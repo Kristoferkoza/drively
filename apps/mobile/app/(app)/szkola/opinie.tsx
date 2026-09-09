@@ -17,16 +17,7 @@ import { fetchSchoolReviews } from '@/features/reviews/api';
 import { cn } from '@/lib/cn';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * What learners said about the school. Concrete route overriding the [section]
- * placeholder for the 'opinie' slug; the deep link is guarded on the reviews
- * section.
- *
- * The rating overview used to be a card above the list. It is three numbers
- * about the list rather than an entry in it, so it belongs in the header, where
- * it is read before any scrolling and costs no vertical space of its own.
- * Moderation counts join it only when there is something to moderate.
- */
+/** Three numbers about the list rather than entries in it, so they belong in the header. */
 export default function SchoolReviewsScreen() {
     const access = useSchoolAccess('reviews:view');
     const schoolUuid = access.schoolUuid;
@@ -62,12 +53,9 @@ export default function SchoolReviewsScreen() {
                         // "0,0 / 5" from an empty list is a rating nobody gave.
                         summary && summary.allCount > 0
                             ? [
-                                  // The backend averages public reviews only,
-                                  // so a school whose every opinion is hidden
-                                  // has `allCount` rows and an average of
-                                  // zero. Gating the rating on the population
-                                  // it was computed from keeps the header from
-                                  // printing a mark nobody gave.
+                                  // The backend averages public reviews only, so a
+                                  // school whose every opinion is hidden has rows
+                                  // and an average of zero. Gating keeps that out.
                                   ...(summary.publicCount > 0
                                       ? [
                                             {

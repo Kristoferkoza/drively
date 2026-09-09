@@ -73,25 +73,10 @@ import { useThemeColors } from '@/theme/useThemeColors';
 // point 4). React Native takes this as a style, never as a class.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * What a first download offers to take: the questions and their pictures.
- *
- * Films are the largest part of the package, so they are opt-in
- * (docs/features/theory.md). This is only the starting point for a phone that
- * holds nothing yet; one that already holds a download answers with the layers
- * that download was started with.
- */
+/** Films are the largest part of the package, so they are opt-in. Only for a phone holding nothing. */
 const DEFAULT_LAYERS: MediaLayer[] = ['images'];
 
-/**
- * Getting the question catalog onto the phone, and saying what that costs.
- *
- * Three numbers decide everything here: what this download still has to fetch,
- * how much room the phone has, and how big the catalog is. They sit on the
- * plate, because they are what somebody opens this screen to compare. Below it
- * the screen is one list of what to take, one button, and what the phone
- * already holds.
- */
+/** Three numbers decide everything: what is still to fetch, the room left, and the catalog size. */
 export default function TheoryOfflineScreen() {
     const colors = useThemeColors();
     const params = useLocalSearchParams<{ licenseCategory?: string }>();
@@ -104,12 +89,9 @@ export default function TheoryOfflineScreen() {
     const [stored, setStored] = useState(() =>
         readState(params.licenseCategory || DEFAULT_LICENSE_CATEGORY),
     );
-    // What the learner ticked on this visit, or null while they have not
-    // touched a box. Null does not mean "nothing chosen": it defers to the
-    // download already on disk, so a pause with films ticked reopens with films
-    // still ticked and the button offers to finish that download. Seeding a
-    // plain `['images']` instead is what made "Dokończ pobieranie" quietly drop
-    // the films and then report the package as complete without them.
+    // Null does not mean nothing chosen: it defers to the download already on
+    // disk, so a pause with films ticked reopens with films ticked. Seeding
+    // `['images']` is what made finishing a download quietly drop the films.
     const [chosen, setChosen] = useState<MediaLayer[] | null>(null);
     // Both are native filesystem reads: walking a directory of two thousand
     // files on every render would stall the screen each time a box is ticked.
@@ -137,12 +119,8 @@ export default function TheoryOfflineScreen() {
     const manifest = manifestQuery.data;
 
     // Synchronising with the filesystem, which is what an effect is for: the
-    // manifest has to be written to disk before the sizes below can be read
-    // back, and neither can happen during render. The rule this disables warns
-    // about state derived from props, which could be computed instead; this
-    // state is a reading of the disk, and there is nothing to derive it from.
-    // The same three readings run after a download and after a delete, where
-    // they are plain event handlers and need no exception.
+    // manifest is written to disk before the sizes are read back. The disabled
+    // rule warns about state derived from props; this state is a disk reading.
     useEffect(() => {
         if (!manifest) {
             return;
@@ -156,9 +134,8 @@ export default function TheoryOfflineScreen() {
     }, [code, manifest]);
 
     // Derived rather than seeded into state, so the disk stays the answer until
-    // the learner gives one of their own: the state above is re-read whenever a
-    // manifest arrives, and an effect copying it into a second piece of state
-    // would undo a tick made between two refreshes.
+    // the learner gives one of their own: an effect copying it into a second piece
+    // of state would undo a tick made between two refreshes.
     const layers = useMemo(
         () => chosen ?? stored?.layers ?? DEFAULT_LAYERS,
         [chosen, stored],
@@ -240,12 +217,9 @@ export default function TheoryOfflineScreen() {
     const doesNotFit = required > free;
 
     const access = stored ? evaluateOfflineAccess(stored) : null;
-    // Named at the top only when there is something wrong with it; the valid
-    // case says the same thing in one line under the download it describes.
-    // In practice that means `expired`: `applyManifest` has just recorded
-    // contact with the server, which restarts the no-contact clock and the
-    // guard against a moved device clock, so the other two verdicts survive at
-    // most the render before that effect runs.
+    // Named at the top only when something is wrong with it. In practice that
+    // means `expired`: `applyManifest` has just recorded contact with the server,
+    // so the other two verdicts survive at most one render.
     const accessProblem = access && access.state !== 'valid' ? access : null;
     // Red for the verdict that actually stops the learner; the other two are a
     // check the phone has not managed to make, which is a warning, not a loss.
@@ -263,10 +237,9 @@ export default function TheoryOfflineScreen() {
           ? 'Zaktualizuj bazę'
           : 'Dokończ pobieranie';
 
-    // The three figures worth reading before any scrolling, and all three come
-    // from the manifest or from the disk. Nothing is shown before the manifest
-    // answers: a size built from a request that failed would be a number nobody
-    // gave, in the most authoritative place on the screen.
+    // Nothing is shown before the manifest answers: a size built from a failed
+    // request would be a number nobody gave, in the most authoritative place on
+    // the screen.
     const stats = manifest
         ? [
               {
@@ -281,10 +254,8 @@ export default function TheoryOfflineScreen() {
     return (
         <Screen
             scroll
-            // Neither edge needs guarding: the native header below owns the
-            // top inset, and this route is still nested inside the Teoria
-            // tab, so the bottom tab bar is on screen and already owns the
-            // bottom one.
+            // Neither edge needs guarding: the native header owns the top inset,
+            // and the tab bar below owns the bottom one.
             edges={[]}
             className="pb-8"
             // The gesture people try first while waiting on a number to change,
@@ -533,19 +504,9 @@ export default function TheoryOfflineScreen() {
     );
 }
 
-/**
- * One downloadable layer: what it costs and what it buys.
- *
- * Both numbers come from the manifest rather than the app, because hard-coded
- * sizes start lying the first time the ministry republishes the catalog, and a
- * number that lies is worse than no number.
- *
- * The text layer is locked on: without the questions there is nothing to study.
- * The box is the shared `Checkbox` primitive's box, to the pixel, because two
- * checkboxes in one app that do not look alike is a bug the reader has to solve
- * before ticking either; the primitive itself cannot serve here, having neither
- * a locked state nor a trailing value.
- */
+// Both numbers come from the manifest: hard-coded sizes start lying the first
+// time the ministry republishes the catalog. The box matches the shared
+// `Checkbox` to the pixel, but that primitive has no locked state to offer.
 function LayerRow({
     title,
     questionCount,
@@ -615,13 +576,7 @@ function LayerRow({
     );
 }
 
-/**
- * A short thing the screen has to say before the button is pressed.
- *
- * The glyph stands on its own, without a tinted disc behind it (DESIGN.md §5),
- * and it never carries the message alone: colour marks the tone, the sentence
- * states it.
- */
+/** The glyph never carries the message alone: colour marks the tone, the sentence states it. */
 function Note({
     icon: Icon,
     color,
@@ -673,10 +628,7 @@ function releaseHeadline(release: CatalogManifest['release']): string {
     return `Jest nowsze wydanie katalogu: ${release.version}${published}`;
 }
 
-/**
- * What the learner actually gains, because a version number alone asks somebody
- * to spend hundreds of megabytes on faith.
- */
+/** A version number alone asks somebody to spend hundreds of megabytes on faith. */
 function describeChanges(changes: CatalogChanges): string {
     if (changes.total === 0) {
         return 'Zmienił się tylko numer wydania, treść pytań jest ta sama. Aktualizacja niczego nie doda do nauki.';

@@ -41,13 +41,9 @@ import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-// The school names the header, with today's date and the numbers that decide
-// the day. Everything under it is rows ordered by what expires first: overdue
-// lessons, then today's, then what needs a decision, then the sections.
-//
-// The revoked-access notice sits outside the state branch on purpose: losing
-// the last school leaves no header to hang it under and no school to name,
-// which is the case it exists for.
+// Rows ordered by what expires first. The revoked-access notice sits outside the
+// state branch on purpose: losing the last school leaves no header to hang it
+// under and no school to name, which is the case it exists for.
 export default function SchoolWorkHubScreen() {
     const { status, activeSchool, memberships, revokedSchool, refetch } =
         useActiveSchool();
@@ -61,11 +57,9 @@ export default function SchoolWorkHubScreen() {
         queryFn: () => fetchSchoolMembershipDetail(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    // Dashboard, heavier; one endpoint carries both the manager KPI summary
-    // (permission-zeroed per section) and the instructor's own lessons. Fetch it
-    // only when the user can see EITHER block, so a member with neither (rare)
-    // pays nothing and gets no spurious spinner/error. Its own query so a failure
-    // never blocks the profile or the nav.
+    // One endpoint carries both the manager summary and the instructor's own
+    // lessons, so it is fetched only when the user can see either block. Its own
+    // query, so a failure never blocks the profile or the nav.
     const canSeeSummary =
         !!activeSchool && canSeeDashboardSummary(activeSchool.capabilities);
     const isInstructor = activeSchool?.permissions.canTeachLessons === true;
@@ -92,10 +86,9 @@ export default function SchoolWorkHubScreen() {
             ? buildAttentionItems(capabilities, summary, sections)
             : [];
 
-    // The school's day, not the phone's: an instructor whose device is set to
-    // another timezone still works the school's Tuesday.
-    // `formatDayHeader` names the weekday in lower case, which is right inside
-    // a sentence and wrong as the first word of a label.
+    // The school's day, not the phone's: an instructor in another timezone still
+    // works the school's Tuesday. `formatDayHeader` names the weekday in lower
+    // case, which is right inside a sentence and wrong as the first word.
     const day = formatDayHeader(toWarsawISODate(new Date()));
     const dayLabel = day.charAt(0).toUpperCase() + day.slice(1);
 
@@ -334,11 +327,9 @@ function chromeInset(query: { isLoading: boolean; error: unknown }) {
     return query.isLoading || query.error ? 'px-5 pt-5' : undefined;
 }
 
-// Each stat is gated by the same section-view permission the backend uses to
-// populate the summary, so a zero from a hidden section never reads as a real
-// one. The instructor's own lessons are not counted: the backend caps those
-// lists at six each and sends no uncapped total. `presentCount` counts ACTIVE
-// memberships rather than attendance, so no label may say "obecni".
+// Each stat is gated by the same permission the backend uses to populate the
+// summary, so a zero from a hidden section never reads as a real one. `presentCount`
+// counts ACTIVE memberships rather than attendance, so no label may claim presence.
 function buildHeaderStats(
     capabilities: Capabilities,
     data: SchoolDashboard,
@@ -552,9 +543,8 @@ function AttentionRow({ item, last }: { item: AttentionItem; last: boolean }) {
 }
 
 // Reference facts: true every day, needed rarely, so they go last and as rows.
-// `passRate` is absent on purpose, because the payload carries the percentage
-// but not its sample, and a school with no results yet gets a 0 that reads as a
-// verdict rather than as "no data".
+// `passRate` is absent on purpose: the payload carries the percentage but not its
+// sample, and a school with no results gets a 0 that reads as a verdict.
 function SchoolFacts({ school }: { school: SchoolMembershipDetail }) {
     // city is always present; street/postalCode may be blank.
     const address = [

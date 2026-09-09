@@ -21,26 +21,7 @@ import { BRAND_NAME } from '@/lib/brand';
 import { formatPlnAmount } from '@/lib/money';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * The school's money on a phone.
- *
- * The panel answers this with a revenue chart, per-category totals, a payment
- * list and a settlement breakdown. Those are desk material. What an owner
- * checks between lessons is narrower: did this month work out, and is anybody
- * late.
- *
- * So the screen is ordered by that question and not by the payload. The plate
- * names the school and carries what it has taken in altogether, because a
- * lifetime total is context rather than news. The month is the news, so it gets
- * the one card and the one marker on this screen, at display size, with nothing
- * else inside the card to share the look. Everything after that is rows, and
- * the only thing wearing a colour is the count that needs somebody to pick up
- * the phone.
- *
- * The price list stays a link rather than a section. It is a different
- * question, asked at a desk, and inlining it would turn a money screen into a
- * menu.
- */
+/** The month is the news, so it gets the one card and the one marker; the total is context. */
 export default function SchoolFinancesScreen() {
     const access = useSchoolAccess('finances:view');
     // Reaching the price list is a separate key from reading the takings: a
@@ -58,17 +39,14 @@ export default function SchoolFinancesScreen() {
 
     const summary = finances.data;
 
-    // The gate's refusal line, the skeleton and the retry button carry no
-    // horizontal padding of their own, and what they stand in for is a
-    // full-bleed plate and full-bleed groups that must not gain any. So the
-    // inset belongs to the chrome, and only for as long as the chrome is up.
+    // The refusal line, the skeleton and the retry button carry no horizontal
+    // padding of their own, and what they stand in for is a full-bleed plate over
+    // full-bleed groups. So the inset belongs to the chrome, while it is up.
     const chrome =
         access.status === 'error' || finances.isLoading || !!finances.error;
 
-    // `refetch` ignores a query's `enabled`, and this gesture sits on the
-    // Screen, which wraps SchoolGate rather than living inside it. Wired only
-    // once there is a school to ask about: on the gate's refusal a pull would
-    // otherwise call the endpoint with "undefined" in the path.
+    // `refetch` ignores a query's `enabled`, and this gesture sits on the Screen,
+    // which wraps the gate, so it is wired only once there is a school to ask about.
     const refresh = schoolUuid ? () => finances.refetch() : undefined;
 
     return (

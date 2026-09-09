@@ -13,19 +13,7 @@ import {
 import { fetchNotifications } from '@/features/notifications/api';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * Everything the bottom bar had no room for.
- *
- * Web opens a drawer over the page for this; on a phone a pushed screen is the
- * native shape for the same job, and it costs no sheet library. The list is the
- * registry's answer, so a destination can never appear in both places or in
- * neither.
- *
- * It used to be a rounded card floating on the background with its rows inset
- * twice over, which is the component-kit look this redesign is getting away
- * from. Rows now run edge to edge under a header that says whose account this
- * is, because on a menu screen the only fact worth carrying is who is signed in.
- */
+/** The list is the registry's answer, so a destination can never appear in both places or neither. */
 export default function MoreScreen() {
     const { status, activeSchool } = useActiveSchool();
     const me = useQuery({ queryKey: ['me'], queryFn: fetchMe });

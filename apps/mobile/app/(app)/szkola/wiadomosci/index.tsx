@@ -23,13 +23,7 @@ import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * The school's conversations, ordered by whose turn it is.
- *
- * A queue sorted purely by time buries the one unanswered question under ten
- * finished conversations, so threads the school owes a reply to come first -
- * unread ones and ones whose last word was the learner's.
- */
+/** Sorted purely by time, one unanswered question sinks under ten finished conversations. */
 export default function SchoolThreadsScreen() {
     const access = useSchoolAccess('chat:view');
     const schoolUuid = access.schoolUuid;
@@ -45,10 +39,8 @@ export default function SchoolThreadsScreen() {
         ? groupThreads(threads.data)
         : { waitingOnUs: [], answered: [] };
 
-    // `refetch` ignores a query's `enabled`, and this gesture sits on the
-    // Screen, which wraps SchoolGate rather than living inside it. Wired only
-    // once there is a school to ask about: on the gate's refusal a pull would
-    // otherwise call the endpoint with "undefined" in the path.
+    // `refetch` ignores a query's `enabled`, and this gesture sits on the Screen,
+    // which wraps the gate, so it is wired only once there is a school to ask about.
     const refresh = schoolUuid ? () => threads.refetch() : undefined;
 
     return (

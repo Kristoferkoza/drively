@@ -49,19 +49,7 @@ type NotificationFilter = {
     emptyDescription: string;
 };
 
-/**
- * One question with three answers, so a segmented control rather than three
- * chips: chips read as three independent switches, and this is a single choice.
- *
- * The labels are deliberately short. "Nieprzeczytane" beside the other two does
- * not fit across a 360 dp phone, and a segment whose label wraps onto a second
- * line makes the control taller than the rows it filters. "Nowe" is also the
- * word the badge already used.
- *
- * Every answer carries its own empty state. "Brak powiadomień" under the
- * "Przeczytane" filter was the wrong sentence as well as a bland one: the inbox
- * can be full and simply have nothing marked yet.
- */
+/** A segmented control, not chips: chips read as three switches and this is one choice. */
 const FILTERS: NotificationFilter[] = [
     {
         value: 'all',
@@ -89,10 +77,9 @@ const FILTERS: NotificationFilter[] = [
     },
 ];
 
-// Every status gets a shape of its own, plus the theme colour that tints it.
-// The glyph is what carries the fact: it survives greyscale, and it stays on
-// the row long after the notification has been opened, which an accent that
-// belongs to the unread state alone would not (DESIGN.md §5).
+// The glyph carries the fact: it survives greyscale and stays on the row long
+// after the notification was opened, which an accent belonging to the unread
+// state alone would not.
 const STATUS_MARK: Record<
     NotificationStatus,
     { icon: LucideIcon; tone: keyof ThemeColors }
@@ -103,18 +90,7 @@ const STATUS_MARK: Record<
     info: { icon: Info, tone: 'info' },
 };
 
-/**
- * The inbox: what the school has told the learner, and what is still unhandled.
- *
- * One question, asked by the header and answered by the list. The unread count
- * sits on the plate together with the single action that clears it, so the
- * number and its remedy are read in one glance.
- *
- * Unread is carried by the row itself rather than by a badge pinned to it: the
- * card surface and the bold title both stop the moment it is read. Twenty
- * identical cards each wearing a dot ranked nothing, which is what this screen
- * used to be.
- */
+/** Unread is the row itself: the surface and the bold title stop the moment it is read. */
 export default function NotificationsScreen() {
     const [status, setStatus] = useState<NotificationStatusFilter>('all');
     const queryClient = useQueryClient();
@@ -146,25 +122,18 @@ export default function NotificationsScreen() {
     const total = data?.totalCount ?? 0;
     const filter = FILTERS.find((item) => item.value === status) ?? FILTERS[0];
 
-    // "Brak" is an answer, and the screen does not have one until the request
-    // lands; the ellipsis says so without claiming an empty inbox. Keyed on the
-    // data rather than on `isLoading`, because a first fetch that failed leaves
-    // `isLoading` false with nothing to show, and this stat sits above
-    // `QueryState`: it would print "Brak" beside the retry button, telling the
-    // reader nothing waits for them at the moment the app cannot know that.
+    // Keyed on the data rather than on `isLoading`: a first fetch that failed
+    // leaves `isLoading` false with nothing to show, and this stat sits above
+    // `QueryState`, so it would claim an empty inbox beside the retry button.
     const unreadValue = !data
         ? '…'
         : unreadCount > 0
           ? String(unreadCount)
           : 'Brak';
 
-    // `totalCount` came down the wire from the first day and was never shown, so
-    // a first page of twenty looked like the entire inbox. Deliberately not
-    // `ListTruncationNotice`: its sentence sends the reader to the school panel,
-    // which is not where a learner's own inbox continues.
-    //
-    // The forms are the genitive ones the frame "z <liczba> …" takes, so the
-    // singular slot is "powiadomienia" and not the dictionary "powiadomienie".
+    // `totalCount` came down the wire from the first day and was never shown, so a
+    // first page of twenty looked like the whole inbox. The forms are the genitive
+    // ones the frame takes, so the singular slot is not the dictionary form.
     const truncation =
         shown > 0 && total > shown
             ? `Widocznych ${shown} z ${total} ${plural(
@@ -289,9 +258,8 @@ export default function NotificationsScreen() {
                                 description={filter.emptyDescription}
                                 action={
                                     // An inbox with nothing new still has a
-                                    // history, so name the way back to it
-                                    // rather than leaving the reader on an
-                                    // empty screen.
+                                    // history, so name the way back to it rather
+                                    // than leaving the reader on an empty screen.
                                     status === 'unread' ? (
                                         <Button
                                             variant="outline"
@@ -310,18 +278,7 @@ export default function NotificationsScreen() {
     );
 }
 
-/**
- * One notification, as a row rather than a card.
- *
- * The status keeps a shape of its own. The glyph is drawn on every row, read or
- * unread, so a rejected payment stays distinguishable from an announcement in
- * greyscale and stays distinguishable a week after it was opened; the tint only
- * accents the glyph, it is never the sole carrier (DESIGN.md §5).
- *
- * Unread is the whole row and not a dot on it: the card surface and the bold
- * title stop together the moment it is read, so the list ranks itself as the
- * thumb goes past.
- */
+/** The glyph is drawn on every row, so a rejected payment stays distinguishable in greyscale. */
 function NotificationRow({
     notification,
     opensScreen,
@@ -351,10 +308,9 @@ function NotificationRow({
         .filter(Boolean)
         .join(' · ');
 
-    // Everything the row shows goes into the row's own label, in reading order:
-    // the reader gets the school and the date it was sent, and the action the
-    // backend named, exactly as the eye does. The dot that used to announce the
-    // unread state is gone, so that word is spelled out here too.
+    // Everything the row shows goes into the row's own label, in reading order. The
+    // dot that used to announce the unread state is gone, so that word is spelled
+    // out here too.
     const label = [
         unread ? 'Nieprzeczytane' : null,
         notification.title,

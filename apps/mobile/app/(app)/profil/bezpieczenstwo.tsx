@@ -36,18 +36,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * Password and sign-ins.
- *
- * Nobody opens this screen to admire a form. They open it to find out whether
- * anyone else has been in the account, and that answer is a single date, so it
- * sits on the plate and everything else is quieter than it. The log below is
- * the evidence for that date, not the headline; the password form is the
- * remedy; erasing the account is the last resort, in that order.
- *
- * What this replaces: three cards of identical weight holding a form, a list
- * and one navigation row, which told the reader the three matter equally.
- */
+/** The one answer is a single date, so it sits on the plate and everything else is quieter. */
 export default function SecurityScreen() {
     const queryClient = useQueryClient();
     const { signIn, signOut } = useSession();
@@ -92,10 +81,8 @@ export default function SecurityScreen() {
         }
 
         // The change revoked every refresh token, including this device's. Sign
-        // back in with the new password so the session survives instead of
-        // dying quietly when the access token expires a quarter of an hour
-        // later. If that fails, end the session honestly rather than leave a
-        // half-authenticated app behind.
+        // back in so the session survives instead of dying when the access token
+        // expires; if that fails, end it honestly rather than half-authenticated.
         try {
             if (!me.data?.email) throw new Error('missing email');
             await signIn(me.data.email, values.newPassword);
@@ -119,14 +106,9 @@ export default function SecurityScreen() {
     const otherEvents = events?.filter((event) => !event.current) ?? [];
     const lastOtherSignIn = otherEvents[0];
 
-    // One fact on the plate, the one that decides whether anything else here
-    // matters: when somebody last signed in who is not this session. "brak" is
-    // the reassuring answer, and it is a real one.
-    // "Inne", never "poprzednie": the backend orders by time and marks the
-    // current row from the token, so a sign-in that happens while this session
-    // is alive sits at index 0 and is not current. Calling it "previous" would
-    // tell the reader a later login came earlier, on the one screen that exists
-    // to make a foreign login stand out.
+    // Other, never previous: the backend orders by time and marks the current row
+    // from the token, so a sign-in during this session sits at index 0 and is not
+    // current. Calling it previous would say a later login came earlier.
     const stats = events
         ? [
               {
@@ -301,15 +283,7 @@ export default function SecurityScreen() {
     );
 }
 
-/**
- * One sign-in, as a line of a log rather than as a card with an icon.
- *
- * The time leads because it is the column the eye runs down and the only field
- * with the same shape on every row, so it carries tabular figures. The device
- * label is a guess assembled from a user agent, so it is the one field allowed
- * to truncate: `shrink` on it and nothing on the address keeps an IP whole, and
- * a cut IP names a different machine.
- */
+/** Only the device label may truncate: a cut IP address names a different machine. */
 function SignInRow({
     event,
     last = false,

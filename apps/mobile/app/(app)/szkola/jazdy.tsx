@@ -25,16 +25,7 @@ import { fetchSchoolLessons } from '@/features/lessons/listApi';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * The instructor's lesson list, opening on what is unfinished.
- *
- * The week agenda answers "what is my Thursday"; this answers "what still needs
- * me". They are different questions, which is why the outstanding queue is the
- * default filter here rather than a corner of the calendar. Rows open the
- * lesson detail, where the closing actually happens.
- *
- * Scoping is the backend's: a member who only teaches sees their own lessons.
- */
+/** The week agenda answers what my Thursday is; this answers what still needs me. */
 export default function SchoolLessonListScreen() {
     const access = useSchoolAccess('lessons:view');
     const schoolUuid = access.schoolUuid;
@@ -51,10 +42,8 @@ export default function SchoolLessonListScreen() {
     const items = lessons.data?.items ?? [];
     const total = lessons.data?.totalCount ?? 0;
 
-    // `refetch` ignores a query's `enabled`, and this gesture sits on the
-    // Screen, which wraps SchoolGate rather than living inside it. Wired only
-    // once there is a school to ask about: on the gate's refusal a pull would
-    // otherwise call the endpoint with "undefined" in the path.
+    // `refetch` ignores a query's `enabled`, and this gesture sits on the Screen,
+    // which wraps the gate, so it is wired only once there is a school to ask about.
     const refresh = schoolUuid ? () => lessons.refetch() : undefined;
 
     return (
@@ -143,13 +132,7 @@ export default function SchoolLessonListScreen() {
     );
 }
 
-/**
- * Says out loud when the list is truncated.
- *
- * The request caps at 50 rows. Showing 50 of 120 without a word would read as
- * "you have 50", which is exactly the kind of silent cap that makes an
- * outstanding queue untrustworthy.
- */
+/** The request caps at 50 rows, and a silent cap makes an outstanding queue untrustworthy. */
 function TotalCount({ shown, total }: { shown: number; total: number }) {
     if (shown === 0 || shown === total) return null;
 

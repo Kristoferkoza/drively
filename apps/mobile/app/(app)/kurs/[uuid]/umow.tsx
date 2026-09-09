@@ -47,29 +47,17 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 // (DESIGN.md §5 point 4).
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-// The instructor materialises slots of a fixed length, so the learner picks a
-// time, not a duration. 90 minutes is the backend's own default and the common
-// lesson; a duration picker would ask the learner to guess what the school
-// actually prepared.
+// The instructor materialises slots of a fixed length, so the learner picks a time,
+// not a duration. 90 minutes is the backend's own default; a duration picker would
+// ask the learner to guess what the school prepared.
 const DURATION_MINUTES = 90;
 
 /** One day of openings, plus the count its sticky header states. */
 type SlotSection = { title: string; count: number; data: BookableSlotDay[] };
 
-/**
- * Booking: the free times the assigned instructor actually prepared.
- *
- * The window is the next thirty days, not a month grid. Booking is asked as
- * "when is the soonest", never "what about July", and a month view would open
- * on days that already happened. That question is also why the header states
- * the first free opening rather than the range it was found in: the range is
- * the context, the opening is the answer.
- *
- * The client never sends a time of its own. It sends the slot uuid; the server
- * resolves instructor, vehicle and hours from it under a row lock, so two
- * learners racing for the same opening cannot both win - and the one who loses
- * is told, rather than ending up with a lesson that does not exist.
- */
+// The client never sends a time of its own. It sends the slot uuid, and the server
+// resolves instructor, vehicle and hours under a row lock, so two learners racing
+// for one opening cannot both win and the loser is told.
 export default function CourseBookingScreen() {
     // `przeloz` carries the lesson being moved. Same slot list, same locking,
     // one different call - a second screen would duplicate all of it to change
@@ -165,11 +153,9 @@ export default function CourseBookingScreen() {
     // empty reasons share the scroller below it, in that precedence.
     const showList = !slots.isLoading && !slots.error && sections.length > 0;
 
-    // Nothing is claimed before the answer arrives: an empty plate over a
-    // skeleton is honest, "brak" while the request is still in flight is not.
-    // Both numbers are read straight off the payload, and the first opening is
-    // the same one the top of the list shows, so the header cannot state a time
-    // the reader will not find under it.
+    // Nothing is claimed before the answer arrives: an empty plate over a skeleton
+    // is honest, a stated absence mid-flight is not. Both numbers are read off the
+    // payload, so the header cannot state a time the reader will not find.
     const stats = slots.data
         ? [
               {
@@ -227,11 +213,9 @@ export default function CourseBookingScreen() {
                         variant="outline"
                         size="sm"
                         className="flex-1"
-                        // Disabled, not absent. A control that appears only
-                        // after the first step moves the one beside it under
-                        // the thumb that just pressed it, and the primitive's
-                        // own disabled state says "not from here" where a
-                        // missing button says nothing at all.
+                        // Disabled, not absent: a control that appears only after
+                        // the first step moves the one beside it under the thumb
+                        // that just pressed it.
                         disabled={offset === 0}
                         onPress={() => setOffset((current) => current - 1)}
                     >
@@ -267,10 +251,8 @@ export default function CourseBookingScreen() {
                     className="flex-1"
                     sections={sections}
                     keyExtractor={(day) => day.date}
-                    // A slot is a time, so the control is the time and nothing
-                    // else: a card per opening turns a day with eight of them
-                    // into eight screens of scrolling. One item per day, and
-                    // the times wrap inside it.
+                    // A slot is a time, so the control is the time: a card per
+                    // opening turns a day with eight of them into eight screens.
                     renderItem={({ item }) => (
                         <View className="flex-row flex-wrap gap-2 px-5">
                             {item.slots.map((slot) => (
@@ -309,12 +291,8 @@ export default function CourseBookingScreen() {
                     ListHeaderComponent={
                         isReschedule ? null : (
                             // An element, never a component: a component prop
-                            // remounts on every render and the input would lose
-                            // its cursor after each keystroke.
-                            //
-                            // Only when booking. Reschedule posts the slot uuid
-                            // alone (`rescheduleLesson`), so here the field
-                            // would be a question whose answer goes nowhere.
+                            // remounts every render and the input loses its cursor.
+                            // Only when booking; reschedule posts the uuid alone.
                             <View className="px-5 pt-2">
                                 {/* Optional, and it says so: the school has a
                                     default meeting point, and an empty field
@@ -334,12 +312,9 @@ export default function CourseBookingScreen() {
                     }
                 />
             ) : (
-                // The three states that are not a list still scroll, as they
-                // did before this screen grew one. The tallest of them is an
-                // empty state whose action sits under five lines of
-                // description: on a 320 dp-class phone, or on any phone at a
-                // raised system font scale, that button is the first thing to
-                // fall off the bottom of a fixed-height branch.
+                // The three states that are not a list still scroll. The tallest is
+                // an empty state whose action sits under five lines: on a 320 dp
+                // phone that button is the first thing to fall off the bottom.
                 <ScrollView
                     className="flex-1"
                     contentContainerClassName="grow px-5 pb-6"
@@ -375,14 +350,7 @@ export default function CourseBookingScreen() {
     );
 }
 
-/**
- * One opening, as the time it is.
- *
- * The vehicle sits in the accessibility label rather than on the tile: it
- * matters when confirming, not when scanning for an hour that fits. The radius
- * is `md`, the step DESIGN.md §5 reserves for a control inside a surface; `lg`
- * belongs to the surface itself.
- */
+/** The vehicle sits in the accessibility label: it matters when confirming, not when scanning. */
 function SlotTile({
     slot,
     onPick,

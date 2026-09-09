@@ -48,19 +48,9 @@ const STATUS_TABS: readonly { value: StatusTab; label: string }[] = [
     { value: 'INACTIVE', label: STATUS_LABELS.INACTIVE },
 ];
 
-/**
- * School learner roster. Concrete route overriding the [section] placeholder
- * for the 'kursanci' slug. Deep link guarded on the students section.
- *
- * Ninety learners compared on the same two fields are a table, not a stack of
- * cards (DESIGN.md section 5, "Dane to wiersze, karta jest wyjątkiem"): the
- * header names the school and the one count that is on screen, the strip
- * narrows it, and every learner is a row whose hours line up in a column.
- *
- * Both controls ask the backend rather than filtering the page that happens to
- * be loaded: the list is capped at a hundred rows, so a local filter would
- * search the first hundred and quietly miss the rest.
- */
+// Both controls ask the backend rather than filtering the loaded page: the list is
+// capped at a hundred rows, so a local filter would search the first hundred and
+// quietly miss the rest.
 export default function SchoolStudentsScreen() {
     const access = useSchoolAccess('students:view');
     const manageAccess = useSchoolAccess('students:manage');
@@ -93,10 +83,9 @@ export default function SchoolStudentsScreen() {
     const items = students.data?.items ?? [];
     const hasFilters = !!debouncedSearch || !!status;
 
-    // "0" is an answer, and the screen does not have one until the request
-    // lands. Keyed on the data rather than on `isLoading`, because a first
-    // fetch that failed leaves `isLoading` false with no data, which would put
-    // "Kursanci 0" directly above "Nie udało się wczytać kursantów".
+    // Keyed on the data rather than on `isLoading`: a first fetch that failed
+    // leaves `isLoading` false with no data, which would put a count of zero
+    // directly above the failure message.
     const countValue = students.data ? String(students.data.totalCount) : '…';
 
     // The backend counted what the filters asked for, so the label says which
@@ -107,16 +96,9 @@ export default function SchoolStudentsScreen() {
     return (
         <Screen
             edges={['bottom']}
-            // SchoolGate's own four answers (loading, error, no school, no
-            // permission) bring no gutter, and the roster they guard is full
-            // bleed, so the padding is on exactly while the gate is what is on
-            // screen.
-            //
-            // Both halves are needed. `allowed` is computed from the cached
-            // membership alone, so it stays true while the refetch behind it is
-            // still running or has failed, and the gate is showing its spinner
-            // or its retry button: keying on it alone put the failure message
-            // flush against the screen edge.
+            // The gate's four answers bring no gutter and the roster is full bleed,
+            // so the padding is on only while the gate is on screen. `allowed` alone
+            // is not enough: it stays true while the refetch behind it fails.
             className={cn(
                 (access.status !== 'ready' || !access.allowed) && 'px-5 pt-4',
             )}

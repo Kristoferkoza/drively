@@ -26,19 +26,9 @@ import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * The office's own to-do list on the phone (slice 1/3).
- *
- * Every other queue in the school is generated: a lesson needs settling, a
- * document is missing, somebody is waiting. This one is the opposite. Each row
- * exists because a person wrote it down, which is exactly why it cannot be
- * reconstructed from anywhere else and why leaving it on the desktop meant an
- * overdue task stayed overdue until somebody sat down.
- *
- * Ticking a row sends the whole list back from the server rather than crossing
- * it out locally: two people clearing the same queue on two phones then see one
- * truth instead of two optimistic ones.
- */
+// Every other queue in the school is generated; each row here exists because a
+// person wrote it down. Ticking one sends the whole list back from the server, so
+// two people clearing the same queue see one truth instead of two optimistic ones.
 export default function SchoolOfficeTasksScreen() {
     const access = useSchoolAccess('students:manage');
     const schoolUuid = access.schoolUuid;
@@ -46,10 +36,9 @@ export default function SchoolOfficeTasksScreen() {
     const [includeDone, setIncludeDone] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // an office assigned to several branches has to say which one a new
-    // task belongs to, and only the membership detail carries that list.
-    // Failure is silent on purpose: the form then behaves as it did before,
-    // and the backend still refuses a task that needs a branch and has none.
+    // An office assigned to several branches has to say which one a new task belongs
+    // to, and only the membership detail carries that list. Failure is silent: the
+    // backend still refuses a task that needs a branch and has none.
     const membership = useQuery({
         queryKey: ['school-membership-detail', schoolUuid],
         queryFn: () => fetchSchoolMembershipDetail(schoolUuid as string),

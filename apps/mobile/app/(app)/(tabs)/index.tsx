@@ -42,19 +42,7 @@ import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * "Co teraz?", the screen the learner opens to find out what is on them.
- *
- * It replaced a wall of four metric tiles. Tiles told the learner how they were
- * doing; nobody opens an app to read a scoreboard about their own driving
- * course. The feed answers the question they actually have, in the order the
- * answers expire.
- *
- * The course is the object of this screen, which is why it goes on the plate:
- * a feed looks like it has no subject until you notice that everything on it
- * belongs to one course, and that the only number worth putting beside the
- * greeting is how far along that course is.
- */
+/** The course is the object of this screen, so it goes on the plate: a feed looks subjectless. */
 export default function HomeScreen() {
     const meQuery = useQuery({ queryKey: ['me'], queryFn: fetchMe });
     const coursesQuery = useQuery({
@@ -198,15 +186,7 @@ export default function HomeScreen() {
     );
 }
 
-/**
- * The course as a handful of facts, under the feed.
- *
- * The feed answers "what is on me"; on a quiet week that is one row, and the
- * screen used to end there with two thirds of it empty. These are the things a
- * learner looks up rather than acts on, so they belong below the tasks and in
- * the calmest form the grammar has. Nothing here costs a request: every field
- * comes from the course list this screen already fetched.
- */
+/** Things a learner looks up rather than acts on, and nothing here costs a request. */
 function CourseFacts({
     course,
 }: {
@@ -272,13 +252,7 @@ function CourseFacts({
     );
 }
 
-/**
- * One honest number: how much of the practical course is behind you.
- *
- * It sits on the plate rather than under it, because it belongs to the course
- * the plate names. The percentage is spelled out next to the hours: a bar on
- * its own is a shape, and the hours are what the learner is actually counting.
- */
+/** The percentage is spelled out next to the hours: a bar on its own is a shape. */
 function PracticeProgress({
     course,
 }: {
@@ -329,14 +303,7 @@ function welcomeName(user: User | undefined): string | null {
     return user.email.split('@')[0] || null;
 }
 
-/**
- * The way in to this person's work day, for whoever has one.
- *
- * A signpost, not a second "Praca" tab on this screen: what is on today
- * already lives there (school-work hub), this only says which school(s) and
- * points at it, so a school employee with no course of their own is not left
- * facing a prompt written for a prospective learner.
- */
+/** A signpost, not a second work tab: an employee with no course faces no learner prompt. */
 function WorkSignpost({
     memberships,
 }: {

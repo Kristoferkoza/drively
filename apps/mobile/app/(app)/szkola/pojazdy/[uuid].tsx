@@ -24,19 +24,7 @@ import { isValidityExpired } from '@/features/vehicles/validity';
 import { formatDate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * One car of the school's fleet.
- *
- * The question that opens this screen is whether the car can be driven today,
- * so the answer comes first, and only when it is not a plain yes: one card,
- * carrying the screen's single marker. Everything below it is rows, because the
- * card that used to hold the dates repeated the make, the plate and the
- * category the header had just given.
- *
- * Guarded on the vehicles section like the list. Members with vehicles:manage
- * additionally get VehicleEditForm below; everyone else keeps
- * the read-only view that shipped before.
- */
+/** The answer comes first and only when it is not a plain yes: one card, one marker. */
 export default function VehicleDetailScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const access = useSchoolAccess('vehicles:view');
@@ -55,10 +43,8 @@ export default function VehicleDetailScreen() {
     const today = new Date();
     const notice = data ? getVehicleNotice(data, today) : null;
 
-    // `refetch` ignores a query's `enabled`, and this gesture sits on the
-    // Screen, which wraps SchoolGate rather than living inside it. Wired only
-    // once there is a school to ask about: on the gate's refusal a pull would
-    // otherwise call the endpoint with "undefined" in the path.
+    // `refetch` ignores a query's `enabled`, and this gesture sits on the Screen,
+    // which wraps the gate, so it is wired only once there is a school to ask about.
     const refresh = schoolUuid ? () => vehicle.refetch() : undefined;
 
     return (
@@ -80,15 +66,9 @@ export default function VehicleDetailScreen() {
                     {data && (
                         <View>
                             <ScreenHeader
-                                // The category code, which is what a sign on a
-                                // roof carries. Not `licenseCategoryName`: the
-                                // serializer maps that one to
-                                // `license_category.name`, and the licensing
-                                // seed sets `name` to the code itself for every
-                                // driving category, so it is the same string
-                                // with one extra way to go wrong (the
-                                // non-driving "PT" row is named "Tramwaj", a
-                                // word on a plate meant for a category).
+                                // The category code, which is what a sign on a roof
+                                // carries. Not `licenseCategoryName`: the seed sets
+                                // it to the code, and names a tram row in words.
                                 plate={data.licenseCategory || undefined}
                                 eyebrow={data.registrationNumber || undefined}
                                 title={`${data.brand} ${data.model}`}
@@ -195,10 +175,7 @@ export default function VehicleDetailScreen() {
     );
 }
 
-/**
- * One expiry date as a row. The phrase carries the state as well as the colour,
- * because colour is never the only signal (DESIGN.md §5).
- */
+/** The phrase carries the state as well as the colour, because colour is never the only signal. */
 function ValidityRow({
     label,
     iso,

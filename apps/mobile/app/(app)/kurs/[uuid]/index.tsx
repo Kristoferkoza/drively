@@ -38,16 +38,7 @@ import { formatDate, formatDateTime } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * Parity with web `lib/status/payments.ts`, the feminine column.
- *
- * That map deliberately keeps two genders for every status, because web says
- * the word about "płatność" in one place and about "kurs" in another. This
- * copy took the masculine form for three statuses and the feminine one for
- * FAILED, so the group read "Opłacony ... Odrzucona" about the same noun. The
- * group is titled "Płatność", so the feminine column is the one that agrees
- * with it; picking a column is parity, inventing a label would not be.
- */
+/** The group is titled with a feminine noun, so the feminine column is the one that agrees. */
 const PAYMENT: Record<
     NonNullable<MyCourseDetail['payment']>['status'] | 'MISSING',
     {
@@ -62,19 +53,9 @@ const PAYMENT: Record<
     MISSING: { label: 'Brak płatności', variant: 'pending' },
 };
 
-/**
- * Why this course cannot be booked, said in the learner's own terms.
- *
- * The backend's available-slots lookup only resolves an ACTIVE enrollment
- * (`get_user_active_course_or_404`), so a suspended or finished course 404s
- * there, and without an assigned instructor nobody materialises slots at all.
- * Web gates the equivalent card the same way (`CourseLessonBookingCard.tsx`),
- * so this is the same rule, not a second one.
- *
- * ACTIVE maps to null on purpose: the lookup then falls through to the
- * instructor sentence, because on an active course the only reason left is
- * that nobody is assigned yet.
- */
+// The available-slots lookup only resolves an ACTIVE enrollment, so anything else
+// 404s there. ACTIVE maps to null on purpose: the lookup falls through to the
+// instructor sentence, because the only reason left is that nobody is assigned.
 const BOOKING_BLOCKED: Record<MyCourseDetail['status'], string | null> = {
     ACTIVE: null,
     SUSPENDED: 'Kurs jest zawieszony, więc nie umówisz teraz jazdy.',
@@ -126,12 +107,9 @@ export default function CourseDetailScreen() {
                     isError={!!error}
                     onRetry={refetch}
                     errorText="Nie udało się wczytać kursu."
-                    // A notification deep-links straight here
-                    // (`/moje-kursy/{uuid}` in
-                    // `features/notifications/actionRoute.ts`), which makes
-                    // this screen the root of its own stack, with no back arrow
-                    // behind it. If the course is genuinely gone, retry can
-                    // never succeed and the only way out is leaving the app.
+                    // A notification deep-links straight here, which makes this
+                    // the root of its own stack with no back arrow. If the course
+                    // is gone, retry can never succeed and only leaving works.
                     secondaryAction={{
                         label: 'Wróć do kursów',
                         onPress: () => router.replace('/kursy'),
@@ -160,26 +138,16 @@ export default function CourseDetailScreen() {
     );
 }
 
-/**
- * One course, as the learner reads it.
- *
- * The course is the object of the screen, so it goes on the plate with its
- * category, the school, and the hours that say how far along it is. Below that
- * the screen answers three questions and keeps them apart: what do I do next
- * (the one raised card), where do I go (the navigation group), and how do I
- * stand (the data groups).
- */
+/** Three questions kept apart: what to do next, where to go, and how the course stands. */
 function CourseOverview({ course }: { course: MyCourseDetail }) {
     const title = course.courseLabel?.trim() || `Kategoria ${course.category}`;
     const practice = course.progress.practice;
     const payment = PAYMENT[course.payment?.status ?? 'MISSING'];
     const canBook = course.status === 'ACTIVE' && course.instructor.assigned;
 
-    // Hoisted, and `|| null` rather than as-is, for two reasons. The truthiness
-    // check then narrows `undefined` away inside the callbacks below, which a
-    // guard on the property itself does not do; and an empty string stops
-    // leaking out of `'' && <NavRow />` as a bare `''`, which on React Native
-    // is not an invisible node but a crash.
+    // Hoisted with `|| null` for two reasons: the truthiness check narrows
+    // `undefined` away inside the callbacks, and an empty string stops leaking out
+    // of a `&&` branch, which on React Native is a crash rather than a blank.
     const instructorPhone = course.instructor.phone || null;
     const schoolPhone = course.school.phone || null;
     const schoolEmail = course.school.email || null;
@@ -199,10 +167,9 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                         value: COURSE_STATUS[course.status].label,
                     },
                     {
-                        // Hours as the rest of the app says them: a Polish
-                        // decimal comma, and the unit named once, on the total.
-                        // The sibling Jazdy screen prints the same two numbers,
-                        // and the two used to disagree about how to write them.
+                        // Hours as the rest of the app says them: a Polish decimal
+                        // comma, the unit named once. The sibling Jazdy screen
+                        // prints the same two numbers and used to disagree.
                         label: 'Godziny jazd',
                         value: `${formatPracticeAmount(
                             practice.done,
@@ -257,9 +224,8 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                 <NavRow
                     icon={MessageCircle}
                     label="Wiadomości"
-                    // The count the school already keeps.
-                    // Without it the only way to learn about a message was to
-                    // open the thread, so a question from the office waited
+                    // Without the count the only way to learn about a message was
+                    // to open the thread, so a question from the office waited
                     // until somebody got curious.
                     trailing={
                         course.chatUnreadCount > 0 ? (
@@ -335,11 +301,9 @@ function CourseOverview({ course }: { course: MyCourseDetail }) {
                 {course.payment && (
                     <Row
                         label="Kwota"
-                        // The shared formatter, like every other amount in the
-                        // app: grouped thousands and a Polish decimal comma. A
-                        // course payment is whole zloty and the
-                        // payload carries no currency, so PLN is named here the
-                        // way `OfferCard` names it.
+                        // The shared formatter, like every other amount: grouped
+                        // thousands and a Polish comma. The payload carries no
+                        // currency, so PLN is named here the way `OfferCard` does.
                         value={formatPlnAmount(course.payment.amount, 'PLN', {
                             grosze: 'always',
                         })}
@@ -404,10 +368,9 @@ function ProgressRow({
     part: { done: number; required: number };
     last?: boolean;
 }) {
-    // A requirement of zero is not a requirement nobody has started. Art. 23a
-    // gives a learner who already passed the state theory exam zero owed theory
-    // hours, and ProgressBar draws 0% when the total is zero, so the screen was
-    // telling them they had not begun something they never had to do.
+    // A requirement of zero is not a requirement nobody has started. Art. 23a gives
+    // a learner who passed the state theory exam zero owed hours, and a bar drawn
+    // at 0% told them they had not begun something they never had to do.
     if (part.required === 0) {
         return <Row label={label} value="nie dotyczy" last={last} />;
     }

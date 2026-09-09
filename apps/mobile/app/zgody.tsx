@@ -30,20 +30,7 @@ import { cn } from '@/lib/cn';
 const capitalize = (title: string) =>
     title.charAt(0).toUpperCase() + title.slice(1);
 
-/**
- * Re-consent, outside the (app) group on purpose.
- *
- * The gate in the app layout redirects here, so a screen inside that group
- * would redirect to itself. The documents themselves open in the browser, which
- * is where they live (owner's decision 2026-08-11), and the version to accept
- * comes from the backend for the same reason: this app never renders them, so it
- * cannot know which text it showed.
- *
- * It names itself on the Tablica header rather than through a navigator header.
- * Nothing pushes this screen, the layout gate redirects to it, so a native bar
- * would carry no back arrow and would say the title a second time above the one
- * below it.
- */
+/** Outside the (app) group on purpose: the layout gate redirects here, so a screen inside would loop. */
 export default function LegalConsentScreen() {
     const queryClient = useQueryClient();
     const [accepted, setAccepted] = useState<string[]>([]);
@@ -91,10 +78,9 @@ export default function LegalConsentScreen() {
         );
     }
 
-    // Nothing owed at all means nobody sent them here. The check is the RAW
-    // list, not the described one: the app-layout gate redirects here on the raw
-    // list, so bouncing back whenever this build merely cannot describe a
-    // document would loop between the two with no exit but reinstalling.
+    // The RAW list, not the described one: the gate redirects on the raw list, so
+    // bouncing back whenever this build cannot describe a document would loop
+    // between the two with no exit but reinstalling.
     if (pendingKeys.length === 0) {
         return <Redirect href="/" />;
     }
@@ -198,20 +184,7 @@ export default function LegalConsentScreen() {
     );
 }
 
-/**
- * One document to accept, as a row rather than a card.
- *
- * The consent verb rides on the checkbox itself and not only on the section
- * label above it. `Checkbox` announces `label` as the control's name, so a name
- * that says only which document this is never tells a reader who lands on the
- * second box, or re-reads a box already ticked, that ticking it registers
- * legally binding consent. The colon keeps the title in the nominative, the
- * only case `legal.ts` stores, so one string works for "polityka prywatności"
- * as well as for "regulamin".
- *
- * The link carries the title for the same reason: both documents can be owed at
- * once, and two links named "Przeczytaj dokument" are one name for two texts.
- */
+/** `Checkbox` announces `label` as the control's name, so it has to say that ticking binds legally. */
 function ConsentRow({
     document,
     checked,

@@ -17,20 +17,7 @@ import { fetchSchoolOffers } from '@/features/schoolOffers/api';
 import { BRAND_NAME } from '@/lib/brand';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * The school's price list, read-only on purpose.
- *
- * Editing an offer means the price, the hours, the variants and the scope, and
- * changing any of them drops Drively's verification. That is a decision made
- * with the whole table in view, not a number retyped between lessons. What the
- * phone is good for is noticing the gap: which offers the search will not
- * compare, and what they are missing.
- *
- * Offers stay cards rather than rows. A card is for an object with a decision
- * attached (DESIGN.md §5), and each of these is exactly that: a price somebody
- * has to defend. The count that used to be a card of its own is a header stat,
- * because it is a fact about the list rather than an entry in it.
- */
+/** Offers stay cards: each is an object with a decision attached, a price somebody defends. */
 export default function SchoolOffersScreen() {
     const access = useSchoolAccess('pricing:view');
     const schoolUuid = access.schoolUuid;
@@ -45,10 +32,8 @@ export default function SchoolOffersScreen() {
     const items = offers.data ?? [];
     const notComparable = items.filter((offer) => !offer.isComparable).length;
 
-    // `refetch` ignores a query's `enabled`, and this gesture sits on the
-    // Screen, which wraps SchoolGate rather than living inside it. Wired only
-    // once there is a school to ask about: on the gate's refusal a pull would
-    // otherwise call the endpoint with "undefined" in the path.
+    // `refetch` ignores a query's `enabled`, and this gesture sits on the Screen,
+    // which wraps the gate, so it is wired only once there is a school to ask about.
     const refresh = schoolUuid ? () => offers.refetch() : undefined;
 
     return (

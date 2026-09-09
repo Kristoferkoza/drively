@@ -17,16 +17,7 @@ import { fetchSchoolStaff } from '@/features/staff/api';
 import { cn } from '@/lib/cn';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * The school's roster. Concrete route overriding the [section] placeholder for
- * the 'kadra' slug; the deep link is guarded on the staff section, because
- * hiding a tab is not authorization.
- *
- * The counts that used to be a muted card above the list are header stats: how
- * many people work here, how many are still active, and how many are waiting to
- * be let in. That last one has no screen of its own, so it is a fact rather than
- * a row pretending to be a door.
- */
+/** The waiting count has no screen, so it is a fact rather than a row pretending to be a door. */
 export default function SchoolStaffScreen() {
     const access = useSchoolAccess('staff:view');
     const schoolUuid = access.schoolUuid;

@@ -29,17 +29,9 @@ import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-// The reader has no account and is deciding whether this is the school, so the
-// screen ends at the offer: signing up is a checkout with payment and an open
-// question about store commission, and the button hands over to the web.
-//
-// The photo and the logo arrive in the payload and are not drawn: the header
-// carries the identity, and an image most schools never uploaded is decoration
-// with a loading state.
-//
-// Reachable as a deep link, so it can be the stack root with no back arrow.
-// When the school does not exist `onRetry` never succeeds, which is why the
-// error state offers a second way out.
+// The reader has no account, so the screen ends at the offer and the button hands
+// over to the web. Reachable as a deep link, so it can be the stack root with no
+// back arrow, which is why the error state offers a second way out.
 export default function PublicSchoolScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
 
@@ -51,8 +43,7 @@ export default function PublicSchoolScreen() {
     useAuthErrorSignOut(school.error);
 
     // The category being read, not the categories being taught. Null until the
-    // reader picks one, so the first published offer answers before any
-    // interaction and a payload that lands later never has to be pushed into
+    // reader picks one, so a payload landing later never has to be pushed into
     // state by an effect.
     const [category, setCategory] = useState<string | null>(null);
 
@@ -62,9 +53,8 @@ export default function PublicSchoolScreen() {
         courses.find((item) => item.category === category) ?? courses[0];
 
     // Categories the school teaches but has not priced. The header names all of
-    // them and the picker below names only the priced ones, so without this
-    // line the gap between the two lists reads as a bug rather than as a fact
-    // about the school.
+    // them and the picker only the priced ones, so without this line the gap reads
+    // as a bug rather than as a fact about the school.
     const uncovered = (data?.categories ?? []).filter(
         (code) => !courses.some((item) => item.category === code),
     );
@@ -385,10 +375,9 @@ function ReviewRow({
     );
 }
 
-// "Kategorie" belongs here because it answers the qualifying question, which
-// matters most for a school with no published price list. The price does not:
-// it belongs to one category, chosen further down, so a "Cena od" beside the
-// name would either repeat or contradict the row three lines below it.
+// Categories answer the qualifying question. The price does not: it belongs to one
+// category chosen further down, so a from-price beside the name would either
+// repeat or contradict the row three lines below it.
 function schoolStats(school: SchoolDetail): { label: string; value: string }[] {
     return [
         {
@@ -399,10 +388,9 @@ function schoolStats(school: SchoolDetail): { label: string; value: string }[] {
                     : 'brak',
         },
         {
-            // The count rides with the mark instead of taking a column of its
-            // own: a rating is only worth as much as the number of people who
-            // gave it, and the header lays three stats out as equal
-            // columns, so a fourth would cramp all four.
+            // The count rides with the mark instead of taking a column: a rating
+            // is worth what the number of people who gave it is worth, and the
+            // header lays three stats out as equal columns.
             label: 'Ocena',
             value:
                 school.reviewCount > 0

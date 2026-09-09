@@ -34,19 +34,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 // (DESIGN.md §5 point 4).
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * Hours and extras bought outside a course.
- *
- * The learner opens this screen with one question: how much is still mine to
- * book, and by when. That figure is now a fact on the header plate instead of
- * a number spread across N cards inside a sentence, and everything below it is
- * quieter. Rank rides on the surface and on the order: pools that still hold
- * hours sit on the card, spent ones recede into the page, and no row repeats
- * the section title above it as a badge.
- *
- * Closed pools stay visible, because "where did my package go" is a real
- * question and an empty screen is not an answer to it.
- */
+/** Closed pools stay visible, because where a package went is a real question. */
 export default function ServicesScreen() {
     const balances = useQuery({
         queryKey: ['hour-balances'],
@@ -67,11 +55,9 @@ export default function ServicesScreen() {
     const nothingAtAll =
         active.length === 0 && closed.length === 0 && orderList.length === 0;
 
-    // A total only exists when every pool it adds up measures the same thing.
-    // The catalog sells hours as "godz." and packages as "pakiet" in one school,
-    // and 5 godz. + 10 pakiet is not 15 of anything: a headline built from that
-    // would be a number the school never quoted. When the labels disagree the
-    // header stays silent and each row carries its own count.
+    // A total only exists when every pool measures the same thing: 5 hours plus 10
+    // packages is not 15 of anything. When the labels disagree the header stays
+    // silent and each row carries its own count.
     const allBalances = [...active, ...closed];
     const availableUnit = shared(active.map((balance) => balance.unitLabel));
     const scheduledUnit = shared(
@@ -228,15 +214,7 @@ export default function ServicesScreen() {
     );
 }
 
-/**
- * A pool that still has hours in it.
- *
- * The available figure is the only number here the learner can act on, so it
- * takes the value column alone; what is booked and what is driven are history
- * and read as history. The card this replaced gave all three the same size
- * inside one sentence, which is how a learner comes to believe hours went
- * missing. Nothing says "Aktywne" either: the section title above said it once.
- */
+/** The available figure is the only number the learner can act on, so it takes the value column. */
 function BalanceRow({
     balance,
     showSchool,
@@ -308,15 +286,7 @@ function BalanceRow({
     );
 }
 
-/**
- * An extra service the learner bought, as a receipt line.
- *
- * The state sits under the amount rather than beside the quantity: what was
- * paid and what came of it are one column, and the badge that used to float
- * between the two anchored to nothing. It is a word before it is anything
- * else, so it survives a colour-blind reader and a screen reader both; only
- * an order still owed keeps full contrast.
- */
+/** The state sits under the amount: what was paid and what came of it are one column. */
 function OrderRow({
     order,
     showSchool,
@@ -380,14 +350,7 @@ function OrderRow({
     );
 }
 
-/**
- * A pool with nothing left in it.
- *
- * It answers one question, "where did my package go", so the status word takes
- * the value column and the figures step back into the caption. The block sits
- * on the page background instead of the card surface, which is what says these
- * are behind the reader; no row has to carry a badge repeating it.
- */
+/** It answers where the package went, so the status word takes the value column. */
 function ClosedRow({
     balance,
     showSchool,
@@ -396,10 +359,9 @@ function ClosedRow({
     showSchool: boolean;
 }) {
     const status = getBalanceStatus(balance.status);
-    // "Closed" here means nothing left to book, which a pool reaches by having
-    // every remaining hour already booked as well as by expiring. Those booked
-    // and driven hours are the reason the pool shows zero, so dropping them is
-    // how a learner ends up certain that hours were stolen.
+    // Closed means nothing left to book, which a pool reaches by having every
+    // remaining hour booked as well as by expiring. Those hours are the reason it
+    // shows zero, so dropping them makes a learner certain hours were stolen.
     const detail = meta(
         showSchool && balance.schoolName,
         balance.category && `kat. ${balance.category}`,
@@ -437,16 +399,7 @@ function ClosedRow({
     );
 }
 
-/**
- * Quantity with its unit, without declining a noun the backend sent in the
- * singular.
- *
- * `unit_label` is free text a school types once ("pakiet", "dzień", "godz."),
- * so `${quantity} ${unitLabel}` rendered "2 pakiet" and "3 dzień". The times
- * sign is how a receipt writes this in Polish and it leaves the noun alone;
- * "szt." only stands in when the school named no unit at all, and it is an
- * abbreviation, so it takes no plural either.
- */
+/** `unit_label` is free text a school typed in the singular, so plain interpolation misdeclines it. */
 function formatQuantity(order: ServiceOrder): string {
     return order.unitLabel
         ? `${order.quantity} × ${order.unitLabel}`
@@ -458,13 +411,7 @@ function meta(...parts: (string | false | null)[]): string {
     return parts.filter(Boolean).join(' · ');
 }
 
-/**
- * The one value a list agrees on, or `undefined` when it does not.
- *
- * Two schools or two licence categories on one screen turn a header fact into
- * a guess, so the header stays silent and the rows carry it instead. With one
- * of each, the header says it once and the rows stop repeating it.
- */
+/** Two schools on one screen turn a header fact into a guess, so the rows carry it instead. */
 function shared(values: readonly (string | null)[]): string | undefined {
     const distinct = new Set(
         values.filter((value): value is string => !!value),

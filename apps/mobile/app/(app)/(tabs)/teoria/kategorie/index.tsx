@@ -33,14 +33,7 @@ import { useMotion } from '@/theme/motion';
 // long enough that a small overscroll bounce does not visibly condense it.
 const COLLAPSE_DISTANCE = 120;
 
-/**
- * The theory topics, and how far through each of them the learner is.
- *
- * Subscription-gated like the practice modes, so access resolves before the
- * topics are fetched. The header carries the two numbers somebody opens this
- * screen to compare against: how many topics there are, and how much of the
- * whole question bank is behind them.
- */
+/** Subscription-gated like the practice modes, so access resolves before the topics are fetched. */
 export default function CategoriesScreen() {
     const params = useLocalSearchParams<{ licenseCategory?: string }>();
     const code = params.licenseCategory || DEFAULT_LICENSE_CATEGORY;
@@ -74,11 +67,9 @@ export default function CategoriesScreen() {
     const scrollHandler = useAnimatedScrollHandler((event) => {
         scrollY.value = event.contentOffset.y;
     });
-    // Padding compresses and the stats row fades as the plate condenses; the
-    // title itself stays full size, so what shrinks is the plate's own
-    // weight, not the one fact somebody opened this screen to read. Reduced
-    // motion holds both at their resting value instead of scaling the
-    // animation down (DESIGN.md requires off, not shorter).
+    // The title stays full size, so what shrinks is the plate's weight, not the
+    // fact somebody opened this screen to read. Reduced motion holds both at rest
+    // rather than scaling the animation down (DESIGN.md asks for off, not shorter).
     const headerStyle = useAnimatedStyle(() => {
         if (!motion.enabled) return {};
 

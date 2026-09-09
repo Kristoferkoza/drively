@@ -40,10 +40,9 @@ const CATEGORY_OPTIONS = SEARCH_CATEGORIES.map((code) => ({
     spokenLabel: `Kategoria ${code}`,
 }));
 
-// One question, which school to call for the licence the reader came for, so
-// the screen is a price table rather than a feed of cards. City first, because
-// a learner picks a school near where they live; the desk filters (price
-// ranges, radius, verification) stay on the web.
+// One question, which school to call, so the screen is a price table rather than a
+// feed of cards. City first, because a learner picks a school near where they
+// live; the desk filters stay on the web.
 export default function SearchScreen() {
     const [category, setCategory] = useState<SearchCategory>(DEFAULT_CATEGORY);
     const [city, setCity] = useState('');
@@ -78,10 +77,9 @@ export default function SearchScreen() {
         );
     }, [search.data, items.length, category]);
 
-    // The header names what was asked for rather than a city the backend
-    // confirmed: `city` is matched with `icontains`, so "Ruda" legitimately
-    // answers with Ruda Śląska too. Each row names the city it sits in, which
-    // is why that line stays on the row even when a city was typed.
+    // The header names what was asked for rather than a city the backend confirmed:
+    // `city` is matched with `icontains`, so a short name legitimately answers with
+    // a longer one too. Each row names the city it sits in.
     const cityTitle = debouncedCity
         ? debouncedCity.charAt(0).toUpperCase() + debouncedCity.slice(1)
         : 'Cała Polska';
@@ -91,11 +89,9 @@ export default function SearchScreen() {
     // error line. No answer is not the answer zero.
     const schoolCount = search.data ? String(totalCount) : '…';
 
-    // The request sends no `limit`, so the backend applies its default of ten
-    // while `totalCount` counts every match. Ten of forty-two with nothing said
-    // about the rest reads as "this is the whole market".
-    // Deliberately not `ListTruncationNotice`: its sentence sends the reader to
-    // a school panel, which is not where a public search continues.
+    // The request sends no `limit`, so the backend applies its default of ten while
+    // `totalCount` counts every match, and ten of forty-two with nothing said about
+    // the rest reads as the whole market.
     const truncation =
         items.length > 0 && totalCount > items.length
             ? debouncedCity
@@ -110,11 +106,9 @@ export default function SearchScreen() {
         setDebouncedCity('');
     };
 
-    // An empty result is almost always a filter, not an empty market, so the
-    // state carries the way out of the narrower filter rather than only
-    // describing the hole. With no city and the default category there is
-    // nothing left to loosen, and a button that changes nothing is worse than
-    // none.
+    // An empty result is almost always a filter, not an empty market, so the state
+    // carries the way out of it. With no city and the default category there is
+    // nothing left to loosen, and a button that changes nothing is worse than none.
     const emptyAction = debouncedCity ? (
         <Button variant="outline" onPress={clearCity}>
             Szukaj w całej Polsce
@@ -252,10 +246,9 @@ function SchoolRow({
         ? `od ${formatPlnAmount(course.basePrice, 'PLN')}`
         : null;
 
-    // A null pass rate is the backend withholding a rate computed from too few
-    // learners, and an average of nothing is not an average, so
-    // both stay off the row rather than printing a confident zero. The city
-    // never does: the search matches it as a substring, so a list can hold two.
+    // A null pass rate is the backend withholding one computed from too few
+    // learners, so both stay off the row rather than printing a confident zero. The
+    // city never does: the search matches it as a substring, so a list can hold two.
     const meta = [
         school.city,
         school.reviewCount > 0

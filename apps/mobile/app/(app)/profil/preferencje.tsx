@@ -26,16 +26,7 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 const PREFERENCES_QUERY_KEY = ['notification-preferences'];
 
-/**
- * The topics a learner switches, each described by what its own switch decides.
- *
- * The reminder row used to promise the termin and the zmiany of a booked
- * lesson. It decides neither reschedules nor cancellations: those are created
- * in apps/backend/apps/schools/services/lesson_mutations.py with no preference
- * check at all, which is why they get a block of their own further down. The
- * switch governs exactly one thing, the reminder generated within
- * REMINDER_WINDOW_HOURS (24) of the lesson.
- */
+/** The switch governs one thing: the reminder inside the 24-hour window, not reschedules. */
 const TOPICS: {
     key: keyof NotificationPreferences;
     label: string;
@@ -65,24 +56,9 @@ type PreferenceEdit = {
     value: boolean;
 };
 
-/**
- * Where notifications reach this account, and which topics produce them.
- *
- * The one fact this screen has to state correctly is that the platform channel
- * is unconditional. `normalize_delivery_channels`
- * (apps/backend/apps/users/services/notifications.py) defaults every
- * notification to PLATFORM and writes it DELIVERED on the spot, so whatever
- * the product sends is already waiting on the notifications list in the app.
- * The `email` switch only decides whether an extra EMAIL delivery row is
- * appended, and `delivery_channels=` is passed in exactly one place in the
- * whole backend (schools/services/lesson_reminders.py). E-mail therefore adds
- * a copy and silences nothing; copy saying otherwise would send a learner away
- * believing reminders had stopped while they kept arriving.
- *
- * That is what earns the card its marker: it names the object of the screen,
- * delivery, and it answers "does anything reach me at all" the way the backend
- * actually behaves. It is not a gate over the topics below it.
- */
+// The platform channel is unconditional: every notification defaults to PLATFORM
+// and is written delivered on the spot. The `email` switch only appends a copy, so
+// copy saying otherwise would tell a learner reminders had stopped.
 export default function PreferencesScreen() {
     const queryClient = useQueryClient();
     // Which row failed, not only what went wrong. One message at the top of a
@@ -152,10 +128,8 @@ export default function PreferencesScreen() {
         },
     });
 
-    // The one fact here that varies, and it names the channel it is about. A
-    // stat reading "Dostarczanie: wyłączone" was false in every reading: the
-    // platform channel is unconditional and no switch on this screen touches
-    // it. What the account chose is the e-mail copy, so that is what it says.
+    // The one fact here that varies, and it names the channel it is about: the
+    // platform channel is unconditional and no switch on this screen touches it.
     const stats = preferences
         ? [
               {
@@ -176,10 +150,8 @@ export default function PreferencesScreen() {
             <Stack.Screen options={{ title: 'Powiadomienia' }} />
 
             <ScreenHeader
-                // No plate: an account has no short fact to carry on one, and
-                // an initial cut out of an address is decoration. The address
-                // sits where bezpieczenstwo.tsx already puts it, which is also
-                // where it explains the stat beside it.
+                // No plate: an account has no short fact to carry on one, and an
+                // initial cut out of an address is decoration.
                 eyebrow={me.data?.email}
                 title="Gdzie docierają powiadomienia"
                 stats={stats}
@@ -305,15 +277,7 @@ export default function PreferencesScreen() {
     );
 }
 
-/**
- * One preference, as a row rather than as a card.
- *
- * The switch anchors to the top of the block instead of to its middle: the
- * description runs to two lines and a failure adds a third, and a control that
- * slides down the row as text appears under it reads as a different control.
- * Top-anchored rather than centred inside a fixed-height box, because a Switch
- * taller than that box has its hit area clipped on Android.
- */
+/** Top-anchored, not centred in a fixed box: a Switch taller than that box is clipped on Android. */
 function ToggleRow({
     label,
     description,

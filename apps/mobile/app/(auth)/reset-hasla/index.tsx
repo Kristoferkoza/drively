@@ -57,19 +57,7 @@ function Step({
     );
 }
 
-/**
- * The request went out.
- *
- * A state of its own rather than a paragraph swapped under the same heading:
- * the screen used to keep asking "Nie pamiętasz hasła?" above the confirmation,
- * so its title went on posing a question the screen had just answered.
- *
- * The address is the object of this state and gets the screen's one card, the
- * marker on its edge and the largest type here. The wording stays deliberately
- * vague about whether an account exists, which leaves the reader exactly one
- * fact worth checking, the address they typed, and that fact used to be the
- * only one the screen withheld.
- */
+/** The wording stays vague about whether an account exists, leaving one fact worth checking. */
 function ResetLinkSent({
     email,
     onEditAddress,
@@ -140,22 +128,11 @@ function ResetLinkSent({
     );
 }
 
-/**
- * Asking for a reset link from the phone.
- *
- * Two questions, so two states: before sending, the only one that matters is
- * which address; after sending, where to look for the message. The form stays
- * mounted behind the confirmation, so going back to it costs nothing.
- *
- * The confirmation says the same thing whether or not the address has an
- * account, because the backend answers that way and a screen that knew more
- * would turn this form into a way of checking who is registered here.
- */
+/** The confirmation reads the same with or without an account, or this form would check who is registered. */
 export default function PasswordResetRequestScreen() {
-    // The address the request actually carried, normalised the way the API
-    // normalises it, and at the same time the flag that it went out. One piece
-    // of state for both, because a confirmation without the address is the old
-    // screen again.
+    // The address the request carried, normalised the way the API normalises it,
+    // and at the same time the flag that it went out: a confirmation without the
+    // address is the old screen again.
     const [sentTo, setSentTo] = useState<string | null>(null);
     const [formError, setFormError] = useState<string | null>(null);
     const {

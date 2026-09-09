@@ -12,14 +12,9 @@ import {
 import { fetchNotifications } from '@/features/notifications/api';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-// Bottom tab shell for the authenticated area. Which tabs the bar carries is
-// decided by src/features/navigation/tabs.ts, mirroring the web BottomNav: the
-// screens are always registered (every route stays reachable), and the ones the
-// bar has no room for are hidden with `href: null` and reached through "Więcej".
-//
-// Screens are declared in tabPriority order because the navigator draws them in
-// declaration order, hiding a tab removes it from the bar without disturbing
-// the rest, so the visible order matches getPrimaryTabs() without a second sort.
+// Screens are always registered, so every route stays reachable, and the ones the
+// bar has no room for are hidden with `href: null`. Declared in tabPriority order,
+// because the navigator draws them in declaration order.
 export default function TabsLayout() {
     const colors = useThemeColors();
     const { status, activeSchool } = useActiveSchool();

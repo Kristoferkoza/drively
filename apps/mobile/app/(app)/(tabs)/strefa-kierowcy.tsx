@@ -20,32 +20,9 @@ import {
 import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * The reading half of the driver zone.
- *
- * The web has the whole editorial machine here: submissions, moderation, author
- * tools, reporting. None of that is work anybody does standing at a bus stop, so
- * the phone takes what somebody reads and the desktop keeps what somebody edits.
- * That split is this row's scope, not a shortfall of it.
- *
- * The screen answers one question before it offers anywhere to go: has anything
- * in the law changed. A material is evergreen and keeps until Sunday, a rule
- * starts applying on a date and is the only thing in this section that can
- * expire on a reader who never opened it. So the newest legal update is the one
- * card and the one marker on the view, and the three lists are rows under it.
- *
- * It used to be a title, a paragraph explaining the section to somebody who had
- * just tapped into it, and three menu rows floating on the background: the same
- * screen as "Wiecej", one tab away, which is not what a reading section is.
- *
- * Both queries reuse the key their destination already owns: the aktualnosci
- * list asks for exactly ['driver-zone-posts', 'LEGAL_UPDATE', ''] with an empty
- * search box, and the saved screen for ['driver-zone-saved-materials']. So the
- * hub warms those caches instead of opening a second front on the same data,
- * saving a material still invalidates both from SaveMaterialButton, and nothing
- * is decided here: the request is sorted NEWEST and the impact level is worded
- * by the backend, the client only puts the first entry on top.
- */
+// A material is evergreen, a rule starts applying on a date and can expire on a
+// reader who never opened it, so the newest legal update is the one card and the
+// one marker. Both queries reuse the key their destination already owns.
 export default function DriverZoneHubScreen() {
     const legalUpdates = useQuery({
         queryKey: ['driver-zone-posts', 'LEGAL_UPDATE', ''],
@@ -127,16 +104,7 @@ export default function DriverZoneHubScreen() {
     );
 }
 
-/**
- * The one row that carries a number, because it is the only one that is about
- * the reader rather than about the shelf. A count on all three would mark the
- * rule instead of the exception and say nothing about any of them.
- *
- * It rides in the description rather than beside the chevron: NavRow announces
- * its label and its description, so a count drawn as a trailing mark would
- * exist for sighted readers only. A failed request falls back to the plain
- * line, and the saved screen reports that failure where somebody can retry it.
- */
+/** In the description, not beside the chevron: a trailing mark would exist for sighted readers only. */
 function describeSavedList(count: number): string {
     if (count === 0) return 'Materiały odłożone na później';
 

@@ -47,10 +47,9 @@ import { useThemeColors } from '@/theme/useThemeColors';
 // point 4). React Native takes this as a style, never as a class.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-// Two questions bring somebody here, in this order: is anything going to charge
-// me again, and did that payment go through. So standing charges and unfinished
-// checkouts stay at the top as cards, each carrying a decision, and everything
-// settled becomes a ledger of rows with its documents one tap deeper.
+// Two questions bring somebody here: is anything going to charge me again, and did
+// that payment go through. So standing charges and unfinished checkouts stay at the
+// top as cards, and everything settled becomes a ledger of rows.
 export default function PaymentsScreen() {
     // One receipt open at a time. The reader is looking at a single payment,
     // not comparing panels, and the ledger stays scannable while they do.
@@ -87,11 +86,9 @@ export default function PaymentsScreen() {
         ),
     ).length;
 
-    // Only payments that actually went through, and only the moment they did.
-    // Reducing over every checkout session put a FAILED or still-PENDING
-    // attempt's date under the words "Ostatnia płatność", which asserts money
-    // moved on a day it did not, at the top of the screen and in the most
-    // authoritative slot on it.
+    // Only payments that went through, and only the moment they did. Reducing over
+    // every session put a failed attempt's date under the last-payment heading,
+    // asserting money moved on a day it did not.
     const lastPaymentAt = paymentList.reduce((latest, payment) => {
         if (getPaymentStatus(payment.status).variant !== 'success') {
             return latest;
@@ -266,10 +263,7 @@ export default function PaymentsScreen() {
     );
 }
 
-/**
- * A payment the provider has not finished with, and so the only kind that can
- * still be pushed forward from here.
- */
+/** The only kind that can still be pushed forward from here. */
 function isUnsettled(payment: Payment): boolean {
     const { variant } = getPaymentStatus(payment.status);
     return variant === 'pending' || variant === 'warning';
@@ -392,10 +386,9 @@ function PaymentRow({
     // wrong. That is context and waits in the panel; a failure reason or a
     // refund belongs on the row itself.
     const note = detail === payment.sourceLabel ? '' : detail;
-    // Money that never left the account does not join the column of money that
-    // did. The badge beside it says so in words, so the tone is never the only
-    // signal (DESIGN.md §5). Named statuses only: a status this build does not
-    // know keeps the normal treatment rather than being greyed out on a guess.
+    // Money that never left the account does not join the column of money that did.
+    // The badge says so in words, so tone is never the only signal. Named statuses
+    // only: an unknown one keeps the normal treatment rather than a guess.
     const moved =
         payment.status !== 'FAILED' &&
         payment.status !== 'CANCELLED' &&
@@ -499,10 +492,9 @@ function PaymentRow({
     );
 }
 
-// Both arrays are the full history, newest first. A session can carry several
-// sale documents (a receipt and an invoice) and several complaints, so reading
-// only the first element erases an earlier resolution note and its refund.
-// A document is a link out: it is the provider's PDF and the phone reads it.
+// Both arrays are the full history, newest first. A session can carry several sale
+// documents and several complaints, so reading only the first erases an earlier
+// resolution note and its refund.
 function PaymentDetails({ payment }: { payment: Payment }) {
     const documents = payment.billingDocuments.filter(
         (billingDocument) => billingDocument.downloadUrl,
@@ -658,12 +650,9 @@ function SubscriptionItem({
                             </Text>
                         </>
                     ) : (
-                        // Cancelled, expired or unpaid. None of these renews,
-                        // so there is nothing left to cancel here: the badge
-                        // and this line are the whole story (
-                        // where this branch used to fall through to the
-                        // "renews" copy and read a dead subscription as a
-                        // healthy one).
+                        // Cancelled, expired or unpaid: none of these renews, so
+                        // there is nothing left to cancel and the badge with this
+                        // line is the whole story.
                         <>
                             <Badge variant={status.variant}>
                                 {status.label}

@@ -15,18 +15,7 @@ import { PostColumnHeader, PostRow } from '@/features/driverZone/PostEntry';
 import { fetchSavedMaterials } from '@/features/driverZone/api';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * The reading list somebody built themselves.
- *
- * Holds materials only, because only a material can be saved: the backend has a
- * separate list for job offers, which the phone does not carry, and no way at
- * all to save a legal update.
- *
- * The same rows as the browsing lists, so a material looks here like the entry
- * it was saved from. The mark is off: every row on this screen is saved, and a
- * mark every row carries repeats the screen title once per line rather than
- * pointing at anything.
- */
+/** Materials only, because only a material can be saved. The mark is off: every row here is saved. */
 export default function SavedMaterialsScreen() {
     const saved = useQuery({
         queryKey: ['driver-zone-saved-materials'],

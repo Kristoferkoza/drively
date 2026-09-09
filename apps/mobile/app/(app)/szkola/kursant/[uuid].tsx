@@ -42,8 +42,7 @@ type Tone = 'success' | 'warning' | 'destructive' | 'pending' | 'secondary';
 
 // The backend scopes the lookup through the caller's membership, so another
 // school's enrollment resolves to 404 rather than to somebody's phone number.
-// The reading order is the one staff uses: what is wrong, how to reach them,
-// who teaches them, how far along they are, what is missing, what it costs.
+// The reading order is the one staff uses.
 export default function SchoolStudentDetailScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const access = useSchoolAccess('students:view');
@@ -58,17 +57,15 @@ export default function SchoolStudentDetailScreen() {
 
     const data = student.data;
 
-    // The skeleton, the retry button and the gate's refusal carry no horizontal
-    // padding of their own, while the content they stand in for is a full-bleed
-    // plate over full-bleed groups that must not gain any (the same expression
-    // as szkola/jazda/[uuid].tsx).
+    // The skeleton and the refusal carry no horizontal padding of their own, while
+    // the content they stand in for is a full-bleed plate over full-bleed groups
+    // that must not gain any.
     const chrome =
         access.status === 'error' || student.isLoading || !!student.error;
 
-    // Pull to refresh, the gesture people try first on a card that looks stale.
-    // `refetch` ignores `enabled`, so it is wired only once there is a school
-    // and a learner to ask about: on the gate's refusal a pull would otherwise
-    // call the endpoint with "undefined" in the path.
+    // `refetch` ignores `enabled`, so it is wired only once there is a school and a
+    // learner to ask about, or a pull would call the endpoint with a missing path
+    // segment.
     const refresh = schoolUuid && uuid ? () => student.refetch() : undefined;
 
     return (
@@ -263,10 +260,9 @@ function CourseGroup({ student }: { student: Student }) {
     );
 }
 
-// A lesson unit is half an hour, so these arrive as decimals and every figure
-// goes through `formatUnits`: interpolating one raw would put two decimal
-// separators in the same column. The practice pair is the header's headline
-// number and is not repeated here.
+// A lesson unit is half an hour, so these arrive as decimals and every figure goes
+// through `formatUnits`: interpolating one raw would put two decimal separators in
+// the same column.
 function HoursGroup({ student }: { student: Student }) {
     const balance = student.practiceBalance;
     const rows: { label: string; value: string }[] = [];
@@ -319,10 +315,9 @@ function HoursGroup({ student }: { student: Student }) {
     );
 }
 
-// The count covers required documents only, so an absent optional attachment
-// does not read as an incomplete file. A row turns red exactly when it belongs
-// to that count, from the same set, so the header cannot report something
-// outstanding that no row shows. Who checked what is an audit question.
+// The count covers required documents only, so an absent optional attachment does
+// not read as an incomplete file. A row turns red exactly when it belongs to that
+// count, so the header cannot report something outstanding that no row shows.
 function FormalitiesGroup({ documents }: { documents: Document[] }) {
     if (documents.length === 0) {
         return (
@@ -401,11 +396,9 @@ function PaymentGroup({ payment }: { payment: Student['payment'] }) {
     const rows: { label: string; value: string }[] = [];
 
     if (!withheld) {
-        // This roster row is always a course payment (`CoursePayment`,
-        // mirrored from `CheckoutSession.amount` for a `course_enrollment`
-        // session): whole zloty, not the minor units the payments module uses
-        // elsewhere, so it goes through `formatPlnAmount` directly instead of
-        // `formatAmount`.
+        // This roster row is always a course payment: whole zloty, not the minor
+        // units the payments module uses elsewhere, so it goes through
+        // `formatPlnAmount` directly instead of `formatAmount`.
         rows.push({
             label: 'Kwota',
             value: formatPlnAmount(payment.amount ?? 0, 'PLN', {

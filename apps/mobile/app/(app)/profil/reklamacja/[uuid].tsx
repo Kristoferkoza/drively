@@ -50,23 +50,7 @@ const MIN_SUBJECT_LENGTH = 5;
 // the two here and not the other is how a form starts answering with a 400.
 const MIN_MESSAGE_LENGTH = 20;
 
-/**
- * The facts that say which charge is being disputed.
- *
- * The date goes through `toWarsawISODate` first. `formatDate` deliberately
- * converts nothing, it reformats the parts of a "YYYY-MM-DD" string, so
- * handing it a server datetime prints whatever calendar day the UTC string
- * happens to carry: a payment completed at 22:30 UTC in August is the 21st in
- * Warsaw, and the payment row this screen was opened from says so, because
- * `platnosci.tsx` formats the same field with `formatDateTime`. Two screens of
- * one feature must not disagree by a day about when money moved.
- *
- * The label follows the field rather than the other way round: `createdAt` is
- * when the checkout was opened, and calling that "Zapłacono" would put a
- * payment date the server never confirmed in the most authoritative slot on
- * the screen. The refund is named only when there is one, because a zero row
- * marks the rule instead of the exception.
- */
+/** `toWarsawISODate` first: `formatDate` reformats parts, so a UTC datetime prints the wrong day. */
 function paymentStats(payment: Payment): { label: string; value: string }[] {
     const moment = new Date(payment.completedAt ?? payment.createdAt);
     const day = Number.isNaN(moment.getTime())
@@ -100,23 +84,7 @@ function paymentStats(payment: Payment): { label: string; value: string }[] {
     ];
 }
 
-/**
- * A complaint about one payment.
- *
- * The learner arrives from a row of their payment history, so the first thing
- * the screen owes them is which charge they are disputing: the product, the
- * amount and the day the money moved, re-read from the server rather than
- * carried through the navigation. The kind of complaint comes next, because it
- * is what routes the ticket and what the school triages by.
- *
- * Nothing is preselected. A refund request filed because it happened to be the
- * first option is a refund nobody asked for, and the school has to answer it
- * anyway.
- *
- * The subject minimum mirrors the serializer's own check, so "nie działa"
- * bounces here with a sentence the learner can act on rather than as a 400
- * after they hit send.
- */
+/** Nothing is preselected: a refund filed because it was first is a refund nobody asked for. */
 export default function PaymentComplaintScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const queryClient = useQueryClient();
@@ -195,12 +163,9 @@ export default function PaymentComplaintScreen() {
                 stats={data ? paymentStats(data) : []}
             >
                 {payment.isLoading && (
-                    // The stats row, reserved. Without it the header is one
-                    // line while the request is in flight and three the
-                    // instant it lands, pushing the form down under the thumb
-                    // that was already typing. `QueryState` is the wrong tool
-                    // here: it replaces its children, and the form has to stay
-                    // usable whether or not the charge ever loads.
+                    // The stats row, reserved: without it the header is one line
+                    // in flight and three when it lands, pushing the form down
+                    // under the thumb already typing.
                     <View
                         accessibilityRole="progressbar"
                         accessibilityLabel="Wczytuję dane płatności"
@@ -236,10 +201,9 @@ export default function PaymentComplaintScreen() {
             )}
 
             {data && data.complaints.length > 0 && (
-                // Titled by what is actually there. A file route is
-                // deep-linkable, so this screen can be opened on a payment with
-                // an open ticket; calling those "wcześniejsze" would put a live
-                // thread in the past tense.
+                // Titled by what is there: a file route is deep-linkable, so this
+                // can open on a payment with an open ticket, and calling those
+                // earlier would put a live thread in the past tense.
                 <Group title="Zgłoszenia do tej płatności">
                     {data.complaints.map((complaint, index) => (
                         <View
@@ -378,14 +342,7 @@ export default function PaymentComplaintScreen() {
     );
 }
 
-/**
- * One kind of complaint, as a row of a radio group.
- *
- * A row rather than a chip: these four labels are phrases, and a wrapping row
- * of chips either shrinks them or breaks into a ragged second line. The mark is
- * a shape rather than a tint, and `accessibilityState` carries the same fact
- * for anyone who never sees either.
- */
+/** A row, not a chip: these labels are phrases, and a wrapping row of chips shrinks or breaks them. */
 function KindRow({
     label,
     selected,

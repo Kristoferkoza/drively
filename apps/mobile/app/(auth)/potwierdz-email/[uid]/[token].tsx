@@ -17,25 +17,7 @@ import { BRAND_NAME } from '@/lib/brand';
 
 type Outcome = 'pending' | 'confirmed' | 'rejected' | 'unreachable';
 
-/**
- * The address confirmed from inside the app.
- *
- * Reached by `drively://potwierdz-email/<uid>/<token>`, which is the same pair
- * the web page takes from its own path. The route group is invisible in the
- * address, so the link a person taps and the file that answers it read the
- * same.
- *
- * One question is asked here, "did the link work", and it has four answers
- * built as four screens rather than as one screen with ternaries in it. A
- * confirmation is an arrival, so it gets the app's own blue header; a refused
- * link gets a plain column with the reason at full strength and one way out.
- * The two can never be mistaken for each other at a glance.
- *
- * Confirming does not sign anybody in, and that is deliberate: the link
- * travelled through a mailbox, and a mailbox is not proof that whoever is
- * holding the phone owns the account. Every answer therefore ends at the
- * login, one tap away.
- */
+/** Confirming does not sign anybody in: the link travelled through a mailbox, which proves nothing. */
 export default function ConfirmEmailScreen() {
     const { uid, token } = useLocalSearchParams<{
         uid: string;
@@ -55,10 +37,9 @@ export default function ConfirmEmailScreen() {
             } catch (error) {
                 if (cancelled) return;
                 setReason(error instanceof ApiError ? error.message : null);
-                // A request that never reached the server says nothing about
-                // the link. Reporting it as expired blamed the message for the
-                // phone being offline, and offered the one action that cannot
-                // help.
+                // A request that never reached the server says nothing about the
+                // link: reporting it as expired blamed the message for the phone
+                // being offline.
                 setOutcome(
                     error instanceof NetworkError ? 'unreachable' : 'rejected',
                 );
@@ -88,13 +69,7 @@ export default function ConfirmEmailScreen() {
     return <Rejected reason={reason} />;
 }
 
-/**
- * The one answer that deserves the header: the account is open, and the plate
- * is the sign every screen behind the login carries. Which address was
- * confirmed is not named, because it is not known here: the endpoint answers
- * 204 with no body and `uid` is an opaque base64 primary key, so any address
- * printed on this screen would be a guess.
- */
+/** The address is not named, because it is not known here: the endpoint answers 204 with no body. */
 function Confirmed() {
     return (
         <Screen>
@@ -121,10 +96,7 @@ function Confirmed() {
     );
 }
 
-/**
- * The wait, named. This is a link somebody tapped in a mail client, so an
- * anonymous spinner is the app refusing to say what it is doing with it.
- */
+/** The wait, named: this is a link tapped in a mail client, so an anonymous spinner says nothing. */
 function Checking() {
     return (
         <Column>
@@ -147,11 +119,9 @@ function Rejected({ reason }: { reason: string | null }) {
     return (
         <Column
             action={
-                // Still the login, and now the label says what going there
-                // achieves: an account whose address is unconfirmed is offered
-                // a fresh link on that screen. Registration would be the wrong
-                // door, the address is already taken by this person's own
-                // account.
+                // Still the login: an unconfirmed account is offered a fresh link
+                // there. Registration would be the wrong door, the address is
+                // already taken by this person's own account.
                 <Link href="/login" asChild>
                     <Button size="lg">Zaloguj się po nowy link</Button>
                 </Link>
@@ -221,12 +191,7 @@ function Unreachable({
     );
 }
 
-/**
- * The column the three answers that are not a celebration share: the app's
- * mark first, because this screen opens from a mail client and the reader has
- * to see where they landed, then what happened, then the way out at the
- * bottom, where the thumb already is.
- */
+/** The mark comes first: this screen opens from a mail client and the reader has landed blind. */
 function Column({
     children,
     action,

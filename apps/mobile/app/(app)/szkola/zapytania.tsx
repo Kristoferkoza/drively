@@ -57,10 +57,7 @@ const DAY_MS = 86_400_000;
 // wherever they were called back from.
 const STALE_AFTER_DAYS = 2;
 
-/**
- * The stripe ranks a row before it is read. The words beside it say the same
- * thing, because a queue worked in sunlight has no colour (DESIGN.md §5).
- */
+/** The words beside the stripe say the same thing, because a queue worked in sunlight has no colour. */
 const TONE: Record<StudentLeadStatus, keyof ThemeColors> = {
     NEW: 'warning',
     CONTACTED: 'info',
@@ -69,10 +66,9 @@ const TONE: Record<StudentLeadStatus, keyof ThemeColors> = {
 
 type LeadSection = { key: string; title: string; data: StudentLead[] };
 
-// The screen answers "who has been waiting longest", so the order is the
-// answer: unanswered first, oldest at the top. Every channel the person left is
-// one tap away, because an unanswered inquiry is a person asking three other
-// schools the same question.
+// The screen answers who has been waiting longest, so the order is the answer:
+// unanswered first, oldest at the top. Every channel the person left is one tap
+// away, because an unanswered inquiry is a person asking three other schools.
 export default function SchoolStudentLeadsScreen() {
     const access = useSchoolAccess('students:manage');
     const schoolUuid = access.schoolUuid;
@@ -156,9 +152,8 @@ export default function SchoolStudentLeadsScreen() {
                         </Label>
                     )}
                     // Nothing sits behind these headers, so a sticky one would
-                    // print itself over the rows; Android does not stick them
-                    // at all, and one behaviour on both platforms is worth more
-                    // here than the iOS convention.
+                    // print itself over the rows; Android does not stick them at
+                    // all, and one behaviour on both platforms is worth more here.
                     stickySectionHeadersEnabled={false}
                     ListHeaderComponent={
                         <View>
@@ -242,10 +237,9 @@ export default function SchoolStudentLeadsScreen() {
     );
 }
 
-// The PATCH carries no `zamkniete` flag, so its answer never holds a closed
-// inquiry. Written straight into the closed segment's key it would wipe every
-// closed row, so the open rows and counters come from the answer and the closed
-// rows stay until the next fetch.
+// The PATCH carries no closed flag, so its answer never holds a closed inquiry.
+// Written straight into the closed segment's key it would wipe every closed row, so
+// the open rows come from the answer and the closed ones stay until the next fetch.
 function mergeStatusChange(
     cached: StudentLeadList | undefined,
     answer: StudentLeadList,

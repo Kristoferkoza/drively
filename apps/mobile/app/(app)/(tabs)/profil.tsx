@@ -31,23 +31,7 @@ import { useThemePreference } from '@/theme/ThemeProvider';
 import { type ThemePreference } from '@/theme/themePreference';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-/**
- * The account hub.
- *
- * Nobody opens this screen to read it. They open it to go somewhere, and the one
- * thing they check on the way is whose account this is, which is why the name
- * and the address sit on the plate and everything under them is quieter.
- *
- * What this replaces: three cards of equal weight (five nav rows, a heading with
- * a control, two links) and a loose button, with a hand-drawn hairline between
- * every row and a hand-rolled copy of `SegmentedControl`. Three boxes for three
- * different jobs, all speaking at the same volume. Now the volume descends: the
- * header, the rows that lead somewhere, the appearance control, the two
- * documents that leave the app, the way out.
- *
- * No card at all, which is the point: nothing here is an object or a decision,
- * and a card that groups five unrelated destinations groups nothing.
- */
+/** No card at all: nothing here is an object or a decision, and a card would group nothing. */
 export default function ProfileScreen() {
     const { signOut } = useSession();
     const { preference, setPreference } = useThemePreference();
@@ -73,14 +57,11 @@ export default function ProfileScreen() {
                 eyebrow={user ? 'Twoje konto' : undefined}
                 // The person is the object of this screen, so the name is the
                 // title. An account that never set one puts the address here
-                // instead of in the stat below, so the same string is never
-                // printed twice.
+                // instead of in the stat below, so no string is printed twice.
                 title={fullName || user?.email || 'Twoje konto'}
-                // One stat, and only when it is not already the title. The
-                // second slot used to hold "Potwierdzony", which cannot vary
-                // here: sign-in is refused while an address is unconfirmed and
-                // the address is read-only afterwards, so inside the app the
-                // answer is always the same word.
+                // One stat, and only when it is not already the title. Verification
+                // cannot vary here: sign-in is refused while an address is
+                // unconfirmed and the address is read-only afterwards.
                 stats={
                     user && fullName
                         ? [{ label: 'E-mail', value: user.email }]
@@ -201,9 +182,8 @@ const LEGAL_DOCUMENT_LABELS: Record<string, string> = {
     privacy: 'Polityka prywatności',
 };
 
-// Three answers to one question, so they travel as one control. The row this
-// replaces was a hand-rolled copy of `SegmentedControl`: equal thirds, which the
-// primitive's docstring rejects, and three `button` roles, so a screen reader
+// Three answers to one question, so they travel as one control. The hand-rolled
+// copy this replaces used equal thirds and three button roles, so a screen reader
 // announced three buttons instead of one choice.
 const THEME_OPTIONS: readonly { value: ThemePreference; label: string }[] = [
     { value: 'light', label: 'Jasny' },
@@ -211,15 +191,7 @@ const THEME_OPTIONS: readonly { value: ThemePreference; label: string }[] = [
     { value: 'system', label: 'System' },
 ];
 
-/**
- * A document that opens outside the app.
- *
- * Quieter than a `NavRow` on purpose, and not only for weight: a chevron
- * promises a screen this app pushes, and these two hand the reader to the system
- * browser. The trailing glyph says so, and the role is a link rather than a
- * button, so a screen reader says it too. The leading icon is dropped because a
- * document glyph beside the word "Regulamin" adds nothing to it.
- */
+/** A chevron promises a screen this app pushes; these two hand the reader to the browser. */
 function DocumentRow({
     label,
     url,

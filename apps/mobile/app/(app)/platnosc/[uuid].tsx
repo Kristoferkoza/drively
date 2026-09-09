@@ -33,19 +33,7 @@ import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * The facts under the outcome: what the charge was for, and when it moved.
- *
- * A field the server left empty leaves no row behind. An empty value is a label
- * pointing at nothing, and on a screen about money that reads as a fact lost
- * rather than a fact absent.
- *
- * `formatDateTime` answers in Warsaw wall-clock, the same hour the payment row
- * this screen was opened from prints, and returns an empty string
- * for a date it cannot parse, which the same filter removes. It keeps the time
- * of day, which the header stat could not: a 17-glyph value fits in a row, not
- * in a narrow header column on a 320 dp device.
- */
+/** An empty value is a label pointing at nothing, which on a money screen reads as a fact lost. */
 function paymentFacts(payment: Payment): { label: string; value: string }[] {
     return [
         { label: 'Za co', value: payment.sourceLabel },
@@ -59,29 +47,9 @@ function paymentFacts(payment: Payment): { label: string; value: string }[] {
     ].filter((fact) => fact.value !== '');
 }
 
-/**
- * What the server says happened: a tone, a glyph and a sentence.
- *
- * The tone comes from the payment module's own status table
- * (`getPaymentStatus`, the mobile mirror of the web labels), and the glyph from
- * `Badge` itself. The tone-to-glyph map lives there and only there (DESIGN.md
- * §5 "Kolor i status"), so this screen holds no copy of it: a private copy
- * would keep rendering yesterday's glyph the day somebody edits the shared one,
- * and the two platforms would disagree about a status without anyone touching
- * this file. That is also why a cancelled or expired session shows no glyph
- * here: the status table calls that state `secondary`, and `secondary` carries
- * none on either platform.
- *
- * Three things say the same thing, so none of them carries it alone: the status
- * label, the sentence under it, and the colour. Colour is never the only signal
- * (DESIGN.md §5).
- *
- * A refund is named in the module's own words, which distinguish a full one
- * from a partial one. The badge above keeps reporting the *session*, which
- * still reads "Opłacone" after money came back, on web as well, so the refund
- * has to be said in words or the card shows a success and a number and leaves
- * the reader to reconcile them.
- */
+// The tone-to-glyph map lives in the payment module and only there, or a private
+// copy would render yesterday's glyph the day the shared one changes. The refund
+// is named in words, because the badge still reports the session as paid.
 function Outcome({ payment, view }: { payment: Payment; view: CheckoutView }) {
     const status = getPaymentStatus(payment.status);
 
@@ -99,19 +67,7 @@ function Outcome({ payment, view }: { payment: Payment; view: CheckoutView }) {
     );
 }
 
-/**
- * Where a payment lands after the learner leaves for the provider.
- *
- * Reachable as a deep link (`drively://platnosc/<uuid>`) and from the payment
- * list. The screen never decides anything itself: it asks the server what the
- * session looks like now, because the return from the provider is not proof of
- * payment - only the webhook is.
- *
- * Three things bring it up to date: coming back to the foreground (which is
- * what returning from the browser looks like), a backing-off poll while the
- * answer is still pending, and the pull people try first on a screen whose
- * whole job is asking the server again.
- */
+/** The return from the provider is not proof of payment, only the webhook is, so this asks the server. */
 export default function CheckoutHandoffScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const queryClient = useQueryClient();
@@ -132,10 +88,9 @@ export default function CheckoutHandoffScreen() {
     // Returning from the browser is an app-state change, not a navigation, so
     // that is what has to trigger the re-read.
     const refetchRef = useRef(refetch);
-    // Written in an effect, not during render. A ref is not part of the render
-    // output, and React only guarantees the write happened once the commit is
-    // done; assigning it in the body makes the value depend on renders that may
-    // be thrown away. Both listeners below read it at event time, long after.
+    // Written in an effect, not during render: React only guarantees a ref write
+    // once the commit is done, so assigning in the body makes the value depend on
+    // renders that may be thrown away.
     useEffect(() => {
         refetchRef.current = refetch;
     }, [refetch]);
@@ -201,15 +156,9 @@ export default function CheckoutHandoffScreen() {
                 }
             >
                 {payment.isLoading && (
-                    // The stats row, reserved. `stats` is empty for the whole
-                    // of the fetch and `ScreenHeader` draws that row only when
-                    // it has something to put in it, so without this the header
-                    // grows by roughly 69 dp the moment the answer lands and
-                    // shoves the outcome down under the thumb that was reaching
-                    // for it. `QueryState` cannot do this job: it replaces its
-                    // children, and the header stands above it in every state.
-                    // The complaint screen reserves the same row the same way
-                    // for the same object.
+                    // The stats row, reserved: `ScreenHeader` draws it only when
+                    // it has content, so without this the header grows by roughly
+                    // 69 dp the moment the answer lands and shoves the outcome down.
                     <View
                         accessibilityRole="progressbar"
                         accessibilityLabel="Wczytuję dane płatności"
@@ -235,9 +184,8 @@ export default function CheckoutHandoffScreen() {
                     errorText="Nie udało się sprawdzić stanu płatności."
                     skeleton="detail"
                     loadingLabel="Sprawdzam stan płatności"
-                    // A deep link and a notification both open this screen as
-                    // the root of the stack, so there is no back arrow behind
-                    // it. If the session is gone the retry can never succeed,
+                    // A deep link and a notification both open this as the stack
+                    // root, so if the session is gone the retry can never succeed
                     // and the only way out left is leaving the app.
                     secondaryAction={{
                         label: 'Wróć do płatności',
@@ -268,10 +216,8 @@ export default function CheckoutHandoffScreen() {
                                     <Button
                                         onPress={() => {
                                             // The sheet stays attached to the
-                                            // app, so closing it lands back
-                                            // here and the answer is re-read at
-                                            // once - never inferred from the
-                                            // fact that it closed.
+                                            // app, so closing it re-reads the
+                                            // answer instead of inferring it.
                                             void openCheckout(
                                                 data.checkoutUrl,
                                             ).finally(

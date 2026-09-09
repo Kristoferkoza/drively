@@ -515,10 +515,9 @@ function formatHours(minutes: number): string {
     return `${String(Math.round(minutes / 6) / 10).replace('.', ',')} h`;
 }
 
-// The backend sends `destructive` both for booked-off time and for a no-show,
-// so the tone alone cannot tell them apart and the row asks for the event type.
-// Every other tone stays muted: colouring the rule leaves nothing for the
-// exception, and the status word is printed either way.
+// The backend sends `destructive` both for booked-off time and for a no-show, so
+// the tone alone cannot tell them apart and the row asks for the event type. Every
+// other tone stays muted: colouring the rule leaves nothing for the exception.
 function statusColour(event: CalendarEvent): string {
     if (event.tone === 'destructive') {
         return event.type === 'lesson'

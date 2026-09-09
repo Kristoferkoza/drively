@@ -34,21 +34,9 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * One conversation with a learner, from the school's side.
- *
- * Opening it marks the thread read - the unread count is about what this member
- * has looked at, so firing that on message arrival would clear a badge nobody
- * saw.
- *
- * The header names the learner and their licence category out of this screen's
- * own response: the staff endpoint returns `studentName` and `category`
- * alongside the messages, so there is no second request and no other screen's
- * cache to miss on a deep link. It states nothing else on purpose. The endpoint
- * answers with the newest 200 messages and no total, so a count taken from what
- * arrived would print the page cap rather than the length of the thread, and
- * the date of its oldest row is not the date the conversation began.
- */
+// Opening marks the thread read: the unread count is about what this member has
+// looked at. The header states nothing else, because the endpoint answers with the
+// newest 200 messages and no total, so any count would print the page cap.
 export default function SchoolConversationScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const access = useSchoolAccess('chat:view');
@@ -149,15 +137,7 @@ export default function SchoolConversationScreen() {
     );
 }
 
-/**
- * The thread itself.
- *
- * The list is inverted so it opens on the newest message; `buildTranscript`
- * already reversed the rows for that, which also makes the list footer the top
- * of the screen. That is where the note about the truncated history belongs:
- * somebody who scrolled back to the beginning is exactly the person deciding
- * whether an older message is missing or was never sent.
- */
+/** Inverted, so the list footer is the top of the screen, where the truncation note belongs. */
 function Transcript({
     rows,
     truncation,
@@ -224,15 +204,7 @@ function DaySeparator({ label }: { label: string }) {
     );
 }
 
-/**
- * One turn: who spoke, at what time, and what they said.
- *
- * "Zgłoś" is rendered under every incoming message rather than behind a tap on
- * the message, and that is not a style choice. It is the store-compliance
- * mechanism store policy asks for (Apple 1.2), the learner-side screen
- * renders it the same way, and an affordance whose only announcement is an
- * accessibility hint is invisible to the sighted majority.
- */
+/** Reporting is store-required, and an affordance announced only to a screen reader is invisible. */
 function MessageTurn({
     message,
     time,
@@ -278,13 +250,7 @@ function MessageTurn({
     );
 }
 
-/**
- * The message box, pinned under the transcript.
- *
- * Its divider runs the full width (`-mx-5` against the screen's own padding),
- * so the composer reads as a separate surface instead of as the last row of the
- * conversation.
- */
+/** The divider runs the full width, so the composer reads as a surface, not the last row. */
 function Composer({
     value,
     onChange,

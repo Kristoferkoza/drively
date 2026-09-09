@@ -45,34 +45,9 @@ import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-/**
- * What the school still owes somebody, worst first.
- *
- * The buckets and the urgency are the backend's answer, not a sort applied
- * here: an overdue item and a "later" one are two different amounts of trouble,
- * and ordering by date alone would bury the first under the second.
- *
- * Rows lead to the screen that resolves them where this build has one. A row
- * that goes nowhere beats a row that goes to a blank screen, so the rest stay
- * unlinked rather than guessing a route.
- *
- * The screen asks two questions and it used to ask both in the same shape: two
- * stacked rows of chips, each a single-choice question dressed as a row of
- * independent buttons, truncating mid-word at the screen edge. They now have
- * the two shapes the grammar reserves for them. The time bucket is the wider
- * question (five long names, each carrying the school's real count) and picking
- * one refetches, so it is section navigation: `Tabs`, which scrolls and fades
- * instead of cutting a word in half. The kind of work is one choice out of a
- * few, so it is a `SegmentedControl`, one bordered container that looks like
- * one question, and it offers only the kinds actually present, because a
- * segment leading to an empty list is a segment that wasted a tap.
- *
- * Picking a bucket is the screen's primary interaction and it refetches under
- * a new query key, so the previous answer stays on screen while the next one
- * is in flight. Otherwise the headline, the counts on the tabs and the kind
- * control would all unmount and come back on every tap, when the one thing
- * genuinely waiting for that fetch is the list.
- */
+// The buckets and the urgency are the backend's answer, not a sort applied here.
+// Picking a bucket refetches under a new key, so the previous answer stays on
+// screen: only the list is genuinely waiting for that fetch.
 
 // The tab that means "no bucket filter". Backend bucket keys are upper-case
 // enum values, so a lower-case sentinel cannot collide with one.
@@ -86,10 +61,9 @@ export default function SchoolInboxScreen() {
     const schoolUuid = access.schoolUuid;
     const queryClient = useQueryClient();
     const [queue, setQueue] = useState('all');
-    // `null` = every time bucket, which is what the "Wszystko" tab selects.
-    // Selecting one sends `bucket` to the backend: the school's
-    // buckets are sorted worst-first, so a single unfiltered page can be
-    // entirely "Przeterminowane" and never reach "Dziś"/"W tym tygodniu" at all.
+    // `null` means every time bucket. The school's buckets are sorted worst-first,
+    // so a single unfiltered page can be entirely overdue and never reach the
+    // nearer ones at all.
     const [bucket, setBucket] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
@@ -98,15 +72,9 @@ export default function SchoolInboxScreen() {
         queryFn: () =>
             fetchOperationsInbox(schoolUuid as string, bucket ?? undefined),
         enabled: !!schoolUuid,
-        // Picking a bucket changes the key, so without this `inbox.data` is
-        // undefined for the whole refetch and the headline, its "Pilne" number,
-        // the counts on the tabs and the kind control all unmount and come
-        // back on the screen's primary interaction. Keeping the previous
-        // answer costs nothing in accuracy: the backend computes `counts` from
-        // the school's whole unfiltered set before any bucket narrows anything
-        // (`build_school_operations_inbox`), so the numbers in flight are the
-        // numbers already on screen. Same option and same reason as the two
-        // queues this screen links to (szkola/zadania.tsx, szkola/zapytania.tsx).
+        // Picking a bucket changes the key, so without this the headline, the tab
+        // counts and the kind control all unmount on the screen's primary
+        // interaction. The backend computes `counts` before any bucket narrows it.
         placeholderData: (previous) => previous,
     });
     useAuthErrorSignOut(inbox.error);
@@ -141,19 +109,16 @@ export default function SchoolInboxScreen() {
             ? describeHiddenBucketsNotice(items.length, inbox.data.totalCount)
             : null;
 
-    // `byBucket` is computed from the school's whole, unfiltered set, so this
-    // total names the queue rather than the page: it does not shrink when a
-    // bucket is picked. Summing it is exact, because the one bucket
-    // `buildBucketFilterOptions` leaves out is the one no provider ever assigns.
+    // `byBucket` is computed from the school's whole, unfiltered set, so this total
+    // names the queue rather than the page and does not shrink when a bucket is
+    // picked. Summing it is exact: the omitted bucket is one no provider assigns.
     const openCount = bucketOptions.reduce(
         (sum, option) => sum + option.count,
         0,
     );
 
-    // `refetch` ignores a query's `enabled`, and this gesture sits on the
-    // Screen, which wraps SchoolGate rather than living inside it. Wired only
-    // once there is a school to ask about: on the gate's refusal a pull would
-    // otherwise call the endpoint with "undefined" in the path.
+    // `refetch` ignores a query's `enabled`, and this gesture sits on the Screen,
+    // which wraps the gate, so it is wired only once there is a school to ask about.
     const refresh = schoolUuid ? () => inbox.refetch() : undefined;
 
     return (
@@ -347,15 +312,7 @@ function describeQueueSize(openCount: number | null): string {
     return `${openCount} ${noun} w kolejce`;
 }
 
-/**
- * The kinds of work this set actually contains, as segments.
- *
- * A segment leading to an empty list is a wasted tap, and there are six of them
- * to read past. "Wszystko" and whatever is currently selected survive
- * regardless: dropping the selected kind the moment somebody picks a bucket
- * without it would leave the control holding no value at all, and an empty list
- * with its explanation is the honest answer to that combination.
- */
+/** A segment leading to an empty list is a wasted tap, but the selected kind always survives. */
 function buildQueueOptions(
     items: readonly InboxItem[],
     selected: string,
@@ -381,16 +338,7 @@ function confirmCancelProposal(item: InboxItem, onConfirm: () => void) {
     );
 }
 
-/**
- * One thing the school owes, as a row rather than a card.
- *
- * Every item used to be a card of identical weight, so a queue whose whole
- * point is that the top of it expires first looked like a stack of equals. The
- * urgent ones now carry a stripe on the leading edge and say "Pilne" in the
- * same breath as their deadline, because a colour on its own is not a status
- * (DESIGN.md §5). The stripe's column is reserved on every row, so the titles
- * still line up under each other.
- */
+/** The urgent rows carry a stripe and say so in words, because a colour is not a status. */
 function InboxRow({
     item,
     busy,

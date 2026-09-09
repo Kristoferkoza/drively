@@ -18,19 +18,7 @@ import { isSavable } from '@/features/driverZone/postMeta';
 import { formatDate } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * One article, read start to finish.
- *
- * The list this opens from is rows under a header; landing on a stack of
- * bordered cards made the two look like different products. The header carries
- * the kind and the title, the facts that decide whether the article applies
- * become rows, and the body is left alone: it is prose, and prose does not want
- * a box around it.
- *
- * Reading only: rating and reporting stay off this screen for now. Buying
- * material is gone from the web panel too (slice 1/3), so there is
- * no purchase notice to show here either.
- */
+/** The body is left alone: it is prose, and prose does not want a box around it. */
 export default function DriverZonePostScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
 

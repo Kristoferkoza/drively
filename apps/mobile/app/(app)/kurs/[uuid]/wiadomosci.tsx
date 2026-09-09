@@ -81,12 +81,9 @@ export default function CourseChatScreen() {
         enabled: Boolean(uuid),
     });
 
-    // Read the unread boundary, then clear it: `markCourseChatRead` moves
-    // `last_read_at` to now, so every later payload reports zero. `fetchQuery`
-    // rather than the query above, whose cached payload may be the previous
-    // visit's zero when a push notification brings the learner back inside
-    // `gcTime`. The answer lives in the mutation because nothing invalidates a
-    // mutation result, so a reply refetching the thread cannot move the mark.
+    // Read the unread boundary, then clear it. `fetchQuery` rather than the query
+    // above, whose cache may hold the previous visit's zero. The answer lives in
+    // the mutation, because nothing invalidates a mutation result.
     const opening = useMutation({
         mutationFn: async () => {
             const opened = await queryClient.fetchQuery({
@@ -280,11 +277,9 @@ function UnreadMarker() {
     );
 }
 
-// The landmark is drawn inside the first unread cell rather than spliced into
-// the row array: an inverted FlatList flips each cell back the right way up, so
-// no index has to be reasoned about backwards. "Zgłoś" is visible under every
-// received message because store policy requires reporting to be reachable
-// without a hidden gesture. `isOwn` is the backend's, never re-derived here.
+// The landmark is drawn inside the first unread cell rather than spliced into the
+// array: an inverted FlatList flips each cell back, so no index is reasoned about
+// backwards. Reporting stays visible without a hidden gesture, as store policy asks.
 function MessageTurn({
     message,
     time,

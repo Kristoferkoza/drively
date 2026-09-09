@@ -22,20 +22,16 @@ export default function AppLayout() {
     if (status === 'loading') return <SessionLoading />;
     if (status === 'guest') return <Redirect href="/login" />;
 
-    // A legal document that changed has to be accepted again before the app is
-    // usable, exactly as the web panel does it. The query is not
-    // awaited with a spinner: the app stays usable while the answer travels, and
-    // the redirect happens when it arrives. Somebody who owes a document for the
-    // few hundred milliseconds before that is not a problem the gate exists for.
+    // A changed legal document has to be accepted again before the app is usable.
+    // The query is not awaited with a spinner: the app stays usable while the
+    // answer travels, and the redirect happens when it arrives.
     if ((meQuery.data?.pendingLegalDocuments?.length ?? 0) > 0) {
         return <Redirect href="/zgody" />;
     }
 
-    // Behind the auth gate: the active-school context (memberships + selection)
-    // is available to every authenticated screen. Learner-only users resolve to
-    // the 'no-school' state and simply never see the school-work entry.
-    // Theme the native headers (course sub-screens) and the card background so
-    // pushed screens and transitions follow the active light/dark scheme.
+    // Behind the auth gate, so the active-school context reaches every
+    // authenticated screen; a learner-only user resolves to `no-school`. The
+    // native headers are themed here, so pushed screens follow the scheme.
     return (
         <ActiveSchoolProvider>
             <Stack

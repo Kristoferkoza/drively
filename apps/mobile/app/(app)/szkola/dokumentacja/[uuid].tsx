@@ -65,11 +65,9 @@ const AMENDMENT_TONE: Record<
     rejected: 'destructive',
 };
 
-// The instructor closes the lesson at the kerb, signs, then hands the phone to
-// the learner. The regulation accepts an identifier and password issued by this
-// system as the signature, so nothing is drawn here. The screen answers what
-// has to happen now, in one card holding the only button, because the two
-// people are standing beside a car. Scope is enforced by the backend.
+// The instructor closes the lesson at the kerb, signs, then hands the phone over.
+// The regulation accepts an identifier and password as the signature, so nothing
+// is drawn. One card holds the only button, because two people stand by a car.
 export default function LessonDocumentationScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const access = useSchoolAccess('action:view_lesson_documentation');
@@ -252,10 +250,9 @@ export default function LessonDocumentationScreen() {
     );
 }
 
-// One button at a time, in the order the regulation sets: instructor, learner,
-// lock. Showing all three would invite signing for somebody standing right
-// there, which is what a two-party signature prevents. The learner's wording is
-// blunt about whose signature it is, because the phone is the instructor's.
+// One button at a time, in the order the regulation sets. Showing all three would
+// invite signing for somebody standing right there, which is what a two-party
+// signature prevents.
 function NextStepCard({
     documentation,
     step,
@@ -405,10 +402,9 @@ function SignatureGroup({ entry }: { entry: LessonOfficialEntry }) {
     );
 }
 
-// The entry as it will be printed (załącznik nr 5). Every value is a snapshot
-// taken when the lesson closed, so a vehicle sold next month cannot rewrite
-// what a card from July says was driven. Missing fields turn red only while
-// they block the signature, and the list comes from `getMissingFields`.
+// The entry as it will be printed. Every value is a snapshot taken when the lesson
+// closed, so a vehicle sold next month cannot rewrite what a card from July says.
+// Missing fields turn red only while they block the signature.
 function EntryGroup({
     entry,
     step,
@@ -513,10 +509,9 @@ function CorrectionsGroup({
     );
 }
 
-// Nothing here writes the record: a locked entry is append-only, so this files
-// a request somebody at the school decides on, which is why the reason matters
-// as much as the value. The correctable fields come from the same map the write
-// validates against, so the form cannot offer a field the POST would refuse.
+// A locked entry is append-only, so this files a request somebody at the school
+// decides on, which is why the reason matters as much as the value. The fields come
+// from the same map the write validates against.
 function CorrectionRequest({
     schoolUuid,
     lessonUuid,
@@ -665,10 +660,9 @@ function CorrectionRequest({
     );
 }
 
-// The entry is destroyed after its retention period while this trail survives,
-// so it is the dated proof a signature happened at all. Timestamps keep their
-// own tabular column, and the list says so when it is capped at thirty: a
-// silent cap reads as the whole history.
+// The entry is destroyed after its retention period while this trail survives, so
+// it is the dated proof a signature happened. The list says so when it is capped at
+// thirty: a silent cap reads as the whole history.
 function AuditGroup({
     entries,
     totalCount,

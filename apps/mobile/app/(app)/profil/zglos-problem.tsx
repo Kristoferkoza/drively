@@ -25,12 +25,7 @@ const MIN_SUBJECT_LENGTH = 5;
 // ending with one.
 const MIN_MESSAGE_LENGTH = 10;
 
-/**
- * A problem report from the one surface every screen in `(app)` shares: a
- * signed-in account. `reporter` is filled in by the backend from the token,
- * so there is no e-mail field here, unlike the web variant reachable while
- * signed out.
- */
+/** `reporter` is filled in by the backend from the token, so there is no e-mail field here. */
 export default function SupportReportScreen() {
     const [subject, setSubject] = useState('');
     const [message, setMessage] = useState('');

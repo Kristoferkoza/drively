@@ -2,16 +2,9 @@ import { Stack } from 'expo-router';
 
 import { useThemeColors } from '@/theme/useThemeColors';
 
-// The Teoria tab owns a stack so its sub-screens (history, quizzes, exam) push
-// with clean /teoria/... paths. Header theming mirrors the (app) stack, so a
-// screen pushed inside this tab looks like one pushed from anywhere else.
-//
 // The default is no header: the hub and `kategorie/index` draw their own
-// Tablica (DESIGN.md section 5), and a native bar above it would repeat the
-// title they already carry. A route that wants the bar asks for it in its own
-// `Stack.Screen`, the way historia, offline and the practice screens do, and
-// that request wins over anything declared here: an in-screen `options` goes
-// through `navigation.setOptions`.
+// Tablica, and a native bar would repeat the title. A route that wants the bar
+// asks in its own `Stack.Screen`, and an in-screen `options` wins over this.
 export default function TheoryLayout() {
     const colors = useThemeColors();
     return (

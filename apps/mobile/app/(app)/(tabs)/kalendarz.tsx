@@ -52,10 +52,9 @@ const APPOINTMENT_TYPES = new Set([
 
 type CalendarView = 'plan' | 'all';
 
-// Everything this person has coming, across every school. Two weeks forward:
-// the backend caps the window at 31 days and a phone is a list, not a wall
-// calendar. A lesson opens its course rather than growing a second place to
-// cancel, which would be a second place to word the confirmation wrong.
+// Two weeks forward: the backend caps the window at 31 days and a phone is a
+// list, not a wall calendar. A lesson opens its course rather than growing a
+// second place to cancel, which would be a second place to word it wrong.
 export default function LearnerCalendarScreen() {
     const colors = useThemeColors();
     const [showAll, setShowAll] = useState(false);

@@ -33,22 +33,9 @@ const EMPTY_EDIT: Required<SchoolSettingsEdit> = {
     description: '',
 };
 
-/**
- * The school's own settings, on a phone.
- *
- * Editable here are the contact details an owner actually fixes on the move: a
- * changed phone, a new opening hour, a typo in the description. Name, city and
- * street are shown read-only on purpose - they feed the public listing, the slug
- * and the map pin, so changing them is a decision made while looking at the
- * consequences, not a correction typed at the kerb.
- *
- * The organisation block is read-only because it is not the school's to set:
- * registry number and verification are facts about it, not preferences.
- *
- * The school is the object of this screen, so it goes on the plate with the
- * three counts that say how big it is. The form sits in a group of its own,
- * which is what separates "what you may change" from "what is simply true".
- */
+// Name, city and street stay read-only: they feed the public listing, the slug and
+// the map pin, so changing them is a decision made while looking at the
+// consequences. The organisation block is a fact about the school, not a preference.
 export default function SchoolSettingsScreen() {
     const access = useSchoolAccess('settings:view');
     // Reading settings and changing them are separate capabilities. The backend
@@ -69,13 +56,9 @@ export default function SchoolSettingsScreen() {
     });
     useAuthErrorSignOut(settings.error);
 
-    // Seed the form from the server once it answers. Editing starts from what is
-    // stored, not from blanks - a blank field that saves would wipe a phone
-    // number nobody meant to touch.
-    // Adjusted during render rather than in an effect: an effect would commit
-    // one render of an empty form before filling it, which on a slow phone is a
-    // visible flash of blanks in fields that are about to hold real values
-    // (https://react.dev/learn/you-might-not-need-an-effect).
+    // Seeded from the server once it answers, because a blank field that saves
+    // would wipe a phone number nobody meant to touch. Adjusted during render: an
+    // effect would commit one render of an empty form before filling it.
     const data = settings.data?.data;
     const [seededFrom, setSeededFrom] = useState(data);
     if (data && data !== seededFrom) {

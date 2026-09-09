@@ -32,41 +32,14 @@ import { formatDateTime, formatDayHeader } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * The statuses that mean a lesson is still ahead of the learner.
- *
- * Read from the status, never from a clock: the backend already decides when a
- * confirmed lesson stops being upcoming (it relabels it "Czeka na potwierdzenie
- * szkoły" the moment its end passes), and re-deriving that here would give the
- * two views two different answers. Anything unknown falls into the record half,
- * which is the safe side: a row that promises nothing is better than one that
- * promises a lesson nobody scheduled.
- */
+/** Read from the status, never a clock: the backend decides when a lesson stops being ahead. */
 const AHEAD_STATUSES = new Set(['scheduled', 'proposed']);
 
 const isAhead = (lesson: CourseLesson) => AHEAD_STATUSES.has(lesson.status);
 
 type LessonSection = { title: string; data: CourseLesson[] };
 
-/**
- * The learner's own driving lessons, one month at a time.
- *
- * A month is the unit the endpoint takes (it caps a range at 31 days) and the
- * unit the learner asks in - "what did I drive in June", "what is left this
- * month". The rolling thirty-day window it replaced could answer neither: it
- * started today, so every past lesson was simply unreachable.
- *
- * Inside the month the list is ranked instead of merely chronological. What is
- * still ahead sits on the card surface with whatever it lets the learner do;
- * what is behind recedes into the page and is read newest first. Both halves
- * are ordered towards now, because that is where the reader is standing.
- *
- * The screen used to be a stack of identical cards, and identical was literal:
- * this endpoint titles every learner-facing lesson "Twoja jazda" and repeats
- * the instructor and the vehicle in three fields, so the bold line of each card
- * carried no information at all. The rows show the two facts that differ (when,
- * and what state it is in) and say the rest once.
- */
+/** A month is the unit the endpoint takes and the unit the learner asks in. */
 export default function CourseLessonsScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const [month, setMonth] = useState(() => monthOf(new Date()));
@@ -86,15 +59,9 @@ export default function CourseLessonsScreen() {
 
     useAuthErrorSignOut(error);
 
-    // The same key and fetcher the course screen already uses, so arriving from
-    // there costs no request, and cancelling a lesson (which invalidates the
-    // whole 'my-course' prefix) refreshes the hours in the header as well as the
-    // list. The calendar payload names neither the course nor its progress, and
-    // this screen is the one place the practice hours are the point.
-    //
-    // It enriches the header rather than gating the screen: if it fails, the
-    // month of lessons still renders, exactly as the feed treats the theory
-    // summary.
+    // The same key and fetcher the course screen uses, so arriving from there costs
+    // no request and a cancellation refreshes the header too. It enriches the
+    // header rather than gating the screen: if it fails, the month still renders.
     const courseQuery = useQuery({
         queryKey: ['my-course', uuid],
         queryFn: () => fetchMyCourse(uuid),
@@ -220,20 +187,9 @@ export default function CourseLessonsScreen() {
                                     />
                                 </LessonRow>
                             )}
-                            // The count belongs to the title, not to a line
-                            // under it: "ile mi zostało w tym miesiącu" is the
-                            // same question as "co mnie czeka", and sticky
-                            // keeps the answer on screen while the thumb is
-                            // halfway down.
-                            //
-                            // It counts the rows of its own section, which is
-                            // deliberately not the count of lessons driven:
-                            // "Za nami" also holds an absence and a lesson
-                            // still waiting for the school, and a lesson that
-                            // never happened must not be read as one that did.
-                            // The figure that answers that question is
-                            // "Godziny jazd" in the header, which the course
-                            // endpoint owns.
+                            // The count belongs to the title, and sticky keeps the
+                            // answer on screen. It counts the rows of its section,
+                            // not lessons driven: an absence must not read as one.
                             renderSectionHeader={({ section }) => (
                                 <View className="flex-row items-baseline justify-between gap-3 bg-background px-5 pb-2 pt-6">
                                     <Label>{section.title}</Label>
@@ -258,15 +214,8 @@ export default function CourseLessonsScreen() {
                             contentContainerStyle={{ paddingBottom: 24 }}
                             ListFooterComponent={
                                 // The rule that governs the buttons above, said
-                                // before it costs anything rather than in the
-                                // alert that follows a late cancellation. The
-                                // wording is the one LessonActionRow already
-                                // uses a few points up the same screen:
-                                // "najpóźniej N h przed" names the deadline,
-                                // while "do N h przed" reads as the last N
-                                // hours, which is the inverse of the rule. The
-                                // payload has always carried the number;
-                                // nothing ever showed it.
+                                // before it costs anything. The wording names the
+                                // deadline, not the last N hours, which inverts it.
                                 policyHours > 0 && sections.length > 0 ? (
                                     <Group title="Odwołanie i zmiana terminu">
                                         <Row
@@ -292,17 +241,7 @@ export default function CourseLessonsScreen() {
     );
 }
 
-/**
- * One lesson, as a row rather than a card.
- *
- * The rank is carried by the surface: what is ahead sits on the card colour
- * with the actions it affords, what is behind recedes into the page. Nothing
- * has to be repeated as a badge on every row for the list to be readable.
- *
- * The status is a word before it is a colour, so it survives a bad screen, a
- * colour-blind reader and a screen reader (DESIGN.md §5 point 4). Only the
- * backend's own destructive tone (an absence) also takes the red.
- */
+/** The status is a word before it is a colour, so it survives a colour-blind reader. */
 function LessonRow({
     lesson,
     first,

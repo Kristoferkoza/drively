@@ -28,24 +28,7 @@ import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { formatDayHeader } from '@/lib/date';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * One lesson, opened from the school-work home, the week agenda or the lesson
- * list.
- *
- * A deep link still guards on the lessons section, since hiding a row is not
- * authorization. The backend narrows further, because this payload carries
- * student PII: a member who only teaches gets 404 for a colleague's lesson, and
- * that lands in the error state below. Retrying a 404 never succeeds, and a
- * link opened from a notification can make this screen the root of the stack
- * with no back arrow, so the error state offers a way out as well as a retry
- *.
- *
- * The order is the instructor's: who and when on the plate, then the one tap
- * that reaches them, then the facts, then closing the lesson. It used to be
- * five cards of equal weight, which made a status chip on an ordinary lesson
- * the heaviest thing on the screen and left the learner's number on a button
- * whose label wrapped.
- */
+/** The backend narrows further, because this payload carries student PII: a colleague's lesson 404s. */
 export default function SchoolLessonDetailScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     const access = useSchoolAccess('lessons:view');
@@ -60,18 +43,15 @@ export default function SchoolLessonDetailScreen() {
 
     const data = lesson.data;
 
-    // The skeleton, the retry button and the gate's refusal line carry no
-    // horizontal padding of their own, and what they stand in for is a
-    // full-bleed plate over full-bleed groups that must not gain any. So the
-    // inset belongs to the chrome, and only for as long as the chrome is up
-    // (same reasoning, and the same expression, as szkola/finanse.tsx).
+    // The skeleton and the refusal line carry no horizontal padding of their own,
+    // and what they stand in for is a full-bleed plate over full-bleed groups. So
+    // the inset belongs to the chrome, and only while the chrome is up.
     const chrome =
         access.status === 'error' || lesson.isLoading || !!lesson.error;
 
-    // `refetch` ignores a query's `enabled`, and this gesture sits on the
-    // Screen, which wraps SchoolGate rather than living inside it. Wired only
-    // once there is a school to ask about: on the gate's refusal a pull would
-    // otherwise call the endpoint with "undefined" in the path.
+    // `refetch` ignores a query's `enabled`, and this gesture sits on the Screen,
+    // which wraps the gate. Wired only once there is a school to ask about, or a
+    // pull would call the endpoint with a missing path segment.
     const refresh = schoolUuid ? () => lesson.refetch() : undefined;
 
     return (
@@ -103,10 +83,8 @@ export default function SchoolLessonDetailScreen() {
                         <View>
                             <ScreenHeader
                                 // The one short sanctioned fact this object
-                                // carries. It is decoration here, hidden from
-                                // assistive tech by the primitive, so the
-                                // category is a labelled row further down as
-                                // well.
+                                // carries, and decoration here: the primitive
+                                // hides it, so the category is a row further down.
                                 plate={data.category || undefined}
                                 eyebrow={formatDayHeader(data.date)}
                                 title={data.studentName}
@@ -172,15 +150,7 @@ export default function SchoolLessonDetailScreen() {
     );
 }
 
-/**
- * The one card and the one marker on this screen, and only when the lesson is
- * not the ordinary case.
- *
- * A scheduled lesson is what the instructor expects to find, so it gets neither
- * badge nor marker: marking every lesson marks none of them (DESIGN.md section
- * 5, one marker per view). The web panel still prints "Zaplanowana" on this
- * object, which makes this a deliberate divergence rather than an oversight.
- */
+/** A scheduled lesson is what the instructor expects, so marking every lesson marks none. */
 function LessonStateCard({ lesson }: { lesson: SchoolLesson }) {
     if (lesson.status === 'scheduled') return null;
 
@@ -217,14 +187,7 @@ function LessonStateCard({ lesson }: { lesson: SchoolLesson }) {
     );
 }
 
-/**
- * How to reach the learner, as a band a thumb can aim at.
- *
- * This is the reason an instructor opens a lesson on a phone rather than in the
- * panel: somebody is ten minutes late and the number has to be one tap away.
- * The number and the address are the headline of their own row, so they stay
- * readable even when the dialler cannot be opened at all.
- */
+/** Why an instructor opens a lesson on a phone: somebody is late and the number is one tap away. */
 function ContactGroup({ lesson }: { lesson: SchoolLesson }) {
     const hasContact = !!lesson.studentPhone || !!lesson.studentEmail;
 
@@ -298,14 +261,7 @@ function DetailsGroup({ lesson }: { lesson: SchoolLesson }) {
     );
 }
 
-/**
- * Which pot this hour comes out of.
- *
- * The backend names the service on an hour-balance lesson; a course lesson has
- * no name of its own, so the client says what it is. The licence category is
- * deliberately not folded in here: it has a row of its own, which is what keeps
- * it readable on both branches.
- */
+/** The backend names the service on an hour-balance lesson; a course lesson has no name. */
 function settlement(lesson: SchoolLesson): string {
     return lesson.sourceType === 'driving_hour_balance'
         ? lesson.serviceName || 'Saldo godzin'

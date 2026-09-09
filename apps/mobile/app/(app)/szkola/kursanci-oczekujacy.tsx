@@ -19,16 +19,7 @@ import { cn } from '@/lib/cn';
 import { plural } from '@/lib/plural';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * Learners who are active and still have nobody to drive with.
- *
- * The only screen in the school area that answers "who is stuck". The roster
- * shows everybody and sorts by name, so a learner waiting three weeks sits
- * between two who started yesterday and is invisible until somebody complains.
- *
- * Guarded on `students:manage`, not `students:view`: this is the queue somebody
- * acts on, and the web panel gates it the same way.
- */
+/** Guarded on `students:manage`, not `students:view`: this is the queue somebody acts on. */
 export default function SchoolWaitingStudentsScreen() {
     const access = useSchoolAccess('students:manage');
     const schoolUuid = access.schoolUuid;

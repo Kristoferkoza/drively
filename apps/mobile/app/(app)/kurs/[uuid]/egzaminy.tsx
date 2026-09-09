@@ -73,10 +73,9 @@ const TYPE_OPTIONS = [
 const canEdit = (exam: CourseExam) =>
     exam.examKind === 'STATE' && exam.status === 'SCHEDULED';
 
-// The endpoint answers in a flat `scheduledAt` order, which would put a
-// two-year-old internal exam above next Thursday's state exam, so the screen
-// ranks them itself. No status is ever re-derived from the clock: `SCHEDULED`
-// stays until the school records a result, and only the day count is computed.
+// The endpoint answers in flat `scheduledAt` order, which would put a two-year-old
+// internal exam above next Thursday's state exam, so the screen ranks them itself.
+// No status is re-derived from the clock; only the day count is computed.
 export default function CourseExamsScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
     // One form in two moods. "Przenieśli mnie na 20." is the same sentence as
@@ -271,10 +270,9 @@ export default function CourseExamsScreen() {
     );
 }
 
-// The only marked card on the screen. The date stays under the countdown,
-// because "za 10 dni" cannot be written on a calendar. A date already behind
-// keeps its SCHEDULED status, so the headline falls back to the date rather
-// than running the countdown backwards.
+// The only marked card. The date stays under the countdown, because a relative
+// count cannot be written on a calendar. A date already behind keeps its SCHEDULED
+// status, so the headline falls back to the date.
 function NextExamCard({
     exam,
     onEdit,
@@ -560,9 +558,8 @@ function StateExamDateForm({
 
     return (
         // `quiet` rather than a second bordered card: the hero above names the
-        // object of the screen, and a card with the same edge next to it would
-        // take that rank away from both (DESIGN.md section 5 point 1). This one
-        // is the tool, not the object.
+        // object of the screen, and a card with the same edge would take that rank
+        // away from both. This one is the tool, not the object.
         <Card weight="quiet" className="mx-5 mt-5 gap-3">
             <Text weight="bold">
                 {exam ? 'Zmień termin WORD' : 'Dodaj termin WORD'}

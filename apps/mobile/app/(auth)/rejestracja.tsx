@@ -35,15 +35,7 @@ const EMPTY_FORM: RegisterValues = {
     acceptPrivacy: false,
 };
 
-/**
- * One question of the form: a rule that runs to the screen edge, one line
- * saying why we are asking, then the fields.
- *
- * The seven inputs used to stand in a single undifferentiated column, roughly
- * two and a half screenfuls of identical label-over-input pairs. Who you are,
- * where we write to and how you get back in are three different questions, and
- * a form that says so can be answered in three sittings instead of one scroll.
- */
+/** Who you are, where we write and how you get back in are three questions, so three sittings. */
 function FormSection({
     title,
     note,
@@ -70,17 +62,7 @@ function FormSection({
     );
 }
 
-/**
- * The header, and the only live thing on the screen.
- *
- * The question somebody opens a registration form with is "how much more of
- * this is there", so that is the number the plate carries: answers given out of
- * answers required, counted from the fields themselves so it cannot drift.
- *
- * `useWatch` lives in this component rather than in the screen on purpose. A
- * watch in the screen re-renders all seven inputs on every keystroke; here a
- * keystroke re-renders the header alone.
- */
+/** `useWatch` lives here, not in the screen: there a keystroke would re-render all seven inputs. */
 function RegisterHeader({ control }: { control: Control<RegisterValues> }) {
     const values = useWatch({ control });
     const typed = [
@@ -120,17 +102,7 @@ function RegisterHeader({ control }: { control: Control<RegisterValues> }) {
     );
 }
 
-/**
- * "Account created, address unconfirmed".
- *
- * A separate state rather than a toast, because it is where the journey
- * actually pauses: nothing else can happen until somebody opens their inbox.
- *
- * The address is the object of this screen, so it gets the screen's one card,
- * the marker on its edge and the largest type here. It used to be interpolated
- * into the middle of a paragraph, which made the one thing this state exists to
- * expose, a typo, the least emphasised text on it.
- */
+/** A state rather than a toast: nothing else can happen until somebody opens their inbox. */
 function VerificationPending({
     email,
     onEditAddress,

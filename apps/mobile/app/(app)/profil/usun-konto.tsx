@@ -25,22 +25,7 @@ import { getTokens } from '@/lib/auth/storage';
 import { cn } from '@/lib/cn';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
-/**
- * What erasure does, the verdict first and the reason under it.
- *
- * Every line is checked against `anonymize_user`
- * (`apps/backend/apps/users/services/anonymization.py`), because this is the
- * one screen whose wording a regulator, Apple's account-deletion FAQ and
- * Google Play's data-deletion requirement all read literally.
- *
- * That service rewrites the `User` row, anonymises the review snapshots,
- * deletes the linked social identities and removes the avatar file. It touches
- * no course, lesson, payment or document: `_snapshot_identity` copies the name
- * and the birth date ONTO the enrollment precisely so the school's course
- * register survives the erasure. So the first line says the access is lost and
- * never that the records disappear, and the second keeps the retention notice
- * as wide as the retention actually is.
- */
+/** Every line is checked against `anonymize_user`: it rewrites the account and touches no course. */
 const CONSEQUENCES = [
     {
         verdict: 'Tracisz dostęp do kursów, jazd i dokumentów',
@@ -48,11 +33,9 @@ const CONSEQUENCES = [
     },
     {
         verdict: 'Szkoła zachowa dane wymagane przepisami o prowadzeniu kursu',
-        // The snapshot copies get_user_display_name onto the enrollment
-        // (users/services/anonymization.py), which is the full name and falls
-        // back to the real e-mail address when the account has no name. Saying
-        // only 'imię' understated it, on the one screen where what the school
-        // keeps has to be stated exactly.
+        // The snapshot copies the display name onto the enrollment, which falls
+        // back to the real e-mail when the account has no name. Saying only the
+        // first name understated it on the one screen that has to be exact.
         reason: 'Imię i nazwisko oraz data urodzenia zostają przy zapisie na kurs, a gdy konto nie ma nazwiska, zostaje adres e-mail. Jazdy, płatności i dokumentacja pozostają w rejestrze szkoły.',
     },
     {
@@ -61,20 +44,7 @@ const CONSEQUENCES = [
     },
 ];
 
-/**
- * Account erasure.
- *
- * Deliberately not a dialog: the web puts it behind a modal, but on a phone a
- * modal that asks for a password and an exact phrase is a cramped form on top
- * of another form. It gets its own screen, reachable only from Security, and
- * the destructive button says what it does rather than "OK".
- *
- * The header names the account being erased, because somebody who has signed
- * in and out of two of them has no other way to tell which one this button
- * takes. It rides in the eyebrow rather than in the title: an address is as
- * long as it happens to be, and at title size a long one wraps to three lines
- * and makes the login the largest type on a screen about deletion.
- */
+/** The address rides in the eyebrow: at title size a long one wraps to three lines. */
 export default function DeleteAccountScreen() {
     const { signOut } = useSession();
     const [confirmation, setConfirmation] = useState('');
@@ -82,10 +52,9 @@ export default function DeleteAccountScreen() {
     const [formError, setFormError] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    // Switched off for the whole erasure and never switched back on: `signOut`
-    // clears the query cache, and an observer still mounted would refetch
-    // `['me']` with no token, throw `AuthError`, and sign the session out a
-    // second time on the way to the login screen.
+    // Switched off for the whole erasure and never back on: `signOut` clears the
+    // cache, and an observer still mounted would refetch with no token and sign
+    // the session out a second time on the way to the login.
     const me = useQuery({
         queryKey: ['me'],
         queryFn: fetchMe,
@@ -195,9 +164,8 @@ export default function DeleteAccountScreen() {
                         autoCorrect={false}
                         editable={!isDeleting}
                         // The label above is a plain Text, so a screen reader
-                        // reads this instead of it. The phrase travels with it,
-                        // or the one word that unlocks the button is announced
-                        // nowhere at all.
+                        // reads this instead. The phrase travels with it, or the
+                        // one word that unlocks the button is announced nowhere.
                         accessibilityLabel={`Potwierdzenie usunięcia konta, wpisz „${DELETE_ACCOUNT_CONFIRM_PHRASE}”`}
                     />
                 </Field>

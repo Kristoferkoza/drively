@@ -27,18 +27,7 @@ import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 // every figure a screen lays out itself has to ask for it.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
-/**
- * Every mock exam taken in one licence category, as the record it is.
- *
- * The hub previews the three most recent with the score and the date, and its
- * link promises the threshold, the time and the correct answers from the first
- * attempt, not from the fourth. Those three facts exist nowhere else in the
- * app, so they ride on the row itself: a learner with one exam behind them
- * opens this screen and has to find the pass mark here or nowhere.
- *
- * Cards became rows (DESIGN.md section 5): finished attempts are compared with
- * one another down a column, and the badge every card carried ranked nothing.
- */
+/** The threshold, the time and the correct answers exist nowhere else, so they ride on the row. */
 export default function ExamHistoryScreen() {
     const router = useRouter();
     const params = useLocalSearchParams<{ licenseCategory?: string }>();
@@ -60,10 +49,9 @@ export default function ExamHistoryScreen() {
     // progress, so this counts the rows below rather than a sample of them,
     // and `passed` is the backend's own verdict, never re-derived here.
     const passedCount = attempts.filter((attempt) => attempt.passed).length;
-    // The category the server confirmed by answering with these attempts. The
-    // route param is rendered on this screen and not only sent, and an unknown
-    // code comes back as an empty history (the endpoint answers 404), so a
-    // deep link carrying junk paints no plate rather than a junk one.
+    // The category the server confirmed by answering with these attempts: an
+    // unknown code comes back as an empty history, so a deep link carrying junk
+    // paints no plate rather than a junk one.
     const category = attempts[0]?.licenseCategory;
 
     return (
@@ -72,10 +60,9 @@ export default function ExamHistoryScreen() {
         // bottom tab bar is on screen and already owns the bottom one.
         <Screen edges={[]}>
             <Stack.Screen
-                // The Teoria stack hides its header for the hub, which draws
-                // one of its own. A pushed screen has to ask for it back, or it
-                // opens with no title, no back arrow and its first line under
-                // the status bar.
+                // The Teoria stack hides its header for the hub, so a pushed
+                // screen has to ask for it back or it opens with no title and its
+                // first line under the status bar.
                 options={{ title: 'Historia egzaminów', headerShown: true }}
             />
 
@@ -162,22 +149,9 @@ export default function ExamHistoryScreen() {
     );
 }
 
-/**
- * One attempt, as a row rather than a card.
- *
- * The threshold belongs to the attempt and not to the category, so it is
- * printed on every row. A category is not one exam blueprint: an offline
- * attempt salvaged after a question was withdrawn is scored out of the
- * questions it actually recorded (`record_offline_exam_session` applies the
- * ministry's 68/74 ratio to that smaller maximum), so 66 of 71 and 68 of 74
- * sit in the same list and one shared threshold would misjudge one of them.
- *
- * The verdict and the clock are two different answers and the row gives both.
- * The backend sets `passed` by comparing the score with that session's own
- * threshold, while `expired` only says the global clock ran out first, so an
- * attempt can be expired and passed. Reporting the clock alone dropped the
- * verdict and left the header counting a pass the list never mentioned.
- */
+// The threshold belongs to the attempt, not the category: a salvaged offline
+// attempt is scored out of the questions it recorded, so 66 of 71 and 68 of 74
+// share a list. `expired` says only that the clock ran out, so both can be true.
 function AttemptRow({
     attempt,
     first,
